@@ -31,6 +31,14 @@ El amplificador que lleva el **cabezal** y la **pantalla** en un solo mueble.
 Las bandas que tocan una misma noche.
 _Evitar_: lineup, programa
 
+**Gira**:
+Dos o más conciertos seguidos que una banda hace fuera de su ciudad. Es el caso general del producto: agrupa las **hojas del concierto** de cada fecha.
+_Evitar_: tour, ruta
+
+**Fecha suelta**:
+Un concierto fuera que no forma parte de una serie. Se trata como la **gira** más sencilla, de una sola fecha.
+_Evitar_: bolo
+
 **Hoja del concierto**:
 La relación, pieza a pieza, del **backline** que un concierto necesita y de quién pone cada cosa. Es el medio para conseguir lo que falta, no el fin.
 _Evitar_: rider, ficha, evento
@@ -48,7 +56,7 @@ Lo que acuerdan el **cartel** y quien **alquila** una pieza: qué pieza, cuándo
 _Evitar_: contrato, reserva, pedido
 
 **Se busca**:
-La petición de una pieza que la **hoja del concierto** no tiene cubierta, dirigida a quien pueda **alquilarla**. Dice qué pieza es, con sus especificaciones, el día, la sala y lo que se ofrece a cambio.
+La petición de una pieza que la **hoja del concierto** no tiene cubierta, dirigida a quien pueda **alquilarla**. Dice qué pieza es, con sus especificaciones, el día y la sala. No lleva precio: lo pone quien alquila al responder.
 _Evitar_: anuncio, oferta, demanda
 
 **Zona**:

@@ -5,13 +5,14 @@ Qué producto es backline (nombre provisional), qué entra en el MVP del 31 de d
 - **Fecha:** entrevista del 6 de diciembre de 2026.
 - **Método:** preguntas a David, de una en una, con Fable (un agente de IA, Claude Fable 5.2) como entrevistador y abogado del diablo. En cada pregunta Fable hizo una apuesta para que David la aceptara o la corrigiera.
 - **Fuente:** una sola persona, David.
-- **Estado:** borrador. La entrevista sigue abierta. Las secciones marcadas como pendientes aún no se han hablado. David aceptó el alcance «de momento».
+- **Estado:** borrador. La parte de solución de la entrevista está hecha, y David aceptó el alcance «de momento». Falta la dirección visual, que va en `04-direccion-visual.md`.
 
 ## Resumen
 
 - **El producto cambió durante la entrevista.** El punto de partida era una hoja del concierto para que el cartel cerrara con tiempo quién pone cada pieza, sin depender de H13 ni de H14. David lo descartó como producto completo: en Alicante solo habría adelantado una decisión.
 - **El concepto, provisional:** «Quién pone qué en el concierto, y quién de la ciudad pone lo que falta». La hoja del concierto dice qué hace falta. Lo que el cartel no cubre se busca en la ciudad, y alguien lo lleva a la sala a cambio de algo, con un trato por escrito.
 - **Depende de lo que la sesión 1 marcó como más arriesgado.** Que alguien de fuera del cartel lleve su pieza a la sala, y que una banda deje la suya en casa. A favor solo hay lo que David dice que haría.
+- **Es para la banda que encadena fechas.** La gira es el caso más útil y el más exigente. El MVP se prueba con una fecha suelta y deja llevar una gira a mano, hoja a hoja.
 - **El alcance ha crecido y no está medido.** Si cabe en el plazo lo dirá la sesión 2b. Aquí queda fijado qué cae primero.
 
 ## Cómo leer este documento
@@ -22,7 +23,7 @@ Las etiquetas de origen son las de `01-problema.md`: Vivido, Afirmado, Documenta
 |---|---|
 | Declarado | Lo que David dice que haría en una situación que no ha vivido. Es una preferencia, no un hecho, y es de una sola persona |
 
-Las hipótesis H1 a H16 son las de `01-problema.md`. Esta sesión añade de H17 a H22. El vocabulario está en `GLOSSARY.md`. No se nombran bandas, salas ni negocios.
+Las hipótesis H1 a H16 son las de `01-problema.md`. Esta sesión añade de H17 a H23. El vocabulario está en `GLOSSARY.md`. No se nombran bandas, salas ni negocios.
 
 ## Qué quedó del punto de partida
 
@@ -32,7 +33,7 @@ La sesión partía de una propuesta hecha en otra sesión, para ponerla a prueba
 |---|---|
 | Un MVP que no dependa de H13 ni de H14 | Descartado por David. El producto depende de las dos, reformuladas con un incentivo y unas garantías: H17 y H18 |
 | Atacar el dolor 1 dentro del cartel, cerrando antes el detalle de cada pieza | Se conserva como la primera mitad del producto, la hoja del concierto, pero ya no es la promesa. En Alicante habría viajado lo mismo |
-| Un perfil de equipo de cada banda que se reutiliza | Entra, y es lo primero que cae si no cabe |
+| Un perfil de equipo de cada banda que se reutiliza | Entra. Puede caer si no cabe, pero de lo último: una gira lo necesita |
 | Un reparto visible, para el dolor 2 | Está en la hoja. Además, el dolor 2 se ataca alquilando la pieza fuera del cartel |
 | El dolor 3, probablemente fuera | Fuera. David: un sitio seguro para la noche «genera demasiadas dependencias» |
 
@@ -100,7 +101,7 @@ Lo que David dice que haría. Declarado.
 La frase es provisional: la propuso Fable y David no la validó. Tiene dos mitades.
 
 1. **La hoja del concierto.** Todo lo que habrá en el escenario esa noche, pieza a pieza y con sus especificaciones, y quién pone cada cosa. Cada banda decide pieza a pieza: «nos vale» o «traemos lo nuestro». Para David es un subproducto: el medio para saber qué falta.
-2. **Conseguir lo que falta.** Lo que el cartel no cubre, o no quiere cargar, sale como un «se busca» público. Alguien de la ciudad responde con su pieza y su precio, y si lo eligen cierra un trato: la lleva a la sala antes de la prueba de sonido, cobra en mano y la recoge al acabar.
+2. **Conseguir lo que falta.** Lo que el cartel no cubre, o no quiere cargar, sale como un «se busca» público, sin precio. Alguien de la ciudad responde con su pieza y pone el precio, y si lo eligen cierra un trato: la lleva a la sala antes de la prueba de sonido, cobra en mano y la recoge al acabar.
 
 Qué no promete:
 
@@ -131,6 +132,7 @@ Ninguna tiene más apoyo que lo que David dice que haría.
 | H20 | Un «se busca» público llega a alguien que tiene la pieza | Supuesto de Fable | El primer día el tablón no tiene visitas, y aparecer en buscadores lleva tiempo. Fuera de casa depende de que la banda local reenvíe el enlace |
 | H21 | Un trato escrito, una reconfirmación y un plan B bastan para fiarse de un desconocido, sin fianza ni historial | Declarado por David para una pieza con plan B | David pidió «una garantía total». No respondió para una pieza sin plan B, como la base de batería |
 | H22 | Quien responde a un «se busca» acepta identificarse para cerrar el trato | Supuesto de Fable | Nada todavía |
+| H23 | A una banda de gira le compensa alquilar piezas en cada ciudad frente a llevarlo todo en furgoneta | Afirmado por David: la gira es el caso más útil | No hay ninguna cifra: ni el coste de una furgoneta ni más precio que los 30 € de un solo caso. Una pieza solo se queda en casa si está cubierta en todas las ciudades. En la carretera no hay plan B. Y la banda de gira no tiene bultos que cambiar |
 
 ### Qué pasa con las de la sesión 1
 
@@ -157,14 +159,14 @@ La regla: mirar y responder no exige identificarse; comprometerse sí. Está raz
 
 ### La hoja, en los dos casos de David
 
-El de Alicante es una reconstrucción: así habría sido, no ocurrió. Los importes son los que David dio como ejemplo.
+El de Alicante es una reconstrucción: así habría sido, no ocurrió.
 
 | # | Paso | En Alicante, la banda de David viaja | En casa, David organiza |
 |---|---|---|---|
 | 1 | Al cerrar la fecha, alguien del cartel crea la hoja con el día, la sala y las bandas, y pasa el enlace al grupo | La crea David | La crea David y apunta lo que tiene la sala |
 | 2 | Cada banda describe su equipo, sin identificarse | Su banda usa el que ya tiene guardado. La anfitriona describe el suyo | Igual. La banda de fuera describe el suyo |
 | 3 | Pieza a pieza: quién la pone, y cada banda dice «nos vale» o «traemos lo nuestro» | La base de batería la pone la anfitriona. La pantalla de bajo y el combo que hay no les valen | «Unos bultos por otros». Nadie quiere poner la base de batería |
-| 4 | Lo que el cartel no cubre o no quiere cargar sale como «se busca», con lo que se ofrece, una fecha límite y un plan B | Pantalla de bajo, 30 € y entrada. Plan B: tocar con la única que hay. Si tampoco quieren llevar el combo, otro «se busca». Plan B: viaja el suyo | Base de batería, a pagar entre las bandas. Plan B: la pone una banda del cartel, decidida de antemano |
+| 4 | Lo que el cartel no cubre o no quiere cargar sale como «se busca», con una fecha límite y un plan B. No lleva precio | Pantalla de bajo. Plan B: tocar con la única que hay. Si tampoco quieren llevar el combo, otro «se busca». Plan B: viaja el suyo | Base de batería, a pagar entre las bandas. Plan B: la pone una banda del cartel, decidida de antemano |
 | 5 | Alguien de la ciudad responde con su pieza, sus especificaciones y su precio | Un músico de la zona | Un músico de su ciudad |
 | 6 | Quien organiza elige. Las dos partes se identifican y cierran el trato | | |
 | 7 | Días antes se fijan los horarios y quien alquila reconfirma. Si no lo hace, entra el plan B con margen | Vuelve a viajar la suya | La pone la banda designada |
@@ -175,7 +177,7 @@ El de Alicante es una reconstrucción: así habría sido, no ocurrió. Los impor
 
 | # | Qué hace | Qué necesita ver | ¿Identificado? |
 |---|---|---|---|
-| 1 | Encuentra el «se busca»: en el tablón público de su ciudad, en un buscador o porque se lo reenvían | Pieza y especificaciones, día, sala, lo que se ofrece y hasta cuándo se puede responder | No |
+| 1 | Encuentra el «se busca»: en el tablón público de su ciudad, en un buscador o porque se lo reenvían | Pieza y especificaciones, día, sala y hasta cuándo se puede responder | No |
 | 2 | Responde: describe su pieza, con modificaciones y estado, y dice su precio | Si alguien del cartel lo conoce, lo indica | No |
 | 3 | Lo eligen y recibe el trato | Pieza, entrega antes de la prueba de sonido, recogida al acabar, cuánto y quién paga, qué bandas la usan y «el que rompe paga» | No |
 | 4 | Se identifica y cierra el trato | Que queda registrado a su nombre | Sí |
@@ -186,7 +188,8 @@ El de Alicante es una reconstrucción: así habría sido, no ocurrió. Los impor
 ### Reglas del «se busca» y del trato
 
 - **Cualquier pieza se puede buscar,** también las específicas. La banda decide qué busca, y las especificaciones de cada respuesta le dicen si le vale.
-- **El «se busca» es público.** Tiene su página, y hay un tablón con las peticiones abiertas de cada ciudad. Enseña la pieza, las especificaciones, el día, la sala, lo que se ofrece y la fecha límite. Nunca nombres de personas ni teléfonos.
+- **El «se busca» es público.** Tiene su página, y hay un tablón con las peticiones abiertas de cada ciudad. Enseña la pieza, las especificaciones, el día, la sala y la fecha límite. Nunca nombres de personas ni teléfonos.
+- **El precio lo pone quien alquila,** al responder. El «se busca» no lleva importe. El cartel elige entre las respuestas, o no elige ninguna.
 - **Todo «se busca» lleva fecha límite y plan B.** Si ese día no hay trato cerrado, entra el plan B con margen. El plan B tiene nombre: qué banda pone la pieza o con qué se toca.
 - **Dentro del cartel no hay dinero.** Fuera sí, y el producto no lo mueve: se paga en mano al entregar.
 - **El coste se reparte** entre las bandas que usan la pieza.
@@ -197,17 +200,24 @@ El de Alicante es una reconstrucción: así habría sido, no ocurrió. Los impor
 
 ## Alcance
 
-Propuesta de Fable. David reconoció que el alcance ha crecido bastante, lo revisó y lo aceptó «de momento», con su orden de recorte.
+Propuesta de Fable, corregida por David, que la aceptó «de momento» con su orden de recorte. No está medido: si cabe en el plazo lo dirá la sesión 2b.
+
+### Para quién
+
+El usuario principal es la banda que encadena fechas. Lo decidió David: su fecha de Alicante es una sola noche, y a quien más le cambia el producto es a quien hace 14 fechas seguidas en furgoneta, como bandas de su entorno. Afirmado.
+
+La gira es el caso general y la fecha suelta, su caso más sencillo. El MVP se prueba con una fecha suelta porque es la unidad de la que está hecha una gira, y porque es lo que David puede probar él mismo. La decisión está en `docs/adr/0003-la-gira-es-el-caso-general.md`.
 
 ### Núcleo: sin esto no hay producto
 
 1. **Hoja del concierto:** día, sala, dirección, persona de contacto y horarios; bandas del cartel; piezas con sus especificaciones; quién pone cada una; «nos vale» o «traemos lo nuestro»; y la lista de lo que carga cada banda.
 2. **«Se busca» público,** con su página, su fecha límite y su plan B.
-3. **Respuesta sin identificarse.**
+3. **Respuesta sin identificarse,** con el precio que pone quien alquila.
 4. **Trato con identificación** de las dos partes.
 5. **Reconfirmación,** con los horarios definitivos.
 6. **Resultado** marcado por las dos partes.
-7. **Consulta sin cobertura** de la hoja y del trato.
+7. **Consulta sin cobertura** de la hoja, la lista de carga y el trato.
+8. **La lista de tus conciertos,** con lo cubierto y lo abierto en cada uno. Es lo mínimo para llevar una gira a mano.
 
 ### Entra, pero cae si no cabe
 
@@ -215,16 +225,19 @@ En este orden. Cae antes lo que menos toca la promesa de que no te fallen.
 
 | Orden | Qué cae | Con qué se sustituye |
 |---|---|---|
-| 1 | El equipo de la banda guardado y reutilizable | Copiar una hoja anterior |
-| 2 | El aval visible | Nada: se pregunta al hablar |
-| 3 | El tablón por ciudad | Cada «se busca» sigue teniendo su página pública y su enlace |
-| 4 | Los avisos automáticos | Cada paso genera un mensaje con enlace para enviarlo a mano |
+| 1 | El aval visible | Nada: se pregunta al hablar |
+| 2 | El tablón por ciudad | Cada «se busca» sigue teniendo su página pública y su enlace |
+| 3 | Agrupar las hojas en una gira | La lista de conciertos, sin agrupar |
+| 4 | El equipo de la banda guardado y reutilizable | Copiar una hoja anterior |
+| 5 | Los avisos automáticos | Cada paso genera un mensaje con enlace para enviarlo a mano |
+
+En el MVP una gira solo agrupa hojas, y cada hoja se gestiona por separado. David: «así tendríamos las giras ya guardadas», y qué se hace con ellas lo decidirán más adelante el producto y sus usuarios.
 
 ### Después del MVP
 
 | Tramo | Qué incluye | Por qué no antes |
 |---|---|---|
-| Iteración 2 | Apuntarse con las piezas y la zona de cada uno, y recibir un aviso cuando alguien busca algo así. La reputación visible | El aviso por zona no le llega a nadie hasta que hay gente apuntada. El historial necesita tratos |
+| Iteración 2: la gira | La misma petición en todas las ciudades de una gira, y qué pieza puede quedarse en casa porque está cubierta en todas. Apuntarse con las piezas y la zona de cada uno, y recibir un aviso cuando alguien busca algo así. La reputación visible | Multiplica por cada ciudad una hipótesis que aún no está probada en una sola. El aviso por zona no le llega a nadie hasta que hay gente apuntada, y una gira no puede depender de que la banda local de cada ciudad reenvíe un enlace |
 | Más adelante | Fianza y pagos dentro del producto | Obliga a guardar dinero de terceros. A David le parece interesante y caro |
 | Más adelante | Directorio de piezas por ciudad | Vacío el primer día |
 
@@ -234,9 +247,8 @@ En este orden. Cae antes lo que menos toca la promesa de que no te fallen.
 - **Transporte por alguien que no pone la pieza.** Crea una doble dependencia.
 - **Lo que ya quedó fuera en `01-problema.md`:** compra-venta, promoción, cerrar fechas y seguros.
 
-Tres exclusiones más son propuesta de Fable y no se han hablado con David:
+Dos exclusiones más son propuesta de Fable y no se han hablado con David:
 
-- **Las giras como algo propio.** Una gira serían varios conciertos, cada uno con su hoja.
 - **El encaje automático entre piezas.** Si una pieza vale o no lo decide cada banda con las especificaciones delante.
 - **Un chat propio.** La conversación sigue en la mensajería que ya usan.
 
@@ -245,7 +257,7 @@ Tres exclusiones más son propuesta de Fable y no se han hablado con David:
 No son decisiones de stack. Son lo que el stack tiene que permitir.
 
 - **Móvil primero.**
-- **Consulta sin cobertura** de la hoja y del trato. Pendiente de concretar.
+- **Consulta sin cobertura** de la hoja, la lista de carga y el trato, y páginas que carguen con mala señal.
 - **Las páginas públicas tienen que encontrarse en buscadores** y verse bien al compartir el enlace. Lo señaló David: para llegar a la gente hará falta, y condiciona el stack.
 - **Identidad comprobada** en el momento de comprometerse, por un canal que sirva también para los avisos.
 - **El producto no mueve dinero.**
@@ -253,15 +265,60 @@ No son decisiones de stack. Son lo que el stack tiene que permitir.
 
 ## Sin cobertura
 
-Pendiente de la entrevista.
+En el MVP, sin cobertura se consulta; no se edita. David lo aceptó «de momento».
+
+- **Se puede consultar sin cobertura** lo que ya se ha abierto: la hoja, la lista de carga y el trato, con la hora de la última actualización a la vista.
+- **Cualquier cambio necesita cobertura.** Si no la hay, la pantalla lo dice y no pierde lo que se haya escrito.
+- **Las páginas pesan poco,** para que carguen con mala señal. «Poca cobertura» casi siempre es conexión lenta, no ausencia total.
+- **Queda fuera editar sin conexión y sincronizar después.** Si dos personas cambian la misma pieza sin cobertura hay que resolver cuál vale, y eso es caro de construir bien.
+
+Por qué basta: lo que cambia cosas ocurre días antes y en casa, como decidir pieza a pieza, responder, cerrar el trato o reconfirmar. El día del concierto se consulta: qué se carga en el local, a qué hora es la prueba, a quién se llama. El resultado se marca al día siguiente.
+
+El riesgo es un cambio de última hora, el mismo día y sin cobertura. Se seguiría resolviendo por teléfono, y la hoja se actualizaría al recuperar la señal.
 
 ## Demo
 
-Pendiente de la entrevista.
+Dos minutos, en vivo y sobre el producto desplegado. Es el caso de Alicante reconstruido, con dos móviles: uno hace de la banda que viaja y el otro, de quien alquila. Las bandas, la sala y las personas son inventadas. A David el ejemplo le parece bueno.
+
+| Tiempo | Móvil | Qué se ve |
+|---|---|---|
+| 0:00 | | El problema en una frase: un turismo cargado hasta los asientos para una sola fecha |
+| 0:10 | La banda | La hoja ya creada: el cartel, las piezas y quién pone cada una. La pantalla de bajo que hay no vale |
+| 0:25 | La banda | Sale el «se busca», con su fecha límite y su plan B |
+| 0:40 | Quien alquila | Lo encuentra en el tablón de la ciudad, sin registrarse, y responde con su pieza y su precio |
+| 1:00 | La banda | Llega la respuesta, se elige y se propone el trato |
+| 1:10 | Quien alquila | Se identifica y cierra el trato |
+| 1:25 | La banda | La pieza aparece cubierta, y la lista de carga ya no lleva la pantalla |
+| 1:35 | Los dos | Modo avión: la hoja y el trato se siguen leyendo |
+| 1:45 | La banda | La lista de sus conciertos: tres fechas seguidas, dos cubiertas y una con el «se busca» abierto. Es adonde va el producto |
+| 1:55 | | Lo que la demo no prueba: nadie real ha respondido todavía a un «se busca» |
+
+- **El producto desplegado lleva un concierto de ejemplo permanente,** marcado como ejemplo. Es el punto de partida de la demo, y enseña algo a quien llegue sin haber creado nada.
+- **Deja fuera la reconfirmación y el día siguiente.** No caben en dos minutos y necesitarían adelantar el calendario.
+- **Grabarla en vídeo** sería un extra para después.
 
 ## Criterios de éxito para el 31 de diciembre
 
-Pendientes de la entrevista.
+Todos se pueden comprobar ese día con sí o no, y ninguno depende de que responda alguien real. Los propuso Fable. David no los discutió y añadió una medida para después.
+
+1. **Está desplegado** y se abre desde un móvil en una dirección pública.
+2. **Alicante cabe entero.** David lo reconstruye de principio a fin con dos móviles, de la hoja al resultado, sin tocar los datos a mano.
+3. **Su concierto en casa cabe entero,** con lo que tiene la sala, el plan B con nombre y el coste repartido entre bandas.
+4. **Una gira de tres fechas cabe:** tres hojas, y la lista enseña qué está cubierto y qué sigue abierto en cada una.
+5. **La identidad se pide donde toca.** Se responde a un «se busca» sin identificarse, y no se puede cerrar un trato sin hacerlo.
+6. **El «se busca» es público de verdad.** Se lee sin sesión, enseña una vista previa al compartir el enlace y no muestra nombres ni teléfonos.
+7. **Sin cobertura se consulta.** En modo avión se leen la hoja, la lista de carga y el trato ya abiertos, con la hora de la última actualización.
+8. **Es accesible.** Los recorridos principales cumplen WCAG 2.2 AA, con una comprobación automática sin errores y una revisión manual con teclado y lector de pantalla.
+9. **La demo sale en dos minutos** sobre el concierto de ejemplo.
+10. **Lo que haya caído está escrito,** con su sustituto.
+
+### Lo que se mide después
+
+No son criterios para el 31 de diciembre. Son validación y siguen el plan de `02-validacion.md`.
+
+- **Que alguien real responda a un «se busca».** La primera señal será el próximo concierto real de David. Pone a prueba H17 y H20.
+- **Que el equipo viaje menos:** qué piezas se quedan en casa. Pone a prueba H18.
+- **Que se gaste menos en transporte.** Lo añadió David: menos vehículos, vehículos más pequeños y menos combustible. La cuenta tiene que ser completa: lo que se ahorra en transporte menos lo que se paga a quien alquila. Pone a prueba H19 y H23.
 
 ## Decisiones abiertas y su último momento responsable
 
@@ -288,6 +345,8 @@ David pidió que las decisiones se tomen en el último momento responsable. Lo a
 - No se sabe si un «se busca» público llegaría a alguien.
 - Lo que se dice sobre el valor del trato como constancia es conocimiento general de Fable, sin comprobar. No es asesoría legal.
 - No se ha comprobado qué dice la norma de tráfico sobre la carga en un turismo.
+- No se sabe si a una banda de gira le salen las cuentas: no hay coste de furgoneta ni más precio que uno.
+- No se ha hablado con ninguna banda que gire ahora. La última gira de David es antigua.
 - No se sabe si el alcance cabe en el plazo.
 
 ## Rastro de la entrevista
@@ -307,5 +366,10 @@ David pidió que las decisiones se tomen en el último momento responsable. Lo a
 | 11 | ¿Es este el recorrido en el móvil para tus dos casos? Nueve pasos, de crear la hoja a marcar el trato como cumplido | Sí, con cuatro decisiones escondidas: cualquiera del cartel crea la hoja, el «se busca» lo mueve la banda local, lo específico no se busca y el MVP no avisa solo | Lo aceptó con correcciones. Hay que distinguir «poner» de «alquilar». Lo específico también se puede buscar: «¿y si tampoco quiero traerme el Twin?». Falta qué pasa si la sala no tiene batería y nadie la pone. Falta el recorrido de quien alquila, que entrega antes de la prueba de sonido y recoge al acabar, así que la hoja necesita los horarios de la prueba y del concierto |
 | 12 | ¿Es este el recorrido de quien alquila? Siete pasos, del enlace que le llega a marcar el trato como cumplido | Sí. Los horarios exactos se fijan al reconfirmar, se cobra al entregar y quien alquila no está obligado a quedarse | Aceptó de momento lo anterior, con una condición: las decisiones se toman en el último momento responsable, y pueden cambiar. Cuatro correcciones. «Le llega el enlace» limita: la necesidad tiene que estar expuesta al público. Quien se ha comprometido debería recibir avisos, y también los demás actores con plazos. Preguntó dónde se marca «cumplido». Y la reputación va en los dos sentidos: también las bandas y sus miembros |
 | 13 | ¿Aceptas este alcance y este orden de recorte? | Sí: un núcleo de siete piezas y cuatro que caen por orden, del equipo guardado a los avisos | Reconoció que ha crecido bastante y añadió que para llegar a la gente hará falta aparecer en buscadores, lo que condiciona el stack. Pidió revisar el alcance por escrito y después lo aceptó «de momento», con el orden de recorte |
+| 14 | ¿El «sin cobertura» del MVP es solo consultar? | Sí: se consulta lo ya abierto, cualquier cambio necesita cobertura y queda fuera editar sin conexión y sincronizar después | Sí, «de momento basta con consultar» |
+| 15 | ¿La demo es Alicante reconstruido, en dos móviles y con datos inventados? | Sí, en vivo, sobre un concierto de ejemplo permanente, y sin la reconfirmación ni el día siguiente | El ejemplo le parece bueno. Corrigió que el precio lo pone quien alquila, no el «se busca». Y añadió que lo genial sería organizar una gira amateur llevando lo justo, con el backline cubierto al llegar a cada ciudad |
+| 16 | ¿La gira es el norte del producto, y el MVP la permite sin construirla como algo propio? | Sí: una gira es la lista de tus próximos conciertos, y la gira como entidad queda para la iteración siguiente | La gira es el caso más complicado y el más útil. Su fecha de Alicante es una sola noche. A quien se le resuelve la vida es a quien hace 14 fechas seguidas en furgoneta, como bandas de su entorno |
+| 17 | ¿Declaramos la gira como el caso para el que es el producto, y empezamos a probar por la fecha suelta? | Sí. En el MVP, la lista de tus conciertos; la gira como algo propio, en la iteración 2 | «Algo es algo». Pero es más fácil tratar la fecha suelta como el caso más sencillo de una gira que al revés, aunque parezca poco lean. Si llega, el MVP agrupa las hojas en una gira aunque se gestionen una a una: no lo ve caro, y deja las giras guardadas para decidir después qué se hace con ellas |
+| 18 | ¿Son estos los criterios de éxito para el 31 de diciembre? Diez, comprobables con sí o no | Sí. Que alguien real responda y que el equipo viaje menos no son criterios para ese día: son validación | No discutió los diez. Añadió una medida más para después: que se gaste menos en transporte, con menos vehículos, vehículos más pequeños y menos combustible |
 
 Las dos apuestas que más cambiaron al fallar fueron la 3, que cambió el producto, y la 9, que cambió quién se identifica.
