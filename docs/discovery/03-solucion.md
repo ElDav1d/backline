@@ -5,7 +5,7 @@ Qué producto es backline (nombre provisional), qué entra en el MVP del 31 de d
 - **Fecha:** entrevista del 6 de diciembre de 2026.
 - **Método:** preguntas a David, de una en una, con Fable (un agente de IA, Claude Fable 5.2) como entrevistador y abogado del diablo. En cada pregunta Fable hizo una apuesta para que David la aceptara o la corrigiera.
 - **Fuente:** una sola persona, David.
-- **Estado:** borrador. La entrevista sigue abierta. Las secciones marcadas como pendientes aún no se han hablado, y el alcance está propuesto pero David no lo ha aceptado todavía.
+- **Estado:** borrador. La entrevista sigue abierta. Las secciones marcadas como pendientes aún no se han hablado. David aceptó el alcance «de momento».
 
 ## Resumen
 
@@ -197,7 +197,7 @@ El de Alicante es una reconstrucción: así habría sido, no ocurrió. Los impor
 
 ## Alcance
 
-Propuesta de Fable. David reconoció que el alcance ha crecido bastante y pidió revisarlo antes de aceptarlo.
+Propuesta de Fable. David reconoció que el alcance ha crecido bastante, lo revisó y lo aceptó «de momento», con su orden de recorte.
 
 ### Núcleo: sin esto no hay producto
 
@@ -306,6 +306,6 @@ David pidió que las decisiones se tomen en el último momento responsable. Lo a
 | 10 | ¿Es esta la frase: «Quién pone qué en el concierto, y quién de la ciudad pone lo que falta»? | Sí, con «poner», «se busca» y «trato» como palabras del glosario | No la validó. Preguntó si hacía falta hilar tan fino. La frase queda como provisional |
 | 11 | ¿Es este el recorrido en el móvil para tus dos casos? Nueve pasos, de crear la hoja a marcar el trato como cumplido | Sí, con cuatro decisiones escondidas: cualquiera del cartel crea la hoja, el «se busca» lo mueve la banda local, lo específico no se busca y el MVP no avisa solo | Lo aceptó con correcciones. Hay que distinguir «poner» de «alquilar». Lo específico también se puede buscar: «¿y si tampoco quiero traerme el Twin?». Falta qué pasa si la sala no tiene batería y nadie la pone. Falta el recorrido de quien alquila, que entrega antes de la prueba de sonido y recoge al acabar, así que la hoja necesita los horarios de la prueba y del concierto |
 | 12 | ¿Es este el recorrido de quien alquila? Siete pasos, del enlace que le llega a marcar el trato como cumplido | Sí. Los horarios exactos se fijan al reconfirmar, se cobra al entregar y quien alquila no está obligado a quedarse | Aceptó de momento lo anterior, con una condición: las decisiones se toman en el último momento responsable, y pueden cambiar. Cuatro correcciones. «Le llega el enlace» limita: la necesidad tiene que estar expuesta al público. Quien se ha comprometido debería recibir avisos, y también los demás actores con plazos. Preguntó dónde se marca «cumplido». Y la reputación va en los dos sentidos: también las bandas y sus miembros |
-| 13 | ¿Aceptas este alcance y este orden de recorte? | Sí: un núcleo de siete piezas y cuatro que caen por orden, del equipo guardado a los avisos | Pendiente. Reconoció que ha crecido bastante, añadió que para llegar a la gente hará falta aparecer en buscadores, lo que condiciona el stack, y pidió revisar el alcance |
+| 13 | ¿Aceptas este alcance y este orden de recorte? | Sí: un núcleo de siete piezas y cuatro que caen por orden, del equipo guardado a los avisos | Reconoció que ha crecido bastante y añadió que para llegar a la gente hará falta aparecer en buscadores, lo que condiciona el stack. Pidió revisar el alcance por escrito y después lo aceptó «de momento», con el orden de recorte |
 
 Las dos apuestas que más cambiaron al fallar fueron la 3, que cambió el producto, y la 9, que cambió quién se identifica.
