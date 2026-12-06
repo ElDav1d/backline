@@ -25,6 +25,14 @@ _Evitar_: cabeza, ampli (a secas)
 **Combo**:
 El amplificador que lleva el **cabezal** y la **pantalla** en un solo mueble.
 
+**Pieza**:
+Cada elemento del **backline** que se pone, se alquila o se carga por separado.
+_Evitar_: ítem, artículo, producto
+
+**Especificaciones**:
+Lo que hay que saber de una **pieza** para decidir si vale: modelo, medidas, modificaciones y estado.
+_Evitar_: características, ficha técnica
+
 ### El concierto
 
 **Cartel**:
@@ -62,6 +70,43 @@ _Evitar_: anuncio, oferta, demanda
 **Zona**:
 El área que quien **alquila** está dispuesto a cubrir para llevar sus piezas a una sala. La decide él, no quien busca.
 _Evitar_: radio de búsqueda, cercanía
+
+**Tablón**:
+La lista pública de los **se busca** abiertos en una ciudad.
+_Evitar_: mercado, anuncios, catálogo
+
+**Fecha límite**:
+El día en que, si un **se busca** sigue sin **trato**, entra el **plan B**.
+
+**Plan B**:
+Lo que pasa con una **pieza** si el **trato** falla o no llega a cerrarse: qué banda la pone o con qué se toca. Se decide antes de publicar el **se busca**.
+_Evitar_: alternativa, respaldo
+
+**Reconfirmación**:
+La confirmación que quien **alquila** repite unos días antes del concierto, con los horarios definitivos delante.
+_Evitar_: recordatorio, check-in
+
+**Aval**:
+La constancia de que alguien del **cartel** conoce a quien **alquila**. Es un dato del **trato**, no un requisito.
+_Evitar_: verificación, garantía
+
+**Resultado**:
+Lo que cada parte de un **trato** dice de la otra después del concierto: cumplió o falló.
+_Evitar_: valoración, puntuación, reseña
+
+**Nos vale**:
+Lo que dice una banda cuando acepta tocar con una **pieza** que no es suya.
+
+**Traemos lo nuestro**:
+Lo que dice una banda cuando decide cargar con su propia **pieza** aunque haya otra en la sala.
+
+**Lista de carga**:
+Las **piezas** que una banda mete en su vehículo para un concierto.
+_Evitar_: inventario, checklist
+
+**Quien organiza**:
+La persona del **cartel** que crea la **hoja del concierto**, publica los **se busca** y cierra los **tratos**. Puede ser de cualquier banda del cartel, aunque no sea quien montó el concierto.
+_Evitar_: administrador, promotor, propietario
 
 **Local**:
 El local de ensayo de una banda, donde vive su equipo. No es el sitio donde se toca.

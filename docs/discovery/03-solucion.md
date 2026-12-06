@@ -5,7 +5,7 @@ Qué producto es backline (nombre provisional), qué entra en el MVP del 31 de d
 - **Fecha:** entrevista del 6 de diciembre de 2026.
 - **Método:** preguntas a David, de una en una, con Fable (un agente de IA, Claude Fable 5.2) como entrevistador y abogado del diablo. En cada pregunta Fable hizo una apuesta para que David la aceptara o la corrigiera.
 - **Fuente:** una sola persona, David.
-- **Estado:** borrador. La parte de solución de la entrevista está hecha, y David aceptó el alcance «de momento». Falta la dirección visual, que va en `04-direccion-visual.md`.
+- **Estado:** cerrado el 6 de diciembre de 2026. David confirmó el entendimiento compartido «de momento»: pidió que las decisiones se tomen en el último momento responsable, y la tabla del final dice cuáles siguen abiertas. La dirección visual está en `04-direccion-visual.md`.
 
 ## Resumen
 
@@ -14,6 +14,7 @@ Qué producto es backline (nombre provisional), qué entra en el MVP del 31 de d
 - **Depende de lo que la sesión 1 marcó como más arriesgado.** Que alguien de fuera del cartel lleve su pieza a la sala, y que una banda deje la suya en casa. A favor solo hay lo que David dice que haría.
 - **Es para la banda que encadena fechas.** La gira es el caso más útil y el más exigente. El MVP se prueba con una fecha suelta y deja llevar una gira a mano, hoja a hoja.
 - **El alcance ha crecido y no está medido.** Si cabe en el plazo lo dirá la sesión 2b. Aquí queda fijado qué cae primero.
+- **Todo está aceptado «de momento».** Cada decisión abierta lleva su último momento responsable.
 
 ## Cómo leer este documento
 
@@ -50,6 +51,7 @@ Vivido, salvo lo que se indica.
 - La decisión de llevar la pantalla de bajo se tomó la semana anterior, al conocer las especificaciones de la que les iban a dejar.
 - Con la batería no hubo ningún problema esa vez.
 - Fueron en un turismo, «muy apretados, rodeados de trastos hasta casi los asientos». David ve en eso dos riesgos ligados que no salieron en la sesión 1: el peligro para ellos y para los demás, y la multa por ir así. No consta que los multaran.
+- Sobre la multa hay una fuente débil. Según una web de formación vial y prensa del motor, el artículo 14 del Reglamento General de Circulación exige que la carga no pueda desplazarse de manera peligrosa ni comprometer la estabilidad del vehículo, y la sanción habitual es de 200 €. Documental, solo fragmento, consultado el 6 de diciembre de 2026: <https://tuteorica.com/normativa-de-trafico/rgc/disposicion-de-la-carga-articulo-14-del-rgc/>. No se cotejó con el texto del BOE. De ser así, una sola multa equivale a la recaudación máxima de un concierto.
 - La banda anfitriona necesitó dos turismos para llevar lo suyo, en un trayecto corto. David supone que iban con el mismo tipo de riesgo, aunque menos expuestos por la distancia. Supuesto de David.
 
 Qué implica:
@@ -247,7 +249,7 @@ En el MVP una gira solo agrupa hojas, y cada hoja se gestiona por separado. Davi
 - **Transporte por alguien que no pone la pieza.** Crea una doble dependencia.
 - **Lo que ya quedó fuera en `01-problema.md`:** compra-venta, promoción, cerrar fechas y seguros.
 
-Dos exclusiones más son propuesta de Fable y no se han hablado con David:
+Dos exclusiones más las propuso Fable, y David las aceptó al cerrar la entrevista:
 
 - **El encaje automático entre piezas.** Si una pieza vale o no lo decide cada banda con las especificaciones delante.
 - **Un chat propio.** La conversación sigue en la mensajería que ya usan.
@@ -330,11 +332,14 @@ David pidió que las decisiones se tomen en el último momento responsable. Lo a
 | Cómo se comprueba la identidad | Sin decidir: correo o teléfono | Sesión 2b, antes de montar el esqueleto técnico |
 | Por qué canal llegan los avisos | Sin decidir | Sesión 2b |
 | Cómo se consigue que las páginas públicas se encuentren en buscadores | Es un requisito, no una solución | Sesión 2b, al elegir el stack |
-| Qué datos lleva cada tipo de pieza | Sin decidir. Tiene que bastar para saber si una pieza vale | Al escribir el ticket de la hoja del concierto |
+| Qué datos lleva cada tipo de pieza, y si la base de batería es una pieza o varias | Sin decidir. Tiene que bastar para saber si una pieza vale | Al escribir el ticket de la hoja del concierto |
+| Cómo se llama a quien lleva la hoja | «Quien organiza», que se confunde con quien monta el concierto | Antes de escribir los textos de las pantallas |
+| Cómo se le enseña una fecha suelta a quien la organiza | Sin decidir: como una gira de una fecha o sin nombrar la gira | Al construir la lista de conciertos |
 | Fecha límite y plazo de reconfirmación por defecto | Sin decidir | Al construir el trato |
 | Qué se pregunta a cada parte al marcar el resultado | Si la otra parte cumplió, sin más detalle | Al construir el trato |
 | La frase del concepto | Provisional, sin validar | Antes de preparar la demo |
 | «Poner», «alquilar» y «trato» como palabras del producto | Aceptadas por David «de momento» | Antes de escribir los textos de las pantallas |
+| Los valores visuales: tipografías, colores y formas | Solo hay principios, en `04-direccion-visual.md` | Al construir el sistema de diseño |
 | Condiciones de uso y política de datos | No existen. Se guardan nombres y teléfonos | Antes de que lo use alguien que no sea David |
 | El nombre del producto | Provisional | Antes de hacerlo público |
 
@@ -344,7 +349,7 @@ David pidió que las decisiones se tomen en el último momento responsable. Lo a
 - Solo hay una cifra de precio, 30 €, de un solo caso.
 - No se sabe si un «se busca» público llegaría a alguien.
 - Lo que se dice sobre el valor del trato como constancia es conocimiento general de Fable, sin comprobar. No es asesoría legal.
-- No se ha comprobado qué dice la norma de tráfico sobre la carga en un turismo.
+- Lo que se dice de la multa por ir sobrecargado sale del resumen de un buscador. No se ha leído la norma.
 - No se sabe si a una banda de gira le salen las cuentas: no hay coste de furgoneta ni más precio que uno.
 - No se ha hablado con ninguna banda que gire ahora. La última gira de David es antigua.
 - No se sabe si el alcance cabe en el plazo.
@@ -372,4 +377,6 @@ David pidió que las decisiones se tomen en el último momento responsable. Lo a
 | 17 | ¿Declaramos la gira como el caso para el que es el producto, y empezamos a probar por la fecha suelta? | Sí. En el MVP, la lista de tus conciertos; la gira como algo propio, en la iteración 2 | «Algo es algo». Pero es más fácil tratar la fecha suelta como el caso más sencillo de una gira que al revés, aunque parezca poco lean. Si llega, el MVP agrupa las hojas en una gira aunque se gestionen una a una: no lo ve caro, y deja las giras guardadas para decidir después qué se hace con ellas |
 | 18 | ¿Son estos los criterios de éxito para el 31 de diciembre? Diez, comprobables con sí o no | Sí. Que alguien real responda y que el equipo viaje menos no son criterios para ese día: son validación | No discutió los diez. Añadió una medida más para después: que se gaste menos en transporte, con menos vehículos, vehículos más pequeños y menos combustible |
 
-Las dos apuestas que más cambiaron al fallar fueron la 3, que cambió el producto, y la 9, que cambió quién se identifica.
+Las preguntas 19 a 22, sobre la dirección visual y el cierre, están en `04-direccion-visual.md`. En la 22 David confirmó el entendimiento compartido: «sí, de momento es así».
+
+Las apuestas de Fable que más cambiaron al fallar fueron la 3, que cambió el producto; la 9, que cambió quién se identifica; y la 17, que puso la gira por delante de la fecha suelta.
