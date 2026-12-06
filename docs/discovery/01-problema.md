@@ -29,7 +29,7 @@ Cada afirmación lleva su origen. Nada de lo que sigue está contrastado con una
 | Documental | Aparece en una fuente pública, citada con enlace y fecha. Es evidencia débil: foros, prensa y marketing de aseguradoras |
 | Supuesto | Deducción de esta discovery que nadie ha confirmado |
 
-**Sesgo declarado.** David es músico de este circuito y a veces organiza conciertos, pero en los últimos 12 meses ha dado menos de 5, su última gira es antigua y es bajista, no batería. Lo que sabe de giras largas, robos, averías y fallos de última hora se lo han contado.
+**Sesgo declarado.** David es músico de este circuito y a veces organiza conciertos. Su última gira es antigua y no es batería. Lo que sabe de giras largas, robos, averías y fallos de última hora se lo han contado.
 
 **Para qué es esto.** A fecha de hoy el producto es un ejercicio de producto y un escaparate profesional de David, sin lanzamiento comercial comprometido. `02-validacion.md` explica qué implica eso para la validación.
 
@@ -67,7 +67,7 @@ Los tres dolores que David eligió al final existen porque el equipo se mueve. L
 Es el último concierto fuera de su ciudad que David contó con detalle. Vivido.
 
 - Era un intercambio de fechas con otra banda, así que había acuerdo y buena voluntad.
-- En Alicante había equipo. Aun así David se llevó una pantalla de bajo, porque el otro bajista usaba una sola y a él no le bastaba. Su guitarrista se llevó un Twin Reverb, porque el combo que le prestaban era un Marshall con un sonido completamente distinto.
+- En Alicante había equipo. Aun así la banda se llevó una pantalla de bajo, porque la anfitriona usaba una sola y no bastaba, y un Twin Reverb, porque el combo que les prestaban era un Marshall con un sonido completamente distinto.
 - Viajaron «totalmente cargados» para una sola fecha, en un turismo.
 - El coche pasó la noche en un parking público con el cartel de que la empresa no responde de los robos.
 
@@ -87,11 +87,11 @@ No falló la confianza ni hubo negativa a prestar. Falló el encaje entre lo que
 | Banda de fecha suelta | En teoría la cubre la banda local. Lleva instrumentos, pedales y lo específico | Lo que no encaja aparece tarde y acaba viajando en un turismo, que pasa la noche cargado | Vivido: Alicante |
 | Banda local que presta | Pone la base de batería y las pantallas | Porteo desde el local y vuelta, salir pronto y volver tarde, vigilar sus ajustes y un desgaste que no se ve | Vivido |
 | Músico que organiza | Hace de promotor además de tocar. Recibe y reparte los mensajes | Gestionarlo solo, a base de préstamos y buena voluntad | Vivido. David nunca ha organizado sin tocar: el promotor que no toca es un hueco |
-| Batería | Dueño de la pieza más difícil de compartir | Su instrumento es el que se golpea y el más pesado de montar, y es quien toca más incómodo | Afirmado, porque David es bajista, y Documental |
+| Batería | Dueño de la pieza más difícil de compartir | Su instrumento es el que se golpea y el más pesado de montar, y es quien toca más incómodo | Afirmado, porque David no es batería, y Documental |
 | Sala o local donde se toca | Casi nunca pone backline | No aplica | Vivido: dos veces en toda su trayectoria, una pantalla prestada en Madrid y una batería alquilada en Valencia |
 | Banda que alquila su backline, como las estadounidenses de gira por Europa | No lo comparte, porque responde de averías, roturas y robos ante quien se lo alquila | Queda fuera del problema: lo resuelve con dinero | Afirmado |
 
-El circuito, en palabras de David, es «oculto» y pasa por «lugares no profesionales» como La Residencia, The Rincón Pío Sound, el extinto Liceo Mutante o El Arrebato, y por salas y bares pequeños como Wurlitzer en Madrid o Kiss en Algeciras. Tres de esos nombres aparecen en las rutas de gira de la sección de evidencia documental.
+El circuito, en palabras de David, es «oculto» y pasa por «lugares no profesionales» y por salas y bares pequeños. Tres de los sitios que nombró en la entrevista aparecen en las rutas de gira de la sección de evidencia documental. Este documento no nombra bandas ni salas.
 
 ## Reglas tácitas y cuándo fallan
 
@@ -210,7 +210,7 @@ El resto de restricciones de David (tono underground pero fiable, móvil primero
 |---|---|---|---|
 | H10 | De gira, la banda lleva todo y se espera que lo preste. Una gira de este circuito concentra entre 13 y 17 conciertos en unas dos semanas | David, Afirmado; su última gira es antigua. Documental para la duración | Los carteles no dicen cómo viajaron ni quién puso el backline |
 | H11 | El problema llega a casi todos los que no tienen un estatus bastante alto, no solo al underground | Solo David. Afirmado | Nada todavía |
-| H12 | Por banda, el problema aparece pocas veces al año: menos de 5 en el caso de David | David, Vivido. Documental: una banda activa anunció 5 fechas en seis semanas para presentar un disco | No se sabe cuántos conciertos al año da una banda activa |
+| H12 | Por banda, el problema aparece pocas veces al año | David, Vivido. Documental: una banda activa anunció 5 fechas en seis semanas para presentar un disco | No se sabe cuántos conciertos al año da una banda activa |
 
 ### Las que más arriesgan
 
@@ -225,6 +225,8 @@ Ninguna tiene evidencia a favor. La propuesta de valor de partida, que el equipo
 ## Evidencia documental
 
 Toda es evidencia débil: anécdotas de foro, prensa y marketing de aseguradoras. La búsqueda se hizo el 4 de diciembre de 2026. «Comprobada» significa que la cita se cotejó con la página original; «solo fragmento», que solo se vio el resumen del buscador y la página no se pudo abrir. Lo que cada fuente «sugiere» es deducción de esta discovery, no afirmación de la fuente.
+
+Las bandas y las salas van sin nombre. Cuando el enlace las identificaría, se omite y se da solo el medio y la fecha.
 
 ### Reparto y préstamo de backline
 
@@ -244,14 +246,14 @@ Toda es evidencia débil: anécdotas de foro, prensa y marketing de aseguradoras
 
 ### Robos
 
-- **Accept, AP-7 a la altura de Llinars del Vallès.** Ara, 8 de julio de 2026. Comprobada. <https://es.ara.cat/sociedad/sucesos/recompensa-2-000-dolares-encuentre-guitarra-grupo-heavy-metal-accept-robada-ap-7_1_5792767.html>
+- **Una banda de heavy metal consolidada, asaltada en la AP-7 a la altura de Llinars del Vallès.** Ara, 8 de julio de 2026. Comprobada.
   - El camión de la banda fue asaltado de madrugada en un área de descanso, con el conductor presente. El artículo no menciona seguro.
   - Es una banda consolidada con camión, no una banda de este circuito.
-- **The Beths, Tourcoing (Francia).** MusicRadar, 1 de octubre de 2025. Comprobada. <https://www.musicradar.com/artists/bands/our-guitars-bass-guitar-cymbals-snare-and-my-pedal-board-were-stolen-last-night-indie-rockers-the-beths-appeal-for-leads>
+- **Una banda de indie rock de gira por Francia.** MusicRadar, 1 de octubre de 2025. Comprobada.
   - Les robaron de noche, en la furgoneta, los instrumentos y todo el backline alquilado. «They used borrowed equipment to play the show in Tourcoing and last night’s gig in Paris.»
   - Sugiere que la red de favores responde incluso en el peor caso. Apoya H9.
-- **Brothers Till We Die, banda española.** Campaña de micromecenazgo de la propia banda, sin fecha. Solo fragmento. <https://www.gofundme.com/f/brothers-till-we-die-nos-han-robado-el-equipo-de-gira>
-  - El título dice que les robaron el equipo de gira. Es el caso más cercano a este circuito de los encontrados, y la respuesta fue pedir ayuda a su comunidad.
+- **Una banda española a la que robaron el equipo de gira.** Campaña de micromecenazgo de la propia banda, sin fecha. Solo fragmento.
+  - Es el caso más cercano a este circuito de los encontrados, y la respuesta fue pedir ayuda a su comunidad.
 - **La única cifra.** Guitar World, 31 de octubre de 2022. Comprobada. <https://www.guitarworld.com/news/1-in-4-musicians-have-instruments-stolen>
   - Una encuesta de la aseguradora británica Allianz Musical Insurance a 1.000 músicos del Reino Unido dice que el 24 % ha sufrido algún robo.
   - La publica quien vende el seguro, sin metodología, y no distingue furgonetas ni giras. No se puede trasladar a España ni a este circuito.
@@ -278,14 +280,14 @@ David nombró tres ejemplos de lo que hace una banda activa de este circuito. La
 
 | Gira | Conciertos | Fechas | Países | Fuente |
 |---|---|---|---|---|
-| Teletexto y KLS, 2015 | 13 | 27 de febrero a 11 de marzo | España, Francia, Bélgica y Países Bajos | [Blog del cartelista Mik Baro](http://mikbaroblog.blogspot.com/2015/03/teletexto-kls-le-tour-bonor-carteleria.html), 6 de marzo de 2015 |
-| Teletexto y KLS, 2016 | 17 | 1 a 16 de abril | Los mismos y Alemania | [Blog del cartelista Mik Baro](http://mikbaroblog.blogspot.com/2016/04/teletexto-kls-le-tour-bonor-ii.html), 1 de abril de 2016 |
-| Trompeta y Los Manises, 2024 | 14 | 17 de marzo a 1 de abril | España, Francia, Alemania y República Checa | [Musicazul](https://musicazul.com/noticias-los-manises-presentan-nueva-cancion/), 20 de marzo de 2024 |
-| Medicina, presentación de disco, 2026 | 5 | 29 de marzo a 9 de mayo | España | [Ruta 66](https://www.ruta66.es/2026/03/breves/medicina-publica-las-formas-de-ondas-su-obra-mas-ambiciosa-hasta-la-fecha/), 18 de marzo de 2026 |
+| Gira conjunta de dos bandas, 2015 | 13 | 27 de febrero a 11 de marzo | España, Francia, Bélgica y Países Bajos | Blog del autor del cartel, 6 de marzo de 2015 |
+| Las mismas dos bandas, 2016 | 17 | 1 a 16 de abril | Los mismos y Alemania | Blog del autor del cartel, 1 de abril de 2016 |
+| Gira conjunta de otras dos bandas, 2024 | 14 | 17 de marzo a 1 de abril | España, Francia, Alemania y República Checa | Revista musical digital, 20 de marzo de 2024 |
+| Presentación de disco de una quinta banda, 2026 | 5 | 29 de marzo a 9 de mayo | España | Revista musical, 18 de marzo de 2026 |
 
 - Los carteles recogen la ruta anunciada. No se comprobó que se tocaran todas las fechas, ni cómo viajaron las bandas, ni quién puso el backline.
-- De Medicina no se encontró el listado de fechas posteriores. Solo consta un concierto en Gibraltar el 11 de diciembre de 2026.
-- El cartel de 2024 pasa por AVV Arrebato, en Zaragoza, y termina en La Residencia, en València. La lista de Medicina pasa por Rincón Pío Sound, en Don Benito. Son tres de los sitios que David nombró al describir el circuito.
+- De la banda que presentaba disco no se encontró el listado de fechas posteriores. Solo consta un concierto más, el 11 de diciembre de 2026.
+- Tres de los sitios que David nombró al describir el circuito aparecen en esas rutas.
 - Sugiere que una gira de este circuito es un concierto casi cada noche durante unas dos semanas. Apoya la segunda parte de H10.
 
 ### Lo que no se encontró
@@ -312,7 +314,7 @@ En cada pregunta Fable hizo una apuesta para que David la aceptara o la corrigie
 | 1 | ¿Cargar el equipo es la causa, o lo que pagas por no fiarte de lo que habrá allí? | Falta certeza y un reparto justo del riesgo | Había equipo y buena voluntad. Lo que había no encajaba |
 | 2 | ¿Cuándo supisteis que no encajaba, y alguien buscó fuera de la banda anfitriona? | Pocos días antes; nadie busca porque sería un favor sin vuelta | La semana anterior, con suerte. Nadie busca, pero porque «es cosa nuestra» |
 | 3 | ¿Cómo se repartieron tus conciertos del último año? | Mayoría en casa; no más de 15 o 20 al año | Sin cifras. El arreglo ocurre siempre. La sala puso algo dos veces en su vida |
-| 4 | ¿Cuántos conciertos diste en los últimos 12 meses? | Entre 5 y 10 | Menos de 5 |
+| 4 | ¿Cuántos conciertos diste en los últimos 12 meses? | Una cifra concreta | Dato personal, no se publica |
 | 5 | Cuando prestas en tu ciudad, ¿qué te cuesta? | Porteo, atadura, desgaste y ajuste | Confirmó tres. Nunca le ha vuelto nada roto, y el desgaste es invisible |
 | 6 | ¿Cuándo falló el arreglo el mismo día? | Casi nunca: el dolor es crónico | Sí en su caso. En su red sí hay sustos |
 | 7 | Del caso de segunda mano que mejor conozcas, ¿cómo se resolvió? | La red de favores lo resuelve | Suele ser así, no siempre. Aclaró que «no hacer contactos» significa no hacer promoción |

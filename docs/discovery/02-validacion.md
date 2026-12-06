@@ -5,7 +5,7 @@ Qué se puede comprobar del problema descrito en `01-problema.md`, con quién y 
 ## Resumen
 
 - **Hoy el único probador es David.** No tiene tiempo de buscar a nadie más, y el producto es ante todo un ejercicio de producto y un escaparate profesional, sin lanzamiento comercial comprometido.
-- **El problema no quedará validado tras el lanzamiento.** David da menos de 5 conciertos al año. Lo que sí se puede comprobar es si el MVP sirve para sus casos reales.
+- **El problema no quedará validado tras el lanzamiento.** Un solo probador, que además es quien ha definido el problema, no basta. Lo que sí se puede comprobar es si el MVP sirve para sus casos reales.
 - **Las tres hipótesis más arriesgadas necesitan a otros músicos.** H13, H14 y H15 tratan de lo que harían otras personas, y solo se pueden comprobar en una fase que hoy no está comprometida.
 - **El plan queda escrito** para que, si David decide lanzarlo de verdad, no haya que improvisarlo.
 
