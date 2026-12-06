@@ -16,7 +16,7 @@ Qué problema quiere resolver backline (nombre provisional), a quién le ocurre 
 2. La paliza de cargar, llevar y montar, que recae siempre en quien presta o en quien viaja. Es el más frecuente.
 3. La noche fuera con el vehículo cargado de piezas únicas y sin seguro. Es el que más ansiedad da.
 
-El segundo y el tercero se intercambian: en gira, la ansiedad de la noche se evita descargando el vehículo, a costa de más paliza.
+El segundo y el tercero se intercambian: la ansiedad de la noche se puede evitar descargando el vehículo en casa o en el local de alguien, a costa de más paliza y de depender de un tercero.
 
 **Lo más incierto.** Hay tres supuestos sin ninguna evidencia a favor, y de ellos dependería cualquier intento de mover menos equipo: que una banda acepte tocar con equipo de otros (H13), que alguien preste a quien no conoce (H14) y que el dolor baste para cambiar una costumbre que funciona desde hace veinte años (H15).
 
@@ -103,7 +103,7 @@ El circuito, en palabras de David, es «oculto» y pasa por «lugares no profesi
 | 2 | Quien viene para una sola fecha está cubierto por la banda local o por quien organiza | Cuando necesita algo específico, cuando lo que hay no basta o cuando suena distinto. Es el caso de Alicante | Vivido |
 | 3 | Lo que el cartel no cubre es cosa de quien viaja. No se pide fuera del cartel | No falla: es la regla que convierte cada desencaje en transporte. No estaba en `00-idea.md`; salió en la entrevista | Vivido |
 | 4 | Entre bandas locales se busca el reparto más equitativo | Con la batería, porque «todo el mundo es reacio a ponerla» | Vivido |
-| 5 | De la batería se comparte la base. La caja, los platos y el pedal son de cada batería | Cuando la base no admite el ajuste que necesita el siguiente, por ejemplo un zurdo | Vivido y Documental |
+| 5 | De la batería se comparte la base. La caja, los platos y el pedal son de cada batería | Cuando la base no admite el ajuste que necesita el siguiente, por ejemplo un zurdo, o cuando tiene una configuración particular y el detalle no se habla a tiempo | Vivido y Documental |
 | 6 | El que rompe paga | Entre desconocidos nadie puede exigirlo. A David nunca le ha vuelto nada roto; conoce a quien sí | Documental y Afirmado |
 
 ## Viaje del dolor
@@ -118,15 +118,20 @@ Fable propuso esta tabla al final de la entrevista. Al revisarla el 6 de diciemb
 | En la carretera | Coche propio cargado, furgoneta alquilada o conductor con furgoneta | Combustible, peajes y alquiler contra una recaudación de 200 € |
 | Montaje y prueba de sonido | Se monta lo compartido y cada banda pone lo suyo encima | Ajustes e incompatibilidades que se descubren allí |
 | El concierto | Cambios entre bandas en pocos minutos | Batería reajustada con prisa, ampli que no suena como en la prueba, combo ajeno |
-| Después del concierto | Desmontar y cargar. Quien presta se va el último | Vuelves tarde; desgaste invisible |
-| La noche fuera | Vehículo cargado en la calle o en un parking. En gira, a veces se descarga para pasar la noche | Miedo al robo de piezas únicas, sin seguro y sin nadie que responda. Si se descarga, más paliza |
+| Después del concierto | Desmontar y cargar. Quien presta se va el último | Vuelves tarde; desgaste invisible. Fuera de casa se hace tan tarde que las cocinas ya han cerrado, y la cena no siempre está cubierta |
+| La noche fuera | Vehículo cargado en la calle o en un parking, o equipo descargado en casa o en el local de alguien | Miedo al robo de piezas únicas, sin seguro y sin nadie que responda. Si se descarga, más paliza y una dependencia al día siguiente |
 | La vuelta | Descarga en el local | Más paliza |
 
 Cuando algo falla en ruta, lo que se hace hoy es tirar de la red de favores: llamadas y mensajes a conocidos en la siguiente ciudad hasta que alguien presta. Suele funcionar, pero no siempre. Afirmado.
 
-En el grupo de WhatsApp se habla también de horarios de prueba, alojamiento, parking y comida, y se hacen muchas bromas. Vivido. De ahí se deduce que el acuerdo sobre quién pone qué queda repartido entre el grupo y varias conversaciones privadas, sin un sitio único donde conste. Esto último es un Supuesto: David describió el canal, no dijo que le doliera.
+En el grupo de WhatsApp se habla también de horarios de prueba, alojamiento, parking y comida, y se hacen muchas bromas. El acuerdo final suele constar en el grupo, con una confirmación explícita. Vivido.
 
-En gira, la noche y la paliza se intercambian. Para no dormir con la furgoneta cargada se descarga y se vuelve a cargar, a veces en el local de ensayo de otra banda. Eso añade dos esfuerzos, una dependencia de un tercero y dos movimientos más del vehículo. Afirmado.
+Donde ha fallado es en las conversaciones privadas. En un concierto en Valencia, dos baterías no cerraron bien el detalle entre ellos: la batería que se compartía tenía una configuración particular, faltaron piezas y uno de los dos tuvo que volver al local a por ellas. La prueba de sonido se retrasó una hora. Vivido. Es un solo caso.
+
+La noche y la paliza se intercambian. Para no dormir con el vehículo cargado se descarga y se vuelve a cargar, en casa o en el local de ensayo de alguien de la otra banda. Eso añade dos esfuerzos, una dependencia de un tercero y dos movimientos más del vehículo. Vivido, desde los dos lados:
+
+- **Como banda que viaja.** En Alicante les ofrecieron dejar el equipo en casa de un miembro de la otra banda. La banda votó dejarlo en el coche, en el parking, porque les inspiró confianza y para no depender de nadie al día siguiente. Además se había hecho muy tarde.
+- **Como quien acoge.** Organizando un concierto en su ciudad, David alojó en su casa a una banda, que tuvo que dejar el equipo en el local de ensayo de David, en otro municipio.
 
 ## Dolores priorizados
 
@@ -150,7 +155,7 @@ Los dolores económicos son la factura de mover el equipo. Los de coordinación 
 | Nadie quiere poner la batería | Coordinación | Es el instrumento que se golpea y el más pesado de montar y cargar. Los baterías son «los que más incomodidades tocando sufren» | Afirmado y Documental |
 | Gestionarlo uno solo | Coordinación | «Duele mucho tener que gestionarlo uno sólo a través del préstamo y la buena voluntad» (`00-idea.md`). Recae en el músico que organiza | Vivido |
 | Desgaste invisible | Económico | Quien presta o transporta no sabe cuánto acorta eso la vida de su equipo: «el desgaste es invisible» | Vivido, sin cifra |
-| Sustos: rotura, compromiso que falla a última hora, avería en ruta, robo | Económico y coordinación | A David no le ha pasado; conoce a quien sí. A veces un miembro de la banda se queda sin tocar y el concierto sale degradado | Afirmado |
+| Sustos: rotura, compromiso que falla a última hora, avería en ruta, robo | Económico y coordinación | David ha vivido uno leve: faltaron piezas de una batería y la prueba se retrasó una hora. Conoce casos peores, en los que un miembro de la banda se queda sin tocar y el concierto sale degradado | El leve, Vivido. El resto, Afirmado |
 
 ### Costes candidatos: confirmados y descartados
 
@@ -166,7 +171,7 @@ La idea original mencionaba algunos costes y la discovery añadió otros para co
 | Seguro del equipo | Casi nadie lo tiene y no encaja: se conservan pocas facturas y muchas piezas son vintage, casi únicas | Vivido y Afirmado |
 | Límites de peso al volar | Descartado para este circuito. Quien vuela alquila instrumentos, los compra y los revende al terminar, o contrata un «360» con conductor, furgoneta y backline completo | Afirmado |
 | Quién paga si algo prestado se rompe | No confirmado. A David nunca le ha vuelto nada roto | Afirmado y Documental |
-| Fallos de última hora con la pieza prometida | No confirmado. La búsqueda documental no encontró ningún caso | Afirmado |
+| Fallos de última hora con una pieza que falta | Confirmado en un caso: una prueba de sonido retrasada una hora. La búsqueda documental no encontró ninguno | Vivido |
 | Avería del equipo por el transporte | No confirmado | Afirmado |
 | Avería del vehículo en ruta | No confirmado | Afirmado |
 | Robo de equipo | No confirmado como pérdida sufrida. Sí como miedo | Afirmado y Documental |
@@ -199,6 +204,7 @@ El resto de restricciones de David (tono underground pero fiable, móvil primero
 | H2 | Las reglas tácitas reparten quién carga, pero no reducen la carga total | Supuesto de Fable a partir de las reglas que describe David, que lo aceptó | Nada todavía |
 | H3 | Lo que no encaja se concreta en la semana anterior, «con suerte», pasa a ser cosa de quien viaja, y nadie busca fuera del cartel | Solo David. Vivido | Nada todavía |
 | H4 | El equipo ajeno cambia el sonido lo bastante como para que una banda prefiera cargar el suyo. Es peor con combos y más llevadero con cabezales | Solo David. Vivido | Nada todavía |
+| H16 | El acuerdo general consta en el grupo de WhatsApp. Lo que falla es el detalle técnico entre instrumentistas, que se habla en privado | Solo David. Vivido, en un solo caso | Un caso no hace regla |
 
 ### Sobre los dolores
 
@@ -206,8 +212,8 @@ El resto de restricciones de David (tono underground pero fiable, móvil primero
 |---|---|---|---|
 | H5 | La recaudación de un concierto de este circuito es de 200 € como mucho, y cualquier gasto de transporte se mide contra eso | Solo David. Vivido | Nada todavía |
 | H6 | Quien presta paga porteo, horas, vigilancia y un desgaste que no se ve, y nadie lo compensa. De ahí la reticencia, sobre todo con la batería | David, Vivido, y Documental | En el mismo foro hay quien lo vive sin conflicto |
-| H7 | La noche fuera con el vehículo cargado es el momento de mayor ansiedad. El robo es un riesgo temido más que sufrido, y el seguro no encaja. En gira se evita descargando el vehículo, a costa de más esfuerzo y de depender de un tercero | David: la ansiedad, Vivido; los robos y la descarga en gira, Afirmado. Documental para los robos | Los robos documentados son de bandas con prensa, no de este circuito. No hay ninguna cifra para España |
-| H8 | El arreglo casi nunca falla el mismo día: el dolor es crónico y previsible, no un susto | David, Vivido. La búsqueda documental no encontró ningún caso | David afirma que en su red sí hay fallos de última hora |
+| H7 | La noche fuera con el vehículo cargado es el momento de mayor ansiedad. El robo es un riesgo temido más que sufrido, y el seguro no encaja. Se puede evitar descargando el vehículo, a costa de más esfuerzo y de depender de un tercero | David: la ansiedad y la descarga, Vivido; los robos, Afirmado. Documental para los robos | En Alicante la banda prefirió dejar el coche cargado en el parking antes que descargar. Los robos documentados son de bandas con prensa, no de este circuito. No hay ninguna cifra para España |
+| H8 | El arreglo casi nunca falla el mismo día: el dolor es crónico y previsible, no un susto | David, Vivido. La búsqueda documental no encontró ningún caso | David vivió uno, con una hora de retraso en la prueba, y afirma que en su red hay más |
 | H9 | Cuando algo falla en ruta, la red de favores suele resolverlo, pero no siempre | David, Afirmado, y Documental | No se sabe con qué frecuencia no lo resuelve |
 
 ### Sobre a quién le pasa y cuánto
@@ -330,3 +336,5 @@ En cada pregunta Fable hizo una apuesta para que David la aceptara o la corrigie
 | 11 | ¿El problema es de las bandas del circuito autogestionado? | Sí, y no de «músicos de todo tipo» | Sí, y llega más arriba: hasta quien tiene un estatus alto |
 | 12 | ¿Puedes poner una persona real en cada perfil de probador? | Cuatro perfiles entre enero y marzo de 2027 | No hay tiempo para buscar a nadie más. Por ahora David es el único probador |
 | 13 | ¿Es este el entendimiento compartido? | El resumen de este documento | «Es así» |
+
+En la revisión del 6 de diciembre David añadió dos casos vividos que no habían salido en la entrevista: un fallo del mismo día, que matiza su respuesta a la pregunta 6, y la descarga nocturna del equipo. Están recogidos en el viaje del dolor y en H7, H8 y H16.

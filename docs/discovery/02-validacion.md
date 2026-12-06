@@ -1,6 +1,6 @@
 # Validación
 
-Qué se puede comprobar del problema descrito en `01-problema.md`, con quién y cuándo. No hubo entrevistas antes de construir, así que la validación solo puede ocurrir después del lanzamiento. Las hipótesis (H1 a H15) y las etiquetas de origen son las de ese documento.
+Qué se puede comprobar del problema descrito en `01-problema.md`, con quién y cuándo. No hubo entrevistas antes de construir, así que la validación solo puede ocurrir después del lanzamiento. Las hipótesis (H1 a H16) y las etiquetas de origen son las de ese documento.
 
 ## Resumen
 
@@ -79,6 +79,7 @@ Entre 3 y 5 personas de la red de David, una por perfil. Hoy son perfiles, no pe
 | H13. Una banda aceptaría tocar con equipo de otros | Qué piezas propias se quedan en casa cuando la banda sabe con tiempo y detalle qué hay en destino | Alguna pieza grande se queda en casa | Viaja lo mismo que antes | 0, solo para David, y 1 |
 | H14. Hay quien presta a quien no conoce | Si alguien presta a una banda que no conoce o que no comparte cartel con él | Ocurre al menos una vez sin que David medie | No ocurre, o solo entre conocidos | 1 |
 | H15. El dolor basta para cambiar la costumbre | Si en su segundo concierto vuelven a usar el MVP sin que nadie se lo recuerde | Lo usan | Vuelven a los mensajes de siempre | 0 y 1 |
+| H16. Falla el detalle entre instrumentistas, no el acuerdo general | Dónde nace cada desencaje o fallo: en el acuerdo del grupo o en el detalle hablado en privado | Nace en el detalle privado | Nace en el acuerdo general, o no hay fallos | 0 y 1 |
 
 Con 3 a 5 probadores estas señales orientan, no demuestran. Por eso no llevan umbrales numéricos.
 
