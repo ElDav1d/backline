@@ -2,7 +2,7 @@
 
 Qué problema quiere resolver backline (nombre provisional), a quién le ocurre y con qué certeza lo sabemos. Este documento interpreta `00-idea.md`, que sigue siendo la fuente, y se limita al problema: no propone solución, pantallas ni tecnología. Eso queda para la sesión 2.
 
-- **Fechas:** entrevista del 4 y 5 de diciembre de 2026.
+- **Fechas:** entrevista del 4 y 5 de diciembre de 2026, revisada por David el día 6.
 - **Método:** trece preguntas a David, de una en una, con Fable (un agente de IA, Claude Fable 5.2) como entrevistador y abogado del diablo. Además, una investigación documental breve en foros, prensa y webs de seguros.
 - **Fuente:** una sola persona, David. No hubo entrevistas con otros músicos.
 
@@ -15,6 +15,8 @@ Qué problema quiere resolver backline (nombre provisional), a quién le ocurre 
 1. Transportar lo que no encaja, descubierto tarde, contra una recaudación de 200 € como mucho. Es el más caro.
 2. La paliza de cargar, llevar y montar, que recae siempre en quien presta o en quien viaja. Es el más frecuente.
 3. La noche fuera con el vehículo cargado de piezas únicas y sin seguro. Es el que más ansiedad da.
+
+El segundo y el tercero se intercambian: en gira, la ansiedad de la noche se evita descargando el vehículo, a costa de más paliza.
 
 **Lo más incierto.** Hay tres supuestos sin ninguna evidencia a favor, y de ellos dependería cualquier intento de mover menos equipo: que una banda acepte tocar con equipo de otros (H13), que alguien preste a quien no conoce (H14) y que el dolor baste para cambiar una costumbre que funciona desde hace veinte años (H15).
 
@@ -106,33 +108,37 @@ El circuito, en palabras de David, es «oculto» y pasa por «lugares no profesi
 
 ## Viaje del dolor
 
-Fable propuso esta tabla al final de la entrevista y David no corrigió ninguna fila. Dos cosas son Supuestos: la primera fila, porque nadie confirmó que al cerrar la fecha no se hable de backline, y el canal de la segunda, porque David dijo cuándo se entera pero no por dónde.
+Fable propuso esta tabla al final de la entrevista. Al revisarla el 6 de diciembre de 2026, David confirmó la primera fila, describió el canal de la segunda y matizó la noche fuera. Las demás filas no las corrigió.
 
 | Momento | Qué pasa hoy | Qué duele |
 |---|---|---|
 | Al cerrar la fecha | El backline se da por supuesto según las reglas tácitas | Nada todavía, porque nadie lo concreta |
-| La semana anterior, con suerte | WhatsApp o llamada entre un músico de cada banda | Aparece lo que no encaja, y pasa a ser cosa de quien viaja |
+| La semana anterior, con suerte | Se crea un grupo de WhatsApp con todos los integrantes. Los detalles técnicos de cada instrumentista se llevan a conversaciones privadas, para no hacer ruido | Aparece lo que no encaja, y pasa a ser cosa de quien viaja |
 | El día, antes de salir | Carga en el local de ensayo | Paliza física; sales pronto de casa |
 | En la carretera | Coche propio cargado, furgoneta alquilada o conductor con furgoneta | Combustible, peajes y alquiler contra una recaudación de 200 € |
 | Montaje y prueba de sonido | Se monta lo compartido y cada banda pone lo suyo encima | Ajustes e incompatibilidades que se descubren allí |
 | El concierto | Cambios entre bandas en pocos minutos | Batería reajustada con prisa, ampli que no suena como en la prueba, combo ajeno |
 | Después del concierto | Desmontar y cargar. Quien presta se va el último | Vuelves tarde; desgaste invisible |
-| La noche fuera | Vehículo cargado en la calle o en un parking | Miedo al robo de piezas únicas, sin seguro y sin nadie que responda |
+| La noche fuera | Vehículo cargado en la calle o en un parking. En gira, a veces se descarga para pasar la noche | Miedo al robo de piezas únicas, sin seguro y sin nadie que responda. Si se descarga, más paliza |
 | La vuelta | Descarga en el local | Más paliza |
 
 Cuando algo falla en ruta, lo que se hace hoy es tirar de la red de favores: llamadas y mensajes a conocidos en la siguiente ciudad hasta que alguien presta. Suele funcionar, pero no siempre. Afirmado.
+
+En el grupo de WhatsApp se habla también de horarios de prueba, alojamiento, parking y comida, y se hacen muchas bromas. Vivido. De ahí se deduce que el acuerdo sobre quién pone qué queda repartido entre el grupo y varias conversaciones privadas, sin un sitio único donde conste. Esto último es un Supuesto: David describió el canal, no dijo que le doliera.
+
+En gira, la noche y la paliza se intercambian. Para no dormir con la furgoneta cargada se descarga y se vuelve a cargar, a veces en el local de ensayo de otra banda. Eso añade dos esfuerzos, una dependencia de un tercero y dos movimientos más del vehículo. Afirmado.
 
 ## Dolores priorizados
 
 ### Los tres que guían el MVP
 
-Los eligió David al final de la entrevista. Cuál es el más caro, el más frecuente y el que más ansiedad da lo asignó Fable, y David no lo corrigió.
+Los eligió David al final de la entrevista. Cuál es el más caro, el más frecuente y el que más ansiedad da lo asignó Fable, y David lo aceptó con un matiz: el segundo y el tercero se intercambian.
 
 | # | Dolor | Tipo | Por qué pesa | Origen |
 |---|---|---|---|---|
 | 1 | Transportar lo que no encaja. Es el más caro | Económico, con origen en la coordinación | Lo que no encaja aparece la semana anterior y pasa a quien viaja. Vehículo, combustible, peajes y parking se pagan con una recaudación de 200 € como mucho: «todo pesa» | Vivido |
-| 2 | La paliza de la ida y la vuelta. Es el más frecuente | Esfuerzo y tiempo, con origen en el reparto | Cargar en el local, montar, desmontar y devolver. Sales pronto y vuelves tarde. Ocurre también tocando en casa, a quien presta, y nadie lo compensa | Vivido |
-| 3 | La noche fuera con el vehículo cargado. Es el que más ansiedad da | Ansiedad y riesgo económico | Piezas vintage casi únicas, sin seguro y casi sin facturas, en la calle o en un parking que no responde | La ansiedad, Vivido. Los robos, Afirmado y Documental |
+| 2 | La paliza de la ida y la vuelta. Es el más frecuente | Esfuerzo y tiempo, con origen en el reparto | Cargar en el local, montar, desmontar y devolver. Sales pronto y vuelves tarde. Ocurre también tocando en casa, a quien presta, y nadie lo compensa. En gira se multiplica: «las palizas son dolor inevitable y exponencial» | Vivido |
+| 3 | La noche fuera con el vehículo cargado. Es el que más ansiedad da | Ansiedad y riesgo económico | Piezas vintage casi únicas, sin seguro y casi sin facturas, en la calle o en un parking que no responde. La ansiedad existe salvo que se cambie por esfuerzo extra, descargando el vehículo | La ansiedad, Vivido. Los robos, Afirmado y Documental |
 
 Los dolores económicos son la factura de mover el equipo. Los de coordinación deciden cuánto se mueve y quién lo paga: el acuerdo tardío hace viajar piezas que quizá no hacía falta llevar, y las reglas tácitas cargan el esfuerzo siempre sobre los mismos.
 
@@ -200,7 +206,7 @@ El resto de restricciones de David (tono underground pero fiable, móvil primero
 |---|---|---|---|
 | H5 | La recaudación de un concierto de este circuito es de 200 € como mucho, y cualquier gasto de transporte se mide contra eso | Solo David. Vivido | Nada todavía |
 | H6 | Quien presta paga porteo, horas, vigilancia y un desgaste que no se ve, y nadie lo compensa. De ahí la reticencia, sobre todo con la batería | David, Vivido, y Documental | En el mismo foro hay quien lo vive sin conflicto |
-| H7 | La noche fuera con el vehículo cargado es el momento de mayor ansiedad. El robo es un riesgo temido más que sufrido, y el seguro no encaja | David: la ansiedad, Vivido; los robos, Afirmado. Documental para los robos | Los robos documentados son de bandas con prensa, no de este circuito. No hay ninguna cifra para España |
+| H7 | La noche fuera con el vehículo cargado es el momento de mayor ansiedad. El robo es un riesgo temido más que sufrido, y el seguro no encaja. En gira se evita descargando el vehículo, a costa de más esfuerzo y de depender de un tercero | David: la ansiedad, Vivido; los robos y la descarga en gira, Afirmado. Documental para los robos | Los robos documentados son de bandas con prensa, no de este circuito. No hay ninguna cifra para España |
 | H8 | El arreglo casi nunca falla el mismo día: el dolor es crónico y previsible, no un susto | David, Vivido. La búsqueda documental no encontró ningún caso | David afirma que en su red sí hay fallos de última hora |
 | H9 | Cuando algo falla en ruta, la red de favores suele resolverlo, pero no siempre | David, Afirmado, y Documental | No se sabe con qué frecuencia no lo resuelve |
 
