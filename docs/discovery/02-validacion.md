@@ -4,10 +4,10 @@ Qué se puede comprobar del problema descrito en `01-problema.md`, con quién y 
 
 ## Resumen
 
-- **Hoy el único probador es David.** No tiene tiempo de buscar a nadie más, y el producto es ante todo un ejercicio de producto y un escaparate profesional, sin lanzamiento comercial comprometido.
+- **Hoy el único probador es David.** Es un proyecto personal con plazo propio, un MVP antes del 31 de diciembre de 2026, y ahora no tiene tiempo de buscar a nadie más.
 - **El problema no quedará validado tras el lanzamiento.** Un solo probador, que además es quien ha definido el problema, no basta. Lo que sí se puede comprobar es si el MVP sirve para sus casos reales.
 - **Las tres hipótesis más arriesgadas necesitan a otros músicos.** H13, H14 y H15 tratan de lo que harían otras personas, y solo se pueden comprobar en una fase que hoy no está comprometida.
-- **El plan queda escrito** para que, si David decide lanzarlo de verdad, no haya que improvisarlo.
+- **El plan queda escrito** para que, si David decide lanzarlo a otros músicos, no haya que improvisarlo.
 
 ## Fase 0: David solo
 
@@ -39,7 +39,7 @@ La línea base es el recuerdo de David, no una medición.
 
 ## Fase 1: otros músicos, condicional
 
-No está comprometida ni tiene fecha. Empieza solo si David decide lanzar el producto de verdad y tiene tiempo para reclutar.
+No está comprometida ni tiene fecha. Empieza solo si David decide lanzar el producto a otros músicos y tiene tiempo para reclutar.
 
 ### A quién se le da
 
@@ -86,7 +86,7 @@ Con 3 a 5 probadores estas señales orientan, no demuestran. Por eso no llevan u
 
 1. **Nadie deja nada en casa.** Si las bandas que saben con tiempo qué hay en destino siguen cargando lo mismo, H13 cae. La promesa de que el equipo viaje menos se abandona, y hay que elegir otro de los tres dolores o parar.
 2. **Nadie presta fuera de su círculo.** Si el préstamo solo ocurre entre conocidos del mismo cartel, H14 cae. Nada de lo que se construya puede contar con equipo de fuera del cartel.
-3. **Vuelven a los mensajes de siempre.** Si en el segundo concierto nadie usa el MVP sin que se lo recuerden, H15 cae. El dolor no justifica un producto y esto se queda en escaparate.
+3. **Vuelven a los mensajes de siempre.** Si en el segundo concierto nadie usa el MVP sin que se lo recuerden, H15 cae. El dolor no justifica seguir construyendo.
 4. **Los tres dolores de David no son los de los demás.** Si un batería o una banda de gira ponen por delante otros dolores, hay que rehacer las prioridades de `01-problema.md` antes de construir más.
 5. **No hay segundo uso por falta de conciertos.** Si en tres meses casi ningún probador da un segundo concierto, H12 se confirma en su peor versión: el problema es real pero demasiado infrecuente para sostener un producto.
 

@@ -31,7 +31,7 @@ Cada afirmación lleva su origen. Nada de lo que sigue está contrastado con una
 
 **Sesgo declarado.** David es músico de este circuito y a veces organiza conciertos. Su última gira es antigua y no es batería. Lo que sabe de giras largas, robos, averías y fallos de última hora se lo han contado.
 
-**Para qué es esto.** A fecha de hoy el producto es un ejercicio de producto y un escaparate profesional de David, sin lanzamiento comercial comprometido. `02-validacion.md` explica qué implica eso para la validación.
+**Estado del proyecto.** Es un proyecto personal de David, con plazo propio: un MVP antes del 31 de diciembre de 2026. Hoy no tiene usuarios fuera de él, y la validación con otros músicos es una fase condicional, descrita en `02-validacion.md`.
 
 **Citas.** Las citas de David proceden de la entrevista, con las erratas de tecleo corregidas. Las de `00-idea.md` se copian tal cual.
 
@@ -322,5 +322,5 @@ En cada pregunta Fable hizo una apuesta para que David la aceptara o la corrigie
 | 9 | ¿Qué duele en el cambio entre bandas? | La batería, por sus ajustes | La batería, pero porque se golpea y pesa montarla. El combo ajeno es el peor caso |
 | 10 | ¿Es este el viaje del dolor, y estos los tres que destacan? | Equipo ajeno, transporte y noche fuera | Cambió el primero por las palizas de la ida y la vuelta |
 | 11 | ¿El problema es de las bandas del circuito autogestionado? | Sí, y no de «músicos de todo tipo» | Sí, y llega más arriba: hasta quien tiene un estatus alto |
-| 12 | ¿Puedes poner una persona real en cada perfil de probador? | Cuatro perfiles entre enero y marzo de 2027 | No hay tiempo. David es el único probador y esto es una práctica |
+| 12 | ¿Puedes poner una persona real en cada perfil de probador? | Cuatro perfiles entre enero y marzo de 2027 | No hay tiempo para buscar a nadie más. Por ahora David es el único probador |
 | 13 | ¿Es este el entendimiento compartido? | El resumen de este documento | «Es así» |
