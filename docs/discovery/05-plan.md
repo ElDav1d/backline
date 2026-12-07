@@ -18,7 +18,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | 3. Stack y arquitectura | Hecho. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador, el idioma del código y que el inglés no entra. Quedan como provisionales Python 3.14, Pydantic, los tipos generados del contrato y PostgreSQL 18 |
 | 4. Identidad y avisos | Hecho. El canal es el correo, se envía desde una cuenta nueva, entran los avisos que salen de un hecho y un trato se puede cancelar |
 | 5. Regla de aprendizaje | Hecho. En el front David dirige y revisa. En el servidor Fable escribe las especificaciones, que son tablas, y David las revisa y hace un cambio a mano antes de aprobarlas. Las fechas de las cuatro defensas sin agente se ponen en el bloque 8 |
-| 6. Sistema de diseño y Figma | En curso |
+| 6. Sistema de diseño y Figma | En curso. Sin preguntas todavía. El primer paso es que David conecte Figma, para comprobar su plan y su asiento y probar si se puede escribir desde la sesión |
 | 7. Entorno de agentes | Pendiente |
 | 8. Configuración, especificación y tickets | Pendiente |
 
