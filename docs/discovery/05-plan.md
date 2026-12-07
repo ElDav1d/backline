@@ -18,7 +18,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | 3. Stack y arquitectura | Hecho. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador, el idioma del código y que el inglés no entra. Quedan como provisionales Python 3.14, Pydantic, los tipos generados del contrato y PostgreSQL 18 |
 | 4. Identidad y avisos | Hecho. El canal es el correo, se envía desde una cuenta nueva, entran los avisos que salen de un hecho y un trato se puede cancelar |
 | 5. Regla de aprendizaje | Hecho. En el front David dirige y revisa. En el servidor Fable escribe las especificaciones, que son tablas, y David las revisa y hace un cambio a mano antes de aprobarlas. Las fechas de las cuatro defensas sin agente se ponen en el bloque 8 |
-| 6. Sistema de diseño y Figma | En curso. Sin preguntas todavía. El primer paso es que David conecte Figma, para comprobar su plan y su asiento y probar si se puede escribir desde la sesión |
+| 6. Sistema de diseño y Figma | En curso |
 | 7. Entorno de agentes | Pendiente |
 | 8. Configuración, especificación y tickets | Pendiente |
 
@@ -118,12 +118,12 @@ Comprobado en la ayuda y en la documentación para desarrolladores de Figma, sal
 | Quién puede escribir | Los planes Professional, Education, Organization y Enterprise, con permiso de edición en el archivo. El plan gratuito, Starter, no está en la lista |
 | Con qué asiento | Con asiento Dev se escribe en los borradores propios. Para escribir fuera de los borradores hace falta asiento Full |
 | Qué cuesta escribir | Está en beta y es gratis mientras dure. Figma avisa de que será de pago por uso, sin precio |
-| Límite de lecturas | Asientos View y Collab, en cualquier plan: 20 llamadas al mes. Asientos Dev y Full en Professional: 200 al día y 10 por minuto. En Starter no hay asientos Dev ni Full |
+| Límite de lecturas | Asientos View y Collab, en cualquier plan: 20 llamadas al mes. Asientos Dev y Full en Professional: 200 al día y 10 por minuto. En el plan Starter la casilla de los asientos Dev y Full está vacía, y la página lo resume como «Starter plan (20 per month)» |
 | Qué cuenta para el límite | Las herramientas que leen. Están exentas las que escriben, y Figma nombra cuatro como ejemplo: `create_new_file`, `generate_figma_design`, `add_code_connect_map` y `whoami`. La herramienta general de escritura, `use_figma`, no está en esa lista de ejemplos |
 | Qué puede crear `use_figma` | Páginas, marcos, componentes, variantes, variables, estilos y texto, con auto layout |
 | Qué no puede | Añadir imágenes por sí sola. Usar tipografías que solo están instaladas en el ordenador: tienen que estar subidas a la cuenta de Figma |
 | Capturas | `get_screenshot` y `download_assets` son lecturas: cuentan para el límite |
-| Precio del asiento en Professional | Full, 16 dólares al mes. Dev, 12 dólares al mes. Sin comprobar si es el precio con pago mensual o con pago anual |
+| Precio del asiento en Professional | Full, 16 dólares al mes. Dev, 12. Collab, 3. La página tiene un selector entre pago mensual y anual y no dice a cuál corresponden esas cifras |
 
 Qué implica, a falta de probarlo con la cuenta de David:
 
@@ -1020,7 +1020,24 @@ Fijado por Fable como provisional. El detalle es del bloque 7.
 
 ## Sistema de diseño y flujo de Figma
 
-Pendiente.
+En curso: es el bloque 6.
+
+### El punto de partida en Figma
+
+Comprobado el 7 de diciembre con la cuenta de David, que conectó Figma a esta sesión. La herramienta `whoami` no gasta lecturas.
+
+| Qué | Lo que hay |
+|---|---|
+| Plan | Starter, el gratuito |
+| Asiento | Full, como administrador de su propio equipo |
+
+Lo que implica, según la documentación de Figma:
+
+- **Leer: 20 llamadas al mes.** Cada vez que Fable mira lo que ha dibujado gasta una, y guardar una captura en el repositorio gasta otra. Con unas doce bases, sus estados y dos temas, 20 no llegan.
+- **Escribir: sin comprobar.** La documentación deja el plan gratuito fuera de la lista de los que pueden. Falta probarlo, y probarlo es gratis.
+- **Con el plan Professional y un asiento Full,** las lecturas pasan a 200 al día. Son 16 dólares al mes, o algo más si esa cifra es la del pago anual.
+
+Decisión abierta: pagar o no un mes de Professional. Se decide después de la prueba de escritura, que necesita el permiso de David porque crea un archivo en sus borradores.
 
 ## Entorno de agentes y su deuda
 
@@ -1069,3 +1086,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 39 | ¿Las especificaciones son tablas de datos que salen de preguntarte regla a regla, con un ejecutor que las lee? | Sí. Una fila se lee sin saber Python, cambiar una regla es cambiar una fila, y un agente no puede debilitar un test que solo lee una tabla | «Sí, me parece interesante». Y trajo una propuesta de otra sesión suya de Claude, preguntando si era lo mismo |
 | 40 | ¿Se añade el compromiso de esa otra propuesta: antes de aprobar cada especificación David hace un cambio a mano, y la CI comprueba que hay un commit suyo hecho fuera de una sesión de agente? | Sí. No es lo que Fable proponía: lo completa. Con dos correcciones a cómo se comprueba, porque git no sabe quién teclea | «Sí, lo compro» |
 | 41 | ¿Son estas las tres consultas de eventos? Cuántos «se busca» reciben respuesta, cuántas respuestas elegidas acaban en trato y cuántos tratos se cumplen o se cancelan | Sí. Cada una contesta a una hipótesis que hoy no tiene ningún dato: H17 y H20, H22 y H21 | «Sí, lo compro». Y preguntó cuántos bloques quedan: tres |
+| 42 | ¿Se crea un archivo de prueba en los borradores de Figma de David, para saber si escribir funciona con su plan gratuito? | Sí. Es gratis y decide si hay que pagar. David tiene el plan Starter con asiento Full: 20 lecturas al mes, y la documentación no lo cuenta entre los planes que escriben | Pendiente |
