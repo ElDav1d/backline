@@ -1055,13 +1055,48 @@ Hecha el 7 de diciembre, con permiso de David, en un archivo de prueba de sus bo
 
 ### Con qué plan se diseña
 
-Propuesta de Fable, pendiente de la pregunta 43: empezar con el plan gratuito.
+Aceptado «de momento» en la pregunta 43: se empieza con el plan gratuito de Figma. David: «parece buena idea para salir del paso». No es un cierre.
 
-- **Los tokens mandan desde el repositorio.** Un fichero con las dos capas y los dos temas es la fuente. Fable lo vuelca a las variables de Figma, y no al revés.
-- **Figma enseña un tema cada vez.** El otro se fotografía cambiando los valores, como en la prueba. La foto del contrato lleva los dos.
-- **Casi no se gastan lecturas.** Las capturas salen de la herramienta de escritura, y lo que Fable necesita saber del archivo lo devuelve esa misma herramienta.
-- **Lo que se pierde:** ver los dos temas a la vez en Figma, y tener modos de verdad.
-- **Decisión abierta:** pagar un mes del plan Professional, 16 dólares o algo más. **Fecha tope:** el momento en que se toque un límite o el cambio de valores estorbe. Se nota en la primera sesión de diseño.
+- **Decisión abierta:** pagar un mes del plan Professional, 16 dólares o algo más, o pasar al plan B.
+- **Fecha tope:** el momento en que se toque un límite o el modo único estorbe. Se nota en la primera sesión de diseño.
+
+### La dirección de los tokens: de Figma al repositorio
+
+Fable había propuesto lo contrario: que el fichero del repositorio mandara y se volcara a Figma. David lo corrigió: los tokens van en la otra dirección. Tiene razón, y además es lo que pide la propia idea de la foto del contrato.
+
+- **Figma es la fuente.** Ahí se decide, conversando o tocando a mano.
+- **La foto lleva los tokens.** En cada foto, Fable saca de Figma todas las variables y las escribe en un fichero del repositorio. De ese fichero salen las propiedades de CSS.
+- **Ese fichero no se edita a mano.** Solo cambia en una PR de foto, con la misma protección que las especificaciones.
+- **Por qué Fable lo había invertido:** para no gastar lecturas y para esquivar el modo único. Las dos cosas se resuelven de otra forma.
+  - Las variables se leen con la misma herramienta que escribe, que devuelve lo que se le pida. Comprobado en la prueba.
+  - Los dos temas viven en Figma como dos colecciones con los mismos nombres, una por tema, sobre una tercera con los valores primitivos. Los componentes se enlazan a una. Para fotografiar la otra se cambian los valores y se restauran, como en la prueba.
+- **Si se pasa al plan de pago,** las dos colecciones se funden en una con dos modos.
+
+### Si Figma no da de sí: el plan B y el plan C
+
+Propuesta de Fable, pendiente de la pregunta 44. David pidió un plan B y un plan C, y preguntó si hay otra aplicación de diseño con llamadas gratuitas, «un Figma para pobres, o para estudiantes».
+
+Comprobado el 7 de diciembre en la página de cada producto:
+
+| Opción | Lo gratuito | La pega |
+|---|---|---|
+| Figma para estudiantes: el plan Education | Da el plan Professional gratis, un año a estudiantes de enseñanza superior y seis meses a los de un curso o bootcamp aprobado | Hay que estar matriculado. La formación por cuenta propia no cuenta, y los cursos los verifica quien los imparte. No es para uso comercial |
+| Penpot, de código abierto | El plan gratuito se anuncia sin límites. Su servidor MCP es «gratuito y abierto», con llamadas ilimitadas, y lee, edita y crea. Los tokens son nativos, con conjuntos y temas, y se exportan en JSON | Sin probar aquí. La página no dice si el MCP escribe tokens ni si devuelve capturas |
+| Paper | 100 llamadas de MCP a la semana | Pocas: la prueba de hoy gastó ocho. El plan de pago son 16 dólares al mes con pago anual |
+| pen.dev, antes Pencil | Llamadas ilimitadas, con variables, temas y componentes. Los ficheros son locales | Solo 5 días al mes diseñando con un agente. El plan de pago son 16 dólares al mes |
+
+La propuesta:
+
+| Plan | Qué es | Cuándo entra |
+|---|---|---|
+| A | Figma gratuito, como en la prueba | Ya |
+| B | Penpot. Tiene temas de verdad sin pagar, así que los dos temas quedarían mejor que en Figma gratuito | Si se toca un límite de Figma o el modo único estorba, y David no quiere pagar el mes |
+| C | Prototipos en código: HTML y CSS con los tokens, en una carpeta aparte que no se despliega, fotografiados con Playwright | Si ninguna herramienta de diseño aguanta |
+
+- **El plan B se prueba antes de necesitarlo.** Media hora en primer plano, con la misma prueba de hoy: crear, enlazar tokens, cambiar de tema y sacar una captura. La cuenta de Penpot la crea David. Sin esa prueba, el plan B es una esperanza.
+- **Lo que cuesta cambiar a mitad.** La foto del contrato no cambia de formato: capturas, tokens y ficha. Lo ya diseñado en Figma se queda como está, fotografiado. Lo nuevo se diseña en la otra herramienta.
+- **El plan C cumple la regla** de que sin prototipo no hay código, siempre que el prototipo viva aparte y no sea el componente.
+- **El plan Education** solo vale si David está matriculado en algo que Figma acepte.
 
 ## Entorno de agentes y su deuda
 
@@ -1111,4 +1146,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 40 | ¿Se añade el compromiso de esa otra propuesta: antes de aprobar cada especificación David hace un cambio a mano, y la CI comprueba que hay un commit suyo hecho fuera de una sesión de agente? | Sí. No es lo que Fable proponía: lo completa. Con dos correcciones a cómo se comprueba, porque git no sabe quién teclea | «Sí, lo compro» |
 | 41 | ¿Son estas las tres consultas de eventos? Cuántos «se busca» reciben respuesta, cuántas respuestas elegidas acaban en trato y cuántos tratos se cumplen o se cancelan | Sí. Cada una contesta a una hipótesis que hoy no tiene ningún dato: H17 y H20, H22 y H21 | «Sí, lo compro». Y preguntó cuántos bloques quedan: tres |
 | 42 | ¿Se crea un archivo de prueba en los borradores de Figma de David, para saber si escribir funciona con su plan gratuito? | Sí. Es gratis y decide si hay que pagar. David tiene el plan Starter con asiento Full: 20 lecturas al mes, y la documentación no lo cuenta entre los planes que escriben | «Sí, pruébalo». Salió mejor de lo que decía la documentación: escribe y devuelve capturas. No admite un segundo modo en las variables |
-| 43 | ¿Se empieza a diseñar con el plan gratuito de Figma, y solo se paga un mes si se toca un límite? | Sí. Los tokens mandan desde el repositorio, y el segundo tema se fotografía cambiando los valores de las variables | Pendiente |
+| 43 | ¿Se empieza a diseñar con el plan gratuito de Figma, y solo se paga un mes si se toca un límite? | Sí. Los tokens mandan desde el repositorio, y el segundo tema se fotografía cambiando los valores de las variables | «De momento parece buena idea para salir del paso». Y corrigió la dirección: los tokens deberían ir de Figma al repositorio. Fable le dio la razón. Pidió un plan B y un plan C, y preguntó si existe «un Figma para pobres, o estudiantes» |
+| 44 | ¿El plan B es Penpot, probado media hora antes de necesitarlo, y el plan C son prototipos en código? | Sí. Penpot es gratuito, sin límite de llamadas y con temas de verdad. Paper y pen.dev limitan demasiado en su plan gratuito. El plan de estudiantes de Figma exige estar matriculado | Pendiente |
