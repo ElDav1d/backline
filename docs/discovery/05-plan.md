@@ -1100,9 +1100,64 @@ Comprobado el 7 de diciembre en la página de cada producto:
 | Paper | 100 llamadas de MCP a la semana | Pocas: la prueba de hoy gastó ocho. El plan de pago son 16 dólares al mes con pago anual |
 | pen.dev, antes Pencil | Llamadas ilimitadas, con variables, temas y componentes. Los ficheros son locales | Solo 5 días al mes diseñando con un agente. El plan de pago son 16 dólares al mes |
 
+### Las bases del sistema de diseño
+
+Propuesta de Fable, pendiente de la pregunta 46. Dos reglas la ordenan:
+
+- **Una base entra solo si la pide una pantalla del núcleo.** Ninguna «por si acaso».
+- **Una base no sabe nada del dominio.** No conoce tratos ni piezas. Lo que junta bases para enseñar un trato es una vista de su recorrido, y vive allí.
+
+Antes de las bases van los cimientos: los tokens, en dos capas y dos temas. Son los tres papeles de color de `04-direccion-visual.md`, la tipografía con sus dos voces, los espacios, los tamaños y las formas.
+
+| # | Base | Qué pantalla la pide | Sus estados |
+|---|---|---|---|
+| 1 | Texto y estructura de página | Todas. Las dos voces tipográficas, los títulos y el espaciado entre bloques | |
+| 2 | Pictogramas | Volver, añadir, compartir, llamar, dirección, sin cobertura. Pocos, propios y siempre con su texto | |
+| 3 | Botón y enlace | Todas | Reposo, foco, pulsado, deshabilitado y esperando |
+| 4 | Campo de texto | Crear la hoja, responder, identificarse. Incluye el área de texto, el importe y el código de 6 cifras | Vacío, con contenido, foco, con error y deshabilitado |
+| 5 | Selector | Qué banda pone una pieza, la ciudad | Los mismos |
+| 6 | Opciones: una entre varias, y casillas | «Nos vale» o «traemos lo nuestro», el resultado, qué bandas usan una pieza | Sin marcar, marcada, foco, con error y deshabilitada |
+| 7 | Fecha y hora | El día, la fecha límite, los horarios | Los del campo de texto |
+| 8 | Etiqueta de estado | La hoja, el trato, el tablón. Una palabra y una forma, y el color solo refuerza | Uno por estado, con y sin tensión |
+| 9 | Fila de lista | Una pieza en la hoja, un concierto en la lista, un «se busca» en el tablón, una respuesta recibida | Reposo, foco y pulsada |
+| 10 | Aviso | «Sin cobertura», «guardado», un error, la espera mientras despierta la API | Información, tensión y error |
+| 11 | Dato con su rótulo | La hora, la dirección y el teléfono, en grande, en la vista del día y en el trato | |
+| 12 | Barra de página | La cabecera con volver y, abajo, las acciones al alcance del pulgar | Con una acción y con dos |
+
+- **Son doce, como en la estimación del bloque 2.** Cada una es un ticket de agente, con su foto del contrato delante.
+- **El componente de referencia es el botón.** Es el que se hace en primer plano con David. Tiene todos los estados, se prueba su interacción y lo usan todas las pantallas.
+- **La etiqueta de estado recibe la palabra y la forma desde fuera.** Qué palabra corresponde a cada estado de un trato lo decide el recorrido, no la base.
+
+Lo que se queda fuera, y por qué:
+
+| No entra | Por qué | Qué se hace en su lugar |
+|---|---|---|
+| Diálogo modal | Es de los componentes más difíciles de hacer accesibles | Confirmar es un paso propio: una pantalla, una pregunta |
+| Aviso que desaparece solo | Nada caduca: es una regla de la dirección visual | El aviso se queda hasta que deja de ser cierto |
+| Esqueleto de carga animado | Ningún movimiento que no informe | El aviso de espera, con texto |
+| Pestañas, acordeón, menú desplegable, tabla, paginación | Ninguna pantalla del núcleo los pide | Listas, y una pregunta por pantalla |
+| Texto emergente al pasar el ratón | Se usa con el pulgar | El texto está siempre a la vista |
+
+Lo que no es una base aunque se diseñe: la tarjeta pública del «se busca», el resumen de un trato, la lista de piezas de la hoja y el mensaje para enviar a mano. Son vistas de su recorrido, hechas con bases.
+
+El orden de diseño:
+
+| Sesión | Qué se diseña | Para qué va primero |
+|---|---|---|
+| 0 | La evaluación de la herramienta | Sin ella no hay sesión 1 |
+| 1 | Los tokens en los dos temas, con el contraste medido, y el botón y el enlace | Todo lo demás se enlaza a los tokens, y el botón es la referencia |
+| 2 | La etiqueta de estado, la fila de lista, el dato y el aviso | Son lo que pide la hoja, que es el primer recorrido |
+| 3 | El campo, el selector, las opciones, la fecha y hora, la barra de página y los pictogramas | Los formularios |
+| Después | Las pantallas, recorrido a recorrido: la hoja, el «se busca» con su respuesta y su tarjeta, el trato, la identidad, la lista de conciertos, el tablón y la consulta sin cobertura | En el orden de los hitos |
+
+Dos cosas que la primera sesión tiene que resolver:
+
+- **Las dos familias tipográficas.** Tienen que ser libres, servirse desde el propio producto y pesar poco.
+- **La palabra del estado cuando un trato se cancela.** `04-direccion-visual.md` dice «Falló» y el glosario dice ahora «cancelado».
+
 ### La evaluación de Penpot
 
-Propuesta de Fable, pendiente de la pregunta 45. La pidió David: funcional y de migrabilidad a Figma.
+Decidido en la pregunta 45: se hace el martes 8, en primer plano, antes de la primera sesión de diseño. David: «sí, mañana». La pidió él: funcional y de migrabilidad a Figma.
 
 Lo que ya se sabe de su servidor MCP, comprobado el 7 de diciembre en la documentación de Penpot:
 
@@ -1202,4 +1257,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 42 | ¿Se crea un archivo de prueba en los borradores de Figma de David, para saber si escribir funciona con su plan gratuito? | Sí. Es gratis y decide si hay que pagar. David tiene el plan Starter con asiento Full: 20 lecturas al mes, y la documentación no lo cuenta entre los planes que escriben | «Sí, pruébalo». Salió mejor de lo que decía la documentación: escribe y devuelve capturas. No admite un segundo modo en las variables |
 | 43 | ¿Se empieza a diseñar con el plan gratuito de Figma, y solo se paga un mes si se toca un límite? | Sí. Los tokens mandan desde el repositorio, y el segundo tema se fotografía cambiando los valores de las variables | «De momento parece buena idea para salir del paso». Y corrigió la dirección: los tokens deberían ir de Figma al repositorio. Fable le dio la razón. Pidió un plan B y un plan C, y preguntó si existe «un Figma para pobres, o estudiantes» |
 | 44 | ¿El plan B es Penpot, probado media hora antes de necesitarlo, y el plan C son prototipos en código? | Sí. Penpot es gratuito, sin límite de llamadas y con temas de verdad. Paper y pen.dev limitan demasiado en su plan gratuito. El plan de estudiantes de Figma exige estar matriculado | Pendiente. No está matriculado en nada. Le preocupa quedarse sin llamadas enseguida, y pide que dibuje Fable: él dirige. Autorizó terminar la prueba de aguante, y Figma cortó en la llamada 21. La pregunta se rehízo: pagar un mes de Figma, o Penpot. Respuesta: «no vamos a pagar por diseñar: hay que evaluar Penpot, no solo a nivel funcional sino también su migrabilidad a Figma, si cambiásemos de opinión» |
-| 45 | ¿Se evalúa Penpot en primer plano con una prueba de 45 minutos, y si no pasa se diseña con prototipos en código? | Sí. Seis comprobaciones; las que deciden son ver lo dibujado y aguantar 40 llamadas. Migrar a Figma sería redibujar desde la foto del contrato, no convertir | Pendiente |
+| 45 | ¿Se evalúa Penpot en primer plano con una prueba de 45 minutos, y si no pasa se diseña con prototipos en código? | Sí. Seis comprobaciones; las que deciden son ver lo dibujado y aguantar 40 llamadas. Migrar a Figma sería redibujar desde la foto del contrato, no convertir | «Sí, mañana» |
+| 46 | ¿Son estas las doce bases, con el botón como componente de referencia y este orden de diseño? | Sí. Entran solo las que pide una pantalla del núcleo y ninguna sabe nada del dominio. Se quedan fuera el diálogo modal, el aviso que desaparece solo y el esqueleto animado | Pendiente |
