@@ -1055,21 +1055,25 @@ Hecha el 7 de diciembre, con permiso de David, en un archivo de prueba de sus bo
 
 Una prueba de aguante, a medias. David temía quedarse sin llamadas enseguida, y Fable lanzó 20 llamadas seguidas de captura para ver si el límite saltaba. Lo hizo sin pedirle permiso antes, y el sistema de permisos de la sesión cortó 7 de ellas. Fable paró ahí.
 
+David autorizó después las 6 llamadas que faltaban. El resultado:
+
 | Qué | Cuántas |
 |---|---|
-| Llamadas a Figma que han funcionado hoy, de todo tipo | 22 |
-| De ellas, con la herramienta de escritura y captura | 15 |
-| Veces que Figma ha dicho que se ha llegado al límite | Ninguna |
+| Llamadas con la herramienta de escritura que han funcionado | 20 |
+| La llamada número 21 | Rechazada por Figma: «You've reached the Figma MCP tool call limit on the Starter plan» |
+| Otras llamadas que han funcionado y no han contado: identificarse, crear el archivo, abrir la sesión y leer las guías | 7 |
 
-- **Lo que enseña:** el límite de 20 al mes no cuenta todas las llamadas. Si las contara, ya habría saltado.
-- **Lo que falta:** pasar de 20 con la herramienta de escritura sola. Faltan 6 llamadas, y las decide David.
+- **El plan gratuito da 20 llamadas con la herramienta que lo hace todo:** dibujar, leer el archivo y capturar. La documentación decía que las herramientas de escritura no contaban. En este plan cuentan.
+- **Con 20 no se diseña.** Un componente con sus estados gasta más que eso.
+- **El cupo de este mes ya está gastado.** Lo gastó la prueba. Habría durado lo mismo en la primera sesión de diseño.
+- **Sin comprobar:** cuándo se renueva el cupo, y si en el plan Professional esas llamadas cuentan para sus 200 al día.
 
 ### Con qué plan se diseña
 
-Aceptado «de momento» en la pregunta 43: se empieza con el plan gratuito de Figma. David: «parece buena idea para salir del paso». No es un cierre.
+En la pregunta 43 David aceptó «de momento» empezar con el plan gratuito de Figma: «parece buena idea para salir del paso». La prueba de aguante lo ha descartado el mismo día: el plan gratuito da 20 llamadas.
 
-- **Decisión abierta:** pagar un mes del plan Professional, 16 dólares o algo más, o pasar al plan B.
-- **Fecha tope:** el momento en que se toque un límite o el modo único estorbe. Se nota en la primera sesión de diseño.
+- **Decisión abierta, y ya toca:** pagar un mes del plan Professional, 16 dólares o algo más, o diseñar con otra herramienta. Es la pregunta 44.
+- **Fecha tope:** la primera sesión de diseño.
 
 ### La dirección de los tokens: de Figma al repositorio
 
@@ -1124,7 +1128,7 @@ Pendiente. Los que ya se ven antes de preguntar:
 
 | Riesgo | De dónde sale |
 |---|---|
-| Diseñar en Figma conversando puede exigir un plan de pago | La escritura por MCP no aparece en el plan gratuito |
+| Diseñar en Figma conversando exige un plan de pago | Confirmado el 7 de diciembre: el plan gratuito escribe, pero solo da 20 llamadas |
 | El servicio gratuito tarda un minuto en despertar | Una demo de dos minutos y un «se busca» abierto por un desconocido no aguantan esa espera |
 | Sin dominio propio no hay correo a terceros | El proveedor de correo gratuito solo entrega a la dirección de la cuenta |
 | Nada impide por norma un push a `main` | El repositorio es privado en un plan sin reglas de rama |
@@ -1159,4 +1163,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 41 | ¿Son estas las tres consultas de eventos? Cuántos «se busca» reciben respuesta, cuántas respuestas elegidas acaban en trato y cuántos tratos se cumplen o se cancelan | Sí. Cada una contesta a una hipótesis que hoy no tiene ningún dato: H17 y H20, H22 y H21 | «Sí, lo compro». Y preguntó cuántos bloques quedan: tres |
 | 42 | ¿Se crea un archivo de prueba en los borradores de Figma de David, para saber si escribir funciona con su plan gratuito? | Sí. Es gratis y decide si hay que pagar. David tiene el plan Starter con asiento Full: 20 lecturas al mes, y la documentación no lo cuenta entre los planes que escriben | «Sí, pruébalo». Salió mejor de lo que decía la documentación: escribe y devuelve capturas. No admite un segundo modo en las variables |
 | 43 | ¿Se empieza a diseñar con el plan gratuito de Figma, y solo se paga un mes si se toca un límite? | Sí. Los tokens mandan desde el repositorio, y el segundo tema se fotografía cambiando los valores de las variables | «De momento parece buena idea para salir del paso». Y corrigió la dirección: los tokens deberían ir de Figma al repositorio. Fable le dio la razón. Pidió un plan B y un plan C, y preguntó si existe «un Figma para pobres, o estudiantes» |
-| 44 | ¿El plan B es Penpot, probado media hora antes de necesitarlo, y el plan C son prototipos en código? | Sí. Penpot es gratuito, sin límite de llamadas y con temas de verdad. Paper y pen.dev limitan demasiado en su plan gratuito. El plan de estudiantes de Figma exige estar matriculado | Pendiente. No está matriculado en nada. Le preocupa quedarse sin llamadas enseguida, y pide que dibuje Fable: él dirige |
+| 44 | ¿El plan B es Penpot, probado media hora antes de necesitarlo, y el plan C son prototipos en código? | Sí. Penpot es gratuito, sin límite de llamadas y con temas de verdad. Paper y pen.dev limitan demasiado en su plan gratuito. El plan de estudiantes de Figma exige estar matriculado | Pendiente. No está matriculado en nada. Le preocupa quedarse sin llamadas enseguida, y pide que dibuje Fable: él dirige. Autorizó terminar la prueba de aguante, y Figma cortó en la llamada 21. La pregunta se rehízo: pagar un mes de Figma, o Penpot |
