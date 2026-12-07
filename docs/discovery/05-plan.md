@@ -16,7 +16,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
 | 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
 | 3. Stack y arquitectura | Hecho. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador, el idioma del código y que el inglés no entra. Quedan como provisionales Python 3.14, Pydantic, los tipos generados del contrato y PostgreSQL 18 |
-| 4. Identidad y avisos | En curso: pregunta 37, qué avisos entran. Decididos el canal, que es el correo, y desde dónde se envía |
+| 4. Identidad y avisos | En curso: pregunta 38, qué pasa si una parte no puede cumplir, que abrió David. Decididos el canal, que es el correo, desde dónde se envía y qué avisos entran |
 | 5. Regla de aprendizaje | A medias: decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor. Falta su formato y cómo se protegen |
 | 6. Sistema de diseño y Figma | Pendiente |
 | 7. Entorno de agentes | Pendiente |
@@ -301,7 +301,7 @@ Aceptada por David en la pregunta 27: «de momento sí». Se revisa al cumplirse
 | 2. El tablón por ciudad | Entra en su versión mínima: una lista por ciudad, sin buscador ni mapa. Cae si el martes 22 no se ha cumplido el hito «del «se busca» al trato» | Cada «se busca» sigue teniendo su página pública y su enlace |
 | 3. Agrupar las hojas en una gira | Entra en su versión mínima: un rótulo en la lista de conciertos | La lista, sin agrupar |
 | 4. El equipo guardado y reutilizable | Cae | Copiar una hoja anterior, que entra como un ticket pequeño |
-| 5. Los avisos automáticos | Caen. Los avisos por evento se vuelven a mirar en el bloque 4, porque dependen del canal de identidad | Cada paso genera un mensaje con enlace para enviarlo a mano |
+| 5. Los avisos automáticos | Cambió en la pregunta 37. Entran los que salen de un hecho, por correo. Siguen fuera los que salen de una fecha | El estado se calcula al abrir y hay un mensaje con enlace para enviarlo a mano |
 | El producto en inglés | No entra. Lo decidió David en la pregunta 34. Los textos sí van en un fichero por idioma desde el primer ticket de interfaz | Es candidato a la primera iteración después del 31 |
 
 ## Stack y arquitectura
@@ -813,7 +813,7 @@ El problema: sin un dominio propio, el servicio de correo previsto solo entrega 
 
 ### Qué avisos entran
 
-Propuesta de Fable, pendiente de la pregunta 37. En el bloque 2 los avisos automáticos caían enteros. Con el correo ya decidido, una parte vuelve casi gratis.
+Decidido en la pregunta 37. David: «sí, lo compro». En el bloque 2 los avisos automáticos caían enteros. Con el correo ya decidido, una parte vuelve casi gratis.
 
 Los que salen de un hecho entran. Los dispara algo que alguien acaba de hacer, y usan la misma función de envío que el código de entrada:
 
@@ -835,6 +835,33 @@ Los que salen de una fecha siguen fuera. Nadie los dispara: hace falta un progra
 
 - **Lo que cuesta.** No es un ticket aparte: cada aviso va dentro del ticket del paso que lo dispara, que crece un poco. Los textos los revisa David con el resto de la voz. Estimación de Fable.
 - **Decisión abierta:** los avisos por fecha. **Fecha tope:** antes de que haya un trato con alguien que no sea David, porque sin recordatorio la reconfirmación depende de que alguien se acuerde. El camino está visto: una llamada programada una vez al día, uno o dos tickets.
+
+### Cuando una parte no puede cumplir
+
+Propuesta de Fable, pendiente de la pregunta 38. David preguntó qué pasa si quien alquila tiene un problema de última hora y no puede cumplir, y si se está teniendo en cuenta.
+
+Lo que ya cubre `03-solucion.md`:
+
+- **El producto no promete que nadie falle.** Hay un trato escrito, una reconfirmación y un plan B con nombre.
+- **Si quien alquila no reconfirma, entra el plan B** con margen.
+- **Después del concierto,** cada parte marca si la otra cumplió o falló.
+- **Un cambio el mismo día y sin cobertura** se resuelve por teléfono, y la hoja se actualiza al recuperar la señal.
+
+El hueco: nadie puede decir en el producto que un trato ya cerrado no se va a cumplir. Hoy la única señal es el silencio en la reconfirmación. Si quien alquila llama para avisar, la hoja sigue dando la pieza por cubierta, y la lista de carga de la banda del plan B sigue diciendo que no la cargue. Ese es el daño real: una lista de carga equivocada el día del concierto.
+
+Lo que se propone:
+
+| Quién lo dice | Qué pasa |
+|---|---|
+| Quien alquila: «no puedo» | El trato se da por caído y entra el plan B en ese momento. Quien organiza recibe un correo |
+| Quien organiza: el trato se ha caído, porque le han avisado por otra vía o porque el cartel ya no necesita la pieza | Lo mismo. Quien alquila recibe un correo |
+
+- **La hoja y las listas de carga cambian en el acto.** A las bandas del cartel, que no están identificadas, las avisa quien organiza con el mensaje para enviar a mano.
+- **Queda escrito quién lo dijo y cuándo.** No es lo mismo avisar con tres días que no aparecer, y ese dato hará falta cuando la reputación se enseñe.
+- **Si queda margen, se puede volver a buscar.** La pieza vuelve a estar sin cubrir y admite otro «se busca».
+- **Lo que el producto sigue sin hacer:** obligar a nadie ni compensar. No mueve dinero, y sirve de constancia.
+- **Lo que cuesta:** un ticket pequeño de agente. Reutiliza el camino que ya hace entrar el plan B cuando nadie reconfirma. Estimación de Fable.
+- **La palabra.** «Caído» es provisional. Si se queda, entra en el glosario.
 
 ### Detalles fijados como provisionales
 
@@ -945,4 +972,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 34 | ¿Se prepara la traducción desde el primer ticket de interfaz, solo en castellano, y el inglés se decide el martes 22? La abrió David: cuánto costaría tener el producto en castellano y en inglés | Sí. Prepararlo cuesta un ticket. El inglés completo son unos 5 tickets y entre 4 y 5 horas de David, casi todo en paralelo y al final | No esperó al martes 22: la traducción al inglés no entra en el MVP. Quizá sea la siguiente iteración inmediata, porque tener el producto en dos idiomas «nos facilitaría encontrar usuarios de prueba» |
 | 35 | ¿La identidad se comprueba por correo, y quien responde a un «se busca» deja un correo que solo se comprueba si lo eligen? | Sí. Es gratis, sirve para los avisos y no añade ningún paso: abrir el trato que llega al correo es identificarse. El teléfono cuesta dinero en cada comprobación | «Sí, por correo». Y ya se verá si acaba en un dominio propio, en el SMS, en WhatsApp o en una aplicación nativa con notificaciones. Preguntó dónde vivirá el trato, si también en un correo. Fable: en el producto; el correo avisa y lleva el enlace, y al cerrar lleva un resumen como justificante |
 | 36 | ¿Se empieza enviando por SMTP desde una cuenta de Gmail creada solo para esto, y el dominio se compra antes de que lo use otra persona? | Sí. Cuesta cero y entrega a cualquiera desde el primer día. El adaptador habla SMTP, así que pasar al dominio es cambiar la configuración | «Exacto, nueva cuenta, Last Responsible Moment» |
-| 37 | ¿Entran los avisos que salen de un hecho, y los que salen de una fecha siguen fuera? | Sí. Los cinco primeros usan el envío que ya existe y van dentro del ticket del paso que los dispara. Los de fecha necesitan un programador de tareas | Pendiente |
+| 37 | ¿Entran los avisos que salen de un hecho, y los que salen de una fecha siguen fuera? | Sí. Los cinco primeros usan el envío que ya existe y van dentro del ticket del paso que los dispara. Los de fecha necesitan un programador de tareas | «Sí, lo compro» |
+| 38 | ¿Cualquiera de las dos partes puede dar un trato por caído, con aviso a la otra y el plan B entrando en el acto? La abrió David: qué pasa si quien alquila tiene un problema de última hora y no puede cumplir | Sí. Hoy la única señal es el silencio en la reconfirmación, y la lista de carga se queda equivocada. Es un ticket pequeño | Pendiente |
