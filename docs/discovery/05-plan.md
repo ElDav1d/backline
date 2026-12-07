@@ -16,8 +16,8 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
 | 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
 | 3. Stack y arquitectura | Hecho. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador, el idioma del código y que el inglés no entra. Quedan como provisionales Python 3.14, Pydantic, los tipos generados del contrato y PostgreSQL 18 |
-| 4. Identidad y avisos | En curso: pregunta 38, qué pasa si una parte no puede cumplir, que abrió David. Decididos el canal, que es el correo, desde dónde se envía y qué avisos entran |
-| 5. Regla de aprendizaje | A medias: decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor. Falta su formato y cómo se protegen |
+| 4. Identidad y avisos | Hecho. El canal es el correo, se envía desde una cuenta nueva, entran los avisos que salen de un hecho y un trato se puede cancelar |
+| 5. Regla de aprendizaje | En curso: pregunta 39, el formato de las especificaciones. Decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor |
 | 6. Sistema de diseño y Figma | Pendiente |
 | 7. Entorno de agentes | Pendiente |
 | 8. Configuración, especificación y tickets | Pendiente |
@@ -824,6 +824,7 @@ Los que salen de un hecho entran. Los dispara algo que alguien acaba de hacer, y
 | Trato cerrado | A las dos partes | Las dos se han identificado. Lleva el resumen de lo acordado |
 | Toca reconfirmar | A quien alquila | Quien organiza fija los horarios definitivos |
 | Cambio de horario | A quien alquila | Quien organiza cambia un horario después de la reconfirmación |
+| Trato cancelado | A la otra parte | Una de las dos cancela el trato. Entró con la pregunta 38 |
 
 Los que salen de una fecha siguen fuera. Nadie los dispara: hace falta un programador de tareas, y la API gratuita se duerme.
 
@@ -838,7 +839,7 @@ Los que salen de una fecha siguen fuera. Nadie los dispara: hace falta un progra
 
 ### Cuando una parte no puede cumplir
 
-Propuesta de Fable para la pregunta 38. David preguntó qué pasa si quien alquila tiene un problema de última hora y no puede cumplir, y si se está teniendo en cuenta. No objetó el mecanismo y pasó a la palabra: Fable lo da por aceptado y se lo dijo. Queda abierta la palabra.
+Decidido en la pregunta 38. David preguntó qué pasa si quien alquila tiene un problema de última hora y no puede cumplir, y si se está teniendo en cuenta. No objetó el mecanismo y pasó a la palabra, que es «cancelado».
 
 Lo que ya cubre `03-solucion.md`:
 
@@ -853,15 +854,16 @@ Lo que se propone:
 
 | Quién lo dice | Qué pasa |
 |---|---|
-| Quien alquila: «no puedo» | El trato se da por caído y entra el plan B en ese momento. Quien organiza recibe un correo |
-| Quien organiza: el trato se ha caído, porque le han avisado por otra vía o porque el cartel ya no necesita la pieza | Lo mismo. Quien alquila recibe un correo |
+| Quien alquila: «no puedo» | El trato queda cancelado y entra el plan B en ese momento. Quien organiza recibe un correo |
+| Quien organiza: le han avisado por otra vía, o el cartel ya no necesita la pieza | Lo mismo. Quien alquila recibe un correo |
 
 - **La hoja y las listas de carga cambian en el acto.** A las bandas del cartel, que no están identificadas, las avisa quien organiza con el mensaje para enviar a mano.
 - **Queda escrito quién lo dijo y cuándo.** No es lo mismo avisar con tres días que no aparecer, y ese dato hará falta cuando la reputación se enseñe.
 - **Si queda margen, se puede volver a buscar.** La pieza vuelve a estar sin cubrir y admite otro «se busca».
 - **Lo que el producto sigue sin hacer:** obligar a nadie ni compensar. No mueve dinero, y sirve de constancia.
 - **Lo que cuesta:** un ticket pequeño de agente. Reutiliza el camino que ya hace entrar el plan B cuando nadie reconfirma. Estimación de Fable.
-- **La palabra, pendiente.** David: no hay una palabra de músicos, y propuso «trato roto». Fable ve dos pegas. «Romper» ya significa otra cosa en el producto: dañar una pieza, como en «el que rompe paga», que aparece en el propio trato. Y «roto» señala a un culpable, cuando a veces el cartel solo deja de necesitar la pieza. Su apuesta es «caído», que no culpa a nadie; quién lo dijo y cuándo ya queda escrito aparte.
+- **La palabra es «cancelado».** No hay una palabra de músicos. David propuso «roto», y Fable, «caído». Ninguna valía: «romper» ya es dañar una pieza, y «caído» le suena a David a un fallo del servidor o a una banda que se cae del cartel. De las tres que ofreció después, «suspendido», «cancelado» y «abortado», Fable eligió «cancelado»: es definitivo, no culpa a nadie y lo entiende cualquiera. Está en el glosario.
+- **También queda cancelado el trato que nadie reconfirma.** La causa se guarda aparte: lo canceló quien alquila, lo canceló quien organiza o no se reconfirmó.
 
 ### Detalles fijados como provisionales
 
@@ -924,7 +926,35 @@ Qué cambia en este plan:
 - **Los tests de mutación dejan de ser deuda,** pero solo sobre el módulo de autorización.
 - **Entran una tabla de eventos y sus tres consultas,** que no estaban en `03-solucion.md`. Van en la puerta de aprendizaje: son lo primero que se aplaza.
 - **Aparece una fecha en el camino crítico.** La matriz de autorización tiene que estar escrita antes de que un agente empiece la identidad.
-- **Falta decidir el formato de las especificaciones.** Apuesta de Fable: datos y no código, es decir, tablas que salen de preguntarle a David regla a regla y un ejecutor que las lee. Se pregunta en el bloque 5.
+- **El formato de las especificaciones** se decide abajo.
+
+### El formato de las especificaciones
+
+Propuesta de Fable, pendiente de la pregunta 39.
+
+Son datos, no código. Cada especificación es una tabla en un fichero, y un ejecutor, que es un test de pytest, la lee y saca una prueba de cada fila.
+
+| Especificación | Qué es una fila | Cómo se comprueba |
+|---|---|---|
+| La matriz de permisos | Quién, qué quiere hacer, en qué estado está la cosa, y si se le deja o no. Con una columna que dice por qué | Contra la regla del dominio y contra la ruta HTTP. Falla si queda una combinación de quién y qué sin fila |
+| Las migraciones con datos | Los datos de antes, los de después, y los de después de volver atrás | Se aplica la migración sobre los de antes y se compara |
+| Lo que enseña la página pública | La lista de campos que pueden salir. Y unos datos de prueba con un nombre, un teléfono y un correo señuelo | Se piden las páginas públicas y se busca el señuelo. Si aparece, falla |
+| Las tres consultas de eventos | Unos hechos de prueba y el resultado que debe dar cada consulta | Se cargan, se lanza la consulta y se compara |
+
+- **Cómo se escriben.** En una sesión de primer plano, Fable pregunta regla a regla: «¿puede quien alquila cancelar un trato ya reconfirmado?». David contesta y de cada respuesta sale una fila. Ahí es donde la intención es de David.
+- **Cómo las revisa David.** En el PR. La matriz va en CSV, que GitHub enseña como una tabla. Los nombres van en inglés, como todo el código, y la columna del porqué, en castellano.
+- **Por qué datos y no código.** Una fila se lee sin saber Python. Cambiar una regla es cambiar una fila, y eso es justo lo que pide la defensa sin agente. Y un agente no puede debilitar una comprobación tocando el test, porque el test no tiene nada que tocar: solo lee la tabla.
+- **Lo que cuesta.** El ejecutor es un ticket del entorno. La primera matriz tiene que estar para el sábado 12.
+
+### Cómo se protegen
+
+Fijado por Fable como provisional. El detalle es del bloque 7.
+
+- **Viven en una carpeta propia,** con sus datos de prueba y su ejecutor.
+- **Solo se cambian en una rama de especificación,** que sale de una sesión de primer plano con David. Una PR de esas no toca nada más.
+- **Un hook impide a un agente de fondo escribir en esa carpeta** y en lo que la vigila: la configuración de los tests, del lint, de los hooks y de la CI.
+- **La CI rechaza cualquier otra PR que toque esa carpeta.** Y la comprobación corre con la copia de la rama principal, para que una PR no pueda aflojar la regla que la revisa.
+- **Solo David fusiona.** Una PR de especificación es la que revisa fila a fila.
 
 ## Sistema de diseño y flujo de Figma
 
@@ -973,4 +1003,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 35 | ¿La identidad se comprueba por correo, y quien responde a un «se busca» deja un correo que solo se comprueba si lo eligen? | Sí. Es gratis, sirve para los avisos y no añade ningún paso: abrir el trato que llega al correo es identificarse. El teléfono cuesta dinero en cada comprobación | «Sí, por correo». Y ya se verá si acaba en un dominio propio, en el SMS, en WhatsApp o en una aplicación nativa con notificaciones. Preguntó dónde vivirá el trato, si también en un correo. Fable: en el producto; el correo avisa y lleva el enlace, y al cerrar lleva un resumen como justificante |
 | 36 | ¿Se empieza enviando por SMTP desde una cuenta de Gmail creada solo para esto, y el dominio se compra antes de que lo use otra persona? | Sí. Cuesta cero y entrega a cualquiera desde el primer día. El adaptador habla SMTP, así que pasar al dominio es cambiar la configuración | «Exacto, nueva cuenta, Last Responsible Moment» |
 | 37 | ¿Entran los avisos que salen de un hecho, y los que salen de una fecha siguen fuera? | Sí. Los cinco primeros usan el envío que ya existe y van dentro del ticket del paso que los dispara. Los de fecha necesitan un programador de tareas | «Sí, lo compro» |
-| 38 | ¿Cualquiera de las dos partes puede dar un trato por caído, con aviso a la otra y el plan B entrando en el acto? La abrió David: qué pasa si quien alquila tiene un problema de última hora y no puede cumplir | Sí. Hoy la única señal es el silencio en la reconfirmación, y la lista de carga se queda equivocada. Es un ticket pequeño | No objetó el mecanismo. Sobre la palabra: no hay una de músicos, y propuso «trato roto». Fable prefiere «caído», porque «romper» ya es dañar una pieza y «roto» señala a un culpable. Pendiente de que David elija |
+| 38 | ¿Cualquiera de las dos partes puede dar un trato por caído, con aviso a la otra y el plan B entrando en el acto? La abrió David: qué pasa si quien alquila tiene un problema de última hora y no puede cumplir | Sí. Hoy la única señal es el silencio en la reconfirmación, y la lista de carga se queda equivocada. Es un ticket pequeño | No objetó el mecanismo. Sobre la palabra: no hay una de músicos, y propuso «trato roto». Fable prefiere «caído», porque «romper» ya es dañar una pieza y «roto» señala a un culpable. Después: «caído» le suena a un fallo del servidor o a una banda que se cae del cartel, y ofreció «suspendido», «cancelado» o «abortado». Fable eligió «cancelado» |
+| 39 | ¿Las especificaciones son tablas de datos que salen de preguntarte regla a regla, con un ejecutor que las lee? | Sí. Una fila se lee sin saber Python, cambiar una regla es cambiar una fila, y un agente no puede debilitar un test que solo lee una tabla | Pendiente |

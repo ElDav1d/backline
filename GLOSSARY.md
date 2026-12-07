@@ -90,6 +90,10 @@ _Evitar_: alternativa, respaldo
 La confirmación que quien **alquila** repite unos días antes del concierto, con los horarios definitivos delante.
 _Evitar_: recordatorio, check-in
 
+**Trato cancelado**:
+Un **trato** cerrado que ya no se va a cumplir, porque lo dice una de las dos partes o porque quien **alquila** no hizo la **reconfirmación**. En ese momento entra el **plan B**.
+_Evitar_: roto (romper es dañar una **pieza**), caído (se dice de una banda que se cae del **cartel**), suspendido, abortado
+
 **Aval**:
 La constancia de que alguien del **cartel** conoce a quien **alquila**. Es un dato del **trato**, no un requisito.
 _Evitar_: verificación, garantía
@@ -153,6 +157,7 @@ Propuesta, pendiente de que David la revise. Fecha tope: antes de la primera mig
 | Fecha límite | `deadline` | |
 | Plan B | `plan_b` | No `fallback`, que es una palabra técnica |
 | Reconfirmación | `reconfirmation` | No `reminder` |
+| Trato cancelado | `cancelled` | Es un estado del `deal` |
 | Aval | `vouch` | No `endorsement`, `verification` ni `guarantee` |
 | Resultado | `outcome` | No `result`, `rating` ni `review` |
 | Nos vale | `accepts_shared` | |
