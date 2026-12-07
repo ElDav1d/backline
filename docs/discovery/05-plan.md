@@ -15,7 +15,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | Comprobación de versiones, planes gratuitos, Figma y Claude Code | Hecho. Está en «Hechos comprobados» |
 | 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
 | 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
-| 3. Stack y arquitectura | En curso: pregunta 28 |
+| 3. Stack y arquitectura | En curso: pregunta 29. Decidida la web |
 | 4. Identidad y avisos | Pendiente |
 | 5. Regla de aprendizaje | A medias: decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor. Falta su formato y cómo se protegen |
 | 6. Sistema de diseño y Figma | Pendiente |
@@ -293,27 +293,55 @@ Aceptada por David en la pregunta 27: «de momento sí». Se revisa al cumplirse
 
 ## Stack y arquitectura
 
-Pendiente: es el bloque 3 y se pregunta pieza a pieza. David ya ha avisado de que tiene reservas sobre no usar Next.js.
+En curso: es el bloque 3 y se pregunta pieza a pieza.
+
+### La web: Next.js, que solo presenta
+
+Decidido en la pregunta 28. El razonamiento está en `docs/adr/0004-next-solo-presenta.md`.
+
+- **La web es Next.js.** David: no React a secas, «porque queremos exprimir SSR y todo lo demás, porque queremos SEO». Fable había apostado contra Next.js antes de oír sus reservas, y cambió de apuesta al comprobar los datos.
+- **Next.js solo presenta.** Ni lógica de negocio, ni acceso a la base de datos, ni acciones de servidor. Todo dato pasa por la API de FastAPI.
+- **Solo lo público se renderiza en servidor:** el «se busca» y el tablón, con caché. Las pantallas con sesión leen de la API desde el navegador.
+- **El navegador solo habla con el dominio de la web.** Next.js reenvía las llamadas a la API.
+- **La hoja del concierto no es pública.** David habló de «hojas públicas»; en el glosario lo público son el «se busca» y el tablón. La hoja lleva la dirección, el contacto y los teléfonos, se abre con su enlace y no se ofrece a los buscadores.
+
+David confirmó la primera condición y preguntó por la tercera. La segunda y la cuarta no las objetó.
+
+#### Leer sin cobertura con Next.js
+
+Es la tercera condición, y David pidió que se la explicaran.
+
+- **Qué hay que conseguir.** Es el criterio 7 de `03-solucion.md`: abrir la aplicación sin señal y seguir leyendo la hoja, la lista de carga y el trato que ya se habían abierto.
+- **Cómo se hace.** Con un service worker: un programa que el navegador guarda y que, cuando no hay red, responde con las copias que guardó. Tiene que guardar dos cosas: la página y los datos.
+- **Por qué es más delicado con Next.js.** En una aplicación que vive entera en el navegador, la página son siempre los mismos ficheros y se guardan todos de una vez. En Next.js cada dirección la produce el servidor, así que solo se puede guardar lo que se ha visitado, y hay que guardarlo con las reglas correctas.
+- **Qué está comprobado.** La guía de Next.js dice que, sin service worker, recargar sin conexión falla, y remite a una librería de terceros, Serwist. Las versiones son compatibles según el registro.
+- **Qué no está comprobado.** Que funcione con esta combinación exacta de versiones en cuatro casos: recargar sin señal una hoja ya abierta, pasar de la lista a una hoja y a su trato, abrir lo guardado después de un despliegue nuevo, y hacerlo en el navegador de un iPhone.
+
+Qué se hace con esa duda:
+
+- **Se prueba lo primero, no lo último.** Un ticket pequeño sobre el esqueleto desplegado comprueba los cuatro casos antes del viernes 11.
+- **Si falla, no se descarta Next.js.** La consulta sin cobertura pasa a ser una sola página estática, guardada de antemano, que lee lo que el dispositivo tiene guardado y enseña la hoja, la lista de carga y el trato. No depende de guardar cada dirección visitada.
+- **Volver a una aplicación sin Next.js queda como último recurso,** solo si esa página tampoco funciona. Fable lo había planteado como la primera salida y lo corrigió.
 
 ### Hipótesis de trabajo para estimar
 
-No está decidida. David hizo notar en la pregunta 25 que nadie había propuesto todavía un framework, ni de front ni de Python. La estimación del bloque 2 necesita suponer algo, y es esto. Lo fijado por David es React con TypeScript, Python, PostgreSQL y monorepo; lo demás es apuesta de Fable.
+Lo que no pone «Decidido» sigue sin decidir. David hizo notar en la pregunta 25 que nadie había propuesto todavía un framework, ni de front ni de Python. La estimación del bloque 2 necesita suponer algo, y es esto. Lo fijado por David es React con TypeScript, Python, PostgreSQL y monorepo; lo demás es apuesta de Fable.
 
 | Pieza | Hipótesis | Dónde se decide |
 |---|---|---|
-| Aplicación | React 19 con TypeScript y Vite, como aplicación de una sola página instalable. Sin Next.js ni otro framework con servidor de Node | Bloque 3 |
-| Rutas y datos en el front | React Router y TanStack Query, con la caché guardada en el dispositivo para consultar sin cobertura | Bloque 3 |
+| Aplicación | Sustituida por la decisión de arriba: Next.js 16 con React 19 y TypeScript 6 | Decidido |
+| Rutas y datos en el front | Las rutas son las de Next.js. TanStack Query para las pantallas con sesión, con la caché guardada en el dispositivo para consultar sin cobertura | Bloque 3 |
 | Estilos | CSS con los tokens como propiedades personalizadas. Sin librería de estilos en tiempo de ejecución | Bloque 6 |
 | Bases del sistema de diseño | Un paquete propio en el monorepo, con Storybook y sus tests de interacción y de accesibilidad | Bloque 6 |
 | API | FastAPI sobre Python 3.14, con Pydantic para los datos de entrada y de salida | Bloque 3 |
 | Acceso a datos | psycopg con SQL escrito a mano, sin ORM. Migraciones escritas a mano con Alembic | Bloque 3 |
-| Páginas públicas | El «se busca» y el tablón, como HTML que sirve el propio backend con plantillas, con sus etiquetas para la vista previa y sin JavaScript | Bloque 3 |
+| Páginas públicas | Sustituida por la decisión de arriba: las renderiza Next.js en servidor | Decidido |
 | Contrato entre los dos lados | Los tipos de TypeScript se generan del esquema OpenAPI que publica FastAPI | Bloque 3 |
 | Tests | Vitest y Playwright en el front, pytest en el backend | Bloque 7 |
-| Formato, lint y tipos | Prettier, ESLint y `tsc` en el front. Ruff y un comprobador de tipos en el backend | Bloque 7 |
+| Formato, lint y tipos | Prettier, ESLint y `tsc` en el front, con TypeScript 6. Ruff y un comprobador de tipos en el backend | Bloque 7 |
 | Monorepo | Dos aplicaciones y un paquete, con pnpm para el front y `uv` para Python. Sin Nx ni Turborepo | Bloque 3 |
 | Base de datos | PostgreSQL 18, gestionado en producción y en Docker en local y en la CI | Bloque 3 |
-| Despliegue | Un solo servicio que sirve la API, las páginas públicas y la aplicación | Bloque 3 |
+| Despliegue | Dos: la web, que por la decisión de arriba es Next.js, y la API | Bloque 3 |
 
 ## Identidad y avisos
 
@@ -408,4 +436,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 26 | ¿Con qué suscripción y con qué modelo corren las sesiones de fondo? | Con la suscripción de David y un modelo más barato que el de primer plano, dos sesiones a la vez. El gasto real por ticket se mide en los primeros y decide si se sube a tres | Suscripción Max hasta el 31 de diciembre; nunca tocó el límite semanal. Sin modelo fijo: el ajuste de modelo y esfuerzo más barato que no pierda calidad. Sin tope de dos: tantas sesiones como permitan el hardware y lo que el plan deje paralelizar. Pidió un entorno con mucho determinismo en hooks y scripts y reglas muy claras en `AGENTS.md`. Además dejó dicho que tiene reservas sobre no usar Next.js, para el bloque 3 |
 | — | Sin pregunta. Con la 27 abierta llegó, por otra sesión de Claude de David, una condición para el servidor: David escribe las especificaciones ejecutables y los agentes todo el código. Fable pidió a David que la confirmara aquí | Fable daba por hecho que David escribiría cuatro o cinco tickets de Python | La confirmó cambiando quién escribe: «“Yo escribo las especificaciones” = “tú escribes las especificaciones y yo las reviso”» |
 | 27 | ¿Es esta la lista cerrada para el 31? | El núcleo entero. El aval, el tablón y la gira entran en su versión mínima, aunque el orden acordado los hacía caer primero. Caen el equipo guardado y los avisos automáticos, con su sustituto | «De momento sí» |
-| 28 | ¿La web es Next.js, con FastAPI como único servidor de datos? | Sí, con cuatro condiciones. Fable había apostado contra Next.js antes de oír las reservas de David | Pendiente |
+| 28 | ¿La web es Next.js, con FastAPI como único servidor de datos? | Sí, con cuatro condiciones. Fable había apostado contra Next.js antes de oír las reservas de David | Sí: Next.js solo presenta. No React a secas, porque quiere exprimir el renderizado en servidor y el SEO de las páginas públicas. No entendió la condición de probar pronto la consulta sin cobertura ni por qué esa duda podía descartar Next.js. Fable la explicó y corrigió la salida: si falla, la consulta pasa a una página estática, y Next.js se queda |
+| 29 | ¿El acceso a datos es SQL escrito a mano, sin ORM? | Sí: psycopg con las consultas a la vista y migraciones de Alembic escritas a mano, cada una con su vuelta atrás | Pendiente |
