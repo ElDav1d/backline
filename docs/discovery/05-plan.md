@@ -442,6 +442,7 @@ apps/web/
       trato/
     shared/
       api/                cliente generado del contrato OpenAPI
+      lib/                utilidades puras, un fichero por tema
 packages/ui/              bases del sistema de diseño
 ```
 
@@ -453,6 +454,20 @@ Un ejemplo, abrir una hoja:
 2. La pantalla pide la hoja a `data/`, que la trae de la API o de lo guardado en el dispositivo.
 3. La pantalla pasa el dato a una función de `model/`, que devuelve lo que se enseña: el estado con su palabra y su forma, los días que faltan para la fecha límite y los botones que salen de las acciones permitidas.
 4. La pantalla pinta la vista de `views/` con ese resultado. La vista está hecha con piezas de `packages/ui/`.
+
+Dónde van los hooks y las utilidades. Lo preguntó David. Un hook es un mecanismo, no una capa: va donde va lo que toca.
+
+| Qué es | Dónde va |
+|---|---|
+| Un hook que pide o cambia datos del servidor | En `data/` del recorrido |
+| Un hook que coordina una pantalla: junta datos, modelo y estado local | Junto a la pantalla |
+| Un hook de comportamiento de interfaz, sin datos | Junto a su vista. Si es de una base del sistema de diseño, en `packages/ui/` |
+| Un hook que usan varios recorridos, como la sesión o saber si hay red | En `shared/` |
+| Una utilidad pura | Nace junto a quien la usa. Sube a `shared/lib/` cuando la necesita un segundo recorrido |
+
+- **`model/` no tiene hooks:** es TypeScript sin React. Si una lógica necesita estado de React, el hook vive junto a la pantalla y llama a funciones puras del modelo.
+- **`shared/lib/` se ordena por tema,** con un fichero para fechas y otro para textos. No hay un fichero `utils` ni una carpeta `helpers`; lo comprueba el lint.
+- **`shared/` no importa de ningún recorrido.**
 
 Dónde vive cada estado:
 
