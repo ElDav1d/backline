@@ -15,7 +15,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | Comprobación de versiones, planes gratuitos, Figma y Claude Code | Hecho. Está en «Hechos comprobados» |
 | 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
 | 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
-| 3. Stack y arquitectura | En curso: pregunta 31, la arquitectura por dentro y FastAPI frente a Django. Está anotada y sin cerrar: David tiene más preguntas. Decididos la web, el acceso a datos y el alojamiento. El resto de piezas, fijadas como provisionales |
+| 3. Stack y arquitectura | En curso: pregunta 32, los datos en el navegador. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas y el monorepo. El resto de piezas, fijadas como provisionales |
 | 4. Identidad y avisos | Pendiente |
 | 5. Regla de aprendizaje | A medias: decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor. Falta su formato y cómo se protegen |
 | 6. Sistema de diseño y Figma | Pendiente |
@@ -82,6 +82,8 @@ Comprobado en el registro de npm, en PyPI y en endoflife.date. Es la última ver
 | Web | vite-plugin-pwa | 2.0.0 | |
 | Web | axe-core | 4.14.1 | |
 | Web | Style Dictionary | 5.8.0 | |
+| Web | TanStack Query | 5.108.6 | Pesa 13,5 kB comprimido, según Bundlephobia. Su complemento para guardar la caché en el dispositivo va en la misma versión |
+| Web | SWR | 2.5.1 | Pesa 5,7 kB comprimido, según Bundlephobia |
 | Web | Turborepo | 2.11.14 | No se usa |
 | Web | Nx | 24.1.1 | No se usa |
 | API | Python | 3.15.2. La 3.14 va por la 3.14.10 | La 3.15 salió en octubre de 2026 |
@@ -381,10 +383,7 @@ La salida si no basta: el primer plan de pago de Render para el servicio de la A
 
 ### La arquitectura por dentro
 
-Anotado de momento, sin cerrar. Es la propuesta de Fable para la pregunta 31, y David pidió dejarla escrita mientras termina de preguntar.
-
-- **Decisión abierta:** la arquitectura del servidor y de la web, FastAPI frente a Django y la forma de probar.
-- **Fecha tope:** antes de escribir los tickets del esqueleto, en el bloque 8. Las carpetas y las reglas de importación salen de aquí.
+Decidido en la pregunta 31. David la cerró después de varias rondas de preguntas, que están en el rastro. El razonamiento está en `docs/adr/0006-fastapi-y-no-django.md` y en `docs/adr/0007-hexagonal-en-el-servidor-capas-en-la-web.md`.
 
 David abrió el tema con cinco preguntas: si se hace arquitectura hexagonal, si en la web, en el servidor o en los dos, si los frameworks elegidos lo permiten, por qué FastAPI y por qué no Django.
 
@@ -626,7 +625,7 @@ Por qué no Django. Su valor es lo que trae hecho, y casi nada se usaría:
 
 ### El monorepo: sin Nx ni Turborepo
 
-Provisional, fijado por Fable. David preguntó qué son y por qué no se usan.
+Decidido al cerrar la pregunta 31. David preguntó antes qué son y por qué no se usan.
 
 - **Qué son.** Dos herramientas para monorepos de JavaScript. Conocen qué paquete depende de cuál, lanzan las tareas en orden y en paralelo, y guardan el resultado de cada una para no repetirla si nada de lo que usa ha cambiado. Turborepo es poco más que eso. Nx añade generadores de código, complementos y reglas propias.
 - **Qué se usa en su lugar.** Los espacios de trabajo de pnpm para la web y las bases del sistema de diseño, y `uv` para el servidor. En la CI, cada parte corre solo si la PR toca sus ficheros.
@@ -642,6 +641,36 @@ Por qué no:
 - **Cuándo se revisa:** si la CI de una PR tarda tanto que frena a los agentes, o si aparece un cuarto paquete de JavaScript.
 - **Lo que costaría añadirlo después:** poco. Turborepo se monta encima de los mismos espacios de trabajo de pnpm, sin cambiar las carpetas.
 
+### Los datos en el navegador
+
+Propuesta de Fable, pendiente de la pregunta 32. David preguntó por qué TanStack Query, si hace falta y si Next.js no trae una solución propia.
+
+| Dónde | Con qué se piden los datos |
+|---|---|
+| Páginas públicas: el «se busca» y el tablón | Con lo propio de Next.js: componentes de servidor y su caché |
+| Pantallas con sesión | Con TanStack Query, desde el navegador |
+
+- **Next.js no trae nada propio para pedir datos desde el navegador.** Comprobado en su guía, actualizada el 1 de septiembre de 2026: para los componentes de cliente remite a «una librería de la comunidad como SWR o React Query». React Query es el nombre anterior de TanStack Query.
+- **Por qué hace falta una.** Las pantallas con sesión leen de la API desde el navegador (ADR 0004) y tienen que poder leerse sin cobertura.
+
+Lo que hace TanStack Query aquí:
+
+1. **Enseña lo guardado mientras llega lo nuevo.** Es una de las tres formas de tapar el minuto que tarda en despertar la API.
+2. **Guarda la caché en el dispositivo,** con un complemento oficial. Es el criterio 7. Esa caché lleva una versión, para descartarla tras un despliegue que cambie los datos.
+3. **Sabe si hay red.** Sin ella deja las peticiones en espera, y las reintenta al volver.
+4. **Tras un cambio, vuelve a pedir lo afectado.**
+
+Las alternativas:
+
+- **SWR.** Es de los autores de Next.js y pesa menos de la mitad. Pero guardar la caché en el dispositivo habría que escribirlo a mano, y leer sin cobertura es la pieza con más riesgo. Sin comprobar hoy en su documentación.
+- **Todo con componentes de servidor.** Pintaría datos privados en el servidor de Next.js, contra el ADR 0004, y leer sin cobertura dependería de guardar la salida del servidor de cada dirección visitada.
+- **A mano, con `fetch` y una caché propia.** Es reescribir la librería.
+
+Lo que cuesta:
+
+- **Peso.** Solo lo cargan las pantallas con sesión. Las páginas públicas no lo llevan.
+- **Dos mecanismos de datos,** uno para lo público y otro para lo que tiene sesión. Los dos quedan dentro del papel de datos de cada recorrido.
+
 ### Hipótesis de trabajo para estimar
 
 Lo que no pone «Decidido» sigue sin decidir. «Provisional» es lo que Fable fija sin preguntar, porque tiene un valor por defecto razonable: David lo ve aquí, puede objetarlo, y se puede cambiar hasta que empiece el primer ticket que lo use. David hizo notar en la pregunta 25 que nadie había propuesto todavía un framework, ni de front ni de Python. La estimación del bloque 2 necesita suponer algo, y es esto. Lo fijado por David es React con TypeScript, Python, PostgreSQL y monorepo; lo demás es apuesta de Fable.
@@ -649,16 +678,16 @@ Lo que no pone «Decidido» sigue sin decidir. «Provisional» es lo que Fable f
 | Pieza | Hipótesis | Dónde se decide |
 |---|---|---|
 | Aplicación | Sustituida por la decisión de arriba: Next.js 16 con React 19 y TypeScript 6 | Decidido |
-| Rutas y datos en el front | Las rutas son las de Next.js. TanStack Query para las pantallas con sesión, con la caché guardada en el dispositivo para consultar sin cobertura | Provisional |
+| Rutas y datos en el front | Las rutas son las de Next.js. TanStack Query para las pantallas con sesión, con la caché guardada en el dispositivo para consultar sin cobertura | Pregunta 32 |
 | Estilos | CSS con los tokens como propiedades personalizadas. Sin librería de estilos en tiempo de ejecución | Bloque 6 |
 | Bases del sistema de diseño | Un paquete propio en el monorepo, con Storybook y sus tests de interacción y de accesibilidad | Bloque 6 |
-| API | FastAPI sobre Python 3.14, con Pydantic para los datos de entrada y de salida. La 3.14 y no la 3.15, que es la última: una versión por detrás, para que las dependencias ya la admitan. Sin comprobar una por una | Provisional |
+| API | FastAPI sobre Python 3.14, con Pydantic para los datos de entrada y de salida. La 3.14 y no la 3.15, que es la última: una versión por detrás, para que las dependencias ya la admitan. Sin comprobar una por una | FastAPI, decidido. Python 3.14 y Pydantic, provisionales |
 | Acceso a datos | psycopg con SQL escrito a mano, sin ORM. Migraciones escritas a mano con Alembic | Decidido |
 | Páginas públicas | Sustituida por la decisión de arriba: las renderiza Next.js en servidor | Decidido |
 | Contrato entre los dos lados | Los tipos de TypeScript se generan del esquema OpenAPI que publica FastAPI | Provisional |
-| Tests | Vitest y Playwright en el front, pytest en el backend | Bloque 7 |
+| Tests | Vitest, Testing Library, MSW y Playwright en el front; pytest en el backend. De fuera adentro en los dos lados | La estrategia, decidida. Cómo se obliga a los agentes, en el bloque 7 |
 | Formato, lint y tipos | Prettier, ESLint y `tsc` en el front, con TypeScript 6. Ruff y un comprobador de tipos en el backend | Bloque 7 |
-| Monorepo | Dos aplicaciones y un paquete, con pnpm para el front y `uv` para Python. Sin Nx ni Turborepo | Provisional |
+| Monorepo | Dos aplicaciones y un paquete, con pnpm para el front y `uv` para Python. Sin Nx ni Turborepo | Decidido |
 | Base de datos | PostgreSQL 18, gestionado en producción y en Docker en local y en la CI. La 18 y no la 19, que salió el 19 de noviembre | Provisional |
 | Despliegue | Dos: la web en Vercel y la API en Render, con la base de datos en Neon. Todo en planes gratuitos | Decidido |
 
@@ -758,5 +787,6 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 28 | ¿La web es Next.js, con FastAPI como único servidor de datos? | Sí, con cuatro condiciones. Fable había apostado contra Next.js antes de oír las reservas de David | Sí: Next.js solo presenta. No React a secas, porque quiere exprimir el renderizado en servidor y el SEO de las páginas públicas. No entendió la condición de probar pronto la consulta sin cobertura ni por qué esa duda podía descartar Next.js. Fable la explicó y corrigió la salida: si falla, la consulta pasa a una página estática, y Next.js se queda |
 | 29 | ¿El acceso a datos es SQL escrito a mano, sin ORM? | Sí: psycopg con las consultas a la vista y migraciones de Alembic escritas a mano, cada una con su vuelta atrás | Sí. El ORM puede venir más tarde si todo se vuelve más complejo: lo que se entrega son unos pocos CRUD con pocos endpoints. Preguntó cómo lo veía Fable, que matizó: la complejidad está en las reglas, no en las consultas. También dio por buena la precisión sobre las «hojas públicas» |
 | 30 | ¿Todo en planes gratuitos: la web en Vercel, la API en Render y la base de datos en Neon? | Sí, con coste cero. El minuto que tarda en despertar la API se tapa de tres formas, y pagar 7 dólares al mes queda como salida con fecha | «Sí, coste cero». Antes preguntó si lo de Render es un patrón limpio, si es habitual en proyectos profesionales y si escala sin deshacer apaños, y qué eran los 7 dólares. La respuesta está en «El minuto que tarda en despertar la API». Pagar o no queda abierto hasta el lunes 28 |
-| 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente. Sobre la web dijo que no lo tenía claro: necesita orden más allá de las carpetas por recorrido, el Atomic Design y las carpetas del router, sin llegar a hexagonal completa. Pidió una revisión de arquitectura. Fable rehízo la propuesta: cuatro papeles por recorrido, una regla de importación y una tabla de dónde vive cada estado. Después preguntó dónde van los hooks y las utilidades, si esto es un corte vertical y si las pruebas irán de fuera adentro. No la cierra, porque tiene más preguntas, y pidió dejarla anotada de momento. Siguió con la estrategia de pruebas del servidor, y dio la suya: unitarios para TDD de los módulos, integración en su mayoría para el caso de uso entero y extremo a extremo en el front con la CI. A los dos matices de Fable, unitarias solo en el dominio y extremo a extremo fuera de las dos aplicaciones, dijo «sí a todo». Y fijó dónde corren las de extremo a extremo: en la PR antes de que haya despliegue, y en el despliegue continuo desde que haya algo en producción. Después propuso el orden de la CI, con los mutantes tras las pruebas de cada parte mientras solo haya CI, y todos los mutantes en el despliegue cuando lo haya. Fable propuso sacarlos del despliegue: los de permisos en la PR y el resto de noche. David: «sí, me gusta y lo compro» |
-| — | Sin pregunta de Fable. David preguntó qué son Nx y Turborepo y por qué no se van a usar | No hacen falta: el monorepo son dos aplicaciones y un paquete, la mitad es Python, y lo que dan es una caché que aquí aún no tiene nada lento que guardar. Se revisa si la CI frena a los agentes | Pendiente |
+| 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente. Sobre la web dijo que no lo tenía claro: necesita orden más allá de las carpetas por recorrido, el Atomic Design y las carpetas del router, sin llegar a hexagonal completa. Pidió una revisión de arquitectura. Fable rehízo la propuesta: cuatro papeles por recorrido, una regla de importación y una tabla de dónde vive cada estado. Después preguntó dónde van los hooks y las utilidades, si esto es un corte vertical y si las pruebas irán de fuera adentro. No la cierra, porque tiene más preguntas, y pidió dejarla anotada de momento. Siguió con la estrategia de pruebas del servidor, y dio la suya: unitarios para TDD de los módulos, integración en su mayoría para el caso de uso entero y extremo a extremo en el front con la CI. A los dos matices de Fable, unitarias solo en el dominio y extremo a extremo fuera de las dos aplicaciones, dijo «sí a todo». Y fijó dónde corren las de extremo a extremo: en la PR antes de que haya despliegue, y en el despliegue continuo desde que haya algo en producción. Después propuso el orden de la CI, con los mutantes tras las pruebas de cada parte mientras solo haya CI, y todos los mutantes en el despliegue cuando lo haya. Fable propuso sacarlos del despliegue: los de permisos en la PR y el resto de noche. David: «sí, me gusta y lo compro». Al final: «sí, la cerramos» |
+| — | Sin pregunta de Fable. David preguntó qué son Nx y Turborepo y por qué no se van a usar | No hacen falta: el monorepo son dos aplicaciones y un paquete, la mitad es Python, y lo que dan es una caché que aquí aún no tiene nada lento que guardar. Se revisa si la CI frena a los agentes | Lo aceptó al cerrar la pregunta 31 |
+| 32 | ¿TanStack Query para las pantallas con sesión, y lo propio de Next.js para las páginas públicas? La abrió David: por qué TanStack Query, si hace falta y si Next.js no trae una solución propia | Sí. Next.js no trae nada propio para pedir datos desde el navegador y su guía remite a una librería. TanStack Query y no SWR porque guarda la caché en el dispositivo con un complemento oficial | Pendiente |
