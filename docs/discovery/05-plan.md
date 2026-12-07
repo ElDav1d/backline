@@ -560,6 +560,36 @@ Lo que hace falta para que funcione, a concretar en el bloque 7:
 2. **Las pruebas no ensucian los datos de producción.** Crean lo suyo con una identidad de prueba y lo borran.
 3. **Está escrito qué pasa si fallan:** `main` queda en rojo, no se fusiona nada más y se vuelve a la versión anterior.
 
+#### El orden de la CI y dónde corren los mutantes
+
+David propuso el orden. Mientras solo haya CI: cada parte, servidor o web, corre sus unitarias y sus pruebas de integración, después sus mutantes, y al final las de extremo a extremo. Cuando haya despliegue continuo: cada parte corre sus unitarias y sus pruebas de integración, y el despliegue corre después todos los mutantes y las de extremo a extremo. Preguntó cómo se veía.
+
+La respuesta de Fable, pendiente de lo que diga David: el orden es correcto, con un cambio. Los mutantes no van en el despliegue.
+
+- **Lo que se queda igual:** lo barato primero y lo caro al final, los mutantes solo sobre pruebas en verde, y cada parte corre lo suyo. Un cambio en el contrato OpenAPI hace correr las dos.
+- **Por qué los mutantes no van en el despliegue.** Las pruebas de extremo a extremo comprueban lo desplegado. Los mutantes comprueban las pruebas de un commit, y no necesitan que nada esté desplegado. Un mutante que sobrevive no significa que producción esté rota, así que no debe frenar ni deshacer un despliegue.
+- **Por qué no después de fusionar, en los permisos.** Con agentes que escriben el código y sus pruebas, los mutantes son lo que detecta una prueba que no comprueba nada. En el módulo de permisos eso hay que saberlo antes de fusionar.
+- **Por qué no todos en cada fusión.** Comprobado en un repositorio anterior de David: una pasada completa sobre el front, de 856 mutantes, tardó entre 41 y 47 minutos y gastó unos 48 minutos de CI. Con 2.000 minutos al mes, eso son unas 40 pasadas.
+
+Los mutantes, repartidos por el trabajo que hacen:
+
+| Mutantes | Cuándo corren | Qué pasa si sobrevive alguno nuevo |
+|---|---|---|
+| Los del módulo de permisos | En la PR, solo si toca ese módulo o sus pruebas | La PR no se fusiona |
+| Los del resto del dominio del servidor | De noche, sobre `main`, fuera del despliegue | Se abre un ticket. No se deshace nada |
+| Los de `model/` en la web | Igual, de noche. Entra si cabe después del hito del martes 22; si no, queda como deuda | Se abre un ticket |
+
+Cómo queda el orden:
+
+| Momento | Qué corre, en orden |
+|---|---|
+| Mientras solo hay CI, hasta el sábado 12 | Por cada parte: formato, lint y tipos; unitarias; integración; mutantes de permisos si toca. Al final, las de extremo a extremo |
+| Con despliegue continuo, en la PR | Lo mismo, sin las de extremo a extremo |
+| Con despliegue continuo, al fusionar | Despliegue, y después las de extremo a extremo |
+| De noche | Los mutantes del resto |
+
+La primera fila dura poco: hasta el sábado 12 casi no habrá ni recorridos que probar de extremo a extremo ni módulo de permisos.
+
 #### ¿Lo permiten los frameworks?
 
 - **FastAPI, sí, y sin pelearse con él.** No impone carpetas, ni modelos, ni forma de guardar. Su mecanismo de dependencias es el punto donde se montan los puertos. Pydantic se queda en el borde, validando lo que entra y lo que sale; el dominio usa tipos de la biblioteca estándar.
@@ -708,4 +738,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 28 | ¿La web es Next.js, con FastAPI como único servidor de datos? | Sí, con cuatro condiciones. Fable había apostado contra Next.js antes de oír las reservas de David | Sí: Next.js solo presenta. No React a secas, porque quiere exprimir el renderizado en servidor y el SEO de las páginas públicas. No entendió la condición de probar pronto la consulta sin cobertura ni por qué esa duda podía descartar Next.js. Fable la explicó y corrigió la salida: si falla, la consulta pasa a una página estática, y Next.js se queda |
 | 29 | ¿El acceso a datos es SQL escrito a mano, sin ORM? | Sí: psycopg con las consultas a la vista y migraciones de Alembic escritas a mano, cada una con su vuelta atrás | Sí. El ORM puede venir más tarde si todo se vuelve más complejo: lo que se entrega son unos pocos CRUD con pocos endpoints. Preguntó cómo lo veía Fable, que matizó: la complejidad está en las reglas, no en las consultas. También dio por buena la precisión sobre las «hojas públicas» |
 | 30 | ¿Todo en planes gratuitos: la web en Vercel, la API en Render y la base de datos en Neon? | Sí, con coste cero. El minuto que tarda en despertar la API se tapa de tres formas, y pagar 7 dólares al mes queda como salida con fecha | «Sí, coste cero». Antes preguntó si lo de Render es un patrón limpio, si es habitual en proyectos profesionales y si escala sin deshacer apaños, y qué eran los 7 dólares. La respuesta está en «El minuto que tarda en despertar la API». Pagar o no queda abierto hasta el lunes 28 |
-| 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente. Sobre la web dijo que no lo tenía claro: necesita orden más allá de las carpetas por recorrido, el Atomic Design y las carpetas del router, sin llegar a hexagonal completa. Pidió una revisión de arquitectura. Fable rehízo la propuesta: cuatro papeles por recorrido, una regla de importación y una tabla de dónde vive cada estado. Después preguntó dónde van los hooks y las utilidades, si esto es un corte vertical y si las pruebas irán de fuera adentro. No la cierra, porque tiene más preguntas, y pidió dejarla anotada de momento. Siguió con la estrategia de pruebas del servidor, y dio la suya: unitarios para TDD de los módulos, integración en su mayoría para el caso de uso entero y extremo a extremo en el front con la CI. A los dos matices de Fable, unitarias solo en el dominio y extremo a extremo fuera de las dos aplicaciones, dijo «sí a todo». Y fijó dónde corren las de extremo a extremo: en la PR antes de que haya despliegue, y en el despliegue continuo desde que haya algo en producción |
+| 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente. Sobre la web dijo que no lo tenía claro: necesita orden más allá de las carpetas por recorrido, el Atomic Design y las carpetas del router, sin llegar a hexagonal completa. Pidió una revisión de arquitectura. Fable rehízo la propuesta: cuatro papeles por recorrido, una regla de importación y una tabla de dónde vive cada estado. Después preguntó dónde van los hooks y las utilidades, si esto es un corte vertical y si las pruebas irán de fuera adentro. No la cierra, porque tiene más preguntas, y pidió dejarla anotada de momento. Siguió con la estrategia de pruebas del servidor, y dio la suya: unitarios para TDD de los módulos, integración en su mayoría para el caso de uso entero y extremo a extremo en el front con la CI. A los dos matices de Fable, unitarias solo en el dominio y extremo a extremo fuera de las dos aplicaciones, dijo «sí a todo». Y fijó dónde corren las de extremo a extremo: en la PR antes de que haya despliegue, y en el despliegue continuo desde que haya algo en producción. Después propuso el orden de la CI, con los mutantes tras las pruebas de cada parte mientras solo haya CI, y todos los mutantes en el despliegue cuando lo haya. Fable propuso sacarlos del despliegue: los de permisos en la PR y el resto de noche |
