@@ -17,7 +17,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
 | 3. Stack y arquitectura | Hecho. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador, el idioma del código y que el inglés no entra. Quedan como provisionales Python 3.14, Pydantic, los tipos generados del contrato y PostgreSQL 18 |
 | 4. Identidad y avisos | Hecho. El canal es el correo, se envía desde una cuenta nueva, entran los avisos que salen de un hecho y un trato se puede cancelar |
-| 5. Regla de aprendizaje | En curso: pregunta 39, el formato de las especificaciones. Decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor |
+| 5. Regla de aprendizaje | En curso: pregunta 40, el compromiso de David al aprobar cada especificación. Decididos su papel en el front (pregunta 25), quién escribe las especificaciones del servidor y su formato |
 | 6. Sistema de diseño y Figma | Pendiente |
 | 7. Entorno de agentes | Pendiente |
 | 8. Configuración, especificación y tickets | Pendiente |
@@ -930,7 +930,7 @@ Qué cambia en este plan:
 
 ### El formato de las especificaciones
 
-Propuesta de Fable, pendiente de la pregunta 39.
+Decidido en la pregunta 39. David: «sí, me parece interesante».
 
 Son datos, no código. Cada especificación es una tabla en un fichero, y un ejecutor, que es un test de pytest, la lee y saca una prueba de cada fila.
 
@@ -945,6 +945,41 @@ Son datos, no código. Cada especificación es una tabla en un fichero, y un eje
 - **Cómo las revisa David.** En el PR. La matriz va en CSV, que GitHub enseña como una tabla. Los nombres van en inglés, como todo el código, y la columna del porqué, en castellano.
 - **Por qué datos y no código.** Una fila se lee sin saber Python. Cambiar una regla es cambiar una fila, y eso es justo lo que pide la defensa sin agente. Y un agente no puede debilitar una comprobación tocando el test, porque el test no tiene nada que tocar: solo lee la tabla.
 - **Lo que cuesta.** El ejecutor es un ticket del entorno. La primera matriz tiene que estar para el sábado 12.
+
+### El compromiso de David al aprobar
+
+Pendiente de la pregunta 40. La propuesta no es de Fable: David la trajo de otra sesión suya de Claude y preguntó si era lo mismo que Fable proponía. No lo es. La completa, y Fable la adoptaría.
+
+La propuesta, tal como llegó:
+
+- **Antes de aprobar cada especificación, David hace una de dos cosas a mano, sin agente.** O añade un caso que no estaba, o cambia una regla, mira qué test se pone en rojo y lo deshace.
+- **Cuesta unos cinco minutos por especificación,** y es el entrenamiento de la defensa sin agente.
+- **Tiene que poder comprobarse:** el «hecho» de cada ticket de especificación exige un commit de David en ese fichero sin un agente como coautor, y la CI lo comprueba.
+
+En qué se diferencia de lo que había:
+
+| | Lo que había | Lo que añade |
+|---|---|---|
+| Cuándo | Al escribir, cuando Fable pregunta regla a regla, y al final de cada pieza, con la defensa sin agente | Antes de aprobar cada especificación |
+| Qué hace David | Decide y revisa leyendo | Toca el fichero con sus manos y corre los tests él mismo |
+
+Por qué Fable la adoptaría:
+
+- **Tapa lo más flojo de «tú escribes y yo reviso».** Revisar leyendo no prueba que se entienda. Cambiar una regla y predecir qué se rompe, sí.
+- **Con tablas es barato.** Añadir un caso es añadir una fila. Cambiar una regla es cambiar una celda.
+
+Dos correcciones a cómo se comprueba:
+
+1. **La lógica a la que se refiere ya no existe.** La propuesta habla de usar la misma comprobación que rechaza cambios de agentes en las especificaciones. Esa comprobación se cambió cuando David decidió que las escribe Fable: ahora la protección va por carpeta y por rama, no por coautor.
+2. **Git no sabe quién teclea.** Comprobado en este repositorio: todos los commits salen con el usuario de David, los haga él o un agente. Lo único que los distingue es la línea de coautoría, que hoy el agente añade por costumbre. Comprobar que falta esa línea es comprobar una costumbre.
+
+La forma que propone Fable:
+
+- **La línea de coautoría deja de depender de la costumbre.** Una sesión de agente lleva una variable de entorno que la delata; está comprobado en esta sesión. Un hook de git exige la línea en todo commit que salga de una sesión así. Un commit sin ella es entonces un commit hecho desde el terminal de David.
+- **La CI exige, en cada PR de especificación, al menos un commit sin esa línea** que toque la carpeta de especificaciones.
+- **Si David elige cambiar una regla y deshacerlo, no queda rastro en la tabla.** En ese caso apunta una línea en un registro dentro de la misma carpeta: qué regla cambió y qué test se puso en rojo. Esa línea es su commit.
+- **El límite.** Esto prueba que el commit salió del terminal de David, no que lo pensara él. Es un aviso para David, no un candado contra David. La prueba de verdad sigue siendo la defensa sin agente.
+- **Lo que cuesta.** Unos cinco minutos por PR de especificación. Fable calcula entre 10 y 12 de esas PR hasta el 31, es decir, entre una y dos horas. El hook y la comprobación van dentro de un ticket del entorno.
 
 ### Cómo se protegen
 
@@ -1004,4 +1039,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 36 | ¿Se empieza enviando por SMTP desde una cuenta de Gmail creada solo para esto, y el dominio se compra antes de que lo use otra persona? | Sí. Cuesta cero y entrega a cualquiera desde el primer día. El adaptador habla SMTP, así que pasar al dominio es cambiar la configuración | «Exacto, nueva cuenta, Last Responsible Moment» |
 | 37 | ¿Entran los avisos que salen de un hecho, y los que salen de una fecha siguen fuera? | Sí. Los cinco primeros usan el envío que ya existe y van dentro del ticket del paso que los dispara. Los de fecha necesitan un programador de tareas | «Sí, lo compro» |
 | 38 | ¿Cualquiera de las dos partes puede dar un trato por caído, con aviso a la otra y el plan B entrando en el acto? La abrió David: qué pasa si quien alquila tiene un problema de última hora y no puede cumplir | Sí. Hoy la única señal es el silencio en la reconfirmación, y la lista de carga se queda equivocada. Es un ticket pequeño | No objetó el mecanismo. Sobre la palabra: no hay una de músicos, y propuso «trato roto». Fable prefiere «caído», porque «romper» ya es dañar una pieza y «roto» señala a un culpable. Después: «caído» le suena a un fallo del servidor o a una banda que se cae del cartel, y ofreció «suspendido», «cancelado» o «abortado». Fable eligió «cancelado» |
-| 39 | ¿Las especificaciones son tablas de datos que salen de preguntarte regla a regla, con un ejecutor que las lee? | Sí. Una fila se lee sin saber Python, cambiar una regla es cambiar una fila, y un agente no puede debilitar un test que solo lee una tabla | Pendiente |
+| 39 | ¿Las especificaciones son tablas de datos que salen de preguntarte regla a regla, con un ejecutor que las lee? | Sí. Una fila se lee sin saber Python, cambiar una regla es cambiar una fila, y un agente no puede debilitar un test que solo lee una tabla | «Sí, me parece interesante». Y trajo una propuesta de otra sesión suya de Claude, preguntando si era lo mismo |
+| 40 | ¿Se añade el compromiso de esa otra propuesta: antes de aprobar cada especificación David hace un cambio a mano, y la CI comprueba que hay un commit suyo hecho fuera de una sesión de agente? | Sí. No es lo que Fable proponía: lo completa. Con dos correcciones a cómo se comprueba, porque git no sabe quién teclea | Pendiente |
