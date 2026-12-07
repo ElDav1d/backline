@@ -1072,8 +1072,8 @@ David autorizó después las 6 llamadas que faltaban. El resultado:
 
 En la pregunta 43 David aceptó «de momento» empezar con el plan gratuito de Figma: «parece buena idea para salir del paso». La prueba de aguante lo ha descartado el mismo día: el plan gratuito da 20 llamadas.
 
-- **Decisión abierta, y ya toca:** pagar un mes del plan Professional, 16 dólares o algo más, o diseñar con otra herramienta. Es la pregunta 44.
-- **Fecha tope:** la primera sesión de diseño.
+- **Decidido en la pregunta 44: no se paga por diseñar.** David: «no vamos a pagar por diseñar: hay que evaluar Penpot, no solo a nivel funcional sino también su migrabilidad a Figma, si cambiásemos de opinión».
+- **Lo que sigue:** la evaluación de Penpot, que está más abajo.
 
 ### La dirección de los tokens: de Figma al repositorio
 
@@ -1087,9 +1087,9 @@ Fable había propuesto lo contrario: que el fichero del repositorio mandara y se
   - Los dos temas viven en Figma como dos colecciones con los mismos nombres, una por tema, sobre una tercera con los valores primitivos. Los componentes se enlazan a una. Para fotografiar la otra se cambian los valores y se restauran, como en la prueba.
 - **Si se pasa al plan de pago,** las dos colecciones se funden en una con dos modos.
 
-### Si Figma no da de sí: el plan B y el plan C
+### Las alternativas a Figma
 
-Propuesta de Fable, pendiente de la pregunta 44. David pidió un plan B y un plan C, y preguntó si hay otra aplicación de diseño con llamadas gratuitas, «un Figma para pobres, o para estudiantes».
+David pidió un plan B y un plan C, y preguntó si hay otra aplicación de diseño con llamadas gratuitas, «un Figma para pobres, o para estudiantes».
 
 Comprobado el 7 de diciembre en la página de cada producto:
 
@@ -1100,19 +1100,57 @@ Comprobado el 7 de diciembre en la página de cada producto:
 | Paper | 100 llamadas de MCP a la semana | Pocas: la prueba de hoy gastó ocho. El plan de pago son 16 dólares al mes con pago anual |
 | pen.dev, antes Pencil | Llamadas ilimitadas, con variables, temas y componentes. Los ficheros son locales | Solo 5 días al mes diseñando con un agente. El plan de pago son 16 dólares al mes |
 
-La propuesta:
+### La evaluación de Penpot
+
+Propuesta de Fable, pendiente de la pregunta 45. La pidió David: funcional y de migrabilidad a Figma.
+
+Lo que ya se sabe de su servidor MCP, comprobado el 7 de diciembre en la documentación de Penpot:
+
+| Qué | Lo que dice Penpot |
+|---|---|
+| Cómo se conecta | Se añade el servidor remoto a Claude Code y se autoriza con la cuenta. Después se abre un archivo en el navegador y se pulsa «MCP → Connect» |
+| Qué exige mientras se trabaja | La pestaña del navegador con el archivo tiene que seguir abierta y activa |
+| Qué herramientas da | Una ejecuta código sobre el archivo, como la de Figma. Otra exporta una forma, y en remoto está «limitada». Hay dos de consulta |
+| Qué dice que se puede hacer | Crear tokens, generar variantes, ordenar componentes y crear pantallas |
+| Límites | No declara ninguno. La página de precios habla de llamadas ilimitadas |
+| Lo que no dice | Si el agente recibe una imagen de lo dibujado, que es lo que más importa |
+
+La prueba, de unos 45 minutos y en primer plano. La cuenta de Penpot la crea David, y es quien conecta el servidor.
+
+| # | Qué se prueba | Qué tiene que pasar |
+|---|---|---|
+| 1 | Conectar y ejecutar código | Fable crea un marco con un texto |
+| 2 | Tokens | Dos capas y dos temas creados por código, y se cambia de tema |
+| 3 | Un componente de verdad | Un botón con dos variantes y cuatro estados, con layout flexible y enlazado a los tokens |
+| 4 | Ver lo dibujado | Fable recibe una imagen del componente en los dos temas, sin que David exporte nada |
+| 5 | Aguante | 40 llamadas seguidas sin que salte ningún límite |
+| 6 | Soltura | Cuánto tarda una vuelta de corrección y cuántas veces falla la herramienta |
+
+La regla: si fallan la 4 o la 5, Penpot no vale. Si falla otra, se valora.
+
+### La migrabilidad de Penpot a Figma
+
+| Qué | ¿Se lleva a Figma? | Cómo |
+|---|---|---|
+| Los tokens, con sus dos capas y sus dos temas | Sí | Penpot los exporta en JSON con el formato del grupo de diseño del W3C. Secundario: Figma tiene una importación nativa de ese formato desde diciembre de 2025, con fallos según su foro |
+| Los iconos y las formas | Sí | Como SVG |
+| Los componentes, con sus variantes y su layout | No, directamente | No se ha encontrado ningún conversor de Penpot a Figma. El oficial va en el otro sentido. Hay que redibujarlos |
+
+- **Migrar es redibujar, no convertir.** Lo que lo abarata es la foto del contrato, que no depende de la herramienta: los tokens en JSON, los iconos en SVG y una ficha por componente con su anatomía, sus variantes, su layout y a qué token va enlazada cada propiedad. Con esa ficha, Fable redibuja en Figma con un guion.
+- **Lo que costaría.** Un mes de Figma de pago, porque redibujar gasta llamadas, y en torno a medio día de primer plano para las doce bases. Estimación de Fable.
+- **En la evaluación se comprueba una parte:** que el JSON de tokens que exporta Penpot es el que necesita el repositorio, y que la ficha del botón basta para redibujarlo.
+- **Lo que no se puede probar este mes:** importar en Figma. El cupo está gastado.
+
+Los planes, como quedan:
 
 | Plan | Qué es | Cuándo entra |
 |---|---|---|
-| A | Figma gratuito, como en la prueba | Ya |
-| B | Penpot. Tiene temas de verdad sin pagar, así que los dos temas quedarían mejor que en Figma gratuito | Si se toca un límite de Figma o el modo único estorba, y David no quiere pagar el mes |
-| C | Prototipos en código: HTML y CSS con los tokens, en una carpeta aparte que no se despliega, fotografiados con Playwright | Si ninguna herramienta de diseño aguanta |
+| A | Penpot, si pasa la evaluación | En la primera sesión de diseño |
+| B | Prototipos en código: HTML y CSS con los tokens, en una carpeta aparte que no se despliega, fotografiados con Playwright | Si Penpot no pasa |
+| Descartado | Figma gratuito, por las 20 llamadas. Figma de pago, por decisión de David. El plan Education, porque David no está matriculado en nada | |
 
-- **El plan B se prueba antes de necesitarlo.** Media hora en primer plano, con la misma prueba de hoy: crear, enlazar tokens, cambiar de tema y sacar una captura. La cuenta de Penpot la crea David. Sin esa prueba, el plan B es una esperanza.
-- **Lo que cuesta cambiar a mitad.** La foto del contrato no cambia de formato: capturas, tokens y ficha. Lo ya diseñado en Figma se queda como está, fotografiado. Lo nuevo se diseña en la otra herramienta.
-- **El plan C cumple la regla** de que sin prototipo no hay código, siempre que el prototipo viva aparte y no sea el componente.
-- **El plan Education queda descartado.** David no está matriculado en nada.
-- **Lo que David pide del flujo, sea cual sea el plan:** él dirige y Fable dibuja. «Ya estoy mayor para mover píxeles a mano, necesito un junior que cumpla mis órdenes». Ningún paso exige que David dibuje ni exporte nada: las capturas salen de la propia herramienta.
+- **Lo que David pide del flujo, sea cual sea el plan:** él dirige y Fable dibuja. «Ya estoy mayor para mover píxeles a mano, necesito un junior que cumpla mis órdenes». Ningún paso exige que David dibuje ni exporte nada.
+- **Paper y pen.dev no entran:** su plan gratuito limita demasiado.
 
 ## Entorno de agentes y su deuda
 
@@ -1163,4 +1201,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 41 | ¿Son estas las tres consultas de eventos? Cuántos «se busca» reciben respuesta, cuántas respuestas elegidas acaban en trato y cuántos tratos se cumplen o se cancelan | Sí. Cada una contesta a una hipótesis que hoy no tiene ningún dato: H17 y H20, H22 y H21 | «Sí, lo compro». Y preguntó cuántos bloques quedan: tres |
 | 42 | ¿Se crea un archivo de prueba en los borradores de Figma de David, para saber si escribir funciona con su plan gratuito? | Sí. Es gratis y decide si hay que pagar. David tiene el plan Starter con asiento Full: 20 lecturas al mes, y la documentación no lo cuenta entre los planes que escriben | «Sí, pruébalo». Salió mejor de lo que decía la documentación: escribe y devuelve capturas. No admite un segundo modo en las variables |
 | 43 | ¿Se empieza a diseñar con el plan gratuito de Figma, y solo se paga un mes si se toca un límite? | Sí. Los tokens mandan desde el repositorio, y el segundo tema se fotografía cambiando los valores de las variables | «De momento parece buena idea para salir del paso». Y corrigió la dirección: los tokens deberían ir de Figma al repositorio. Fable le dio la razón. Pidió un plan B y un plan C, y preguntó si existe «un Figma para pobres, o estudiantes» |
-| 44 | ¿El plan B es Penpot, probado media hora antes de necesitarlo, y el plan C son prototipos en código? | Sí. Penpot es gratuito, sin límite de llamadas y con temas de verdad. Paper y pen.dev limitan demasiado en su plan gratuito. El plan de estudiantes de Figma exige estar matriculado | Pendiente. No está matriculado en nada. Le preocupa quedarse sin llamadas enseguida, y pide que dibuje Fable: él dirige. Autorizó terminar la prueba de aguante, y Figma cortó en la llamada 21. La pregunta se rehízo: pagar un mes de Figma, o Penpot |
+| 44 | ¿El plan B es Penpot, probado media hora antes de necesitarlo, y el plan C son prototipos en código? | Sí. Penpot es gratuito, sin límite de llamadas y con temas de verdad. Paper y pen.dev limitan demasiado en su plan gratuito. El plan de estudiantes de Figma exige estar matriculado | Pendiente. No está matriculado en nada. Le preocupa quedarse sin llamadas enseguida, y pide que dibuje Fable: él dirige. Autorizó terminar la prueba de aguante, y Figma cortó en la llamada 21. La pregunta se rehízo: pagar un mes de Figma, o Penpot. Respuesta: «no vamos a pagar por diseñar: hay que evaluar Penpot, no solo a nivel funcional sino también su migrabilidad a Figma, si cambiásemos de opinión» |
+| 45 | ¿Se evalúa Penpot en primer plano con una prueba de 45 minutos, y si no pasa se diseña con prototipos en código? | Sí. Seis comprobaciones; las que deciden son ver lo dibujado y aguantar 40 llamadas. Migrar a Figma sería redibujar desde la foto del contrato, no convertir | Pendiente |
