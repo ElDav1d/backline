@@ -838,7 +838,7 @@ Los que salen de una fecha siguen fuera. Nadie los dispara: hace falta un progra
 
 ### Cuando una parte no puede cumplir
 
-Propuesta de Fable, pendiente de la pregunta 38. David preguntó qué pasa si quien alquila tiene un problema de última hora y no puede cumplir, y si se está teniendo en cuenta.
+Propuesta de Fable para la pregunta 38. David preguntó qué pasa si quien alquila tiene un problema de última hora y no puede cumplir, y si se está teniendo en cuenta. No objetó el mecanismo y pasó a la palabra: Fable lo da por aceptado y se lo dijo. Queda abierta la palabra.
 
 Lo que ya cubre `03-solucion.md`:
 
@@ -861,7 +861,7 @@ Lo que se propone:
 - **Si queda margen, se puede volver a buscar.** La pieza vuelve a estar sin cubrir y admite otro «se busca».
 - **Lo que el producto sigue sin hacer:** obligar a nadie ni compensar. No mueve dinero, y sirve de constancia.
 - **Lo que cuesta:** un ticket pequeño de agente. Reutiliza el camino que ya hace entrar el plan B cuando nadie reconfirma. Estimación de Fable.
-- **La palabra.** «Caído» es provisional. Si se queda, entra en el glosario.
+- **La palabra, pendiente.** David: no hay una palabra de músicos, y propuso «trato roto». Fable ve dos pegas. «Romper» ya significa otra cosa en el producto: dañar una pieza, como en «el que rompe paga», que aparece en el propio trato. Y «roto» señala a un culpable, cuando a veces el cartel solo deja de necesitar la pieza. Su apuesta es «caído», que no culpa a nadie; quién lo dijo y cuándo ya queda escrito aparte.
 
 ### Detalles fijados como provisionales
 
@@ -973,4 +973,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 35 | ¿La identidad se comprueba por correo, y quien responde a un «se busca» deja un correo que solo se comprueba si lo eligen? | Sí. Es gratis, sirve para los avisos y no añade ningún paso: abrir el trato que llega al correo es identificarse. El teléfono cuesta dinero en cada comprobación | «Sí, por correo». Y ya se verá si acaba en un dominio propio, en el SMS, en WhatsApp o en una aplicación nativa con notificaciones. Preguntó dónde vivirá el trato, si también en un correo. Fable: en el producto; el correo avisa y lleva el enlace, y al cerrar lleva un resumen como justificante |
 | 36 | ¿Se empieza enviando por SMTP desde una cuenta de Gmail creada solo para esto, y el dominio se compra antes de que lo use otra persona? | Sí. Cuesta cero y entrega a cualquiera desde el primer día. El adaptador habla SMTP, así que pasar al dominio es cambiar la configuración | «Exacto, nueva cuenta, Last Responsible Moment» |
 | 37 | ¿Entran los avisos que salen de un hecho, y los que salen de una fecha siguen fuera? | Sí. Los cinco primeros usan el envío que ya existe y van dentro del ticket del paso que los dispara. Los de fecha necesitan un programador de tareas | «Sí, lo compro» |
-| 38 | ¿Cualquiera de las dos partes puede dar un trato por caído, con aviso a la otra y el plan B entrando en el acto? La abrió David: qué pasa si quien alquila tiene un problema de última hora y no puede cumplir | Sí. Hoy la única señal es el silencio en la reconfirmación, y la lista de carga se queda equivocada. Es un ticket pequeño | Pendiente |
+| 38 | ¿Cualquiera de las dos partes puede dar un trato por caído, con aviso a la otra y el plan B entrando en el acto? La abrió David: qué pasa si quien alquila tiene un problema de última hora y no puede cumplir | Sí. Hoy la única señal es el silencio en la reconfirmación, y la lista de carga se queda equivocada. Es un ticket pequeño | No objetó el mecanismo. Sobre la palabra: no hay una de músicos, y propuso «trato roto». Fable prefiere «caído», porque «romper» ya es dañar una pieza y «roto» señala a un culpable. Pendiente de que David elija |
