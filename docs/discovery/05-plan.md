@@ -521,7 +521,7 @@ Las pruebas de fuera adentro, en los dos lados:
 
 #### La estrategia de pruebas del servidor
 
-David preguntó por ella y dio la suya: unitarios para hacer TDD de los módulos según se construyen, integración, que es la mayoría, para el caso de uso entero, y las pruebas de extremo a extremo en el front, con la CI. La propuesta de Fable coincide casi entera y añade dos matices.
+David preguntó por ella y dio la suya: unitarios para hacer TDD de los módulos según se construyen, integración, que es la mayoría, para el caso de uso entero, y las pruebas de extremo a extremo en el front, con la CI. La propuesta de Fable coincide casi entera y añade dos matices. David: «sí a todo», con un cambio en dónde corren las pruebas de extremo a extremo.
 
 | Nivel | Qué prueba | Contra qué corre |
 |---|---|---|
@@ -540,7 +540,25 @@ Los dos matices:
 - **El orden, con un agente:** primero la prueba de integración que sale del criterio del ticket, en rojo. Después las unitarias del dominio mientras escribe las reglas. Termina cuando la de fuera pasa.
 - **Qué parte son especificaciones ejecutables:** la matriz de permisos, las migraciones con datos, lo que enseña la página pública y las tres consultas de eventos. Las escribe Fable y las revisa David. El resto de pruebas las escriben los agentes.
 - **Los tests de mutación,** en la CI y solo sobre el módulo de permisos, miden si esas pruebas detectan un cambio en la regla.
-- **Se decide en el bloque 7:** si las de extremo a extremo corren en cada PR o solo al fusionar, porque gastan minutos de CI. Y cómo comparten PostgreSQL varias sesiones de agente a la vez en una máquina de 8 GB: la apuesta es una sola instancia con una base de datos por sesión.
+- **Se decide en el bloque 7:** cómo comparten PostgreSQL varias sesiones de agente a la vez en una máquina de 8 GB. La apuesta es una sola instancia con una base de datos por sesión.
+
+Dónde corren las pruebas de extremo a extremo. Lo decidió David:
+
+| Momento | Dónde corren |
+|---|---|
+| Antes de que haya despliegue | En la PR, contra el sistema levantado dentro de la CI |
+| Desde que hay algo en producción | En el despliegue continuo: se fusiona, se despliega y corren contra lo desplegado |
+
+- **Lo que sigue corriendo en cada PR:** formato, lint, tipos, unitarias, integración de los dos lados, contrato, ensayo de migraciones y las pruebas de Storybook.
+- **Lo que se gana:** menos minutos de CI, y se prueba lo que de verdad está desplegado, con el despertar de la API incluido.
+- **Lo que cuesta:** un recorrido roto se ve después de desplegar, no antes de fusionar. Es aceptable mientras David sea el único que usa el producto.
+- **Decisión abierta:** volver a correrlas antes de fusionar. **Fecha tope:** antes de que use el producto alguien que no sea David.
+
+Lo que hace falta para que funcione, a concretar en el bloque 7:
+
+1. **El despliegue lo lanza la CI,** no cada proveedor por su cuenta al ver un push. Así el paso de pruebas sabe qué versión está viva y puede esperarla. Sin comprobar: que los planes gratuitos de Vercel y Render lo permitan.
+2. **Las pruebas no ensucian los datos de producción.** Crean lo suyo con una identidad de prueba y lo borran.
+3. **Está escrito qué pasa si fallan:** `main` queda en rojo, no se fusiona nada más y se vuelve a la versión anterior.
 
 #### ¿Lo permiten los frameworks?
 
@@ -690,4 +708,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 28 | ¿La web es Next.js, con FastAPI como único servidor de datos? | Sí, con cuatro condiciones. Fable había apostado contra Next.js antes de oír las reservas de David | Sí: Next.js solo presenta. No React a secas, porque quiere exprimir el renderizado en servidor y el SEO de las páginas públicas. No entendió la condición de probar pronto la consulta sin cobertura ni por qué esa duda podía descartar Next.js. Fable la explicó y corrigió la salida: si falla, la consulta pasa a una página estática, y Next.js se queda |
 | 29 | ¿El acceso a datos es SQL escrito a mano, sin ORM? | Sí: psycopg con las consultas a la vista y migraciones de Alembic escritas a mano, cada una con su vuelta atrás | Sí. El ORM puede venir más tarde si todo se vuelve más complejo: lo que se entrega son unos pocos CRUD con pocos endpoints. Preguntó cómo lo veía Fable, que matizó: la complejidad está en las reglas, no en las consultas. También dio por buena la precisión sobre las «hojas públicas» |
 | 30 | ¿Todo en planes gratuitos: la web en Vercel, la API en Render y la base de datos en Neon? | Sí, con coste cero. El minuto que tarda en despertar la API se tapa de tres formas, y pagar 7 dólares al mes queda como salida con fecha | «Sí, coste cero». Antes preguntó si lo de Render es un patrón limpio, si es habitual en proyectos profesionales y si escala sin deshacer apaños, y qué eran los 7 dólares. La respuesta está en «El minuto que tarda en despertar la API». Pagar o no queda abierto hasta el lunes 28 |
-| 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente. Sobre la web dijo que no lo tenía claro: necesita orden más allá de las carpetas por recorrido, el Atomic Design y las carpetas del router, sin llegar a hexagonal completa. Pidió una revisión de arquitectura. Fable rehízo la propuesta: cuatro papeles por recorrido, una regla de importación y una tabla de dónde vive cada estado. Después preguntó dónde van los hooks y las utilidades, si esto es un corte vertical y si las pruebas irán de fuera adentro. No la cierra, porque tiene más preguntas, y pidió dejarla anotada de momento. Siguió con la estrategia de pruebas del servidor, y dio la suya: unitarios para TDD de los módulos, integración en su mayoría para el caso de uso entero y extremo a extremo en el front con la CI |
+| 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente. Sobre la web dijo que no lo tenía claro: necesita orden más allá de las carpetas por recorrido, el Atomic Design y las carpetas del router, sin llegar a hexagonal completa. Pidió una revisión de arquitectura. Fable rehízo la propuesta: cuatro papeles por recorrido, una regla de importación y una tabla de dónde vive cada estado. Después preguntó dónde van los hooks y las utilidades, si esto es un corte vertical y si las pruebas irán de fuera adentro. No la cierra, porque tiene más preguntas, y pidió dejarla anotada de momento. Siguió con la estrategia de pruebas del servidor, y dio la suya: unitarios para TDD de los módulos, integración en su mayoría para el caso de uso entero y extremo a extremo en el front con la CI. A los dos matices de Fable, unitarias solo en el dominio y extremo a extremo fuera de las dos aplicaciones, dijo «sí a todo». Y fijó dónde corren las de extremo a extremo: en la PR antes de que haya despliegue, y en el despliegue continuo desde que haya algo en producción |
