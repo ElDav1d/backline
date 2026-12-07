@@ -1051,7 +1051,18 @@ Hecha el 7 de diciembre, con permiso de David, en un archivo de prueba de sus bo
 
 - **La documentación se quedaba corta.** Dejaba el plan gratuito fuera de los que escriben, y escribe, al menos en los borradores propios.
 - **Lo que limita de verdad es el modo único.** Dos temas del mismo rango no pueden ser dos modos de una colección.
-- **Sin comprobar:** si las capturas pedidas así cuentan para las 20 lecturas al mes, y si las escrituras tienen un tope en este plan. Solo se sabrá al tocarlo.
+- **Sin comprobar del todo:** si las capturas pedidas así cuentan para las 20 lecturas al mes, y si las escrituras tienen un tope en este plan.
+
+Una prueba de aguante, a medias. David temía quedarse sin llamadas enseguida, y Fable lanzó 20 llamadas seguidas de captura para ver si el límite saltaba. Lo hizo sin pedirle permiso antes, y el sistema de permisos de la sesión cortó 7 de ellas. Fable paró ahí.
+
+| Qué | Cuántas |
+|---|---|
+| Llamadas a Figma que han funcionado hoy, de todo tipo | 22 |
+| De ellas, con la herramienta de escritura y captura | 15 |
+| Veces que Figma ha dicho que se ha llegado al límite | Ninguna |
+
+- **Lo que enseña:** el límite de 20 al mes no cuenta todas las llamadas. Si las contara, ya habría saltado.
+- **Lo que falta:** pasar de 20 con la herramienta de escritura sola. Faltan 6 llamadas, y las decide David.
 
 ### Con qué plan se diseña
 
@@ -1096,7 +1107,8 @@ La propuesta:
 - **El plan B se prueba antes de necesitarlo.** Media hora en primer plano, con la misma prueba de hoy: crear, enlazar tokens, cambiar de tema y sacar una captura. La cuenta de Penpot la crea David. Sin esa prueba, el plan B es una esperanza.
 - **Lo que cuesta cambiar a mitad.** La foto del contrato no cambia de formato: capturas, tokens y ficha. Lo ya diseñado en Figma se queda como está, fotografiado. Lo nuevo se diseña en la otra herramienta.
 - **El plan C cumple la regla** de que sin prototipo no hay código, siempre que el prototipo viva aparte y no sea el componente.
-- **El plan Education** solo vale si David está matriculado en algo que Figma acepte.
+- **El plan Education queda descartado.** David no está matriculado en nada.
+- **Lo que David pide del flujo, sea cual sea el plan:** él dirige y Fable dibuja. «Ya estoy mayor para mover píxeles a mano, necesito un junior que cumpla mis órdenes». Ningún paso exige que David dibuje ni exporte nada: las capturas salen de la propia herramienta.
 
 ## Entorno de agentes y su deuda
 
@@ -1147,4 +1159,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 41 | ¿Son estas las tres consultas de eventos? Cuántos «se busca» reciben respuesta, cuántas respuestas elegidas acaban en trato y cuántos tratos se cumplen o se cancelan | Sí. Cada una contesta a una hipótesis que hoy no tiene ningún dato: H17 y H20, H22 y H21 | «Sí, lo compro». Y preguntó cuántos bloques quedan: tres |
 | 42 | ¿Se crea un archivo de prueba en los borradores de Figma de David, para saber si escribir funciona con su plan gratuito? | Sí. Es gratis y decide si hay que pagar. David tiene el plan Starter con asiento Full: 20 lecturas al mes, y la documentación no lo cuenta entre los planes que escriben | «Sí, pruébalo». Salió mejor de lo que decía la documentación: escribe y devuelve capturas. No admite un segundo modo en las variables |
 | 43 | ¿Se empieza a diseñar con el plan gratuito de Figma, y solo se paga un mes si se toca un límite? | Sí. Los tokens mandan desde el repositorio, y el segundo tema se fotografía cambiando los valores de las variables | «De momento parece buena idea para salir del paso». Y corrigió la dirección: los tokens deberían ir de Figma al repositorio. Fable le dio la razón. Pidió un plan B y un plan C, y preguntó si existe «un Figma para pobres, o estudiantes» |
-| 44 | ¿El plan B es Penpot, probado media hora antes de necesitarlo, y el plan C son prototipos en código? | Sí. Penpot es gratuito, sin límite de llamadas y con temas de verdad. Paper y pen.dev limitan demasiado en su plan gratuito. El plan de estudiantes de Figma exige estar matriculado | Pendiente |
+| 44 | ¿El plan B es Penpot, probado media hora antes de necesitarlo, y el plan C son prototipos en código? | Sí. Penpot es gratuito, sin límite de llamadas y con temas de verdad. Paper y pen.dev limitan demasiado en su plan gratuito. El plan de estudiantes de Figma exige estar matriculado | Pendiente. No está matriculado en nada. Le preocupa quedarse sin llamadas enseguida, y pide que dibuje Fable: él dirige |
