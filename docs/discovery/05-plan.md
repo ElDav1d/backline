@@ -1037,7 +1037,31 @@ Lo que implica, según la documentación de Figma:
 - **Escribir: sin comprobar.** La documentación deja el plan gratuito fuera de la lista de los que pueden. Falta probarlo, y probarlo es gratis.
 - **Con el plan Professional y un asiento Full,** las lecturas pasan a 200 al día. Son 16 dólares al mes, o algo más si esa cifra es la del pago anual.
 
-Decisión abierta: pagar o no un mes de Professional. Se decide después de la prueba de escritura, que necesita el permiso de David porque crea un archivo en sus borradores.
+### La prueba de escritura
+
+Hecha el 7 de diciembre, con permiso de David, en un archivo de prueba de sus borradores.
+
+| Qué se probó | Resultado con el plan gratuito |
+|---|---|
+| Crear un archivo en los borradores | Funciona |
+| Crear variables de color, un marco con auto layout y un texto enlazado a esas variables | Funciona |
+| Pedir una captura desde la propia herramienta de escritura | Funciona. La imagen llega a la sesión y queda en disco, así que se puede guardar en el repositorio |
+| Añadir un segundo modo a una colección de variables | No se puede. El error: «Limited to 1 modes only» |
+| Fotografiar el segundo tema sin tener modos | Funciona. Se cambian los valores de las variables, se captura y se restauran |
+
+- **La documentación se quedaba corta.** Dejaba el plan gratuito fuera de los que escriben, y escribe, al menos en los borradores propios.
+- **Lo que limita de verdad es el modo único.** Dos temas del mismo rango no pueden ser dos modos de una colección.
+- **Sin comprobar:** si las capturas pedidas así cuentan para las 20 lecturas al mes, y si las escrituras tienen un tope en este plan. Solo se sabrá al tocarlo.
+
+### Con qué plan se diseña
+
+Propuesta de Fable, pendiente de la pregunta 43: empezar con el plan gratuito.
+
+- **Los tokens mandan desde el repositorio.** Un fichero con las dos capas y los dos temas es la fuente. Fable lo vuelca a las variables de Figma, y no al revés.
+- **Figma enseña un tema cada vez.** El otro se fotografía cambiando los valores, como en la prueba. La foto del contrato lleva los dos.
+- **Casi no se gastan lecturas.** Las capturas salen de la herramienta de escritura, y lo que Fable necesita saber del archivo lo devuelve esa misma herramienta.
+- **Lo que se pierde:** ver los dos temas a la vez en Figma, y tener modos de verdad.
+- **Decisión abierta:** pagar un mes del plan Professional, 16 dólares o algo más. **Fecha tope:** el momento en que se toque un límite o el cambio de valores estorbe. Se nota en la primera sesión de diseño.
 
 ## Entorno de agentes y su deuda
 
@@ -1086,4 +1110,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 39 | ¿Las especificaciones son tablas de datos que salen de preguntarte regla a regla, con un ejecutor que las lee? | Sí. Una fila se lee sin saber Python, cambiar una regla es cambiar una fila, y un agente no puede debilitar un test que solo lee una tabla | «Sí, me parece interesante». Y trajo una propuesta de otra sesión suya de Claude, preguntando si era lo mismo |
 | 40 | ¿Se añade el compromiso de esa otra propuesta: antes de aprobar cada especificación David hace un cambio a mano, y la CI comprueba que hay un commit suyo hecho fuera de una sesión de agente? | Sí. No es lo que Fable proponía: lo completa. Con dos correcciones a cómo se comprueba, porque git no sabe quién teclea | «Sí, lo compro» |
 | 41 | ¿Son estas las tres consultas de eventos? Cuántos «se busca» reciben respuesta, cuántas respuestas elegidas acaban en trato y cuántos tratos se cumplen o se cancelan | Sí. Cada una contesta a una hipótesis que hoy no tiene ningún dato: H17 y H20, H22 y H21 | «Sí, lo compro». Y preguntó cuántos bloques quedan: tres |
-| 42 | ¿Se crea un archivo de prueba en los borradores de Figma de David, para saber si escribir funciona con su plan gratuito? | Sí. Es gratis y decide si hay que pagar. David tiene el plan Starter con asiento Full: 20 lecturas al mes, y la documentación no lo cuenta entre los planes que escriben | Pendiente |
+| 42 | ¿Se crea un archivo de prueba en los borradores de Figma de David, para saber si escribir funciona con su plan gratuito? | Sí. Es gratis y decide si hay que pagar. David tiene el plan Starter con asiento Full: 20 lecturas al mes, y la documentación no lo cuenta entre los planes que escriben | «Sí, pruébalo». Salió mejor de lo que decía la documentación: escribe y devuelve capturas. No admite un segundo modo en las variables |
+| 43 | ¿Se empieza a diseñar con el plan gratuito de Figma, y solo se paga un mes si se toca un límite? | Sí. Los tokens mandan desde el repositorio, y el segundo tema se fotografía cambiando los valores de las variables | Pendiente |
