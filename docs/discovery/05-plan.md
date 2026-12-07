@@ -16,7 +16,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
 | 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
 | 3. Stack y arquitectura | Hecho. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador, el idioma del código y que el inglés no entra. Quedan como provisionales Python 3.14, Pydantic, los tipos generados del contrato y PostgreSQL 18 |
-| 4. Identidad y avisos | En curso: pregunta 36, desde dónde se envía el correo. Decidido el canal: el correo |
+| 4. Identidad y avisos | En curso: pregunta 37, qué avisos entran. Decididos el canal, que es el correo, y desde dónde se envía |
 | 5. Regla de aprendizaje | A medias: decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor. Falta su formato y cómo se protegen |
 | 6. Sistema de diseño y Figma | Pendiente |
 | 7. Entorno de agentes | Pendiente |
@@ -794,7 +794,11 @@ Lo preguntó David: si el trato vive también en un correo. No: vive en el produ
 
 ### Desde dónde se envía el correo
 
-Propuesta de Fable, pendiente de la pregunta 36.
+Decidido en la pregunta 36: por SMTP, desde una cuenta de Gmail nueva. David: «exacto, nueva cuenta, Last Responsible Moment».
+
+- **Decisión abierta:** comprar un dominio y enviar desde él.
+- **Fecha tope:** antes de que use el producto alguien que no sea David, o cuando el nombre deje de ser provisional.
+- **Lo que le toca a David:** crear la cuenta, con la verificación en dos pasos y su contraseña de aplicación. Va en el mismo ticket que las cuentas de alojamiento, para el jueves 10.
 
 El problema: sin un dominio propio, el servicio de correo previsto solo entrega a la dirección de su cuenta. Un trato necesita dos identidades distintas, así que eso no basta ni para la demo.
 
@@ -809,10 +813,38 @@ El problema: sin un dominio propio, el servicio de correo previsto solo entrega 
 
 ### Qué avisos entran
 
-Pendiente, para la pregunta siguiente.
+Propuesta de Fable, pendiente de la pregunta 37. En el bloque 2 los avisos automáticos caían enteros. Con el correo ya decidido, una parte vuelve casi gratis.
 
-- Los que salen de un hecho, como «te han elegido», usan la misma función de envío que el código de entrada.
-- Los que salen de una fecha necesitan un programador de tareas, y la API gratuita se duerme.
+Los que salen de un hecho entran. Los dispara algo que alguien acaba de hacer, y usan la misma función de envío que el código de entrada:
+
+| Aviso | A quién | Qué lo dispara |
+|---|---|---|
+| Respuesta nueva | A quien organiza | Alguien responde a su «se busca» |
+| Te han elegido | A quien respondió | Quien organiza elige su respuesta. Es también el correo con el que se identifica |
+| Trato cerrado | A las dos partes | Las dos se han identificado. Lleva el resumen de lo acordado |
+| Toca reconfirmar | A quien alquila | Quien organiza fija los horarios definitivos |
+| Cambio de horario | A quien alquila | Quien organiza cambia un horario después de la reconfirmación |
+
+Los que salen de una fecha siguen fuera. Nadie los dispara: hace falta un programador de tareas, y la API gratuita se duerme.
+
+| Aviso | El sustituto |
+|---|---|
+| El día del concierto | La hoja y el trato se leen en el móvil, también sin cobertura |
+| El día después, para marcar el resultado | La lista de conciertos enseña lo que queda por marcar |
+| La fecha límite ha vencido, o nadie ha reconfirmado | El estado se calcula al abrir, con la fecha del momento, y la pantalla dice que entra el plan B. Y hay un mensaje con enlace para enviarlo a mano |
+
+- **Lo que cuesta.** No es un ticket aparte: cada aviso va dentro del ticket del paso que lo dispara, que crece un poco. Los textos los revisa David con el resto de la voz. Estimación de Fable.
+- **Decisión abierta:** los avisos por fecha. **Fecha tope:** antes de que haya un trato con alguien que no sea David, porque sin recordatorio la reconfirmación depende de que alguien se acuerde. El camino está visto: una llamada programada una vez al día, uno o dos tickets.
+
+### Detalles fijados como provisionales
+
+Los fija Fable sin preguntar. Se concretan en las especificaciones del bloque 5.
+
+- **El código de entrada** dura 10 minutos, vale una sola vez y admite 5 intentos.
+- **La sesión** dura 30 días desde el último uso.
+- **El envío de códigos tiene un tope** por dirección y por origen, para que nadie use el producto para mandar correos a terceros.
+- **El enlace de una hoja no se puede adivinar.** Quien lo tiene entra sin identificarse y dice quién es. Qué puede hacer con él lo fija la matriz de permisos.
+- **Los correos de quienes respondieron y no fueron elegidos se borran** cuando el «se busca» se cierra.
 
 ## Regla de aprendizaje
 
@@ -912,4 +944,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 33 | ¿El código en inglés, con una traducción fija de cada término del glosario, y en español todo lo que lee una persona? | Sí. La traducción vive en una columna de `GLOSSARY.md` y es la única permitida. Las direcciones públicas, los textos y los correos van en español | «Sí, código siempre en inglés». La tabla de nombres queda en `GLOSSARY.md` para que la revise |
 | 34 | ¿Se prepara la traducción desde el primer ticket de interfaz, solo en castellano, y el inglés se decide el martes 22? La abrió David: cuánto costaría tener el producto en castellano y en inglés | Sí. Prepararlo cuesta un ticket. El inglés completo son unos 5 tickets y entre 4 y 5 horas de David, casi todo en paralelo y al final | No esperó al martes 22: la traducción al inglés no entra en el MVP. Quizá sea la siguiente iteración inmediata, porque tener el producto en dos idiomas «nos facilitaría encontrar usuarios de prueba» |
 | 35 | ¿La identidad se comprueba por correo, y quien responde a un «se busca» deja un correo que solo se comprueba si lo eligen? | Sí. Es gratis, sirve para los avisos y no añade ningún paso: abrir el trato que llega al correo es identificarse. El teléfono cuesta dinero en cada comprobación | «Sí, por correo». Y ya se verá si acaba en un dominio propio, en el SMS, en WhatsApp o en una aplicación nativa con notificaciones. Preguntó dónde vivirá el trato, si también en un correo. Fable: en el producto; el correo avisa y lleva el enlace, y al cerrar lleva un resumen como justificante |
-| 36 | ¿Se empieza enviando por SMTP desde una cuenta de Gmail creada solo para esto, y el dominio se compra antes de que lo use otra persona? | Sí. Cuesta cero y entrega a cualquiera desde el primer día. El adaptador habla SMTP, así que pasar al dominio es cambiar la configuración | Pendiente |
+| 36 | ¿Se empieza enviando por SMTP desde una cuenta de Gmail creada solo para esto, y el dominio se compra antes de que lo use otra persona? | Sí. Cuesta cero y entrega a cualquiera desde el primer día. El adaptador habla SMTP, así que pasar al dominio es cambiar la configuración | «Exacto, nueva cuenta, Last Responsible Moment» |
+| 37 | ¿Entran los avisos que salen de un hecho, y los que salen de una fecha siguen fuera? | Sí. Los cinco primeros usan el envío que ya existe y van dentro del ticket del paso que los dispara. Los de fecha necesitan un programador de tareas | Pendiente |
