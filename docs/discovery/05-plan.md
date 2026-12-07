@@ -13,11 +13,11 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 |---|---|
 | Lectura de la discovery, del glosario y de los ADR | Hecho |
 | Comprobación de versiones, planes gratuitos, Figma y Claude Code | Hecho. Está en «Hechos comprobados» |
-| 1. Calendario, capacidad y doble vía | En curso: pregunta 25 |
+| 1. Calendario, capacidad y doble vía | En curso: pregunta 26 |
 | 2. Medir y recortar | Pendiente |
 | 3. Stack y arquitectura | Pendiente |
 | 4. Identidad y avisos | Pendiente |
-| 5. Regla de aprendizaje | Pendiente |
+| 5. Regla de aprendizaje | A medias: decidido el papel de David en el front (pregunta 25). Falta Python |
 | 6. Sistema de diseño y Figma | Pendiente |
 | 7. Entorno de agentes | Pendiente |
 | 8. Configuración, especificación y tickets | Pendiente |
@@ -208,7 +208,27 @@ Pendiente.
 
 ## Stack y arquitectura
 
-Pendiente.
+Pendiente: es el bloque 3 y se pregunta pieza a pieza.
+
+### Hipótesis de trabajo para estimar
+
+No está decidida. David hizo notar en la pregunta 25 que nadie había propuesto todavía un framework, ni de front ni de Python. La estimación del bloque 2 necesita suponer algo, y es esto. Lo fijado por David es React con TypeScript, Python, PostgreSQL y monorepo; lo demás es apuesta de Fable.
+
+| Pieza | Hipótesis | Dónde se decide |
+|---|---|---|
+| Aplicación | React 19 con TypeScript y Vite, como aplicación de una sola página instalable. Sin Next.js ni otro framework con servidor de Node | Bloque 3 |
+| Rutas y datos en el front | React Router y TanStack Query, con la caché guardada en el dispositivo para consultar sin cobertura | Bloque 3 |
+| Estilos | CSS con los tokens como propiedades personalizadas. Sin librería de estilos en tiempo de ejecución | Bloque 6 |
+| Sistema de diseño | Un paquete propio en el monorepo, con Storybook y sus tests de interacción y de accesibilidad | Bloque 6 |
+| API | FastAPI sobre Python 3.14, con Pydantic para los datos de entrada y de salida | Bloque 3 |
+| Acceso a datos | psycopg con SQL escrito a mano, sin ORM. Migraciones escritas a mano con Alembic | Bloque 3 |
+| Páginas públicas | El «se busca» y el tablón, como HTML que sirve el propio backend con plantillas, con sus etiquetas para la vista previa y sin JavaScript | Bloque 3 |
+| Contrato entre los dos lados | Los tipos de TypeScript se generan del esquema OpenAPI que publica FastAPI | Bloque 3 |
+| Tests | Vitest y Playwright en el front, pytest en el backend | Bloque 7 |
+| Formato, lint y tipos | Prettier, ESLint y `tsc` en el front. Ruff y un comprobador de tipos en el backend | Bloque 7 |
+| Monorepo | Dos aplicaciones y un paquete, con pnpm para el front y `uv` para Python. Sin Nx ni Turborepo | Bloque 3 |
+| Base de datos | PostgreSQL 18, gestionado en producción y en Docker en local y en la CI | Bloque 3 |
+| Despliegue | Un solo servicio que sirve la API, las páginas públicas y la aplicación | Bloque 3 |
 
 ## Identidad y avisos
 
@@ -216,7 +236,18 @@ Pendiente.
 
 ## Regla de aprendizaje
 
-Pendiente.
+### El front
+
+Decidido en la pregunta 25. David: «me parece ok».
+
+- **Lo implementan los agentes,** desde la foto del contrato y las historias de Storybook.
+- **David dirige y revisa.** Dirige el diseño, aprueba cada foto del contrato, revisa cada PR de interfaz y hace la revisión de accesibilidad con teclado y lector de pantalla.
+- **Una excepción: el componente de referencia.** El primer componente del paquete se hace en primer plano, con David. Fija el patrón que los agentes copian en los demás: cómo consume los tokens semánticos, cómo queda abierto a la extensión sin abstraer de más y cómo es una historia por estado con sus tests.
+- **Por qué la asimetría con Python.** En el front David juzga en minutos lo que entrega un agente. En Python todavía no, y revisar lo que no sabría escribir ni se lo enseña ni le deja defenderlo.
+
+### Python
+
+Pendiente: es el bloque 5.
 
 ## Sistema de diseño y flujo de Figma
 
@@ -250,4 +281,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 |---|---|---|---|
 | 23 | ¿Cuál es tu disponibilidad real, día a día, hasta el 31? | Tres horas los laborables, nada del 24 al 27, los fines de semana como margen: unas 44 horas | Mucho más. Todos los días salvo los festivos de Navidad, y entre 6 y 8 horas diarias si otras obligaciones no le interrumpen. La apuesta se quedó en menos de la mitad |
 | 24 | ¿Son estos los hitos y el margen? | Tickets publicados el 8, entorno listo el 10, esqueleto desplegado el 12, núcleo completo el 27, congelación el 28 y demo el 31. El 24 y el 25, libres. Se planifica con 5 horas diarias | «Sí, como punto de partida». Y una objeción al reparto de las dos vías: Fable hablaba todo el rato de los tickets de Python de David y no decía qué pasa con el front |
-| 25 | En el front, ¿diriges el diseño y revisas, y solo tecleas el componente de referencia? | Sí. Los agentes implementan desde la foto del contrato y David revisa cada PR de interfaz. El primer componente se hace en primer plano, para que el patrón que copian los agentes sea el suyo | Pendiente |
+| 25 | En el front, ¿diriges el diseño y revisas, y solo tecleas el componente de referencia? | Sí. Los agentes implementan desde la foto del contrato y David revisa cada PR de interfaz. El primer componente se hace en primer plano, para que el patrón que copian los agentes sea el suyo | «Me parece ok». Y otra objeción: no se había hablado del stack de front ni del de Python, y Fable no había propuesto ningún framework. Fable dejó escrita su hipótesis de trabajo, sin decidir, para poder estimar |
+| 26 | ¿Con qué suscripción y con qué modelo corren las sesiones de fondo? | Con la suscripción de David y un modelo más barato que el de primer plano, dos sesiones a la vez. El gasto real por ticket se mide en los primeros y decide si se sube a tres | Pendiente |
