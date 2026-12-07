@@ -14,10 +14,10 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | Lectura de la discovery, del glosario y de los ADR | Hecho |
 | Comprobación de versiones, planes gratuitos, Figma y Claude Code | Hecho. Está en «Hechos comprobados» |
 | 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
-| 2. Medir y recortar | En curso: pregunta 27 |
-| 3. Stack y arquitectura | Pendiente |
+| 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
+| 3. Stack y arquitectura | En curso: pregunta 28 |
 | 4. Identidad y avisos | Pendiente |
-| 5. Regla de aprendizaje | A medias: decidido el papel de David en el front (pregunta 25). Para el servidor hay una condición que llegó por otra sesión de David y que él tiene que confirmar aquí |
+| 5. Regla de aprendizaje | A medias: decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor. Falta su formato y cómo se protegen |
 | 6. Sistema de diseño y Figma | Pendiente |
 | 7. Entorno de agentes | Pendiente |
 | 8. Configuración, especificación y tickets | Pendiente |
@@ -68,10 +68,12 @@ Comprobado en el registro de npm, en PyPI y en endoflife.date. Es la última ver
 | Lado | Paquete | Última estable | Aviso |
 |---|---|---|---|
 | Web | React | 19.3.1 | |
-| Web | TypeScript | 7.0.2 | La 7.0 salió el 8 de julio de 2026 con el compilador nativo y sin API estable para herramientas hasta la 7.1. Secundario: typescript-eslint todavía necesita TypeScript 6 al lado |
+| Web | TypeScript | 7.0.2 | typescript-eslint 8.74.0 y `eslint-config-next` 16.5.1 declaran que admiten TypeScript por debajo de la 6.1. Con ellos, el lint exige TypeScript 6 |
 | Web | Vite | 8.4.1 | |
-| Web | Vitest | 5.1.2 | Sin comprobar que el complemento de Storybook admita la 5 |
-| Web | Storybook | 11.0.3 | La 11 es reciente: en octubre aún era alfa. La línea anterior es la 10.6 |
+| Web | Vitest | 5.1.2 | El complemento de Storybook 11 declara que admite la 4 y la 5 |
+| Web | Storybook | 11.0.3 | La 11 es reciente: en octubre aún era alfa. La línea anterior es la 10.6. Su integración con Next.js admite la 15 y la 16 |
+| Web | Next.js | 16.5.1 | Su guía oficial remite a Serwist para leer sin conexión con un service worker |
+| Web | Serwist | 9.6.0 | Admite Next.js desde la 14, también con Turbopack |
 | Web | Playwright | 1.65.2 | |
 | Web | ESLint | 10.16.0 | |
 | Web | typescript-eslint | 8.74.0 | |
@@ -149,6 +151,7 @@ Comprobado en la página de precios o en la documentación de cada proveedor, sa
 | Google Cloud Run | 2 millones de peticiones, 180.000 segundos de vCPU y 360.000 GiB-segundo al mes | Exige una cuenta de facturación. Las cifras salen de la documentación de Google, sin fecha de 2026 |
 | Fly.io | 1 dólar de crédito sin tarjeta, y 5 dólares de uso al mes con tarjeta | La misma página dice que toda organización necesita una tarjeta |
 | Koyeb | Sin comprobar: la página de precios no enseña ninguna instancia web gratuita | El plan de pago empieza en 29 dólares al mes |
+| Vercel, plan Hobby | 100 GB de transferencia y un millón de peticiones al mes | Sus términos lo limitan a uso personal o no comercial. No deja comprar más uso: si se pasa, pausa el proyecto |
 | Cloudflare | 100.000 peticiones al día en Workers. Los ficheros estáticos son gratis y sin límite | 10 ms de CPU por petición. Sin comprobar que Python en Workers admita un controlador de PostgreSQL |
 | Resend, correo | 3.000 correos al mes, 100 al día, 3 dominios | Sin un dominio propio verificado solo entrega a la dirección de la cuenta |
 | Brevo, correo | Secundario: 300 correos al día, con el pie de Brevo | La página de precios no se pudo leer |
@@ -220,7 +223,7 @@ La regla que ordena los tickets: en todo momento hay trabajo de fondo que no dep
 
 ## Estimación y alcance cerrado
 
-Propuesta de Fable, pendiente de la pregunta 27. Todas las cifras de esta sección son estimaciones de Fable. Supuesto: no hay nada medido en este repositorio.
+Propuesta de Fable, que David aceptó «de momento» en la pregunta 27. Todas las cifras de esta sección son estimaciones de Fable. Supuesto: no hay nada medido en este repositorio.
 
 ### Con qué se mide
 
@@ -237,7 +240,7 @@ Propuesta de Fable, pendiente de la pregunta 27. Todas las cifras de esta secci�
 | Entorno de agentes | Monorepo, `AGENTS.md`, formato, lint, tipos y tests en los dos lenguajes, hooks, CI, guardas, lanzador de sesiones y registro. Con la condición del servidor: protección de las especificaciones, tests de mutación sobre la autorización y ensayo de cada migración con su vuelta atrás | 9 | 3, la revisión a fondo de hooks y permisos |
 | Esqueleto desplegado | API, web y paquete de diseño vacíos pero conectados, base de datos, despliegue desde la CI | 5 | 2, cuentas y secretos |
 | Bases del sistema de diseño | Tokens en dos capas con dos temas y unos once componentes | 12 | 10 de diseño y del componente de referencia |
-| Identidad y autorización | Comprobar la identidad, sesiones y permisos sobre cada hoja y cada trato, contra la matriz que escribe David | 3 | En «Especificaciones de David» |
+| Identidad y autorización | Comprobar la identidad, sesiones y permisos sobre cada hoja y cada trato, contra la matriz de autorización | 3 | En «Especificaciones del servidor» |
 | 1. Hoja del concierto | Crear la hoja, bandas, piezas, quién pone cada una, «nos vale» o «traemos lo nuestro», lista de carga y vista del día | 5 | 2,5 de diseño |
 | 2 y 3. «Se busca» y respuesta | Publicar con fecha límite y plan B, página pública con vista previa, responder sin identificarse | 4 | 1,5 de diseño |
 | 4, 5 y 6. Trato | Elegir, cerrar con las dos partes identificadas, reconfirmar con los horarios y marcar el resultado | 5 | 1,5 de diseño |
@@ -246,14 +249,14 @@ Propuesta de Fable, pendiente de la pregunta 27. Todas las cifras de esta secci�
 | Concierto de ejemplo y demo | Datos de ejemplo permanentes y ensayo | 1 | 3 |
 | Accesibilidad a mano | Teclado, lector de pantalla, los dos temas, 320 px y texto al 200 % | 0 | 4 |
 | Revisión de PRs | Unos 45, a 20 minutos | 0 | 15 |
-| Eventos | Una tabla de eventos y tres consultas. Puerta de aprendizaje: se puede aplazar | 1 | En «Especificaciones de David» |
-| Especificaciones de David | La matriz de autorización, las migraciones con datos, lo que enseña la página pública, los resultados de las consultas de eventos y los mutantes vivos de la autorización | 0 | De 8 a 12. Estimación de la revisión de arquitectura |
+| Eventos | Una tabla de eventos y tres consultas. Puerta de aprendizaje: se puede aplazar | 1 | En «Especificaciones del servidor» |
+| Especificaciones del servidor | La matriz de autorización, las migraciones con datos, lo que enseña la página pública, los resultados de las consultas de eventos y los mutantes vivos de la autorización. Las escribe Fable en primer plano y las revisa David | 0 | De 4 a 6 |
 | Decisiones abiertas con fecha | Textos, nombres y plazos por defecto | 0 | 3 |
-| **Total** | | **Unos 48** | **Unas 60** |
+| **Total** | | **Unos 48** | **Unas 55** |
 
-- **Las horas de David caben.** 60 horas, y 78 con un 30 % de imprevistos, frente a las 105 que dan 21 días a 5 horas.
-- **La condición del servidor cambia el reparto, no el total.** David pasa de escribir cuatro o cinco tickets de Python, que Fable había supuesto en 16 horas, a escribir especificaciones, entre 8 y 12. A cambio hay cinco tickets de agente más: tres de entorno, uno de autorización y uno de eventos.
-- **Hay una fecha nueva: la matriz de autorización, el sábado 12.** Es de David y bloquea el ticket de identidad. Las tres piezas nuevas del entorno corren en paralelo y no alargan el camino.
+- **Las horas de David caben.** 55 horas, y 72 con un 30 % de imprevistos, frente a las 105 que dan 21 días a 5 horas.
+- **La condición del servidor cambia el reparto.** David pasa de escribir cuatro o cinco tickets de Python, que Fable había supuesto en 16 horas, a revisar las especificaciones que escribe Fable, entre 4 y 6. A cambio hay cinco tickets de agente más: tres de entorno, uno de autorización y uno de eventos.
+- **Hay una fecha nueva: la matriz de autorización, el sábado 12.** Se escribe en primer plano, la aprueba David y bloquea el ticket de identidad. Las tres piezas nuevas del entorno corren en paralelo y no alargan el camino.
 - **El camino crítico no tiene holgura.** Entorno, dos días. Esqueleto, dos. Identidad, uno y medio. Hoja, tres. «Se busca», dos y medio. Trato, tres. Cierre, uno y medio. Son quince días y medio desde el miércoles 9: acaba el 26 o el 27, sin contar el 24 ni el 25. Es la fecha del hito «núcleo completo». El margen son solo los tres días de congelación.
 - **El diseño tiene que ir un día por delante de la interfaz** durante todo el camino. Si se retrasa, las pantallas esperan y el backend no.
 
@@ -275,11 +278,11 @@ Qué se ve al medir:
 - **El tablón está en el guion de la demo.** En el segundo 40, quien alquila encuentra el «se busca» en el tablón de su ciudad.
 - **Por eso la propuesta no sigue el orden.** Es una desviación de lo acordado y la decide David.
 
-### Propuesta de lista cerrada
+### Lista cerrada
 
-Pendiente de la pregunta 27.
+Aceptada por David en la pregunta 27: «de momento sí». Se revisa al cumplirse cada hito; si uno se retrasa, lo primero que cae es lo que esta tabla dice.
 
-| Pieza | Propuesta | Sustituto si cae |
+| Pieza | Qué pasa | Sustituto si cae |
 |---|---|---|
 | Las ocho piezas del núcleo | Entran | |
 | 1. El aval visible | Entra, como un campo | |
@@ -329,20 +332,28 @@ Decidido en la pregunta 25. David: «me parece ok».
 
 ### El servidor
 
-**Pendiente de que David lo confirme en esta sesión.** La condición llegó el 7 de diciembre por otra sesión de Claude de David, con la pregunta 27 abierta. Esa sesión dice que David ya la aceptó; aquí no lo ha dicho él todavía. Sale de dos revisiones hechas ese día, una de arquitectura y otra de entorno de agentes, que Fable leyó. Sustituye a lo que Fable daba por hecho hasta entonces: que David escribiría él mismo cuatro o cinco tickets de Python.
+**Confirmado por David, con un cambio en el primer punto.** La condición llegó el 7 de diciembre por otra sesión de Claude de David, con la pregunta 27 abierta. Sale de dos revisiones hechas ese día, una de arquitectura y otra de entorno de agentes, que Fable leyó. Sustituye a lo que Fable daba por hecho hasta entonces: que David escribiría él mismo cuatro o cinco tickets de Python.
 
-1. **David escribe las especificaciones ejecutables, no el código.** Son cuatro: la matriz de autorización, es decir, quién puede hacer qué; las migraciones con datos y su vuelta atrás; lo que enseña la página pública; y los resultados esperados de las tres consultas de eventos. Además cierra a mano los mutantes que sobrevivan en la autorización.
+El cambio de David: «“Yo escribo las especificaciones” = “tú escribes las especificaciones y yo las reviso”». Las escribe Fable en primer plano y David las revisa.
+
+1. **Fable escribe las especificaciones ejecutables en primer plano, y David las revisa y las aprueba.** Son cuatro: la matriz de autorización, es decir, quién puede hacer qué; las migraciones con datos y su vuelta atrás; lo que enseña la página pública; y los resultados esperados de las tres consultas de eventos. Los mutantes que sobrevivan en la autorización se cierran igual: Fable propone y David revisa.
 2. **Los agentes escriben todo el código,** el del servidor incluido.
 3. **Lo hace cumplir el entorno, no la disciplina.**
    - Un hook impide al agente tocar esas especificaciones y lo que usan: sus datos de prueba y la configuración de los tests.
-   - La CI rechaza un cambio en ellas si el commit lleva un agente como coautor.
+   - La CI rechaza un cambio en ellas si llega mezclado con código. La condición original pedía rechazarlo si el commit llevaba un agente como coautor; con el cambio de David eso ya no distingue nada, porque las escribe un agente. Cómo se separa queda para el bloque 5.
    - La CI pasa tests de mutación sobre el módulo de autorización.
    - Cada migración se ensaya con su vuelta atrás.
 4. **Hay dos puertas.**
    - **La de riesgo no se suelta aunque apriete el 31:** la autorización, las columnas que dicen de quién es cada cosa, las migraciones con datos y la página pública.
    - **La de aprendizaje se puede aplazar:** el resto del esquema y las consultas de eventos.
 5. **Defensa sin agente, pieza a pieza.** Antes de dar por suya una pieza del servidor, David la explica, cambia una regla en vivo y depura un fallo plantado. Si la supera, la pieza es suya. Si no, lo que el proyecto prueba es que dirige la construcción con una verificación diseñada por él. No bloquea la demo del 31.
-6. **Coste:** de 8 a 12 horas de David más que sin esta puerta. Es la estimación de la revisión de arquitectura, no de Fable.
+6. **Coste:** la revisión de arquitectura estimaba de 8 a 12 horas de David si las escribía él. Revisándolas, Fable estima de 4 a 6.
+
+Qué cambia y qué no con el cambio de David:
+
+- **Se conserva lo que protege el producto.** Quien implementa no escribe ni toca lo que le verifica: las especificaciones salen de una sesión de primer plano y el código, de una de fondo que no puede modificarlas.
+- **Se pierde parte de lo que pedían las dos revisiones.** Pedían que las escribiera David para que la intención fuera suya y no de un agente. Ahora la intención se ancla en lo que David decide al dictarlas y en su revisión.
+- **La defensa sin agente pesa más.** Es lo único que queda para saber si una pieza del servidor es de David.
 
 Por qué las dos puertas son distintas:
 
@@ -359,7 +370,7 @@ Qué cambia en este plan:
 - **Los tests de mutación dejan de ser deuda,** pero solo sobre el módulo de autorización.
 - **Entran una tabla de eventos y sus tres consultas,** que no estaban en `03-solucion.md`. Van en la puerta de aprendizaje: son lo primero que se aplaza.
 - **Aparece una fecha en el camino crítico.** La matriz de autorización tiene que estar escrita antes de que un agente empiece la identidad.
-- **Falta decidir el formato de las especificaciones.** Apuesta de Fable: datos y no código, es decir, tablas que David escribe y un ejecutor que las lee. Se pregunta en el bloque 5.
+- **Falta decidir el formato de las especificaciones.** Apuesta de Fable: datos y no código, es decir, tablas que salen de preguntarle a David regla a regla y un ejecutor que las lee. Se pregunta en el bloque 5.
 
 ## Sistema de diseño y flujo de Figma
 
@@ -395,5 +406,6 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 24 | ¿Son estos los hitos y el margen? | Tickets publicados el 8, entorno listo el 10, esqueleto desplegado el 12, núcleo completo el 27, congelación el 28 y demo el 31. El 24 y el 25, libres. Se planifica con 5 horas diarias | «Sí, como punto de partida». Y una objeción al reparto de las dos vías: Fable hablaba todo el rato de los tickets de Python de David y no decía qué pasa con el front |
 | 25 | En el front, ¿diriges el diseño y revisas, y solo tecleas el componente de referencia? | Sí. Los agentes implementan desde la foto del contrato y David revisa cada PR de interfaz. El primer componente se hace en primer plano, para que el patrón que copian los agentes sea el suyo | «Me parece ok». Y otra objeción: no se había hablado del stack de front ni del de Python, y Fable no había propuesto ningún framework. Fable dejó escrita su hipótesis de trabajo, sin decidir, para poder estimar |
 | 26 | ¿Con qué suscripción y con qué modelo corren las sesiones de fondo? | Con la suscripción de David y un modelo más barato que el de primer plano, dos sesiones a la vez. El gasto real por ticket se mide en los primeros y decide si se sube a tres | Suscripción Max hasta el 31 de diciembre; nunca tocó el límite semanal. Sin modelo fijo: el ajuste de modelo y esfuerzo más barato que no pierda calidad. Sin tope de dos: tantas sesiones como permitan el hardware y lo que el plan deje paralelizar. Pidió un entorno con mucho determinismo en hooks y scripts y reglas muy claras en `AGENTS.md`. Además dejó dicho que tiene reservas sobre no usar Next.js, para el bloque 3 |
-| — | Sin pregunta. Con la 27 abierta llegó, por otra sesión de Claude de David, una condición para el servidor: David escribe las especificaciones ejecutables y los agentes todo el código | Fable daba por hecho que David escribiría cuatro o cinco tickets de Python | Pendiente de que David la confirme aquí. Fable la aplicó a la estimación como propuesta |
-| 27 | ¿Es esta la lista cerrada para el 31? | El núcleo entero. El aval, el tablón y la gira entran en su versión mínima, aunque el orden acordado los hacía caer primero. Caen el equipo guardado y los avisos automáticos, con su sustituto | Pendiente |
+| — | Sin pregunta. Con la 27 abierta llegó, por otra sesión de Claude de David, una condición para el servidor: David escribe las especificaciones ejecutables y los agentes todo el código. Fable pidió a David que la confirmara aquí | Fable daba por hecho que David escribiría cuatro o cinco tickets de Python | La confirmó cambiando quién escribe: «“Yo escribo las especificaciones” = “tú escribes las especificaciones y yo las reviso”» |
+| 27 | ¿Es esta la lista cerrada para el 31? | El núcleo entero. El aval, el tablón y la gira entran en su versión mínima, aunque el orden acordado los hacía caer primero. Caen el equipo guardado y los avisos automáticos, con su sustituto | «De momento sí» |
+| 28 | ¿La web es Next.js, con FastAPI como único servidor de datos? | Sí, con cuatro condiciones. Fable había apostado contra Next.js antes de oír las reservas de David | Pendiente |
