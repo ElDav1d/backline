@@ -13,7 +13,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 |---|---|
 | Lectura de la discovery, del glosario y de los ADR | Hecho |
 | Comprobación de versiones, planes gratuitos, Figma y Claude Code | Hecho. Está en «Hechos comprobados» |
-| 1. Calendario, capacidad y doble vía | En curso: pregunta 23 |
+| 1. Calendario, capacidad y doble vía | En curso: pregunta 24 |
 | 2. Medir y recortar | Pendiente |
 | 3. Stack y arquitectura | Pendiente |
 | 4. Identidad y avisos | Pendiente |
@@ -156,7 +156,23 @@ Comprobado en la página de precios o en la documentación de cada proveedor, sa
 
 ## Calendario, capacidad y doble vía
 
-Pendiente de la pregunta 23.
+### Disponibilidad de David
+
+Lo dijo David en la pregunta 23. Declarado: es lo que prevé, no lo que ha ocurrido.
+
+- **Trabaja en esto todos los días,** también los fines de semana y el festivo del 8, salvo los festivos de Navidad.
+- **Entre 6 y 8 horas diarias,** «quizás», si otras obligaciones no le interrumpen. No son previsibles: cuando llegan, ese día cae entero o en parte.
+- **Qué días son los festivos de Navidad** no lo concretó. Este plan supone el 24 y el 25, a falta de que lo confirme en la pregunta 24.
+
+Qué implica:
+
+- **El cuello de botella deja de ser el tiempo de David.** Con la apuesta de Fable, 44 horas en total, lo era. Con 6 horas diarias pasan a serlo el orden de las dependencias, el uso de la suscripción que gastan las sesiones de fondo y la calidad de la revisión.
+- **El plan no se hace con el mejor caso.** Se planifica con 5 horas diarias y lo que pase de ahí es margen.
+- **Un día interrumpido no para la vía de fondo.** Los tickets de fondo no esperan a David; se acumulan PRs por revisar.
+
+### Hitos
+
+Pendiente de la pregunta 24.
 
 ## Estimación y alcance cerrado
 
@@ -204,4 +220,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 
 | # | Pregunta | Apuesta de Fable | Qué dijo David |
 |---|---|---|---|
-| 23 | ¿Cuál es tu disponibilidad real, día a día, hasta el 31? | Tres horas los laborables, nada del 24 al 27, los fines de semana como margen: unas 44 horas | Pendiente |
+| 23 | ¿Cuál es tu disponibilidad real, día a día, hasta el 31? | Tres horas los laborables, nada del 24 al 27, los fines de semana como margen: unas 44 horas | Mucho más. Todos los días salvo los festivos de Navidad, y entre 6 y 8 horas diarias si otras obligaciones no le interrumpen. La apuesta se quedó en menos de la mitad |
+| 24 | ¿Son estos los hitos y el margen? | Tickets publicados el 8, entorno listo el 10, esqueleto desplegado el 12, núcleo completo el 27, congelación el 28 y demo el 31. El 24 y el 25, libres. Se planifica con 5 horas diarias | Pendiente |
