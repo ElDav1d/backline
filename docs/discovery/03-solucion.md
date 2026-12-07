@@ -51,10 +51,12 @@ Vivido, salvo lo que se indica.
 - La decisión de llevar la pantalla de bajo se tomó la semana anterior, al conocer las especificaciones de la que les iban a dejar.
 - Con la batería no hubo ningún problema esa vez.
 - Fueron en un turismo, «muy apretados, rodeados de trastos hasta casi los asientos». David ve en eso dos riesgos ligados que no salieron en la sesión 1: el peligro para ellos y para los demás, y la multa por ir así. No consta que los multaran.
-- Sobre la multa, lo comprobado es parcial. Documental, consultado el 6 y el 7 de diciembre de 2026.
-  - **Comprobado en el BOE:** la Ley de Tráfico sanciona las infracciones graves con 200 €, en el artículo 80.1 de su texto consolidado. <https://www.boe.es/buscar/act.php?id=BOE-A-2015-11722>
-  - **Solo fragmento:** que llevar la carga mal acondicionada sea una infracción grave, y que la carga no pueda desplazarse de manera peligrosa ni comprometer la estabilidad del vehículo, sale del resumen de un buscador sobre prensa del motor y una web de formación vial. No se leyó el artículo.
-  - **No se sabe** si un turismo cargado como el de Alicante se sancionaría. Si fuera así, la multa equivaldría a la recaudación máxima de un concierto.
+- Sobre la multa. Documental, comprobada: las citas se cotejaron el 7 de diciembre de 2026 con los textos consolidados del BOE, cuya última actualización es del 26 de junio de 2026. El BOE advierte de que el texto consolidado es informativo y no tiene valor jurídico.
+  - **La infracción.** La Ley de Tráfico considera infracción grave «conducir vehículos con la carga mal acondicionada o con peligro de caída» (artículo 76, letra r). <https://www.boe.es/buscar/act.php?id=BOE-A-2015-11722>
+  - **El importe.** Las infracciones graves se sancionan «con multa de 200 euros» (artículo 80.1). Pagando en veinte días naturales se reduce un 50 por ciento, es decir, a 100 € (artículo 94). No resta puntos: el anexo II, que enumera las infracciones que los quitan, no la incluye.
+  - **Qué es una carga mal dispuesta.** El Reglamento General de Circulación exige que la carga no pueda «arrastrar, caer total o parcialmente o desplazarse de manera peligrosa» ni «comprometer la estabilidad del vehículo» (artículo 14.1). Además obliga al conductor a cuidar «la adecuada colocación de los objetos o animales transportados para que no haya interferencia entre el conductor y cualquiera de ellos» (artículo 18.1). <https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514>
+  - **Lo que no se afirma.** Que el turismo de Alicante incumpliera alguno de esos artículos. Nadie lo denunció y nadie lo ha valorado.
+  - **La coincidencia.** 200 € es también la recaudación máxima de un concierto (H5).
 - La banda anfitriona necesitó dos turismos para llevar lo suyo, en un trayecto corto. David supone que iban con el mismo tipo de riesgo, aunque menos expuestos por la distancia. Supuesto de David.
 
 Qué implica:
@@ -352,7 +354,7 @@ David pidió que las decisiones se tomen en el último momento responsable. Lo a
 - Solo hay una cifra de precio, 30 €, de un solo caso.
 - No se sabe si un «se busca» público llegaría a alguien.
 - Lo que se dice sobre el valor del trato como constancia es conocimiento general de Fable, sin comprobar. No es asesoría legal.
-- De la multa por ir sobrecargado solo está comprobado el importe de una infracción grave, 200 €. Que el caso de Alicante lo fuera, no.
+- No se sabe si el turismo de Alicante se habría sancionado. Están comprobados la infracción y su importe, no que ese caso lo fuera.
 - No se sabe si a una banda de gira le salen las cuentas: no hay coste de furgoneta ni más precio que uno.
 - No se ha hablado con ninguna banda que gire ahora. La última gira de David es antigua.
 - No se sabe si el alcance cabe en el plazo.
