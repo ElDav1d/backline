@@ -115,3 +115,45 @@ _Evitar_: sala (cuando se habla del local de ensayo)
 **Recaudación**:
 Lo que una banda cobra por un concierto.
 _Evitar_: caja (se confunde con la caja de la batería)
+
+## En el código
+
+El código se escribe en inglés (`docs/adr/0008-codigo-en-ingles-glosario-en-espanol.md`). Cada término tiene un solo nombre en el código, y es este.
+
+Propuesta, pendiente de que David la revise. Fecha tope: antes de la primera migración con tablas del dominio. Los nombres de las piezas concretas solo hacen falta si acaban siendo categorías en el código.
+
+| Término | En el código | Nota |
+|---|---|---|
+| Backline | `backline` | |
+| Base de batería | `drum_kit` | |
+| Pantalla | `cabinet` | |
+| Cabezal | `amp_head` | |
+| Combo | `combo` | |
+| Pieza | `piece` | No `item` |
+| Especificaciones | `specs` | |
+| Concierto | `gig` | No `show`, `concert` ni `event` |
+| Sala | `venue` | |
+| Banda | `band` | |
+| Cartel | `lineup` | No `bill`, que se confunde con una factura |
+| Gira | `tour` | |
+| Fecha suelta | Sin nombre propio | Es una `tour` de una sola fecha |
+| Hoja del concierto | `gig_sheet` | No `rider` |
+| Poner | `provide` | No `lend` |
+| Alquilar | `rent` | |
+| Quien alquila | `supplier` | No `renter`, que en inglés puede ser cualquiera de las dos partes. A revisar: en español se evita «proveedor» |
+| Trato | `deal` | No `agreement`, `contract` ni `booking` |
+| Se busca | `wanted` | No `request`, que se confunde con una petición HTTP. Tampoco `ad` ni `offer` |
+| Zona | `zone` | |
+| Tablón | `board` | |
+| Fecha límite | `deadline` | |
+| Plan B | `plan_b` | No `fallback`, que es una palabra técnica |
+| Reconfirmación | `reconfirmation` | No `reminder` |
+| Aval | `vouch` | No `endorsement`, `verification` ni `guarantee` |
+| Resultado | `outcome` | No `result`, `rating` ni `review` |
+| Nos vale | `accepts_shared` | |
+| Traemos lo nuestro | `brings_own` | |
+| Lista de carga | `load_list` | No `inventory` ni `checklist` |
+| Quien organiza | `organizer` | No `admin` ni `owner` |
+| Local | `rehearsal_space` | |
+| Recaudación | Sin nombre | No aparece en el código: el producto no mueve dinero |
+

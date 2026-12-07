@@ -15,7 +15,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | Comprobación de versiones, planes gratuitos, Figma y Claude Code | Hecho. Está en «Hechos comprobados» |
 | 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
 | 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
-| 3. Stack y arquitectura | En curso: pregunta 33, el idioma del código. Es la última del bloque. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo y los datos en el navegador. El resto de piezas, fijadas como provisionales |
+| 3. Stack y arquitectura | En curso: pregunta 34, los dos idiomas del producto, que abrió David. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador y el idioma del código. El resto de piezas, fijadas como provisionales |
 | 4. Identidad y avisos | Pendiente |
 | 5. Regla de aprendizaje | A medias: decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor. Falta su formato y cómo se protegen |
 | 6. Sistema de diseño y Figma | Pendiente |
@@ -84,6 +84,7 @@ Comprobado en el registro de npm, en PyPI y en endoflife.date. Es la última ver
 | Web | Style Dictionary | 5.8.0 | |
 | Web | TanStack Query | 5.108.6 | Pesa 13,5 kB comprimido, según Bundlephobia. Su complemento para guardar la caché en el dispositivo va en la misma versión |
 | Web | SWR | 2.5.1 | Pesa 5,7 kB comprimido, según Bundlephobia |
+| Web | next-intl | 4.16.4 | Declara que admite Next.js 16. Pesa 13,2 kB comprimido, según Bundlephobia |
 | Web | Turborepo | 2.11.14 | No se usa |
 | Web | Nx | 24.1.1 | No se usa |
 | API | Python | 3.15.2. La 3.14 va por la 3.14.10 | La 3.15 salió en octubre de 2026 |
@@ -671,6 +672,45 @@ Lo que cuesta:
 - **Peso.** Solo lo cargan las pantallas con sesión. Las páginas públicas no lo llevan.
 - **Dos mecanismos de datos,** uno para lo público y otro para lo que tiene sesión. Los dos quedan dentro del papel de datos de cada recorrido.
 
+### El idioma del código
+
+Decidido en la pregunta 33. David: «código siempre en inglés». El razonamiento está en `docs/adr/0008-codigo-en-ingles-glosario-en-espanol.md`.
+
+- **En inglés:** nombres de variables, funciones, tablas, rutas de la API, tests y commits.
+- **En español:** los textos de la interfaz, las direcciones públicas, los correos, la documentación y los tickets.
+- **La traducción es una sola.** Está en la sección «En el código» de `GLOSSARY.md`, como propuesta que David revisa.
+- **Decisión abierta:** la tabla de nombres. **Fecha tope:** antes de la primera migración con tablas del dominio.
+- **Para el bloque 7:** la comprobación automática de sinónimos prohibidos.
+
+### Dos idiomas: lo que costaría
+
+Propuesta de Fable, pendiente de la pregunta 34. David preguntó cuánto costaría tener el producto en castellano y en inglés. Las cifras son estimación de Fable, con la misma medida del bloque 2.
+
+Hay dos escalones, y el primero es barato:
+
+| Escalón | Qué incluye | Tickets de agente | Horas de David |
+|---|---|---|---|
+| Preparado para traducir, solo en castellano | Ningún texto escrito dentro de un componente: todos en un fichero por idioma. Fechas y plurales con las funciones del navegador. La API devuelve códigos de error, no frases | 1, en el entorno. Los tickets de interfaz crecen un poco | Ninguna más |
+| Castellano e inglés | Lo anterior, más lo de la lista de abajo | Unos 5 más | Entre 4 y 5 |
+
+Lo que añade el segundo escalón:
+
+1. **Las direcciones.** El inglés va bajo `/en/` y el castellano se queda sin prefijo. Con un selector de idioma, que recuerda la elección.
+2. **Las páginas públicas en los dos idiomas,** con su título, su vista previa al compartir y el aviso a los buscadores de que son la misma página.
+3. **Los correos y el mensaje para enviar a mano,** en el idioma de quien los recibe.
+4. **La traducción de todos los textos.** La redacta un agente y la revisa David. Incluye las palabras de los estados, que son parte del diseño.
+5. **Las pruebas:** un recorrido en inglés y la comprobación de que los textos largos no rompen ninguna pantalla.
+
+- **Lo que el inglés no traduce:** lo que escribe la gente. Un «se busca» escrito en castellano se lee en castellano.
+- **La librería sería next-intl,** que declara que admite Next.js 16.
+- **Cómo cabe.** En horas, cabe. En calendario, el camino crítico no tiene holgura, pero casi todo el segundo escalón se puede hacer en paralelo y al final, porque son ficheros aparte.
+
+La apuesta de Fable:
+
+- **El primer escalón entra desde el primer ticket de interfaz.** Vale por sí mismo: todos los textos quedan en un sitio y se revisa la voz de una vez.
+- **El inglés se decide en el hito del martes 22.** Si «Del "se busca" al trato» llega a tiempo, entra como trabajo de fondo de la última semana. Si no, es lo primero después del 31.
+- **La regla de las direcciones se fija ya:** castellano sin prefijo, inglés bajo `/en/`. Así añadir el inglés después no cambia ninguna dirección que ya esté compartida.
+
 ### Hipótesis de trabajo para estimar
 
 Lo que no pone «Decidido» sigue sin decidir. «Provisional» es lo que Fable fija sin preguntar, porque tiene un valor por defecto razonable: David lo ve aquí, puede objetarlo, y se puede cambiar hasta que empiece el primer ticket que lo use. David hizo notar en la pregunta 25 que nadie había propuesto todavía un framework, ni de front ni de Python. La estimación del bloque 2 necesita suponer algo, y es esto. Lo fijado por David es React con TypeScript, Python, PostgreSQL y monorepo; lo demás es apuesta de Fable.
@@ -790,4 +830,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente. Sobre la web dijo que no lo tenía claro: necesita orden más allá de las carpetas por recorrido, el Atomic Design y las carpetas del router, sin llegar a hexagonal completa. Pidió una revisión de arquitectura. Fable rehízo la propuesta: cuatro papeles por recorrido, una regla de importación y una tabla de dónde vive cada estado. Después preguntó dónde van los hooks y las utilidades, si esto es un corte vertical y si las pruebas irán de fuera adentro. No la cierra, porque tiene más preguntas, y pidió dejarla anotada de momento. Siguió con la estrategia de pruebas del servidor, y dio la suya: unitarios para TDD de los módulos, integración en su mayoría para el caso de uso entero y extremo a extremo en el front con la CI. A los dos matices de Fable, unitarias solo en el dominio y extremo a extremo fuera de las dos aplicaciones, dijo «sí a todo». Y fijó dónde corren las de extremo a extremo: en la PR antes de que haya despliegue, y en el despliegue continuo desde que haya algo en producción. Después propuso el orden de la CI, con los mutantes tras las pruebas de cada parte mientras solo haya CI, y todos los mutantes en el despliegue cuando lo haya. Fable propuso sacarlos del despliegue: los de permisos en la PR y el resto de noche. David: «sí, me gusta y lo compro». Al final: «sí, la cerramos» |
 | — | Sin pregunta de Fable. David preguntó qué son Nx y Turborepo y por qué no se van a usar | No hacen falta: el monorepo son dos aplicaciones y un paquete, la mitad es Python, y lo que dan es una caché que aquí aún no tiene nada lento que guardar. Se revisa si la CI frena a los agentes | Lo aceptó al cerrar la pregunta 31 |
 | 32 | ¿TanStack Query para las pantallas con sesión, y lo propio de Next.js para las páginas públicas? La abrió David: por qué TanStack Query, si hace falta y si Next.js no trae una solución propia | Sí. Next.js no trae nada propio para pedir datos desde el navegador y su guía remite a una librería. TanStack Query y no SWR porque guarda la caché en el dispositivo con un complemento oficial | «Ok, lo compro» |
-| 33 | ¿El código en inglés, con una traducción fija de cada término del glosario, y en español todo lo que lee una persona? | Sí. La traducción vive en una columna de `GLOSSARY.md` y es la única permitida. Las direcciones públicas, los textos y los correos van en español | Pendiente |
+| 33 | ¿El código en inglés, con una traducción fija de cada término del glosario, y en español todo lo que lee una persona? | Sí. La traducción vive en una columna de `GLOSSARY.md` y es la única permitida. Las direcciones públicas, los textos y los correos van en español | «Sí, código siempre en inglés». La tabla de nombres queda en `GLOSSARY.md` para que la revise |
+| 34 | ¿Se prepara la traducción desde el primer ticket de interfaz, solo en castellano, y el inglés se decide el martes 22? La abrió David: cuánto costaría tener el producto en castellano y en inglés | Sí. Prepararlo cuesta un ticket. El inglés completo son unos 5 tickets y entre 4 y 5 horas de David, casi todo en paralelo y al final | Pendiente |
