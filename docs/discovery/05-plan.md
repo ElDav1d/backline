@@ -425,6 +425,35 @@ Dentro de cada recorrido, cuatro papeles. Los nombres definitivos dependen del i
 - **La regla de importación,** comprobada con ESLint: la ruta importa a la pantalla; la pantalla, a datos, modelo y vistas; las vistas, al modelo y a las bases del sistema de diseño; el modelo, a nadie. Un recorrido no importa las tripas de otro.
 - **Los papeles aparecen cuando hacen falta.** Una pantalla sin datos no tiene papel de datos. La regla de importación sí vale siempre.
 
+Cómo queda en carpetas. Los nombres son ilustrativos: el idioma del código aún no se ha preguntado.
+
+```
+apps/web/
+  app/                    rutas de Next.js, finas
+  src/
+    features/             un recorrido por carpeta
+      hoja/
+        data/             llamadas a la API con sus tipos y hooks de consulta
+        model/            TypeScript sin React: del dato a lo que se enseña
+        views/            componentes por propiedades, con sus historias
+        HojaScreen.tsx    junta data, model y views
+        index.ts          lo único que pueden importar los demás
+      se-busca/
+      trato/
+    shared/
+      api/                cliente generado del contrato OpenAPI
+packages/ui/              bases del sistema de diseño
+```
+
+Las tres piezas que David ya daba por hechas tienen cada una su sitio: los recorridos en `features/`, el Atomic Design en `packages/ui/` y el router en `app/`. Lo nuevo son las capas dentro de cada recorrido y la regla de importación.
+
+Un ejemplo, abrir una hoja:
+
+1. La ruta lee el identificador de la dirección y monta la pantalla.
+2. La pantalla pide la hoja a `data/`, que la trae de la API o de lo guardado en el dispositivo.
+3. La pantalla pasa el dato a una función de `model/`, que devuelve lo que se enseña: el estado con su palabra y su forma, los días que faltan para la fecha límite y los botones que salen de las acciones permitidas.
+4. La pantalla pinta la vista de `views/` con ese resultado. La vista está hecha con piezas de `packages/ui/`.
+
 Dónde vive cada estado:
 
 | Estado | Dónde vive |
