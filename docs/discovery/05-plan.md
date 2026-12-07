@@ -16,7 +16,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
 | 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
 | 3. Stack y arquitectura | Hecho. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador, el idioma del código y que el inglés no entra. Quedan como provisionales Python 3.14, Pydantic, los tipos generados del contrato y PostgreSQL 18 |
-| 4. Identidad y avisos | En curso: pregunta 35 |
+| 4. Identidad y avisos | En curso: pregunta 36, desde dónde se envía el correo. Decidido el canal: el correo |
 | 5. Regla de aprendizaje | A medias: decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor. Falta su formato y cómo se protegen |
 | 6. Sistema de diseño y Figma | Pendiente |
 | 7. Entorno de agentes | Pendiente |
@@ -163,6 +163,8 @@ Comprobado en la página de precios o en la documentación de cada proveedor, sa
 | Vercel, plan Hobby | 100 GB de transferencia y un millón de peticiones al mes | Sus términos lo limitan a uso personal o no comercial. No deja comprar más uso: si se pasa, pausa el proyecto |
 | Cloudflare | 100.000 peticiones al día en Workers. Los ficheros estáticos son gratis y sin límite | 10 ms de CPU por petición. Sin comprobar que Python en Workers admita un controlador de PostgreSQL |
 | Resend, correo | 3.000 correos al mes, 100 al día, 3 dominios | Sin un dominio propio verificado solo entrega a la dirección de la cuenta |
+| Resend, por SMTP | Lo ofrece, con la clave de la API como contraseña | Pide igualmente un dominio verificado. Verificarlo exige dos registros en el DNS y tarda entre 15 minutos y 72 horas |
+| Gmail, cuenta personal, por SMTP | 500 correos al día, a cualquier destinatario | Exige la verificación en dos pasos y una contraseña de aplicación. La ayuda de Google dice que esas contraseñas «no se recomiendan» |
 | Un dominio propio | No hay opción gratuita | Precios al año de un registrador, leídos de su API pública el 7 de diciembre: `.eu` 5,88 dólares; `.org` 7,98 el primer año y 11,84 después; `.app` y `.dev` 8,75 el primer año y 14,93 y 12,87 después; `.com` 11,81; `.band` 15,96 el primer año y 28,32 después. Ese registrador no vende `.es` |
 | Brevo, correo | Secundario: 300 correos al día, con el pie de Brevo | La página de precios no se pudo leer |
 | Twilio Verify, SMS | Solo la prueba | 0,05 dólares por verificación correcta más el SMS. Un SMS a España cuesta 0,0875 dólares. La suma, unos 0,14 dólares por verificación, es una cuenta de esta sesión, no una cifra de Twilio |
@@ -755,7 +757,10 @@ Para que las dos sean verdad, la respuesta tiene que dejar un camino de vuelta s
 
 ### El canal: el correo
 
-Propuesta de Fable, pendiente de la pregunta 35.
+Decidido en la pregunta 35. David: «sí, por correo». Y dejó abierto adónde puede llegar: un dominio propio, el SMS, WhatsApp o una aplicación nativa que avise con notificaciones. «Sky is the limit».
+
+- **Lo que queda preparado para eso.** El aviso sale por un puerto del servidor, que se llama por lo que hace y no por el canal. Otro canal es otro adaptador, sin tocar las reglas.
+- **Decisión abierta:** qué otros canales se añaden. No tiene fecha: depende de lo que enseñe el uso.
 
 | Quién | Cómo se identifica | Cuándo |
 |---|---|---|
@@ -777,10 +782,37 @@ Por qué el correo y no el teléfono:
 | Lo que exige | Un dominio propio para enviar a terceros | Una cuenta de pago |
 | La pega | Se lee más tarde que un mensaje | El coste, y que el teléfono es un dato más delicado |
 
-Lo que queda para las dos preguntas siguientes:
+### Dónde vive el trato
 
-- **El dominio.** Sin un dominio propio, el servicio de correo solo entrega a la dirección de la cuenta. Un trato necesita dos identidades distintas, así que hace falta incluso para la demo.
-- **Qué avisos entran.** Los que salen de un hecho, como «te han elegido», usan la misma función de envío que el código de entrada. Los que salen de una fecha necesitan un programador de tareas, y la API gratuita se duerme.
+Lo preguntó David: si el trato vive también en un correo. No: vive en el producto, y el correo solo avisa.
+
+- **El trato es un registro en la base de datos, con su propia página.** Solo la ven las dos partes, identificadas.
+- **El correo es el aviso y la puerta.** Lleva el enlace a esa página.
+- **Por qué no puede vivir en el correo.** El trato cambia: los horarios se fijan al reconfirmar, pasa de un estado a otro y al final lleva el resultado. Y el día del concierto hay que poder leerlo sin cobertura, que es el criterio 7. Un correo es una copia parada.
+- **Lo que sí lleva el correo.** Al cerrar el trato, cada parte recibe un resumen de lo acordado: la pieza, la entrega y la recogida, el precio y quién paga. Es un justificante que queda fuera del producto. Es propuesta de Fable.
+- **El trato guarda quién aceptó qué y cuándo.** Lo pide el ADR 0001: a quien cierra un trato hay que decirle que queda registrado.
+
+### Desde dónde se envía el correo
+
+Propuesta de Fable, pendiente de la pregunta 36.
+
+El problema: sin un dominio propio, el servicio de correo previsto solo entrega a la dirección de su cuenta. Un trato necesita dos identidades distintas, así que eso no basta ni para la demo.
+
+| Opción | Coste | Lo bueno | La pega |
+|---|---|---|---|
+| Enviar por SMTP desde una cuenta de Gmail creada solo para esto | Nada | Entrega a cualquier dirección desde el primer día. 500 correos al día | El remitente es una dirección de Gmail. Google no recomienda las contraseñas de aplicación. Puede acabar en la carpeta de correo no deseado |
+| Comprar un dominio y enviar con Resend | Entre 6 y 12 dólares al año, según la terminación | El remitente es del producto. Es lo habitual | Cuesta dinero, y el nombre del producto es provisional |
+
+- **Las dos opciones usan el mismo código.** El adaptador de correo habla SMTP, que es el estándar, y el proveedor se elige en la configuración. Resend también ofrece SMTP.
+- **La cuenta de Gmail sería nueva y solo para esto.** Su contraseña de aplicación da acceso al buzón entero, así que no debe ser la cuenta personal de nadie. La crea David.
+- **En los tests no se envía nada:** el adaptador de prueba guarda los mensajes. En local, el enlace sale por el registro.
+
+### Qué avisos entran
+
+Pendiente, para la pregunta siguiente.
+
+- Los que salen de un hecho, como «te han elegido», usan la misma función de envío que el código de entrada.
+- Los que salen de una fecha necesitan un programador de tareas, y la API gratuita se duerme.
 
 ## Regla de aprendizaje
 
@@ -879,4 +911,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 32 | ¿TanStack Query para las pantallas con sesión, y lo propio de Next.js para las páginas públicas? La abrió David: por qué TanStack Query, si hace falta y si Next.js no trae una solución propia | Sí. Next.js no trae nada propio para pedir datos desde el navegador y su guía remite a una librería. TanStack Query y no SWR porque guarda la caché en el dispositivo con un complemento oficial | «Ok, lo compro» |
 | 33 | ¿El código en inglés, con una traducción fija de cada término del glosario, y en español todo lo que lee una persona? | Sí. La traducción vive en una columna de `GLOSSARY.md` y es la única permitida. Las direcciones públicas, los textos y los correos van en español | «Sí, código siempre en inglés». La tabla de nombres queda en `GLOSSARY.md` para que la revise |
 | 34 | ¿Se prepara la traducción desde el primer ticket de interfaz, solo en castellano, y el inglés se decide el martes 22? La abrió David: cuánto costaría tener el producto en castellano y en inglés | Sí. Prepararlo cuesta un ticket. El inglés completo son unos 5 tickets y entre 4 y 5 horas de David, casi todo en paralelo y al final | No esperó al martes 22: la traducción al inglés no entra en el MVP. Quizá sea la siguiente iteración inmediata, porque tener el producto en dos idiomas «nos facilitaría encontrar usuarios de prueba» |
-| 35 | ¿La identidad se comprueba por correo, y quien responde a un «se busca» deja un correo que solo se comprueba si lo eligen? | Sí. Es gratis, sirve para los avisos y no añade ningún paso: abrir el trato que llega al correo es identificarse. El teléfono cuesta dinero en cada comprobación | Pendiente |
+| 35 | ¿La identidad se comprueba por correo, y quien responde a un «se busca» deja un correo que solo se comprueba si lo eligen? | Sí. Es gratis, sirve para los avisos y no añade ningún paso: abrir el trato que llega al correo es identificarse. El teléfono cuesta dinero en cada comprobación | «Sí, por correo». Y ya se verá si acaba en un dominio propio, en el SMS, en WhatsApp o en una aplicación nativa con notificaciones. Preguntó dónde vivirá el trato, si también en un correo. Fable: en el producto; el correo avisa y lleva el enlace, y al cerrar lleva un resumen como justificante |
+| 36 | ¿Se empieza enviando por SMTP desde una cuenta de Gmail creada solo para esto, y el dominio se compra antes de que lo use otra persona? | Sí. Cuesta cero y entrega a cualquiera desde el primer día. El adaptador habla SMTP, así que pasar al dominio es cambiar la configuración | Pendiente |
