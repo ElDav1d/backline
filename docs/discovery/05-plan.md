@@ -1242,11 +1242,14 @@ Antes de cambiar la visibilidad, Fable repasó el historial entero el 7 de dicie
 | Datos privados en los ficheros actuales | Ninguno |
 | Datos privados en los títulos, textos y comentarios de las PR | Ninguno |
 | Datos privados en versiones antiguas de los ficheros | Sí. Los tres primeros días del historial conservan lo que David pidió retirar el 6 de diciembre: nombres de bandas y de salas, dos datos personales suyos y una forma de describir el proyecto. Se retiró de los ficheros, pero un historial guarda todas las versiones |
-| Ficheros de terceros | Las skills copiadas llevan licencia MIT. Falta incluir su aviso de licencia junto a ellas |
+| Ficheros de terceros | Las skills copiadas llevan licencia MIT. Faltaba su aviso de licencia junto a ellas, y se añadió ese mismo día |
 | Licencia del propio repositorio | No tiene. Sin licencia, lo publicado se puede leer pero no reutilizar |
 
-- **Hacer público este repositorio tal cual publicaría esas versiones antiguas.** Reescribir el historial aquí no basta: la primera PR conserva sus commits aunque la rama se reescriba.
-- **La salida es un repositorio nuevo, con el historial limpio.** Es la pregunta 48.
+- **Hacer público este repositorio tal cual publica esas versiones antiguas.** Fable propuso un repositorio nuevo con el historial limpio.
+- **David decidió que no hace falta,** en la pregunta 48: esos datos le dan igual si se hacen públicos. Salen de fuentes públicas o son suyos. El repositorio se hace público como está.
+- **La regla para lo que se escriba a partir de ahora no cambia:** sin nombres de bandas, salas ni personas.
+- **Lo que le toca a David:** cambiar la visibilidad en los ajustes del repositorio.
+- **Decisión abierta:** qué licencia lleva el repositorio. No tiene fecha.
 
 ## Tickets
 
@@ -1297,4 +1300,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 45 | ¿Se evalúa Penpot en primer plano con una prueba de 45 minutos, y si no pasa se diseña con prototipos en código? | Sí. Seis comprobaciones; las que deciden son ver lo dibujado y aguantar 40 llamadas. Migrar a Figma sería redibujar desde la foto del contrato, no convertir | «Sí, mañana» |
 | 46 | ¿Son estas las doce bases, con el botón como componente de referencia y este orden de diseño? | Sí. Entran solo las que pide una pantalla del núcleo y ninguna sabe nada del dominio. Se quedan fuera el diálogo modal, el aviso que desaparece solo y el esqueleto animado | «OK». Y preguntó qué hace falta de él |
 | 47 | ¿Se hace público el repositorio ya? | Sí. Da gratis las reglas que impiden un push a `main` y minutos de CI sin límite. Los documentos ya se escriben para ser públicos | «Ok, público». El repaso del historial encontró versiones antiguas con lo que David pidió retirar el 6 de diciembre |
-| 48 | ¿Se crea un repositorio público nuevo con el historial limpio, y el actual se queda privado como archivo? | Sí. Reescribir el historial en el repositorio actual no basta, porque la primera PR conserva sus commits. Los tickets aún no están publicados, así que no se pierde nada | Pendiente |
+| 48 | ¿Se crea un repositorio público nuevo con el historial limpio, y el actual se queda privado como archivo? | Sí. Reescribir el historial en el repositorio actual no basta, porque la primera PR conserva sus commits. Los tickets aún no están publicados, así que no se pierde nada | No: «esos datos me dan igual si se hacen públicos». El repositorio se hace público como está |
