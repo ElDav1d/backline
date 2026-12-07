@@ -492,6 +492,28 @@ Lo que queda fuera: puertos, casos de uso, entidades y objetos de valor en el fr
 - **Cuándo se revisa:** si la web empieza a escribir sin cobertura y a sincronizar después, o si aparece un segundo servidor. Hoy sin cobertura solo se lee.
 - **Qué se deja para el bloque 6:** los niveles del Atomic Design y qué es una base del sistema de diseño frente a una vista de un recorrido.
 
+#### Cortes verticales y pruebas de fuera adentro
+
+David preguntó si esto es un corte vertical en la web y si las pruebas irán de fuera adentro, que es la forma de probar que ya conoce. Sí a las dos.
+
+El corte vertical, en dos sentidos:
+
+- **En el código,** cada recorrido es una carpeta con todas sus capas. Dentro del corte sigue habiendo capas, y lo compartido es horizontal por naturaleza: las bases del sistema de diseño y `shared/`.
+- **En los tickets,** cada uno entrega un comportamiento visible que cruza el sistema entero, del SQL a la pantalla. Cuando el diseño aún no está, el corte se parte en dos tickets, primero el servidor y después la web, para que la vía de fondo no espere. Se concreta en el bloque 8.
+
+Las pruebas de fuera adentro, en los dos lados:
+
+| Lado | La prueba de fuera, que se escribe antes que el código | La prueba de dentro, solo donde la lógica es densa |
+|---|---|---|
+| Web | La de la pantalla, como la usa una persona: se localiza por rol y nombre accesible, con la red simulada a nivel de HTTP. Vitest, Testing Library y MSW | Tests unitarios de `model/`: plazos, estados y validaciones |
+| Servidor | La de la ruta HTTP contra un PostgreSQL de verdad. Las especificaciones ejecutables son de este tipo | Tests unitarios de las reglas del dominio |
+| Sistema | Unas pocas pruebas de Playwright sobre lo desplegado, con el guion de la demo | |
+
+- **No hay tests por capa por sistema.** Una capa tiene tests propios cuando la prueba de fuera no alcanza a cubrir sus combinaciones.
+- **Storybook prueba piezas; la prueba de fuera adentro prueba recorridos.** Las bases y las vistas tienen su historia por estado, con accesibilidad e interacción. La pantalla tiene su prueba de fuera.
+- **Localizar por rol hace de la accesibilidad un requisito de las pruebas.** Lo que no es accesible no se puede probar como lo usa una persona.
+- **Cómo se obliga a un agente a escribir primero la prueba, y a localizar por rol,** se decide en el bloque 7.
+
 #### ¿Lo permiten los frameworks?
 
 - **FastAPI, sí, y sin pelearse con él.** No impone carpetas, ni modelos, ni forma de guardar. Su mecanismo de dependencias es el punto donde se montan los puertos. Pydantic se queda en el borde, validando lo que entra y lo que sale; el dominio usa tipos de la biblioteca estándar.
@@ -640,4 +662,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 28 | ¿La web es Next.js, con FastAPI como único servidor de datos? | Sí, con cuatro condiciones. Fable había apostado contra Next.js antes de oír las reservas de David | Sí: Next.js solo presenta. No React a secas, porque quiere exprimir el renderizado en servidor y el SEO de las páginas públicas. No entendió la condición de probar pronto la consulta sin cobertura ni por qué esa duda podía descartar Next.js. Fable la explicó y corrigió la salida: si falla, la consulta pasa a una página estática, y Next.js se queda |
 | 29 | ¿El acceso a datos es SQL escrito a mano, sin ORM? | Sí: psycopg con las consultas a la vista y migraciones de Alembic escritas a mano, cada una con su vuelta atrás | Sí. El ORM puede venir más tarde si todo se vuelve más complejo: lo que se entrega son unos pocos CRUD con pocos endpoints. Preguntó cómo lo veía Fable, que matizó: la complejidad está en las reglas, no en las consultas. También dio por buena la precisión sobre las «hojas públicas» |
 | 30 | ¿Todo en planes gratuitos: la web en Vercel, la API en Render y la base de datos en Neon? | Sí, con coste cero. El minuto que tarda en despertar la API se tapa de tres formas, y pagar 7 dólares al mes queda como salida con fecha | «Sí, coste cero». Antes preguntó si lo de Render es un patrón limpio, si es habitual en proyectos profesionales y si escala sin deshacer apaños, y qué eran los 7 dólares. La respuesta está en «El minuto que tarda en despertar la API». Pagar o no queda abierto hasta el lunes 28 |
-| 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente. Sobre la web dijo que no lo tenía claro: necesita orden más allá de las carpetas por recorrido, el Atomic Design y las carpetas del router, sin llegar a hexagonal completa. Pidió una revisión de arquitectura. Fable rehízo la propuesta: cuatro papeles por recorrido, una regla de importación y una tabla de dónde vive cada estado |
+| 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente. Sobre la web dijo que no lo tenía claro: necesita orden más allá de las carpetas por recorrido, el Atomic Design y las carpetas del router, sin llegar a hexagonal completa. Pidió una revisión de arquitectura. Fable rehízo la propuesta: cuatro papeles por recorrido, una regla de importación y una tabla de dónde vive cada estado. Después preguntó dónde van los hooks y las utilidades, si esto es un corte vertical y si las pruebas irán de fuera adentro |
