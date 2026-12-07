@@ -13,7 +13,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 |---|---|
 | Lectura de la discovery, del glosario y de los ADR | Hecho |
 | Comprobación de versiones, planes gratuitos, Figma y Claude Code | Hecho. Está en «Hechos comprobados» |
-| 1. Calendario, capacidad y doble vía | En curso: pregunta 24 |
+| 1. Calendario, capacidad y doble vía | En curso: pregunta 25 |
 | 2. Medir y recortar | Pendiente |
 | 3. Stack y arquitectura | Pendiente |
 | 4. Identidad y avisos | Pendiente |
@@ -162,7 +162,7 @@ Lo dijo David en la pregunta 23. Declarado: es lo que prevé, no lo que ha ocurr
 
 - **Trabaja en esto todos los días,** también los fines de semana y el festivo del 8, salvo los festivos de Navidad.
 - **Entre 6 y 8 horas diarias,** «quizás», si otras obligaciones no le interrumpen. No son previsibles: cuando llegan, ese día cae entero o en parte.
-- **Qué días son los festivos de Navidad** no lo concretó. Este plan supone el 24 y el 25, a falta de que lo confirme en la pregunta 24.
+- **Los festivos de Navidad son el 24 y el 25.** Lo supuso Fable en la pregunta 24 y David no lo corrigió.
 
 Qué implica:
 
@@ -172,7 +172,35 @@ Qué implica:
 
 ### Hitos
 
-Pendiente de la pregunta 24.
+David los aceptó «como punto de partida» en la pregunta 24. Si caben lo dice la estimación, y entonces se corrigen aquí.
+
+| Hito | Fecha | Se comprueba con |
+|---|---|---|
+| Tickets publicados | Martes 8 | La especificación y los tickets están en GitHub Issues |
+| Entorno listo | Jueves 10 | Una sesión de fondo abre sola un PR con la CI en verde, en TypeScript y en Python |
+| Esqueleto desplegado | Sábado 12 | Una dirección pública con web, API y base de datos. La migración la aplica el pipeline |
+| Bases del sistema de diseño | Lunes 14 | Tokens en dos capas con los dos temas, y los primeros componentes con sus historias |
+| La hoja cabe | Jueves 17 | Crear la hoja, las bandas, las piezas, quién pone cada una y la lista de carga |
+| Del «se busca» al trato | Martes 22 | Publicar, responder sin identificarse, elegir, identificarse y cerrar |
+| Núcleo completo | Domingo 27 | Reconfirmación, resultado, lista de conciertos, sin cobertura y el concierto de ejemplo |
+| Congelación | Lunes 28 | Desde aquí solo arreglos, revisión de accesibilidad a mano y ensayo de la demo |
+| Demo | Jueves 31 | Los diez criterios de `03-solucion.md` |
+
+- **El margen son tres días.** Del 28 al 30 se arregla, no se construye.
+- **El 24 y el 25 no cuentan.** Si un hito anterior se retrasa, no se recupera en esos dos días.
+
+### Doble vía, primer reparto
+
+Es el reparto de la pregunta 24. El definitivo sale del desglose de tickets.
+
+| Semana | Vía de fondo: agentes | Primer plano: David y Fable |
+|---|---|---|
+| Del 7 al 13 | Entorno de agentes, CI, esqueleto y despliegue | Cerrar esta sesión, cuentas de alojamiento, prueba de Figma, tokens y primeros componentes |
+| Del 14 al 20 | Paquete del sistema de diseño, API de la hoja y del «se busca», pantallas de la hoja | Diseño de la hoja, del «se busca» y del trato. Tickets de David. Revisión de PRs |
+| Del 21 al 27 | Trato, reconfirmación, resultado, lista de conciertos y consulta sin cobertura | Diseño de lo que quede y de la tarjeta del «se busca» |
+| Del 28 al 31 | Solo arreglos | Accesibilidad con teclado y lector de pantalla, ensayo y demo |
+
+La regla que ordena los tickets: en todo momento hay trabajo de fondo que no depende de lo que se está diseñando o decidiendo en primer plano.
 
 ## Estimación y alcance cerrado
 
@@ -221,4 +249,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | # | Pregunta | Apuesta de Fable | Qué dijo David |
 |---|---|---|---|
 | 23 | ¿Cuál es tu disponibilidad real, día a día, hasta el 31? | Tres horas los laborables, nada del 24 al 27, los fines de semana como margen: unas 44 horas | Mucho más. Todos los días salvo los festivos de Navidad, y entre 6 y 8 horas diarias si otras obligaciones no le interrumpen. La apuesta se quedó en menos de la mitad |
-| 24 | ¿Son estos los hitos y el margen? | Tickets publicados el 8, entorno listo el 10, esqueleto desplegado el 12, núcleo completo el 27, congelación el 28 y demo el 31. El 24 y el 25, libres. Se planifica con 5 horas diarias | Pendiente |
+| 24 | ¿Son estos los hitos y el margen? | Tickets publicados el 8, entorno listo el 10, esqueleto desplegado el 12, núcleo completo el 27, congelación el 28 y demo el 31. El 24 y el 25, libres. Se planifica con 5 horas diarias | «Sí, como punto de partida». Y una objeción al reparto de las dos vías: Fable hablaba todo el rato de los tickets de Python de David y no decía qué pasa con el front |
+| 25 | En el front, ¿diriges el diseño y revisas, y solo tecleas el componente de referencia? | Sí. Los agentes implementan desde la foto del contrato y David revisa cada PR de interfaz. El primer componente se hace en primer plano, para que el patrón que copian los agentes sea el suyo | Pendiente |
