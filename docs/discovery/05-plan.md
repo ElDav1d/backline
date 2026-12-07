@@ -15,7 +15,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | Comprobación de versiones, planes gratuitos, Figma y Claude Code | Hecho. Está en «Hechos comprobados» |
 | 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
 | 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
-| 3. Stack y arquitectura | En curso: pregunta 30, el alojamiento. Decididas la web y el acceso a datos. El resto de piezas, fijadas como provisionales |
+| 3. Stack y arquitectura | En curso: pregunta 31, la arquitectura por dentro y FastAPI frente a Django. Decididos la web, el acceso a datos y el alojamiento. El resto de piezas, fijadas como provisionales |
 | 4. Identidad y avisos | Pendiente |
 | 5. Regla de aprendizaje | A medias: decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor. Falta su formato y cómo se protegen |
 | 6. Sistema de diseño y Figma | Pendiente |
@@ -95,6 +95,10 @@ Comprobado en el registro de npm, en PyPI y en endoflife.date. Es la última ver
 | API | ty | 1.2.0 | |
 | API | pytest | 9.2.0 | |
 | API | mutmut | 3.10.0 | |
+| API | import-linter | 2.17 | Pide Python 3.11 o superior. Comprueba en la CI qué módulo puede importar a cuál |
+| API | Django | 6.1.4 | No se usa. Comprobado para la pregunta 31 |
+| API | Django Ninja | 1.8.0 | No se usa. Es lo que le daría a Django una API con esquema OpenAPI |
+| API | Django REST framework | 3.18.3 | No se usa |
 | Datos | PostgreSQL | 19.0, del 19 de noviembre de 2026. La 18 va por la 18.7 | La 19 tiene tres semanas |
 
 La regla que sale de aquí: la última versión no siempre es la compatible. El ticket del esqueleto comprueba que las elegidas funcionan juntas antes de fijarlas.
@@ -334,7 +338,7 @@ Decidido en la pregunta 29. El razonamiento está en `docs/adr/0005-sql-a-mano-s
 
 ### Dónde se despliega
 
-Propuesta de Fable, pendiente de la pregunta 30. Las cifras de cada plan están en «Alojamiento, base de datos y servicios».
+Decidido en la pregunta 30: coste cero. David: «sí, coste cero». Las cifras de cada plan están en «Alojamiento, base de datos y servicios».
 
 | Pieza | Servicio | Plan gratuito | La pega |
 |---|---|---|---|
@@ -367,7 +371,78 @@ Lo que las tres medidas no tapan:
 
 Lo que no se propone: un programa externo que llame a la API cada pocos minutos para que nunca se duerma. Es el apaño habitual con este plan. Sin comprobar que las condiciones de Render lo permitan.
 
-La salida si no basta: el plan de pago de Render, 7 dólares al mes. Se decide como tarde en el ensayo de la demo, el lunes 28, o antes de que use el producto alguien que no sea David.
+La salida si no basta: el primer plan de pago de Render para el servicio de la API, 7 dólares al mes. Compra una sola cosa: que la API no se duerma. La web y la base de datos seguirían gratis.
+
+- **Decisión abierta:** pagar o no esos 7 dólares.
+- **Fecha tope:** el ensayo de la demo, el lunes 28, o antes de que use el producto alguien que no sea David.
+- **Sin comprobar:** si Render cobra el mes entero o el tiempo de uso, y cómo se cancela. Se comprueba antes del 28.
+
+### La arquitectura por dentro
+
+Propuesta de Fable, pendiente de la pregunta 31. David abrió el tema con cinco preguntas: si se hace arquitectura hexagonal, si en la web, en el servidor o en los dos, si los frameworks elegidos lo permiten, por qué FastAPI y por qué no Django.
+
+#### En el servidor: hexagonal, en su versión corta
+
+Tres zonas, y una regla sobre quién puede importar a quién. Los nombres definitivos dependen del idioma del código, que aún no se ha preguntado.
+
+| Zona | Qué contiene | Qué puede importar |
+|---|---|---|
+| Dominio | Las reglas: los estados de un trato, los plazos y quién puede hacer qué. Funciones y datos sin efectos | Solo la biblioteca estándar de Python |
+| Aplicación | Un caso de uso por operación. Cada uno hace lo mismo: comprueba el permiso, aplica la regla y guarda | El dominio y los puertos |
+| Adaptadores | De entrada, las rutas de FastAPI. De salida, los repositorios con su SQL, el correo y el reloj | Todo lo anterior |
+
+- **Los puertos** son lo que la aplicación necesita de fuera, declarado como un tipo: los repositorios, el correo y el reloj.
+- **La regla se comprueba en la CI,** con `import-linter`. Un agente que meta SQL en el dominio, o una regla en una ruta, no pasa.
+- **Por qué compensa aquí.** La dificultad está en las reglas, y esta forma las deja solas, sin framework ni base de datos alrededor. Es el módulo que comprueban la matriz de autorización y los tests de mutación, y el que David tiene que saber explicar y cambiar.
+- **Por qué hay un caso de uso aunque la operación sea un CRUD.** Porque toda operación tiene que comprobar un permiso, y así hay un solo sitio donde se comprueba.
+- **Cumple una promesa ya escrita.** El ADR 0005 dice que cambiar a un ORM solo tocaría los repositorios. El puerto es lo que lo hace cierto.
+
+Lo que queda fuera, por tamaño:
+
+- **Repositorios falsos en memoria.** Los casos de uso se prueban contra un PostgreSQL de verdad. Un repositorio falso no ejecuta el SQL, que es justo lo que se quiso tener a la vista. Solo el correo y el reloj tienen una versión de prueba.
+- **Una clase por caso de uso, un contenedor de dependencias, buses de comandos o eventos de dominio.** Los casos de uso son funciones, y las dependencias las monta FastAPI.
+
+#### En la web: no
+
+- **No hay núcleo que proteger.** La arquitectura hexagonal aísla las reglas de negocio, y la web no tiene ninguna: lo dice el ADR 0004. A escala de sistema, la web entera es un adaptador de entrada del servidor.
+- **Para que eso sea verdad, la API dice qué se puede hacer.** Cada trato, hoja o «se busca» llega con las acciones que quien lo mira tiene permitidas. La web enseña u oculta botones con ese dato y no repite ninguna regla.
+- **Lo que sí tiene la web son tres fronteras,** comprobadas con ESLint:
+  1. Las bases del sistema de diseño no conocen los datos ni a Next.js.
+  2. Solo un módulo habla con la API, con los tipos generados. Ningún componente llama a la red por su cuenta.
+  3. Las pantallas se ordenan por recorrido y componen las dos anteriores.
+- **Cuándo se revisa:** si la web empieza a escribir sin cobertura y a sincronizar después. Hoy sin cobertura solo se lee.
+
+#### ¿Lo permiten los frameworks?
+
+- **FastAPI, sí, y sin pelearse con él.** No impone carpetas, ni modelos, ni forma de guardar. Su mecanismo de dependencias es el punto donde se montan los puertos. Pydantic se queda en el borde, validando lo que entra y lo que sale; el dominio usa tipos de la biblioteca estándar.
+- **Next.js lo permitiría,** pero no se le pide.
+
+#### Por qué FastAPI y no Django
+
+Por qué FastAPI:
+
+1. **Publica el contrato solo.** Genera el esquema OpenAPI a partir de los tipos del código, y de ahí salen los tipos de TypeScript. Si un agente cambia la API y no la web, falla la compilación.
+2. **Es solo la capa HTTP.** No trae ORM ni estructura, así que encaja con el SQL a mano y con la forma hexagonal.
+3. **Se parece a lo que David ya conoce.** Tipos como contrato y validación de datos declarada.
+4. **Tiene poca magia.** Lo que hace se lee en el código, y eso cuenta cuando hay que defenderlo sin agente.
+
+Sus pegas: la identidad y las sesiones se escriben a mano, ya contadas en la estimación. Y sigue en versión 0.x, así que se fija la versión exacta.
+
+Por qué no Django. Su valor es lo que trae hecho, y casi nada se usaría:
+
+| Lo que trae Django | ¿Se usaría? |
+|---|---|
+| ORM y migraciones generadas | No. El ADR 0005 decide SQL a mano |
+| Plantillas y formularios | No. El ADR 0004 decide que presenta Next.js |
+| Usuarios con contraseña | Se decide en el bloque 4. La apuesta de Fable es identidad sin contraseña, que habría que escribir igual |
+| Sesiones | Sí. En FastAPI se escriben: una tabla y una cookie |
+| Panel de administración | Sí. Es lo que de verdad se pierde: mirar y corregir datos sin escribir SQL |
+| API con esquema OpenAPI | No la trae. Habría que añadir Django Ninja o Django REST framework |
+
+- **Hexagonal en Django va a contrapelo.** Su modelo es a la vez la tabla y el sitio de las reglas. Separarlos es trabajar contra el framework.
+- **Lo que enseña cada uno.** FastAPI con SQL a mano enseña Python, HTTP y SQL. Django enseña sobre todo Django. Es criterio de Fable.
+- **Cuándo ganaría Django:** si el HTML saliera de Python, o si el panel de administración pesara más que todo lo demás.
+- **El sustituto del panel:** la consola SQL de Neon. Retirar un «se busca» abusivo sería una consulta a mano.
 
 ### Hipótesis de trabajo para estimar
 
@@ -387,7 +462,7 @@ Lo que no pone «Decidido» sigue sin decidir. «Provisional» es lo que Fable f
 | Formato, lint y tipos | Prettier, ESLint y `tsc` en el front, con TypeScript 6. Ruff y un comprobador de tipos en el backend | Bloque 7 |
 | Monorepo | Dos aplicaciones y un paquete, con pnpm para el front y `uv` para Python. Sin Nx ni Turborepo | Provisional |
 | Base de datos | PostgreSQL 18, gestionado en producción y en Docker en local y en la CI. La 18 y no la 19, que salió el 19 de noviembre | Provisional |
-| Despliegue | Dos: la web, que por la decisión de arriba es Next.js, y la API. Dónde, en «Dónde se despliega» | Pregunta 30 |
+| Despliegue | Dos: la web en Vercel y la API en Render, con la base de datos en Neon. Todo en planes gratuitos | Decidido |
 
 ## Identidad y avisos
 
@@ -484,4 +559,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 27 | ¿Es esta la lista cerrada para el 31? | El núcleo entero. El aval, el tablón y la gira entran en su versión mínima, aunque el orden acordado los hacía caer primero. Caen el equipo guardado y los avisos automáticos, con su sustituto | «De momento sí» |
 | 28 | ¿La web es Next.js, con FastAPI como único servidor de datos? | Sí, con cuatro condiciones. Fable había apostado contra Next.js antes de oír las reservas de David | Sí: Next.js solo presenta. No React a secas, porque quiere exprimir el renderizado en servidor y el SEO de las páginas públicas. No entendió la condición de probar pronto la consulta sin cobertura ni por qué esa duda podía descartar Next.js. Fable la explicó y corrigió la salida: si falla, la consulta pasa a una página estática, y Next.js se queda |
 | 29 | ¿El acceso a datos es SQL escrito a mano, sin ORM? | Sí: psycopg con las consultas a la vista y migraciones de Alembic escritas a mano, cada una con su vuelta atrás | Sí. El ORM puede venir más tarde si todo se vuelve más complejo: lo que se entrega son unos pocos CRUD con pocos endpoints. Preguntó cómo lo veía Fable, que matizó: la complejidad está en las reglas, no en las consultas. También dio por buena la precisión sobre las «hojas públicas» |
-| 30 | ¿Todo en planes gratuitos: la web en Vercel, la API en Render y la base de datos en Neon? | Sí, con coste cero. El minuto que tarda en despertar la API se tapa de tres formas, y pagar 7 dólares al mes queda como salida con fecha | Pendiente. Antes de contestar preguntó si lo de Render es un patrón limpio, si es habitual en proyectos profesionales y si escala sin deshacer apaños. La respuesta está en «El minuto que tarda en despertar la API» |
+| 30 | ¿Todo en planes gratuitos: la web en Vercel, la API en Render y la base de datos en Neon? | Sí, con coste cero. El minuto que tarda en despertar la API se tapa de tres formas, y pagar 7 dólares al mes queda como salida con fecha | «Sí, coste cero». Antes preguntó si lo de Render es un patrón limpio, si es habitual en proyectos profesionales y si escala sin deshacer apaños, y qué eran los 7 dólares. La respuesta está en «El minuto que tarda en despertar la API». Pagar o no queda abierto hasta el lunes 28 |
+| 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente |
