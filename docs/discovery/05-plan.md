@@ -1228,7 +1228,25 @@ Los planes, como quedan:
 
 ## Entorno de agentes y su deuda
 
-Pendiente.
+En curso: es el bloque 7.
+
+### El repositorio pasa a ser público
+
+Decidido en la pregunta 47. David: «ok, público». Da gratis las reglas de rama, que impiden un push a `main`, y minutos de CI sin límite.
+
+Antes de cambiar la visibilidad, Fable repasó el historial entero el 7 de diciembre: 59 commits, tres ramas y cuatro PR.
+
+| Qué se buscó | Resultado |
+|---|---|
+| Secretos, claves o contraseñas | Ninguno |
+| Datos privados en los ficheros actuales | Ninguno |
+| Datos privados en los títulos, textos y comentarios de las PR | Ninguno |
+| Datos privados en versiones antiguas de los ficheros | Sí. Los tres primeros días del historial conservan lo que David pidió retirar el 6 de diciembre: nombres de bandas y de salas, dos datos personales suyos y una forma de describir el proyecto. Se retiró de los ficheros, pero un historial guarda todas las versiones |
+| Ficheros de terceros | Las skills copiadas llevan licencia MIT. Falta incluir su aviso de licencia junto a ellas |
+| Licencia del propio repositorio | No tiene. Sin licencia, lo publicado se puede leer pero no reutilizar |
+
+- **Hacer público este repositorio tal cual publicaría esas versiones antiguas.** Reescribir el historial aquí no basta: la primera PR conserva sus commits aunque la rama se reescriba.
+- **La salida es un repositorio nuevo, con el historial limpio.** Es la pregunta 48.
 
 ## Tickets
 
@@ -1278,4 +1296,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 44 | ¿El plan B es Penpot, probado media hora antes de necesitarlo, y el plan C son prototipos en código? | Sí. Penpot es gratuito, sin límite de llamadas y con temas de verdad. Paper y pen.dev limitan demasiado en su plan gratuito. El plan de estudiantes de Figma exige estar matriculado | Pendiente. No está matriculado en nada. Le preocupa quedarse sin llamadas enseguida, y pide que dibuje Fable: él dirige. Autorizó terminar la prueba de aguante, y Figma cortó en la llamada 21. La pregunta se rehízo: pagar un mes de Figma, o Penpot. Respuesta: «no vamos a pagar por diseñar: hay que evaluar Penpot, no solo a nivel funcional sino también su migrabilidad a Figma, si cambiásemos de opinión» |
 | 45 | ¿Se evalúa Penpot en primer plano con una prueba de 45 minutos, y si no pasa se diseña con prototipos en código? | Sí. Seis comprobaciones; las que deciden son ver lo dibujado y aguantar 40 llamadas. Migrar a Figma sería redibujar desde la foto del contrato, no convertir | «Sí, mañana» |
 | 46 | ¿Son estas las doce bases, con el botón como componente de referencia y este orden de diseño? | Sí. Entran solo las que pide una pantalla del núcleo y ninguna sabe nada del dominio. Se quedan fuera el diálogo modal, el aviso que desaparece solo y el esqueleto animado | «OK». Y preguntó qué hace falta de él |
-| 47 | ¿Se hace público el repositorio ya? | Sí. Da gratis las reglas que impiden un push a `main` y minutos de CI sin límite. Los documentos ya se escriben para ser públicos | Pendiente |
+| 47 | ¿Se hace público el repositorio ya? | Sí. Da gratis las reglas que impiden un push a `main` y minutos de CI sin límite. Los documentos ya se escriben para ser públicos | «Ok, público». El repaso del historial encontró versiones antiguas con lo que David pidió retirar el 6 de diciembre |
+| 48 | ¿Se crea un repositorio público nuevo con el historial limpio, y el actual se queda privado como archivo? | Sí. Reescribir el historial en el repositorio actual no basta, porque la primera PR conserva sus commits. Los tickets aún no están publicados, así que no se pierde nada | Pendiente |
