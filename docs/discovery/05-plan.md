@@ -17,7 +17,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
 | 3. Stack y arquitectura | Hecho. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador, el idioma del código y que el inglés no entra. Quedan como provisionales Python 3.14, Pydantic, los tipos generados del contrato y PostgreSQL 18 |
 | 4. Identidad y avisos | Hecho. El canal es el correo, se envía desde una cuenta nueva, entran los avisos que salen de un hecho y un trato se puede cancelar |
-| 5. Regla de aprendizaje | En curso: pregunta 40, el compromiso de David al aprobar cada especificación. Decididos su papel en el front (pregunta 25), quién escribe las especificaciones del servidor y su formato |
+| 5. Regla de aprendizaje | En curso: pregunta 41, las tres consultas de eventos. Es la última del bloque. Decididos el papel de David en el front (pregunta 25), quién escribe las especificaciones del servidor, su formato y el compromiso de David al aprobarlas |
 | 6. Sistema de diseño y Figma | Pendiente |
 | 7. Entorno de agentes | Pendiente |
 | 8. Configuración, especificación y tickets | Pendiente |
@@ -948,7 +948,7 @@ Son datos, no código. Cada especificación es una tabla en un fichero, y un eje
 
 ### El compromiso de David al aprobar
 
-Pendiente de la pregunta 40. La propuesta no es de Fable: David la trajo de otra sesión suya de Claude y preguntó si era lo mismo que Fable proponía. No lo es. La completa, y Fable la adoptaría.
+Decidido en la pregunta 40, con la forma de comprobarlo que propone Fable. David: «sí, lo compro». La propuesta no es de Fable: David la trajo de otra sesión suya de Claude y preguntó si era lo mismo que Fable proponía. No lo es: la completa.
 
 La propuesta, tal como llegó:
 
@@ -963,7 +963,7 @@ En qué se diferencia de lo que había:
 | Cuándo | Al escribir, cuando Fable pregunta regla a regla, y al final de cada pieza, con la defensa sin agente | Antes de aprobar cada especificación |
 | Qué hace David | Decide y revisa leyendo | Toca el fichero con sus manos y corre los tests él mismo |
 
-Por qué Fable la adoptaría:
+Por qué Fable la adoptó:
 
 - **Tapa lo más flojo de «tú escribes y yo reviso».** Revisar leyendo no prueba que se entienda. Cambiar una regla y predecir qué se rompe, sí.
 - **Con tablas es barato.** Añadir un caso es añadir una fila. Cambiar una regla es cambiar una celda.
@@ -980,6 +980,33 @@ La forma que propone Fable:
 - **Si David elige cambiar una regla y deshacerlo, no queda rastro en la tabla.** En ese caso apunta una línea en un registro dentro de la misma carpeta: qué regla cambió y qué test se puso en rojo. Esa línea es su commit.
 - **El límite.** Esto prueba que el commit salió del terminal de David, no que lo pensara él. Es un aviso para David, no un candado contra David. La prueba de verdad sigue siendo la defensa sin agente.
 - **Lo que cuesta.** Unos cinco minutos por PR de especificación. Fable calcula entre 10 y 12 de esas PR hasta el 31, es decir, entre una y dos horas. El hook y la comprobación van dentro de un ticket del entorno.
+
+### Las tres consultas de eventos
+
+Propuesta de Fable, pendiente de la pregunta 41.
+
+La tabla de eventos apunta cada hecho con su fecha: se publica un «se busca», llega una respuesta, se elige una, se cierra un trato, se reconfirma, se cancela y se marca el resultado. No guarda nombres, teléfonos ni correos.
+
+Las tres consultas contestan a las hipótesis de `03-solucion.md` que hoy no tienen ningún dato:
+
+| Consulta | Qué contesta | Hipótesis |
+|---|---|---|
+| De los «se busca» publicados, cuántos reciben al menos una respuesta y cuánto tarda la primera | Si un «se busca» público llega a alguien que tiene la pieza | H17 y H20 |
+| De las respuestas elegidas, cuántas acaban en un trato cerrado | Si quien responde acepta identificarse | H22 |
+| De los tratos cerrados, cuántos se cumplen, cuántos se cancelan, quién los cancela y con cuánta antelación | Si un trato escrito, una reconfirmación y un plan B bastan | H21 |
+
+- **Van en la puerta de aprendizaje.** Son lo primero que se aplaza si aprieta el 31.
+- **No dependen de que haya usuarios.** El 31 se comprueban con hechos de prueba. Darán datos de verdad cuando haya un concierto real.
+- **El registro del propio trato no es esto.** Quién aceptó qué y cuándo, y quién canceló, se guarda en el trato y pertenece al núcleo.
+
+### La defensa sin agente, en concreto
+
+Ya estaba confirmada con la condición del servidor. Fable fija aquí la forma, como provisional. Las fechas se ponen en el bloque 8.
+
+- **Son cuatro, una por pieza:** los permisos, las migraciones, la página pública y los eventos.
+- **Cada una dura en torno a una hora y tiene tres partes.** David explica la pieza. Cambia una regla en vivo, del fichero de datos al código. Y encuentra un fallo que Fable ha plantado en una rama.
+- **El resultado se apunta** en el mismo registro de la carpeta de especificaciones.
+- **No bloquea la demo.** Cada una es un ticket de David con fecha.
 
 ### Cómo se protegen
 
@@ -1040,4 +1067,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 37 | ¿Entran los avisos que salen de un hecho, y los que salen de una fecha siguen fuera? | Sí. Los cinco primeros usan el envío que ya existe y van dentro del ticket del paso que los dispara. Los de fecha necesitan un programador de tareas | «Sí, lo compro» |
 | 38 | ¿Cualquiera de las dos partes puede dar un trato por caído, con aviso a la otra y el plan B entrando en el acto? La abrió David: qué pasa si quien alquila tiene un problema de última hora y no puede cumplir | Sí. Hoy la única señal es el silencio en la reconfirmación, y la lista de carga se queda equivocada. Es un ticket pequeño | No objetó el mecanismo. Sobre la palabra: no hay una de músicos, y propuso «trato roto». Fable prefiere «caído», porque «romper» ya es dañar una pieza y «roto» señala a un culpable. Después: «caído» le suena a un fallo del servidor o a una banda que se cae del cartel, y ofreció «suspendido», «cancelado» o «abortado». Fable eligió «cancelado» |
 | 39 | ¿Las especificaciones son tablas de datos que salen de preguntarte regla a regla, con un ejecutor que las lee? | Sí. Una fila se lee sin saber Python, cambiar una regla es cambiar una fila, y un agente no puede debilitar un test que solo lee una tabla | «Sí, me parece interesante». Y trajo una propuesta de otra sesión suya de Claude, preguntando si era lo mismo |
-| 40 | ¿Se añade el compromiso de esa otra propuesta: antes de aprobar cada especificación David hace un cambio a mano, y la CI comprueba que hay un commit suyo hecho fuera de una sesión de agente? | Sí. No es lo que Fable proponía: lo completa. Con dos correcciones a cómo se comprueba, porque git no sabe quién teclea | Pendiente |
+| 40 | ¿Se añade el compromiso de esa otra propuesta: antes de aprobar cada especificación David hace un cambio a mano, y la CI comprueba que hay un commit suyo hecho fuera de una sesión de agente? | Sí. No es lo que Fable proponía: lo completa. Con dos correcciones a cómo se comprueba, porque git no sabe quién teclea | «Sí, lo compro» |
+| 41 | ¿Son estas las tres consultas de eventos? Cuántos «se busca» reciben respuesta, cuántas respuestas elegidas acaban en trato y cuántos tratos se cumplen o se cancelan | Sí. Cada una contesta a una hipótesis que hoy no tiene ningún dato: H17 y H20, H22 y H21 | Pendiente |
