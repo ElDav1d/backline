@@ -13,8 +13,8 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 |---|---|
 | Lectura de la discovery, del glosario y de los ADR | Hecho |
 | Comprobación de versiones, planes gratuitos, Figma y Claude Code | Hecho. Está en «Hechos comprobados» |
-| 1. Calendario, capacidad y doble vía | En curso: pregunta 26 |
-| 2. Medir y recortar | Pendiente |
+| 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
+| 2. Medir y recortar | En curso: pregunta 27 |
 | 3. Stack y arquitectura | Pendiente |
 | 4. Identidad y avisos | Pendiente |
 | 5. Regla de aprendizaje | A medias: decidido el papel de David en el front (pregunta 25). Falta Python |
@@ -59,6 +59,7 @@ Comprobado en la máquina de David y en GitHub.
 | `uv` | 0.12.3. La última es la 0.13.13 | |
 | Docker | 29.7.2 | Sirve para PostgreSQL en local |
 | PostgreSQL | No está instalado | |
+| Máquina | Apple M1, 8 núcleos, 8 GB de memoria y 13 GB de disco libres | La memoria y el disco limitan cuántas sesiones corren a la vez en local |
 
 ### Versiones actuales
 
@@ -170,6 +171,21 @@ Qué implica:
 - **El plan no se hace con el mejor caso.** Se planifica con 5 horas diarias y lo que pase de ahí es margen.
 - **Un día interrumpido no para la vía de fondo.** Los tickets de fondo no esperan a David; se acumulan PRs por revisar.
 
+### Capacidad de la vía de fondo
+
+Lo dijo David en la pregunta 26.
+
+- **La suscripción es Max, hasta el 31 de diciembre.** Nunca ha tocado el límite semanal. Vivido.
+- **Cada sesión de fondo corre con el ajuste de modelo y de esfuerzo más barato que no pierda calidad.** No hay un modelo fijo: se elige por tipo de ticket.
+- **Corren a la vez tantas sesiones como permitan dos límites:** el hardware y lo que el plan deje paralelizar.
+- **La condición que puso David:** un buen entorno de agentes en el proyecto, con mucho determinismo en hooks y scripts y reglas muy claras en `AGENTS.md`.
+
+Qué implica:
+
+- **El hardware es el límite más bajo.** Con 8 GB de memoria, cada sesión que lanza tests, un navegador sin cabeza y PostgreSQL en Docker pesa. Cuántas caben se mide en el bloque 7; las sesiones en la nube no gastan esa memoria.
+- **Después del 31 no hay capacidad de fondo asegurada.** Lo que se aplace a enero no cuenta con ella.
+- **El ajuste de modelo se decide con datos.** El registro de ejecuciones guarda el coste y el retrabajo de cada ticket, y con eso se corrige.
+
 ### Hitos
 
 David los aceptó «como punto de partida» en la pregunta 24. Si caben lo dice la estimación, y entonces se corrigen aquí.
@@ -204,11 +220,74 @@ La regla que ordena los tickets: en todo momento hay trabajo de fondo que no dep
 
 ## Estimación y alcance cerrado
 
-Pendiente.
+Propuesta de Fable, pendiente de la pregunta 27. Todas las cifras de esta sección son estimaciones de Fable. Supuesto: no hay nada medido en este repositorio.
+
+### Con qué se mide
+
+- **La vía de fondo se mide en tickets de agente.** Un ticket cabe en un contexto limpio y acaba en un PR. Tres tamaños: pequeño, mediano y grande. Un ticket grande se parte en dos al hacer el desglose.
+- **No se estiman horas de agente.** La única referencia medida son dos ejecuciones del repositorio anterior de David, que duraron 5 y 53 minutos. Comprobado en su registro; son dos casos y de otro tipo de trabajo.
+- **El primer plano se mide en horas de David.**
+- **Lo que limita no es el total, sino la cadena de dependencias.** Las sesiones de fondo corren en paralelo, pero la hoja va antes que el «se busca», y el «se busca» antes que el trato.
+- **La estimación supone el stack de la hipótesis de trabajo.** Si el bloque 3 la cambia, se corrige aquí.
+
+### El núcleo, medido
+
+| Área | Qué incluye | Tickets de agente | Horas de David |
+|---|---|---|---|
+| Entorno de agentes | Monorepo, `AGENTS.md`, formato, lint, tipos y tests en los dos lenguajes, hooks, CI, guardas, lanzador de sesiones y registro | 6 | 3, la revisión a fondo de hooks y permisos |
+| Esqueleto desplegado | API, web y paquete de diseño vacíos pero conectados, base de datos, despliegue desde la CI | 5 | 2, cuentas y secretos |
+| Sistema de diseño | Tokens en dos capas con dos temas y unos once componentes | 12 | 10 de diseño y del componente de referencia |
+| Identidad | Comprobar la identidad, sesiones y permisos sobre cada hoja y cada trato | 2 | Bloque 5 |
+| 1. Hoja del concierto | Crear la hoja, bandas, piezas, quién pone cada una, «nos vale» o «traemos lo nuestro», lista de carga y vista del día | 5 | 2,5 de diseño |
+| 2 y 3. «Se busca» y respuesta | Publicar con fecha límite y plan B, página pública con vista previa, responder sin identificarse | 4 | 1,5 de diseño |
+| 4, 5 y 6. Trato | Elegir, cerrar con las dos partes identificadas, reconfirmar con los horarios y marcar el resultado | 5 | 1,5 de diseño |
+| 8. Lista de tus conciertos | Lo cubierto y lo abierto en cada uno | 1 | 0,5 de diseño |
+| 7. Consulta sin cobertura | Aplicación instalable, lectura de lo ya abierto, aviso y hora de la última actualización | 2 | 1,5, con la prueba en dos móviles |
+| Concierto de ejemplo y demo | Datos de ejemplo permanentes y ensayo | 1 | 3 |
+| Accesibilidad a mano | Teclado, lector de pantalla, los dos temas, 320 px y texto al 200 % | 0 | 4 |
+| Revisión de PRs | Unos 45, a 20 minutos | 0 | 15 |
+| Python de David | Supuesto: cuatro o cinco tickets. Se decide en el bloque 5 | 0 | 16 |
+| Decisiones abiertas con fecha | Textos, nombres y plazos por defecto | 0 | 3 |
+| **Total** | | **Unos 43** | **Unas 65** |
+
+- **Las horas de David caben.** 65 horas, y 85 con un 30 % de imprevistos, frente a las 105 que dan 21 días a 5 horas.
+- **El camino crítico no tiene holgura.** Entorno, dos días. Esqueleto, dos. Identidad, uno y medio. Hoja, tres. «Se busca», dos y medio. Trato, tres. Cierre, uno y medio. Son quince días y medio desde el miércoles 9: acaba el 26 o el 27, sin contar el 24 ni el 25. Es la fecha del hito «núcleo completo». El margen son solo los tres días de congelación.
+- **El diseño tiene que ir un día por delante de la interfaz** durante todo el camino. Si se retrasa, las pantallas esperan y el backend no.
+
+### Lo que caía si no cabía, medido
+
+El orden se acordó en `03-solucion.md` sin medir.
+
+| Orden | Qué | Lo que cuesta | ¿Alarga el camino crítico? |
+|---|---|---|---|
+| 1 | El aval visible | Un campo en la respuesta y una línea en el trato, dentro de tickets que ya existen | No |
+| 2 | El tablón por ciudad | Un ticket mediano y media hora de diseño: una página pública con la lista de una ciudad | No |
+| 3 | Agrupar las hojas en una gira | Un ticket pequeño. La gira está en el modelo desde el principio por el ADR 0003; lo que se añade es el rótulo que agrupa en la lista | No |
+| 4 | El equipo de la banda guardado y reutilizable | Dos tickets, uno grande, y una decisión de modelo sin resolver: de quién es el equipo guardado de una banda cuyos músicos no se identifican | Sí: toca la hoja |
+| 5 | Los avisos automáticos | Los avisos por evento, un ticket mediano. Los recordatorios por fecha, dos tickets y un programador de tareas que el alojamiento gratuito no da | Los recordatorios, sí |
+
+Qué se ve al medir:
+
+- **El orden acordado cae al revés que el coste.** Lo primero que cae es casi gratis, y lo último es lo más caro. Aplicarlo tal cual quitaría el aval, el tablón y la gira, que juntos cuestan menos que el equipo guardado solo.
+- **El tablón está en el guion de la demo.** En el segundo 40, quien alquila encuentra el «se busca» en el tablón de su ciudad.
+- **Por eso la propuesta no sigue el orden.** Es una desviación de lo acordado y la decide David.
+
+### Propuesta de lista cerrada
+
+Pendiente de la pregunta 27.
+
+| Pieza | Propuesta | Sustituto si cae |
+|---|---|---|
+| Las ocho piezas del núcleo | Entran | |
+| 1. El aval visible | Entra, como un campo | |
+| 2. El tablón por ciudad | Entra en su versión mínima: una lista por ciudad, sin buscador ni mapa. Cae si el martes 22 no se ha cumplido el hito «del «se busca» al trato» | Cada «se busca» sigue teniendo su página pública y su enlace |
+| 3. Agrupar las hojas en una gira | Entra en su versión mínima: un rótulo en la lista de conciertos | La lista, sin agrupar |
+| 4. El equipo guardado y reutilizable | Cae | Copiar una hoja anterior, que entra como un ticket pequeño |
+| 5. Los avisos automáticos | Caen. Los avisos por evento se vuelven a mirar en el bloque 4, porque dependen del canal de identidad | Cada paso genera un mensaje con enlace para enviarlo a mano |
 
 ## Stack y arquitectura
 
-Pendiente: es el bloque 3 y se pregunta pieza a pieza.
+Pendiente: es el bloque 3 y se pregunta pieza a pieza. David ya ha avisado de que tiene reservas sobre no usar Next.js.
 
 ### Hipótesis de trabajo para estimar
 
@@ -282,4 +361,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 23 | ¿Cuál es tu disponibilidad real, día a día, hasta el 31? | Tres horas los laborables, nada del 24 al 27, los fines de semana como margen: unas 44 horas | Mucho más. Todos los días salvo los festivos de Navidad, y entre 6 y 8 horas diarias si otras obligaciones no le interrumpen. La apuesta se quedó en menos de la mitad |
 | 24 | ¿Son estos los hitos y el margen? | Tickets publicados el 8, entorno listo el 10, esqueleto desplegado el 12, núcleo completo el 27, congelación el 28 y demo el 31. El 24 y el 25, libres. Se planifica con 5 horas diarias | «Sí, como punto de partida». Y una objeción al reparto de las dos vías: Fable hablaba todo el rato de los tickets de Python de David y no decía qué pasa con el front |
 | 25 | En el front, ¿diriges el diseño y revisas, y solo tecleas el componente de referencia? | Sí. Los agentes implementan desde la foto del contrato y David revisa cada PR de interfaz. El primer componente se hace en primer plano, para que el patrón que copian los agentes sea el suyo | «Me parece ok». Y otra objeción: no se había hablado del stack de front ni del de Python, y Fable no había propuesto ningún framework. Fable dejó escrita su hipótesis de trabajo, sin decidir, para poder estimar |
-| 26 | ¿Con qué suscripción y con qué modelo corren las sesiones de fondo? | Con la suscripción de David y un modelo más barato que el de primer plano, dos sesiones a la vez. El gasto real por ticket se mide en los primeros y decide si se sube a tres | Pendiente |
+| 26 | ¿Con qué suscripción y con qué modelo corren las sesiones de fondo? | Con la suscripción de David y un modelo más barato que el de primer plano, dos sesiones a la vez. El gasto real por ticket se mide en los primeros y decide si se sube a tres | Suscripción Max hasta el 31 de diciembre; nunca tocó el límite semanal. Sin modelo fijo: el ajuste de modelo y esfuerzo más barato que no pierda calidad. Sin tope de dos: tantas sesiones como permitan el hardware y lo que el plan deje paralelizar. Pidió un entorno con mucho determinismo en hooks y scripts y reglas muy claras en `AGENTS.md`. Además dejó dicho que tiene reservas sobre no usar Next.js, para el bloque 3 |
+| 27 | ¿Es esta la lista cerrada para el 31? | El núcleo entero. El aval, el tablón y la gira entran en su versión mínima, aunque el orden acordado los hacía caer primero. Caen el equipo guardado y los avisos automáticos, con su sustituto | Pendiente |
