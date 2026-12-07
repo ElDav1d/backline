@@ -67,6 +67,10 @@ _Evitar_: contrato, reserva, pedido
 La petición de una pieza que la **hoja del concierto** no tiene cubierta, dirigida a quien pueda **alquilarla**. Dice qué pieza es, con sus especificaciones, el día y la sala. No lleva precio: lo pone quien alquila al responder.
 _Evitar_: anuncio, oferta, demanda
 
+**Respuesta**:
+Lo que contesta a un **se busca** quien puede **alquilar** la pieza: cuál es la suya, con sus **especificaciones**, y su precio. No exige identificarse.
+_Evitar_: oferta, propuesta, candidatura
+
 **Zona**:
 El área que quien **alquila** está dispuesto a cubrir para llevar sus piezas a una sala. La decide él, no quien busca.
 _Evitar_: radio de búsqueda, cercanía
@@ -143,6 +147,7 @@ Propuesta, pendiente de que David la revise. Fecha tope: antes de la primera mig
 | Quien alquila | `supplier` | No `renter`, que en inglés puede ser cualquiera de las dos partes. A revisar: en español se evita «proveedor» |
 | Trato | `deal` | No `agreement`, `contract` ni `booking` |
 | Se busca | `wanted` | No `request`, que se confunde con una petición HTTP. Tampoco `ad` ni `offer` |
+| Respuesta | `reply` | No `response`, que se confunde con la respuesta HTTP. Tampoco `offer` ni `bid` |
 | Zona | `zone` | |
 | Tablón | `board` | |
 | Fecha límite | `deadline` | |

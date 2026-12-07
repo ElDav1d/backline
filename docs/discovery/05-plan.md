@@ -15,8 +15,8 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | Comprobación de versiones, planes gratuitos, Figma y Claude Code | Hecho. Está en «Hechos comprobados» |
 | 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
 | 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
-| 3. Stack y arquitectura | En curso: pregunta 34, los dos idiomas del producto, que abrió David. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador y el idioma del código. El resto de piezas, fijadas como provisionales |
-| 4. Identidad y avisos | Pendiente |
+| 3. Stack y arquitectura | Hecho. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador, el idioma del código y que el inglés no entra. Quedan como provisionales Python 3.14, Pydantic, los tipos generados del contrato y PostgreSQL 18 |
+| 4. Identidad y avisos | En curso: pregunta 35 |
 | 5. Regla de aprendizaje | A medias: decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor. Falta su formato y cómo se protegen |
 | 6. Sistema de diseño y Figma | Pendiente |
 | 7. Entorno de agentes | Pendiente |
@@ -163,6 +163,7 @@ Comprobado en la página de precios o en la documentación de cada proveedor, sa
 | Vercel, plan Hobby | 100 GB de transferencia y un millón de peticiones al mes | Sus términos lo limitan a uso personal o no comercial. No deja comprar más uso: si se pasa, pausa el proyecto |
 | Cloudflare | 100.000 peticiones al día en Workers. Los ficheros estáticos son gratis y sin límite | 10 ms de CPU por petición. Sin comprobar que Python en Workers admita un controlador de PostgreSQL |
 | Resend, correo | 3.000 correos al mes, 100 al día, 3 dominios | Sin un dominio propio verificado solo entrega a la dirección de la cuenta |
+| Un dominio propio | No hay opción gratuita | Precios al año de un registrador, leídos de su API pública el 7 de diciembre: `.eu` 5,88 dólares; `.org` 7,98 el primer año y 11,84 después; `.app` y `.dev` 8,75 el primer año y 14,93 y 12,87 después; `.com` 11,81; `.band` 15,96 el primer año y 28,32 después. Ese registrador no vende `.es` |
 | Brevo, correo | Secundario: 300 correos al día, con el pie de Brevo | La página de precios no se pudo leer |
 | Twilio Verify, SMS | Solo la prueba | 0,05 dólares por verificación correcta más el SMS. Un SMS a España cuesta 0,0875 dólares. La suma, unos 0,14 dólares por verificación, es una cuenta de esta sesión, no una cifra de Twilio |
 | GitHub | 2.000 minutos de Actions al mes en repositorios privados. En públicos, los ejecutores estándar son gratis | Las reglas de rama no existen en privados del plan gratuito. Secundario: GitHub Pro cuesta 4 dólares al mes |
@@ -299,6 +300,7 @@ Aceptada por David en la pregunta 27: «de momento sí». Se revisa al cumplirse
 | 3. Agrupar las hojas en una gira | Entra en su versión mínima: un rótulo en la lista de conciertos | La lista, sin agrupar |
 | 4. El equipo guardado y reutilizable | Cae | Copiar una hoja anterior, que entra como un ticket pequeño |
 | 5. Los avisos automáticos | Caen. Los avisos por evento se vuelven a mirar en el bloque 4, porque dependen del canal de identidad | Cada paso genera un mensaje con enlace para enviarlo a mano |
+| El producto en inglés | No entra. Lo decidió David en la pregunta 34. Los textos sí van en un fichero por idioma desde el primer ticket de interfaz | Es candidato a la primera iteración después del 31 |
 
 ## Stack y arquitectura
 
@@ -684,7 +686,7 @@ Decidido en la pregunta 33. David: «código siempre en inglés». El razonamien
 
 ### Dos idiomas: lo que costaría
 
-Propuesta de Fable, pendiente de la pregunta 34. David preguntó cuánto costaría tener el producto en castellano y en inglés. Las cifras son estimación de Fable, con la misma medida del bloque 2.
+Decidido en la pregunta 34: el inglés no entra en el MVP. David preguntó cuánto costaría tener el producto en castellano y en inglés. Las cifras son estimación de Fable, con la misma medida del bloque 2.
 
 Hay dos escalones, y el primero es barato:
 
@@ -705,10 +707,11 @@ Lo que añade el segundo escalón:
 - **La librería sería next-intl,** que declara que admite Next.js 16.
 - **Cómo cabe.** En horas, cabe. En calendario, el camino crítico no tiene holgura, pero casi todo el segundo escalón se puede hacer en paralelo y al final, porque son ficheros aparte.
 
-La apuesta de Fable:
+Lo decidido:
 
-- **El primer escalón entra desde el primer ticket de interfaz.** Vale por sí mismo: todos los textos quedan en un sitio y se revisa la voz de una vez.
-- **El inglés se decide en el hito del martes 22.** Si «Del "se busca" al trato» llega a tiempo, entra como trabajo de fondo de la última semana. Si no, es lo primero después del 31.
+- **El inglés no entra en el MVP.** David: puede ser «la siguiente iteración inmediata».
+- **Su motivo.** Afirmado por David: tener el producto en dos idiomas «nos facilitaría encontrar usuarios de prueba». Nada del plan para el 31 depende de ello.
+- **El primer escalón entra desde el primer ticket de interfaz.** Es lectura de Fable: David no lo objetó, y es lo que hace barata esa iteración. Además vale por sí mismo, porque todos los textos quedan en un sitio y la voz se revisa de una vez.
 - **La regla de las direcciones se fija ya:** castellano sin prefijo, inglés bajo `/en/`. Así añadir el inglés después no cambia ninguna dirección que ya esté compartida.
 
 ### Hipótesis de trabajo para estimar
@@ -733,7 +736,51 @@ Lo que no pone «Decidido» sigue sin decidir. «Provisional» es lo que Fable f
 
 ## Identidad y avisos
 
-Pendiente.
+En curso: es el bloque 4.
+
+### Lo que ya estaba decidido
+
+- **La identidad se comprueba al comprometerse, no al entrar.** Es el ADR 0001.
+- **El canal tiene que servir también para los avisos.** Lo pide `03-solucion.md`.
+- **Los nombres y los teléfonos nunca son públicos.**
+
+### El hueco: cómo se entera quien responde de que lo han elegido
+
+`03-solucion.md` dice dos cosas que no encajan solas:
+
+- Quien alquila responde sin identificarse y, en el paso siguiente, «lo eligen y recibe el trato».
+- Quien no se identifica no recibe avisos, «porque no hay por dónde».
+
+Para que las dos sean verdad, la respuesta tiene que dejar un camino de vuelta sin llegar a ser una identificación.
+
+### El canal: el correo
+
+Propuesta de Fable, pendiente de la pregunta 35.
+
+| Quién | Cómo se identifica | Cuándo |
+|---|---|---|
+| Quien organiza | Escribe su correo y recibe un enlace y un código de 6 cifras. Vale cualquiera de los dos | Al crear la hoja |
+| Quien responde a un «se busca» | No se identifica. Deja un correo en la respuesta, «para avisarte si te eligen». No se comprueba y no lo ve nadie | Al responder |
+| Quien alquila, cuando lo eligen | Le llega el trato a ese correo. Abrir el enlace comprueba que el correo es suyo | Al cerrar el trato. Identificarse y cerrar son el mismo paso |
+| Un miembro de una banda que comparte una pieza alquilada | Igual que quien organiza | Al firmar por su banda |
+
+- **Sin contraseñas.** La sesión es una fila en PostgreSQL y una cookie que el navegador no deja leer a ningún script.
+- **Cumple el criterio 3.3.8 de WCAG 2.2:** no hay nada que memorizar ni que copiar a mano. El enlace basta, y el código se puede pegar.
+- **El teléfono sigue existiendo como dato del trato,** para el día del concierto. No se comprueba, y solo lo ven las dos partes.
+
+Por qué el correo y no el teléfono:
+
+| | Correo | Teléfono |
+|---|---|---|
+| Coste por comprobación | Ninguno dentro del plan gratuito de 3.000 correos al mes | Unos 0,14 dólares por SMS a España. Es una cuenta de esta sesión, no una cifra del proveedor |
+| Los avisos | Gratis, por el mismo canal | Se paga cada mensaje |
+| Lo que exige | Un dominio propio para enviar a terceros | Una cuenta de pago |
+| La pega | Se lee más tarde que un mensaje | El coste, y que el teléfono es un dato más delicado |
+
+Lo que queda para las dos preguntas siguientes:
+
+- **El dominio.** Sin un dominio propio, el servicio de correo solo entrega a la dirección de la cuenta. Un trato necesita dos identidades distintas, así que hace falta incluso para la demo.
+- **Qué avisos entran.** Los que salen de un hecho, como «te han elegido», usan la misma función de envío que el código de entrada. Los que salen de una fecha necesitan un programador de tareas, y la API gratuita se duerme.
 
 ## Regla de aprendizaje
 
@@ -831,4 +878,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | — | Sin pregunta de Fable. David preguntó qué son Nx y Turborepo y por qué no se van a usar | No hacen falta: el monorepo son dos aplicaciones y un paquete, la mitad es Python, y lo que dan es una caché que aquí aún no tiene nada lento que guardar. Se revisa si la CI frena a los agentes | Lo aceptó al cerrar la pregunta 31 |
 | 32 | ¿TanStack Query para las pantallas con sesión, y lo propio de Next.js para las páginas públicas? La abrió David: por qué TanStack Query, si hace falta y si Next.js no trae una solución propia | Sí. Next.js no trae nada propio para pedir datos desde el navegador y su guía remite a una librería. TanStack Query y no SWR porque guarda la caché en el dispositivo con un complemento oficial | «Ok, lo compro» |
 | 33 | ¿El código en inglés, con una traducción fija de cada término del glosario, y en español todo lo que lee una persona? | Sí. La traducción vive en una columna de `GLOSSARY.md` y es la única permitida. Las direcciones públicas, los textos y los correos van en español | «Sí, código siempre en inglés». La tabla de nombres queda en `GLOSSARY.md` para que la revise |
-| 34 | ¿Se prepara la traducción desde el primer ticket de interfaz, solo en castellano, y el inglés se decide el martes 22? La abrió David: cuánto costaría tener el producto en castellano y en inglés | Sí. Prepararlo cuesta un ticket. El inglés completo son unos 5 tickets y entre 4 y 5 horas de David, casi todo en paralelo y al final | Pendiente |
+| 34 | ¿Se prepara la traducción desde el primer ticket de interfaz, solo en castellano, y el inglés se decide el martes 22? La abrió David: cuánto costaría tener el producto en castellano y en inglés | Sí. Prepararlo cuesta un ticket. El inglés completo son unos 5 tickets y entre 4 y 5 horas de David, casi todo en paralelo y al final | No esperó al martes 22: la traducción al inglés no entra en el MVP. Quizá sea la siguiente iteración inmediata, porque tener el producto en dos idiomas «nos facilitaría encontrar usuarios de prueba» |
+| 35 | ¿La identidad se comprueba por correo, y quien responde a un «se busca» deja un correo que solo se comprueba si lo eligen? | Sí. Es gratis, sirve para los avisos y no añade ningún paso: abrir el trato que llega al correo es identificarse. El teléfono cuesta dinero en cada comprobación | Pendiente |
