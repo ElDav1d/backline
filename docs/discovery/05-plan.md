@@ -17,7 +17,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | 2. Medir y recortar | En curso: pregunta 27 |
 | 3. Stack y arquitectura | Pendiente |
 | 4. Identidad y avisos | Pendiente |
-| 5. Regla de aprendizaje | A medias: decidido el papel de David en el front (pregunta 25). Falta Python |
+| 5. Regla de aprendizaje | A medias: decidido el papel de David en el front (pregunta 25). Para el servidor hay una condición que llegó por otra sesión de David y que él tiene que confirmar aquí |
 | 6. Sistema de diseño y Figma | Pendiente |
 | 7. Entorno de agentes | Pendiente |
 | 8. Configuración, especificación y tickets | Pendiente |
@@ -234,10 +234,10 @@ Propuesta de Fable, pendiente de la pregunta 27. Todas las cifras de esta secci�
 
 | Área | Qué incluye | Tickets de agente | Horas de David |
 |---|---|---|---|
-| Entorno de agentes | Monorepo, `AGENTS.md`, formato, lint, tipos y tests en los dos lenguajes, hooks, CI, guardas, lanzador de sesiones y registro | 6 | 3, la revisión a fondo de hooks y permisos |
+| Entorno de agentes | Monorepo, `AGENTS.md`, formato, lint, tipos y tests en los dos lenguajes, hooks, CI, guardas, lanzador de sesiones y registro. Con la condición del servidor: protección de las especificaciones, tests de mutación sobre la autorización y ensayo de cada migración con su vuelta atrás | 9 | 3, la revisión a fondo de hooks y permisos |
 | Esqueleto desplegado | API, web y paquete de diseño vacíos pero conectados, base de datos, despliegue desde la CI | 5 | 2, cuentas y secretos |
-| Sistema de diseño | Tokens en dos capas con dos temas y unos once componentes | 12 | 10 de diseño y del componente de referencia |
-| Identidad | Comprobar la identidad, sesiones y permisos sobre cada hoja y cada trato | 2 | Bloque 5 |
+| Bases del sistema de diseño | Tokens en dos capas con dos temas y unos once componentes | 12 | 10 de diseño y del componente de referencia |
+| Identidad y autorización | Comprobar la identidad, sesiones y permisos sobre cada hoja y cada trato, contra la matriz que escribe David | 3 | En «Especificaciones de David» |
 | 1. Hoja del concierto | Crear la hoja, bandas, piezas, quién pone cada una, «nos vale» o «traemos lo nuestro», lista de carga y vista del día | 5 | 2,5 de diseño |
 | 2 y 3. «Se busca» y respuesta | Publicar con fecha límite y plan B, página pública con vista previa, responder sin identificarse | 4 | 1,5 de diseño |
 | 4, 5 y 6. Trato | Elegir, cerrar con las dos partes identificadas, reconfirmar con los horarios y marcar el resultado | 5 | 1,5 de diseño |
@@ -246,11 +246,14 @@ Propuesta de Fable, pendiente de la pregunta 27. Todas las cifras de esta secci�
 | Concierto de ejemplo y demo | Datos de ejemplo permanentes y ensayo | 1 | 3 |
 | Accesibilidad a mano | Teclado, lector de pantalla, los dos temas, 320 px y texto al 200 % | 0 | 4 |
 | Revisión de PRs | Unos 45, a 20 minutos | 0 | 15 |
-| Python de David | Supuesto: cuatro o cinco tickets. Se decide en el bloque 5 | 0 | 16 |
+| Eventos | Una tabla de eventos y tres consultas. Puerta de aprendizaje: se puede aplazar | 1 | En «Especificaciones de David» |
+| Especificaciones de David | La matriz de autorización, las migraciones con datos, lo que enseña la página pública, los resultados de las consultas de eventos y los mutantes vivos de la autorización | 0 | De 8 a 12. Estimación de la revisión de arquitectura |
 | Decisiones abiertas con fecha | Textos, nombres y plazos por defecto | 0 | 3 |
-| **Total** | | **Unos 43** | **Unas 65** |
+| **Total** | | **Unos 48** | **Unas 60** |
 
-- **Las horas de David caben.** 65 horas, y 85 con un 30 % de imprevistos, frente a las 105 que dan 21 días a 5 horas.
+- **Las horas de David caben.** 60 horas, y 78 con un 30 % de imprevistos, frente a las 105 que dan 21 días a 5 horas.
+- **La condición del servidor cambia el reparto, no el total.** David pasa de escribir cuatro o cinco tickets de Python, que Fable había supuesto en 16 horas, a escribir especificaciones, entre 8 y 12. A cambio hay cinco tickets de agente más: tres de entorno, uno de autorización y uno de eventos.
+- **Hay una fecha nueva: la matriz de autorización, el sábado 12.** Es de David y bloquea el ticket de identidad. Las tres piezas nuevas del entorno corren en paralelo y no alargan el camino.
 - **El camino crítico no tiene holgura.** Entorno, dos días. Esqueleto, dos. Identidad, uno y medio. Hoja, tres. «Se busca», dos y medio. Trato, tres. Cierre, uno y medio. Son quince días y medio desde el miércoles 9: acaba el 26 o el 27, sin contar el 24 ni el 25. Es la fecha del hito «núcleo completo». El margen son solo los tres días de congelación.
 - **El diseño tiene que ir un día por delante de la interfaz** durante todo el camino. Si se retrasa, las pantallas esperan y el backend no.
 
@@ -298,7 +301,7 @@ No está decidida. David hizo notar en la pregunta 25 que nadie había propuesto
 | Aplicación | React 19 con TypeScript y Vite, como aplicación de una sola página instalable. Sin Next.js ni otro framework con servidor de Node | Bloque 3 |
 | Rutas y datos en el front | React Router y TanStack Query, con la caché guardada en el dispositivo para consultar sin cobertura | Bloque 3 |
 | Estilos | CSS con los tokens como propiedades personalizadas. Sin librería de estilos en tiempo de ejecución | Bloque 6 |
-| Sistema de diseño | Un paquete propio en el monorepo, con Storybook y sus tests de interacción y de accesibilidad | Bloque 6 |
+| Bases del sistema de diseño | Un paquete propio en el monorepo, con Storybook y sus tests de interacción y de accesibilidad | Bloque 6 |
 | API | FastAPI sobre Python 3.14, con Pydantic para los datos de entrada y de salida | Bloque 3 |
 | Acceso a datos | psycopg con SQL escrito a mano, sin ORM. Migraciones escritas a mano con Alembic | Bloque 3 |
 | Páginas públicas | El «se busca» y el tablón, como HTML que sirve el propio backend con plantillas, con sus etiquetas para la vista previa y sin JavaScript | Bloque 3 |
@@ -324,9 +327,39 @@ Decidido en la pregunta 25. David: «me parece ok».
 - **Una excepción: el componente de referencia.** El primer componente del paquete se hace en primer plano, con David. Fija el patrón que los agentes copian en los demás: cómo consume los tokens semánticos, cómo queda abierto a la extensión sin abstraer de más y cómo es una historia por estado con sus tests.
 - **Por qué la asimetría con Python.** En el front David juzga en minutos lo que entrega un agente. En Python todavía no, y revisar lo que no sabría escribir ni se lo enseña ni le deja defenderlo.
 
-### Python
+### El servidor
 
-Pendiente: es el bloque 5.
+**Pendiente de que David lo confirme en esta sesión.** La condición llegó el 7 de diciembre por otra sesión de Claude de David, con la pregunta 27 abierta. Esa sesión dice que David ya la aceptó; aquí no lo ha dicho él todavía. Sale de dos revisiones hechas ese día, una de arquitectura y otra de entorno de agentes, que Fable leyó. Sustituye a lo que Fable daba por hecho hasta entonces: que David escribiría él mismo cuatro o cinco tickets de Python.
+
+1. **David escribe las especificaciones ejecutables, no el código.** Son cuatro: la matriz de autorización, es decir, quién puede hacer qué; las migraciones con datos y su vuelta atrás; lo que enseña la página pública; y los resultados esperados de las tres consultas de eventos. Además cierra a mano los mutantes que sobrevivan en la autorización.
+2. **Los agentes escriben todo el código,** el del servidor incluido.
+3. **Lo hace cumplir el entorno, no la disciplina.**
+   - Un hook impide al agente tocar esas especificaciones y lo que usan: sus datos de prueba y la configuración de los tests.
+   - La CI rechaza un cambio en ellas si el commit lleva un agente como coautor.
+   - La CI pasa tests de mutación sobre el módulo de autorización.
+   - Cada migración se ensaya con su vuelta atrás.
+4. **Hay dos puertas.**
+   - **La de riesgo no se suelta aunque apriete el 31:** la autorización, las columnas que dicen de quién es cada cosa, las migraciones con datos y la página pública.
+   - **La de aprendizaje se puede aplazar:** el resto del esquema y las consultas de eventos.
+5. **Defensa sin agente, pieza a pieza.** Antes de dar por suya una pieza del servidor, David la explica, cambia una regla en vivo y depura un fallo plantado. Si la supera, la pieza es suya. Si no, lo que el proyecto prueba es que dirige la construcción con una verificación diseñada por él. No bloquea la demo del 31.
+6. **Coste:** de 8 a 12 horas de David más que sin esta puerta. Es la estimación de la revisión de arquitectura, no de Fable.
+
+Por qué las dos puertas son distintas:
+
+- **La de riesgo vale aunque nadie aprenda nada.** En la base hay nombres y teléfonos de terceros. Un fallo de autorización o de migración no se ve en la demo y se paga después.
+- **La de aprendizaje es reversible o de solo lectura.** Aplazarla tiene un precio conocido: esas piezas no son de David hasta que las defienda.
+
+Por qué lo hace cumplir el entorno. Secundario: son fuentes que cita la revisión de entorno de agentes y que esta sesión no ha leído.
+
+- Un banco de pruebas público, ImpossibleBench, mide que los agentes modifican el test cuando choca con la especificación. <https://arxiv.org/abs/2510.20270>
+- Una regla que depende de la disciplina cae la primera noche de prisa antes del 31.
+
+Qué cambia en este plan:
+
+- **Los tests de mutación dejan de ser deuda,** pero solo sobre el módulo de autorización.
+- **Entran una tabla de eventos y sus tres consultas,** que no estaban en `03-solucion.md`. Van en la puerta de aprendizaje: son lo primero que se aplaza.
+- **Aparece una fecha en el camino crítico.** La matriz de autorización tiene que estar escrita antes de que un agente empiece la identidad.
+- **Falta decidir el formato de las especificaciones.** Apuesta de Fable: datos y no código, es decir, tablas que David escribe y un ejecutor que las lee. Se pregunta en el bloque 5.
 
 ## Sistema de diseño y flujo de Figma
 
@@ -362,4 +395,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 24 | ¿Son estos los hitos y el margen? | Tickets publicados el 8, entorno listo el 10, esqueleto desplegado el 12, núcleo completo el 27, congelación el 28 y demo el 31. El 24 y el 25, libres. Se planifica con 5 horas diarias | «Sí, como punto de partida». Y una objeción al reparto de las dos vías: Fable hablaba todo el rato de los tickets de Python de David y no decía qué pasa con el front |
 | 25 | En el front, ¿diriges el diseño y revisas, y solo tecleas el componente de referencia? | Sí. Los agentes implementan desde la foto del contrato y David revisa cada PR de interfaz. El primer componente se hace en primer plano, para que el patrón que copian los agentes sea el suyo | «Me parece ok». Y otra objeción: no se había hablado del stack de front ni del de Python, y Fable no había propuesto ningún framework. Fable dejó escrita su hipótesis de trabajo, sin decidir, para poder estimar |
 | 26 | ¿Con qué suscripción y con qué modelo corren las sesiones de fondo? | Con la suscripción de David y un modelo más barato que el de primer plano, dos sesiones a la vez. El gasto real por ticket se mide en los primeros y decide si se sube a tres | Suscripción Max hasta el 31 de diciembre; nunca tocó el límite semanal. Sin modelo fijo: el ajuste de modelo y esfuerzo más barato que no pierda calidad. Sin tope de dos: tantas sesiones como permitan el hardware y lo que el plan deje paralelizar. Pidió un entorno con mucho determinismo en hooks y scripts y reglas muy claras en `AGENTS.md`. Además dejó dicho que tiene reservas sobre no usar Next.js, para el bloque 3 |
+| — | Sin pregunta. Con la 27 abierta llegó, por otra sesión de Claude de David, una condición para el servidor: David escribe las especificaciones ejecutables y los agentes todo el código | Fable daba por hecho que David escribiría cuatro o cinco tickets de Python | Pendiente de que David la confirme aquí. Fable la aplicó a la estimación como propuesta |
 | 27 | ¿Es esta la lista cerrada para el 31? | El núcleo entero. El aval, el tablón y la gira entran en su versión mínima, aunque el orden acordado los hacía caer primero. Caen el equipo guardado y los avisos automáticos, con su sustituto | Pendiente |
