@@ -15,7 +15,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | Comprobación de versiones, planes gratuitos, Figma y Claude Code | Hecho. Está en «Hechos comprobados» |
 | 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
 | 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
-| 3. Stack y arquitectura | En curso: pregunta 29. Decidida la web |
+| 3. Stack y arquitectura | En curso: pregunta 30. Decididas la web y el acceso a datos |
 | 4. Identidad y avisos | Pendiente |
 | 5. Regla de aprendizaje | A medias: decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor. Falta su formato y cómo se protegen |
 | 6. Sistema de diseño y Figma | Pendiente |
@@ -323,6 +323,15 @@ Qué se hace con esa duda:
 - **Si falla, no se descarta Next.js.** La consulta sin cobertura pasa a ser una sola página estática, guardada de antemano, que lee lo que el dispositivo tiene guardado y enseña la hoja, la lista de carga y el trato. No depende de guardar cada dirección visitada.
 - **Volver a una aplicación sin Next.js queda como último recurso,** solo si esa página tampoco funciona. Fable lo había planteado como la primera salida y lo corrigió.
 
+### El acceso a datos: SQL a mano
+
+Decidido en la pregunta 29. El razonamiento está en `docs/adr/0005-sql-a-mano-sin-orm.md`.
+
+- **psycopg con las consultas escritas a mano,** en una capa fina de repositorios. Sin ORM.
+- **Migraciones de Alembic escritas a mano,** cada una con su vuelta atrás, que la CI ensaya.
+- **El ORM puede venir más tarde.** Lo dijo David: si todo se vuelve más complejo. Hoy ve el producto como «unos pocos CRUD» con pocos endpoints.
+- **El matiz de Fable.** Son en torno a una docena de tablas y una treintena de operaciones, cada una corta. Estimación de Fable, sin modelo de datos escrito todavía. La dificultad no está en las consultas sino en las reglas: los estados de un trato, los plazos y quién puede hacer qué. Esas reglas van en un módulo propio, sin SQL dentro.
+
 ### Hipótesis de trabajo para estimar
 
 Lo que no pone «Decidido» sigue sin decidir. David hizo notar en la pregunta 25 que nadie había propuesto todavía un framework, ni de front ni de Python. La estimación del bloque 2 necesita suponer algo, y es esto. Lo fijado por David es React con TypeScript, Python, PostgreSQL y monorepo; lo demás es apuesta de Fable.
@@ -334,7 +343,7 @@ Lo que no pone «Decidido» sigue sin decidir. David hizo notar en la pregunta 2
 | Estilos | CSS con los tokens como propiedades personalizadas. Sin librería de estilos en tiempo de ejecución | Bloque 6 |
 | Bases del sistema de diseño | Un paquete propio en el monorepo, con Storybook y sus tests de interacción y de accesibilidad | Bloque 6 |
 | API | FastAPI sobre Python 3.14, con Pydantic para los datos de entrada y de salida | Bloque 3 |
-| Acceso a datos | psycopg con SQL escrito a mano, sin ORM. Migraciones escritas a mano con Alembic | Bloque 3 |
+| Acceso a datos | psycopg con SQL escrito a mano, sin ORM. Migraciones escritas a mano con Alembic | Decidido |
 | Páginas públicas | Sustituida por la decisión de arriba: las renderiza Next.js en servidor | Decidido |
 | Contrato entre los dos lados | Los tipos de TypeScript se generan del esquema OpenAPI que publica FastAPI | Bloque 3 |
 | Tests | Vitest y Playwright en el front, pytest en el backend | Bloque 7 |
@@ -437,4 +446,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | — | Sin pregunta. Con la 27 abierta llegó, por otra sesión de Claude de David, una condición para el servidor: David escribe las especificaciones ejecutables y los agentes todo el código. Fable pidió a David que la confirmara aquí | Fable daba por hecho que David escribiría cuatro o cinco tickets de Python | La confirmó cambiando quién escribe: «“Yo escribo las especificaciones” = “tú escribes las especificaciones y yo las reviso”» |
 | 27 | ¿Es esta la lista cerrada para el 31? | El núcleo entero. El aval, el tablón y la gira entran en su versión mínima, aunque el orden acordado los hacía caer primero. Caen el equipo guardado y los avisos automáticos, con su sustituto | «De momento sí» |
 | 28 | ¿La web es Next.js, con FastAPI como único servidor de datos? | Sí, con cuatro condiciones. Fable había apostado contra Next.js antes de oír las reservas de David | Sí: Next.js solo presenta. No React a secas, porque quiere exprimir el renderizado en servidor y el SEO de las páginas públicas. No entendió la condición de probar pronto la consulta sin cobertura ni por qué esa duda podía descartar Next.js. Fable la explicó y corrigió la salida: si falla, la consulta pasa a una página estática, y Next.js se queda |
-| 29 | ¿El acceso a datos es SQL escrito a mano, sin ORM? | Sí: psycopg con las consultas a la vista y migraciones de Alembic escritas a mano, cada una con su vuelta atrás | Pendiente |
+| 29 | ¿El acceso a datos es SQL escrito a mano, sin ORM? | Sí: psycopg con las consultas a la vista y migraciones de Alembic escritas a mano, cada una con su vuelta atrás | Sí. El ORM puede venir más tarde si todo se vuelve más complejo: lo que se entrega son unos pocos CRUD con pocos endpoints. Preguntó cómo lo veía Fable, que matizó: la complejidad está en las reglas, no en las consultas. También dio por buena la precisión sobre las «hojas públicas» |
+| 30 | ¿Todo en planes gratuitos: la web en Vercel, la API en Render y la base de datos en Neon? | Sí, con coste cero. El minuto que tarda en despertar la API se tapa de tres formas, y pagar 7 dólares al mes queda como salida con fecha | Pendiente |
