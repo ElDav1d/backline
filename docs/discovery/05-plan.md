@@ -15,7 +15,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | Comprobación de versiones, planes gratuitos, Figma y Claude Code | Hecho. Está en «Hechos comprobados» |
 | 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
 | 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
-| 3. Stack y arquitectura | En curso: pregunta 32, los datos en el navegador. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas y el monorepo. El resto de piezas, fijadas como provisionales |
+| 3. Stack y arquitectura | En curso: pregunta 33, el idioma del código. Es la última del bloque. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo y los datos en el navegador. El resto de piezas, fijadas como provisionales |
 | 4. Identidad y avisos | Pendiente |
 | 5. Regla de aprendizaje | A medias: decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor. Falta su formato y cómo se protegen |
 | 6. Sistema de diseño y Figma | Pendiente |
@@ -643,7 +643,7 @@ Por qué no:
 
 ### Los datos en el navegador
 
-Propuesta de Fable, pendiente de la pregunta 32. David preguntó por qué TanStack Query, si hace falta y si Next.js no trae una solución propia.
+Decidido en la pregunta 32. David preguntó por qué TanStack Query, si hace falta y si Next.js no trae una solución propia, y aceptó la respuesta: «ok, lo compro».
 
 | Dónde | Con qué se piden los datos |
 |---|---|
@@ -678,7 +678,7 @@ Lo que no pone «Decidido» sigue sin decidir. «Provisional» es lo que Fable f
 | Pieza | Hipótesis | Dónde se decide |
 |---|---|---|
 | Aplicación | Sustituida por la decisión de arriba: Next.js 16 con React 19 y TypeScript 6 | Decidido |
-| Rutas y datos en el front | Las rutas son las de Next.js. TanStack Query para las pantallas con sesión, con la caché guardada en el dispositivo para consultar sin cobertura | Pregunta 32 |
+| Rutas y datos en el front | Las rutas son las de Next.js. TanStack Query para las pantallas con sesión, con la caché guardada en el dispositivo para consultar sin cobertura | Decidido |
 | Estilos | CSS con los tokens como propiedades personalizadas. Sin librería de estilos en tiempo de ejecución | Bloque 6 |
 | Bases del sistema de diseño | Un paquete propio en el monorepo, con Storybook y sus tests de interacción y de accesibilidad | Bloque 6 |
 | API | FastAPI sobre Python 3.14, con Pydantic para los datos de entrada y de salida. La 3.14 y no la 3.15, que es la última: una versión por detrás, para que las dependencias ya la admitan. Sin comprobar una por una | FastAPI, decidido. Python 3.14 y Pydantic, provisionales |
@@ -789,4 +789,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 30 | ¿Todo en planes gratuitos: la web en Vercel, la API en Render y la base de datos en Neon? | Sí, con coste cero. El minuto que tarda en despertar la API se tapa de tres formas, y pagar 7 dólares al mes queda como salida con fecha | «Sí, coste cero». Antes preguntó si lo de Render es un patrón limpio, si es habitual en proyectos profesionales y si escala sin deshacer apaños, y qué eran los 7 dólares. La respuesta está en «El minuto que tarda en despertar la API». Pagar o no queda abierto hasta el lunes 28 |
 | 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente. Sobre la web dijo que no lo tenía claro: necesita orden más allá de las carpetas por recorrido, el Atomic Design y las carpetas del router, sin llegar a hexagonal completa. Pidió una revisión de arquitectura. Fable rehízo la propuesta: cuatro papeles por recorrido, una regla de importación y una tabla de dónde vive cada estado. Después preguntó dónde van los hooks y las utilidades, si esto es un corte vertical y si las pruebas irán de fuera adentro. No la cierra, porque tiene más preguntas, y pidió dejarla anotada de momento. Siguió con la estrategia de pruebas del servidor, y dio la suya: unitarios para TDD de los módulos, integración en su mayoría para el caso de uso entero y extremo a extremo en el front con la CI. A los dos matices de Fable, unitarias solo en el dominio y extremo a extremo fuera de las dos aplicaciones, dijo «sí a todo». Y fijó dónde corren las de extremo a extremo: en la PR antes de que haya despliegue, y en el despliegue continuo desde que haya algo en producción. Después propuso el orden de la CI, con los mutantes tras las pruebas de cada parte mientras solo haya CI, y todos los mutantes en el despliegue cuando lo haya. Fable propuso sacarlos del despliegue: los de permisos en la PR y el resto de noche. David: «sí, me gusta y lo compro». Al final: «sí, la cerramos» |
 | — | Sin pregunta de Fable. David preguntó qué son Nx y Turborepo y por qué no se van a usar | No hacen falta: el monorepo son dos aplicaciones y un paquete, la mitad es Python, y lo que dan es una caché que aquí aún no tiene nada lento que guardar. Se revisa si la CI frena a los agentes | Lo aceptó al cerrar la pregunta 31 |
-| 32 | ¿TanStack Query para las pantallas con sesión, y lo propio de Next.js para las páginas públicas? La abrió David: por qué TanStack Query, si hace falta y si Next.js no trae una solución propia | Sí. Next.js no trae nada propio para pedir datos desde el navegador y su guía remite a una librería. TanStack Query y no SWR porque guarda la caché en el dispositivo con un complemento oficial | Pendiente |
+| 32 | ¿TanStack Query para las pantallas con sesión, y lo propio de Next.js para las páginas públicas? La abrió David: por qué TanStack Query, si hace falta y si Next.js no trae una solución propia | Sí. Next.js no trae nada propio para pedir datos desde el navegador y su guía remite a una librería. TanStack Query y no SWR porque guarda la caché en el dispositivo con un complemento oficial | «Ok, lo compro» |
+| 33 | ¿El código en inglés, con una traducción fija de cada término del glosario, y en español todo lo que lee una persona? | Sí. La traducción vive en una columna de `GLOSSARY.md` y es la única permitida. Las direcciones públicas, los textos y los correos van en español | Pendiente |
