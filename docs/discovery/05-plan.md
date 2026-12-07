@@ -15,7 +15,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | Comprobación de versiones, planes gratuitos, Figma y Claude Code | Hecho. Está en «Hechos comprobados» |
 | 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
 | 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
-| 3. Stack y arquitectura | En curso: pregunta 31, la arquitectura por dentro y FastAPI frente a Django. Decididos la web, el acceso a datos y el alojamiento. El resto de piezas, fijadas como provisionales |
+| 3. Stack y arquitectura | En curso: pregunta 31, la arquitectura por dentro y FastAPI frente a Django. Está anotada y sin cerrar: David tiene más preguntas. Decididos la web, el acceso a datos y el alojamiento. El resto de piezas, fijadas como provisionales |
 | 4. Identidad y avisos | Pendiente |
 | 5. Regla de aprendizaje | A medias: decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor. Falta su formato y cómo se protegen |
 | 6. Sistema de diseño y Figma | Pendiente |
@@ -379,7 +379,12 @@ La salida si no basta: el primer plan de pago de Render para el servicio de la A
 
 ### La arquitectura por dentro
 
-Propuesta de Fable, pendiente de la pregunta 31. David abrió el tema con cinco preguntas: si se hace arquitectura hexagonal, si en la web, en el servidor o en los dos, si los frameworks elegidos lo permiten, por qué FastAPI y por qué no Django.
+Anotado de momento, sin cerrar. Es la propuesta de Fable para la pregunta 31, y David pidió dejarla escrita mientras termina de preguntar.
+
+- **Decisión abierta:** la arquitectura del servidor y de la web, FastAPI frente a Django y la forma de probar.
+- **Fecha tope:** antes de escribir los tickets del esqueleto, en el bloque 8. Las carpetas y las reglas de importación salen de aquí.
+
+David abrió el tema con cinco preguntas: si se hace arquitectura hexagonal, si en la web, en el servidor o en los dos, si los frameworks elegidos lo permiten, por qué FastAPI y por qué no Django.
 
 #### En el servidor: hexagonal, en su versión corta
 
@@ -662,4 +667,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 28 | ¿La web es Next.js, con FastAPI como único servidor de datos? | Sí, con cuatro condiciones. Fable había apostado contra Next.js antes de oír las reservas de David | Sí: Next.js solo presenta. No React a secas, porque quiere exprimir el renderizado en servidor y el SEO de las páginas públicas. No entendió la condición de probar pronto la consulta sin cobertura ni por qué esa duda podía descartar Next.js. Fable la explicó y corrigió la salida: si falla, la consulta pasa a una página estática, y Next.js se queda |
 | 29 | ¿El acceso a datos es SQL escrito a mano, sin ORM? | Sí: psycopg con las consultas a la vista y migraciones de Alembic escritas a mano, cada una con su vuelta atrás | Sí. El ORM puede venir más tarde si todo se vuelve más complejo: lo que se entrega son unos pocos CRUD con pocos endpoints. Preguntó cómo lo veía Fable, que matizó: la complejidad está en las reglas, no en las consultas. También dio por buena la precisión sobre las «hojas públicas» |
 | 30 | ¿Todo en planes gratuitos: la web en Vercel, la API en Render y la base de datos en Neon? | Sí, con coste cero. El minuto que tarda en despertar la API se tapa de tres formas, y pagar 7 dólares al mes queda como salida con fecha | «Sí, coste cero». Antes preguntó si lo de Render es un patrón limpio, si es habitual en proyectos profesionales y si escala sin deshacer apaños, y qué eran los 7 dólares. La respuesta está en «El minuto que tarda en despertar la API». Pagar o no queda abierto hasta el lunes 28 |
-| 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente. Sobre la web dijo que no lo tenía claro: necesita orden más allá de las carpetas por recorrido, el Atomic Design y las carpetas del router, sin llegar a hexagonal completa. Pidió una revisión de arquitectura. Fable rehízo la propuesta: cuatro papeles por recorrido, una regla de importación y una tabla de dónde vive cada estado. Después preguntó dónde van los hooks y las utilidades, si esto es un corte vertical y si las pruebas irán de fuera adentro |
+| 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente. Sobre la web dijo que no lo tenía claro: necesita orden más allá de las carpetas por recorrido, el Atomic Design y las carpetas del router, sin llegar a hexagonal completa. Pidió una revisión de arquitectura. Fable rehízo la propuesta: cuatro papeles por recorrido, una regla de importación y una tabla de dónde vive cada estado. Después preguntó dónde van los hooks y las utilidades, si esto es un corte vertical y si las pruebas irán de fuera adentro. No la cierra, porque tiene más preguntas, y pidió dejarla anotada de momento |
