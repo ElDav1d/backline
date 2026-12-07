@@ -18,8 +18,8 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | 3. Stack y arquitectura | Hecho. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador, el idioma del código y que el inglés no entra. Quedan como provisionales Python 3.14, Pydantic, los tipos generados del contrato y PostgreSQL 18 |
 | 4. Identidad y avisos | Hecho. El canal es el correo, se envía desde una cuenta nueva, entran los avisos que salen de un hecho y un trato se puede cancelar |
 | 5. Regla de aprendizaje | Hecho. En el front David dirige y revisa. En el servidor Fable escribe las especificaciones, que son tablas, y David las revisa y hace un cambio a mano antes de aprobarlas. Las fechas de las cuatro defensas sin agente se ponen en el bloque 8 |
-| 6. Sistema de diseño y Figma | En curso |
-| 7. Entorno de agentes | Pendiente |
+| 6. Sistema de diseño y Figma | Hecho, a falta de evaluar la herramienta. No se paga por diseñar: Figma gratuito no da de sí y el martes 8 se evalúa Penpot. Decididas las doce bases, el orden de diseño y la dirección de los tokens. El formato de la foto del contrato, fijado como provisional |
+| 7. Entorno de agentes | En curso: pregunta 47 |
 | 8. Configuración, especificación y tickets | Pendiente |
 
 ## Cómo leer este documento
@@ -1102,7 +1102,7 @@ Comprobado el 7 de diciembre en la página de cada producto:
 
 ### Las bases del sistema de diseño
 
-Propuesta de Fable, pendiente de la pregunta 46. Dos reglas la ordenan:
+Decidido en la pregunta 46. David: «OK». Dos reglas ordenan la lista:
 
 - **Una base entra solo si la pide una pantalla del núcleo.** Ninguna «por si acaso».
 - **Una base no sabe nada del dominio.** No conoce tratos ni piezas. Lo que junta bases para enseñar un trato es una vista de su recorrido, y vive allí.
@@ -1154,6 +1154,25 @@ Dos cosas que la primera sesión tiene que resolver:
 
 - **Las dos familias tipográficas.** Tienen que ser libres, servirse desde el propio producto y pesar poco.
 - **La palabra del estado cuando un trato se cancela.** `04-direccion-visual.md` dice «Falló» y el glosario dice ahora «cancelado».
+
+### La foto del contrato
+
+Fijado por Fable como provisional. David la verá entera en la primera sesión de diseño y puede cambiarla ahí.
+
+Es lo que queda en el repositorio de cada cosa diseñada, y es lo único que lee un agente. Nunca lee la herramienta de diseño.
+
+| Pieza de la foto | Qué es |
+|---|---|
+| Los tokens | Un solo fichero JSON para todo el producto, con las dos capas y los dos temas, sacado de la herramienta de diseño. De él salen las propiedades de CSS |
+| La ficha | Un fichero por base o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos y lo que no hace |
+| Las capturas | Una imagen por estado, en cada tema |
+| Los pictogramas | En SVG |
+
+- **No depende de la herramienta.** Es lo que permite cambiar de herramienta de diseño, o migrar a Figma, sin tocar el código.
+- **Aprobarla es fusionar su PR.** Esa PR solo toca la carpeta de diseño. Es un ticket de David, y bloquea el ticket de interfaz que la necesita: sin prototipo no hay código.
+- **Un agente no puede cambiarla.** Tiene la misma protección que las especificaciones.
+- **Cada estado de la ficha tiene su historia en Storybook.** Una comprobación compara las dos listas por nombre. El detalle es del bloque 7.
+- **La comparación visual la hace David,** en la PR de interfaz, con la captura de la historia junto a la de la foto. No se automatiza: la herramienta de diseño y el navegador no pintan igual, píxel a píxel.
 
 ### La evaluación de Penpot
 
@@ -1258,4 +1277,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 43 | ¿Se empieza a diseñar con el plan gratuito de Figma, y solo se paga un mes si se toca un límite? | Sí. Los tokens mandan desde el repositorio, y el segundo tema se fotografía cambiando los valores de las variables | «De momento parece buena idea para salir del paso». Y corrigió la dirección: los tokens deberían ir de Figma al repositorio. Fable le dio la razón. Pidió un plan B y un plan C, y preguntó si existe «un Figma para pobres, o estudiantes» |
 | 44 | ¿El plan B es Penpot, probado media hora antes de necesitarlo, y el plan C son prototipos en código? | Sí. Penpot es gratuito, sin límite de llamadas y con temas de verdad. Paper y pen.dev limitan demasiado en su plan gratuito. El plan de estudiantes de Figma exige estar matriculado | Pendiente. No está matriculado en nada. Le preocupa quedarse sin llamadas enseguida, y pide que dibuje Fable: él dirige. Autorizó terminar la prueba de aguante, y Figma cortó en la llamada 21. La pregunta se rehízo: pagar un mes de Figma, o Penpot. Respuesta: «no vamos a pagar por diseñar: hay que evaluar Penpot, no solo a nivel funcional sino también su migrabilidad a Figma, si cambiásemos de opinión» |
 | 45 | ¿Se evalúa Penpot en primer plano con una prueba de 45 minutos, y si no pasa se diseña con prototipos en código? | Sí. Seis comprobaciones; las que deciden son ver lo dibujado y aguantar 40 llamadas. Migrar a Figma sería redibujar desde la foto del contrato, no convertir | «Sí, mañana» |
-| 46 | ¿Son estas las doce bases, con el botón como componente de referencia y este orden de diseño? | Sí. Entran solo las que pide una pantalla del núcleo y ninguna sabe nada del dominio. Se quedan fuera el diálogo modal, el aviso que desaparece solo y el esqueleto animado | Pendiente |
+| 46 | ¿Son estas las doce bases, con el botón como componente de referencia y este orden de diseño? | Sí. Entran solo las que pide una pantalla del núcleo y ninguna sabe nada del dominio. Se quedan fuera el diálogo modal, el aviso que desaparece solo y el esqueleto animado | «OK». Y preguntó qué hace falta de él |
+| 47 | ¿Se hace público el repositorio ya? | Sí. Da gratis las reglas que impiden un push a `main` y minutos de CI sin límite. Los documentos ya se escriben para ser públicos | Pendiente |
