@@ -1332,7 +1332,168 @@ Con ellos se decide si un tipo de ticket baja de modelo, y si una guía falta o 
 
 ## Tickets
 
-Pendiente.
+Propuesta de Fable, pendiente de que David la apruebe. No se publica nada antes.
+
+### La configuración
+
+Hecha el 7 de diciembre, con la skill de configuración.
+
+- **Los tickets y la especificación son issues de GitHub.** Está en `docs/agents/issue-tracker.md`.
+- **Hay dos etiquetas, ya creadas:** `ready-for-agent` y `ready-for-human`. Está en `docs/agents/triage-labels.md`.
+- **El dominio es un solo contexto.** Está en `docs/agents/domain.md`.
+- **`AGENTS.md` existe ya, con lo mínimo,** y `CLAUDE.md` lo importa. La skill pedía preguntar cuál de los dos crear; el encargo de David ya lo decía. El primer ticket del entorno lo completa.
+
+### Cómo están hechos
+
+- **La especificación del MVP es un issue,** y cada ticket es un subissue suyo.
+- **Cada ticket entrega un comportamiento que se puede ver o comprobar,** del SQL a la pantalla, con criterios de aceptación que se marcan con sí o no.
+- **Los bloqueos son las dependencias nativas de GitHub.** Un ticket está libre cuando todos los que lo bloquean están cerrados.
+- **Si la foto del contrato no está aprobada cuando un ticket queda libre,** se parte en dos: primero el servidor y después la pantalla.
+- **Las costuras de prueba** son las de la pregunta 31: en la web, la pantalla; en el servidor, la ruta HTTP contra PostgreSQL; en el sistema, el guion de la demo sobre lo desplegado.
+- **Los identificadores de abajo son provisionales.** Al publicar, cada ticket recibe su número de issue.
+
+### La doble vía, por semanas
+
+| Semana | Primer plano: David y Fable | Fondo: agentes | Hito |
+|---|---|---|---|
+| Del martes 8 al domingo 13 | Evaluar Penpot. Los tres primeros tickets del entorno. Las tres sesiones de diseño de las bases y el botón de referencia. Las cuentas. La matriz de permisos. El diseño de la identidad y de la hoja | En cuanto se fusiona el primer ticket: los esqueletos de la API, la web y el paquete de bases. Después, el resto del entorno, el despliegue, la prueba de la consulta sin cobertura y las primeras bases | Entorno listo el jueves 10. Esqueleto desplegado el sábado 12 |
+| Del lunes 14 al domingo 20 | El diseño del «se busca», del trato y del resto. Las especificaciones de la página pública, las migraciones y los eventos. La defensa de los permisos | El resto de las bases. La identidad y los permisos. La hoja entera. El «se busca», su página pública y la respuesta. La lista de conciertos | Bases el lunes 14. La hoja cabe el jueves 17 |
+| Del lunes 21 al domingo 27, con el 24 y el 25 libres | Las defensas de la página pública y de las migraciones. Las decisiones del martes 22. La revisión manual de accesibilidad. La prueba en dos móviles | El trato entero. El tablón. La consulta sin cobertura. El concierto de ejemplo y el guion de la demo. Los eventos. Las pasadas de accesibilidad y de peso | Del «se busca» al trato el martes 22. Núcleo completo el domingo 27 |
+| Del lunes 28 al jueves 31 | El ensayo de la demo. La decisión sobre el plan de pago de la API. La defensa de los eventos | Solo arreglos | Congelación el lunes 28. Demo el jueves 31 |
+
+En todo momento hay trabajo de fondo que no depende del primer plano, salvo la mañana del martes 8, hasta que se fusione el primer ticket del entorno.
+
+### Los tickets de agente
+
+Son 51. «PP» quiere decir que se hace en primer plano. «∥» quiere decir que puede ir en paralelo con los de su grupo.
+
+El entorno:
+
+| Id | Ticket | Qué entrega | Bloqueado por |
+|---|---|---|---|
+| E1 | Estructura del monorepo y contexto para agentes. PP | Las carpetas de las dos aplicaciones y del paquete, `AGENTS.md` completo, las guías y un comando por parte para arrancar, comprobar y probar | Nada |
+| E2 | Hooks y reglas de rama. PP | Las cuatro capas locales funcionando, y `main` protegida en GitHub | E1, D1 |
+| E3 | CI mínima con sus guardas. PP | Cada PR pasa formato, lint, tipos y pruebas de la parte que toca, y se rechaza si toca una carpeta protegida | E1 |
+| E4 | Lanzador de agentes y registro de ejecuciones | Un comando que, dado un ticket, crea la copia de trabajo y la rama, lanza el agente y apunta la ejecución | E2 |
+| E5 | Ejecutor de especificaciones y su protección | Una tabla de ejemplo se ejecuta como pruebas. La CI exige el commit de David en una PR de especificación | E3, S1 |
+| E6 | Storybook con pruebas de interacción y de accesibilidad | Una historia de ejemplo pasa sus pruebas en la CI, y se comprueba que cada estado de una ficha tiene su historia | E3, S3 |
+| E7 | Textos fuera de los componentes | Los textos viven en un fichero por idioma, y el lint rechaza un texto escrito dentro de un componente | S2 |
+| E8 | Guardas de arquitectura y de vocabulario | La CI rechaza una importación entre capas que no toca, un fichero `utils`, una prueba que no localiza por rol y un sinónimo prohibido del glosario | S1, S2, D7 |
+| E9 | Mutantes: los permisos en la PR, el dominio de noche | Una PR que toca los permisos pasa sus mutantes. Una pasada nocturna abre un ticket si sobrevive uno nuevo | I3 |
+
+El esqueleto desplegado:
+
+| Id | Ticket | Qué entrega | Bloqueado por |
+|---|---|---|---|
+| S1 | Esqueleto de la API. ∥ | Una ruta que lee de PostgreSQL, con las tres zonas, la primera migración con su vuelta atrás, su prueba de integración y el contrato guardado | E1 |
+| S2 | Esqueleto de la web | Una página pública y una pantalla con sesión de ejemplo que leen de la API a través del dominio de la web, con los tipos generados del contrato | S1 |
+| S3 | Paquete de bases y tokens, vacío y conectado. ∥ | Un token de ejemplo llega del fichero de tokens a una propiedad de CSS que la web usa, en los dos temas | E1 |
+| S4 | Despliegue continuo con prueba de humo | Al fusionar, la CI despliega la web y la API, y una prueba comprueba lo desplegado | S2, E3, D4 |
+| S5 | Prueba temprana de la consulta sin cobertura | Los cuatro casos probados sobre lo desplegado, con el resultado escrito: recargar, navegar, tras un despliegue y en un iPhone | S4 |
+
+Las bases del sistema de diseño. Cada una entrega el componente con una historia por estado, sus pruebas de interacción y de accesibilidad, y los dos temas:
+
+| Id | Ticket | Bloqueado por |
+|---|---|---|
+| B3 | Botón y enlace. PP: es la referencia | E6, D3 |
+| B1, B2 | Texto y estructura de página. Pictogramas. ∥ | B3, y D3 o D8 |
+| B8, B9, B10, B11 | Etiqueta de estado. Fila de lista. Aviso. Dato con su rótulo. ∥ | B3, D5 |
+| B4, B5, B6, B7, B12 | Campo de texto. Selector. Opciones. Fecha y hora. Barra de página. ∥ | B3, D8 |
+
+La identidad y los permisos:
+
+| Id | Ticket | Qué entrega | Bloqueado por |
+|---|---|---|---|
+| I1 | Identificarse por correo, en el servidor | Pedir el código, comprobarlo, abrir sesión y cerrarla. El correo sale por un adaptador, y en las pruebas no se envía nada | S1 |
+| I2 | Identificarse por correo, en la pantalla | Una persona escribe su correo, recibe el enlace y el código y entra | I1, E7, B3, B4, B10, D10 |
+| I3 | Los permisos según la matriz | La matriz aprobada pasa entera, contra la regla y contra las rutas | I1, E5, D9 |
+
+La hoja del concierto:
+
+| Id | Ticket | Qué entrega | Bloqueado por |
+|---|---|---|---|
+| H1 | Crear una hoja y abrirla por su enlace | Quien organiza crea la hoja con el día, la sala, la dirección, el contacto, los horarios y las bandas. Cualquiera con el enlace la abre | I2, I3, B7, B12, D7, D10 |
+| H2 | Las piezas de la hoja | Se añaden piezas con sus especificaciones y quién pone cada una. Cada pieza enseña su estado | H1, B5, B8, B9 |
+| H3 | «Nos vale» o «traemos lo nuestro» | Alguien de una banda dice quién es y decide, pieza a pieza, sin identificarse | H2, B6 |
+| H4 | La lista de carga y la vista del día | Cada banda ve qué carga. El día del concierto se ve qué se carga, adónde se va, a qué hora y a quién se llama | H3, B11 |
+| H5 | Copiar una hoja anterior. ∥ | Una hoja nueva parte de las bandas y las piezas de otra | H2 |
+
+El «se busca»:
+
+| Id | Ticket | Qué entrega | Bloqueado por |
+|---|---|---|---|
+| Q1 | Publicar un «se busca» | Sale de una pieza sin cubrir, con su fecha límite y su plan B, que son obligatorios | H2, D12 |
+| Q2 | La página pública y su tarjeta | Se lee sin sesión, enseña la tarjeta al compartir el enlace y pasa la especificación de lo que es público | Q1, D11 |
+| Q3 | Responder sin identificarse | Alguien responde con su pieza, su precio y un correo. Quien organiza recibe el aviso | Q2 |
+| Q4 | El tablón de una ciudad. ∥ | Una lista pública de los «se busca» abiertos de una ciudad. Cae si el martes 22 no se ha cumplido su hito | Q2, D16 |
+
+El trato:
+
+| Id | Ticket | Qué entrega | Bloqueado por |
+|---|---|---|---|
+| T1 | Elegir una respuesta y cerrar el trato | Quien organiza elige. A quien respondió le llega el trato, lo abre, queda identificado y lo cierra. Las dos partes reciben el resumen | Q3, D13 |
+| T2 | La página del trato | Las dos partes ven la pieza, la entrega, la recogida, el precio, quién paga, qué bandas la usan y el estado | T1 |
+| T3 | Reconfirmar con los horarios definitivos | Quien organiza fija los horarios y quien alquila reconfirma con un toque. Si no lo hace a tiempo, el trato queda cancelado y entra el plan B | T2 |
+| T4 | Cancelar un trato | Cualquiera de las dos partes lo cancela. La otra recibe el aviso, entra el plan B y la pieza admite otro «se busca» | T3 |
+| T5 | Marcar el resultado | Después del concierto, cada parte dice si la otra cumplió. El trato enseña el aval | T2 |
+| T6 | El mensaje para enviar a mano | Cada paso que no tiene aviso automático genera un texto con su enlace, listo para compartir | T4 |
+
+Lo demás:
+
+| Id | Ticket | Qué entrega | Bloqueado por |
+|---|---|---|---|
+| L1 | La lista de tus conciertos, con su gira. ∥ | Quien organiza ve sus conciertos con lo cubierto y lo abierto en cada uno, agrupados por gira | Q1, D16 |
+| O1 | Leer sin cobertura lo ya abierto | Sin señal se leen la hoja, la lista de carga y el trato, con la hora de la última actualización | S5, H4, T2, D16 |
+| O2 | No perder lo escrito sin cobertura | Un formulario a medias sobrevive a un corte, y la pantalla dice que hace falta cobertura para guardar | O1 |
+| X1 | El concierto de ejemplo y el guion de la demo | Los datos de la demo se cargan con un comando, con bandas, sala y personas inventadas. El guion corre como prueba de extremo a extremo | T3, T5 |
+| V1 | La tabla de eventos y sus tres consultas | Las tres consultas dan el resultado que dice su especificación | T5, D17 |
+| A1 | Accesibilidad automática en los recorridos | La comprobación automática no da errores en ningún paso del guion | X1 |
+| A2 | Peso, 320 px y texto al 200 %. ∥ | Las páginas públicas quedan bajo el tope de peso, y todo se usa a 320 px de ancho y con el texto al doble | X1 |
+
+### Los tickets de David
+
+Llevan la etiqueta `ready-for-human`. La fecha es la de terminarlos.
+
+| Id | Ticket | Fecha |
+|---|---|---|
+| D1 | Hacer público el repositorio | Martes 8 |
+| D2 | Evaluar Penpot, con Fable | Martes 8 |
+| D3 | Sesión de diseño 1: los tokens, el botón y el enlace. Aprobar su foto | Miércoles 9 |
+| D4 | Crear las cuentas de Vercel, Render, Neon y Gmail, y guardar sus secretos | Jueves 10 |
+| D5 | Sesión de diseño 2: la etiqueta de estado, la fila, el dato y el aviso. Aprobar sus fotos | Jueves 10 |
+| D6 | Probar un agente en la nube con una base | Jueves 10 |
+| D7 | Revisar la tabla de nombres en inglés del glosario | Viernes 11 |
+| D8 | Sesión de diseño 3: los formularios, la barra de página y los pictogramas. Aprobar sus fotos | Viernes 11 |
+| D9 | La matriz de permisos: la sesión con Fable, la revisión y el cambio a mano | Sábado 12 |
+| D10 | El diseño de la identidad y de la hoja. Aprobar sus fotos | Domingo 13 |
+| D11 | La especificación de lo que enseña la página pública | Lunes 14 |
+| D12 | El diseño del «se busca», la respuesta y la tarjeta. Aprobar sus fotos | Martes 15 |
+| D13 | El diseño del trato. Aprobar sus fotos | Miércoles 16 |
+| D14 | La especificación de las migraciones con datos | Con la primera que mueva datos |
+| D15 | Defensa sin agente: los permisos | Jueves 17 |
+| D16 | El diseño del tablón, la lista de conciertos y la consulta sin cobertura. Aprobar sus fotos | Viernes 18 |
+| D17 | La especificación de las tres consultas de eventos | Sábado 19 |
+| D18 | Defensa sin agente: la página pública | Lunes 21 |
+| D19 | Decidir si cae el tablón y si entran los mutantes de la web | Martes 22 |
+| D20 | Defensa sin agente: las migraciones | Miércoles 23 |
+| D21 | Revisión manual de accesibilidad, con teclado y con lector de pantalla | Sábado 26 |
+| D22 | Probar la consulta sin cobertura en dos móviles | Domingo 27 |
+| D23 | El ensayo de la demo, y decidir si se paga el plan de la API | Lunes 28 |
+| D24 | Defensa sin agente: los eventos | Martes 29 |
+| D25 | Revisar el registro de ejecuciones | Domingos 13, 20 y 27 |
+
+Las decisiones abiertas que no tienen fecha en diciembre van también como tickets de David, cada una con su fecha tope escrita:
+
+| Id | Decisión | Fecha tope |
+|---|---|---|
+| D26 | El producto en inglés | Es la primera iteración después del 31 |
+| D27 | Un dominio propio para el correo y para la web | Antes de que lo use otra persona, o cuando el nombre deje de ser provisional |
+| D28 | Los avisos por fecha | Antes del primer trato con otra persona |
+| D29 | Las pruebas de extremo a extremo antes de fusionar | Antes de que lo use otra persona |
+| D30 | Las condiciones de uso y la política de datos | Antes de que lo use otra persona |
+| D31 | La licencia del repositorio | Sin fecha |
+
+Además de sus tickets, David revisa y fusiona cada PR de agente. No es un ticket: es continuo.
 
 ## Riesgos para el 31 de diciembre
 
