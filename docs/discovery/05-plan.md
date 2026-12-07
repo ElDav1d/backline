@@ -1251,6 +1251,85 @@ Antes de cambiar la visibilidad, Fable repasó el historial entero el 7 de dicie
 - **Lo que le toca a David:** cambiar la visibilidad en los ajustes del repositorio.
 - **Decisión abierta:** qué licencia lleva el repositorio. No tiene fecha.
 
+### De dónde sale el entorno
+
+Fijado por Fable como provisional, salvo lo que lleva pregunta. Es el método de un repositorio anterior de David, rehecho para TypeScript y Python: el método, no el código. Sigue un orden: primero lo que se puede comprobar con un programa, y un modelo solo para lo que no.
+
+### Lo que lee un agente
+
+- **`AGENTS.md`, en la raíz, es un índice corto.** Qué es el producto en tres líneas, los comandos para arrancar y probar cada parte, las reglas que nunca se rompen y los enlaces a las guías. `CLAUDE.md` tiene una línea, que lo importa.
+- **Las guías están en `docs/agents/`,** una por tema y cortas: el servidor por dentro, la web por dentro, las pruebas, git y las PR, el dominio, los tickets, la foto del contrato y las especificaciones.
+- **Cada ticket se basta solo.** Lo que hay que leer para hacerlo está enlazado en el ticket.
+- **Una guía se añade cuando un agente falla por no saber algo,** no antes. Cada fichero de contexto cuesta atención.
+
+### Las salvaguardas, en capas
+
+| Capa | Cuándo corre | Qué hace |
+|---|---|---|
+| Antes de actuar | Cuando el agente va a ejecutar una orden o a escribir un fichero | Impide fusionar, empujar a `main`, forzar un push, saltarse los hooks de git, leer secretos y escribir en las carpetas protegidas |
+| Al editar | Después de cada fichero que el agente toca | Formato y lint de ese fichero. Avisa solo de los problemas nuevos |
+| Al terminar | Cuando el agente dice que ha acabado | Tipos, lint y pruebas de la parte tocada. Si falla, no puede parar. A los tres intentos lo deja escrito en el ticket y lo pasa a David |
+| En la CI | En cada PR | Todo. Es la que manda |
+| En GitHub | Siempre | `main` solo cambia por PR y con la CI en verde. Solo David fusiona |
+
+- **Las carpetas protegidas** son las especificaciones, la foto del contrato y lo que las vigila: la configuración de las pruebas, del lint, de los hooks y de la CI.
+- **Las comprobaciones que vigilan esas carpetas corren con la copia de `main`,** para que una PR no pueda aflojar la regla que la revisa.
+
+Lo que comprueba la CI en cada PR:
+
+| Parte | Comprobaciones |
+|---|---|
+| Web | Formato. Lint, con las reglas de importación entre capas, sin ficheros `utils`, sin textos escritos dentro de un componente y con las pruebas localizando por rol. Tipos. Pruebas unitarias y de pantalla. Las de Storybook, con interacción y accesibilidad. Que cada estado de una ficha tenga su historia. La compilación, y el peso del JavaScript contra un tope |
+| Servidor | Formato y lint. Tipos. La regla de importación entre zonas. Pruebas unitarias y de integración contra PostgreSQL. El ensayo de cada migración, de ida y de vuelta. Las especificaciones ejecutables. Los mutantes del módulo de permisos, si la PR lo toca |
+| Las dos | Que el contrato OpenAPI guardado es el que genera el código, y los tipos de la web, los que salen de él. Los sinónimos prohibidos del glosario. Que nadie ha tocado una carpeta protegida fuera de su tipo de PR. Que ninguna prueba se ha desactivado |
+
+- **El tope de peso del JavaScript** se fija al medir el esqueleto desplegado. Hoy no hay cifra.
+- **No hay avisos tolerados:** el lint empieza en cero y se queda en cero. En un repositorio nuevo no hace falta la regla del repositorio anterior, que solo impedía empeorar.
+
+### Cómo trabajan los agentes de fondo
+
+- **Un ticket, una rama, una copia de trabajo y una PR.** El agente nunca fusiona.
+- **Un guion lanza cada agente.** Recibe el número del ticket, crea la copia de trabajo y la rama, arranca la sesión de fondo con el ticket como encargo y con el modelo que le toca, y apunta la ejecución.
+- **Quién los lanza:** la sesión de primer plano, al empezar cada día. Mira qué tickets están listos y sin bloqueos, y lanza hasta el tope.
+- **Cuántos a la vez:** dos en la máquina de David para empezar, que tiene 8 GB. En los primeros tickets se miden la memoria y los tiempos, y se sube si aguanta. David pidió tantos como permitan el hardware y el plan.
+- **PostgreSQL:** una sola instancia en Docker, con una base de datos por copia de trabajo.
+- **La nube se prueba pronto,** con un ticket que no necesite base de datos: una base del sistema de diseño. Si funciona, las doce bases corren allí en paralelo y no gastan la máquina. Sin comprobar: que esas sesiones tengan Docker y un navegador para las pruebas.
+- **Los puntos de choque** entre tickets paralelos son las migraciones y el contrato OpenAPI. Solo un ticket con migración está en marcha a la vez, y eso se escribe como bloqueo.
+- **Cuando un agente se atasca,** comenta en el ticket qué intentó y lo deja con la etiqueta de David.
+
+Con qué modelo, para empezar. David pidió el ajuste más barato que no pierda calidad, así que esto es un punto de partida que el registro corrige:
+
+| Tipo de ticket | Modelo de partida |
+|---|---|
+| Entorno, permisos, identidad y migraciones | El más capaz |
+| Recorridos, del SQL a la pantalla | El intermedio |
+| Bases del sistema de diseño, desde su foto | El intermedio |
+| Textos, documentación y tareas menores | El pequeño |
+
+### El registro de ejecuciones
+
+Cada ejecución deja un fichero con: el ticket, el modelo, lo que duró, el coste que informa la herramienta, cuántas veces la frenó un hook, si la CI salió verde a la primera y cuántas vueltas de revisión pidió David.
+
+Tres números se miran cada semana:
+
+1. Cuántas PR salen verdes a la primera.
+2. Cuántos tickets vuelven a David.
+3. Cuánto cuesta un ticket de cada tipo.
+
+Con ellos se decide si un tipo de ticket baja de modelo, y si una guía falta o sobra.
+
+### La deuda: lo que no entra
+
+| No entra | Qué se pierde | Cuándo se revisa |
+|---|---|---|
+| Mutantes en el modelo de la web | Saber si sus pruebas detectan un cambio | Entra si cabe después del martes 22 |
+| Comprobar con un programa que la prueba se escribió antes que el código | Hoy se pide en `AGENTS.md` y se mira por muestreo en el registro | Si el muestreo enseña que no se cumple |
+| Comparar capturas de Storybook entre versiones | Un cambio visual sin querer solo lo ve David | Cuando haya más de un recorrido terminado |
+| Pruebas de extremo a extremo antes de fusionar | Un recorrido roto se ve después de desplegar | Antes de que lo use otra persona |
+| Un segundo agente que revise cada PR | Una revisión más antes de la de David | Si las tres capas deterministas dejan pasar fallos |
+| Medir el entorno con y sin cada salvaguarda | Saber cuál aporta de verdad | Después del 31 |
+| Los avisos por fecha | Recordar la reconfirmación | Antes del primer trato con otra persona |
+
 ## Tickets
 
 Pendiente.
@@ -1301,3 +1380,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 46 | ¿Son estas las doce bases, con el botón como componente de referencia y este orden de diseño? | Sí. Entran solo las que pide una pantalla del núcleo y ninguna sabe nada del dominio. Se quedan fuera el diálogo modal, el aviso que desaparece solo y el esqueleto animado | «OK». Y preguntó qué hace falta de él |
 | 47 | ¿Se hace público el repositorio ya? | Sí. Da gratis las reglas que impiden un push a `main` y minutos de CI sin límite. Los documentos ya se escriben para ser públicos | «Ok, público». El repaso del historial encontró versiones antiguas con lo que David pidió retirar el 6 de diciembre |
 | 48 | ¿Se crea un repositorio público nuevo con el historial limpio, y el actual se queda privado como archivo? | Sí. Reescribir el historial en el repositorio actual no basta, porque la primera PR conserva sus commits. Los tickets aún no están publicados, así que no se pierde nada | No: «esos datos me dan igual si se hacen públicos». El repositorio se hace público como está |
+| 49 | ¿Los tres primeros tickets del entorno se hacen en primer plano, con David, y el resto ya los hacen agentes de fondo? | Sí. Son la estructura con `AGENTS.md`, los hooks con las reglas de rama, y la CI mínima con sus guardas. Son las reglas que vigilan todo lo demás, y todavía no hay nada que vigile a quien las escribe | Pendiente |
