@@ -15,7 +15,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | Comprobación de versiones, planes gratuitos, Figma y Claude Code | Hecho. Está en «Hechos comprobados» |
 | 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
 | 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
-| 3. Stack y arquitectura | En curso: pregunta 30. Decididas la web y el acceso a datos |
+| 3. Stack y arquitectura | En curso: pregunta 30, el alojamiento. Decididas la web y el acceso a datos. El resto de piezas, fijadas como provisionales |
 | 4. Identidad y avisos | Pendiente |
 | 5. Regla de aprendizaje | A medias: decididos el papel de David en el front (pregunta 25) y quién escribe las especificaciones del servidor. Falta su formato y cómo se protegen |
 | 6. Sistema de diseño y Figma | Pendiente |
@@ -332,25 +332,62 @@ Decidido en la pregunta 29. El razonamiento está en `docs/adr/0005-sql-a-mano-s
 - **El ORM puede venir más tarde.** Lo dijo David: si todo se vuelve más complejo. Hoy ve el producto como «unos pocos CRUD» con pocos endpoints.
 - **El matiz de Fable.** Son en torno a una docena de tablas y una treintena de operaciones, cada una corta. Estimación de Fable, sin modelo de datos escrito todavía. La dificultad no está en las consultas sino en las reglas: los estados de un trato, los plazos y quién puede hacer qué. Esas reglas van en un módulo propio, sin SQL dentro.
 
+### Dónde se despliega
+
+Propuesta de Fable, pendiente de la pregunta 30. Las cifras de cada plan están en «Alojamiento, base de datos y servicios».
+
+| Pieza | Servicio | Plan gratuito | La pega |
+|---|---|---|---|
+| Web | Vercel | Hobby. Siempre encendido | Sus términos lo limitan a uso personal o no comercial |
+| API | Render | 750 horas de instancia al mes | Se duerme tras 15 minutos sin tráfico y tarda en torno a un minuto en despertar |
+| Base de datos | Neon, PostgreSQL 18 | Permanente y sin tarjeta | Se suspende a los 5 minutos y despierta en unos cientos de milisegundos |
+
+Las tres cuentas las crea David, en un ticket suyo para el jueves 10.
+
+#### El minuto que tarda en despertar la API
+
+Es la única pega seria. David preguntó, antes de contestar, si lo que se plantea es un patrón limpio, si es habitual en proyectos profesionales y si escala sin deshacer apaños. La respuesta, medida a medida:
+
+| Medida | Qué es | ¿Se haría igual con la API siempre encendida? | Qué habría que deshacer al pagar |
+|---|---|---|---|
+| Las páginas públicas salen de la caché de Next.js y se regeneran en segundo plano | Patrón estándar | Sí: es lo que las hace ligeras | Nada |
+| Las pantallas con sesión enseñan lo guardado mientras llega lo nuevo | Patrón estándar, y TanStack Query lo trae hecho | Sí: es la misma pieza que la consulta sin cobertura | Nada |
+| Abrir cualquier página despierta la API con una petición de fondo | Parche del plan gratuito | No | Una línea. Si se queda, no hace daño |
+
+Lo que sigue es criterio de Fable, no un dato comprobado:
+
+- **Qué no es habitual en un proyecto profesional:** el plan que se duerme. Un minuto de espera no se acepta en un producto con usuarios; ahí se paga una instancia siempre encendida.
+- **Qué sí es habitual:** todo lo demás. Una API que no guarda estado en memoria, un PostgreSQL gestionado y páginas públicas servidas desde caché.
+- **Cómo escala:** cambiando de plan, sin tocar código. El plan de pago de Render usa el mismo despliegue. Y la API es una aplicación de Python corriente, que se puede llevar a otro proveedor cambiando solo la configuración del despliegue.
+
+Lo que las tres medidas no tapan:
+
+- **Quien llega en frío y actúa en menos de un minuto.** Por ejemplo, quien entra directo a identificarse. Espera, y la pantalla tiene que decírselo. Ese estado de espera hace falta de todos modos para una red lenta.
+- **La vista previa al compartir.** Si la página de un «se busca» no está en caché cuando alguien pega el enlace en un chat, generarla exige la API, y quien pide la vista previa no va a esperar un minuto. Por eso la página se genera al publicar o al editar el «se busca», cuando la API está despierta por fuerza. Sin comprobar: cuánto espera cada aplicación de mensajería.
+
+Lo que no se propone: un programa externo que llame a la API cada pocos minutos para que nunca se duerma. Es el apaño habitual con este plan. Sin comprobar que las condiciones de Render lo permitan.
+
+La salida si no basta: el plan de pago de Render, 7 dólares al mes. Se decide como tarde en el ensayo de la demo, el lunes 28, o antes de que use el producto alguien que no sea David.
+
 ### Hipótesis de trabajo para estimar
 
-Lo que no pone «Decidido» sigue sin decidir. David hizo notar en la pregunta 25 que nadie había propuesto todavía un framework, ni de front ni de Python. La estimación del bloque 2 necesita suponer algo, y es esto. Lo fijado por David es React con TypeScript, Python, PostgreSQL y monorepo; lo demás es apuesta de Fable.
+Lo que no pone «Decidido» sigue sin decidir. «Provisional» es lo que Fable fija sin preguntar, porque tiene un valor por defecto razonable: David lo ve aquí, puede objetarlo, y se puede cambiar hasta que empiece el primer ticket que lo use. David hizo notar en la pregunta 25 que nadie había propuesto todavía un framework, ni de front ni de Python. La estimación del bloque 2 necesita suponer algo, y es esto. Lo fijado por David es React con TypeScript, Python, PostgreSQL y monorepo; lo demás es apuesta de Fable.
 
 | Pieza | Hipótesis | Dónde se decide |
 |---|---|---|
 | Aplicación | Sustituida por la decisión de arriba: Next.js 16 con React 19 y TypeScript 6 | Decidido |
-| Rutas y datos en el front | Las rutas son las de Next.js. TanStack Query para las pantallas con sesión, con la caché guardada en el dispositivo para consultar sin cobertura | Bloque 3 |
+| Rutas y datos en el front | Las rutas son las de Next.js. TanStack Query para las pantallas con sesión, con la caché guardada en el dispositivo para consultar sin cobertura | Provisional |
 | Estilos | CSS con los tokens como propiedades personalizadas. Sin librería de estilos en tiempo de ejecución | Bloque 6 |
 | Bases del sistema de diseño | Un paquete propio en el monorepo, con Storybook y sus tests de interacción y de accesibilidad | Bloque 6 |
-| API | FastAPI sobre Python 3.14, con Pydantic para los datos de entrada y de salida | Bloque 3 |
+| API | FastAPI sobre Python 3.14, con Pydantic para los datos de entrada y de salida. La 3.14 y no la 3.15, que es la última: una versión por detrás, para que las dependencias ya la admitan. Sin comprobar una por una | Provisional |
 | Acceso a datos | psycopg con SQL escrito a mano, sin ORM. Migraciones escritas a mano con Alembic | Decidido |
 | Páginas públicas | Sustituida por la decisión de arriba: las renderiza Next.js en servidor | Decidido |
-| Contrato entre los dos lados | Los tipos de TypeScript se generan del esquema OpenAPI que publica FastAPI | Bloque 3 |
+| Contrato entre los dos lados | Los tipos de TypeScript se generan del esquema OpenAPI que publica FastAPI | Provisional |
 | Tests | Vitest y Playwright en el front, pytest en el backend | Bloque 7 |
 | Formato, lint y tipos | Prettier, ESLint y `tsc` en el front, con TypeScript 6. Ruff y un comprobador de tipos en el backend | Bloque 7 |
-| Monorepo | Dos aplicaciones y un paquete, con pnpm para el front y `uv` para Python. Sin Nx ni Turborepo | Bloque 3 |
-| Base de datos | PostgreSQL 18, gestionado en producción y en Docker en local y en la CI | Bloque 3 |
-| Despliegue | Dos: la web, que por la decisión de arriba es Next.js, y la API | Bloque 3 |
+| Monorepo | Dos aplicaciones y un paquete, con pnpm para el front y `uv` para Python. Sin Nx ni Turborepo | Provisional |
+| Base de datos | PostgreSQL 18, gestionado en producción y en Docker en local y en la CI. La 18 y no la 19, que salió el 19 de noviembre | Provisional |
+| Despliegue | Dos: la web, que por la decisión de arriba es Next.js, y la API. Dónde, en «Dónde se despliega» | Pregunta 30 |
 
 ## Identidad y avisos
 
@@ -447,4 +484,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 27 | ¿Es esta la lista cerrada para el 31? | El núcleo entero. El aval, el tablón y la gira entran en su versión mínima, aunque el orden acordado los hacía caer primero. Caen el equipo guardado y los avisos automáticos, con su sustituto | «De momento sí» |
 | 28 | ¿La web es Next.js, con FastAPI como único servidor de datos? | Sí, con cuatro condiciones. Fable había apostado contra Next.js antes de oír las reservas de David | Sí: Next.js solo presenta. No React a secas, porque quiere exprimir el renderizado en servidor y el SEO de las páginas públicas. No entendió la condición de probar pronto la consulta sin cobertura ni por qué esa duda podía descartar Next.js. Fable la explicó y corrigió la salida: si falla, la consulta pasa a una página estática, y Next.js se queda |
 | 29 | ¿El acceso a datos es SQL escrito a mano, sin ORM? | Sí: psycopg con las consultas a la vista y migraciones de Alembic escritas a mano, cada una con su vuelta atrás | Sí. El ORM puede venir más tarde si todo se vuelve más complejo: lo que se entrega son unos pocos CRUD con pocos endpoints. Preguntó cómo lo veía Fable, que matizó: la complejidad está en las reglas, no en las consultas. También dio por buena la precisión sobre las «hojas públicas» |
-| 30 | ¿Todo en planes gratuitos: la web en Vercel, la API en Render y la base de datos en Neon? | Sí, con coste cero. El minuto que tarda en despertar la API se tapa de tres formas, y pagar 7 dólares al mes queda como salida con fecha | Pendiente |
+| 30 | ¿Todo en planes gratuitos: la web en Vercel, la API en Render y la base de datos en Neon? | Sí, con coste cero. El minuto que tarda en despertar la API se tapa de tres formas, y pagar 7 dólares al mes queda como salida con fecha | Pendiente. Antes de contestar preguntó si lo de Render es un patrón limpio, si es habitual en proyectos profesionales y si escala sin deshacer apaños. La respuesta está en «El minuto que tarda en despertar la API» |
