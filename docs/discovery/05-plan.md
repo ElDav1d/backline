@@ -402,20 +402,56 @@ Lo que queda fuera, por tamaño:
 - **Repositorios falsos en memoria.** Los casos de uso se prueban contra un PostgreSQL de verdad. Un repositorio falso no ejecuta el SQL, que es justo lo que se quiso tener a la vista. Solo el correo y el reloj tienen una versión de prueba.
 - **Una clase por caso de uso, un contenedor de dependencias, buses de comandos o eventos de dominio.** Los casos de uso son funciones, y las dependencias las monta FastAPI.
 
-#### En la web: no
+#### En la web: cuatro papeles y una regla, sin puertos
 
-- **No hay núcleo que proteger.** La arquitectura hexagonal aísla las reglas de negocio, y la web no tiene ninguna: lo dice el ADR 0004. A escala de sistema, la web entera es un adaptador de entrada del servidor.
-- **Para que eso sea verdad, la API dice qué se puede hacer.** Cada trato, hoja o «se busca» llega con las acciones que quien lo mira tiene permitidas. La web enseña u oculta botones con ese dato y no repite ninguna regla.
-- **Lo que sí tiene la web son tres fronteras,** comprobadas con ESLint:
-  1. Las bases del sistema de diseño no conocen los datos ni a Next.js.
-  2. Solo un módulo habla con la API, con los tipos generados. Ningún componente llama a la red por su cuenta.
-  3. Las pantallas se ordenan por recorrido y componen las dos anteriores.
-- **Cuándo se revisa:** si la web empieza a escribir sin cobertura y a sincronizar después. Hoy sin cobertura solo se lee.
+La primera propuesta de Fable decía solo «en la web, no», con tres fronteras. David no lo vio claro: la web necesita orden más allá de las carpetas por recorrido, del Atomic Design en los componentes sin lógica y de las carpetas del router, sin llegar a una arquitectura hexagonal completa en el front. Pidió una revisión de arquitectura, y esta es la propuesta rehecha.
+
+El diagnóstico:
+
+- **Esas tres cosas dicen dónde va cada fichero.** No dicen quién puede conocer a quién, ni dónde vive cada tipo de lógica y de estado. Ese es el orden que falta.
+- **La web no tiene reglas de negocio, pero sí lógica propia:** qué se enseña para cada estado y cuánto falta para una fecha límite, los formularios, los datos guardados para leer sin cobertura, y el salto de identidad a mitad de un recorrido. Nada de eso es dominio, y todo necesita un sitio.
+- **El puerto ya existe y está escrito: es el contrato OpenAPI.** No hace falta declarar otro encima a mano.
+
+Dentro de cada recorrido, cuatro papeles. Los nombres definitivos dependen del idioma del código.
+
+| Papel | Qué hace | Qué no puede hacer |
+|---|---|---|
+| Datos | Es el único que conoce la API: las llamadas con sus tipos generados, las claves de la caché y qué se guarda en el dispositivo | Pintar nada |
+| Modelo | TypeScript sin React: convierte el dato de la API en lo que enseña la pantalla, y valida los formularios | Importar React o llamar a la red |
+| Vistas | Componentes que lo reciben todo por propiedades, con una historia de Storybook por estado | Pedir datos |
+| Pantalla | Junta los otros tres. Es el único sitio con hooks de datos | Tener lógica propia |
+
+- **Las carpetas del router quedan finas:** leen la dirección, eligen la pantalla y, en las páginas públicas, piden el dato en el servidor y pintan la misma vista.
+- **La regla de importación,** comprobada con ESLint: la ruta importa a la pantalla; la pantalla, a datos, modelo y vistas; las vistas, al modelo y a las bases del sistema de diseño; el modelo, a nadie. Un recorrido no importa las tripas de otro.
+- **Los papeles aparecen cuando hacen falta.** Una pantalla sin datos no tiene papel de datos. La regla de importación sí vale siempre.
+
+Dónde vive cada estado:
+
+| Estado | Dónde vive |
+|---|---|
+| Lo que viene del servidor | En TanStack Query, y solo ahí. Sin almacén global |
+| Qué se está mirando y con qué filtros | En la dirección |
+| Un formulario a medias | En el formulario, con un borrador guardado si el salto de identidad lo interrumpe |
+| Abierto o cerrado, pestaña activa | En el componente |
+| Quién soy | En una consulta más: la sesión |
+
+Cómo se prueba, sin interfaces escritas a mano:
+
+- **El modelo,** con tests unitarios puros.
+- **Las vistas,** en Storybook y por propiedades: cada estado es una historia, sin simular la red.
+- **Las pantallas,** con la red simulada a nivel de HTTP, contra el contrato.
+
+Lo que queda fuera: puertos, casos de uso, entidades y objetos de valor en el front, traductores entre el dato de la API y una entidad propia, y un almacén global.
+
+- **Para que el modelo no acabe decidiendo permisos, la API dice qué se puede hacer.** Cada trato, hoja o «se busca» llega con las acciones que quien lo mira tiene permitidas. La web enseña u oculta botones con ese dato. Si una función del modelo decide si alguien puede hacer algo, está en el lado equivocado.
+- **Lo que cuesta:** más ficheros por pantalla que con una carpeta suelta, y el riesgo de que el modelo se vuelva un cajón de sastre.
+- **Cuándo se revisa:** si la web empieza a escribir sin cobertura y a sincronizar después, o si aparece un segundo servidor. Hoy sin cobertura solo se lee.
+- **Qué se deja para el bloque 6:** los niveles del Atomic Design y qué es una base del sistema de diseño frente a una vista de un recorrido.
 
 #### ¿Lo permiten los frameworks?
 
 - **FastAPI, sí, y sin pelearse con él.** No impone carpetas, ni modelos, ni forma de guardar. Su mecanismo de dependencias es el punto donde se montan los puertos. Pydantic se queda en el borde, validando lo que entra y lo que sale; el dominio usa tipos de la biblioteca estándar.
-- **Next.js lo permitiría,** pero no se le pide.
+- **Next.js, también.** Solo impone las carpetas de rutas, que quedan finas. Los recorridos viven fuera de ellas.
 
 #### Por qué FastAPI y no Django
 
@@ -560,4 +596,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 28 | ¿La web es Next.js, con FastAPI como único servidor de datos? | Sí, con cuatro condiciones. Fable había apostado contra Next.js antes de oír las reservas de David | Sí: Next.js solo presenta. No React a secas, porque quiere exprimir el renderizado en servidor y el SEO de las páginas públicas. No entendió la condición de probar pronto la consulta sin cobertura ni por qué esa duda podía descartar Next.js. Fable la explicó y corrigió la salida: si falla, la consulta pasa a una página estática, y Next.js se queda |
 | 29 | ¿El acceso a datos es SQL escrito a mano, sin ORM? | Sí: psycopg con las consultas a la vista y migraciones de Alembic escritas a mano, cada una con su vuelta atrás | Sí. El ORM puede venir más tarde si todo se vuelve más complejo: lo que se entrega son unos pocos CRUD con pocos endpoints. Preguntó cómo lo veía Fable, que matizó: la complejidad está en las reglas, no en las consultas. También dio por buena la precisión sobre las «hojas públicas» |
 | 30 | ¿Todo en planes gratuitos: la web en Vercel, la API en Render y la base de datos en Neon? | Sí, con coste cero. El minuto que tarda en despertar la API se tapa de tres formas, y pagar 7 dólares al mes queda como salida con fecha | «Sí, coste cero». Antes preguntó si lo de Render es un patrón limpio, si es habitual en proyectos profesionales y si escala sin deshacer apaños, y qué eran los 7 dólares. La respuesta está en «El minuto que tarda en despertar la API». Pagar o no queda abierto hasta el lunes 28 |
-| 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente |
+| 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente. Sobre la web dijo que no lo tenía claro: necesita orden más allá de las carpetas por recorrido, el Atomic Design y las carpetas del router, sin llegar a hexagonal completa. Pidió una revisión de arquitectura. Fable rehízo la propuesta: cuatro papeles por recorrido, una regla de importación y una tabla de dónde vive cada estado |
