@@ -19,6 +19,7 @@ Cuando otra pantalla lo necesita, hay dos casos:
 - **Si dos pantallas en marcha a la vez necesitan el mismo componente,** sus sesiones se comunican y lo resuelven entre ellas. Está en [../../git.md](../../git.md), «Dos tickets a la vez».
 - **La copia no sale del ticket.** Al terminar hay una sola versión, en el paquete.
 - **Lo diseñado no se implementa hasta que una pantalla lo usa.** Un estado que está en la ficha y que ninguna pantalla usa todavía no está en el componente.
+- **El ticket de un componente UI no se hace de una vez.** Pide el componente entero, y se va completando a medida que las pantallas implementan sus estados al usarlos.
 
 ## El reparto
 
