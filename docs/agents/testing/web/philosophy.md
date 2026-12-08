@@ -69,7 +69,7 @@ Funciona porque la prueba mira el comportamiento y no la estructura. Por eso se 
 
 La frontera de una prueba de fuera adentro es la persona, no la red. No hace falta que la red simulada sirva el primer dato: hace falta que la prueba observe lo que la persona ve, haya llegado como haya llegado.
 
-Aquí conviven las dos formas de pedir datos de `docs/agents/web.md`: la página pública, que se pinta en el servidor, y la pantalla con sesión, que lee de la API desde el navegador. Cada una tiene su forma correcta de montarse en una prueba, y esa página está pendiente.
+Aquí conviven las dos formas de pedir datos de `docs/agents/web.md`: la página pública, que se pinta en el servidor, y la pantalla con sesión, que lee de la API desde el navegador. Cada una tiene su forma correcta de montarse en una prueba. Está en [patterns/render.md](patterns/render.md).
 
 La regla ya vale: **se usa la forma que refleja cómo funciona la pantalla en producción.** No se mueve una petición al navegador para que la prueba sea más «pura», ni se pasa el dato por propiedades para esquivar una petición que la pantalla hace de verdad.
 

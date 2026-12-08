@@ -42,7 +42,12 @@ Antes de decir que algo «es» o «no es» la convención de pruebas de este rep
 | | [patterns/test-filtering.md](patterns/test-filtering.md) | Cargar, filtrar y comprobar | Escrita |
 | | [patterns/test-navigation.md](patterns/test-navigation.md) | Enlaces y acciones que navegan | Escrita |
 | | [patterns/test-aria-validation.md](patterns/test-aria-validation.md) | Roles, errores de formulario y mensajes de estado | Escrita |
-| Lo propio de Next.js | `patterns/` y `setup/` | La configuración de Vitest, `setupTests.ts`, los dobles de los módulos del framework y los escenarios de render: página pública y pantalla con sesión | Pendiente |
-| Referencia | `checklist.md` y `commands.md` | La lista de antes de escribir y los comandos | Pendiente |
+| Lo propio de Next.js | [setup/vitest-config.md](setup/vitest-config.md) | Las decisiones de la configuración de Vitest y su porqué | Escrita |
+| | [setup/global-setup.md](setup/global-setup.md) | La preparación global y los tres niveles | Escrita |
+| | [patterns/setup-tests-file.md](patterns/setup-tests-file.md) | `setupTests.ts`: la preparación de un recorrido | Escrita |
+| | [patterns/next-mocks.md](patterns/next-mocks.md) | Los dobles de `next/navigation` | Escrita |
+| | [patterns/render.md](patterns/render.md) | Los escenarios de render: pantalla con sesión y página pública | Escrita |
+| Referencia | [checklist.md](checklist.md) | La lista de antes de escribir una prueba | Escrita |
+| | `commands.md` | Los comandos. Los crea el primer ticket del entorno | Pendiente |
 
 Una página pendiente no es libertad para improvisar. Si tu ticket necesita lo que diría una de ellas, déjalo comentado en el ticket y ponle la etiqueta `ready-for-human`.

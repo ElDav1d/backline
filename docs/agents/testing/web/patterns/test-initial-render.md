@@ -27,7 +27,8 @@ No hay parte de actuar: la acción es abrir la pantalla.
 
 ```tsx
 import './setupTests'
-import { render, screen, within } from '@testing-library/react'
+import { expect, it } from 'vitest'
+import { render, screen, within } from '@/testing/render'
 import { GigSheetScreen } from '../GigSheetScreen'
 
 it('shows the pieces of the gig sheet when it opens', async () => {

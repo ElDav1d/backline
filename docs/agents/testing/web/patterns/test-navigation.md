@@ -40,12 +40,12 @@ it('goes to the new deal when the organizer picks a reply and confirms', async (
   await clickConfirm()
 
   await waitFor(() => {
-    expect(push).toHaveBeenCalledWith('/tratos/d1')
+    expect(navigation.push).toHaveBeenCalledWith('/tratos/d1')
   })
 })
 ```
 
-`push` es el espía del doble del enrutador. Cómo se monta lo dice la página de dobles del framework, que está pendiente.
+`navigation.push` es el espía del doble del enrutador, y sale de `./setupTests`. Está en [next-mocks.md](next-mocks.md).
 
 ## Lo que se cuida
 
@@ -57,4 +57,4 @@ it('goes to the new deal when the organizer picks a reply and confirms', async (
 | Caso | Qué se sustituye | Qué se comprueba |
 |---|---|---|
 | Un enlace | Nada | `expect(link).toHaveAttribute('href', '…')` |
-| Una acción que navega | El enrutador del framework | `expect(push).toHaveBeenCalledWith('…')` |
+| Una acción que navega | El enrutador del framework | `expect(navigation.push).toHaveBeenCalledWith('…')` |

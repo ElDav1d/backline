@@ -28,7 +28,7 @@ Por qué:
 
 - Un `describe()` no añade información: solo anida.
 - Con nombres descriptivos no hace falta anidar.
-- Si el fichero crece demasiado, se parte en ficheros. No se agrupa dentro de uno. Cuándo se parte lo dice la página de organización de ficheros, que está pendiente.
+- Si el fichero crece demasiado, se parte en ficheros. No se agrupa dentro de uno. Cuándo se parte está en [../file-organization/split-when.md](../file-organization/split-when.md).
 
 ## Regla 2: el nombre dice lo que hace y ve la persona
 

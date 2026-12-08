@@ -12,7 +12,8 @@ Va en `{Pantalla}.FilterBy{Qué}.test.tsx`.
 
 ```tsx
 import './setupTests'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { expect, it } from 'vitest'
+import { render, screen, waitFor, within } from '@/testing/render'
 import { BoardScreen } from '../BoardScreen'
 import { typeInPieceFilter } from './helpers'
 
@@ -90,7 +91,8 @@ Qué se está mirando y con qué filtros vive en la dirección. Así que hay una
 
 ```tsx
 it('shows the filtered posts when the address already has a piece', async () => {
-  // Arrange: la dirección llega con ?pieza=cabezal
+  // Arrange
+  navigation.searchParams = new URLSearchParams('pieza=cabezal')
   render(<BoardScreen />)
 
   const pieceFilter = await screen.findByRole('searchbox', { name: /pieza/i })
@@ -103,7 +105,7 @@ it('shows the filtered posts when the address already has a piece', async () => 
 })
 ```
 
-Cómo se le da a la pantalla una dirección con parámetros lo dice la página de dobles del framework, que está pendiente.
+`navigation` es el doble de la navegación, y sale de `./setupTests`. Está en [next-mocks.md](next-mocks.md).
 
 ## Lo que no se comprueba aquí
 

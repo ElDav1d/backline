@@ -19,7 +19,7 @@ La prueba que lo decide: si tu helper no llama a ningún método de `userEvent`,
 
 ```ts
 // src/features/board/__tests__/helpers.ts
-import { screen } from '@testing-library/react'
+import { screen } from '@/testing/render'
 import userEvent from '@testing-library/user-event'
 
 // ✅ Encontrar y pulsar
@@ -205,7 +205,8 @@ export const publishWanted = async (piece: string, deadline: string) => { ... }
 ```tsx
 // src/features/board/__tests__/Board.FilterByPiece.test.tsx
 import './setupTests'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { expect, it } from 'vitest'
+import { render, screen, waitFor, within } from '@/testing/render'
 import { BoardScreen } from '../BoardScreen'
 import { typeInPieceFilter } from './helpers'
 

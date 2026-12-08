@@ -8,7 +8,8 @@ El fallo es una variante de red con nombre. Si todas las pruebas del fichero la 
 
 ```tsx
 import { server } from './setupTests'
-import { render, screen } from '@testing-library/react'
+import { beforeEach, expect, it, vi } from 'vitest'
+import { render, screen } from '@/testing/render'
 import { http, HttpResponse } from 'msw'
 import { BoardScreen } from '../BoardScreen'
 import { clickTryAgain } from './helpers'

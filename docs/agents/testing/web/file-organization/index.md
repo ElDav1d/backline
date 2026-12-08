@@ -79,7 +79,7 @@ src/features/board/
 
 ## El orden en que se prepara una prueba
 
-1. **La preparación global,** una sola vez. La carga la configuración de Vitest. Dónde vive lo fija la página de configuración, que está pendiente.
+1. **La preparación global,** una sola vez. La carga la configuración de Vitest. Está en [../setup/global-setup.md](../setup/global-setup.md).
 2. **`__tests__/setupTests.ts`,** la del recorrido. Cada fichero de prueba la importa en su primera línea.
 3. **El `beforeEach()` del fichero,** si ese aspecto necesita una preparación propia.
 

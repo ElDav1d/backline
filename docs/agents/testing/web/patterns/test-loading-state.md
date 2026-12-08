@@ -10,7 +10,8 @@ La red no responde nunca. Es una variante con nombre:
 
 ```tsx
 import { server } from './setupTests'
-import { render, screen } from '@testing-library/react'
+import { beforeEach, expect, it } from 'vitest'
+import { render, screen } from '@/testing/render'
 import { delay, http, HttpResponse } from 'msw'
 import { BoardScreen } from '../BoardScreen'
 import { boardMock } from './mocks'

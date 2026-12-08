@@ -15,7 +15,7 @@ src/features/<recorrido>/__tests__/
 import { http, HttpResponse } from 'msw'
 import { boardMock, wantedMock } from './mocks'
 
-// API_BASE: de la misma fuente que usa producción. Lo fija la página de configuración
+// API_BASE: de la misma fuente que usa producción, no escrita aquí
 
 export const handlers = [
   http.get(`${API_BASE}/boards/:city`, () => HttpResponse.json(boardMock)),
@@ -25,7 +25,7 @@ export const handlers = [
 
 Las reglas:
 
-1. **La base de la dirección sale de la misma fuente que usa producción.** De dónde, lo fija la página de configuración, que está pendiente. El resto de la ruta se escribe a mano.
+1. **La base de la dirección sale de la misma fuente que usa producción.** Es una variable de entorno, como dice [../setup/vitest-config.md](../setup/vitest-config.md). El resto de la ruta se escribe a mano.
 2. **Un handler por dirección,** agrupados por recurso.
 3. **Los datos vienen de `mocks.ts`,** nunca escritos dentro del handler.
 4. **Se responde con `HttpResponse.json()`,** que es la de MSW.
@@ -157,7 +157,8 @@ No van en `helpers.ts`, que es solo de acciones de la persona, ni en `handlers.t
 ```tsx
 // src/features/board/__tests__/Board.ErrorHandling.test.tsx
 import { server } from './setupTests'
-import { render, screen } from '@testing-library/react'
+import { expect, it } from 'vitest'
+import { render, screen } from '@/testing/render'
 import { http, HttpResponse } from 'msw'
 import { BoardScreen } from '../BoardScreen'
 import { boardEmptyMock } from './mocks'
@@ -188,7 +189,7 @@ it('shows a notice when the city has no posts', async () => {
 })
 ```
 
-Cómo se monta `render()` con sus proveedores lo dice la página de escenarios de render, que está pendiente.
+Qué monta ese `render` está en [render.md](render.md).
 
 ## Resumen
 

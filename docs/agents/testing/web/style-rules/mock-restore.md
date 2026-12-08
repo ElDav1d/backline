@@ -26,7 +26,7 @@ Sale de la frontera de [../philosophy.md](../philosophy.md):
 | Qué | Cómo |
 |---|---|
 | La red | Con MSW. Nunca con un espía sobre `fetch`, ni sustituyendo el cliente de la API o un hook de datos |
-| Un módulo del framework que toca la navegación o el entorno | Con `vi.mock()`, entero. Cuáles y cómo, en la página de dobles del framework, que está pendiente |
+| Un módulo del framework que toca la navegación o el entorno | Con `vi.mock()`, entero. Cuáles y cómo, en [../patterns/next-mocks.md](../patterns/next-mocks.md) |
 | Una función del navegador que hace ruido o deja rastro: `console.error`, lo guardado en el dispositivo | Con `vi.spyOn()` |
 | El reloj | Con el reloj simulado de Vitest |
 | Un módulo nuestro: un componente, un hook, el modelo, el papel de datos | No se sustituye nunca |
@@ -53,10 +53,10 @@ vi.spyOn(console, 'error').mockImplementation(() => {})
 `vi.mock()` sustituye un módulo entero, y Vitest lo sube al principio del fichero, antes de los `import`. Si el doble necesita una variable del propio fichero, esa variable se crea con `vi.hoisted()`:
 
 ```tsx
-const { push } = vi.hoisted(() => ({ push: vi.fn() }))
+const navigation = vi.hoisted(() => ({ push: vi.fn() }))
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push: navigation.push }),
 }))
 ```
 
@@ -95,6 +95,7 @@ const server = setupServer(...handlers)
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 
 afterEach(() => {
+  cleanup()
   server.resetHandlers()
   vi.restoreAllMocks()
 })
@@ -102,11 +103,13 @@ afterEach(() => {
 afterAll(() => server.close())
 ```
 
+El fichero entero, y por qué `cleanup()` va primero, está en [../patterns/setup-tests-file.md](../patterns/setup-tests-file.md).
+
 - **`server.listen()`** arranca el interceptor antes de todas las pruebas del fichero. Una petición que nadie atiende hace fallar la prueba: ninguna llamada sale a una API de verdad.
 - **`server.resetHandlers()`** quita, al acabar cada prueba, las variantes que esa prueba añadió.
 - **`server.close()`** suelta el interceptor al terminar.
 
-Una variante de red para una sola prueba no se escribe dentro del `it()`. Va en una función con nombre, como `withServerError()`. El detalle está en la página de datos de la API, que está pendiente.
+Una variante de red para una sola prueba no se escribe dentro del `it()`. Va en una función con nombre, como `withServerError()`. El detalle está en [../patterns/api-mocks.md](../patterns/api-mocks.md).
 
 ## Qué se restablece en cada prueba
 
@@ -116,7 +119,7 @@ Una variante de red para una sola prueba no se escribe dentro del `it()`. Va en 
 | Los espías y los dobles | `vi.restoreAllMocks()` en `afterEach` |
 | Lo guardado en el dispositivo | Se vacía en `beforeEach` |
 | El reloj simulado | Se devuelve al real en `afterEach` |
-| La caché de datos | Cada prueba empieza con una vacía. Cómo, en la página de escenarios de render, que está pendiente |
+| La caché de datos | Cada prueba empieza con una vacía. La monta el `render` compartido: [../patterns/render.md](../patterns/render.md) |
 | Un doble de un módulo del framework con estado | En `beforeEach` se le dan sus valores de partida |
 
 ## Resumen
