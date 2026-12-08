@@ -18,7 +18,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | 3. Stack y arquitectura | Hecho. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador, el idioma del código y que el inglés no entra. Quedan como provisionales Python 3.14, Pydantic, los tipos generados del contrato y PostgreSQL 18 |
 | 4. Identidad y avisos | Hecho. El canal es el correo, se envía desde una cuenta nueva, entran los avisos que salen de un hecho y un trato se puede cancelar |
 | 5. Regla de aprendizaje | Hecho. En el front David dirige y revisa. En el servidor Fable escribe las especificaciones, que son tablas, y David las revisa y hace un cambio a mano antes de aprobarlas. Las fechas de las cuatro defensas sin agente se ponen en el bloque 8 |
-| 6. Sistema de diseño y Figma | Hecho, a falta de evaluar la herramienta. No se paga por diseñar: Figma gratuito no da de sí y el martes 8 se evalúa Penpot. Decididos los doce componentes UI, el orden de diseño y la dirección de los tokens. El formato de la foto del contrato, fijado como provisional |
+| 6. Sistema de diseño y Figma | Hecho. No se paga por diseñar: Figma gratuito no da de sí. Penpot pasó la evaluación el martes 8 y es la herramienta de diseño. Decididos los doce componentes UI, el orden de diseño y la dirección de los tokens. El formato de la foto del contrato, fijado como provisional |
 | 7. Entorno de agentes | Hecho. El repositorio pasa a público como está. El entorno está escrito como provisional, con su deuda. Los tres primeros tickets del entorno se hacen en primer plano |
 | 8. Configuración, especificación y tickets | Hecho. La especificación es el issue 5, y los 82 tickets van del 6 al 87, con sus bloqueos y sus hitos |
 
@@ -1202,6 +1202,30 @@ La prueba, de unos 45 minutos y en primer plano. La cuenta de Penpot la crea Dav
 
 La regla: si fallan la 4 o la 5, Penpot no vale. Si falla otra, se valora.
 
+#### El resultado
+
+Hecha el martes 8 de diciembre, con Fable 5.2 en esfuerzo alto, sobre un archivo vacío del plan gratuito. Los colores y las medidas de la prueba son de relleno, no decisiones de diseño.
+
+| # | Qué se probó | Resultado |
+|---|---|---|
+| 1 | Conectar y ejecutar código | Pasa. El marco con su texto salió a la primera |
+| 2 | Tokens | Pasa. Tres conjuntos, primitivos y semánticos de día y de noche, y dos temas, creados por código. Al cambiar de tema, todo lo enlazado cambia solo |
+| 3 | Un componente de verdad | Pasa. Un botón con dos variantes y cuatro estados, con layout flexible y cada propiedad enlazada a su token: relleno, trazo, grosor, radio, espacios, tamaño de letra y opacidad. Una instancia crece sola con un texto más largo |
+| 4 | Ver lo dibujado | Pasa. Fable recibe la imagen de un marco en los dos temas, sin que David exporte nada |
+| 5 | Aguante | Pasa. 42 llamadas seguidas, sin ningún límite |
+| 6 | Soltura | Buena. Una vuelta de corrección son dos llamadas, el cambio y la imagen, de entre uno y cinco segundos cada una. Cuatro tropiezos en 42 llamadas, ninguno grave |
+
+Los cuatro tropiezos, para no repetirlos:
+
+- **Un token no puede ser a la vez valor y grupo.** `color.fondo` y `color.fondo.alzado` no caben juntos. El error fue de Fable y el mensaje, claro. La llamada que falla no deshace lo que ya había creado: hay que leer el estado antes de reintentar.
+- **La utilidad que crea las variantes añade una propiedad de más,** «Property 3». Se quita en una llamada.
+- **Cambiar el valor de un token no repinta las formas** hasta que se cambia de tema.
+- **Exportar la página entera devuelve una imagen en blanco.** Exportar un marco concreto funciona siempre.
+
+Una cosa que no es un tropiezo: el texto claro sobre fondo oscuro se ve algo más grueso que el oscuro sobre claro, con el mismo peso. Pasa en las imágenes que recibe Fable y también en la pantalla de David, que lo da por un efecto óptico.
+
+**Decidido en la pregunta 51: se diseña con Penpot.** David: «sí, apúntalo y abre el PR».
+
 ### La migrabilidad de Penpot a Figma
 
 | Qué | ¿Se lleva a Figma? | Cómo |
@@ -1212,15 +1236,19 @@ La regla: si fallan la 4 o la 5, Penpot no vale. Si falla otra, se valora.
 
 - **Migrar es redibujar, no convertir.** Lo que lo abarata es la foto del contrato, que no depende de la herramienta: los tokens en JSON, los iconos en SVG y una ficha por componente con su anatomía, sus variantes, su layout y a qué token va enlazada cada propiedad. Con esa ficha, Fable redibuja en Figma con un guion.
 - **Lo que costaría.** Un mes de Figma de pago, porque redibujar gasta llamadas, y en torno a medio día de primer plano para los doce componentes UI. Estimación de Fable.
-- **En la evaluación se comprueba una parte:** que el JSON de tokens que exporta Penpot es el que necesita el repositorio, y que la ficha del botón basta para redibujarlo.
+- **Lo que comprobó la evaluación:**
+  - **Los tokens salen en JSON por código,** con las dos capas, las referencias entre ellas y los dos temas. Los saca un guion de Fable leyendo el archivo, porque el servidor no ofrece la exportación de Penpot. Esa exportación, la del formato del W3C, queda sin probar.
+  - **Los tipos y los valores son los de Penpot:** `spacing`, `borderRadius` o `fontSizes`, y números sin unidad. Lo tiene que saber quien saque de ahí las propiedades de CSS.
+  - **La ficha del botón sale completa por código:** variante, estado, layout y qué token va en cada propiedad. Basta para redibujarlo.
+  - **El CSS que genera Penpot no sirve para la foto:** trae los valores resueltos, sin los nombres de los tokens.
 - **Lo que no se puede probar este mes:** importar en Figma. El cupo está gastado.
 
 Los planes, como quedan:
 
 | Plan | Qué es | Cuándo entra |
 |---|---|---|
-| A | Penpot, si pasa la evaluación | En la primera sesión de diseño |
-| B | Prototipos en código: HTML y CSS con los tokens, en una carpeta aparte que no se despliega, fotografiados con Playwright | Si Penpot no pasa |
+| A | Penpot. Pasó la evaluación el 8 de diciembre | En la primera sesión de diseño |
+| B | Prototipos en código: HTML y CSS con los tokens, en una carpeta aparte que no se despliega, fotografiados con Playwright | Si Penpot deja de servir |
 | Descartado | Figma gratuito, por las 20 llamadas. Figma de pago, por decisión de David. El plan Education, porque David no está matriculado en nada | |
 
 - **Lo que David pide del flujo, sea cual sea el plan:** él dirige y Fable dibuja. «Ya estoy mayor para mover píxeles a mano, necesito un junior que cumpla mis órdenes». Ningún paso exige que David dibuje ni exporte nada.
@@ -1532,7 +1560,6 @@ Ordenados por lo que pueden costar.
 
 | Riesgo | De dónde sale | Qué hay previsto |
 |---|---|---|
-| No hay herramienta de diseño decidida, y el diseño va por delante de toda la interfaz | Figma gratuito da 20 llamadas y David no paga por diseñar. Penpot está sin probar | La evaluación del martes 8. Si no pasa, prototipos en código |
 | El camino crítico no tiene más holgura que los tres días de congelación | La estimación del bloque 2 | El orden de recorte: primero cae el tablón, el martes 22 |
 | Leer sin cobertura con Next.js está sin comprobar | Depende de una librería de terceros con esta combinación de versiones | La prueba temprana sobre lo desplegado, el domingo 13, y la salida de la página estática |
 | La semana del 14 es la más cargada para David | Diseño casi a diario, tres especificaciones y una defensa | Las defensas no bloquean la demo, y las consultas de eventos son lo primero que se aplaza |
@@ -1589,3 +1616,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 48 | ¿Se crea un repositorio público nuevo con el historial limpio, y el actual se queda privado como archivo? | Sí. Reescribir el historial en el repositorio actual no basta, porque la primera PR conserva sus commits. Los tickets aún no están publicados, así que no se pierde nada | No: «esos datos me dan igual si se hacen públicos». El repositorio se hace público como está |
 | 49 | ¿Los tres primeros tickets del entorno se hacen en primer plano, con David, y el resto ya los hacen agentes de fondo? | Sí. Son la estructura con `AGENTS.md`, los hooks con las reglas de rama, y la CI mínima con sus guardas. Son las reglas que vigilan todo lo demás, y todavía no hay nada que vigile a quien las escribe | «Sí, lo compro» |
 | 50 | ¿Se aprueba el desglose para publicarlo en GitHub Issues? Son 51 tickets de agente y 31 de David, con la doble vía por semanas | Sí. Antes avisó de tres cosas: la prueba sin cobertura pasa al domingo 13, un ticket se parte en dos si su foto no está aprobada, y la semana del 14 es la más cargada para David | «Sí; si más adelante nos parecen grandes, los romperemos». Publicado el 8 de diciembre: la especificación es el issue 5, y los tickets van del 6 al 87 |
+| 51 | ¿Penpot pasa la evaluación y es la herramienta con la que se diseña? | Sí. Pasan las seis pruebas, y las dos que deciden sin reservas: Fable ve lo dibujado y aguantó 42 llamadas. Los cuatro tropiezos tienen arreglo conocido | «Sí, apúntalo y abre el PR» |
