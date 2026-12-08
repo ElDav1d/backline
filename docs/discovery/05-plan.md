@@ -1222,7 +1222,7 @@ Los cuatro tropiezos, para no repetirlos:
 - **Cambiar el valor de un token no repinta las formas** hasta que se cambia de tema.
 - **Exportar la página entera devuelve una imagen en blanco.** Exportar un marco concreto funciona siempre.
 
-Sin comprobar: en las imágenes que recibe Fable, el texto claro sobre fondo oscuro se ve más grueso que el oscuro sobre claro, con el mismo peso. Falta que David mire si en su pantalla pasa lo mismo.
+Una cosa que no es un tropiezo: el texto claro sobre fondo oscuro se ve algo más grueso que el oscuro sobre claro, con el mismo peso. Pasa en las imágenes que recibe Fable y también en la pantalla de David, que lo da por un efecto óptico.
 
 **Decidido en la pregunta 51: se diseña con Penpot.** David: «sí, apúntalo y abre el PR».
 
