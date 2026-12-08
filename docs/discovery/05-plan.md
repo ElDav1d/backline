@@ -1318,7 +1318,7 @@ Fijado por Fable como provisional, salvo lo que lleva pregunta. Es el método de
 | Al editar | Después de cada fichero que el agente toca | Formato y lint de ese fichero. Avisa solo de los problemas nuevos |
 | Al terminar | Cuando el agente dice que ha acabado | Tipos, lint y pruebas de la parte tocada. Si falla, no puede parar. A los tres intentos lo deja escrito en el ticket y lo pasa a David |
 | En la CI | En cada PR | Todo. Es la que manda |
-| En GitHub | Siempre | `main` solo cambia por PR y con la CI en verde. Solo David fusiona |
+| En GitHub | Siempre | `main` solo cambia por PR y con la CI en verde. Solo David fusiona. Un push que lleva un secreto se rechaza: el escaneo de secretos y su protección al hacer push están activos desde el 8 de diciembre |
 
 - **Las carpetas protegidas** son las especificaciones, la foto del contrato y lo que las vigila: la configuración de las pruebas, del lint, de los hooks y de la CI.
 - **Las comprobaciones que vigilan esas carpetas corren con la copia de `main`,** para que una PR no pueda aflojar la regla que la revisa.
