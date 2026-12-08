@@ -20,6 +20,7 @@ La CI comprueba esta regla. Si necesitas saltártela, el código está en la zon
 - **El SQL se escribe a mano, en los repositorios.** No hay ORM. Una consulta no sale de su repositorio.
 - **Cada migración se escribe a mano y tiene su vuelta atrás.** La CI ensaya las dos.
 - **La hora la da el reloj, que es un puerto.** Ninguna regla pregunta la hora al sistema. Así las pruebas la fijan.
+- **La hora entra en el SQL como parámetro.** Ninguna consulta ni valor por defecto usa `now()`: la base de datos tiene su propio reloj, y las pruebas no lo fijan.
 - **Lo que depende de una fecha se calcula al leer.** Un «se busca» vencido o un trato sin reconfirmar a tiempo no los cambia ninguna tarea programada: el estado sale de comparar sus fechas con el reloj.
 - **El correo sale por su puerto.** En las pruebas no se envía nada.
 - **La validación de lo que entra y sale por HTTP vive en el borde,** con los modelos del framework. El dominio usa tipos de la biblioteca estándar.

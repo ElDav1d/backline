@@ -35,9 +35,9 @@ Lo que no se rompe:
 
 - **La prueba de integración entra por la ruta HTTP** y llega a un PostgreSQL de verdad.
 - **Una prueba de ruta comprueba lo que ve quien llama a la API:** la respuesta, una lectura posterior y el correo que salió. Nunca mira una tabla. Lo que no sale por HTTP se comprueba con la consulta del producto que lo lee. Lo que no debe guardarse lo vigila una especificación.
-- **El estado se prepara con constructores y factorías,** que esconden cómo se guarda cada dato. Su forma está por decidir, antes del #21: hasta entonces no la improvises.
+- **El estado se prepara con constructores y factorías.** El constructor monta un objeto del dominio con valores por defecto, la factoría da nombre a los casos que se repiten, y se guarda por el puerto del repositorio. Una prueba nunca escribe SQL.
 - **Solo el correo y el reloj tienen una versión de prueba.** No hay repositorios falsos.
-- **Las reglas con fechas se prueban con el reloj fijado.**
+- **Las reglas con fechas se prueban con el reloj fijado.** El reloj es un puerto: no se usa `freeze_time` ni ninguna librería que pare el reloj del sistema.
 - **Un repositorio tiene pruebas propias solo si su consulta es densa.**
 - **Cada migración se ensaya de ida y de vuelta.**
 
