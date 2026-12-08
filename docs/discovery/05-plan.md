@@ -18,7 +18,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | 3. Stack y arquitectura | Hecho. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador, el idioma del código y que el inglés no entra. Quedan como provisionales Python 3.14, Pydantic, los tipos generados del contrato y PostgreSQL 18 |
 | 4. Identidad y avisos | Hecho. El canal es el correo, se envía desde una cuenta nueva, entran los avisos que salen de un hecho y un trato se puede cancelar |
 | 5. Regla de aprendizaje | Hecho. En el front David dirige y revisa. En el servidor Fable escribe las especificaciones, que son tablas, y David las revisa y hace un cambio a mano antes de aprobarlas. Las fechas de las cuatro defensas sin agente se ponen en el bloque 8 |
-| 6. Sistema de diseño y Figma | Hecho, a falta de evaluar la herramienta. No se paga por diseñar: Figma gratuito no da de sí y el martes 8 se evalúa Penpot. Decididas las doce bases, el orden de diseño y la dirección de los tokens. El formato de la foto del contrato, fijado como provisional |
+| 6. Sistema de diseño y Figma | Hecho, a falta de evaluar la herramienta. No se paga por diseñar: Figma gratuito no da de sí y el martes 8 se evalúa Penpot. Decididos los doce componentes UI, el orden de diseño y la dirección de los tokens. El formato de la foto del contrato, fijado como provisional |
 | 7. Entorno de agentes | Hecho. El repositorio pasa a público como está. El entorno está escrito como provisional, con su deuda. Los tres primeros tickets del entorno se hacen en primer plano |
 | 8. Configuración, especificación y tickets | Hecho. La especificación es el issue 5, y los 82 tickets van del 6 al 87, con sus bloqueos y sus hitos |
 
@@ -210,7 +210,7 @@ David los aceptó «como punto de partida» en la pregunta 24. Si caben lo dice 
 | Tickets publicados | Martes 8 | La especificación y los tickets están en GitHub Issues |
 | Entorno listo | Jueves 10 | Una sesión de fondo abre sola un PR con la CI en verde, en TypeScript y en Python |
 | Esqueleto desplegado | Sábado 12 | Una dirección pública con web, API y base de datos. La migración la aplica el pipeline |
-| Bases del sistema de diseño | Lunes 14 | Tokens en dos capas con los dos temas, y los primeros componentes con sus historias |
+| Componentes UI del sistema de diseño | Lunes 14 | Tokens en dos capas con los dos temas, y los primeros componentes con sus historias |
 | La hoja cabe | Jueves 17 | Crear la hoja, las bandas, las piezas, quién pone cada una y la lista de carga |
 | Del «se busca» al trato | Martes 22 | Publicar, responder sin identificarse, elegir, identificarse y cerrar |
 | Núcleo completo | Domingo 27 | Reconfirmación, resultado, lista de conciertos, sin cobertura y el concierto de ejemplo |
@@ -251,7 +251,7 @@ Propuesta de Fable, que David aceptó «de momento» en la pregunta 27. Todas la
 |---|---|---|---|
 | Entorno de agentes | Monorepo, `AGENTS.md`, formato, lint, tipos y tests en los dos lenguajes, hooks, CI, guardas, lanzador de sesiones y registro. Con la condición del servidor: protección de las especificaciones, tests de mutación sobre la autorización y ensayo de cada migración con su vuelta atrás | 9 | 3, la revisión a fondo de hooks y permisos |
 | Esqueleto desplegado | API, web y paquete de diseño vacíos pero conectados, base de datos, despliegue desde la CI | 5 | 2, cuentas y secretos |
-| Bases del sistema de diseño | Tokens en dos capas con dos temas y unos once componentes | 12 | 10 de diseño y del componente de referencia |
+| Componentes UI del sistema de diseño | Tokens en dos capas con dos temas y unos once componentes | 12 | 10 de diseño y del componente de referencia |
 | Identidad y autorización | Comprobar la identidad, sesiones y permisos sobre cada hoja y cada trato, contra la matriz de autorización | 3 | En «Especificaciones del servidor» |
 | 1. Hoja del concierto | Crear la hoja, bandas, piezas, quién pone cada una, «nos vale» o «traemos lo nuestro», lista de carga y vista del día | 5 | 2,5 de diseño |
 | 2 y 3. «Se busca» y respuesta | Publicar con fecha límite y plan B, página pública con vista previa, responder sin identificarse | 4 | 1,5 de diseño |
@@ -433,7 +433,7 @@ Dentro de cada recorrido, cuatro papeles. Los nombres definitivos dependen del i
 | Pantalla | Junta los otros tres. Es el único sitio con hooks de datos | Tener lógica propia |
 
 - **Las carpetas del router quedan finas:** leen la dirección, eligen la pantalla y, en las páginas públicas, piden el dato en el servidor y pintan la misma vista.
-- **La regla de importación,** comprobada con ESLint: la ruta importa a la pantalla; la pantalla, a datos, modelo y vistas; las vistas, al modelo y a las bases del sistema de diseño; el modelo, a nadie. Un recorrido no importa las tripas de otro.
+- **La regla de importación,** comprobada con ESLint: la ruta importa a la pantalla; la pantalla, a datos, modelo y vistas; las vistas, al modelo y a los componentes UI del sistema de diseño; el modelo, a nadie. Un recorrido no importa las tripas de otro.
 - **Los papeles aparecen cuando hacen falta.** Una pantalla sin datos no tiene papel de datos. La regla de importación sí vale siempre.
 
 Cómo queda en carpetas. Los nombres son ilustrativos: el idioma del código aún no se ha preguntado.
@@ -454,7 +454,7 @@ apps/web/
     shared/
       api/                cliente generado del contrato OpenAPI
       lib/                utilidades puras, un fichero por tema
-packages/ui/              bases del sistema de diseño
+packages/ui/              componentes UI del sistema de diseño
 ```
 
 Las tres piezas que David ya daba por hechas tienen cada una su sitio: los recorridos en `features/`, el Atomic Design en `packages/ui/` y el router en `app/`. Lo nuevo son las capas dentro de cada recorrido y la regla de importación.
@@ -472,7 +472,7 @@ Dónde van los hooks y las utilidades. Lo preguntó David. Un hook es un mecanis
 |---|---|
 | Un hook que pide o cambia datos del servidor | En `data/` del recorrido |
 | Un hook que coordina una pantalla: junta datos, modelo y estado local | Junto a la pantalla |
-| Un hook de comportamiento de interfaz, sin datos | Junto a su vista. Si es de una base del sistema de diseño, en `packages/ui/` |
+| Un hook de comportamiento de interfaz, sin datos | Junto a su vista. Si es de un componente UI del sistema de diseño, en `packages/ui/` |
 | Un hook que usan varios recorridos, como la sesión o saber si hay red | En `shared/` |
 | Una utilidad pura | Nace junto a quien la usa. Sube a `shared/lib/` cuando la necesita un segundo recorrido |
 
@@ -501,7 +501,7 @@ Lo que queda fuera: puertos, casos de uso, entidades y objetos de valor en el fr
 - **Para que el modelo no acabe decidiendo permisos, la API dice qué se puede hacer.** Cada trato, hoja o «se busca» llega con las acciones que quien lo mira tiene permitidas. La web enseña u oculta botones con ese dato. Si una función del modelo decide si alguien puede hacer algo, está en el lado equivocado.
 - **Lo que cuesta:** más ficheros por pantalla que con una carpeta suelta, y el riesgo de que el modelo se vuelva un cajón de sastre.
 - **Cuándo se revisa:** si la web empieza a escribir sin cobertura y a sincronizar después, o si aparece un segundo servidor. Hoy sin cobertura solo se lee.
-- **Qué se deja para el bloque 6:** los niveles del Atomic Design y qué es una base del sistema de diseño frente a una vista de un recorrido.
+- **Qué se deja para el bloque 6:** los niveles del Atomic Design y qué es un componente UI del sistema de diseño frente a una vista de un recorrido.
 
 #### Cortes verticales y pruebas de fuera adentro
 
@@ -509,7 +509,7 @@ David preguntó si esto es un corte vertical en la web y si las pruebas irán de
 
 El corte vertical, en dos sentidos:
 
-- **En el código,** cada recorrido es una carpeta con todas sus capas. Dentro del corte sigue habiendo capas, y lo compartido es horizontal por naturaleza: las bases del sistema de diseño y `shared/`.
+- **En el código,** cada recorrido es una carpeta con todas sus capas. Dentro del corte sigue habiendo capas, y lo compartido es horizontal por naturaleza: los componentes UI del sistema de diseño y `shared/`.
 - **En los tickets,** cada uno entrega un comportamiento visible que cruza el sistema entero, del SQL a la pantalla. Cuando el diseño aún no está, el corte se parte en dos tickets, primero el servidor y después la web, para que la vía de fondo no espere. Se concreta en el bloque 8.
 
 Las pruebas de fuera adentro, en los dos lados:
@@ -521,7 +521,7 @@ Las pruebas de fuera adentro, en los dos lados:
 | Sistema | Unas pocas pruebas de Playwright sobre lo desplegado, con el guion de la demo | |
 
 - **No hay tests por capa por sistema.** Una capa tiene tests propios cuando la prueba de fuera no alcanza a cubrir sus combinaciones.
-- **Storybook prueba piezas; la prueba de fuera adentro prueba recorridos.** Las bases y las vistas tienen su historia por estado, con accesibilidad e interacción. La pantalla tiene su prueba de fuera.
+- **Storybook prueba piezas; la prueba de fuera adentro prueba recorridos.** Los componentes UI y las vistas tienen su historia por estado, con accesibilidad e interacción. La pantalla tiene su prueba de fuera.
 - **Localizar por rol hace de la accesibilidad un requisito de las pruebas.** Lo que no es accesible no se puede probar como lo usa una persona.
 - **Cómo se obliga a un agente a escribir primero la prueba, y a localizar por rol,** se decide en el bloque 7.
 
@@ -633,7 +633,7 @@ Por qué no Django. Su valor es lo que trae hecho, y casi nada se usaría:
 Decidido al cerrar la pregunta 31. David preguntó antes qué son y por qué no se usan.
 
 - **Qué son.** Dos herramientas para monorepos de JavaScript. Conocen qué paquete depende de cuál, lanzan las tareas en orden y en paralelo, y guardan el resultado de cada una para no repetirla si nada de lo que usa ha cambiado. Turborepo es poco más que eso. Nx añade generadores de código, complementos y reglas propias.
-- **Qué se usa en su lugar.** Los espacios de trabajo de pnpm para la web y las bases del sistema de diseño, y `uv` para el servidor. En la CI, cada parte corre solo si la PR toca sus ficheros.
+- **Qué se usa en su lugar.** Los espacios de trabajo de pnpm para la web y los componentes UI del sistema de diseño, y `uv` para el servidor. En la CI, cada parte corre solo si la PR toca sus ficheros.
 
 Por qué no:
 
@@ -725,7 +725,7 @@ Lo que no pone «Decidido» sigue sin decidir. «Provisional» es lo que Fable f
 | Aplicación | Sustituida por la decisión de arriba: Next.js 16 con React 19 y TypeScript 6 | Decidido |
 | Rutas y datos en el front | Las rutas son las de Next.js. TanStack Query para las pantallas con sesión, con la caché guardada en el dispositivo para consultar sin cobertura | Decidido |
 | Estilos | CSS con los tokens como propiedades personalizadas. Sin librería de estilos en tiempo de ejecución | Bloque 6 |
-| Bases del sistema de diseño | Un paquete propio en el monorepo, con Storybook y sus tests de interacción y de accesibilidad | Bloque 6 |
+| Componentes UI del sistema de diseño | Un paquete propio en el monorepo, con Storybook y sus tests de interacción y de accesibilidad | Bloque 6 |
 | API | FastAPI sobre Python 3.14, con Pydantic para los datos de entrada y de salida. La 3.14 y no la 3.15, que es la última: una versión por detrás, para que las dependencias ya la admitan. Sin comprobar una por una | FastAPI, decidido. Python 3.14 y Pydantic, provisionales |
 | Acceso a datos | psycopg con SQL escrito a mano, sin ORM. Migraciones escritas a mano con Alembic | Decidido |
 | Páginas públicas | Sustituida por la decisión de arriba: las renderiza Next.js en servidor | Decidido |
@@ -1033,7 +1033,7 @@ Comprobado el 7 de diciembre con la cuenta de David, que conectó Figma a esta s
 
 Lo que implica, según la documentación de Figma:
 
-- **Leer: 20 llamadas al mes.** Cada vez que Fable mira lo que ha dibujado gasta una, y guardar una captura en el repositorio gasta otra. Con unas doce bases, sus estados y dos temas, 20 no llegan.
+- **Leer: 20 llamadas al mes.** Cada vez que Fable mira lo que ha dibujado gasta una, y guardar una captura en el repositorio gasta otra. Con unos doce componentes UI, sus estados y dos temas, 20 no llegan.
 - **Escribir: sin comprobar.** La documentación deja el plan gratuito fuera de la lista de los que pueden. Falta probarlo, y probarlo es gratis.
 - **Con el plan Professional y un asiento Full,** las lecturas pasan a 200 al día. Son 16 dólares al mes, o algo más si esa cifra es la del pago anual.
 
@@ -1100,16 +1100,16 @@ Comprobado el 7 de diciembre en la página de cada producto:
 | Paper | 100 llamadas de MCP a la semana | Pocas: la prueba de hoy gastó ocho. El plan de pago son 16 dólares al mes con pago anual |
 | pen.dev, antes Pencil | Llamadas ilimitadas, con variables, temas y componentes. Los ficheros son locales | Solo 5 días al mes diseñando con un agente. El plan de pago son 16 dólares al mes |
 
-### Las bases del sistema de diseño
+### Los componentes UI del sistema de diseño
 
-Decidido en la pregunta 46. David: «OK». Dos reglas ordenan la lista:
+Decidido en la pregunta 46. David: «OK». Hasta el 8 de diciembre se llamaban «bases»: de ahí los identificadores B1 a B12 de los tickets. Dos reglas ordenan la lista:
 
-- **Una base entra solo si la pide una pantalla del núcleo.** Ninguna «por si acaso».
-- **Una base no sabe nada del dominio.** No conoce tratos ni piezas. Lo que junta bases para enseñar un trato es una vista de su recorrido, y vive allí.
+- **Un componente UI entra solo si lo pide una pantalla del núcleo.** Ninguno «por si acaso».
+- **Un componente UI no sabe nada del dominio.** No conoce tratos ni piezas. Lo que junta componentes UI para enseñar un trato es una vista de su recorrido, y vive allí.
 
-Antes de las bases van los cimientos: los tokens, en dos capas y dos temas. Son los tres papeles de color de `04-direccion-visual.md`, la tipografía con sus dos voces, los espacios, los tamaños y las formas.
+Antes de los componentes UI van los cimientos: los tokens, en dos capas y dos temas. Son los tres papeles de color de `04-direccion-visual.md`, la tipografía con sus dos voces, los espacios, los tamaños y las formas.
 
-| # | Base | Qué pantalla la pide | Sus estados |
+| # | Componente UI | Qué pantalla lo pide | Sus estados |
 |---|---|---|---|
 | 1 | Texto y estructura de página | Todas. Las dos voces tipográficas, los títulos y el espaciado entre bloques | |
 | 2 | Pictogramas | Volver, añadir, compartir, llamar, dirección, sin cobertura. Pocos, propios y siempre con su texto | |
@@ -1124,9 +1124,9 @@ Antes de las bases van los cimientos: los tokens, en dos capas y dos temas. Son 
 | 11 | Dato con su rótulo | La hora, la dirección y el teléfono, en grande, en la vista del día y en el trato | |
 | 12 | Barra de página | La cabecera con volver y, abajo, las acciones al alcance del pulgar | Con una acción y con dos |
 
-- **Son doce, como en la estimación del bloque 2.** Cada una es un ticket de agente, con su foto del contrato delante.
+- **Son doce, como en la estimación del bloque 2.** Cada uno es un ticket de agente, con su foto del contrato delante.
 - **El componente de referencia es el botón.** Es el que se hace en primer plano con David. Tiene todos los estados, se prueba su interacción y lo usan todas las pantallas.
-- **La etiqueta de estado recibe la palabra y la forma desde fuera.** Qué palabra corresponde a cada estado de un trato lo decide el recorrido, no la base.
+- **La etiqueta de estado recibe la palabra y la forma desde fuera.** Qué palabra corresponde a cada estado de un trato lo decide el recorrido, no el componente UI.
 
 Lo que se queda fuera, y por qué:
 
@@ -1138,7 +1138,7 @@ Lo que se queda fuera, y por qué:
 | Pestañas, acordeón, menú desplegable, tabla, paginación | Ninguna pantalla del núcleo los pide | Listas, y una pregunta por pantalla |
 | Texto emergente al pasar el ratón | Se usa con el pulgar | El texto está siempre a la vista |
 
-Lo que no es una base aunque se diseñe: la tarjeta pública del «se busca», el resumen de un trato, la lista de piezas de la hoja y el mensaje para enviar a mano. Son vistas de su recorrido, hechas con bases.
+Lo que no es un componente UI aunque se diseñe: la tarjeta pública del «se busca», el resumen de un trato, la lista de piezas de la hoja y el mensaje para enviar a mano. Son vistas de su recorrido, hechas con componentes UI.
 
 El orden de diseño:
 
@@ -1164,7 +1164,7 @@ Es lo que queda en el repositorio de cada cosa diseñada, y es lo único que lee
 | Pieza de la foto | Qué es |
 |---|---|
 | Los tokens | Un solo fichero JSON para todo el producto, con las dos capas y los dos temas, sacado de la herramienta de diseño. De él salen las propiedades de CSS |
-| La ficha | Un fichero por base o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos y lo que no hace |
+| La ficha | Un fichero por componente UI o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos y lo que no hace |
 | Las capturas | Una imagen por estado, en cada tema |
 | Los pictogramas | En SVG |
 
@@ -1211,7 +1211,7 @@ La regla: si fallan la 4 o la 5, Penpot no vale. Si falla otra, se valora.
 | Los componentes, con sus variantes y su layout | No, directamente | No se ha encontrado ningún conversor de Penpot a Figma. El oficial va en el otro sentido. Hay que redibujarlos |
 
 - **Migrar es redibujar, no convertir.** Lo que lo abarata es la foto del contrato, que no depende de la herramienta: los tokens en JSON, los iconos en SVG y una ficha por componente con su anatomía, sus variantes, su layout y a qué token va enlazada cada propiedad. Con esa ficha, Fable redibuja en Figma con un guion.
-- **Lo que costaría.** Un mes de Figma de pago, porque redibujar gasta llamadas, y en torno a medio día de primer plano para las doce bases. Estimación de Fable.
+- **Lo que costaría.** Un mes de Figma de pago, porque redibujar gasta llamadas, y en torno a medio día de primer plano para los doce componentes UI. Estimación de Fable.
 - **En la evaluación se comprueba una parte:** que el JSON de tokens que exporta Penpot es el que necesita el repositorio, y que la ficha del botón basta para redibujarlo.
 - **Lo que no se puede probar este mes:** importar en Figma. El cupo está gastado.
 
@@ -1293,7 +1293,7 @@ Lo que comprueba la CI en cada PR:
 - **Quién los lanza:** la sesión de primer plano, al empezar cada día. Mira qué tickets están listos y sin bloqueos, y lanza hasta el tope.
 - **Cuántos a la vez:** dos en la máquina de David para empezar, que tiene 8 GB. En los primeros tickets se miden la memoria y los tiempos, y se sube si aguanta. David pidió tantos como permitan el hardware y el plan.
 - **PostgreSQL:** una sola instancia en Docker, con una base de datos por copia de trabajo.
-- **La nube se prueba pronto,** con un ticket que no necesite base de datos: una base del sistema de diseño. Si funciona, las doce bases corren allí en paralelo y no gastan la máquina. Sin comprobar: que esas sesiones tengan Docker y un navegador para las pruebas.
+- **La nube se prueba pronto,** con un ticket que no necesite base de datos: un componente UI del sistema de diseño. Si funciona, los doce componentes UI corren allí en paralelo y no gastan la máquina. Sin comprobar: que esas sesiones tengan Docker y un navegador para las pruebas.
 - **Los puntos de choque** entre tickets paralelos son las migraciones y el contrato OpenAPI. Solo un ticket con migración está en marcha a la vez, y eso se escribe como bloqueo.
 - **Cuando un agente se atasca,** comenta en el ticket qué intentó y lo deja con la etiqueta de David.
 
@@ -1304,7 +1304,7 @@ Con qué modelo, para empezar. David pidió el ajuste más barato que no pierda 
 | Sesiones de primer plano con David: diseño, especificaciones y los tres primeros tickets del entorno | Fable 5.2 | Alto |
 | Tickets de la puerta de riesgo: permisos, identidad, migraciones y página pública | Fable 5.2 | Alto |
 | El resto de tickets marcados «el más capaz»: entorno, despliegue y consulta sin cobertura | Opus 5.5 | Alto |
-| Tickets marcados «el intermedio»: recorridos y bases del sistema de diseño | Sonnet 5.5 | Medio |
+| Tickets marcados «el intermedio»: recorridos y componentes UI del sistema de diseño | Sonnet 5.5 | Medio |
 | Textos, documentación y tareas menores | Haiku 5.5 | Medio |
 
 - **De dónde sale.** De la guía de modelos que acompaña a Claude Code, con fecha de 3 de noviembre de 2026: en Fable 5.2 recomienda empezar en esfuerzo alto y subir solo donde se mida una mejora, y en Sonnet 5.5, empezar en medio para programar con agentes. Qué modelo rinde mejor en cada tipo de ticket de este proyecto no está medido: lo dirá el registro.
@@ -1362,8 +1362,8 @@ Hecha el 7 de diciembre, con la skill de configuración.
 
 | Semana | Primer plano: David y Fable | Fondo: agentes | Hito |
 |---|---|---|---|
-| Del martes 8 al domingo 13 | Evaluar Penpot. Los tres primeros tickets del entorno. Las tres sesiones de diseño de las bases y el botón de referencia. Las cuentas. La matriz de permisos. El diseño de la identidad y de la hoja | En cuanto se fusiona el primer ticket: los esqueletos de la API, la web y el paquete de bases. Después, el resto del entorno, el despliegue, la prueba de la consulta sin cobertura y las primeras bases | Entorno listo el jueves 10. Esqueleto desplegado el sábado 12 |
-| Del lunes 14 al domingo 20 | El diseño del «se busca», del trato y del resto. Las especificaciones de la página pública, las migraciones y los eventos. La defensa de los permisos | El resto de las bases. La identidad y los permisos. La hoja entera. El «se busca», su página pública y la respuesta. La lista de conciertos | Bases el lunes 14. La hoja cabe el jueves 17 |
+| Del martes 8 al domingo 13 | Evaluar Penpot. Los tres primeros tickets del entorno. Las tres sesiones de diseño de los componentes UI y el botón de referencia. Las cuentas. La matriz de permisos. El diseño de la identidad y de la hoja | En cuanto se fusiona el primer ticket: los esqueletos de la API, la web y el paquete de componentes UI. Después, el resto del entorno, el despliegue, la prueba de la consulta sin cobertura y los primeros componentes UI | Entorno listo el jueves 10. Esqueleto desplegado el sábado 12 |
+| Del lunes 14 al domingo 20 | El diseño del «se busca», del trato y del resto. Las especificaciones de la página pública, las migraciones y los eventos. La defensa de los permisos | El resto de los componentes UI. La identidad y los permisos. La hoja entera. El «se busca», su página pública y la respuesta. La lista de conciertos | Componentes UI el lunes 14. La hoja cabe el jueves 17 |
 | Del lunes 21 al domingo 27, con el 24 y el 25 libres | Las defensas de la página pública y de las migraciones. Las decisiones del martes 22. La revisión manual de accesibilidad. La prueba en dos móviles | El trato entero. El tablón. La consulta sin cobertura. El concierto de ejemplo y el guion de la demo. Los eventos. Las pasadas de accesibilidad y de peso | Del «se busca» al trato el martes 22. Núcleo completo el domingo 27 |
 | Del lunes 28 al jueves 31 | El ensayo de la demo. La decisión sobre el plan de pago de la API. La defensa de los eventos | Solo arreglos | Congelación el lunes 28. Demo el jueves 31 |
 
@@ -1393,11 +1393,11 @@ El esqueleto desplegado:
 |---|---|---|---|
 | S1 | Esqueleto de la API. ∥ | Una ruta que lee de PostgreSQL, con las tres zonas, la primera migración con su vuelta atrás, su prueba de integración y el contrato guardado | E1 |
 | S2 | Esqueleto de la web | Una página pública y una pantalla con sesión de ejemplo que leen de la API a través del dominio de la web, con los tipos generados del contrato | S1 |
-| S3 | Paquete de bases y tokens, vacío y conectado. ∥ | Un token de ejemplo llega del fichero de tokens a una propiedad de CSS que la web usa, en los dos temas | E1 |
+| S3 | Paquete de componentes UI y tokens, vacío y conectado. ∥ | Un token de ejemplo llega del fichero de tokens a una propiedad de CSS que la web usa, en los dos temas | E1 |
 | S4 | Despliegue continuo con prueba de humo | Al fusionar, la CI despliega la web y la API, y una prueba comprueba lo desplegado | S2, E3, D4 |
 | S5 | Prueba temprana de la consulta sin cobertura | Los cuatro casos probados sobre lo desplegado, con el resultado escrito: recargar, navegar, tras un despliegue y en un iPhone | S4 |
 
-Las bases del sistema de diseño. Cada una entrega el componente con una historia por estado, sus pruebas de interacción y de accesibilidad, y los dos temas:
+Los componentes UI del sistema de diseño. Cada ticket entrega el componente con una historia por estado, sus pruebas de interacción y de accesibilidad, y los dos temas:
 
 | Id | Ticket | Bloqueado por |
 |---|---|---|
@@ -1467,7 +1467,7 @@ Llevan la etiqueta `ready-for-human`. La fecha es la de terminarlos.
 | D3 | Sesión de diseño 1: los tokens, el botón y el enlace. Aprobar su foto | Miércoles 9 |
 | D4 | Crear las cuentas de Vercel, Render, Neon y Gmail, y guardar sus secretos | Jueves 10 |
 | D5 | Sesión de diseño 2: la etiqueta de estado, la fila, el dato y el aviso. Aprobar sus fotos | Jueves 10 |
-| D6 | Probar un agente en la nube con una base | Jueves 10 |
+| D6 | Probar un agente en la nube con un componente UI | Jueves 10 |
 | D7 | Revisar la tabla de nombres en inglés del glosario | Viernes 11 |
 | D8 | Sesión de diseño 3: los formularios, la barra de página y los pictogramas. Aprobar sus fotos | Viernes 11 |
 | D9 | La matriz de permisos: la sesión con Fable, la revisión y el cambio a mano | Sábado 12 |
@@ -1509,7 +1509,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 |---|---|
 | Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56 |
 | Esqueleto | S1 #21, S2 #28, S3 #22, S4 #38, S5 #43 |
-| Bases | B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
+| Componentes UI | B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
 | Identidad y permisos | I1 #29, I2 #59, I3 #55 |
 | Hoja | H1 #61, H2 #62, H3 #63, H4 #66, H5 #64 |
 | «Se busca» | Q1 #65, Q2 #67, Q3 #70, Q4 #71 |
@@ -1522,7 +1522,7 @@ Lo primero, el martes 8:
 1. David hace público el repositorio (#7).
 2. David y Fable evalúan Penpot (#8).
 3. David y Fable hacen el primer ticket del entorno (#6).
-4. Al fusionarlo quedan libres los dos primeros tickets de fondo: el esqueleto de la API (#21) y el paquete de bases (#22).
+4. Al fusionarlo quedan libres los dos primeros tickets de fondo: el esqueleto de la API (#21) y el paquete de componentes UI (#22).
 
 Hoy no hay ningún ticket de agente libre: todos dependen de ese primer ticket del entorno.
 
@@ -1538,7 +1538,7 @@ Ordenados por lo que pueden costar.
 | La semana del 14 es la más cargada para David | Diseño casi a diario, tres especificaciones y una defensa | Las defensas no bloquean la demo, y las consultas de eventos son lo primero que se aplaza |
 | La API gratuita tarda en torno a un minuto en despertar | El plan gratuito del proveedor | Las tres medidas que lo tapan, y el plan de pago como decisión del lunes 28 |
 | El correo sale de una cuenta de Gmail | No hay dominio propio | Basta para la demo. Puede acabar en correo no deseado, y Google no recomienda las contraseñas de aplicación |
-| Solo caben dos agentes a la vez en la máquina de David | Tiene 8 GB de memoria | Probar la nube con una base, el viernes 11 |
+| Solo caben dos agentes a la vez en la máquina de David | Tiene 8 GB de memoria | Probar la nube con un componente UI, el viernes 11 |
 | Nada impide por norma un push a `main` hasta que el repositorio sea público y estén los hooks | El plan gratuito de GitHub en un repositorio privado | Son los dos primeros pasos del martes 8 |
 | Varias piezas del stack acaban de cambiar de versión mayor | TypeScript 7, Storybook 11, Vitest 5 y PostgreSQL 19 | El primer ticket del entorno comprueba juntas las versiones elegidas |
 | Las especificaciones las escribe un agente | David cambió quién las escribe | Su cambio a mano antes de aprobar cada una, y las cuatro defensas sin agente |
@@ -1584,7 +1584,7 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 43 | ¿Se empieza a diseñar con el plan gratuito de Figma, y solo se paga un mes si se toca un límite? | Sí. Los tokens mandan desde el repositorio, y el segundo tema se fotografía cambiando los valores de las variables | «De momento parece buena idea para salir del paso». Y corrigió la dirección: los tokens deberían ir de Figma al repositorio. Fable le dio la razón. Pidió un plan B y un plan C, y preguntó si existe «un Figma para pobres, o estudiantes» |
 | 44 | ¿El plan B es Penpot, probado media hora antes de necesitarlo, y el plan C son prototipos en código? | Sí. Penpot es gratuito, sin límite de llamadas y con temas de verdad. Paper y pen.dev limitan demasiado en su plan gratuito. El plan de estudiantes de Figma exige estar matriculado | Pendiente. No está matriculado en nada. Le preocupa quedarse sin llamadas enseguida, y pide que dibuje Fable: él dirige. Autorizó terminar la prueba de aguante, y Figma cortó en la llamada 21. La pregunta se rehízo: pagar un mes de Figma, o Penpot. Respuesta: «no vamos a pagar por diseñar: hay que evaluar Penpot, no solo a nivel funcional sino también su migrabilidad a Figma, si cambiásemos de opinión» |
 | 45 | ¿Se evalúa Penpot en primer plano con una prueba de 45 minutos, y si no pasa se diseña con prototipos en código? | Sí. Seis comprobaciones; las que deciden son ver lo dibujado y aguantar 40 llamadas. Migrar a Figma sería redibujar desde la foto del contrato, no convertir | «Sí, mañana» |
-| 46 | ¿Son estas las doce bases, con el botón como componente de referencia y este orden de diseño? | Sí. Entran solo las que pide una pantalla del núcleo y ninguna sabe nada del dominio. Se quedan fuera el diálogo modal, el aviso que desaparece solo y el esqueleto animado | «OK». Y preguntó qué hace falta de él |
+| 46 | ¿Son estos los doce componentes UI, con el botón como componente de referencia y este orden de diseño? | Sí. Entran solo los que pide una pantalla del núcleo y ninguno sabe nada del dominio. Se quedan fuera el diálogo modal, el aviso que desaparece solo y el esqueleto animado | «OK». Y preguntó qué hace falta de él |
 | 47 | ¿Se hace público el repositorio ya? | Sí. Da gratis las reglas que impiden un push a `main` y minutos de CI sin límite. Los documentos ya se escriben para ser públicos | «Ok, público». El repaso del historial encontró versiones antiguas con lo que David pidió retirar el 6 de diciembre |
 | 48 | ¿Se crea un repositorio público nuevo con el historial limpio, y el actual se queda privado como archivo? | Sí. Reescribir el historial en el repositorio actual no basta, porque la primera PR conserva sus commits. Los tickets aún no están publicados, así que no se pierde nada | No: «esos datos me dan igual si se hacen públicos». El repositorio se hace público como está |
 | 49 | ¿Los tres primeros tickets del entorno se hacen en primer plano, con David, y el resto ya los hacen agentes de fondo? | Sí. Son la estructura con `AGENTS.md`, los hooks con las reglas de rama, y la CI mínima con sus guardas. Son las reglas que vigilan todo lo demás, y todavía no hay nada que vigile a quien las escribe | «Sí, lo compro» |
