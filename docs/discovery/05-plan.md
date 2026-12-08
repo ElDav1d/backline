@@ -1299,12 +1299,17 @@ Lo que comprueba la CI en cada PR:
 
 Con qué modelo, para empezar. David pidió el ajuste más barato que no pierda calidad, así que esto es un punto de partida que el registro corrige:
 
-| Tipo de ticket | Modelo de partida |
-|---|---|
-| Entorno, permisos, identidad y migraciones | El más capaz |
-| Recorridos, del SQL a la pantalla | El intermedio |
-| Bases del sistema de diseño, desde su foto | El intermedio |
-| Textos, documentación y tareas menores | El pequeño |
+| Trabajo | Modelo de partida | Esfuerzo |
+|---|---|---|
+| Sesiones de primer plano con David: diseño, especificaciones y los tres primeros tickets del entorno | Fable 5.2 | Alto |
+| Tickets de la puerta de riesgo: permisos, identidad, migraciones y página pública | Fable 5.2 | Alto |
+| El resto de tickets marcados «el más capaz»: entorno, despliegue y consulta sin cobertura | Opus 5.5 | Alto |
+| Tickets marcados «el intermedio»: recorridos y bases del sistema de diseño | Sonnet 5.5 | Medio |
+| Textos, documentación y tareas menores | Haiku 5.5 | Medio |
+
+- **De dónde sale.** De la guía de modelos que acompaña a Claude Code, con fecha de 3 de noviembre de 2026: en Fable 5.2 recomienda empezar en esfuerzo alto y subir solo donde se mida una mejora, y en Sonnet 5.5, empezar en medio para programar con agentes. Qué modelo rinde mejor en cada tipo de ticket de este proyecto no está medido: lo dirá el registro.
+- **Cuánto gasta cada uno.** Por precio de la API, Fable 5.2 cuesta el doble que Opus 5.5 y cuatro veces lo que Sonnet 5.5. Sin comprobar cómo pesa cada modelo en los límites de la suscripción de David.
+- **La regla para bajar:** si un tipo de ticket sale verde a la primera varias veces seguidas, baja un escalón. Si vuelve a David, sube.
 
 ### El registro de ejecuciones
 
