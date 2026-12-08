@@ -210,7 +210,6 @@ David los aceptó «como punto de partida» en la pregunta 24. Si caben lo dice 
 | Tickets publicados | Martes 8 | La especificación y los tickets están en GitHub Issues |
 | Entorno listo | Jueves 10 | Una sesión de fondo abre sola un PR con la CI en verde, en TypeScript y en Python |
 | Esqueleto desplegado | Sábado 12 | Una dirección pública con web, API y base de datos. La migración la aplica el pipeline |
-| Componentes UI del sistema de diseño | Lunes 14 | Tokens en dos capas con los dos temas, y los primeros componentes con sus historias |
 | La hoja cabe | Jueves 17 | Crear la hoja, las bandas, las piezas, quién pone cada una y la lista de carga |
 | Del «se busca» al trato | Martes 22 | Publicar, responder sin identificarse, elegir, identificarse y cerrar |
 | Núcleo completo | Domingo 27 | Reconfirmación, resultado, lista de conciertos, sin cobertura y el concierto de ejemplo |
@@ -226,7 +225,7 @@ Es el reparto de la pregunta 24. El definitivo sale del desglose de tickets.
 
 | Semana | Vía de fondo: agentes | Primer plano: David y Fable |
 |---|---|---|
-| Del 7 al 13 | Entorno de agentes, CI, esqueleto y despliegue | Cerrar esta sesión, cuentas de alojamiento, prueba de Figma, tokens y primeros componentes |
+| Del 7 al 13 | Entorno de agentes, CI, esqueleto y despliegue | Cerrar esta sesión, cuentas de alojamiento, prueba de Figma, tokens y diseño de los componentes UI |
 | Del 14 al 20 | Paquete del sistema de diseño, API de la hoja y del «se busca», pantallas de la hoja | Diseño de la hoja, del «se busca» y del trato. Tickets de David. Revisión de PRs |
 | Del 21 al 27 | Trato, reconfirmación, resultado, lista de conciertos y consulta sin cobertura | Diseño de lo que quede y de la tarjeta del «se busca» |
 | Del 28 al 31 | Solo arreglos | Accesibilidad con teclado y lector de pantalla, ensayo y demo |
@@ -251,7 +250,7 @@ Propuesta de Fable, que David aceptó «de momento» en la pregunta 27. Todas la
 |---|---|---|---|
 | Entorno de agentes | Monorepo, `AGENTS.md`, formato, lint, tipos y tests en los dos lenguajes, hooks, CI, guardas, lanzador de sesiones y registro. Con la condición del servidor: protección de las especificaciones, tests de mutación sobre la autorización y ensayo de cada migración con su vuelta atrás | 9 | 3, la revisión a fondo de hooks y permisos |
 | Esqueleto desplegado | API, web y paquete de diseño vacíos pero conectados, base de datos, despliegue desde la CI | 5 | 2, cuentas y secretos |
-| Componentes UI del sistema de diseño | Tokens en dos capas con dos temas y unos once componentes | 12 | 10 de diseño y del componente de referencia |
+| Componentes UI del sistema de diseño | Tokens en dos capas con dos temas y unos once componentes. Sin ticket propio desde el 8 de diciembre: cada componente nace dentro del ticket de la pantalla que lo usa | 0 | 10 de diseño |
 | Identidad y autorización | Comprobar la identidad, sesiones y permisos sobre cada hoja y cada trato, contra la matriz de autorización | 3 | En «Especificaciones del servidor» |
 | 1. Hoja del concierto | Crear la hoja, bandas, piezas, quién pone cada una, «nos vale» o «traemos lo nuestro», lista de carga y vista del día | 5 | 2,5 de diseño |
 | 2 y 3. «Se busca» y respuesta | Publicar con fecha límite y plan B, página pública con vista previa, responder sin identificarse | 4 | 1,5 de diseño |
@@ -264,7 +263,7 @@ Propuesta de Fable, que David aceptó «de momento» en la pregunta 27. Todas la
 | Eventos | Una tabla de eventos y tres consultas. Puerta de aprendizaje: se puede aplazar | 1 | En «Especificaciones del servidor» |
 | Especificaciones del servidor | La matriz de autorización, las migraciones con datos, lo que enseña la página pública, los resultados de las consultas de eventos y los mutantes vivos de la autorización. Las escribe Fable en primer plano y las revisa David | 0 | De 4 a 6 |
 | Decisiones abiertas con fecha | Textos, nombres y plazos por defecto | 0 | 3 |
-| **Total** | | **Unos 48** | **Unas 55** |
+| **Total** | | **Unos 36** | **Unas 55** |
 
 - **Las horas de David caben.** 55 horas, y 72 con un 30 % de imprevistos, frente a las 105 que dan 21 días a 5 horas.
 - **La condición del servidor cambia el reparto.** David pasa de escribir cuatro o cinco tickets de Python, que Fable había supuesto en 16 horas, a revisar las especificaciones que escribe Fable, entre 4 y 6. A cambio hay cinco tickets de agente más: tres de entorno, uno de autorización y uno de eventos.
@@ -883,7 +882,7 @@ Decidido en la pregunta 25. David: «me parece ok».
 
 - **Lo implementan los agentes,** desde la foto del contrato y las historias de Storybook.
 - **David dirige y revisa.** Dirige el diseño, aprueba cada foto del contrato, revisa cada PR de interfaz y hace la revisión de accesibilidad con teclado y lector de pantalla.
-- **Una excepción: el componente de referencia.** El primer componente del paquete se hace en primer plano, con David. Fija el patrón que los agentes copian en los demás: cómo consume los tokens semánticos, cómo queda abierto a la extensión sin abstraer de más y cómo es una historia por estado con sus tests.
+- **El patrón de los componentes UI es su ciclo,** escrito en `docs/agents/testing/web/ui-component-unit-tests.md`. La primera pantalla, #59, es el ejemplo de referencia. Ya no hay un componente de referencia hecho en primer plano: lo sustituyó la pregunta 52. Está en «Los componentes UI del sistema de diseño».
 - **Por qué la asimetría con Python.** En el front David juzga en minutos lo que entrega un agente. En Python todavía no, y revisar lo que no sabría escribir ni se lo enseña ni le deja defenderlo.
 
 ### El servidor
@@ -1102,7 +1101,7 @@ Comprobado el 7 de diciembre en la página de cada producto:
 
 ### Los componentes UI del sistema de diseño
 
-Decidido en la pregunta 46. David: «OK». Hasta el 8 de diciembre se llamaban «bases»: de ahí los identificadores B1 a B12 de los tickets. Dos reglas ordenan la lista:
+Decididos en la pregunta 46. David: «OK». Hasta el 8 de diciembre se llamaban «bases»: de ahí los identificadores B1 a B12. Son el inventario de lo que se diseña, no una lista de tickets: la pregunta 52 quitó el ticket propio de cada uno. Dos reglas ordenan la lista:
 
 - **Un componente UI entra solo si lo pide una pantalla del núcleo.** Ninguno «por si acaso».
 - **Un componente UI no sabe nada del dominio.** No conoce tratos ni piezas. Lo que junta componentes UI para enseñar un trato es una vista de su recorrido, y vive allí.
@@ -1124,9 +1123,33 @@ Antes de los componentes UI van los cimientos: los tokens, en dos capas y dos te
 | 11 | Dato con su rótulo | La hora, la dirección y el teléfono, en grande, en la vista del día y en el trato | |
 | 12 | Barra de página | La cabecera con volver y, abajo, las acciones al alcance del pulgar | Con una acción y con dos |
 
-- **Son doce, como en la estimación del bloque 2.** Cada uno es un ticket de agente, con su foto del contrato delante.
-- **El componente de referencia es el botón.** Es el que se hace en primer plano con David. Tiene todos los estados, se prueba su interacción y lo usan todas las pantallas.
+- **Son doce.** Se diseñan en las sesiones de diseño 1, 2 y 3 (#20, #26 y #27), que dejan sus fichas en la foto del contrato antes de que nadie implemente. Diseñar por adelantado no rompe la regla de no construir lo que no se necesita: diseñarlo no es implementarlo.
 - **La etiqueta de estado recibe la palabra y la forma desde fuera.** Qué palabra corresponde a cada estado de un trato lo decide el recorrido, no el componente UI.
+
+#### El ciclo de un componente UI
+
+Decidido en la pregunta 52. El ciclo completo, con sus pruebas, está en [`docs/agents/testing/web/ui-component-unit-tests.md`](../agents/testing/web/ui-component-unit-tests.md). En corto:
+
+1. **Se diseña,** y su ficha queda en la foto del contrato.
+2. **Nace en la vista de la primera pantalla que lo necesita,** con la prueba de pantalla primero.
+3. **Se extrae a `packages/ui`,** con pruebas unitarias primero, solo con lo que esa pantalla usa y con la prueba de pantalla en verde.
+4. **En la pantalla siguiente,** si se comporta igual se usa desde el paquete. Si necesita un comportamiento más, se copia a la vista la versión del paquete, se amplía ahí y después se unen las dos versiones en el paquete, con las pruebas de pantalla afectadas en verde.
+
+Cuatro precisiones que David aceptó:
+
+- **La extracción va en el mismo ticket que la pantalla,** como paso de reordenar.
+- **La copia no sale del ticket.** Al terminar hay una sola versión, en el paquete.
+- **Un estado diseñado que ninguna pantalla usa todavía no está en el componente.**
+- **Las historias se escriben al extraer,** junto con las pruebas unitarias.
+
+Qué cambia en los tickets:
+
+- **Un componente UI ya no tiene ticket propio.** Los doce tickets, #39 y #44 a #54, se cerraron el 8 de diciembre. Sus criterios propios están copiados en los tickets de las sesiones de diseño (#20, #26 y #27), camino de la ficha de cada componente.
+- **Lo que le falta a cada componente no lo lleva un ticket.** Lo dice la comprobación del ticket de Storybook (#25, E6): compara por nombre las historias con los estados de la ficha, falla si una historia no tiene su estado en la ficha y lista, sin fallar, los estados de la ficha que todavía no tienen historia.
+- **Las cinco pantallas no esperan a ningún ticket de componente.** Las fichas están fusionadas antes de la primera pantalla: #59 espera al #33, y este a #26 y #27, que esperan al #20. Las cinco van en cadena (#59, #61, #62, #63, #66), así que no corren dos a la vez.
+- **El patrón que iba a dejar escrito el botón (#39) es este ciclo.** La primera pantalla, #59, es el ejemplo de referencia.
+- **Riesgo aceptado: la #59 crece.** Hace nacer el botón, el campo de texto y el aviso, con sus pruebas unitarias, sus historias y la lectura de sus nodos, y puede no caber en una sesión. Es la ejecución que se mide, con vueltas, retrabajo y tokens en el registro de ejecuciones. Si no cabe, se parte entonces.
+
 
 Lo que se queda fuera, y por qué:
 
@@ -1145,7 +1168,7 @@ El orden de diseño:
 | Sesión | Qué se diseña | Para qué va primero |
 |---|---|---|
 | 0 | La evaluación de la herramienta | Sin ella no hay sesión 1 |
-| 1 | Los tokens en los dos temas, con el contraste medido, y el botón y el enlace | Todo lo demás se enlaza a los tokens, y el botón es la referencia |
+| 1 | Los tokens en los dos temas, con el contraste medido, y el botón y el enlace | Todo lo demás se enlaza a los tokens, y el botón lo usan todas las pantallas |
 | 2 | La etiqueta de estado, la fila de lista, el dato y el aviso | Son lo que pide la hoja, que es el primer recorrido |
 | 3 | El campo, el selector, las opciones, la fecha y hora, la barra de página y los pictogramas | Los formularios |
 | Después | Las pantallas, recorrido a recorrido: la hoja, el «se busca» con su respuesta y su tarjeta, el trato, la identidad, la lista de conciertos, el tablón y la consulta sin cobertura | En el orden de los hitos |
@@ -1171,7 +1194,7 @@ Es lo que queda en el repositorio de cada cosa diseñada, y es lo único que lee
 - **No depende de la herramienta.** Es lo que permite cambiar de herramienta de diseño, o migrar a Figma, sin tocar el código.
 - **Aprobarla es fusionar su PR.** Esa PR solo toca la carpeta de diseño. Es un ticket de David, y bloquea el ticket de interfaz que la necesita: sin prototipo no hay código.
 - **Un agente no puede cambiarla.** Tiene la misma protección que las especificaciones.
-- **Cada estado de la ficha tiene su historia en Storybook.** Una comprobación compara las dos listas por nombre. El detalle es del bloque 7.
+- **Cada historia de Storybook tiene su estado en la ficha.** Una comprobación compara las dos listas por nombre y falla si una historia no está en la ficha. Los estados de la ficha que aún no tienen historia los lista sin fallar. El detalle es del bloque 7.
 - **La comparación visual la hace David,** en la PR de interfaz, con la captura de la historia junto a la de la foto. No se automatiza: la herramienta de diseño y el navegador no pintan igual, píxel a píxel.
 
 ### La evaluación de Penpot
@@ -1307,7 +1330,7 @@ Lo que comprueba la CI en cada PR:
 
 | Parte | Comprobaciones |
 |---|---|
-| Web | Formato. Lint, con las reglas de importación entre capas, sin ficheros `utils`, sin textos escritos dentro de un componente y con las pruebas localizando por rol. Tipos. Pruebas unitarias y de pantalla. Las de Storybook, con interacción y accesibilidad. Que cada estado de una ficha tenga su historia. La compilación, y el peso del JavaScript contra un tope |
+| Web | Formato. Lint, con las reglas de importación entre capas, sin ficheros `utils`, sin textos escritos dentro de un componente y con las pruebas localizando por rol. Tipos. Pruebas unitarias y de pantalla. Las de Storybook, con interacción y accesibilidad. Que cada historia tenga su estado en la ficha, con la lista, sin fallar, de los estados de la ficha que aún no tienen historia. La compilación, y el peso del JavaScript contra un tope |
 | Servidor | Formato y lint. Tipos. La regla de importación entre zonas. Pruebas unitarias y de integración contra PostgreSQL. El ensayo de cada migración, de ida y de vuelta. Las especificaciones ejecutables. Los mutantes del módulo de permisos, si la PR lo toca |
 | Las dos | Que el contrato OpenAPI guardado es el que genera el código, y los tipos de la web, los que salen de él. Los sinónimos prohibidos del glosario. Que nadie ha tocado una carpeta protegida fuera de su tipo de PR. Que ninguna prueba se ha desactivado |
 
@@ -1321,7 +1344,7 @@ Lo que comprueba la CI en cada PR:
 - **Quién los lanza:** la sesión de primer plano, al empezar cada día. Mira qué tickets están listos y sin bloqueos, y lanza hasta el tope.
 - **Cuántos a la vez:** dos en la máquina de David para empezar, que tiene 8 GB. En los primeros tickets se miden la memoria y los tiempos, y se sube si aguanta. David pidió tantos como permitan el hardware y el plan.
 - **PostgreSQL:** una sola instancia en Docker, con una base de datos por copia de trabajo.
-- **La nube se prueba pronto,** con un ticket que no necesite base de datos: un componente UI del sistema de diseño. Si funciona, los doce componentes UI corren allí en paralelo y no gastan la máquina. Sin comprobar: que esas sesiones tengan Docker y un navegador para las pruebas.
+- **La nube se prueba pronto,** con el primer ticket de agente que esté listo (D6, #40). Detrás hay una regla de David: «todos los tickets que no necesiten de mi toma de decisiones activamente deberían ser susceptibles de hacerse en la nube». Qué tickets corren en la nube y cuáles en la máquina de David es la decisión de ese ticket. Qué tiene que tener una sesión en la nube para eso es una propuesta sin decidir ni comprobar: PostgreSQL, un navegador, la herramienta de diseño conectada y cómo escribirse con otra sesión.
 - **Los puntos de choque** entre tickets paralelos son las migraciones y el contrato OpenAPI. Solo un ticket con migración está en marcha a la vez, y eso se escribe como bloqueo.
 - **Cuando un agente se atasca,** comenta en el ticket qué intentó y lo deja con la etiqueta de David.
 
@@ -1332,7 +1355,7 @@ Con qué modelo, para empezar. David pidió el ajuste más barato que no pierda 
 | Sesiones de primer plano con David: diseño, especificaciones y los tres primeros tickets del entorno | Fable 5.2 | Alto |
 | Tickets de la puerta de riesgo: permisos, identidad, migraciones y página pública | Fable 5.2 | Alto |
 | El resto de tickets marcados «el más capaz»: entorno, despliegue y consulta sin cobertura | Opus 5.5 | Alto |
-| Tickets marcados «el intermedio»: recorridos y componentes UI del sistema de diseño | Sonnet 5.5 | Medio |
+| Tickets marcados «el intermedio»: recorridos, con los componentes UI que nacen en ellos | Sonnet 5.5 | Medio |
 | Textos, documentación y tareas menores | Haiku 5.5 | Medio |
 
 - **De dónde sale.** De la guía de modelos que acompaña a Claude Code, con fecha de 3 de noviembre de 2026: en Fable 5.2 recomienda empezar en esfuerzo alto y subir solo donde se mida una mejora, y en Sonnet 5.5, empezar en medio para programar con agentes. Qué modelo rinde mejor en cada tipo de ticket de este proyecto no está medido: lo dirá el registro.
@@ -1390,8 +1413,8 @@ Hecha el 7 de diciembre, con la skill de configuración.
 
 | Semana | Primer plano: David y Fable | Fondo: agentes | Hito |
 |---|---|---|---|
-| Del martes 8 al domingo 13 | Evaluar Penpot. Los tres primeros tickets del entorno. Las tres sesiones de diseño de los componentes UI y el botón de referencia. Las cuentas. La matriz de permisos. El diseño de la identidad y de la hoja | En cuanto se fusiona el primer ticket: los esqueletos de la API, la web y el paquete de componentes UI. Después, el resto del entorno, el despliegue, la prueba de la consulta sin cobertura y los primeros componentes UI | Entorno listo el jueves 10. Esqueleto desplegado el sábado 12 |
-| Del lunes 14 al domingo 20 | El diseño del «se busca», del trato y del resto. Las especificaciones de la página pública, las migraciones y los eventos. La defensa de los permisos | El resto de los componentes UI. La identidad y los permisos. La hoja entera. El «se busca», su página pública y la respuesta. La lista de conciertos | Componentes UI el lunes 14. La hoja cabe el jueves 17 |
+| Del martes 8 al domingo 13 | Evaluar Penpot. Los tres primeros tickets del entorno. Las tres sesiones de diseño de los componentes UI. Las cuentas. La matriz de permisos. El diseño de la identidad y de la hoja | En cuanto se fusiona el primer ticket: los esqueletos de la API, la web y el paquete de componentes UI. Después, el resto del entorno, el despliegue y la prueba de la consulta sin cobertura | Entorno listo el jueves 10. Esqueleto desplegado el sábado 12 |
+| Del lunes 14 al domingo 20 | El diseño del «se busca», del trato y del resto. Las especificaciones de la página pública, las migraciones y los eventos. La defensa de los permisos | La identidad y los permisos. La hoja entera. El «se busca», su página pública y la respuesta. La lista de conciertos | La hoja cabe el jueves 17 |
 | Del lunes 21 al domingo 27, con el 24 y el 25 libres | Las defensas de la página pública y de las migraciones. Las decisiones del martes 22. La revisión manual de accesibilidad. La prueba en dos móviles | El trato entero. El tablón. La consulta sin cobertura. El concierto de ejemplo y el guion de la demo. Los eventos. Las pasadas de accesibilidad y de peso | Del «se busca» al trato el martes 22. Núcleo completo el domingo 27 |
 | Del lunes 28 al jueves 31 | El ensayo de la demo. La decisión sobre el plan de pago de la API. La defensa de los eventos | Solo arreglos | Congelación el lunes 28. Demo el jueves 31 |
 
@@ -1399,7 +1422,7 @@ En todo momento hay trabajo de fondo que no depende del primer plano, salvo la m
 
 ### Los tickets de agente
 
-Son 51. «PP» quiere decir que se hace en primer plano. «∥» quiere decir que puede ir en paralelo con los de su grupo.
+Son 39. «PP» quiere decir que se hace en primer plano. «∥» quiere decir que puede ir en paralelo con los de su grupo.
 
 El entorno:
 
@@ -1410,7 +1433,7 @@ El entorno:
 | E3 | CI mínima con sus guardas. PP | Cada PR pasa formato, lint, tipos y pruebas de la parte que toca, y se rechaza si toca una carpeta protegida | E1 |
 | E4 | Lanzador de agentes y registro de ejecuciones | Un comando que, dado un ticket, crea la copia de trabajo y la rama, lanza el agente y apunta la ejecución | E2 |
 | E5 | Ejecutor de especificaciones y su protección | Una tabla de ejemplo se ejecuta como pruebas. La CI exige el commit de David en una PR de especificación | E3, S1 |
-| E6 | Storybook con pruebas de interacción y de accesibilidad | Una historia de ejemplo pasa sus pruebas en la CI, y se comprueba que cada estado de una ficha tiene su historia | E3, S3 |
+| E6 | Storybook con pruebas de interacción y de accesibilidad | Una historia de ejemplo pasa sus pruebas en la CI, y una comprobación compara por nombre las historias con los estados de la ficha: falla si una historia no tiene su estado en la ficha y lista, sin fallar, los estados de la ficha que aún no tienen historia | E3, S3 |
 | E7 | Textos fuera de los componentes | Los textos viven en un fichero por idioma, y el lint rechaza un texto escrito dentro de un componente | S2 |
 | E8 | Guardas de arquitectura y de vocabulario | La CI rechaza una importación entre capas que no toca, un fichero `utils`, una prueba que no localiza por rol y un sinónimo prohibido del glosario | S1, S2, D7 |
 | E9 | Mutantes: los permisos en la PR, el dominio de noche | Una PR que toca los permisos pasa sus mutantes. Una pasada nocturna abre un ticket si sobrevive uno nuevo | I3 |
@@ -1425,31 +1448,24 @@ El esqueleto desplegado:
 | S4 | Despliegue continuo con prueba de humo | Al fusionar, la CI despliega la web y la API, y una prueba comprueba lo desplegado | S2, E3, D4 |
 | S5 | Prueba temprana de la consulta sin cobertura | Los cuatro casos probados sobre lo desplegado, con el resultado escrito: recargar, navegar, tras un despliegue y en un iPhone | S4 |
 
-Los componentes UI del sistema de diseño. Cada ticket entrega el componente con una historia por estado, sus pruebas de interacción y de accesibilidad, y los dos temas:
-
-| Id | Ticket | Bloqueado por |
-|---|---|---|
-| B3 | Botón y enlace. PP: es la referencia | E6, D3 |
-| B1, B2 | Texto y estructura de página. Pictogramas. ∥ | B3, y D3 o D8 |
-| B8, B9, B10, B11 | Etiqueta de estado. Fila de lista. Aviso. Dato con su rótulo. ∥ | B3, D5 |
-| B4, B5, B6, B7, B12 | Campo de texto. Selector. Opciones. Fecha y hora. Barra de página. ∥ | B3, D8 |
+Los doce tickets de componentes UI del sistema de diseño (B1 a B12: #39 y #44 a #54) se cerraron el 8 de diciembre. Un componente UI nace en la pantalla que lo usa y sube al paquete en el mismo ticket (pregunta 52).
 
 La identidad y los permisos:
 
 | Id | Ticket | Qué entrega | Bloqueado por |
 |---|---|---|---|
 | I1 | Identificarse por correo, en el servidor | Pedir el código, comprobarlo, abrir sesión y cerrarla. El correo sale por un adaptador, y en las pruebas no se envía nada | S1 |
-| I2 | Identificarse por correo, en la pantalla | Una persona escribe su correo, recibe el enlace y el código y entra | I1, E7, B3, B4, B10, D10 |
+| I2 | Identificarse por correo, en la pantalla | Una persona escribe su correo, recibe el enlace y el código y entra | I1, E7, D10 |
 | I3 | Los permisos según la matriz | La matriz aprobada pasa entera, contra la regla y contra las rutas | I1, E5, D9 |
 
 La hoja del concierto:
 
 | Id | Ticket | Qué entrega | Bloqueado por |
 |---|---|---|---|
-| H1 | Crear una hoja y abrirla por su enlace | Quien organiza crea la hoja con el día, la sala, la dirección, el contacto, los horarios y las bandas. Cualquiera con el enlace la abre | I2, I3, B7, B12, D7, D10 |
-| H2 | Las piezas de la hoja | Se añaden piezas con sus especificaciones y quién pone cada una. Cada pieza enseña su estado | H1, B5, B8, B9 |
-| H3 | «Nos vale» o «traemos lo nuestro» | Alguien de una banda dice quién es y decide, pieza a pieza, sin identificarse | H2, B6 |
-| H4 | La lista de carga y la vista del día | Cada banda ve qué carga. El día del concierto se ve qué se carga, adónde se va, a qué hora y a quién se llama | H3, B11 |
+| H1 | Crear una hoja y abrirla por su enlace | Quien organiza crea la hoja con el día, la sala, la dirección, el contacto, los horarios y las bandas. Cualquiera con el enlace la abre | I2, I3, D7, D10 |
+| H2 | Las piezas de la hoja | Se añaden piezas con sus especificaciones y quién pone cada una. Cada pieza enseña su estado | H1 |
+| H3 | «Nos vale» o «traemos lo nuestro» | Alguien de una banda dice quién es y decide, pieza a pieza, sin identificarse | H2 |
+| H4 | La lista de carga y la vista del día | Cada banda ve qué carga. El día del concierto se ve qué se carga, adónde se va, a qué hora y a quién se llama | H3 |
 | H5 | Copiar una hoja anterior. ∥ | Una hoja nueva parte de las bandas y las piezas de otra | H2 |
 
 El «se busca»:
@@ -1495,7 +1511,7 @@ Llevan la etiqueta `ready-for-human`. La fecha es la de terminarlos.
 | D3 | Sesión de diseño 1: los tokens, el botón y el enlace. Aprobar su foto | Miércoles 9 |
 | D4 | Crear las cuentas de Vercel, Render, Neon y Gmail, y guardar sus secretos | Jueves 10 |
 | D5 | Sesión de diseño 2: la etiqueta de estado, la fila, el dato y el aviso. Aprobar sus fotos | Jueves 10 |
-| D6 | Probar un agente en la nube con un componente UI | Jueves 10 |
+| D6 | Agentes: probar una sesión en la nube con un ticket de agente | Jueves 10 |
 | D7 | Revisar la tabla de nombres en inglés del glosario | Viernes 11 |
 | D8 | Sesión de diseño 3: los formularios, la barra de página y los pictogramas. Aprobar sus fotos | Viernes 11 |
 | D9 | La matriz de permisos: la sesión con Fable, la revisión y el cambio a mano | Sábado 12 |
@@ -1537,7 +1553,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 |---|---|
 | Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56 |
 | Esqueleto | S1 #21, S2 #28, S3 #22, S4 #38, S5 #43 |
-| Componentes UI | B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
+| Componentes UI | Sin tickets: se cerraron el 8 de diciembre. B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
 | Identidad y permisos | I1 #29, I2 #59, I3 #55 |
 | Hoja | H1 #61, H2 #62, H3 #63, H4 #66, H5 #64 |
 | «Se busca» | Q1 #65, Q2 #67, Q3 #70, Q4 #71 |
@@ -1565,7 +1581,7 @@ Ordenados por lo que pueden costar.
 | La semana del 14 es la más cargada para David | Diseño casi a diario, tres especificaciones y una defensa | Las defensas no bloquean la demo, y las consultas de eventos son lo primero que se aplaza |
 | La API gratuita tarda en torno a un minuto en despertar | El plan gratuito del proveedor | Las tres medidas que lo tapan, y el plan de pago como decisión del lunes 28 |
 | El correo sale de una cuenta de Gmail | No hay dominio propio | Basta para la demo. Puede acabar en correo no deseado, y Google no recomienda las contraseñas de aplicación |
-| Solo caben dos agentes a la vez en la máquina de David | Tiene 8 GB de memoria | Probar la nube con un componente UI, el viernes 11 |
+| Solo caben dos agentes a la vez en la máquina de David | Tiene 8 GB de memoria | Probar la nube con el primer ticket de agente que esté listo (#40), el viernes 11 |
 | Nada impide por norma un push a `main` hasta que el repositorio sea público y estén los hooks | El plan gratuito de GitHub en un repositorio privado | Son los dos primeros pasos del martes 8 |
 | Varias piezas del stack acaban de cambiar de versión mayor | TypeScript 7, Storybook 11, Vitest 5 y PostgreSQL 19 | El primer ticket del entorno comprueba juntas las versiones elegidas |
 | Las especificaciones las escribe un agente | David cambió quién las escribe | Su cambio a mano antes de aprobar cada una, y las cuatro defensas sin agente |
@@ -1588,7 +1604,7 @@ Continúa la numeración de `04-direccion-visual.md`.
 |---|---|---|---|
 | 23 | ¿Cuál es tu disponibilidad real, día a día, hasta el 31? | Tres horas los laborables, nada del 24 al 27, los fines de semana como margen: unas 44 horas | Mucho más. Todos los días salvo los festivos de Navidad, y entre 6 y 8 horas diarias si otras obligaciones no le interrumpen. La apuesta se quedó en menos de la mitad |
 | 24 | ¿Son estos los hitos y el margen? | Tickets publicados el 8, entorno listo el 10, esqueleto desplegado el 12, núcleo completo el 27, congelación el 28 y demo el 31. El 24 y el 25, libres. Se planifica con 5 horas diarias | «Sí, como punto de partida». Y una objeción al reparto de las dos vías: Fable hablaba todo el rato de los tickets de Python de David y no decía qué pasa con el front |
-| 25 | En el front, ¿diriges el diseño y revisas, y solo tecleas el componente de referencia? | Sí. Los agentes implementan desde la foto del contrato y David revisa cada PR de interfaz. El primer componente se hace en primer plano, para que el patrón que copian los agentes sea el suyo | «Me parece ok». Y otra objeción: no se había hablado del stack de front ni del de Python, y Fable no había propuesto ningún framework. Fable dejó escrita su hipótesis de trabajo, sin decidir, para poder estimar |
+| 25 | En el front, ¿diriges el diseño y revisas, y solo tecleas el componente de referencia? | Sí. Los agentes implementan desde la foto del contrato y David revisa cada PR de interfaz. El primer componente se hace en primer plano, para que el patrón que copian los agentes sea el suyo. Sustituida en esto por la 52: ya no hay componente de referencia en primer plano | «Me parece ok». Y otra objeción: no se había hablado del stack de front ni del de Python, y Fable no había propuesto ningún framework. Fable dejó escrita su hipótesis de trabajo, sin decidir, para poder estimar |
 | 26 | ¿Con qué suscripción y con qué modelo corren las sesiones de fondo? | Con la suscripción de David y un modelo más barato que el de primer plano, dos sesiones a la vez. El gasto real por ticket se mide en los primeros y decide si se sube a tres | Suscripción Max hasta el 31 de diciembre; nunca tocó el límite semanal. Sin modelo fijo: el ajuste de modelo y esfuerzo más barato que no pierda calidad. Sin tope de dos: tantas sesiones como permitan el hardware y lo que el plan deje paralelizar. Pidió un entorno con mucho determinismo en hooks y scripts y reglas muy claras en `AGENTS.md`. Además dejó dicho que tiene reservas sobre no usar Next.js, para el bloque 3 |
 | — | Sin pregunta. Con la 27 abierta llegó, por otra sesión de Claude de David, una condición para el servidor: David escribe las especificaciones ejecutables y los agentes todo el código. Fable pidió a David que la confirmara aquí | Fable daba por hecho que David escribiría cuatro o cinco tickets de Python | La confirmó cambiando quién escribe: «“Yo escribo las especificaciones” = “tú escribes las especificaciones y yo las reviso”» |
 | 27 | ¿Es esta la lista cerrada para el 31? | El núcleo entero. El aval, el tablón y la gira entran en su versión mínima, aunque el orden acordado los hacía caer primero. Caen el equipo guardado y los avisos automáticos, con su sustituto | «De momento sí» |
@@ -1611,9 +1627,11 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 43 | ¿Se empieza a diseñar con el plan gratuito de Figma, y solo se paga un mes si se toca un límite? | Sí. Los tokens mandan desde el repositorio, y el segundo tema se fotografía cambiando los valores de las variables | «De momento parece buena idea para salir del paso». Y corrigió la dirección: los tokens deberían ir de Figma al repositorio. Fable le dio la razón. Pidió un plan B y un plan C, y preguntó si existe «un Figma para pobres, o estudiantes» |
 | 44 | ¿El plan B es Penpot, probado media hora antes de necesitarlo, y el plan C son prototipos en código? | Sí. Penpot es gratuito, sin límite de llamadas y con temas de verdad. Paper y pen.dev limitan demasiado en su plan gratuito. El plan de estudiantes de Figma exige estar matriculado | Pendiente. No está matriculado en nada. Le preocupa quedarse sin llamadas enseguida, y pide que dibuje Fable: él dirige. Autorizó terminar la prueba de aguante, y Figma cortó en la llamada 21. La pregunta se rehízo: pagar un mes de Figma, o Penpot. Respuesta: «no vamos a pagar por diseñar: hay que evaluar Penpot, no solo a nivel funcional sino también su migrabilidad a Figma, si cambiásemos de opinión» |
 | 45 | ¿Se evalúa Penpot en primer plano con una prueba de 45 minutos, y si no pasa se diseña con prototipos en código? | Sí. Seis comprobaciones; las que deciden son ver lo dibujado y aguantar 40 llamadas. Migrar a Figma sería redibujar desde la foto del contrato, no convertir | «Sí, mañana» |
-| 46 | ¿Son estos los doce componentes UI, con el botón como componente de referencia y este orden de diseño? | Sí. Entran solo los que pide una pantalla del núcleo y ninguno sabe nada del dominio. Se quedan fuera el diálogo modal, el aviso que desaparece solo y el esqueleto animado | «OK». Y preguntó qué hace falta de él |
+| 46 | ¿Son estos los doce componentes UI, con el botón como componente de referencia y este orden de diseño? | Sí. Entran solo los que pide una pantalla del núcleo y ninguno sabe nada del dominio. Se quedan fuera el diálogo modal, el aviso que desaparece solo y el esqueleto animado. Sustituida por la 52 en lo de los tickets y el componente de referencia: los doce se siguen diseñando, pero ya no son tickets | «OK». Y preguntó qué hace falta de él |
 | 47 | ¿Se hace público el repositorio ya? | Sí. Da gratis las reglas que impiden un push a `main` y minutos de CI sin límite. Los documentos ya se escriben para ser públicos | «Ok, público». El repaso del historial encontró versiones antiguas con lo que David pidió retirar el 6 de diciembre |
 | 48 | ¿Se crea un repositorio público nuevo con el historial limpio, y el actual se queda privado como archivo? | Sí. Reescribir el historial en el repositorio actual no basta, porque la primera PR conserva sus commits. Los tickets aún no están publicados, así que no se pierde nada | No: «esos datos me dan igual si se hacen públicos». El repositorio se hace público como está |
 | 49 | ¿Los tres primeros tickets del entorno se hacen en primer plano, con David, y el resto ya los hacen agentes de fondo? | Sí. Son la estructura con `AGENTS.md`, los hooks con las reglas de rama, y la CI mínima con sus guardas. Son las reglas que vigilan todo lo demás, y todavía no hay nada que vigile a quien las escribe | «Sí, lo compro» |
 | 50 | ¿Se aprueba el desglose para publicarlo en GitHub Issues? Son 51 tickets de agente y 31 de David, con la doble vía por semanas | Sí. Antes avisó de tres cosas: la prueba sin cobertura pasa al domingo 13, un ticket se parte en dos si su foto no está aprobada, y la semana del 14 es la más cargada para David | «Sí; si más adelante nos parecen grandes, los romperemos». Publicado el 8 de diciembre: la especificación es el issue 5, y los tickets van del 6 al 87 |
 | 51 | ¿Penpot pasa la evaluación y es la herramienta con la que se diseña? | Sí. Pasan las seis pruebas, y las dos que deciden sin reservas: Fable ve lo dibujado y aguantó 42 llamadas. Los cuatro tropiezos tienen arreglo conocido | «Sí, apúntalo y abre el PR» |
+| 52 | ¿Un componente UI se implementa por adelantado, con un ticket propio, o nace en la pantalla que lo usa y sube después al paquete? Salió al revisar la PR #89 | Nace en la pantalla. Se diseña antes, se implementa en su vista con la prueba de pantalla y se extrae a `packages/ui` con pruebas unitarias, en el mismo ticket, solo con lo que esa pantalla usa. Se cierran los doce tickets de componente (#39 y #44 a #54), las cinco pantallas dejan de esperarlos (once bloqueos menos) y el hito «Componentes UI» del lunes 14 desaparece sin otra fecha. Lo que le falta a cada componente lo dice la comprobación de Storybook (#25). La #59 es el ejemplo de referencia y puede no caber en una sesión: si no cabe, se parte entonces. Sustituye a la 46 en lo de los tickets | «Ciclo del componente UI: se diseña => se implementa en la vista correspondiente con TDD outside in => se extrae a packages/ui con TDD de unitarios vigilando que el outside in siga verde, solo con lo que necesita en esa implementación => en la siguiente implementación a) si no necesita extensión porque se comporta igual => se instancia en la vista correspondiente con TDD outside in b) si necesita extensión porque añade otro comportamiento => se implementa a partir de una copia de la versión que haya en packages/ui en la vista correspondiente con TDD outside in => se hace el DRY en packages/ui con TDD de unitarios, vigilando que los outside ins afectados sigan en verde». Y antes: «hay que diferenciar entre diseñarlo e implementarlo y extraerlo». Aceptó cuatro precisiones: la extracción va en el mismo ticket, la copia no sale del ticket, un estado que ninguna pantalla usa no está en el componente y las historias se escriben al extraer. Primero dijo que los tickets se irían completando a medida que las pantallas usaran sus estados; el 8 de diciembre aceptó la propuesta de cerrarlos: «sí, paremos los parches» y, vista la propuesta entera, «ok, lánzalos» |
+| 53 | ¿Qué tickets de agente corren en la nube y cuáles en la máquina de David? Abierta: la decide el ticket #40, D6 | La prueba de la nube ya no se hace con un ticket de componente, sino con el primer ticket de agente que esté listo. Qué tiene que tener una sesión en la nube (PostgreSQL, navegador, la herramienta de diseño conectada, cómo escribirse con otra sesión) es una propuesta sin decidir ni comprobar | «Todos los tickets que no necesiten de mi toma de decisiones activamente deberían ser susceptibles de hacerse en la nube» |

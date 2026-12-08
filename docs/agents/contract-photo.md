@@ -40,7 +40,7 @@ Un componente UI no se construye por adelantado: nace en la vista de la primera 
 
 1. **Lee la ficha entera** antes de escribir nada.
 2. **Recupera los nodos del registro por su identificador** y comprueba su variante y su estado.
-3. **Escribe una historia por cada estado que construyes,** con el mismo nombre que le da la ficha. Una comprobación falla si una historia no tiene su estado en la ficha.
+3. **Escribe una historia por cada estado que construyes,** con el mismo nombre que le da la ficha. Una comprobación falla si una historia no tiene su estado en la ficha, y lista los estados de la ficha que todavía no tienen historia.
 4. **Usa solo tokens semánticos.** Ningún color, espacio ni tamaño se escribe a mano. Si necesitas un valor que no tiene token, falta en la foto: dilo en el ticket.
 5. **Comprueba los dos temas.** Tienen el mismo rango.
 6. **En la PR, enseña la captura de cada historia junto a la de la foto.** La comparación la hace David.
