@@ -1159,7 +1159,7 @@ Dos cosas que la primera sesión tiene que resolver:
 
 Fijado por Fable como provisional. David la verá entera en la primera sesión de diseño y puede cambiarla ahí.
 
-Es lo que queda en el repositorio de cada cosa diseñada, y es lo único que lee un agente. Nunca lee la herramienta de diseño.
+Es lo que queda en el repositorio de cada cosa diseñada, y es lo que lee un agente. Si además lee la herramienta de diseño está sin decidir: se decide en la primera sesión de diseño (#20).
 
 | Pieza de la foto | Qué es |
 |---|---|
@@ -1225,6 +1225,26 @@ Los cuatro tropiezos, para no repetirlos:
 Una cosa que no es un tropiezo: el texto claro sobre fondo oscuro se ve algo más grueso que el oscuro sobre claro, con el mismo peso. Pasa en las imágenes que recibe Fable y también en la pantalla de David, que lo da por un efecto óptico.
 
 **Decidido en la pregunta 51: se diseña con Penpot.** David: «sí, apúntalo y abre el PR».
+
+#### Después de la decisión: leer un nodo
+
+El #8 pedía cinco pruebas más, para saber si Penpot permite las rutinas de fidelidad de interfaz (#90). Fable no leyó esa petición antes de evaluar. Se hicieron el mismo martes 8, con el ticket ya cerrado, sobre el botón de la prueba.
+
+| Prueba | Resultado |
+|---|---|
+| Verificar un nodo | Pasa. Los ocho nodos apuntados en un registro se recuperan por su identificador, con su variante y su estado. También uno que está en una página distinta de la abierta. Un identificador que no existe no devuelve nada |
+| Barrer un componente UI | Pasa. Una sola llamada devuelve, de los ocho nodos: el token de cada propiedad, el relleno, la separación, cómo se reparte el espacio, y la familia, el peso, el tamaño y el interlineado del texto |
+| El token del relleno | Pasa. Se lee de vuelta con su nombre |
+| Guardar una captura | Pasa, sin subir ninguna. La imagen de un nodo llega a la sesión y queda como fichero PNG en la máquina, sin que David exporte nada. Llevarla al repositorio es copiarla. Las de la prueba no se han subido, porque sus valores son de relleno. Por código sale también al doble de tamaño |
+| Lo que gasta un componente UI | Contado. El botón entero, en los dos temas, costó 6 llamadas: dibujar los ocho estados, hacerlos variantes, quitar la propiedad de más, una imagen de día, el cambio de tema y una imagen de noche. Más dos consultas a la documentación de la API |
+
+Lo que sale de ahí:
+
+- **El nombre no distingue un estado.** Los ocho nodos se llaman igual. El estado está en las propiedades de la variante, y es lo que hay que comparar al verificar un nodo.
+- **Los valores que se leen son los del tema activo.** El nombre del token no cambia con el tema. El valor en cada tema sale del fichero de tokens, sin cambiar de tema para leer.
+- **Leer es barato:** verificar los nodos de un componente UI es una llamada, y barrerlo, otra.
+- **Fotografiar es lo caro.** Una imagen por estado y por tema serían 16 llamadas más para el botón: 22 en total.
+- **El criterio de las 40 llamadas, contra esa medida.** La sesión de diseño más cargada es la tercera, con seis componentes UI: unas 130 llamadas con la cuenta del botón, sin las correcciones. Lo comprobado son 42 seguidas, y 47 en todo el día, sin ningún límite. No se han lanzado 130 seguidas, y el criterio no se ha cambiado: lo decide David.
 
 ### La migrabilidad de Penpot a Figma
 
