@@ -1,0 +1,47 @@
+# Las pruebas
+
+Cómo se prueba en este repositorio. La estrategia se decidió en `docs/discovery/05-plan.md`, sección «Cortes verticales y pruebas de fuera adentro».
+
+## De fuera adentro
+
+- **La prueba de fuera se escribe antes que el código.** Sale de los criterios de aceptación del ticket, y empieza en rojo.
+- **Una prueba comprueba lo que se ve desde fuera,** no cómo está hecho por dentro.
+- **Terminas cuando la prueba de fuera pasa.**
+
+| Lado | La prueba de fuera | La prueba de dentro, solo donde la lógica es densa |
+|---|---|---|
+| Web | La de la pantalla, usada como la usa una persona | Pruebas unitarias del modelo: plazos, estados y validaciones |
+| Servidor | La de la ruta HTTP contra un PostgreSQL de verdad | Pruebas unitarias de las reglas del dominio |
+| Sistema | El guion de la demo sobre lo desplegado | |
+
+No hay pruebas por capa por sistema. Una capa tiene pruebas propias cuando la de fuera no alcanza a cubrir sus combinaciones.
+
+## En la web
+
+- **Se localiza por rol y nombre accesible.** No por selector, ni por clase, ni por identificador de prueba. Lo que no se puede localizar así no es accesible, y eso es un fallo del componente, no de la prueba.
+- **La red se simula a nivel de HTTP,** contra el contrato de la API. No se sustituye un hook ni un módulo.
+- **Las vistas se prueban por propiedades,** con una historia por estado.
+- **Cada base del sistema de diseño** tiene una historia por estado de su ficha, con su prueba de interacción y su comprobación de accesibilidad.
+
+## En el servidor
+
+- **La prueba de integración entra por la ruta HTTP** y llega a un PostgreSQL de verdad.
+- **Solo el correo y el reloj tienen una versión de prueba.** No hay repositorios falsos.
+- **Las reglas con fechas se prueban con el reloj fijado.**
+- **Un repositorio tiene pruebas propias solo si su consulta es densa.**
+- **Cada migración se ensaya de ida y de vuelta.**
+
+## Las especificaciones ejecutables
+
+Son cuatro tablas que no escribes tú: la matriz de permisos, las migraciones con datos, lo que enseña la página pública y las consultas de eventos. Tu código tiene que cumplirlas. Lee `docs/agents/specs.md`.
+
+## Lo que no se hace
+
+- **Desactivar una prueba,** o marcarla como fallo esperado, para que la CI pase.
+- **Cambiar una prueba para que pase** sin haber entendido por qué fallaba.
+- **Sustituir con un doble lo que se quiere probar.**
+- **Dar el trabajo por terminado con las pruebas en rojo.**
+
+## Cuando una prueba falla y crees que tiene razón el código
+
+Puede pasar. No la cambies por tu cuenta si viene de un criterio del ticket o de una especificación: déjalo comentado en el ticket, con lo que has visto, y ponle la etiqueta `ready-for-human`.
