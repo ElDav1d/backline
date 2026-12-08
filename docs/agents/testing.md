@@ -33,13 +33,21 @@ Lo que no se rompe:
 
 ## En el servidor
 
+La guía completa está en `docs/agents/testing/server/index.md`. Es más corta que la de la web y tampoco se lee entera: su índice te lleva a la página que toca lo que vas a hacer.
+
+Lo que no se rompe:
+
 - **La prueba de integración entra por la ruta HTTP** y llega a un PostgreSQL de verdad.
 - **Una prueba de ruta comprueba lo que ve quien llama a la API:** la respuesta, una lectura posterior y el correo que salió. Nunca mira una tabla. Lo que no sale por HTTP se comprueba con la consulta del producto que lo lee. Lo que no debe guardarse lo vigila una especificación.
 - **El estado se prepara con constructores y factorías.** El constructor monta un objeto del dominio con valores por defecto, la factoría da nombre a los casos que se repiten, y se guarda por el puerto del repositorio. Una prueba nunca escribe SQL.
-- **Solo el correo y el reloj tienen una versión de prueba.** No hay repositorios falsos.
+- **Solo el correo y el reloj tienen una versión de prueba.** No hay repositorios falsos. Fuera del `conftest.py` raíz no se usa `dependency_overrides`, `monkeypatch` ni `unittest.mock`.
 - **Las reglas con fechas se prueban con el reloj fijado.** El reloj es un puerto: no se usa `freeze_time` ni ninguna librería que pare el reloj del sistema.
 - **Un repositorio tiene pruebas propias solo si su consulta es densa.**
 - **Cada migración se ensaya de ida y de vuelta.**
+- **Las pruebas son síncronas** y usan el cliente de pruebas del framework. No hay complemento asíncrono.
+- **Las tablas se vacían antes de cada prueba.** Las migraciones se aplican una vez por sesión. No se envuelve una prueba en una transacción.
+- **De un error se comprueban el estado HTTP y su código estable,** nunca el mensaje.
+- **Solo hay un `conftest.py`, el de la raíz, y está protegido.** Tus ayudas son funciones normales que la prueba importa.
 
 ## Las especificaciones ejecutables
 

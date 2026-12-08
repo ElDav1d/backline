@@ -14,6 +14,7 @@ La CI comprueba esta regla. Si necesitas saltártela, el código está en la zon
 
 ## Las reglas
 
+- **Las rutas son síncronas.** Se declaran con `def`, y el controlador de PostgreSQL se usa en su modo síncrono.
 - **Toda operación pasa por un caso de uso,** aunque sea un CRUD. Cada caso de uso hace lo mismo: comprueba el permiso, aplica la regla y guarda.
 - **Ninguna ruta decide un permiso.** Lo decide el módulo de permisos del dominio, que es el que cumple la matriz de especificaciones.
 - **Los puertos son tipos** que declaran lo que la aplicación necesita de fuera: los repositorios, el correo y el reloj. La aplicación no importa nunca un adaptador.
@@ -24,6 +25,7 @@ La CI comprueba esta regla. Si necesitas saltártela, el código está en la zon
 - **Lo que depende de una fecha se calcula al leer.** Un «se busca» vencido o un trato sin reconfirmar a tiempo no los cambia ninguna tarea programada: el estado sale de comparar sus fechas con el reloj.
 - **El correo sale por su puerto.** En las pruebas no se envía nada.
 - **La validación de lo que entra y sale por HTTP vive en el borde,** con los modelos del framework. El dominio usa tipos de la biblioteca estándar.
+- **Cada error lleva un código estable.** Quien llama a la API decide con el código, nunca con el mensaje.
 - **Cada respuesta lleva las acciones permitidas** a quien la pide. La web enseña u oculta botones con ese dato y no repite ninguna regla.
 - **Los datos con dueño guardan de quién son.**
 
