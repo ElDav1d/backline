@@ -33,9 +33,15 @@ Antes de decir que algo «es» o «no es» la convención de pruebas de este rep
 | El modelo | [model-unit-tests.md](model-unit-tests.md) | Cuándo tiene pruebas unitarias una función del modelo, y cuándo no. A prueba | Escrita |
 | Organización | [file-organization/index.md](file-organization/index.md) | Dónde vive cada fichero de prueba y cómo se llama | Escrita |
 | | [file-organization/split-when.md](file-organization/split-when.md) | Cuándo se parte un fichero | Escrita |
-| Patrones | [patterns/api-mocks.md](patterns/api-mocks.md) | `mocks.ts`, `handlers.ts` y las variantes de red en funciones `with…()` | Escrita |
+| Patrones | [patterns/index.md](patterns/index.md) | La tabla de patrones y dónde va cada cosa | Escrita |
+| | [patterns/api-mocks.md](patterns/api-mocks.md) | `mocks.ts`, `handlers.ts` y las variantes de red en funciones `with…()` | Escrita |
 | | [patterns/interaction-helpers.md](patterns/interaction-helpers.md) | `helpers.ts`: lo que hace la persona | Escrita |
-| | `patterns/` | Las pruebas tipo: primer render, error, espera, filtro, navegación y mensajes de estado | Pendiente |
+| | [patterns/test-initial-render.md](patterns/test-initial-render.md) | Lo que se ve al abrir la pantalla | Escrita |
+| | [patterns/test-error-state.md](patterns/test-error-state.md) | Cuando la API falla o no hay conexión | Escrita |
+| | [patterns/test-loading-state.md](patterns/test-loading-state.md) | Mientras se espera | Escrita |
+| | [patterns/test-filtering.md](patterns/test-filtering.md) | Cargar, filtrar y comprobar | Escrita |
+| | [patterns/test-navigation.md](patterns/test-navigation.md) | Enlaces y acciones que navegan | Escrita |
+| | [patterns/test-aria-validation.md](patterns/test-aria-validation.md) | Roles, errores de formulario y mensajes de estado | Escrita |
 | Lo propio de Next.js | `patterns/` y `setup/` | La configuración de Vitest, `setupTests.ts`, los dobles de los módulos del framework y los escenarios de render: página pública y pantalla con sesión | Pendiente |
 | Referencia | `checklist.md` y `commands.md` | La lista de antes de escribir y los comandos | Pendiente |
 
