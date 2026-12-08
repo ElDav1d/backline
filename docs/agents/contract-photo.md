@@ -4,12 +4,12 @@ Qué es, qué lleva y cómo se construye desde ella. La regla del repositorio es
 
 ## Qué es
 
-Es lo que queda en el repositorio de cada cosa diseñada: un componente UI o una pantalla. Se construye desde la ficha y los tokens. Las capturas no son la fuente: sirven para comparar el resultado.
+Es lo que queda en el repositorio de cada cosa diseñada: un componente UI o una pantalla. Se construye desde la ficha, los tokens y los nodos de la herramienta de diseño que la ficha registra. Las capturas no son la fuente: sirven para comparar el resultado.
 
 | Pieza | Qué es |
 |---|---|
 | Los tokens | Un solo fichero para todo el producto, con las dos capas y los dos temas. De él salen las propiedades de CSS |
-| La ficha | Un fichero por componente UI o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos y lo que no hace |
+| La ficha | Un fichero por componente UI o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos, lo que no hace y el registro de sus nodos en la herramienta de diseño |
 | Las capturas | Una imagen por estado, en cada tema |
 | Los pictogramas | En SVG |
 
@@ -21,28 +21,29 @@ Es lo que queda en el repositorio de cada cosa diseñada: un componente UI o una
 - **No se inventa lo que la foto no dice.** Si la ficha no cubre un caso, se pregunta en el ticket.
 - **Nada se mide sobre una captura.** Ni un valor ni el layout se sacan de una imagen.
 
-## Lo que está sin decidir
+## Quien implementa lee también la herramienta de diseño
 
-Si quien implementa lee también la herramienta de diseño. Hay dos formas:
+Decidido por David el 8 de diciembre de 2026.
 
-| Forma | De dónde sale el layout | Qué lleva la ficha de más |
-|---|---|---|
-| Solo la foto | De la ficha, que lo describe con palabras y tokens | El layout y qué pasa cuando el contenido no cabe |
-| La foto y la herramienta | Del nodo de la herramienta, leído por su identificador | El registro de nodos, uno por estado y tema. Solo esos nodos son contrato |
+- **La foto sigue siendo el contrato.** La herramienta se lee para sacar el layout exacto de un nodo y para comparar con él lo construido.
+- **Solo se leen los nodos del registro.** La ficha lleva la lista de sus nodos, uno por variante y estado, con su identificador. Un borrador o un nodo descartado no es contrato.
+- **Un nodo se recupera por su identificador,** y antes de usarlo se comprueban su variante y su estado. El nombre no lo distingue: todos los estados de un componente se llaman igual.
+- **El tema no cambia los nodos.** Los valores que devuelve un nodo son los del tema activo. El valor en cada tema sale del fichero de tokens.
+- **Si un nodo del registro no existe, o no es el estado que dice el registro,** no se busca otro parecido: se dice en el ticket.
+- **Quien implementa solo lee.** No cambia nada en la herramienta.
 
-- **La apuesta es la segunda,** si la herramienta deja leer los valores de un nodo y aguanta las lecturas de un componente UI entero.
-- **Se decide en la primera sesión de diseño,** antes de fusionar la primera foto.
-- **No frena a nadie.** Todo ticket de interfaz espera a una foto fusionada, y la primera sale de esa sesión.
+Las rutinas para verificar un nodo y para barrer un componente UI contra sus nodos están por escribir.
 
 ## Cómo se construye desde una foto
 
 Un componente UI no se construye por adelantado: nace en la vista de la primera pantalla que lo necesita y se extrae al paquete solo con lo que esa pantalla usa. El ciclo está en `docs/agents/testing/web/ui-component-unit-tests.md`.
 
 1. **Lee la ficha entera** antes de escribir nada.
-2. **Escribe una historia por cada estado que construyes,** con el mismo nombre que le da la ficha. Una comprobación falla si una historia no tiene su estado en la ficha.
-3. **Usa solo tokens semánticos.** Ningún color, espacio ni tamaño se escribe a mano. Si necesitas un valor que no tiene token, falta en la foto: dilo en el ticket.
-4. **Comprueba los dos temas.** Tienen el mismo rango.
-5. **En la PR, enseña la captura de cada historia junto a la de la foto.** La comparación la hace David.
+2. **Recupera los nodos del registro por su identificador** y comprueba su variante y su estado.
+3. **Escribe una historia por cada estado que construyes,** con el mismo nombre que le da la ficha. Una comprobación falla si una historia no tiene su estado en la ficha.
+4. **Usa solo tokens semánticos.** Ningún color, espacio ni tamaño se escribe a mano. Si necesitas un valor que no tiene token, falta en la foto: dilo en el ticket.
+5. **Comprueba los dos temas.** Tienen el mismo rango.
+6. **En la PR, enseña la captura de cada historia junto a la de la foto.** La comparación la hace David.
 
 ## Lo que todo componente UI cumple
 
