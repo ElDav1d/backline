@@ -50,6 +50,6 @@ Antes de decir que algo «es» o «no es» la convención de pruebas de este rep
 | | [patterns/next-mocks.md](patterns/next-mocks.md) | Los dobles de `next/navigation` | Escrita |
 | | [patterns/render.md](patterns/render.md) | Los escenarios de render: pantalla con sesión y página pública | Escrita |
 | Referencia | [checklist.md](checklist.md) | La lista de antes de escribir una prueba | Escrita |
-| | `commands.md` | Los comandos. Los crea el primer ticket del entorno | Pendiente |
+| | [commands.md](commands.md) | El flujo en diez pasos, el paso a paso de la primera prueba y la depuración. Los comandos, pendientes: los crea el primer ticket del entorno | Escrita, sin los comandos |
 
 Una página pendiente no es libertad para improvisar. Si tu ticket necesita lo que diría una de ellas, déjalo comentado en el ticket y ponle la etiqueta `ready-for-human`.

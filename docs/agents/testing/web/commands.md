@@ -1,0 +1,121 @@
+# Comandos y flujo de trabajo
+
+## Los comandos
+
+Pendiente. Los crea el primer ticket del entorno. Cuando existan, aquí va cómo se lanzan todas las pruebas, cómo se dejan en modo de vigilancia, cómo se lanza un solo fichero y cómo se lanzan las que coinciden con un nombre.
+
+## El flujo, en diez pasos
+
+```
+1. La configuración de Vitest y la preparación global
+   ↓ (una sola vez, para toda la web)
+
+2. Los dobles de los módulos del framework
+   ↓ (la navegación)
+
+3. __tests__/mocks.ts
+   ↓ (los datos, tal como los da la API)
+
+4. __tests__/handlers.ts y __tests__/setupTests.ts
+   ↓ (lo que responde la red, y su ciclo)
+
+5. __tests__/helpers.ts
+   ↓ (lo que hace la persona)
+
+6. La prueba principal
+   ↓ (ROJO: falla, la pantalla no existe)
+
+7. La pantalla
+   ↓ (VERDE: lo mínimo para que pase)
+
+8. Las pruebas de los aspectos
+   ↓ (filtro, error, espera)
+
+9. Reordenar
+   ↓ (sacar la lógica al modelo, al papel de datos y a las vistas)
+
+10. Todas las pruebas siguen pasando
+```
+
+## Paso a paso: la primera prueba de una pantalla
+
+### Paso 1: lo global, una sola vez
+
+Está en [setup/vitest-config.md](setup/vitest-config.md) y en [setup/global-setup.md](setup/global-setup.md). Si la web ya tiene alguna prueba de pantalla, está hecho.
+
+### Paso 2: crear el `__tests__/` del recorrido
+
+```
+src/features/<recorrido>/__tests__/
+├── setupTests.ts
+├── handlers.ts
+├── mocks.ts
+└── helpers.ts
+```
+
+### Paso 3: rellenar `setupTests.ts`
+
+Está en [patterns/setup-tests-file.md](patterns/setup-tests-file.md).
+
+### Paso 4: rellenar `mocks.ts` y `handlers.ts`
+
+Está en [patterns/api-mocks.md](patterns/api-mocks.md).
+
+### Paso 5: escribir la prueba principal, en rojo
+
+```tsx
+// src/features/gig-sheet/__tests__/GigSheet.test.tsx
+import './setupTests'
+import { expect, it } from 'vitest'
+import { render, screen } from '@/testing/render'
+import { GigSheetScreen } from '../GigSheetScreen'
+
+it('shows the title of the gig sheet when it opens', async () => {
+  render(<GigSheetScreen />)
+
+  const title = await screen.findByRole('heading', { level: 1, name: /hoja del concierto/i })
+  expect(title).toBeInTheDocument()
+})
+```
+
+La prueba falla: la pantalla no existe todavía.
+
+### Paso 6: escribir la pantalla, en verde
+
+Lo mínimo para que la prueba pase. Nada más.
+
+### Pasos 7 a 10: los aspectos y reordenar
+
+Se añaden las pruebas de los aspectos, cada una en rojo antes que su código:
+
+- El filtro: `Board.FilterByPiece.test.tsx`.
+- Los errores: `Board.ErrorHandling.test.tsx`.
+- La espera: `Board.LoadingState.test.tsx`.
+
+Después se reordena:
+
+- Lo que convierte el dato en lo que se enseña sale al modelo.
+- Las llamadas a la API salen al papel de datos.
+- Lo que se pinta sale a las vistas.
+
+Las pruebas de pantalla siguen pasando sin tocarlas. Si al reordenar sale al modelo uno de los tres casos de [model-unit-tests.md](model-unit-tests.md), recibe su prueba unitaria en este paso.
+
+## Depuración
+
+**Ver lo que está pintado:**
+
+```tsx
+screen.debug()
+```
+
+**Ver qué rol tiene un elemento:**
+
+```tsx
+screen.debug(element) // solo ese elemento
+
+screen.getByRole('') // falla, y el error lista los roles que hay
+```
+
+Ni `screen.debug()` ni esa consulta se dejan en la prueba.
+
+**Pruebas lentas.** Se mide lo que tarda cada una con el comando de las pruebas. Pendiente, como los demás comandos.
