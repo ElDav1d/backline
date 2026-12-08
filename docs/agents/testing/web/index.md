@@ -1,0 +1,38 @@
+# Las pruebas de la web: guía completa
+
+Cómo se escribe una prueba de pantalla en este repositorio. No hace falta leerla entera: abre la página que toca lo que vas a hacer.
+
+Las reglas vienen del método de un repositorio anterior de David, rehechas para este stack. Son convenciones: hay otras formas válidas de hacer cada cosa, y aquí se hace de esta.
+
+## Qué cubre
+
+| Qué se prueba | Con qué | Qué páginas le aplican |
+|---|---|---|
+| Una pantalla, como la usa una persona | Vitest, Testing Library y la red simulada con MSW | Todas |
+| Una vista o una base, por propiedades | Una historia de Storybook por estado, con su prueba de interacción | La filosofía y las reglas de estilo |
+| El modelo | Pruebas unitarias puras | Las reglas de estilo 1, 2, 3, 5, 6, 7 y 8 |
+
+## Antes de afirmar una convención
+
+Antes de decir que algo «es» o «no es» la convención de pruebas de este repositorio, abre esta guía y sigue sus enlaces. No la deduzcas de las pruebas que ya existen. Si después de leerla no hay nada que aplique, dilo así: es una convención sin escribir, no una regla que falte.
+
+## Tabla de contenidos
+
+| Sección | Página | Qué dice | Estado |
+|---|---|---|---|
+| Filosofía | [philosophy.md](philosophy.md) | De fuera adentro, qué se simula y qué no, y el ciclo a nivel de pantalla | Escrita |
+| Reglas de estilo | [style-rules/index.md](style-rules/index.md) | La tabla de las diez reglas | Escrita |
+| | [style-rules/structure.md](style-rules/structure.md) | Estructura plana, nombres y las tres partes de una prueba | Escrita |
+| | [style-rules/queries.md](style-rules/queries.md) | Cómo se localiza un elemento | Escrita |
+| | [style-rules/one-behavior.md](style-rules/one-behavior.md) | Un comportamiento por prueba | Escrita |
+| | [style-rules/hardcoded-values.md](style-rules/hardcoded-values.md) | Valores escritos a mano, nunca constantes | Escrita |
+| | [style-rules/comments.md](style-rules/comments.md) | Comentarios solo para el porqué | Escrita |
+| | [style-rules/assertion-syntax.md](style-rules/assertion-syntax.md) | Qué comparador se usa para cada cosa | Escrita |
+| | [style-rules/async-waitfor.md](style-rules/async-waitfor.md) | Cómo se espera | Escrita |
+| | [style-rules/mock-restore.md](style-rules/mock-restore.md) | Espías, dobles y limpieza | Escrita |
+| Organización | `file-organization/` | Dónde vive cada fichero de prueba, cómo se llama y cuándo se parte | Pendiente |
+| Patrones | `patterns/` | Los datos de la API, las variantes de red, los helpers de interacción y las pruebas tipo: primer render, error, espera, filtro, navegación y mensajes de estado | Pendiente |
+| Lo propio de Next.js | `patterns/` y `setup/` | La configuración de Vitest, los dobles de los módulos del framework y los escenarios de render: página pública y pantalla con sesión | Pendiente |
+| Referencia | `checklist.md` y `commands.md` | La lista de antes de escribir y los comandos | Pendiente |
+
+Una página pendiente no es libertad para improvisar. Si tu ticket necesita lo que diría una de ellas, déjalo comentado en el ticket y ponle la etiqueta `ready-for-human`.

@@ -18,8 +18,14 @@ No hay pruebas por capa por sistema. Una capa tiene pruebas propias cuando la de
 
 ## En la web
 
-- **Se localiza por rol y nombre accesible.** No por selector, ni por clase, ni por identificador de prueba. Lo que no se puede localizar así no es accesible, y eso es un fallo del componente, no de la prueba.
-- **La red se simula a nivel de HTTP,** contra el contrato de la API. No se sustituye un hook ni un módulo.
+La guía completa está en `docs/agents/testing/web/index.md`. Es larga a propósito y no se lee entera: su índice te lleva a la página que toca lo que vas a hacer. Lee al menos la filosofía y las diez reglas de estilo antes de tu primera prueba de pantalla.
+
+Lo que no se rompe:
+
+- **Se localiza por rol y nombre accesible, nunca por texto.** El texto comprueba contenido. Tampoco se localiza por selector, por clase ni por identificador de prueba. Lo que no se puede localizar así no es accesible, y eso es un fallo del componente, no de la prueba.
+- **El código de producto no se toca para poder probarlo.** La única excepción es darle nombre accesible a un elemento que no lo tiene.
+- **La red se simula a nivel de HTTP,** contra el contrato de la API. No se sustituye un hook ni un módulo nuestro.
+- **Antes de afirmar una convención de pruebas, se lee la guía.** No se deduce de las pruebas que ya existen.
 - **Las vistas se prueban por propiedades,** con una historia por estado.
 - **Cada base del sistema de diseño** tiene una historia por estado de su ficha, con su prueba de interacción y su comprobación de accesibilidad.
 
