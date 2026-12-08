@@ -47,9 +47,11 @@ Si quien implementa lee también la herramienta de diseño. Hay dos formas:
 - **No sabe nada del dominio.** Ninguna palabra del glosario aparece en sus propiedades. Qué palabra lleva una etiqueta de estado lo decide el recorrido que la usa.
 - **No conoce los datos ni el framework de la web.**
 - **Cada estado se distingue por algo más que el color:** una palabra, una forma o las dos.
-- **El contraste del texto es de 7:1,** y el de las formas y los bordes, de 3:1.
+- **El contraste del texto es de 7:1,** el del texto grande, de 4,5:1, y el de las formas y los bordes, de 3:1.
 - **La zona de toque mide 44 por 44 px como mínimo.**
 - **Todo se hace con teclado,** el foco se ve siempre y nada se hace solo arrastrando.
+- **Un error se dice con texto,** junto al campo y con cómo arreglarlo.
+- **Un mensaje de estado lo anuncia también un lector de pantalla.**
 - **Nada se mueve si no informa,** y se respeta la preferencia de reducir el movimiento.
 - **Se lee con el texto al 200 % y a 320 px de ancho.**
 
