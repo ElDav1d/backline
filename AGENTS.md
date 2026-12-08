@@ -21,7 +21,6 @@ Lee la que toca tu ticket antes de empezar. Son cortas.
 
 - No fusionas, no empujas a `main`, no fuerzas un push y no te saltas los hooks.
 - No escribes en las especificaciones, en la foto del contrato ni en lo que las vigila.
-- No lees la herramienta de diseño: lees la foto del contrato.
 - No desactivas una prueba ni la cambias para que pase.
 - No das el trabajo por terminado con las comprobaciones en rojo.
 - Si el ticket contradice un ADR, una guía o una especificación, no eliges tú: lo comentas en el ticket y le pones la etiqueta `ready-for-human`.

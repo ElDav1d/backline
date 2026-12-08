@@ -4,7 +4,7 @@ Qué es, qué lleva y cómo se construye desde ella. La regla del repositorio es
 
 ## Qué es
 
-Es lo que queda en el repositorio de cada cosa diseñada: una base del sistema de diseño o una pantalla. Es lo único que lee un agente. Nunca se lee la herramienta de diseño, aunque se tenga acceso a ella.
+Es lo que queda en el repositorio de cada cosa diseñada: una base del sistema de diseño o una pantalla. Se construye desde la ficha y los tokens. Las capturas no son la fuente: sirven para comparar el resultado.
 
 | Pieza | Qué es |
 |---|---|
@@ -19,6 +19,20 @@ Es lo que queda en el repositorio de cada cosa diseñada: una base del sistema d
 - **Un agente no cambia la foto.** Su carpeta está protegida. Si la foto tiene un error o le falta un estado, déjalo comentado en el ticket y ponle la etiqueta `ready-for-human`.
 - **El fichero de tokens no se edita a mano.** Solo cambia en una PR de foto.
 - **No se inventa lo que la foto no dice.** Si la ficha no cubre un caso, se pregunta en el ticket.
+- **Nada se mide sobre una captura.** Ni un valor ni el layout se sacan de una imagen.
+
+## Lo que está sin decidir
+
+Si quien implementa lee también la herramienta de diseño. Hay dos formas:
+
+| Forma | De dónde sale el layout | Qué lleva la ficha de más |
+|---|---|---|
+| Solo la foto | De la ficha, que lo describe con palabras y tokens | El layout y qué pasa cuando el contenido no cabe |
+| La foto y la herramienta | Del nodo de la herramienta, leído por su identificador | El registro de nodos, uno por estado y tema. Solo esos nodos son contrato |
+
+- **La apuesta es la segunda,** si la herramienta deja leer los valores de un nodo y aguanta las lecturas de una base entera.
+- **Se decide en la primera sesión de diseño,** antes de fusionar la primera foto.
+- **No frena a nadie.** Todo ticket de interfaz espera a una foto fusionada, y la primera sale de esa sesión.
 
 ## Cómo se construye desde una foto
 
