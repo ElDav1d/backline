@@ -1,0 +1,1586 @@
+# El plan
+
+Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 2026: calendario, alcance medido y recortado, stack, identidad y avisos, regla de aprendizaje, sistema de diseño, entorno de agentes y tickets. Parte de `03-solucion.md` y de `04-direccion-visual.md`, que no se reabren salvo que una decisión técnica lo obligue. Cuando ocurre, se dice aquí y lo decide David.
+
+- **Fecha:** sesión 2b, del 7 al 8 de diciembre de 2026.
+- **Método:** preguntas a David, de una en una, con Fable (un agente de IA, Claude Fable 5.2) como entrevistador. En cada pregunta Fable hace una apuesta para que David la acepte o la corrija. Antes de preguntar, Fable comprobó en fuentes primarias lo que el plan no puede dar por sabido.
+- **Fuente:** una sola persona, David.
+- **Estado:** cerrado. La especificación y los tickets están publicados en GitHub Issues. Todo está aceptado «de momento»: cada decisión abierta tiene su fecha tope y su ticket.
+
+## Hasta dónde ha llegado la sesión
+
+| Bloque | Estado |
+|---|---|
+| Lectura de la discovery, del glosario y de los ADR | Hecho |
+| Comprobación de versiones, planes gratuitos, Figma y Claude Code | Hecho. Está en «Hechos comprobados» |
+| 1. Calendario, capacidad y doble vía | Hecho, como punto de partida |
+| 2. Medir y recortar | Hecho. La lista cerrada está aceptada «de momento» |
+| 3. Stack y arquitectura | Hecho. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador, el idioma del código y que el inglés no entra. Quedan como provisionales Python 3.14, Pydantic, los tipos generados del contrato y PostgreSQL 18 |
+| 4. Identidad y avisos | Hecho. El canal es el correo, se envía desde una cuenta nueva, entran los avisos que salen de un hecho y un trato se puede cancelar |
+| 5. Regla de aprendizaje | Hecho. En el front David dirige y revisa. En el servidor Fable escribe las especificaciones, que son tablas, y David las revisa y hace un cambio a mano antes de aprobarlas. Las fechas de las cuatro defensas sin agente se ponen en el bloque 8 |
+| 6. Sistema de diseño y Figma | Hecho, a falta de evaluar la herramienta. No se paga por diseñar: Figma gratuito no da de sí y el martes 8 se evalúa Penpot. Decididas las doce bases, el orden de diseño y la dirección de los tokens. El formato de la foto del contrato, fijado como provisional |
+| 7. Entorno de agentes | Hecho. El repositorio pasa a público como está. El entorno está escrito como provisional, con su deuda. Los tres primeros tickets del entorno se hacen en primer plano |
+| 8. Configuración, especificación y tickets | Hecho. La especificación es el issue 5, y los 82 tickets van del 6 al 87, con sus bloqueos y sus hitos |
+
+## Cómo leer este documento
+
+Las etiquetas de origen de `01-problema.md` y `03-solucion.md` siguen valiendo para lo que dice David. Para los hechos técnicos esta sesión usa tres:
+
+| Etiqueta | Qué significa |
+|---|---|
+| Comprobado | Leído el 7 de diciembre de 2026 en la fuente primaria: el registro de paquetes, la documentación oficial o la página de precios del proveedor |
+| Secundario | Leído ese día en una fuente que no es la del proveedor. Orienta, no decide |
+| Sin comprobar | No se pudo leer o la fuente no lo dice. Se comprueba al llegar al ticket que depende de ello |
+
+Los precios están en dólares cuando la fuente los da en dólares. Ninguno se ha convertido.
+
+## Hechos comprobados antes de preguntar
+
+Nada de esta sección es una decisión. Es lo que había el 7 de diciembre de 2026.
+
+### El calendario
+
+- **Hoy es lunes 7 de diciembre.** El 31 cae en jueves. Quedan 25 días contando hoy.
+- **El martes 8 y el viernes 25 son festivos nacionales.** Comprobado en el calendario del sistema; los festivos, conocimiento general.
+
+### El punto de partida técnico
+
+Comprobado en la máquina de David y en GitHub.
+
+| Qué | Lo que hay | Qué implica |
+|---|---|---|
+| Repositorio | Privado, en un plan personal gratuito | La API responde que la protección de ramas exige GitHub Pro o un repositorio público. Hoy nada impide por norma un push a `main` |
+| Issues | Activados, sin ninguno. No existen las etiquetas `ready-for-agent` ni `ready-for-human` | Se crean en el bloque 8 |
+| `gh` | 2.97.0 | Admite dependencias nativas entre issues y subissues |
+| Claude Code | 2.1.337 | |
+| Node | 23.11.0, una versión que ya no recibe soporte | Las versiones con soporte largo son la 24 y la 26 |
+| pnpm | 11.21.0. La última es la 12.26.0 | |
+| Python | 3.9.6, el del sistema | Las versiones actuales las instala `uv` |
+| `uv` | 0.12.3. La última es la 0.13.13 | |
+| Docker | 29.7.2 | Sirve para PostgreSQL en local |
+| PostgreSQL | No está instalado | |
+| Máquina | Apple M1, 8 núcleos, 8 GB de memoria y 13 GB de disco libres | La memoria y el disco limitan cuántas sesiones corren a la vez en local |
+
+### Versiones actuales
+
+Comprobado en el registro de npm, en PyPI y en endoflife.date. Es la última versión estable publicada, no la elegida.
+
+| Lado | Paquete | Última estable | Aviso |
+|---|---|---|---|
+| Web | React | 19.3.1 | |
+| Web | TypeScript | 7.0.2 | typescript-eslint 8.74.0 y `eslint-config-next` 16.5.1 declaran que admiten TypeScript por debajo de la 6.1. Con ellos, el lint exige TypeScript 6 |
+| Web | Vite | 8.4.1 | |
+| Web | Vitest | 5.1.2 | El complemento de Storybook 11 declara que admite la 4 y la 5 |
+| Web | Storybook | 11.0.3 | La 11 es reciente: en octubre aún era alfa. La línea anterior es la 10.6. Su integración con Next.js admite la 15 y la 16 |
+| Web | Next.js | 16.5.1 | Su guía oficial remite a Serwist para leer sin conexión con un service worker |
+| Web | Serwist | 9.6.0 | Admite Next.js desde la 14, también con Turbopack |
+| Web | Playwright | 1.65.2 | |
+| Web | ESLint | 10.16.0 | |
+| Web | typescript-eslint | 8.74.0 | |
+| Web | Prettier | 3.10.2 | |
+| Web | React Router | 8.5.3 | |
+| Web | vite-plugin-pwa | 2.0.0 | |
+| Web | axe-core | 4.14.1 | |
+| Web | Style Dictionary | 5.8.0 | |
+| Web | TanStack Query | 5.108.6 | Pesa 13,5 kB comprimido, según Bundlephobia. Su complemento para guardar la caché en el dispositivo va en la misma versión |
+| Web | SWR | 2.5.1 | Pesa 5,7 kB comprimido, según Bundlephobia |
+| Web | next-intl | 4.16.4 | Declara que admite Next.js 16. Pesa 13,2 kB comprimido, según Bundlephobia |
+| Web | Turborepo | 2.11.14 | No se usa |
+| Web | Nx | 24.1.1 | No se usa |
+| API | Python | 3.15.2. La 3.14 va por la 3.14.10 | La 3.15 salió en octubre de 2026 |
+| API | FastAPI | 0.165.2 | Pide Python 3.11 o superior |
+| API | Uvicorn | 0.55.0 | |
+| API | psycopg | 3.3.9 | |
+| API | Alembic | 1.20.1 | |
+| API | SQLAlchemy | 2.1.10 | |
+| API | Pydantic | 2.14.4 | |
+| API | Jinja2 | 3.1.6 | |
+| API | Ruff | 0.17.6 | |
+| API | mypy | 2.4.1 | |
+| API | ty | 1.2.0 | |
+| API | pytest | 9.2.0 | |
+| API | mutmut | 3.10.0 | |
+| API | import-linter | 2.17 | Pide Python 3.11 o superior. Comprueba en la CI qué módulo puede importar a cuál |
+| API | Django | 6.1.4 | No se usa. Comprobado para la pregunta 31 |
+| API | Django Ninja | 1.8.0 | No se usa. Es lo que le daría a Django una API con esquema OpenAPI |
+| API | Django REST framework | 3.18.3 | No se usa |
+| Datos | PostgreSQL | 19.0, del 19 de noviembre de 2026. La 18 va por la 18.7 | La 19 tiene tres semanas |
+
+La regla que sale de aquí: la última versión no siempre es la compatible. El ticket del esqueleto comprueba que las elegidas funcionan juntas antes de fijarlas.
+
+### Figma y su servidor MCP
+
+Comprobado en la ayuda y en la documentación para desarrolladores de Figma, salvo lo que se indica. Las páginas no llevan fecha de actualización.
+
+| Qué | Lo que dice Figma |
+|---|---|
+| Qué servidor escribe | Solo el remoto. El de escritorio no escribe en el lienzo |
+| Quién puede escribir | Los planes Professional, Education, Organization y Enterprise, con permiso de edición en el archivo. El plan gratuito, Starter, no está en la lista |
+| Con qué asiento | Con asiento Dev se escribe en los borradores propios. Para escribir fuera de los borradores hace falta asiento Full |
+| Qué cuesta escribir | Está en beta y es gratis mientras dure. Figma avisa de que será de pago por uso, sin precio |
+| Límite de lecturas | Asientos View y Collab, en cualquier plan: 20 llamadas al mes. Asientos Dev y Full en Professional: 200 al día y 10 por minuto. En el plan Starter la casilla de los asientos Dev y Full está vacía, y la página lo resume como «Starter plan (20 per month)» |
+| Qué cuenta para el límite | Las herramientas que leen. Están exentas las que escriben, y Figma nombra cuatro como ejemplo: `create_new_file`, `generate_figma_design`, `add_code_connect_map` y `whoami`. La herramienta general de escritura, `use_figma`, no está en esa lista de ejemplos |
+| Qué puede crear `use_figma` | Páginas, marcos, componentes, variantes, variables, estilos y texto, con auto layout |
+| Qué no puede | Añadir imágenes por sí sola. Usar tipografías que solo están instaladas en el ordenador: tienen que estar subidas a la cuenta de Figma |
+| Capturas | `get_screenshot` y `download_assets` son lecturas: cuentan para el límite |
+| Precio del asiento en Professional | Full, 16 dólares al mes. Dev, 12. Collab, 3. La página tiene un selector entre pago mensual y anual y no dice a cuál corresponden esas cifras |
+
+Qué implica, a falta de probarlo con la cuenta de David:
+
+- **Con el plan gratuito, lo más probable es que no se pueda escribir.** La fuente del encargo decía que escribir fuera de los borradores exige asiento Full. Es cierto, y además la escritura entera aparece solo en los planes de pago.
+- **El límite de lecturas del plan gratuito es de 20 al mes, no de 6.** La cifra de 6 sale en fuentes secundarias y en respuestas antiguas del foro.
+- **`whoami` dice el plan y el asiento sin gastar lecturas.** Es la primera llamada de la prueba.
+
+### Claude Code: sesiones de fondo
+
+Comprobado en la documentación de Claude Code, salvo lo que se indica. Anthropic es quien hace la herramienta y el modelo que escribe este documento.
+
+| Qué | Lo que dice la documentación |
+|---|---|
+| Sesiones de fondo en local | Se lanzan con `claude --bg` o desde la vista de agentes. Es una vista previa de investigación. Corren en la máquina, sobreviven a la suspensión y se paran al apagar. Antes de editar, la sesión se mueve a un worktree propio bajo `.claude/worktrees/` |
+| Worktrees | `claude --worktree <nombre>` crea el worktree en una rama nueva que parte de la rama principal del remoto |
+| Sin cabeza | `claude -p` ejecuta los hooks del proyecto, acepta un modo de permisos y un tope de turnos y de gasto, y con `--output-format json` devuelve el identificador de la sesión y el coste. No limpia el worktree al acabar |
+| En la nube | `claude --cloud` lanza una sesión en la nube, que lee los hooks de `.claude/settings.json` del repositorio. Las dependencias se instalan con un script de preparación. La red está limitada por defecto. Sin comprobar: si puede levantar Docker o PostgreSQL, y cómo avisa al terminar |
+| Hooks en un worktree | `CLAUDE_PROJECT_DIR` sigue apuntando a la raíz donde empezó la sesión. La ruta del worktree llega en el `cwd` de la entrada del hook |
+| Avisos | El hook `Notification` salta cuando una sesión de fondo necesita algo o termina. La aplicación de escritorio manda una notificación del sistema |
+| Cuántas a la vez | La documentación no pone límite. Dice que las sesiones de fondo gastan el uso de la suscripción igual que las interactivas |
+| Transcripciones | Un fichero JSONL por sesión en `~/.claude/projects/` |
+| Desde un issue | Una tarea programada en la nube puede dispararse cuando se etiqueta un issue. Cada evento abre una sesión nueva |
+
+### Alojamiento, base de datos y servicios
+
+Comprobado en la página de precios o en la documentación de cada proveedor, salvo lo que se indica.
+
+| Servicio | Lo gratuito | La pega |
+|---|---|---|
+| Render, servicio web | 512 MB y 0,1 CPU. 750 horas de instancia al mes | Se duerme tras 15 minutos sin tráfico y tarda en torno a un minuto en despertar. El primer plan de pago son 7 dólares al mes |
+| Render, PostgreSQL | 1 GB | Caduca a los 30 días de crearla, con 14 de gracia |
+| Neon, PostgreSQL | Permanente y sin tarjeta. 1 GB por proyecto y 100 horas de cómputo al mes. Admite PostgreSQL de la 14 a la 19; la 18 es la que pone por defecto | Se suspende a los 5 minutos sin uso y despierta en unos cientos de milisegundos |
+| Supabase, PostgreSQL | 500 MB | Pausa el proyecto tras una semana sin actividad |
+| Google Cloud Run | 2 millones de peticiones, 180.000 segundos de vCPU y 360.000 GiB-segundo al mes | Exige una cuenta de facturación. Las cifras salen de la documentación de Google, sin fecha de 2026 |
+| Fly.io | 1 dólar de crédito sin tarjeta, y 5 dólares de uso al mes con tarjeta | La misma página dice que toda organización necesita una tarjeta |
+| Koyeb | Sin comprobar: la página de precios no enseña ninguna instancia web gratuita | El plan de pago empieza en 29 dólares al mes |
+| Vercel, plan Hobby | 100 GB de transferencia y un millón de peticiones al mes | Sus términos lo limitan a uso personal o no comercial. No deja comprar más uso: si se pasa, pausa el proyecto |
+| Cloudflare | 100.000 peticiones al día en Workers. Los ficheros estáticos son gratis y sin límite | 10 ms de CPU por petición. Sin comprobar que Python en Workers admita un controlador de PostgreSQL |
+| Resend, correo | 3.000 correos al mes, 100 al día, 3 dominios | Sin un dominio propio verificado solo entrega a la dirección de la cuenta |
+| Resend, por SMTP | Lo ofrece, con la clave de la API como contraseña | Pide igualmente un dominio verificado. Verificarlo exige dos registros en el DNS y tarda entre 15 minutos y 72 horas |
+| Gmail, cuenta personal, por SMTP | 500 correos al día, a cualquier destinatario | Exige la verificación en dos pasos y una contraseña de aplicación. La ayuda de Google dice que esas contraseñas «no se recomiendan» |
+| Un dominio propio | No hay opción gratuita | Precios al año de un registrador, leídos de su API pública el 7 de diciembre: `.eu` 5,88 dólares; `.org` 7,98 el primer año y 11,84 después; `.app` y `.dev` 8,75 el primer año y 14,93 y 12,87 después; `.com` 11,81; `.band` 15,96 el primer año y 28,32 después. Ese registrador no vende `.es` |
+| Brevo, correo | Secundario: 300 correos al día, con el pie de Brevo | La página de precios no se pudo leer |
+| Twilio Verify, SMS | Solo la prueba | 0,05 dólares por verificación correcta más el SMS. Un SMS a España cuesta 0,0875 dólares. La suma, unos 0,14 dólares por verificación, es una cuenta de esta sesión, no una cifra de Twilio |
+| GitHub | 2.000 minutos de Actions al mes en repositorios privados. En públicos, los ejecutores estándar son gratis | Las reglas de rama no existen en privados del plan gratuito. Secundario: GitHub Pro cuesta 4 dólares al mes |
+
+## Calendario, capacidad y doble vía
+
+### Disponibilidad de David
+
+Lo dijo David en la pregunta 23. Declarado: es lo que prevé, no lo que ha ocurrido.
+
+- **Trabaja en esto todos los días,** también los fines de semana y el festivo del 8, salvo los festivos de Navidad.
+- **Entre 6 y 8 horas diarias,** «quizás», si otras obligaciones no le interrumpen. No son previsibles: cuando llegan, ese día cae entero o en parte.
+- **Los festivos de Navidad son el 24 y el 25.** Lo supuso Fable en la pregunta 24 y David no lo corrigió.
+
+Qué implica:
+
+- **El cuello de botella deja de ser el tiempo de David.** Con la apuesta de Fable, 44 horas en total, lo era. Con 6 horas diarias pasan a serlo el orden de las dependencias, el uso de la suscripción que gastan las sesiones de fondo y la calidad de la revisión.
+- **El plan no se hace con el mejor caso.** Se planifica con 5 horas diarias y lo que pase de ahí es margen.
+- **Un día interrumpido no para la vía de fondo.** Los tickets de fondo no esperan a David; se acumulan PRs por revisar.
+
+### Capacidad de la vía de fondo
+
+Lo dijo David en la pregunta 26.
+
+- **La suscripción es Max, hasta el 31 de diciembre.** Nunca ha tocado el límite semanal. Vivido.
+- **Cada sesión de fondo corre con el ajuste de modelo y de esfuerzo más barato que no pierda calidad.** No hay un modelo fijo: se elige por tipo de ticket.
+- **Corren a la vez tantas sesiones como permitan dos límites:** el hardware y lo que el plan deje paralelizar.
+- **La condición que puso David:** un buen entorno de agentes en el proyecto, con mucho determinismo en hooks y scripts y reglas muy claras en `AGENTS.md`.
+
+Qué implica:
+
+- **El hardware es el límite más bajo.** Con 8 GB de memoria, cada sesión que lanza tests, un navegador sin cabeza y PostgreSQL en Docker pesa. Cuántas caben se mide en el bloque 7; las sesiones en la nube no gastan esa memoria.
+- **Después del 31 no hay capacidad de fondo asegurada.** Lo que se aplace a enero no cuenta con ella.
+- **El ajuste de modelo se decide con datos.** El registro de ejecuciones guarda el coste y el retrabajo de cada ticket, y con eso se corrige.
+
+### Hitos
+
+David los aceptó «como punto de partida» en la pregunta 24. Si caben lo dice la estimación, y entonces se corrigen aquí.
+
+| Hito | Fecha | Se comprueba con |
+|---|---|---|
+| Tickets publicados | Martes 8 | La especificación y los tickets están en GitHub Issues |
+| Entorno listo | Jueves 10 | Una sesión de fondo abre sola un PR con la CI en verde, en TypeScript y en Python |
+| Esqueleto desplegado | Sábado 12 | Una dirección pública con web, API y base de datos. La migración la aplica el pipeline |
+| Bases del sistema de diseño | Lunes 14 | Tokens en dos capas con los dos temas, y los primeros componentes con sus historias |
+| La hoja cabe | Jueves 17 | Crear la hoja, las bandas, las piezas, quién pone cada una y la lista de carga |
+| Del «se busca» al trato | Martes 22 | Publicar, responder sin identificarse, elegir, identificarse y cerrar |
+| Núcleo completo | Domingo 27 | Reconfirmación, resultado, lista de conciertos, sin cobertura y el concierto de ejemplo |
+| Congelación | Lunes 28 | Desde aquí solo arreglos, revisión de accesibilidad a mano y ensayo de la demo |
+| Demo | Jueves 31 | Los diez criterios de `03-solucion.md` |
+
+- **El margen son tres días.** Del 28 al 30 se arregla, no se construye.
+- **El 24 y el 25 no cuentan.** Si un hito anterior se retrasa, no se recupera en esos dos días.
+
+### Doble vía, primer reparto
+
+Es el reparto de la pregunta 24. El definitivo sale del desglose de tickets.
+
+| Semana | Vía de fondo: agentes | Primer plano: David y Fable |
+|---|---|---|
+| Del 7 al 13 | Entorno de agentes, CI, esqueleto y despliegue | Cerrar esta sesión, cuentas de alojamiento, prueba de Figma, tokens y primeros componentes |
+| Del 14 al 20 | Paquete del sistema de diseño, API de la hoja y del «se busca», pantallas de la hoja | Diseño de la hoja, del «se busca» y del trato. Tickets de David. Revisión de PRs |
+| Del 21 al 27 | Trato, reconfirmación, resultado, lista de conciertos y consulta sin cobertura | Diseño de lo que quede y de la tarjeta del «se busca» |
+| Del 28 al 31 | Solo arreglos | Accesibilidad con teclado y lector de pantalla, ensayo y demo |
+
+La regla que ordena los tickets: en todo momento hay trabajo de fondo que no depende de lo que se está diseñando o decidiendo en primer plano.
+
+## Estimación y alcance cerrado
+
+Propuesta de Fable, que David aceptó «de momento» en la pregunta 27. Todas las cifras de esta sección son estimaciones de Fable. Supuesto: no hay nada medido en este repositorio.
+
+### Con qué se mide
+
+- **La vía de fondo se mide en tickets de agente.** Un ticket cabe en un contexto limpio y acaba en un PR. Tres tamaños: pequeño, mediano y grande. Un ticket grande se parte en dos al hacer el desglose.
+- **No se estiman horas de agente.** La única referencia medida son dos ejecuciones del repositorio anterior de David, que duraron 5 y 53 minutos. Comprobado en su registro; son dos casos y de otro tipo de trabajo.
+- **El primer plano se mide en horas de David.**
+- **Lo que limita no es el total, sino la cadena de dependencias.** Las sesiones de fondo corren en paralelo, pero la hoja va antes que el «se busca», y el «se busca» antes que el trato.
+- **La estimación supone el stack de la hipótesis de trabajo.** Si el bloque 3 la cambia, se corrige aquí.
+
+### El núcleo, medido
+
+| Área | Qué incluye | Tickets de agente | Horas de David |
+|---|---|---|---|
+| Entorno de agentes | Monorepo, `AGENTS.md`, formato, lint, tipos y tests en los dos lenguajes, hooks, CI, guardas, lanzador de sesiones y registro. Con la condición del servidor: protección de las especificaciones, tests de mutación sobre la autorización y ensayo de cada migración con su vuelta atrás | 9 | 3, la revisión a fondo de hooks y permisos |
+| Esqueleto desplegado | API, web y paquete de diseño vacíos pero conectados, base de datos, despliegue desde la CI | 5 | 2, cuentas y secretos |
+| Bases del sistema de diseño | Tokens en dos capas con dos temas y unos once componentes | 12 | 10 de diseño y del componente de referencia |
+| Identidad y autorización | Comprobar la identidad, sesiones y permisos sobre cada hoja y cada trato, contra la matriz de autorización | 3 | En «Especificaciones del servidor» |
+| 1. Hoja del concierto | Crear la hoja, bandas, piezas, quién pone cada una, «nos vale» o «traemos lo nuestro», lista de carga y vista del día | 5 | 2,5 de diseño |
+| 2 y 3. «Se busca» y respuesta | Publicar con fecha límite y plan B, página pública con vista previa, responder sin identificarse | 4 | 1,5 de diseño |
+| 4, 5 y 6. Trato | Elegir, cerrar con las dos partes identificadas, reconfirmar con los horarios y marcar el resultado | 5 | 1,5 de diseño |
+| 8. Lista de tus conciertos | Lo cubierto y lo abierto en cada uno | 1 | 0,5 de diseño |
+| 7. Consulta sin cobertura | Aplicación instalable, lectura de lo ya abierto, aviso y hora de la última actualización | 2 | 1,5, con la prueba en dos móviles |
+| Concierto de ejemplo y demo | Datos de ejemplo permanentes y ensayo | 1 | 3 |
+| Accesibilidad a mano | Teclado, lector de pantalla, los dos temas, 320 px y texto al 200 % | 0 | 4 |
+| Revisión de PRs | Unos 45, a 20 minutos | 0 | 15 |
+| Eventos | Una tabla de eventos y tres consultas. Puerta de aprendizaje: se puede aplazar | 1 | En «Especificaciones del servidor» |
+| Especificaciones del servidor | La matriz de autorización, las migraciones con datos, lo que enseña la página pública, los resultados de las consultas de eventos y los mutantes vivos de la autorización. Las escribe Fable en primer plano y las revisa David | 0 | De 4 a 6 |
+| Decisiones abiertas con fecha | Textos, nombres y plazos por defecto | 0 | 3 |
+| **Total** | | **Unos 48** | **Unas 55** |
+
+- **Las horas de David caben.** 55 horas, y 72 con un 30 % de imprevistos, frente a las 105 que dan 21 días a 5 horas.
+- **La condición del servidor cambia el reparto.** David pasa de escribir cuatro o cinco tickets de Python, que Fable había supuesto en 16 horas, a revisar las especificaciones que escribe Fable, entre 4 y 6. A cambio hay cinco tickets de agente más: tres de entorno, uno de autorización y uno de eventos.
+- **Hay una fecha nueva: la matriz de autorización, el sábado 12.** Se escribe en primer plano, la aprueba David y bloquea el ticket de identidad. Las tres piezas nuevas del entorno corren en paralelo y no alargan el camino.
+- **El camino crítico no tiene holgura.** Entorno, dos días. Esqueleto, dos. Identidad, uno y medio. Hoja, tres. «Se busca», dos y medio. Trato, tres. Cierre, uno y medio. Son quince días y medio desde el miércoles 9: acaba el 26 o el 27, sin contar el 24 ni el 25. Es la fecha del hito «núcleo completo». El margen son solo los tres días de congelación.
+- **El diseño tiene que ir un día por delante de la interfaz** durante todo el camino. Si se retrasa, las pantallas esperan y el backend no.
+
+### Lo que caía si no cabía, medido
+
+El orden se acordó en `03-solucion.md` sin medir.
+
+| Orden | Qué | Lo que cuesta | ¿Alarga el camino crítico? |
+|---|---|---|---|
+| 1 | El aval visible | Un campo en la respuesta y una línea en el trato, dentro de tickets que ya existen | No |
+| 2 | El tablón por ciudad | Un ticket mediano y media hora de diseño: una página pública con la lista de una ciudad | No |
+| 3 | Agrupar las hojas en una gira | Un ticket pequeño. La gira está en el modelo desde el principio por el ADR 0003; lo que se añade es el rótulo que agrupa en la lista | No |
+| 4 | El equipo de la banda guardado y reutilizable | Dos tickets, uno grande, y una decisión de modelo sin resolver: de quién es el equipo guardado de una banda cuyos músicos no se identifican | Sí: toca la hoja |
+| 5 | Los avisos automáticos | Los avisos por evento, un ticket mediano. Los recordatorios por fecha, dos tickets y un programador de tareas que el alojamiento gratuito no da | Los recordatorios, sí |
+
+Qué se ve al medir:
+
+- **El orden acordado cae al revés que el coste.** Lo primero que cae es casi gratis, y lo último es lo más caro. Aplicarlo tal cual quitaría el aval, el tablón y la gira, que juntos cuestan menos que el equipo guardado solo.
+- **El tablón está en el guion de la demo.** En el segundo 40, quien alquila encuentra el «se busca» en el tablón de su ciudad.
+- **Por eso la propuesta no sigue el orden.** Es una desviación de lo acordado y la decide David.
+
+### Lista cerrada
+
+Aceptada por David en la pregunta 27: «de momento sí». Se revisa al cumplirse cada hito; si uno se retrasa, lo primero que cae es lo que esta tabla dice.
+
+| Pieza | Qué pasa | Sustituto si cae |
+|---|---|---|
+| Las ocho piezas del núcleo | Entran | |
+| 1. El aval visible | Entra, como un campo | |
+| 2. El tablón por ciudad | Entra en su versión mínima: una lista por ciudad, sin buscador ni mapa. Cae si el martes 22 no se ha cumplido el hito «del «se busca» al trato» | Cada «se busca» sigue teniendo su página pública y su enlace |
+| 3. Agrupar las hojas en una gira | Entra en su versión mínima: un rótulo en la lista de conciertos | La lista, sin agrupar |
+| 4. El equipo guardado y reutilizable | Cae | Copiar una hoja anterior, que entra como un ticket pequeño |
+| 5. Los avisos automáticos | Cambió en la pregunta 37. Entran los que salen de un hecho, por correo. Siguen fuera los que salen de una fecha | El estado se calcula al abrir y hay un mensaje con enlace para enviarlo a mano |
+| El producto en inglés | No entra. Lo decidió David en la pregunta 34. Los textos sí van en un fichero por idioma desde el primer ticket de interfaz | Es candidato a la primera iteración después del 31 |
+
+## Stack y arquitectura
+
+En curso: es el bloque 3 y se pregunta pieza a pieza.
+
+### La web: Next.js, que solo presenta
+
+Decidido en la pregunta 28. El razonamiento está en `docs/adr/0004-next-solo-presenta.md`.
+
+- **La web es Next.js.** David: no React a secas, «porque queremos exprimir SSR y todo lo demás, porque queremos SEO». Fable había apostado contra Next.js antes de oír sus reservas, y cambió de apuesta al comprobar los datos.
+- **Next.js solo presenta.** Ni lógica de negocio, ni acceso a la base de datos, ni acciones de servidor. Todo dato pasa por la API de FastAPI.
+- **Solo lo público se renderiza en servidor:** el «se busca» y el tablón, con caché. Las pantallas con sesión leen de la API desde el navegador.
+- **El navegador solo habla con el dominio de la web.** Next.js reenvía las llamadas a la API.
+- **La hoja del concierto no es pública.** David habló de «hojas públicas»; en el glosario lo público son el «se busca» y el tablón. La hoja lleva la dirección, el contacto y los teléfonos, se abre con su enlace y no se ofrece a los buscadores.
+
+David confirmó la primera condición y preguntó por la tercera. La segunda y la cuarta no las objetó.
+
+#### Leer sin cobertura con Next.js
+
+Es la tercera condición, y David pidió que se la explicaran.
+
+- **Qué hay que conseguir.** Es el criterio 7 de `03-solucion.md`: abrir la aplicación sin señal y seguir leyendo la hoja, la lista de carga y el trato que ya se habían abierto.
+- **Cómo se hace.** Con un service worker: un programa que el navegador guarda y que, cuando no hay red, responde con las copias que guardó. Tiene que guardar dos cosas: la página y los datos.
+- **Por qué es más delicado con Next.js.** En una aplicación que vive entera en el navegador, la página son siempre los mismos ficheros y se guardan todos de una vez. En Next.js cada dirección la produce el servidor, así que solo se puede guardar lo que se ha visitado, y hay que guardarlo con las reglas correctas.
+- **Qué está comprobado.** La guía de Next.js dice que, sin service worker, recargar sin conexión falla, y remite a una librería de terceros, Serwist. Las versiones son compatibles según el registro.
+- **Qué no está comprobado.** Que funcione con esta combinación exacta de versiones en cuatro casos: recargar sin señal una hoja ya abierta, pasar de la lista a una hoja y a su trato, abrir lo guardado después de un despliegue nuevo, y hacerlo en el navegador de un iPhone.
+
+Qué se hace con esa duda:
+
+- **Se prueba lo primero, no lo último.** Un ticket pequeño sobre el esqueleto desplegado comprueba los cuatro casos antes del viernes 11.
+- **Si falla, no se descarta Next.js.** La consulta sin cobertura pasa a ser una sola página estática, guardada de antemano, que lee lo que el dispositivo tiene guardado y enseña la hoja, la lista de carga y el trato. No depende de guardar cada dirección visitada.
+- **Volver a una aplicación sin Next.js queda como último recurso,** solo si esa página tampoco funciona. Fable lo había planteado como la primera salida y lo corrigió.
+
+### El acceso a datos: SQL a mano
+
+Decidido en la pregunta 29. El razonamiento está en `docs/adr/0005-sql-a-mano-sin-orm.md`.
+
+- **psycopg con las consultas escritas a mano,** en una capa fina de repositorios. Sin ORM.
+- **Migraciones de Alembic escritas a mano,** cada una con su vuelta atrás, que la CI ensaya.
+- **El ORM puede venir más tarde.** Lo dijo David: si todo se vuelve más complejo. Hoy ve el producto como «unos pocos CRUD» con pocos endpoints.
+- **El matiz de Fable.** Son en torno a una docena de tablas y una treintena de operaciones, cada una corta. Estimación de Fable, sin modelo de datos escrito todavía. La dificultad no está en las consultas sino en las reglas: los estados de un trato, los plazos y quién puede hacer qué. Esas reglas van en un módulo propio, sin SQL dentro.
+
+### Dónde se despliega
+
+Decidido en la pregunta 30: coste cero. David: «sí, coste cero». Las cifras de cada plan están en «Alojamiento, base de datos y servicios».
+
+| Pieza | Servicio | Plan gratuito | La pega |
+|---|---|---|---|
+| Web | Vercel | Hobby. Siempre encendido | Sus términos lo limitan a uso personal o no comercial |
+| API | Render | 750 horas de instancia al mes | Se duerme tras 15 minutos sin tráfico y tarda en torno a un minuto en despertar |
+| Base de datos | Neon, PostgreSQL 18 | Permanente y sin tarjeta | Se suspende a los 5 minutos y despierta en unos cientos de milisegundos |
+
+Las tres cuentas las crea David, en un ticket suyo para el jueves 10.
+
+#### El minuto que tarda en despertar la API
+
+Es la única pega seria. David preguntó, antes de contestar, si lo que se plantea es un patrón limpio, si es habitual en proyectos profesionales y si escala sin deshacer apaños. La respuesta, medida a medida:
+
+| Medida | Qué es | ¿Se haría igual con la API siempre encendida? | Qué habría que deshacer al pagar |
+|---|---|---|---|
+| Las páginas públicas salen de la caché de Next.js y se regeneran en segundo plano | Patrón estándar | Sí: es lo que las hace ligeras | Nada |
+| Las pantallas con sesión enseñan lo guardado mientras llega lo nuevo | Patrón estándar, y TanStack Query lo trae hecho | Sí: es la misma pieza que la consulta sin cobertura | Nada |
+| Abrir cualquier página despierta la API con una petición de fondo | Parche del plan gratuito | No | Una línea. Si se queda, no hace daño |
+
+Lo que sigue es criterio de Fable, no un dato comprobado:
+
+- **Qué no es habitual en un proyecto profesional:** el plan que se duerme. Un minuto de espera no se acepta en un producto con usuarios; ahí se paga una instancia siempre encendida.
+- **Qué sí es habitual:** todo lo demás. Una API que no guarda estado en memoria, un PostgreSQL gestionado y páginas públicas servidas desde caché.
+- **Cómo escala:** cambiando de plan, sin tocar código. El plan de pago de Render usa el mismo despliegue. Y la API es una aplicación de Python corriente, que se puede llevar a otro proveedor cambiando solo la configuración del despliegue.
+
+Lo que las tres medidas no tapan:
+
+- **Quien llega en frío y actúa en menos de un minuto.** Por ejemplo, quien entra directo a identificarse. Espera, y la pantalla tiene que decírselo. Ese estado de espera hace falta de todos modos para una red lenta.
+- **La vista previa al compartir.** Si la página de un «se busca» no está en caché cuando alguien pega el enlace en un chat, generarla exige la API, y quien pide la vista previa no va a esperar un minuto. Por eso la página se genera al publicar o al editar el «se busca», cuando la API está despierta por fuerza. Sin comprobar: cuánto espera cada aplicación de mensajería.
+
+Lo que no se propone: un programa externo que llame a la API cada pocos minutos para que nunca se duerma. Es el apaño habitual con este plan. Sin comprobar que las condiciones de Render lo permitan.
+
+La salida si no basta: el primer plan de pago de Render para el servicio de la API, 7 dólares al mes. Compra una sola cosa: que la API no se duerma. La web y la base de datos seguirían gratis.
+
+- **Decisión abierta:** pagar o no esos 7 dólares.
+- **Fecha tope:** el ensayo de la demo, el lunes 28, o antes de que use el producto alguien que no sea David.
+- **Sin comprobar:** si Render cobra el mes entero o el tiempo de uso, y cómo se cancela. Se comprueba antes del 28.
+
+### La arquitectura por dentro
+
+Decidido en la pregunta 31. David la cerró después de varias rondas de preguntas, que están en el rastro. El razonamiento está en `docs/adr/0006-fastapi-y-no-django.md` y en `docs/adr/0007-hexagonal-en-el-servidor-capas-en-la-web.md`.
+
+David abrió el tema con cinco preguntas: si se hace arquitectura hexagonal, si en la web, en el servidor o en los dos, si los frameworks elegidos lo permiten, por qué FastAPI y por qué no Django.
+
+#### En el servidor: hexagonal, en su versión corta
+
+Tres zonas, y una regla sobre quién puede importar a quién. Los nombres definitivos dependen del idioma del código, que aún no se ha preguntado.
+
+| Zona | Qué contiene | Qué puede importar |
+|---|---|---|
+| Dominio | Las reglas: los estados de un trato, los plazos y quién puede hacer qué. Funciones y datos sin efectos | Solo la biblioteca estándar de Python |
+| Aplicación | Un caso de uso por operación. Cada uno hace lo mismo: comprueba el permiso, aplica la regla y guarda | El dominio y los puertos |
+| Adaptadores | De entrada, las rutas de FastAPI. De salida, los repositorios con su SQL, el correo y el reloj | Todo lo anterior |
+
+- **Los puertos** son lo que la aplicación necesita de fuera, declarado como un tipo: los repositorios, el correo y el reloj.
+- **La regla se comprueba en la CI,** con `import-linter`. Un agente que meta SQL en el dominio, o una regla en una ruta, no pasa.
+- **Por qué compensa aquí.** La dificultad está en las reglas, y esta forma las deja solas, sin framework ni base de datos alrededor. Es el módulo que comprueban la matriz de autorización y los tests de mutación, y el que David tiene que saber explicar y cambiar.
+- **Por qué hay un caso de uso aunque la operación sea un CRUD.** Porque toda operación tiene que comprobar un permiso, y así hay un solo sitio donde se comprueba.
+- **Cumple una promesa ya escrita.** El ADR 0005 dice que cambiar a un ORM solo tocaría los repositorios. El puerto es lo que lo hace cierto.
+
+Lo que queda fuera, por tamaño:
+
+- **Repositorios falsos en memoria.** Los casos de uso se prueban contra un PostgreSQL de verdad. Un repositorio falso no ejecuta el SQL, que es justo lo que se quiso tener a la vista. Solo el correo y el reloj tienen una versión de prueba.
+- **Una clase por caso de uso, un contenedor de dependencias, buses de comandos o eventos de dominio.** Los casos de uso son funciones, y las dependencias las monta FastAPI.
+
+#### En la web: cuatro papeles y una regla, sin puertos
+
+La primera propuesta de Fable decía solo «en la web, no», con tres fronteras. David no lo vio claro: la web necesita orden más allá de las carpetas por recorrido, del Atomic Design en los componentes sin lógica y de las carpetas del router, sin llegar a una arquitectura hexagonal completa en el front. Pidió una revisión de arquitectura, y esta es la propuesta rehecha.
+
+El diagnóstico:
+
+- **Esas tres cosas dicen dónde va cada fichero.** No dicen quién puede conocer a quién, ni dónde vive cada tipo de lógica y de estado. Ese es el orden que falta.
+- **La web no tiene reglas de negocio, pero sí lógica propia:** qué se enseña para cada estado y cuánto falta para una fecha límite, los formularios, los datos guardados para leer sin cobertura, y el salto de identidad a mitad de un recorrido. Nada de eso es dominio, y todo necesita un sitio.
+- **El puerto ya existe y está escrito: es el contrato OpenAPI.** No hace falta declarar otro encima a mano.
+
+Dentro de cada recorrido, cuatro papeles. Los nombres definitivos dependen del idioma del código.
+
+| Papel | Qué hace | Qué no puede hacer |
+|---|---|---|
+| Datos | Es el único que conoce la API: las llamadas con sus tipos generados, las claves de la caché y qué se guarda en el dispositivo | Pintar nada |
+| Modelo | TypeScript sin React: convierte el dato de la API en lo que enseña la pantalla, y valida los formularios | Importar React o llamar a la red |
+| Vistas | Componentes que lo reciben todo por propiedades, con una historia de Storybook por estado | Pedir datos |
+| Pantalla | Junta los otros tres. Es el único sitio con hooks de datos | Tener lógica propia |
+
+- **Las carpetas del router quedan finas:** leen la dirección, eligen la pantalla y, en las páginas públicas, piden el dato en el servidor y pintan la misma vista.
+- **La regla de importación,** comprobada con ESLint: la ruta importa a la pantalla; la pantalla, a datos, modelo y vistas; las vistas, al modelo y a las bases del sistema de diseño; el modelo, a nadie. Un recorrido no importa las tripas de otro.
+- **Los papeles aparecen cuando hacen falta.** Una pantalla sin datos no tiene papel de datos. La regla de importación sí vale siempre.
+
+Cómo queda en carpetas. Los nombres son ilustrativos: el idioma del código aún no se ha preguntado.
+
+```
+apps/web/
+  app/                    rutas de Next.js, finas
+  src/
+    features/             un recorrido por carpeta
+      hoja/
+        data/             llamadas a la API con sus tipos y hooks de consulta
+        model/            TypeScript sin React: del dato a lo que se enseña
+        views/            componentes por propiedades, con sus historias
+        HojaScreen.tsx    junta data, model y views
+        index.ts          lo único que pueden importar los demás
+      se-busca/
+      trato/
+    shared/
+      api/                cliente generado del contrato OpenAPI
+      lib/                utilidades puras, un fichero por tema
+packages/ui/              bases del sistema de diseño
+```
+
+Las tres piezas que David ya daba por hechas tienen cada una su sitio: los recorridos en `features/`, el Atomic Design en `packages/ui/` y el router en `app/`. Lo nuevo son las capas dentro de cada recorrido y la regla de importación.
+
+Un ejemplo, abrir una hoja:
+
+1. La ruta lee el identificador de la dirección y monta la pantalla.
+2. La pantalla pide la hoja a `data/`, que la trae de la API o de lo guardado en el dispositivo.
+3. La pantalla pasa el dato a una función de `model/`, que devuelve lo que se enseña: el estado con su palabra y su forma, los días que faltan para la fecha límite y los botones que salen de las acciones permitidas.
+4. La pantalla pinta la vista de `views/` con ese resultado. La vista está hecha con piezas de `packages/ui/`.
+
+Dónde van los hooks y las utilidades. Lo preguntó David. Un hook es un mecanismo, no una capa: va donde va lo que toca.
+
+| Qué es | Dónde va |
+|---|---|
+| Un hook que pide o cambia datos del servidor | En `data/` del recorrido |
+| Un hook que coordina una pantalla: junta datos, modelo y estado local | Junto a la pantalla |
+| Un hook de comportamiento de interfaz, sin datos | Junto a su vista. Si es de una base del sistema de diseño, en `packages/ui/` |
+| Un hook que usan varios recorridos, como la sesión o saber si hay red | En `shared/` |
+| Una utilidad pura | Nace junto a quien la usa. Sube a `shared/lib/` cuando la necesita un segundo recorrido |
+
+- **`model/` no tiene hooks:** es TypeScript sin React. Si una lógica necesita estado de React, el hook vive junto a la pantalla y llama a funciones puras del modelo.
+- **`shared/lib/` se ordena por tema,** con un fichero para fechas y otro para textos. No hay un fichero `utils` ni una carpeta `helpers`; lo comprueba el lint.
+- **`shared/` no importa de ningún recorrido.**
+
+Dónde vive cada estado:
+
+| Estado | Dónde vive |
+|---|---|
+| Lo que viene del servidor | En TanStack Query, y solo ahí. Sin almacén global |
+| Qué se está mirando y con qué filtros | En la dirección |
+| Un formulario a medias | En el formulario, con un borrador guardado si el salto de identidad lo interrumpe |
+| Abierto o cerrado, pestaña activa | En el componente |
+| Quién soy | En una consulta más: la sesión |
+
+Cómo se prueba, sin interfaces escritas a mano:
+
+- **El modelo,** con tests unitarios puros.
+- **Las vistas,** en Storybook y por propiedades: cada estado es una historia, sin simular la red.
+- **Las pantallas,** con la red simulada a nivel de HTTP, contra el contrato.
+
+Lo que queda fuera: puertos, casos de uso, entidades y objetos de valor en el front, traductores entre el dato de la API y una entidad propia, y un almacén global.
+
+- **Para que el modelo no acabe decidiendo permisos, la API dice qué se puede hacer.** Cada trato, hoja o «se busca» llega con las acciones que quien lo mira tiene permitidas. La web enseña u oculta botones con ese dato. Si una función del modelo decide si alguien puede hacer algo, está en el lado equivocado.
+- **Lo que cuesta:** más ficheros por pantalla que con una carpeta suelta, y el riesgo de que el modelo se vuelva un cajón de sastre.
+- **Cuándo se revisa:** si la web empieza a escribir sin cobertura y a sincronizar después, o si aparece un segundo servidor. Hoy sin cobertura solo se lee.
+- **Qué se deja para el bloque 6:** los niveles del Atomic Design y qué es una base del sistema de diseño frente a una vista de un recorrido.
+
+#### Cortes verticales y pruebas de fuera adentro
+
+David preguntó si esto es un corte vertical en la web y si las pruebas irán de fuera adentro, que es la forma de probar que ya conoce. Sí a las dos.
+
+El corte vertical, en dos sentidos:
+
+- **En el código,** cada recorrido es una carpeta con todas sus capas. Dentro del corte sigue habiendo capas, y lo compartido es horizontal por naturaleza: las bases del sistema de diseño y `shared/`.
+- **En los tickets,** cada uno entrega un comportamiento visible que cruza el sistema entero, del SQL a la pantalla. Cuando el diseño aún no está, el corte se parte en dos tickets, primero el servidor y después la web, para que la vía de fondo no espere. Se concreta en el bloque 8.
+
+Las pruebas de fuera adentro, en los dos lados:
+
+| Lado | La prueba de fuera, que se escribe antes que el código | La prueba de dentro, solo donde la lógica es densa |
+|---|---|---|
+| Web | La de la pantalla, como la usa una persona: se localiza por rol y nombre accesible, con la red simulada a nivel de HTTP. Vitest, Testing Library y MSW | Tests unitarios de `model/`: plazos, estados y validaciones |
+| Servidor | La de la ruta HTTP contra un PostgreSQL de verdad. Las especificaciones ejecutables son de este tipo | Tests unitarios de las reglas del dominio |
+| Sistema | Unas pocas pruebas de Playwright sobre lo desplegado, con el guion de la demo | |
+
+- **No hay tests por capa por sistema.** Una capa tiene tests propios cuando la prueba de fuera no alcanza a cubrir sus combinaciones.
+- **Storybook prueba piezas; la prueba de fuera adentro prueba recorridos.** Las bases y las vistas tienen su historia por estado, con accesibilidad e interacción. La pantalla tiene su prueba de fuera.
+- **Localizar por rol hace de la accesibilidad un requisito de las pruebas.** Lo que no es accesible no se puede probar como lo usa una persona.
+- **Cómo se obliga a un agente a escribir primero la prueba, y a localizar por rol,** se decide en el bloque 7.
+
+#### La estrategia de pruebas del servidor
+
+David preguntó por ella y dio la suya: unitarios para hacer TDD de los módulos según se construyen, integración, que es la mayoría, para el caso de uso entero, y las pruebas de extremo a extremo en el front, con la CI. La propuesta de Fable coincide casi entera y añade dos matices. David: «sí a todo», con un cambio en dónde corren las pruebas de extremo a extremo.
+
+| Nivel | Qué prueba | Contra qué corre |
+|---|---|---|
+| Unitarias del dominio | Las reglas: la matriz de permisos, los cambios de estado de un trato y los plazos, con el reloj fijado. Son tablas de casos | Nada: funciones puras |
+| Integración del caso de uso | El comportamiento entero, entrando por la ruta HTTP. Una por cada criterio del ticket. Es el grueso del trabajo de pruebas | Un PostgreSQL de verdad en Docker. Solo el correo y el reloj son de prueba |
+| Repositorio, solo en consultas densas | El listado del tablón y las tres consultas de eventos, con sus resultados esperados | Un PostgreSQL de verdad |
+| Migraciones | Cada una sube y baja. Las que mueven datos, con datos cargados antes | Un PostgreSQL de verdad |
+| Contrato | Que el esquema OpenAPI guardado es el que genera el código. Si cambia y la web no, falla su compilación | La CI |
+| Extremo a extremo | El guion de la demo, con Playwright. Pocas | El sistema entero levantado |
+
+Los dos matices:
+
+1. **Unitarias, solo en el dominio.** Los repositorios, las rutas y los casos de uso son finos a propósito, y los cubre la prueba de integración. Una unitaria con dobles sobre una capa fina acaba probando el doble, y un agente que escribe el código y esa prueba a la vez la hace pasar sin esfuerzo. La de integración, contra la base de datos de verdad, es más difícil de falsear.
+2. **Las de extremo a extremo prueban el sistema, no el front.** Viven fuera de las dos aplicaciones.
+
+- **El orden, con un agente:** primero la prueba de integración que sale del criterio del ticket, en rojo. Después las unitarias del dominio mientras escribe las reglas. Termina cuando la de fuera pasa.
+- **Qué parte son especificaciones ejecutables:** la matriz de permisos, las migraciones con datos, lo que enseña la página pública y las tres consultas de eventos. Las escribe Fable y las revisa David. El resto de pruebas las escriben los agentes.
+- **Los tests de mutación,** en la CI y solo sobre el módulo de permisos, miden si esas pruebas detectan un cambio en la regla.
+- **Se decide en el bloque 7:** cómo comparten PostgreSQL varias sesiones de agente a la vez en una máquina de 8 GB. La apuesta es una sola instancia con una base de datos por sesión.
+
+Dónde corren las pruebas de extremo a extremo. Lo decidió David:
+
+| Momento | Dónde corren |
+|---|---|
+| Antes de que haya despliegue | En la PR, contra el sistema levantado dentro de la CI |
+| Desde que hay algo en producción | En el despliegue continuo: se fusiona, se despliega y corren contra lo desplegado |
+
+- **Lo que sigue corriendo en cada PR:** formato, lint, tipos, unitarias, integración de los dos lados, contrato, ensayo de migraciones y las pruebas de Storybook.
+- **Lo que se gana:** menos minutos de CI, y se prueba lo que de verdad está desplegado, con el despertar de la API incluido.
+- **Lo que cuesta:** un recorrido roto se ve después de desplegar, no antes de fusionar. Es aceptable mientras David sea el único que usa el producto.
+- **Decisión abierta:** volver a correrlas antes de fusionar. **Fecha tope:** antes de que use el producto alguien que no sea David.
+
+Lo que hace falta para que funcione, a concretar en el bloque 7:
+
+1. **El despliegue lo lanza la CI,** no cada proveedor por su cuenta al ver un push. Así el paso de pruebas sabe qué versión está viva y puede esperarla. Sin comprobar: que los planes gratuitos de Vercel y Render lo permitan.
+2. **Las pruebas no ensucian los datos de producción.** Crean lo suyo con una identidad de prueba y lo borran.
+3. **Está escrito qué pasa si fallan:** `main` queda en rojo, no se fusiona nada más y se vuelve a la versión anterior.
+
+#### El orden de la CI y dónde corren los mutantes
+
+David propuso el orden. Mientras solo haya CI: cada parte, servidor o web, corre sus unitarias y sus pruebas de integración, después sus mutantes, y al final las de extremo a extremo. Cuando haya despliegue continuo: cada parte corre sus unitarias y sus pruebas de integración, y el despliegue corre después todos los mutantes y las de extremo a extremo. Preguntó cómo se veía.
+
+La respuesta de Fable: el orden es correcto, con un cambio. Los mutantes no van en el despliegue. David: «sí, me gusta y lo compro».
+
+- **Lo que se queda igual:** lo barato primero y lo caro al final, los mutantes solo sobre pruebas en verde, y cada parte corre lo suyo. Un cambio en el contrato OpenAPI hace correr las dos.
+- **Por qué los mutantes no van en el despliegue.** Las pruebas de extremo a extremo comprueban lo desplegado. Los mutantes comprueban las pruebas de un commit, y no necesitan que nada esté desplegado. Un mutante que sobrevive no significa que producción esté rota, así que no debe frenar ni deshacer un despliegue.
+- **Por qué no después de fusionar, en los permisos.** Con agentes que escriben el código y sus pruebas, los mutantes son lo que detecta una prueba que no comprueba nada. En el módulo de permisos eso hay que saberlo antes de fusionar.
+- **Por qué no todos en cada fusión.** Comprobado en un repositorio anterior de David: una pasada completa sobre el front, de 856 mutantes, tardó entre 41 y 47 minutos y gastó unos 48 minutos de CI. Con 2.000 minutos al mes, eso son unas 40 pasadas.
+
+Los mutantes, repartidos por el trabajo que hacen:
+
+| Mutantes | Cuándo corren | Qué pasa si sobrevive alguno nuevo |
+|---|---|---|
+| Los del módulo de permisos | En la PR, solo si toca ese módulo o sus pruebas | La PR no se fusiona |
+| Los del resto del dominio del servidor | De noche, sobre `main`, fuera del despliegue | Se abre un ticket. No se deshace nada |
+| Los de `model/` en la web | Igual, de noche. Entra si cabe después del hito del martes 22; si no, queda como deuda | Se abre un ticket |
+
+Cómo queda el orden:
+
+| Momento | Qué corre, en orden |
+|---|---|
+| Mientras solo hay CI, hasta el sábado 12 | Por cada parte: formato, lint y tipos; unitarias; integración; mutantes de permisos si toca. Al final, las de extremo a extremo |
+| Con despliegue continuo, en la PR | Lo mismo, sin las de extremo a extremo |
+| Con despliegue continuo, al fusionar | Despliegue, y después las de extremo a extremo |
+| De noche | Los mutantes del resto |
+
+La primera fila dura poco: hasta el sábado 12 casi no habrá ni recorridos que probar de extremo a extremo ni módulo de permisos.
+
+#### ¿Lo permiten los frameworks?
+
+- **FastAPI, sí, y sin pelearse con él.** No impone carpetas, ni modelos, ni forma de guardar. Su mecanismo de dependencias es el punto donde se montan los puertos. Pydantic se queda en el borde, validando lo que entra y lo que sale; el dominio usa tipos de la biblioteca estándar.
+- **Next.js, también.** Solo impone las carpetas de rutas, que quedan finas. Los recorridos viven fuera de ellas.
+
+#### Por qué FastAPI y no Django
+
+Por qué FastAPI:
+
+1. **Publica el contrato solo.** Genera el esquema OpenAPI a partir de los tipos del código, y de ahí salen los tipos de TypeScript. Si un agente cambia la API y no la web, falla la compilación.
+2. **Es solo la capa HTTP.** No trae ORM ni estructura, así que encaja con el SQL a mano y con la forma hexagonal.
+3. **Se parece a lo que David ya conoce.** Tipos como contrato y validación de datos declarada.
+4. **Tiene poca magia.** Lo que hace se lee en el código, y eso cuenta cuando hay que defenderlo sin agente.
+
+Sus pegas: la identidad y las sesiones se escriben a mano, ya contadas en la estimación. Y sigue en versión 0.x, así que se fija la versión exacta.
+
+Por qué no Django. Su valor es lo que trae hecho, y casi nada se usaría:
+
+| Lo que trae Django | ¿Se usaría? |
+|---|---|
+| ORM y migraciones generadas | No. El ADR 0005 decide SQL a mano |
+| Plantillas y formularios | No. El ADR 0004 decide que presenta Next.js |
+| Usuarios con contraseña | Se decide en el bloque 4. La apuesta de Fable es identidad sin contraseña, que habría que escribir igual |
+| Sesiones | Sí. En FastAPI se escriben: una tabla y una cookie |
+| Panel de administración | Sí. Es lo que de verdad se pierde: mirar y corregir datos sin escribir SQL |
+| API con esquema OpenAPI | No la trae. Habría que añadir Django Ninja o Django REST framework |
+
+- **Hexagonal en Django va a contrapelo.** Su modelo es a la vez la tabla y el sitio de las reglas. Separarlos es trabajar contra el framework.
+- **Lo que enseña cada uno.** FastAPI con SQL a mano enseña Python, HTTP y SQL. Django enseña sobre todo Django. Es criterio de Fable.
+- **Cuándo ganaría Django:** si el HTML saliera de Python, o si el panel de administración pesara más que todo lo demás.
+- **El sustituto del panel:** la consola SQL de Neon. Retirar un «se busca» abusivo sería una consulta a mano.
+
+### El monorepo: sin Nx ni Turborepo
+
+Decidido al cerrar la pregunta 31. David preguntó antes qué son y por qué no se usan.
+
+- **Qué son.** Dos herramientas para monorepos de JavaScript. Conocen qué paquete depende de cuál, lanzan las tareas en orden y en paralelo, y guardan el resultado de cada una para no repetirla si nada de lo que usa ha cambiado. Turborepo es poco más que eso. Nx añade generadores de código, complementos y reglas propias.
+- **Qué se usa en su lugar.** Los espacios de trabajo de pnpm para la web y las bases del sistema de diseño, y `uv` para el servidor. En la CI, cada parte corre solo si la PR toca sus ficheros.
+
+Por qué no:
+
+1. **El monorepo es pequeño.** Dos aplicaciones y un paquete, con una sola dependencia entre ellos. pnpm ya lanza las tareas en orden.
+2. **La mitad es Python.** Las dos herramientas están hechas para paquetes de JavaScript, y al servidor habría que envolverlo para que lo entendieran. Sin comprobar en su documentación actual.
+3. **Lo que dan es caché, y aquí todavía no hay nada lento que guardar.** Correr solo lo que cambia ya lo hace la CI por rutas.
+4. **Una caché mal declarada da un verde falso.** Si a una tarea le falta declarar un fichero del que depende, la herramienta devuelve el resultado guardado aunque ese fichero haya cambiado. Con agentes es un fallo difícil de ver.
+5. **Es una pieza más** que configurar, que enseñar a los agentes y que David tendría que explicar.
+
+- **Cuándo se revisa:** si la CI de una PR tarda tanto que frena a los agentes, o si aparece un cuarto paquete de JavaScript.
+- **Lo que costaría añadirlo después:** poco. Turborepo se monta encima de los mismos espacios de trabajo de pnpm, sin cambiar las carpetas.
+
+### Los datos en el navegador
+
+Decidido en la pregunta 32. David preguntó por qué TanStack Query, si hace falta y si Next.js no trae una solución propia, y aceptó la respuesta: «ok, lo compro».
+
+| Dónde | Con qué se piden los datos |
+|---|---|
+| Páginas públicas: el «se busca» y el tablón | Con lo propio de Next.js: componentes de servidor y su caché |
+| Pantallas con sesión | Con TanStack Query, desde el navegador |
+
+- **Next.js no trae nada propio para pedir datos desde el navegador.** Comprobado en su guía, actualizada el 1 de septiembre de 2026: para los componentes de cliente remite a «una librería de la comunidad como SWR o React Query». React Query es el nombre anterior de TanStack Query.
+- **Por qué hace falta una.** Las pantallas con sesión leen de la API desde el navegador (ADR 0004) y tienen que poder leerse sin cobertura.
+
+Lo que hace TanStack Query aquí:
+
+1. **Enseña lo guardado mientras llega lo nuevo.** Es una de las tres formas de tapar el minuto que tarda en despertar la API.
+2. **Guarda la caché en el dispositivo,** con un complemento oficial. Es el criterio 7. Esa caché lleva una versión, para descartarla tras un despliegue que cambie los datos.
+3. **Sabe si hay red.** Sin ella deja las peticiones en espera, y las reintenta al volver.
+4. **Tras un cambio, vuelve a pedir lo afectado.**
+
+Las alternativas:
+
+- **SWR.** Es de los autores de Next.js y pesa menos de la mitad. Pero guardar la caché en el dispositivo habría que escribirlo a mano, y leer sin cobertura es la pieza con más riesgo. Sin comprobar hoy en su documentación.
+- **Todo con componentes de servidor.** Pintaría datos privados en el servidor de Next.js, contra el ADR 0004, y leer sin cobertura dependería de guardar la salida del servidor de cada dirección visitada.
+- **A mano, con `fetch` y una caché propia.** Es reescribir la librería.
+
+Lo que cuesta:
+
+- **Peso.** Solo lo cargan las pantallas con sesión. Las páginas públicas no lo llevan.
+- **Dos mecanismos de datos,** uno para lo público y otro para lo que tiene sesión. Los dos quedan dentro del papel de datos de cada recorrido.
+
+### El idioma del código
+
+Decidido en la pregunta 33. David: «código siempre en inglés». El razonamiento está en `docs/adr/0008-codigo-en-ingles-glosario-en-espanol.md`.
+
+- **En inglés:** nombres de variables, funciones, tablas, rutas de la API, tests y commits.
+- **En español:** los textos de la interfaz, las direcciones públicas, los correos, la documentación y los tickets.
+- **La traducción es una sola.** Está en la sección «En el código» de `GLOSSARY.md`, como propuesta que David revisa.
+- **Decisión abierta:** la tabla de nombres. **Fecha tope:** antes de la primera migración con tablas del dominio.
+- **Para el bloque 7:** la comprobación automática de sinónimos prohibidos.
+
+### Dos idiomas: lo que costaría
+
+Decidido en la pregunta 34: el inglés no entra en el MVP. David preguntó cuánto costaría tener el producto en castellano y en inglés. Las cifras son estimación de Fable, con la misma medida del bloque 2.
+
+Hay dos escalones, y el primero es barato:
+
+| Escalón | Qué incluye | Tickets de agente | Horas de David |
+|---|---|---|---|
+| Preparado para traducir, solo en castellano | Ningún texto escrito dentro de un componente: todos en un fichero por idioma. Fechas y plurales con las funciones del navegador. La API devuelve códigos de error, no frases | 1, en el entorno. Los tickets de interfaz crecen un poco | Ninguna más |
+| Castellano e inglés | Lo anterior, más lo de la lista de abajo | Unos 5 más | Entre 4 y 5 |
+
+Lo que añade el segundo escalón:
+
+1. **Las direcciones.** El inglés va bajo `/en/` y el castellano se queda sin prefijo. Con un selector de idioma, que recuerda la elección.
+2. **Las páginas públicas en los dos idiomas,** con su título, su vista previa al compartir y el aviso a los buscadores de que son la misma página.
+3. **Los correos y el mensaje para enviar a mano,** en el idioma de quien los recibe.
+4. **La traducción de todos los textos.** La redacta un agente y la revisa David. Incluye las palabras de los estados, que son parte del diseño.
+5. **Las pruebas:** un recorrido en inglés y la comprobación de que los textos largos no rompen ninguna pantalla.
+
+- **Lo que el inglés no traduce:** lo que escribe la gente. Un «se busca» escrito en castellano se lee en castellano.
+- **La librería sería next-intl,** que declara que admite Next.js 16.
+- **Cómo cabe.** En horas, cabe. En calendario, el camino crítico no tiene holgura, pero casi todo el segundo escalón se puede hacer en paralelo y al final, porque son ficheros aparte.
+
+Lo decidido:
+
+- **El inglés no entra en el MVP.** David: puede ser «la siguiente iteración inmediata».
+- **Su motivo.** Afirmado por David: tener el producto en dos idiomas «nos facilitaría encontrar usuarios de prueba». Nada del plan para el 31 depende de ello.
+- **El primer escalón entra desde el primer ticket de interfaz.** Es lectura de Fable: David no lo objetó, y es lo que hace barata esa iteración. Además vale por sí mismo, porque todos los textos quedan en un sitio y la voz se revisa de una vez.
+- **La regla de las direcciones se fija ya:** castellano sin prefijo, inglés bajo `/en/`. Así añadir el inglés después no cambia ninguna dirección que ya esté compartida.
+
+### Hipótesis de trabajo para estimar
+
+Lo que no pone «Decidido» sigue sin decidir. «Provisional» es lo que Fable fija sin preguntar, porque tiene un valor por defecto razonable: David lo ve aquí, puede objetarlo, y se puede cambiar hasta que empiece el primer ticket que lo use. David hizo notar en la pregunta 25 que nadie había propuesto todavía un framework, ni de front ni de Python. La estimación del bloque 2 necesita suponer algo, y es esto. Lo fijado por David es React con TypeScript, Python, PostgreSQL y monorepo; lo demás es apuesta de Fable.
+
+| Pieza | Hipótesis | Dónde se decide |
+|---|---|---|
+| Aplicación | Sustituida por la decisión de arriba: Next.js 16 con React 19 y TypeScript 6 | Decidido |
+| Rutas y datos en el front | Las rutas son las de Next.js. TanStack Query para las pantallas con sesión, con la caché guardada en el dispositivo para consultar sin cobertura | Decidido |
+| Estilos | CSS con los tokens como propiedades personalizadas. Sin librería de estilos en tiempo de ejecución | Bloque 6 |
+| Bases del sistema de diseño | Un paquete propio en el monorepo, con Storybook y sus tests de interacción y de accesibilidad | Bloque 6 |
+| API | FastAPI sobre Python 3.14, con Pydantic para los datos de entrada y de salida. La 3.14 y no la 3.15, que es la última: una versión por detrás, para que las dependencias ya la admitan. Sin comprobar una por una | FastAPI, decidido. Python 3.14 y Pydantic, provisionales |
+| Acceso a datos | psycopg con SQL escrito a mano, sin ORM. Migraciones escritas a mano con Alembic | Decidido |
+| Páginas públicas | Sustituida por la decisión de arriba: las renderiza Next.js en servidor | Decidido |
+| Contrato entre los dos lados | Los tipos de TypeScript se generan del esquema OpenAPI que publica FastAPI | Provisional |
+| Tests | Vitest, Testing Library, MSW y Playwright en el front; pytest en el backend. De fuera adentro en los dos lados | La estrategia, decidida. Cómo se obliga a los agentes, en el bloque 7 |
+| Formato, lint y tipos | Prettier, ESLint y `tsc` en el front, con TypeScript 6. Ruff y un comprobador de tipos en el backend | Bloque 7 |
+| Monorepo | Dos aplicaciones y un paquete, con pnpm para el front y `uv` para Python. Sin Nx ni Turborepo | Decidido |
+| Base de datos | PostgreSQL 18, gestionado en producción y en Docker en local y en la CI. La 18 y no la 19, que salió el 19 de noviembre | Provisional |
+| Despliegue | Dos: la web en Vercel y la API en Render, con la base de datos en Neon. Todo en planes gratuitos | Decidido |
+
+## Identidad y avisos
+
+En curso: es el bloque 4.
+
+### Lo que ya estaba decidido
+
+- **La identidad se comprueba al comprometerse, no al entrar.** Es el ADR 0001.
+- **El canal tiene que servir también para los avisos.** Lo pide `03-solucion.md`.
+- **Los nombres y los teléfonos nunca son públicos.**
+
+### El hueco: cómo se entera quien responde de que lo han elegido
+
+`03-solucion.md` dice dos cosas que no encajan solas:
+
+- Quien alquila responde sin identificarse y, en el paso siguiente, «lo eligen y recibe el trato».
+- Quien no se identifica no recibe avisos, «porque no hay por dónde».
+
+Para que las dos sean verdad, la respuesta tiene que dejar un camino de vuelta sin llegar a ser una identificación.
+
+### El canal: el correo
+
+Decidido en la pregunta 35. David: «sí, por correo». Y dejó abierto adónde puede llegar: un dominio propio, el SMS, WhatsApp o una aplicación nativa que avise con notificaciones. «Sky is the limit».
+
+- **Lo que queda preparado para eso.** El aviso sale por un puerto del servidor, que se llama por lo que hace y no por el canal. Otro canal es otro adaptador, sin tocar las reglas.
+- **Decisión abierta:** qué otros canales se añaden. No tiene fecha: depende de lo que enseñe el uso.
+
+| Quién | Cómo se identifica | Cuándo |
+|---|---|---|
+| Quien organiza | Escribe su correo y recibe un enlace y un código de 6 cifras. Vale cualquiera de los dos | Al crear la hoja |
+| Quien responde a un «se busca» | No se identifica. Deja un correo en la respuesta, «para avisarte si te eligen». No se comprueba y no lo ve nadie | Al responder |
+| Quien alquila, cuando lo eligen | Le llega el trato a ese correo. Abrir el enlace comprueba que el correo es suyo | Al cerrar el trato. Identificarse y cerrar son el mismo paso |
+| Un miembro de una banda que comparte una pieza alquilada | Igual que quien organiza | Al firmar por su banda |
+
+- **Sin contraseñas.** La sesión es una fila en PostgreSQL y una cookie que el navegador no deja leer a ningún script.
+- **Cumple el criterio 3.3.8 de WCAG 2.2:** no hay nada que memorizar ni que copiar a mano. El enlace basta, y el código se puede pegar.
+- **El teléfono sigue existiendo como dato del trato,** para el día del concierto. No se comprueba, y solo lo ven las dos partes.
+
+Por qué el correo y no el teléfono:
+
+| | Correo | Teléfono |
+|---|---|---|
+| Coste por comprobación | Ninguno dentro del plan gratuito de 3.000 correos al mes | Unos 0,14 dólares por SMS a España. Es una cuenta de esta sesión, no una cifra del proveedor |
+| Los avisos | Gratis, por el mismo canal | Se paga cada mensaje |
+| Lo que exige | Un dominio propio para enviar a terceros | Una cuenta de pago |
+| La pega | Se lee más tarde que un mensaje | El coste, y que el teléfono es un dato más delicado |
+
+### Dónde vive el trato
+
+Lo preguntó David: si el trato vive también en un correo. No: vive en el producto, y el correo solo avisa.
+
+- **El trato es un registro en la base de datos, con su propia página.** Solo la ven las dos partes, identificadas.
+- **El correo es el aviso y la puerta.** Lleva el enlace a esa página.
+- **Por qué no puede vivir en el correo.** El trato cambia: los horarios se fijan al reconfirmar, pasa de un estado a otro y al final lleva el resultado. Y el día del concierto hay que poder leerlo sin cobertura, que es el criterio 7. Un correo es una copia parada.
+- **Lo que sí lleva el correo.** Al cerrar el trato, cada parte recibe un resumen de lo acordado: la pieza, la entrega y la recogida, el precio y quién paga. Es un justificante que queda fuera del producto. Es propuesta de Fable.
+- **El trato guarda quién aceptó qué y cuándo.** Lo pide el ADR 0001: a quien cierra un trato hay que decirle que queda registrado.
+
+### Desde dónde se envía el correo
+
+Decidido en la pregunta 36: por SMTP, desde una cuenta de Gmail nueva. David: «exacto, nueva cuenta, Last Responsible Moment».
+
+- **Decisión abierta:** comprar un dominio y enviar desde él.
+- **Fecha tope:** antes de que use el producto alguien que no sea David, o cuando el nombre deje de ser provisional.
+- **Lo que le toca a David:** crear la cuenta, con la verificación en dos pasos y su contraseña de aplicación. Va en el mismo ticket que las cuentas de alojamiento, para el jueves 10.
+
+El problema: sin un dominio propio, el servicio de correo previsto solo entrega a la dirección de su cuenta. Un trato necesita dos identidades distintas, así que eso no basta ni para la demo.
+
+| Opción | Coste | Lo bueno | La pega |
+|---|---|---|---|
+| Enviar por SMTP desde una cuenta de Gmail creada solo para esto | Nada | Entrega a cualquier dirección desde el primer día. 500 correos al día | El remitente es una dirección de Gmail. Google no recomienda las contraseñas de aplicación. Puede acabar en la carpeta de correo no deseado |
+| Comprar un dominio y enviar con Resend | Entre 6 y 12 dólares al año, según la terminación | El remitente es del producto. Es lo habitual | Cuesta dinero, y el nombre del producto es provisional |
+
+- **Las dos opciones usan el mismo código.** El adaptador de correo habla SMTP, que es el estándar, y el proveedor se elige en la configuración. Resend también ofrece SMTP.
+- **La cuenta de Gmail sería nueva y solo para esto.** Su contraseña de aplicación da acceso al buzón entero, así que no debe ser la cuenta personal de nadie. La crea David.
+- **En los tests no se envía nada:** el adaptador de prueba guarda los mensajes. En local, el enlace sale por el registro.
+
+### Qué avisos entran
+
+Decidido en la pregunta 37. David: «sí, lo compro». En el bloque 2 los avisos automáticos caían enteros. Con el correo ya decidido, una parte vuelve casi gratis.
+
+Los que salen de un hecho entran. Los dispara algo que alguien acaba de hacer, y usan la misma función de envío que el código de entrada:
+
+| Aviso | A quién | Qué lo dispara |
+|---|---|---|
+| Respuesta nueva | A quien organiza | Alguien responde a su «se busca» |
+| Te han elegido | A quien respondió | Quien organiza elige su respuesta. Es también el correo con el que se identifica |
+| Trato cerrado | A las dos partes | Las dos se han identificado. Lleva el resumen de lo acordado |
+| Toca reconfirmar | A quien alquila | Quien organiza fija los horarios definitivos |
+| Cambio de horario | A quien alquila | Quien organiza cambia un horario después de la reconfirmación |
+| Trato cancelado | A la otra parte | Una de las dos cancela el trato. Entró con la pregunta 38 |
+
+Los que salen de una fecha siguen fuera. Nadie los dispara: hace falta un programador de tareas, y la API gratuita se duerme.
+
+| Aviso | El sustituto |
+|---|---|
+| El día del concierto | La hoja y el trato se leen en el móvil, también sin cobertura |
+| El día después, para marcar el resultado | La lista de conciertos enseña lo que queda por marcar |
+| La fecha límite ha vencido, o nadie ha reconfirmado | El estado se calcula al abrir, con la fecha del momento, y la pantalla dice que entra el plan B. Y hay un mensaje con enlace para enviarlo a mano |
+
+- **Lo que cuesta.** No es un ticket aparte: cada aviso va dentro del ticket del paso que lo dispara, que crece un poco. Los textos los revisa David con el resto de la voz. Estimación de Fable.
+- **Decisión abierta:** los avisos por fecha. **Fecha tope:** antes de que haya un trato con alguien que no sea David, porque sin recordatorio la reconfirmación depende de que alguien se acuerde. El camino está visto: una llamada programada una vez al día, uno o dos tickets.
+
+### Cuando una parte no puede cumplir
+
+Decidido en la pregunta 38. David preguntó qué pasa si quien alquila tiene un problema de última hora y no puede cumplir, y si se está teniendo en cuenta. No objetó el mecanismo y pasó a la palabra, que es «cancelado».
+
+Lo que ya cubre `03-solucion.md`:
+
+- **El producto no promete que nadie falle.** Hay un trato escrito, una reconfirmación y un plan B con nombre.
+- **Si quien alquila no reconfirma, entra el plan B** con margen.
+- **Después del concierto,** cada parte marca si la otra cumplió o falló.
+- **Un cambio el mismo día y sin cobertura** se resuelve por teléfono, y la hoja se actualiza al recuperar la señal.
+
+El hueco: nadie puede decir en el producto que un trato ya cerrado no se va a cumplir. Hoy la única señal es el silencio en la reconfirmación. Si quien alquila llama para avisar, la hoja sigue dando la pieza por cubierta, y la lista de carga de la banda del plan B sigue diciendo que no la cargue. Ese es el daño real: una lista de carga equivocada el día del concierto.
+
+Lo que se propone:
+
+| Quién lo dice | Qué pasa |
+|---|---|
+| Quien alquila: «no puedo» | El trato queda cancelado y entra el plan B en ese momento. Quien organiza recibe un correo |
+| Quien organiza: le han avisado por otra vía, o el cartel ya no necesita la pieza | Lo mismo. Quien alquila recibe un correo |
+
+- **La hoja y las listas de carga cambian en el acto.** A las bandas del cartel, que no están identificadas, las avisa quien organiza con el mensaje para enviar a mano.
+- **Queda escrito quién lo dijo y cuándo.** No es lo mismo avisar con tres días que no aparecer, y ese dato hará falta cuando la reputación se enseñe.
+- **Si queda margen, se puede volver a buscar.** La pieza vuelve a estar sin cubrir y admite otro «se busca».
+- **Lo que el producto sigue sin hacer:** obligar a nadie ni compensar. No mueve dinero, y sirve de constancia.
+- **Lo que cuesta:** un ticket pequeño de agente. Reutiliza el camino que ya hace entrar el plan B cuando nadie reconfirma. Estimación de Fable.
+- **La palabra es «cancelado».** No hay una palabra de músicos. David propuso «roto», y Fable, «caído». Ninguna valía: «romper» ya es dañar una pieza, y «caído» le suena a David a un fallo del servidor o a una banda que se cae del cartel. De las tres que ofreció después, «suspendido», «cancelado» y «abortado», Fable eligió «cancelado»: es definitivo, no culpa a nadie y lo entiende cualquiera. Está en el glosario.
+- **También queda cancelado el trato que nadie reconfirma.** La causa se guarda aparte: lo canceló quien alquila, lo canceló quien organiza o no se reconfirmó.
+
+### Detalles fijados como provisionales
+
+Los fija Fable sin preguntar. Se concretan en las especificaciones del bloque 5.
+
+- **El código de entrada** dura 10 minutos, vale una sola vez y admite 5 intentos.
+- **La sesión** dura 30 días desde el último uso.
+- **El envío de códigos tiene un tope** por dirección y por origen, para que nadie use el producto para mandar correos a terceros.
+- **El enlace de una hoja no se puede adivinar.** Quien lo tiene entra sin identificarse y dice quién es. Qué puede hacer con él lo fija la matriz de permisos.
+- **Los correos de quienes respondieron y no fueron elegidos se borran** cuando el «se busca» se cierra.
+
+## Regla de aprendizaje
+
+### El front
+
+Decidido en la pregunta 25. David: «me parece ok».
+
+- **Lo implementan los agentes,** desde la foto del contrato y las historias de Storybook.
+- **David dirige y revisa.** Dirige el diseño, aprueba cada foto del contrato, revisa cada PR de interfaz y hace la revisión de accesibilidad con teclado y lector de pantalla.
+- **Una excepción: el componente de referencia.** El primer componente del paquete se hace en primer plano, con David. Fija el patrón que los agentes copian en los demás: cómo consume los tokens semánticos, cómo queda abierto a la extensión sin abstraer de más y cómo es una historia por estado con sus tests.
+- **Por qué la asimetría con Python.** En el front David juzga en minutos lo que entrega un agente. En Python todavía no, y revisar lo que no sabría escribir ni se lo enseña ni le deja defenderlo.
+
+### El servidor
+
+**Confirmado por David, con un cambio en el primer punto.** La condición llegó el 7 de diciembre por otra sesión de Claude de David, con la pregunta 27 abierta. Sale de dos revisiones hechas ese día, una de arquitectura y otra de entorno de agentes, que Fable leyó. Sustituye a lo que Fable daba por hecho hasta entonces: que David escribiría él mismo cuatro o cinco tickets de Python.
+
+El cambio de David: «“Yo escribo las especificaciones” = “tú escribes las especificaciones y yo las reviso”». Las escribe Fable en primer plano y David las revisa.
+
+1. **Fable escribe las especificaciones ejecutables en primer plano, y David las revisa y las aprueba.** Son cuatro: la matriz de autorización, es decir, quién puede hacer qué; las migraciones con datos y su vuelta atrás; lo que enseña la página pública; y los resultados esperados de las tres consultas de eventos. Los mutantes que sobrevivan en la autorización se cierran igual: Fable propone y David revisa.
+2. **Los agentes escriben todo el código,** el del servidor incluido.
+3. **Lo hace cumplir el entorno, no la disciplina.**
+   - Un hook impide al agente tocar esas especificaciones y lo que usan: sus datos de prueba y la configuración de los tests.
+   - La CI rechaza un cambio en ellas si llega mezclado con código. La condición original pedía rechazarlo si el commit llevaba un agente como coautor; con el cambio de David eso ya no distingue nada, porque las escribe un agente. Cómo se separa queda para el bloque 5.
+   - La CI pasa tests de mutación sobre el módulo de autorización.
+   - Cada migración se ensaya con su vuelta atrás.
+4. **Hay dos puertas.**
+   - **La de riesgo no se suelta aunque apriete el 31:** la autorización, las columnas que dicen de quién es cada cosa, las migraciones con datos y la página pública.
+   - **La de aprendizaje se puede aplazar:** el resto del esquema y las consultas de eventos.
+5. **Defensa sin agente, pieza a pieza.** Antes de dar por suya una pieza del servidor, David la explica, cambia una regla en vivo y depura un fallo plantado. Si la supera, la pieza es suya. Si no, lo que el proyecto prueba es que dirige la construcción con una verificación diseñada por él. No bloquea la demo del 31.
+6. **Coste:** la revisión de arquitectura estimaba de 8 a 12 horas de David si las escribía él. Revisándolas, Fable estima de 4 a 6.
+
+Qué cambia y qué no con el cambio de David:
+
+- **Se conserva lo que protege el producto.** Quien implementa no escribe ni toca lo que le verifica: las especificaciones salen de una sesión de primer plano y el código, de una de fondo que no puede modificarlas.
+- **Se pierde parte de lo que pedían las dos revisiones.** Pedían que las escribiera David para que la intención fuera suya y no de un agente. Ahora la intención se ancla en lo que David decide al dictarlas y en su revisión.
+- **La defensa sin agente pesa más.** Es lo único que queda para saber si una pieza del servidor es de David.
+
+Por qué las dos puertas son distintas:
+
+- **La de riesgo vale aunque nadie aprenda nada.** En la base hay nombres y teléfonos de terceros. Un fallo de autorización o de migración no se ve en la demo y se paga después.
+- **La de aprendizaje es reversible o de solo lectura.** Aplazarla tiene un precio conocido: esas piezas no son de David hasta que las defienda.
+
+Por qué lo hace cumplir el entorno. Secundario: son fuentes que cita la revisión de entorno de agentes y que esta sesión no ha leído.
+
+- Un banco de pruebas público, ImpossibleBench, mide que los agentes modifican el test cuando choca con la especificación. <https://arxiv.org/abs/2510.20270>
+- Una regla que depende de la disciplina cae la primera noche de prisa antes del 31.
+
+Qué cambia en este plan:
+
+- **Los tests de mutación dejan de ser deuda,** pero solo sobre el módulo de autorización.
+- **Entran una tabla de eventos y sus tres consultas,** que no estaban en `03-solucion.md`. Van en la puerta de aprendizaje: son lo primero que se aplaza.
+- **Aparece una fecha en el camino crítico.** La matriz de autorización tiene que estar escrita antes de que un agente empiece la identidad.
+- **El formato de las especificaciones** se decide abajo.
+
+### El formato de las especificaciones
+
+Decidido en la pregunta 39. David: «sí, me parece interesante».
+
+Son datos, no código. Cada especificación es una tabla en un fichero, y un ejecutor, que es un test de pytest, la lee y saca una prueba de cada fila.
+
+| Especificación | Qué es una fila | Cómo se comprueba |
+|---|---|---|
+| La matriz de permisos | Quién, qué quiere hacer, en qué estado está la cosa, y si se le deja o no. Con una columna que dice por qué | Contra la regla del dominio y contra la ruta HTTP. Falla si queda una combinación de quién y qué sin fila |
+| Las migraciones con datos | Los datos de antes, los de después, y los de después de volver atrás | Se aplica la migración sobre los de antes y se compara |
+| Lo que enseña la página pública | La lista de campos que pueden salir. Y unos datos de prueba con un nombre, un teléfono y un correo señuelo | Se piden las páginas públicas y se busca el señuelo. Si aparece, falla |
+| Las tres consultas de eventos | Unos hechos de prueba y el resultado que debe dar cada consulta | Se cargan, se lanza la consulta y se compara |
+
+- **Cómo se escriben.** En una sesión de primer plano, Fable pregunta regla a regla: «¿puede quien alquila cancelar un trato ya reconfirmado?». David contesta y de cada respuesta sale una fila. Ahí es donde la intención es de David.
+- **Cómo las revisa David.** En el PR. La matriz va en CSV, que GitHub enseña como una tabla. Los nombres van en inglés, como todo el código, y la columna del porqué, en castellano.
+- **Por qué datos y no código.** Una fila se lee sin saber Python. Cambiar una regla es cambiar una fila, y eso es justo lo que pide la defensa sin agente. Y un agente no puede debilitar una comprobación tocando el test, porque el test no tiene nada que tocar: solo lee la tabla.
+- **Lo que cuesta.** El ejecutor es un ticket del entorno. La primera matriz tiene que estar para el sábado 12.
+
+### El compromiso de David al aprobar
+
+Decidido en la pregunta 40, con la forma de comprobarlo que propone Fable. David: «sí, lo compro». La propuesta no es de Fable: David la trajo de otra sesión suya de Claude y preguntó si era lo mismo que Fable proponía. No lo es: la completa.
+
+La propuesta, tal como llegó:
+
+- **Antes de aprobar cada especificación, David hace una de dos cosas a mano, sin agente.** O añade un caso que no estaba, o cambia una regla, mira qué test se pone en rojo y lo deshace.
+- **Cuesta unos cinco minutos por especificación,** y es el entrenamiento de la defensa sin agente.
+- **Tiene que poder comprobarse:** el «hecho» de cada ticket de especificación exige un commit de David en ese fichero sin un agente como coautor, y la CI lo comprueba.
+
+En qué se diferencia de lo que había:
+
+| | Lo que había | Lo que añade |
+|---|---|---|
+| Cuándo | Al escribir, cuando Fable pregunta regla a regla, y al final de cada pieza, con la defensa sin agente | Antes de aprobar cada especificación |
+| Qué hace David | Decide y revisa leyendo | Toca el fichero con sus manos y corre los tests él mismo |
+
+Por qué Fable la adoptó:
+
+- **Tapa lo más flojo de «tú escribes y yo reviso».** Revisar leyendo no prueba que se entienda. Cambiar una regla y predecir qué se rompe, sí.
+- **Con tablas es barato.** Añadir un caso es añadir una fila. Cambiar una regla es cambiar una celda.
+
+Dos correcciones a cómo se comprueba:
+
+1. **La lógica a la que se refiere ya no existe.** La propuesta habla de usar la misma comprobación que rechaza cambios de agentes en las especificaciones. Esa comprobación se cambió cuando David decidió que las escribe Fable: ahora la protección va por carpeta y por rama, no por coautor.
+2. **Git no sabe quién teclea.** Comprobado en este repositorio: todos los commits salen con el usuario de David, los haga él o un agente. Lo único que los distingue es la línea de coautoría, que hoy el agente añade por costumbre. Comprobar que falta esa línea es comprobar una costumbre.
+
+La forma que propone Fable:
+
+- **La línea de coautoría deja de depender de la costumbre.** Una sesión de agente lleva una variable de entorno que la delata; está comprobado en esta sesión. Un hook de git exige la línea en todo commit que salga de una sesión así. Un commit sin ella es entonces un commit hecho desde el terminal de David.
+- **La CI exige, en cada PR de especificación, al menos un commit sin esa línea** que toque la carpeta de especificaciones.
+- **Si David elige cambiar una regla y deshacerlo, no queda rastro en la tabla.** En ese caso apunta una línea en un registro dentro de la misma carpeta: qué regla cambió y qué test se puso en rojo. Esa línea es su commit.
+- **El límite.** Esto prueba que el commit salió del terminal de David, no que lo pensara él. Es un aviso para David, no un candado contra David. La prueba de verdad sigue siendo la defensa sin agente.
+- **Lo que cuesta.** Unos cinco minutos por PR de especificación. Fable calcula entre 10 y 12 de esas PR hasta el 31, es decir, entre una y dos horas. El hook y la comprobación van dentro de un ticket del entorno.
+
+### Las tres consultas de eventos
+
+Decidido en la pregunta 41. David: «sí, lo compro».
+
+La tabla de eventos apunta cada hecho con su fecha: se publica un «se busca», llega una respuesta, se elige una, se cierra un trato, se reconfirma, se cancela y se marca el resultado. No guarda nombres, teléfonos ni correos.
+
+Las tres consultas contestan a las hipótesis de `03-solucion.md` que hoy no tienen ningún dato:
+
+| Consulta | Qué contesta | Hipótesis |
+|---|---|---|
+| De los «se busca» publicados, cuántos reciben al menos una respuesta y cuánto tarda la primera | Si un «se busca» público llega a alguien que tiene la pieza | H17 y H20 |
+| De las respuestas elegidas, cuántas acaban en un trato cerrado | Si quien responde acepta identificarse | H22 |
+| De los tratos cerrados, cuántos se cumplen, cuántos se cancelan, quién los cancela y con cuánta antelación | Si un trato escrito, una reconfirmación y un plan B bastan | H21 |
+
+- **Van en la puerta de aprendizaje.** Son lo primero que se aplaza si aprieta el 31.
+- **No dependen de que haya usuarios.** El 31 se comprueban con hechos de prueba. Darán datos de verdad cuando haya un concierto real.
+- **El registro del propio trato no es esto.** Quién aceptó qué y cuándo, y quién canceló, se guarda en el trato y pertenece al núcleo.
+
+### La defensa sin agente, en concreto
+
+Ya estaba confirmada con la condición del servidor. Fable fija aquí la forma, como provisional. Las fechas se ponen en el bloque 8.
+
+- **Son cuatro, una por pieza:** los permisos, las migraciones, la página pública y los eventos.
+- **Cada una dura en torno a una hora y tiene tres partes.** David explica la pieza. Cambia una regla en vivo, del fichero de datos al código. Y encuentra un fallo que Fable ha plantado en una rama.
+- **El resultado se apunta** en el mismo registro de la carpeta de especificaciones.
+- **No bloquea la demo.** Cada una es un ticket de David con fecha.
+
+### Cómo se protegen
+
+Fijado por Fable como provisional. El detalle es del bloque 7.
+
+- **Viven en una carpeta propia,** con sus datos de prueba y su ejecutor.
+- **Solo se cambian en una rama de especificación,** que sale de una sesión de primer plano con David. Una PR de esas no toca nada más.
+- **Un hook impide a un agente de fondo escribir en esa carpeta** y en lo que la vigila: la configuración de los tests, del lint, de los hooks y de la CI.
+- **La CI rechaza cualquier otra PR que toque esa carpeta.** Y la comprobación corre con la copia de la rama principal, para que una PR no pueda aflojar la regla que la revisa.
+- **Solo David fusiona.** Una PR de especificación es la que revisa fila a fila.
+
+## Sistema de diseño y flujo de Figma
+
+En curso: es el bloque 6.
+
+### El punto de partida en Figma
+
+Comprobado el 7 de diciembre con la cuenta de David, que conectó Figma a esta sesión. La herramienta `whoami` no gasta lecturas.
+
+| Qué | Lo que hay |
+|---|---|
+| Plan | Starter, el gratuito |
+| Asiento | Full, como administrador de su propio equipo |
+
+Lo que implica, según la documentación de Figma:
+
+- **Leer: 20 llamadas al mes.** Cada vez que Fable mira lo que ha dibujado gasta una, y guardar una captura en el repositorio gasta otra. Con unas doce bases, sus estados y dos temas, 20 no llegan.
+- **Escribir: sin comprobar.** La documentación deja el plan gratuito fuera de la lista de los que pueden. Falta probarlo, y probarlo es gratis.
+- **Con el plan Professional y un asiento Full,** las lecturas pasan a 200 al día. Son 16 dólares al mes, o algo más si esa cifra es la del pago anual.
+
+### La prueba de escritura
+
+Hecha el 7 de diciembre, con permiso de David, en un archivo de prueba de sus borradores.
+
+| Qué se probó | Resultado con el plan gratuito |
+|---|---|
+| Crear un archivo en los borradores | Funciona |
+| Crear variables de color, un marco con auto layout y un texto enlazado a esas variables | Funciona |
+| Pedir una captura desde la propia herramienta de escritura | Funciona. La imagen llega a la sesión y queda en disco, así que se puede guardar en el repositorio |
+| Añadir un segundo modo a una colección de variables | No se puede. El error: «Limited to 1 modes only» |
+| Fotografiar el segundo tema sin tener modos | Funciona. Se cambian los valores de las variables, se captura y se restauran |
+
+- **La documentación se quedaba corta.** Dejaba el plan gratuito fuera de los que escriben, y escribe, al menos en los borradores propios.
+- **Lo que limita de verdad es el modo único.** Dos temas del mismo rango no pueden ser dos modos de una colección.
+- **Sin comprobar del todo:** si las capturas pedidas así cuentan para las 20 lecturas al mes, y si las escrituras tienen un tope en este plan.
+
+Una prueba de aguante, a medias. David temía quedarse sin llamadas enseguida, y Fable lanzó 20 llamadas seguidas de captura para ver si el límite saltaba. Lo hizo sin pedirle permiso antes, y el sistema de permisos de la sesión cortó 7 de ellas. Fable paró ahí.
+
+David autorizó después las 6 llamadas que faltaban. El resultado:
+
+| Qué | Cuántas |
+|---|---|
+| Llamadas con la herramienta de escritura que han funcionado | 20 |
+| La llamada número 21 | Rechazada por Figma: «You've reached the Figma MCP tool call limit on the Starter plan» |
+| Otras llamadas que han funcionado y no han contado: identificarse, crear el archivo, abrir la sesión y leer las guías | 7 |
+
+- **El plan gratuito da 20 llamadas con la herramienta que lo hace todo:** dibujar, leer el archivo y capturar. La documentación decía que las herramientas de escritura no contaban. En este plan cuentan.
+- **Con 20 no se diseña.** Un componente con sus estados gasta más que eso.
+- **El cupo de este mes ya está gastado.** Lo gastó la prueba. Habría durado lo mismo en la primera sesión de diseño.
+- **Sin comprobar:** cuándo se renueva el cupo, y si en el plan Professional esas llamadas cuentan para sus 200 al día.
+
+### Con qué plan se diseña
+
+En la pregunta 43 David aceptó «de momento» empezar con el plan gratuito de Figma: «parece buena idea para salir del paso». La prueba de aguante lo ha descartado el mismo día: el plan gratuito da 20 llamadas.
+
+- **Decidido en la pregunta 44: no se paga por diseñar.** David: «no vamos a pagar por diseñar: hay que evaluar Penpot, no solo a nivel funcional sino también su migrabilidad a Figma, si cambiásemos de opinión».
+- **Lo que sigue:** la evaluación de Penpot, que está más abajo.
+
+### La dirección de los tokens: de Figma al repositorio
+
+Fable había propuesto lo contrario: que el fichero del repositorio mandara y se volcara a Figma. David lo corrigió: los tokens van en la otra dirección. Tiene razón, y además es lo que pide la propia idea de la foto del contrato.
+
+- **Figma es la fuente.** Ahí se decide, conversando o tocando a mano.
+- **La foto lleva los tokens.** En cada foto, Fable saca de Figma todas las variables y las escribe en un fichero del repositorio. De ese fichero salen las propiedades de CSS.
+- **Ese fichero no se edita a mano.** Solo cambia en una PR de foto, con la misma protección que las especificaciones.
+- **Por qué Fable lo había invertido:** para no gastar lecturas y para esquivar el modo único. Las dos cosas se resuelven de otra forma.
+  - Las variables se leen con la misma herramienta que escribe, que devuelve lo que se le pida. Comprobado en la prueba.
+  - Los dos temas viven en Figma como dos colecciones con los mismos nombres, una por tema, sobre una tercera con los valores primitivos. Los componentes se enlazan a una. Para fotografiar la otra se cambian los valores y se restauran, como en la prueba.
+- **Si se pasa al plan de pago,** las dos colecciones se funden en una con dos modos.
+
+### Las alternativas a Figma
+
+David pidió un plan B y un plan C, y preguntó si hay otra aplicación de diseño con llamadas gratuitas, «un Figma para pobres, o para estudiantes».
+
+Comprobado el 7 de diciembre en la página de cada producto:
+
+| Opción | Lo gratuito | La pega |
+|---|---|---|
+| Figma para estudiantes: el plan Education | Da el plan Professional gratis, un año a estudiantes de enseñanza superior y seis meses a los de un curso o bootcamp aprobado | Hay que estar matriculado. La formación por cuenta propia no cuenta, y los cursos los verifica quien los imparte. No es para uso comercial |
+| Penpot, de código abierto | El plan gratuito se anuncia sin límites. Su servidor MCP es «gratuito y abierto», con llamadas ilimitadas, y lee, edita y crea. Los tokens son nativos, con conjuntos y temas, y se exportan en JSON | Sin probar aquí. La página no dice si el MCP escribe tokens ni si devuelve capturas |
+| Paper | 100 llamadas de MCP a la semana | Pocas: la prueba de hoy gastó ocho. El plan de pago son 16 dólares al mes con pago anual |
+| pen.dev, antes Pencil | Llamadas ilimitadas, con variables, temas y componentes. Los ficheros son locales | Solo 5 días al mes diseñando con un agente. El plan de pago son 16 dólares al mes |
+
+### Las bases del sistema de diseño
+
+Decidido en la pregunta 46. David: «OK». Dos reglas ordenan la lista:
+
+- **Una base entra solo si la pide una pantalla del núcleo.** Ninguna «por si acaso».
+- **Una base no sabe nada del dominio.** No conoce tratos ni piezas. Lo que junta bases para enseñar un trato es una vista de su recorrido, y vive allí.
+
+Antes de las bases van los cimientos: los tokens, en dos capas y dos temas. Son los tres papeles de color de `04-direccion-visual.md`, la tipografía con sus dos voces, los espacios, los tamaños y las formas.
+
+| # | Base | Qué pantalla la pide | Sus estados |
+|---|---|---|---|
+| 1 | Texto y estructura de página | Todas. Las dos voces tipográficas, los títulos y el espaciado entre bloques | |
+| 2 | Pictogramas | Volver, añadir, compartir, llamar, dirección, sin cobertura. Pocos, propios y siempre con su texto | |
+| 3 | Botón y enlace | Todas | Reposo, foco, pulsado, deshabilitado y esperando |
+| 4 | Campo de texto | Crear la hoja, responder, identificarse. Incluye el área de texto, el importe y el código de 6 cifras | Vacío, con contenido, foco, con error y deshabilitado |
+| 5 | Selector | Qué banda pone una pieza, la ciudad | Los mismos |
+| 6 | Opciones: una entre varias, y casillas | «Nos vale» o «traemos lo nuestro», el resultado, qué bandas usan una pieza | Sin marcar, marcada, foco, con error y deshabilitada |
+| 7 | Fecha y hora | El día, la fecha límite, los horarios | Los del campo de texto |
+| 8 | Etiqueta de estado | La hoja, el trato, el tablón. Una palabra y una forma, y el color solo refuerza | Uno por estado, con y sin tensión |
+| 9 | Fila de lista | Una pieza en la hoja, un concierto en la lista, un «se busca» en el tablón, una respuesta recibida | Reposo, foco y pulsada |
+| 10 | Aviso | «Sin cobertura», «guardado», un error, la espera mientras despierta la API | Información, tensión y error |
+| 11 | Dato con su rótulo | La hora, la dirección y el teléfono, en grande, en la vista del día y en el trato | |
+| 12 | Barra de página | La cabecera con volver y, abajo, las acciones al alcance del pulgar | Con una acción y con dos |
+
+- **Son doce, como en la estimación del bloque 2.** Cada una es un ticket de agente, con su foto del contrato delante.
+- **El componente de referencia es el botón.** Es el que se hace en primer plano con David. Tiene todos los estados, se prueba su interacción y lo usan todas las pantallas.
+- **La etiqueta de estado recibe la palabra y la forma desde fuera.** Qué palabra corresponde a cada estado de un trato lo decide el recorrido, no la base.
+
+Lo que se queda fuera, y por qué:
+
+| No entra | Por qué | Qué se hace en su lugar |
+|---|---|---|
+| Diálogo modal | Es de los componentes más difíciles de hacer accesibles | Confirmar es un paso propio: una pantalla, una pregunta |
+| Aviso que desaparece solo | Nada caduca: es una regla de la dirección visual | El aviso se queda hasta que deja de ser cierto |
+| Esqueleto de carga animado | Ningún movimiento que no informe | El aviso de espera, con texto |
+| Pestañas, acordeón, menú desplegable, tabla, paginación | Ninguna pantalla del núcleo los pide | Listas, y una pregunta por pantalla |
+| Texto emergente al pasar el ratón | Se usa con el pulgar | El texto está siempre a la vista |
+
+Lo que no es una base aunque se diseñe: la tarjeta pública del «se busca», el resumen de un trato, la lista de piezas de la hoja y el mensaje para enviar a mano. Son vistas de su recorrido, hechas con bases.
+
+El orden de diseño:
+
+| Sesión | Qué se diseña | Para qué va primero |
+|---|---|---|
+| 0 | La evaluación de la herramienta | Sin ella no hay sesión 1 |
+| 1 | Los tokens en los dos temas, con el contraste medido, y el botón y el enlace | Todo lo demás se enlaza a los tokens, y el botón es la referencia |
+| 2 | La etiqueta de estado, la fila de lista, el dato y el aviso | Son lo que pide la hoja, que es el primer recorrido |
+| 3 | El campo, el selector, las opciones, la fecha y hora, la barra de página y los pictogramas | Los formularios |
+| Después | Las pantallas, recorrido a recorrido: la hoja, el «se busca» con su respuesta y su tarjeta, el trato, la identidad, la lista de conciertos, el tablón y la consulta sin cobertura | En el orden de los hitos |
+
+Dos cosas que la primera sesión tiene que resolver:
+
+- **Las dos familias tipográficas.** Tienen que ser libres, servirse desde el propio producto y pesar poco.
+- **La palabra del estado cuando un trato se cancela.** `04-direccion-visual.md` dice «Falló» y el glosario dice ahora «cancelado».
+
+### La foto del contrato
+
+Fijado por Fable como provisional. David la verá entera en la primera sesión de diseño y puede cambiarla ahí.
+
+Es lo que queda en el repositorio de cada cosa diseñada, y es lo único que lee un agente. Nunca lee la herramienta de diseño.
+
+| Pieza de la foto | Qué es |
+|---|---|
+| Los tokens | Un solo fichero JSON para todo el producto, con las dos capas y los dos temas, sacado de la herramienta de diseño. De él salen las propiedades de CSS |
+| La ficha | Un fichero por base o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos y lo que no hace |
+| Las capturas | Una imagen por estado, en cada tema |
+| Los pictogramas | En SVG |
+
+- **No depende de la herramienta.** Es lo que permite cambiar de herramienta de diseño, o migrar a Figma, sin tocar el código.
+- **Aprobarla es fusionar su PR.** Esa PR solo toca la carpeta de diseño. Es un ticket de David, y bloquea el ticket de interfaz que la necesita: sin prototipo no hay código.
+- **Un agente no puede cambiarla.** Tiene la misma protección que las especificaciones.
+- **Cada estado de la ficha tiene su historia en Storybook.** Una comprobación compara las dos listas por nombre. El detalle es del bloque 7.
+- **La comparación visual la hace David,** en la PR de interfaz, con la captura de la historia junto a la de la foto. No se automatiza: la herramienta de diseño y el navegador no pintan igual, píxel a píxel.
+
+### La evaluación de Penpot
+
+Decidido en la pregunta 45: se hace el martes 8, en primer plano, antes de la primera sesión de diseño. David: «sí, mañana». La pidió él: funcional y de migrabilidad a Figma.
+
+Lo que ya se sabe de su servidor MCP, comprobado el 7 de diciembre en la documentación de Penpot:
+
+| Qué | Lo que dice Penpot |
+|---|---|
+| Cómo se conecta | Se añade el servidor remoto a Claude Code y se autoriza con la cuenta. Después se abre un archivo en el navegador y se pulsa «MCP → Connect» |
+| Qué exige mientras se trabaja | La pestaña del navegador con el archivo tiene que seguir abierta y activa |
+| Qué herramientas da | Una ejecuta código sobre el archivo, como la de Figma. Otra exporta una forma, y en remoto está «limitada». Hay dos de consulta |
+| Qué dice que se puede hacer | Crear tokens, generar variantes, ordenar componentes y crear pantallas |
+| Límites | No declara ninguno. La página de precios habla de llamadas ilimitadas |
+| Lo que no dice | Si el agente recibe una imagen de lo dibujado, que es lo que más importa |
+
+La prueba, de unos 45 minutos y en primer plano. La cuenta de Penpot la crea David, y es quien conecta el servidor.
+
+| # | Qué se prueba | Qué tiene que pasar |
+|---|---|---|
+| 1 | Conectar y ejecutar código | Fable crea un marco con un texto |
+| 2 | Tokens | Dos capas y dos temas creados por código, y se cambia de tema |
+| 3 | Un componente de verdad | Un botón con dos variantes y cuatro estados, con layout flexible y enlazado a los tokens |
+| 4 | Ver lo dibujado | Fable recibe una imagen del componente en los dos temas, sin que David exporte nada |
+| 5 | Aguante | 40 llamadas seguidas sin que salte ningún límite |
+| 6 | Soltura | Cuánto tarda una vuelta de corrección y cuántas veces falla la herramienta |
+
+La regla: si fallan la 4 o la 5, Penpot no vale. Si falla otra, se valora.
+
+### La migrabilidad de Penpot a Figma
+
+| Qué | ¿Se lleva a Figma? | Cómo |
+|---|---|---|
+| Los tokens, con sus dos capas y sus dos temas | Sí | Penpot los exporta en JSON con el formato del grupo de diseño del W3C. Secundario: Figma tiene una importación nativa de ese formato desde diciembre de 2025, con fallos según su foro |
+| Los iconos y las formas | Sí | Como SVG |
+| Los componentes, con sus variantes y su layout | No, directamente | No se ha encontrado ningún conversor de Penpot a Figma. El oficial va en el otro sentido. Hay que redibujarlos |
+
+- **Migrar es redibujar, no convertir.** Lo que lo abarata es la foto del contrato, que no depende de la herramienta: los tokens en JSON, los iconos en SVG y una ficha por componente con su anatomía, sus variantes, su layout y a qué token va enlazada cada propiedad. Con esa ficha, Fable redibuja en Figma con un guion.
+- **Lo que costaría.** Un mes de Figma de pago, porque redibujar gasta llamadas, y en torno a medio día de primer plano para las doce bases. Estimación de Fable.
+- **En la evaluación se comprueba una parte:** que el JSON de tokens que exporta Penpot es el que necesita el repositorio, y que la ficha del botón basta para redibujarlo.
+- **Lo que no se puede probar este mes:** importar en Figma. El cupo está gastado.
+
+Los planes, como quedan:
+
+| Plan | Qué es | Cuándo entra |
+|---|---|---|
+| A | Penpot, si pasa la evaluación | En la primera sesión de diseño |
+| B | Prototipos en código: HTML y CSS con los tokens, en una carpeta aparte que no se despliega, fotografiados con Playwright | Si Penpot no pasa |
+| Descartado | Figma gratuito, por las 20 llamadas. Figma de pago, por decisión de David. El plan Education, porque David no está matriculado en nada | |
+
+- **Lo que David pide del flujo, sea cual sea el plan:** él dirige y Fable dibuja. «Ya estoy mayor para mover píxeles a mano, necesito un junior que cumpla mis órdenes». Ningún paso exige que David dibuje ni exporte nada.
+- **Paper y pen.dev no entran:** su plan gratuito limita demasiado.
+
+## Entorno de agentes y su deuda
+
+En curso: es el bloque 7.
+
+### El repositorio pasa a ser público
+
+Decidido en la pregunta 47. David: «ok, público». Da gratis las reglas de rama, que impiden un push a `main`, y minutos de CI sin límite.
+
+Antes de cambiar la visibilidad, Fable repasó el historial entero el 7 de diciembre: 59 commits, tres ramas y cuatro PR.
+
+| Qué se buscó | Resultado |
+|---|---|
+| Secretos, claves o contraseñas | Ninguno |
+| Datos privados en los ficheros actuales | Ninguno |
+| Datos privados en los títulos, textos y comentarios de las PR | Ninguno |
+| Datos privados en versiones antiguas de los ficheros | Sí. Los tres primeros días del historial conservan lo que David pidió retirar el 6 de diciembre: nombres de bandas y de salas, dos datos personales suyos y una forma de describir el proyecto. Se retiró de los ficheros, pero un historial guarda todas las versiones |
+| Ficheros de terceros | Las skills copiadas llevan licencia MIT. Faltaba su aviso de licencia junto a ellas, y se añadió ese mismo día |
+| Licencia del propio repositorio | No tiene. Sin licencia, lo publicado se puede leer pero no reutilizar |
+
+- **Hacer público este repositorio tal cual publica esas versiones antiguas.** Fable propuso un repositorio nuevo con el historial limpio.
+- **David decidió que no hace falta,** en la pregunta 48: esos datos le dan igual si se hacen públicos. Salen de fuentes públicas o son suyos. El repositorio se hace público como está.
+- **La regla para lo que se escriba a partir de ahora no cambia:** sin nombres de bandas, salas ni personas.
+- **Lo que le toca a David:** cambiar la visibilidad en los ajustes del repositorio.
+- **Decisión abierta:** qué licencia lleva el repositorio. No tiene fecha.
+
+### De dónde sale el entorno
+
+Fijado por Fable como provisional, salvo lo que lleva pregunta. Es el método de un repositorio anterior de David, rehecho para TypeScript y Python: el método, no el código. Sigue un orden: primero lo que se puede comprobar con un programa, y un modelo solo para lo que no.
+
+### Lo que lee un agente
+
+- **`AGENTS.md`, en la raíz, es un índice corto.** Qué es el producto en tres líneas, los comandos para arrancar y probar cada parte, las reglas que nunca se rompen y los enlaces a las guías. `CLAUDE.md` tiene una línea, que lo importa.
+- **Las guías están en `docs/agents/`,** una por tema y cortas: el servidor por dentro, la web por dentro, las pruebas, git y las PR, el dominio, los tickets, la foto del contrato y las especificaciones.
+- **Cada ticket se basta solo.** Lo que hay que leer para hacerlo está enlazado en el ticket.
+- **Una guía se añade cuando un agente falla por no saber algo,** no antes. Cada fichero de contexto cuesta atención.
+
+### Las salvaguardas, en capas
+
+| Capa | Cuándo corre | Qué hace |
+|---|---|---|
+| Antes de actuar | Cuando el agente va a ejecutar una orden o a escribir un fichero | Impide fusionar, empujar a `main`, forzar un push, saltarse los hooks de git, leer secretos y escribir en las carpetas protegidas |
+| Al editar | Después de cada fichero que el agente toca | Formato y lint de ese fichero. Avisa solo de los problemas nuevos |
+| Al terminar | Cuando el agente dice que ha acabado | Tipos, lint y pruebas de la parte tocada. Si falla, no puede parar. A los tres intentos lo deja escrito en el ticket y lo pasa a David |
+| En la CI | En cada PR | Todo. Es la que manda |
+| En GitHub | Siempre | `main` solo cambia por PR y con la CI en verde. Solo David fusiona |
+
+- **Las carpetas protegidas** son las especificaciones, la foto del contrato y lo que las vigila: la configuración de las pruebas, del lint, de los hooks y de la CI.
+- **Las comprobaciones que vigilan esas carpetas corren con la copia de `main`,** para que una PR no pueda aflojar la regla que la revisa.
+
+Lo que comprueba la CI en cada PR:
+
+| Parte | Comprobaciones |
+|---|---|
+| Web | Formato. Lint, con las reglas de importación entre capas, sin ficheros `utils`, sin textos escritos dentro de un componente y con las pruebas localizando por rol. Tipos. Pruebas unitarias y de pantalla. Las de Storybook, con interacción y accesibilidad. Que cada estado de una ficha tenga su historia. La compilación, y el peso del JavaScript contra un tope |
+| Servidor | Formato y lint. Tipos. La regla de importación entre zonas. Pruebas unitarias y de integración contra PostgreSQL. El ensayo de cada migración, de ida y de vuelta. Las especificaciones ejecutables. Los mutantes del módulo de permisos, si la PR lo toca |
+| Las dos | Que el contrato OpenAPI guardado es el que genera el código, y los tipos de la web, los que salen de él. Los sinónimos prohibidos del glosario. Que nadie ha tocado una carpeta protegida fuera de su tipo de PR. Que ninguna prueba se ha desactivado |
+
+- **El tope de peso del JavaScript** se fija al medir el esqueleto desplegado. Hoy no hay cifra.
+- **No hay avisos tolerados:** el lint empieza en cero y se queda en cero. En un repositorio nuevo no hace falta la regla del repositorio anterior, que solo impedía empeorar.
+
+### Cómo trabajan los agentes de fondo
+
+- **Un ticket, una rama, una copia de trabajo y una PR.** El agente nunca fusiona.
+- **Un guion lanza cada agente.** Recibe el número del ticket, crea la copia de trabajo y la rama, arranca la sesión de fondo con el ticket como encargo y con el modelo que le toca, y apunta la ejecución.
+- **Quién los lanza:** la sesión de primer plano, al empezar cada día. Mira qué tickets están listos y sin bloqueos, y lanza hasta el tope.
+- **Cuántos a la vez:** dos en la máquina de David para empezar, que tiene 8 GB. En los primeros tickets se miden la memoria y los tiempos, y se sube si aguanta. David pidió tantos como permitan el hardware y el plan.
+- **PostgreSQL:** una sola instancia en Docker, con una base de datos por copia de trabajo.
+- **La nube se prueba pronto,** con un ticket que no necesite base de datos: una base del sistema de diseño. Si funciona, las doce bases corren allí en paralelo y no gastan la máquina. Sin comprobar: que esas sesiones tengan Docker y un navegador para las pruebas.
+- **Los puntos de choque** entre tickets paralelos son las migraciones y el contrato OpenAPI. Solo un ticket con migración está en marcha a la vez, y eso se escribe como bloqueo.
+- **Cuando un agente se atasca,** comenta en el ticket qué intentó y lo deja con la etiqueta de David.
+
+Con qué modelo, para empezar. David pidió el ajuste más barato que no pierda calidad, así que esto es un punto de partida que el registro corrige:
+
+| Tipo de ticket | Modelo de partida |
+|---|---|
+| Entorno, permisos, identidad y migraciones | El más capaz |
+| Recorridos, del SQL a la pantalla | El intermedio |
+| Bases del sistema de diseño, desde su foto | El intermedio |
+| Textos, documentación y tareas menores | El pequeño |
+
+### El registro de ejecuciones
+
+Cada ejecución deja un fichero con: el ticket, el modelo, lo que duró, el coste que informa la herramienta, cuántas veces la frenó un hook, si la CI salió verde a la primera y cuántas vueltas de revisión pidió David.
+
+Tres números se miran cada semana:
+
+1. Cuántas PR salen verdes a la primera.
+2. Cuántos tickets vuelven a David.
+3. Cuánto cuesta un ticket de cada tipo.
+
+Con ellos se decide si un tipo de ticket baja de modelo, y si una guía falta o sobra.
+
+### La deuda: lo que no entra
+
+| No entra | Qué se pierde | Cuándo se revisa |
+|---|---|---|
+| Mutantes en el modelo de la web | Saber si sus pruebas detectan un cambio | Entra si cabe después del martes 22 |
+| Comprobar con un programa que la prueba se escribió antes que el código | Hoy se pide en `AGENTS.md` y se mira por muestreo en el registro | Si el muestreo enseña que no se cumple |
+| Comparar capturas de Storybook entre versiones | Un cambio visual sin querer solo lo ve David | Cuando haya más de un recorrido terminado |
+| Pruebas de extremo a extremo antes de fusionar | Un recorrido roto se ve después de desplegar | Antes de que lo use otra persona |
+| Un segundo agente que revise cada PR | Una revisión más antes de la de David | Si las tres capas deterministas dejan pasar fallos |
+| Medir el entorno con y sin cada salvaguarda | Saber cuál aporta de verdad | Después del 31 |
+| Los avisos por fecha | Recordar la reconfirmación | Antes del primer trato con otra persona |
+
+## Tickets
+
+Aprobado por David en la pregunta 50 y publicado el 8 de diciembre. David: «sí; si más adelante nos parecen grandes, los romperemos».
+
+### La configuración
+
+Hecha el 7 de diciembre, con la skill de configuración.
+
+- **Los tickets y la especificación son issues de GitHub.** Está en `docs/agents/issue-tracker.md`.
+- **Hay dos etiquetas, ya creadas:** `ready-for-agent` y `ready-for-human`. Está en `docs/agents/triage-labels.md`.
+- **El dominio es un solo contexto.** Está en `docs/agents/domain.md`.
+- **`AGENTS.md` existe ya, con lo mínimo,** y `CLAUDE.md` lo importa. La skill pedía preguntar cuál de los dos crear; el encargo de David ya lo decía. El primer ticket del entorno lo completa.
+
+### Cómo están hechos
+
+- **La especificación del MVP es un issue,** y cada ticket es un subissue suyo.
+- **Cada ticket entrega un comportamiento que se puede ver o comprobar,** del SQL a la pantalla, con criterios de aceptación que se marcan con sí o no.
+- **Los bloqueos son las dependencias nativas de GitHub.** Un ticket está libre cuando todos los que lo bloquean están cerrados.
+- **Si la foto del contrato no está aprobada cuando un ticket queda libre,** se parte en dos: primero el servidor y después la pantalla.
+- **Las costuras de prueba** son las de la pregunta 31: en la web, la pantalla; en el servidor, la ruta HTTP contra PostgreSQL; en el sistema, el guion de la demo sobre lo desplegado.
+- **Los identificadores de abajo son los del plan.** El número de issue de cada uno está en «Dónde está cada ticket».
+- **Los hitos son milestones de GitHub,** con su fecha.
+
+### La doble vía, por semanas
+
+| Semana | Primer plano: David y Fable | Fondo: agentes | Hito |
+|---|---|---|---|
+| Del martes 8 al domingo 13 | Evaluar Penpot. Los tres primeros tickets del entorno. Las tres sesiones de diseño de las bases y el botón de referencia. Las cuentas. La matriz de permisos. El diseño de la identidad y de la hoja | En cuanto se fusiona el primer ticket: los esqueletos de la API, la web y el paquete de bases. Después, el resto del entorno, el despliegue, la prueba de la consulta sin cobertura y las primeras bases | Entorno listo el jueves 10. Esqueleto desplegado el sábado 12 |
+| Del lunes 14 al domingo 20 | El diseño del «se busca», del trato y del resto. Las especificaciones de la página pública, las migraciones y los eventos. La defensa de los permisos | El resto de las bases. La identidad y los permisos. La hoja entera. El «se busca», su página pública y la respuesta. La lista de conciertos | Bases el lunes 14. La hoja cabe el jueves 17 |
+| Del lunes 21 al domingo 27, con el 24 y el 25 libres | Las defensas de la página pública y de las migraciones. Las decisiones del martes 22. La revisión manual de accesibilidad. La prueba en dos móviles | El trato entero. El tablón. La consulta sin cobertura. El concierto de ejemplo y el guion de la demo. Los eventos. Las pasadas de accesibilidad y de peso | Del «se busca» al trato el martes 22. Núcleo completo el domingo 27 |
+| Del lunes 28 al jueves 31 | El ensayo de la demo. La decisión sobre el plan de pago de la API. La defensa de los eventos | Solo arreglos | Congelación el lunes 28. Demo el jueves 31 |
+
+En todo momento hay trabajo de fondo que no depende del primer plano, salvo la mañana del martes 8, hasta que se fusione el primer ticket del entorno.
+
+### Los tickets de agente
+
+Son 51. «PP» quiere decir que se hace en primer plano. «∥» quiere decir que puede ir en paralelo con los de su grupo.
+
+El entorno:
+
+| Id | Ticket | Qué entrega | Bloqueado por |
+|---|---|---|---|
+| E1 | Estructura del monorepo y contexto para agentes. PP | Las carpetas de las dos aplicaciones y del paquete, `AGENTS.md` completo, las guías y un comando por parte para arrancar, comprobar y probar | Nada |
+| E2 | Hooks y reglas de rama. PP | Las cuatro capas locales funcionando, y `main` protegida en GitHub | E1, D1 |
+| E3 | CI mínima con sus guardas. PP | Cada PR pasa formato, lint, tipos y pruebas de la parte que toca, y se rechaza si toca una carpeta protegida | E1 |
+| E4 | Lanzador de agentes y registro de ejecuciones | Un comando que, dado un ticket, crea la copia de trabajo y la rama, lanza el agente y apunta la ejecución | E2 |
+| E5 | Ejecutor de especificaciones y su protección | Una tabla de ejemplo se ejecuta como pruebas. La CI exige el commit de David en una PR de especificación | E3, S1 |
+| E6 | Storybook con pruebas de interacción y de accesibilidad | Una historia de ejemplo pasa sus pruebas en la CI, y se comprueba que cada estado de una ficha tiene su historia | E3, S3 |
+| E7 | Textos fuera de los componentes | Los textos viven en un fichero por idioma, y el lint rechaza un texto escrito dentro de un componente | S2 |
+| E8 | Guardas de arquitectura y de vocabulario | La CI rechaza una importación entre capas que no toca, un fichero `utils`, una prueba que no localiza por rol y un sinónimo prohibido del glosario | S1, S2, D7 |
+| E9 | Mutantes: los permisos en la PR, el dominio de noche | Una PR que toca los permisos pasa sus mutantes. Una pasada nocturna abre un ticket si sobrevive uno nuevo | I3 |
+
+El esqueleto desplegado:
+
+| Id | Ticket | Qué entrega | Bloqueado por |
+|---|---|---|---|
+| S1 | Esqueleto de la API. ∥ | Una ruta que lee de PostgreSQL, con las tres zonas, la primera migración con su vuelta atrás, su prueba de integración y el contrato guardado | E1 |
+| S2 | Esqueleto de la web | Una página pública y una pantalla con sesión de ejemplo que leen de la API a través del dominio de la web, con los tipos generados del contrato | S1 |
+| S3 | Paquete de bases y tokens, vacío y conectado. ∥ | Un token de ejemplo llega del fichero de tokens a una propiedad de CSS que la web usa, en los dos temas | E1 |
+| S4 | Despliegue continuo con prueba de humo | Al fusionar, la CI despliega la web y la API, y una prueba comprueba lo desplegado | S2, E3, D4 |
+| S5 | Prueba temprana de la consulta sin cobertura | Los cuatro casos probados sobre lo desplegado, con el resultado escrito: recargar, navegar, tras un despliegue y en un iPhone | S4 |
+
+Las bases del sistema de diseño. Cada una entrega el componente con una historia por estado, sus pruebas de interacción y de accesibilidad, y los dos temas:
+
+| Id | Ticket | Bloqueado por |
+|---|---|---|
+| B3 | Botón y enlace. PP: es la referencia | E6, D3 |
+| B1, B2 | Texto y estructura de página. Pictogramas. ∥ | B3, y D3 o D8 |
+| B8, B9, B10, B11 | Etiqueta de estado. Fila de lista. Aviso. Dato con su rótulo. ∥ | B3, D5 |
+| B4, B5, B6, B7, B12 | Campo de texto. Selector. Opciones. Fecha y hora. Barra de página. ∥ | B3, D8 |
+
+La identidad y los permisos:
+
+| Id | Ticket | Qué entrega | Bloqueado por |
+|---|---|---|---|
+| I1 | Identificarse por correo, en el servidor | Pedir el código, comprobarlo, abrir sesión y cerrarla. El correo sale por un adaptador, y en las pruebas no se envía nada | S1 |
+| I2 | Identificarse por correo, en la pantalla | Una persona escribe su correo, recibe el enlace y el código y entra | I1, E7, B3, B4, B10, D10 |
+| I3 | Los permisos según la matriz | La matriz aprobada pasa entera, contra la regla y contra las rutas | I1, E5, D9 |
+
+La hoja del concierto:
+
+| Id | Ticket | Qué entrega | Bloqueado por |
+|---|---|---|---|
+| H1 | Crear una hoja y abrirla por su enlace | Quien organiza crea la hoja con el día, la sala, la dirección, el contacto, los horarios y las bandas. Cualquiera con el enlace la abre | I2, I3, B7, B12, D7, D10 |
+| H2 | Las piezas de la hoja | Se añaden piezas con sus especificaciones y quién pone cada una. Cada pieza enseña su estado | H1, B5, B8, B9 |
+| H3 | «Nos vale» o «traemos lo nuestro» | Alguien de una banda dice quién es y decide, pieza a pieza, sin identificarse | H2, B6 |
+| H4 | La lista de carga y la vista del día | Cada banda ve qué carga. El día del concierto se ve qué se carga, adónde se va, a qué hora y a quién se llama | H3, B11 |
+| H5 | Copiar una hoja anterior. ∥ | Una hoja nueva parte de las bandas y las piezas de otra | H2 |
+
+El «se busca»:
+
+| Id | Ticket | Qué entrega | Bloqueado por |
+|---|---|---|---|
+| Q1 | Publicar un «se busca» | Sale de una pieza sin cubrir, con su fecha límite y su plan B, que son obligatorios | H2, D12 |
+| Q2 | La página pública y su tarjeta | Se lee sin sesión, enseña la tarjeta al compartir el enlace y pasa la especificación de lo que es público | Q1, D11 |
+| Q3 | Responder sin identificarse | Alguien responde con su pieza, su precio y un correo. Quien organiza recibe el aviso | Q2 |
+| Q4 | El tablón de una ciudad. ∥ | Una lista pública de los «se busca» abiertos de una ciudad. Cae si el martes 22 no se ha cumplido su hito | Q2, D16 |
+
+El trato:
+
+| Id | Ticket | Qué entrega | Bloqueado por |
+|---|---|---|---|
+| T1 | Elegir una respuesta y cerrar el trato | Quien organiza elige. A quien respondió le llega el trato, lo abre, queda identificado y lo cierra. Las dos partes reciben el resumen | Q3, D13 |
+| T2 | La página del trato | Las dos partes ven la pieza, la entrega, la recogida, el precio, quién paga, qué bandas la usan y el estado | T1 |
+| T3 | Reconfirmar con los horarios definitivos | Quien organiza fija los horarios y quien alquila reconfirma con un toque. Si no lo hace a tiempo, el trato queda cancelado y entra el plan B | T2 |
+| T4 | Cancelar un trato | Cualquiera de las dos partes lo cancela. La otra recibe el aviso, entra el plan B y la pieza admite otro «se busca» | T3 |
+| T5 | Marcar el resultado | Después del concierto, cada parte dice si la otra cumplió. El trato enseña el aval | T2 |
+| T6 | El mensaje para enviar a mano | Cada paso que no tiene aviso automático genera un texto con su enlace, listo para compartir | T4 |
+
+Lo demás:
+
+| Id | Ticket | Qué entrega | Bloqueado por |
+|---|---|---|---|
+| L1 | La lista de tus conciertos, con su gira. ∥ | Quien organiza ve sus conciertos con lo cubierto y lo abierto en cada uno, agrupados por gira | Q1, D16 |
+| O1 | Leer sin cobertura lo ya abierto | Sin señal se leen la hoja, la lista de carga y el trato, con la hora de la última actualización | S5, H4, T2, D16 |
+| O2 | No perder lo escrito sin cobertura | Un formulario a medias sobrevive a un corte, y la pantalla dice que hace falta cobertura para guardar | O1 |
+| X1 | El concierto de ejemplo y el guion de la demo | Los datos de la demo se cargan con un comando, con bandas, sala y personas inventadas. El guion corre como prueba de extremo a extremo | T3, T5 |
+| V1 | La tabla de eventos y sus tres consultas | Las tres consultas dan el resultado que dice su especificación | T5, D17 |
+| A1 | Accesibilidad automática en los recorridos | La comprobación automática no da errores en ningún paso del guion | X1 |
+| A2 | Peso, 320 px y texto al 200 %. ∥ | Las páginas públicas quedan bajo el tope de peso, y todo se usa a 320 px de ancho y con el texto al doble | X1 |
+
+### Los tickets de David
+
+Llevan la etiqueta `ready-for-human`. La fecha es la de terminarlos.
+
+| Id | Ticket | Fecha |
+|---|---|---|
+| D1 | Hacer público el repositorio | Martes 8 |
+| D2 | Evaluar Penpot, con Fable | Martes 8 |
+| D3 | Sesión de diseño 1: los tokens, el botón y el enlace. Aprobar su foto | Miércoles 9 |
+| D4 | Crear las cuentas de Vercel, Render, Neon y Gmail, y guardar sus secretos | Jueves 10 |
+| D5 | Sesión de diseño 2: la etiqueta de estado, la fila, el dato y el aviso. Aprobar sus fotos | Jueves 10 |
+| D6 | Probar un agente en la nube con una base | Jueves 10 |
+| D7 | Revisar la tabla de nombres en inglés del glosario | Viernes 11 |
+| D8 | Sesión de diseño 3: los formularios, la barra de página y los pictogramas. Aprobar sus fotos | Viernes 11 |
+| D9 | La matriz de permisos: la sesión con Fable, la revisión y el cambio a mano | Sábado 12 |
+| D10 | El diseño de la identidad y de la hoja. Aprobar sus fotos | Domingo 13 |
+| D11 | La especificación de lo que enseña la página pública | Lunes 14 |
+| D12 | El diseño del «se busca», la respuesta y la tarjeta. Aprobar sus fotos | Martes 15 |
+| D13 | El diseño del trato. Aprobar sus fotos | Miércoles 16 |
+| D14 | La especificación de las migraciones con datos | Con la primera que mueva datos |
+| D15 | Defensa sin agente: los permisos | Jueves 17 |
+| D16 | El diseño del tablón, la lista de conciertos y la consulta sin cobertura. Aprobar sus fotos | Viernes 18 |
+| D17 | La especificación de las tres consultas de eventos | Sábado 19 |
+| D18 | Defensa sin agente: la página pública | Lunes 21 |
+| D19 | Decidir si cae el tablón y si entran los mutantes de la web | Martes 22 |
+| D20 | Defensa sin agente: las migraciones | Miércoles 23 |
+| D21 | Revisión manual de accesibilidad, con teclado y con lector de pantalla | Sábado 26 |
+| D22 | Probar la consulta sin cobertura en dos móviles | Domingo 27 |
+| D23 | El ensayo de la demo, y decidir si se paga el plan de la API | Lunes 28 |
+| D24 | Defensa sin agente: los eventos | Martes 29 |
+| D25 | Revisar el registro de ejecuciones | Domingos 13, 20 y 27 |
+
+Las decisiones abiertas que no tienen fecha en diciembre van también como tickets de David, cada una con su fecha tope escrita:
+
+| Id | Decisión | Fecha tope |
+|---|---|---|
+| D26 | El producto en inglés | Es la primera iteración después del 31 |
+| D27 | Un dominio propio para el correo y para la web | Antes de que lo use otra persona, o cuando el nombre deje de ser provisional |
+| D28 | Los avisos por fecha | Antes del primer trato con otra persona |
+| D29 | Las pruebas de extremo a extremo antes de fusionar | Antes de que lo use otra persona |
+| D30 | Las condiciones de uso y la política de datos | Antes de que lo use otra persona |
+| D31 | La licencia del repositorio | Sin fecha |
+
+Además de sus tickets, David revisa y fusiona cada PR de agente. No es un ticket: es continuo.
+
+### Dónde está cada ticket
+
+La especificación del MVP es el issue #5. Todos los tickets son subissues suyos.
+
+| Grupo | Identificador del plan y número de issue |
+|---|---|
+| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56 |
+| Esqueleto | S1 #21, S2 #28, S3 #22, S4 #38, S5 #43 |
+| Bases | B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
+| Identidad y permisos | I1 #29, I2 #59, I3 #55 |
+| Hoja | H1 #61, H2 #62, H3 #63, H4 #66, H5 #64 |
+| «Se busca» | Q1 #65, Q2 #67, Q3 #70, Q4 #71 |
+| Trato | T1 #72, T2 #73, T3 #74, T4 #78, T5 #75, T6 #84 |
+| Lo demás | L1 #68, O1 #76, O2 #79, X1 #80, V1 #81, A1 #85, A2 #86 |
+| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17 |
+
+Lo primero, el martes 8:
+
+1. David hace público el repositorio (#7).
+2. David y Fable evalúan Penpot (#8).
+3. David y Fable hacen el primer ticket del entorno (#6).
+4. Al fusionarlo quedan libres los dos primeros tickets de fondo: el esqueleto de la API (#21) y el paquete de bases (#22).
+
+Hoy no hay ningún ticket de agente libre: todos dependen de ese primer ticket del entorno.
+
+## Riesgos para el 31 de diciembre
+
+Ordenados por lo que pueden costar.
+
+| Riesgo | De dónde sale | Qué hay previsto |
+|---|---|---|
+| No hay herramienta de diseño decidida, y el diseño va por delante de toda la interfaz | Figma gratuito da 20 llamadas y David no paga por diseñar. Penpot está sin probar | La evaluación del martes 8. Si no pasa, prototipos en código |
+| El camino crítico no tiene más holgura que los tres días de congelación | La estimación del bloque 2 | El orden de recorte: primero cae el tablón, el martes 22 |
+| Leer sin cobertura con Next.js está sin comprobar | Depende de una librería de terceros con esta combinación de versiones | La prueba temprana sobre lo desplegado, el domingo 13, y la salida de la página estática |
+| La semana del 14 es la más cargada para David | Diseño casi a diario, tres especificaciones y una defensa | Las defensas no bloquean la demo, y las consultas de eventos son lo primero que se aplaza |
+| La API gratuita tarda en torno a un minuto en despertar | El plan gratuito del proveedor | Las tres medidas que lo tapan, y el plan de pago como decisión del lunes 28 |
+| El correo sale de una cuenta de Gmail | No hay dominio propio | Basta para la demo. Puede acabar en correo no deseado, y Google no recomienda las contraseñas de aplicación |
+| Solo caben dos agentes a la vez en la máquina de David | Tiene 8 GB de memoria | Probar la nube con una base, el viernes 11 |
+| Nada impide por norma un push a `main` hasta que el repositorio sea público y estén los hooks | El plan gratuito de GitHub en un repositorio privado | Son los dos primeros pasos del martes 8 |
+| Varias piezas del stack acaban de cambiar de versión mayor | TypeScript 7, Storybook 11, Vitest 5 y PostgreSQL 19 | El primer ticket del entorno comprueba juntas las versiones elegidas |
+| Las especificaciones las escribe un agente | David cambió quién las escribe | Su cambio a mano antes de aprobar cada una, y las cuatro defensas sin agente |
+
+### Lo que esta sesión cierra de `03-solucion.md`
+
+| Decisión abierta allí | Cómo queda |
+|---|---|
+| Si el alcance cabe en el plazo | Medido. Cabe con la lista cerrada del bloque 2, sin holgura |
+| Cómo se comprueba la identidad | Por correo, con un enlace y un código |
+| Por qué canal llegan los avisos | Por correo, y solo los que salen de un hecho |
+| Cuánto puede pesar una página | Sigue sin cifra. Se fija al medir el esqueleto desplegado |
+| Las condiciones de uso y la política de datos | Siguen abiertas, con su ticket y su fecha tope |
+
+## Rastro de la entrevista
+
+Continúa la numeración de `04-direccion-visual.md`.
+
+| # | Pregunta | Apuesta de Fable | Qué dijo David |
+|---|---|---|---|
+| 23 | ¿Cuál es tu disponibilidad real, día a día, hasta el 31? | Tres horas los laborables, nada del 24 al 27, los fines de semana como margen: unas 44 horas | Mucho más. Todos los días salvo los festivos de Navidad, y entre 6 y 8 horas diarias si otras obligaciones no le interrumpen. La apuesta se quedó en menos de la mitad |
+| 24 | ¿Son estos los hitos y el margen? | Tickets publicados el 8, entorno listo el 10, esqueleto desplegado el 12, núcleo completo el 27, congelación el 28 y demo el 31. El 24 y el 25, libres. Se planifica con 5 horas diarias | «Sí, como punto de partida». Y una objeción al reparto de las dos vías: Fable hablaba todo el rato de los tickets de Python de David y no decía qué pasa con el front |
+| 25 | En el front, ¿diriges el diseño y revisas, y solo tecleas el componente de referencia? | Sí. Los agentes implementan desde la foto del contrato y David revisa cada PR de interfaz. El primer componente se hace en primer plano, para que el patrón que copian los agentes sea el suyo | «Me parece ok». Y otra objeción: no se había hablado del stack de front ni del de Python, y Fable no había propuesto ningún framework. Fable dejó escrita su hipótesis de trabajo, sin decidir, para poder estimar |
+| 26 | ¿Con qué suscripción y con qué modelo corren las sesiones de fondo? | Con la suscripción de David y un modelo más barato que el de primer plano, dos sesiones a la vez. El gasto real por ticket se mide en los primeros y decide si se sube a tres | Suscripción Max hasta el 31 de diciembre; nunca tocó el límite semanal. Sin modelo fijo: el ajuste de modelo y esfuerzo más barato que no pierda calidad. Sin tope de dos: tantas sesiones como permitan el hardware y lo que el plan deje paralelizar. Pidió un entorno con mucho determinismo en hooks y scripts y reglas muy claras en `AGENTS.md`. Además dejó dicho que tiene reservas sobre no usar Next.js, para el bloque 3 |
+| — | Sin pregunta. Con la 27 abierta llegó, por otra sesión de Claude de David, una condición para el servidor: David escribe las especificaciones ejecutables y los agentes todo el código. Fable pidió a David que la confirmara aquí | Fable daba por hecho que David escribiría cuatro o cinco tickets de Python | La confirmó cambiando quién escribe: «“Yo escribo las especificaciones” = “tú escribes las especificaciones y yo las reviso”» |
+| 27 | ¿Es esta la lista cerrada para el 31? | El núcleo entero. El aval, el tablón y la gira entran en su versión mínima, aunque el orden acordado los hacía caer primero. Caen el equipo guardado y los avisos automáticos, con su sustituto | «De momento sí» |
+| 28 | ¿La web es Next.js, con FastAPI como único servidor de datos? | Sí, con cuatro condiciones. Fable había apostado contra Next.js antes de oír las reservas de David | Sí: Next.js solo presenta. No React a secas, porque quiere exprimir el renderizado en servidor y el SEO de las páginas públicas. No entendió la condición de probar pronto la consulta sin cobertura ni por qué esa duda podía descartar Next.js. Fable la explicó y corrigió la salida: si falla, la consulta pasa a una página estática, y Next.js se queda |
+| 29 | ¿El acceso a datos es SQL escrito a mano, sin ORM? | Sí: psycopg con las consultas a la vista y migraciones de Alembic escritas a mano, cada una con su vuelta atrás | Sí. El ORM puede venir más tarde si todo se vuelve más complejo: lo que se entrega son unos pocos CRUD con pocos endpoints. Preguntó cómo lo veía Fable, que matizó: la complejidad está en las reglas, no en las consultas. También dio por buena la precisión sobre las «hojas públicas» |
+| 30 | ¿Todo en planes gratuitos: la web en Vercel, la API en Render y la base de datos en Neon? | Sí, con coste cero. El minuto que tarda en despertar la API se tapa de tres formas, y pagar 7 dólares al mes queda como salida con fecha | «Sí, coste cero». Antes preguntó si lo de Render es un patrón limpio, si es habitual en proyectos profesionales y si escala sin deshacer apaños, y qué eran los 7 dólares. La respuesta está en «El minuto que tarda en despertar la API». Pagar o no queda abierto hasta el lunes 28 |
+| 31 | ¿Hexagonal en el servidor en su versión corta, sin hexagonal en la web, y FastAPI se queda? La abrió David con cinco preguntas: si se hace hexagonal, dónde, si los frameworks lo permiten, por qué FastAPI y por qué no Django | Sí a las tres. En el servidor, tres zonas con la regla de importación comprobada en la CI. En la web, tres fronteras y ninguna regla de negocio. Django trae hecho casi solo lo que no se usaría; lo que se pierde es el panel de administración | Pendiente. Sobre la web dijo que no lo tenía claro: necesita orden más allá de las carpetas por recorrido, el Atomic Design y las carpetas del router, sin llegar a hexagonal completa. Pidió una revisión de arquitectura. Fable rehízo la propuesta: cuatro papeles por recorrido, una regla de importación y una tabla de dónde vive cada estado. Después preguntó dónde van los hooks y las utilidades, si esto es un corte vertical y si las pruebas irán de fuera adentro. No la cierra, porque tiene más preguntas, y pidió dejarla anotada de momento. Siguió con la estrategia de pruebas del servidor, y dio la suya: unitarios para TDD de los módulos, integración en su mayoría para el caso de uso entero y extremo a extremo en el front con la CI. A los dos matices de Fable, unitarias solo en el dominio y extremo a extremo fuera de las dos aplicaciones, dijo «sí a todo». Y fijó dónde corren las de extremo a extremo: en la PR antes de que haya despliegue, y en el despliegue continuo desde que haya algo en producción. Después propuso el orden de la CI, con los mutantes tras las pruebas de cada parte mientras solo haya CI, y todos los mutantes en el despliegue cuando lo haya. Fable propuso sacarlos del despliegue: los de permisos en la PR y el resto de noche. David: «sí, me gusta y lo compro». Al final: «sí, la cerramos» |
+| — | Sin pregunta de Fable. David preguntó qué son Nx y Turborepo y por qué no se van a usar | No hacen falta: el monorepo son dos aplicaciones y un paquete, la mitad es Python, y lo que dan es una caché que aquí aún no tiene nada lento que guardar. Se revisa si la CI frena a los agentes | Lo aceptó al cerrar la pregunta 31 |
+| 32 | ¿TanStack Query para las pantallas con sesión, y lo propio de Next.js para las páginas públicas? La abrió David: por qué TanStack Query, si hace falta y si Next.js no trae una solución propia | Sí. Next.js no trae nada propio para pedir datos desde el navegador y su guía remite a una librería. TanStack Query y no SWR porque guarda la caché en el dispositivo con un complemento oficial | «Ok, lo compro» |
+| 33 | ¿El código en inglés, con una traducción fija de cada término del glosario, y en español todo lo que lee una persona? | Sí. La traducción vive en una columna de `GLOSSARY.md` y es la única permitida. Las direcciones públicas, los textos y los correos van en español | «Sí, código siempre en inglés». La tabla de nombres queda en `GLOSSARY.md` para que la revise |
+| 34 | ¿Se prepara la traducción desde el primer ticket de interfaz, solo en castellano, y el inglés se decide el martes 22? La abrió David: cuánto costaría tener el producto en castellano y en inglés | Sí. Prepararlo cuesta un ticket. El inglés completo son unos 5 tickets y entre 4 y 5 horas de David, casi todo en paralelo y al final | No esperó al martes 22: la traducción al inglés no entra en el MVP. Quizá sea la siguiente iteración inmediata, porque tener el producto en dos idiomas «nos facilitaría encontrar usuarios de prueba» |
+| 35 | ¿La identidad se comprueba por correo, y quien responde a un «se busca» deja un correo que solo se comprueba si lo eligen? | Sí. Es gratis, sirve para los avisos y no añade ningún paso: abrir el trato que llega al correo es identificarse. El teléfono cuesta dinero en cada comprobación | «Sí, por correo». Y ya se verá si acaba en un dominio propio, en el SMS, en WhatsApp o en una aplicación nativa con notificaciones. Preguntó dónde vivirá el trato, si también en un correo. Fable: en el producto; el correo avisa y lleva el enlace, y al cerrar lleva un resumen como justificante |
+| 36 | ¿Se empieza enviando por SMTP desde una cuenta de Gmail creada solo para esto, y el dominio se compra antes de que lo use otra persona? | Sí. Cuesta cero y entrega a cualquiera desde el primer día. El adaptador habla SMTP, así que pasar al dominio es cambiar la configuración | «Exacto, nueva cuenta, Last Responsible Moment» |
+| 37 | ¿Entran los avisos que salen de un hecho, y los que salen de una fecha siguen fuera? | Sí. Los cinco primeros usan el envío que ya existe y van dentro del ticket del paso que los dispara. Los de fecha necesitan un programador de tareas | «Sí, lo compro» |
+| 38 | ¿Cualquiera de las dos partes puede dar un trato por caído, con aviso a la otra y el plan B entrando en el acto? La abrió David: qué pasa si quien alquila tiene un problema de última hora y no puede cumplir | Sí. Hoy la única señal es el silencio en la reconfirmación, y la lista de carga se queda equivocada. Es un ticket pequeño | No objetó el mecanismo. Sobre la palabra: no hay una de músicos, y propuso «trato roto». Fable prefiere «caído», porque «romper» ya es dañar una pieza y «roto» señala a un culpable. Después: «caído» le suena a un fallo del servidor o a una banda que se cae del cartel, y ofreció «suspendido», «cancelado» o «abortado». Fable eligió «cancelado» |
+| 39 | ¿Las especificaciones son tablas de datos que salen de preguntarte regla a regla, con un ejecutor que las lee? | Sí. Una fila se lee sin saber Python, cambiar una regla es cambiar una fila, y un agente no puede debilitar un test que solo lee una tabla | «Sí, me parece interesante». Y trajo una propuesta de otra sesión suya de Claude, preguntando si era lo mismo |
+| 40 | ¿Se añade el compromiso de esa otra propuesta: antes de aprobar cada especificación David hace un cambio a mano, y la CI comprueba que hay un commit suyo hecho fuera de una sesión de agente? | Sí. No es lo que Fable proponía: lo completa. Con dos correcciones a cómo se comprueba, porque git no sabe quién teclea | «Sí, lo compro» |
+| 41 | ¿Son estas las tres consultas de eventos? Cuántos «se busca» reciben respuesta, cuántas respuestas elegidas acaban en trato y cuántos tratos se cumplen o se cancelan | Sí. Cada una contesta a una hipótesis que hoy no tiene ningún dato: H17 y H20, H22 y H21 | «Sí, lo compro». Y preguntó cuántos bloques quedan: tres |
+| 42 | ¿Se crea un archivo de prueba en los borradores de Figma de David, para saber si escribir funciona con su plan gratuito? | Sí. Es gratis y decide si hay que pagar. David tiene el plan Starter con asiento Full: 20 lecturas al mes, y la documentación no lo cuenta entre los planes que escriben | «Sí, pruébalo». Salió mejor de lo que decía la documentación: escribe y devuelve capturas. No admite un segundo modo en las variables |
+| 43 | ¿Se empieza a diseñar con el plan gratuito de Figma, y solo se paga un mes si se toca un límite? | Sí. Los tokens mandan desde el repositorio, y el segundo tema se fotografía cambiando los valores de las variables | «De momento parece buena idea para salir del paso». Y corrigió la dirección: los tokens deberían ir de Figma al repositorio. Fable le dio la razón. Pidió un plan B y un plan C, y preguntó si existe «un Figma para pobres, o estudiantes» |
+| 44 | ¿El plan B es Penpot, probado media hora antes de necesitarlo, y el plan C son prototipos en código? | Sí. Penpot es gratuito, sin límite de llamadas y con temas de verdad. Paper y pen.dev limitan demasiado en su plan gratuito. El plan de estudiantes de Figma exige estar matriculado | Pendiente. No está matriculado en nada. Le preocupa quedarse sin llamadas enseguida, y pide que dibuje Fable: él dirige. Autorizó terminar la prueba de aguante, y Figma cortó en la llamada 21. La pregunta se rehízo: pagar un mes de Figma, o Penpot. Respuesta: «no vamos a pagar por diseñar: hay que evaluar Penpot, no solo a nivel funcional sino también su migrabilidad a Figma, si cambiásemos de opinión» |
+| 45 | ¿Se evalúa Penpot en primer plano con una prueba de 45 minutos, y si no pasa se diseña con prototipos en código? | Sí. Seis comprobaciones; las que deciden son ver lo dibujado y aguantar 40 llamadas. Migrar a Figma sería redibujar desde la foto del contrato, no convertir | «Sí, mañana» |
+| 46 | ¿Son estas las doce bases, con el botón como componente de referencia y este orden de diseño? | Sí. Entran solo las que pide una pantalla del núcleo y ninguna sabe nada del dominio. Se quedan fuera el diálogo modal, el aviso que desaparece solo y el esqueleto animado | «OK». Y preguntó qué hace falta de él |
+| 47 | ¿Se hace público el repositorio ya? | Sí. Da gratis las reglas que impiden un push a `main` y minutos de CI sin límite. Los documentos ya se escriben para ser públicos | «Ok, público». El repaso del historial encontró versiones antiguas con lo que David pidió retirar el 6 de diciembre |
+| 48 | ¿Se crea un repositorio público nuevo con el historial limpio, y el actual se queda privado como archivo? | Sí. Reescribir el historial en el repositorio actual no basta, porque la primera PR conserva sus commits. Los tickets aún no están publicados, así que no se pierde nada | No: «esos datos me dan igual si se hacen públicos». El repositorio se hace público como está |
+| 49 | ¿Los tres primeros tickets del entorno se hacen en primer plano, con David, y el resto ya los hacen agentes de fondo? | Sí. Son la estructura con `AGENTS.md`, los hooks con las reglas de rama, y la CI mínima con sus guardas. Son las reglas que vigilan todo lo demás, y todavía no hay nada que vigile a quien las escribe | «Sí, lo compro» |
+| 50 | ¿Se aprueba el desglose para publicarlo en GitHub Issues? Son 51 tickets de agente y 31 de David, con la doble vía por semanas | Sí. Antes avisó de tres cosas: la prueba sin cobertura pasa al domingo 13, un ticket se parte en dos si su foto no está aprobada, y la semana del 14 es la más cargada para David | «Sí; si más adelante nos parecen grandes, los romperemos». Publicado el 8 de diciembre: la especificación es el issue 5, y los tickets van del 6 al 87 |

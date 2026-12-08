@@ -67,6 +67,10 @@ _Evitar_: contrato, reserva, pedido
 La petición de una pieza que la **hoja del concierto** no tiene cubierta, dirigida a quien pueda **alquilarla**. Dice qué pieza es, con sus especificaciones, el día y la sala. No lleva precio: lo pone quien alquila al responder.
 _Evitar_: anuncio, oferta, demanda
 
+**Respuesta**:
+Lo que contesta a un **se busca** quien puede **alquilar** la pieza: cuál es la suya, con sus **especificaciones**, y su precio. No exige identificarse.
+_Evitar_: oferta, propuesta, candidatura
+
 **Zona**:
 El área que quien **alquila** está dispuesto a cubrir para llevar sus piezas a una sala. La decide él, no quien busca.
 _Evitar_: radio de búsqueda, cercanía
@@ -85,6 +89,10 @@ _Evitar_: alternativa, respaldo
 **Reconfirmación**:
 La confirmación que quien **alquila** repite unos días antes del concierto, con los horarios definitivos delante.
 _Evitar_: recordatorio, check-in
+
+**Trato cancelado**:
+Un **trato** cerrado que ya no se va a cumplir, porque lo dice una de las dos partes o porque quien **alquila** no hizo la **reconfirmación**. En ese momento entra el **plan B**.
+_Evitar_: roto (romper es dañar una **pieza**), caído (se dice de una banda que se cae del **cartel**), suspendido, abortado
 
 **Aval**:
 La constancia de que alguien del **cartel** conoce a quien **alquila**. Es un dato del **trato**, no un requisito.
@@ -115,3 +123,47 @@ _Evitar_: sala (cuando se habla del local de ensayo)
 **Recaudación**:
 Lo que una banda cobra por un concierto.
 _Evitar_: caja (se confunde con la caja de la batería)
+
+## En el código
+
+El código se escribe en inglés (`docs/adr/0008-codigo-en-ingles-glosario-en-espanol.md`). Cada término tiene un solo nombre en el código, y es este.
+
+Propuesta, pendiente de que David la revise. Fecha tope: antes de la primera migración con tablas del dominio. Los nombres de las piezas concretas solo hacen falta si acaban siendo categorías en el código.
+
+| Término | En el código | Nota |
+|---|---|---|
+| Backline | `backline` | |
+| Base de batería | `drum_kit` | |
+| Pantalla | `cabinet` | |
+| Cabezal | `amp_head` | |
+| Combo | `combo` | |
+| Pieza | `piece` | No `item` |
+| Especificaciones | `specs` | |
+| Concierto | `gig` | No `show`, `concert` ni `event` |
+| Sala | `venue` | |
+| Banda | `band` | |
+| Cartel | `lineup` | No `bill`, que se confunde con una factura |
+| Gira | `tour` | |
+| Fecha suelta | Sin nombre propio | Es una `tour` de una sola fecha |
+| Hoja del concierto | `gig_sheet` | No `rider` |
+| Poner | `provide` | No `lend` |
+| Alquilar | `rent` | |
+| Quien alquila | `supplier` | No `renter`, que en inglés puede ser cualquiera de las dos partes. A revisar: en español se evita «proveedor» |
+| Trato | `deal` | No `agreement`, `contract` ni `booking` |
+| Se busca | `wanted` | No `request`, que se confunde con una petición HTTP. Tampoco `ad` ni `offer` |
+| Respuesta | `reply` | No `response`, que se confunde con la respuesta HTTP. Tampoco `offer` ni `bid` |
+| Zona | `zone` | |
+| Tablón | `board` | |
+| Fecha límite | `deadline` | |
+| Plan B | `plan_b` | No `fallback`, que es una palabra técnica |
+| Reconfirmación | `reconfirmation` | No `reminder` |
+| Trato cancelado | `cancelled` | Es un estado del `deal` |
+| Aval | `vouch` | No `endorsement`, `verification` ni `guarantee` |
+| Resultado | `outcome` | No `result`, `rating` ni `review` |
+| Nos vale | `accepts_shared` | |
+| Traemos lo nuestro | `brings_own` | |
+| Lista de carga | `load_list` | No `inventory` ni `checklist` |
+| Quien organiza | `organizer` | No `admin` ni `owner` |
+| Local | `rehearsal_space` | |
+| Recaudación | Sin nombre | No aparece en el código: el producto no mueve dinero |
+
