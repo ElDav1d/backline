@@ -14,9 +14,12 @@ it('shows a piece with its name, its specs and who provides it', async () => {
   render(<GigSheetScreen />)
 
   const piece = await screen.findByRole('listitem', { name: /cabezal de bajo/i })
-  expect(within(piece).getByText('500 W')).toBeInTheDocument()
-  expect(within(piece).getByText('4 ohmios')).toBeInTheDocument()
-  expect(within(piece).getByText('La pone Los Ejemplo')).toBeInTheDocument()
+  const power = within(piece).getByText('500 W')
+  expect(power).toBeInTheDocument()
+  const impedance = within(piece).getByText('4 ohmios')
+  expect(impedance).toBeInTheDocument()
+  const provider = within(piece).getByText('La pone Los Ejemplo')
+  expect(provider).toBeInTheDocument()
 })
 ```
 
@@ -28,11 +31,13 @@ it('shows the posts and filters them when typing', async () => {
   // Comportamiento 1: enseñar
   render(<BoardScreen />)
   const board = await screen.findByRole('list', { name: /se busca en bilbao/i })
-  expect(within(board).getByText('Cabezal de bajo')).toBeInTheDocument()
+  const bassHead = within(board).getByText('Cabezal de bajo')
+  expect(bassHead).toBeInTheDocument()
 
   // Comportamiento 2: filtrar
   await typeInPieceFilter('batería')
-  expect(within(board).queryByText('Cabezal de bajo')).not.toBeInTheDocument()
+  const filteredOut = within(board).queryByText('Cabezal de bajo')
+  expect(filteredOut).not.toBeInTheDocument()
 })
 ```
 
@@ -61,16 +66,20 @@ it('closes the deal when the organizer picks a reply and confirms', async () => 
   await clickPickReply('Local de ensayo Ejemplo')
   await clickConfirm()
 
-  expect(await screen.findByRole('status')).toHaveTextContent(/trato cerrado/i)
-  expect(screen.queryByRole('button', { name: /elegir/i })).not.toBeInTheDocument()
+  const dealClosed = await screen.findByRole('status')
+  expect(dealClosed).toHaveTextContent(/trato cerrado/i)
+  const pickButton = screen.queryByRole('button', { name: /elegir/i })
+  expect(pickButton).not.toBeInTheDocument()
 })
 ```
 
 ```tsx
 // ❌ Esto son dos pruebas
 it('shows the piece and the count of uncovered pieces', async () => {
-  expect(within(pieces).getByText('Cabezal de bajo')).toBeInTheDocument() // comportamiento 1
-  expect(screen.getByText('2 piezas sin cubrir')).toBeInTheDocument() // comportamiento 2
+  const bassHead = within(pieces).getByText('Cabezal de bajo') // comportamiento 1
+  expect(bassHead).toBeInTheDocument()
+  const uncoveredCount = screen.getByText('2 piezas sin cubrir') // comportamiento 2
+  expect(uncoveredCount).toBeInTheDocument()
 })
 ```
 

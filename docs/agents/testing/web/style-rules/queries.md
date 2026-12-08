@@ -34,7 +34,8 @@ const pieces = (await screen.findByText('Piezas del concierto')).closest('div') 
 const pieces = await screen.findByRole('list', { name: /piezas del concierto/i })
 
 // ✅ Comprobar un contenido dentro de lo ya acotado
-expect(within(pieces).getByText('4 ohmios')).toBeInTheDocument()
+const impedance = within(pieces).getByText('4 ohmios')
+expect(impedance).toBeInTheDocument()
 ```
 
 **Si el elemento que necesitas localizar no tiene nombre accesible, has encontrado un fallo de accesibilidad, no una excusa para buscarlo por texto.** Se le da ARIA de verdad: un `aria-label` que describa lo que hace, con el texto saliendo del fichero de textos. Y se consulta por ahí.
@@ -63,6 +64,32 @@ const city = container.querySelector('input[name="city"]')
 const first = screen.getAllByRole('button')[0] // por posición: muy frágil
 ```
 
+## Cada elemento, en una constante con nombre
+
+Todo elemento que se saca de lo pintado se guarda en una constante con nombre antes de usarlo. Vale en todos los contextos: los helpers, las pruebas y las comprobaciones.
+
+Una consulta no se pasa nunca como argumento directo: ni a una acción, ni a `expect`, ni a `within()`.
+
+```tsx
+// ❌ La consulta, dentro de la comprobación
+expect(screen.getByRole('radio', { name: /nos vale/i })).toBeChecked()
+
+// ✅ Una constante que dice qué es el elemento
+const acceptsShared = screen.getByRole('radio', { name: /nos vale/i })
+expect(acceptsShared).toBeChecked()
+```
+
+El nombre dice **qué es el elemento,** no cómo se busca: `publishButton`, `cityFilter`, `deadlineField`, `pieces`, `board`.
+
+Vale también dentro de un `waitFor`:
+
+```tsx
+await waitFor(() => {
+  const posts = within(board).getAllByRole('listitem')
+  expect(posts).toHaveLength(1)
+})
+```
+
 ## Las tres familias de consultas
 
 | Familia | Qué hace si no encuentra | Cuándo se usa |
@@ -72,9 +99,10 @@ const first = screen.getAllByRole('button')[0] // por posición: muy frágil
 | `queryBy`, `queryAllBy` | Devuelve `null` | Comprobar que algo **no** está |
 
 ```tsx
-const notice = await screen.findByRole('alert')
+const error = await screen.findByRole('alert') // llega después de una petición
 
-expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+const noError = screen.queryByRole('alert') // no tiene que estar
+expect(noError).not.toBeInTheDocument()
 ```
 
 ## Acotar con `within()`
@@ -109,7 +137,8 @@ Acotar protege de una colisión, pero trae el fallo contrario. Si el contenedor 
 
 ```tsx
 // ✅ Un nombre accesible único en la pantalla no tiene ámbito que estrechar
-expect(screen.queryByRole('img', { name: 'Base de batería: cubierta' })).not.toBeInTheDocument()
+const coveredMark = screen.queryByRole('img', { name: 'Base de batería: cubierta' })
+expect(coveredMark).not.toBeInTheDocument()
 ```
 
 **Toda comprobación negativa se verifica por el otro lado.** Haz aparecer el elemento que niega y mira que la prueba se pone roja. Una negativa que nunca se ha visto fallar no está verificada: está escrita.
@@ -191,6 +220,7 @@ Busca el elemento en la salida y mira su rol. `screen.debug()` no se deja en la 
 |---|---|
 | Preferencia | Rol, después etiqueta, después texto. Nunca identificador de prueba. El texto **comprueba contenido**, nunca localiza |
 | Familias | `getBy` para lo que ya está, `findBy` para lo que llega, `queryBy` para lo que no está |
+| Constantes | Cada elemento, en una constante con nombre. Una consulta no se pasa como argumento |
 | Acotar | `within()` es obligatorio si el elemento vive en una sección o su texto puede repetirse. Una negativa por rol y nombre único va **sin** acotar |
 | Nombre | Expresión regular con el texto completo y `/i`, sin anclajes |
 | Idioma | El texto en castellano que se pinta, no la clave |

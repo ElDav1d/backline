@@ -71,14 +71,16 @@ it('shows only the matching posts when the user types a piece', async () => {
   // Arrange
   render(<BoardScreen />)
   const board = await screen.findByRole('list', { name: /se busca en bilbao/i })
-  expect(within(board).getAllByRole('listitem')).toHaveLength(3)
+  const allPosts = within(board).getAllByRole('listitem')
+  expect(allPosts).toHaveLength(3)
 
   // Act
   await typeInPieceFilter('cabezal')
 
   // Assert
   await waitFor(() => {
-    expect(within(board).getAllByRole('listitem')).toHaveLength(1)
+    const matchingPosts = within(board).getAllByRole('listitem')
+    expect(matchingPosts).toHaveLength(1)
   })
 })
 ```
@@ -105,13 +107,15 @@ it('lets a band take a piece and give it back', async () => {
   await clickProvidePiece('Base de batería')
 
   // Assert 1
-  expect(within(piece).getByText('La pone Los Ejemplo')).toBeInTheDocument()
+  const provider = within(piece).getByText('La pone Los Ejemplo')
+  expect(provider).toBeInTheDocument()
 
   // Act 2
   await clickReleasePiece('Base de batería')
 
   // Assert 2
-  expect(within(piece).queryByText('La pone Los Ejemplo')).not.toBeInTheDocument()
+  const providerAfterRelease = within(piece).queryByText('La pone Los Ejemplo')
+  expect(providerAfterRelease).not.toBeInTheDocument()
 })
 ```
 

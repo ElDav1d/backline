@@ -85,10 +85,13 @@ expect(requests).toHaveLength(1)
 expect(requests[0].city).toBe('Bilbao')
 
 // ✅ De fuera adentro: la persona ve el campo y la lista
-expect(screen.getByRole('searchbox', { name: /ciudad/i })).toHaveValue('Bilbao')
+const cityFilter = screen.getByRole('searchbox', { name: /ciudad/i })
+expect(cityFilter).toHaveValue('Bilbao')
 const board = screen.getByRole('list', { name: /se busca en bilbao/i })
-expect(within(board).getByText('Cabezal de bajo')).toBeInTheDocument()
-expect(within(board).queryByText('Base de batería')).not.toBeInTheDocument()
+const bassHead = within(board).getByText('Cabezal de bajo')
+expect(bassHead).toBeInTheDocument()
+const drumKit = within(board).queryByText('Base de batería')
+expect(drumKit).not.toBeInTheDocument()
 ```
 
 Si una regresión hace una llamada de más y enseña un dato equivocado, la prueba de lo que se ve lo detecta igual.

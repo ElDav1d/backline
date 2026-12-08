@@ -11,7 +11,8 @@ Regla 6: en una prueba, el valor esperado se escribe; no se importa.
 it('shows at most 20 posts per page', async () => {
   render(<BoardScreen />)
   const board = await screen.findByRole('list', { name: /se busca en bilbao/i })
-  expect(within(board).getAllByRole('listitem')).toHaveLength(20)
+  const posts = within(board).getAllByRole('listitem')
+  expect(posts).toHaveLength(20)
 })
 ```
 
@@ -19,7 +20,8 @@ it('shows at most 20 posts per page', async () => {
 // ❌ Atado a una constante
 import { POSTS_PER_PAGE } from '../model/board'
 
-expect(within(board).getAllByRole('listitem')).toHaveLength(POSTS_PER_PAGE)
+const posts = within(board).getAllByRole('listitem')
+expect(posts).toHaveLength(POSTS_PER_PAGE)
 ```
 
 ## Por qué
@@ -45,16 +47,17 @@ El texto de la interfaz entra en la regla. Una prueba que lee el fichero de text
 Sí se importan los datos que la propia prueba le da a la pantalla:
 
 ```tsx
-import { boardOfBilbao } from './mocks'
+import { boardMock } from './mocks'
 
 it('shows the wanted posts of the city when the board opens', async () => {
   render(<BoardScreen />)
   const board = await screen.findByRole('list', { name: /se busca en bilbao/i })
-  expect(within(board).getByText('Cabezal de bajo')).toBeInTheDocument() // ← el valor esperado, escrito
+  const bassHead = within(board).getByText('Cabezal de bajo') // ← el valor esperado, escrito
+  expect(bassHead).toBeInTheDocument()
 })
 ```
 
-`boardOfBilbao` es un dato de entrada de la prueba, no una constante del dominio. Y aun así, **lo esperado se escribe:** la comprobación dice `'Cabezal de bajo'`, no `boardOfBilbao.posts[0].piece`.
+`boardMock` es un dato de entrada de la prueba, no una constante del dominio. Y aun así, **lo esperado se escribe:** la comprobación dice `'Cabezal de bajo'`, no `boardMock.posts[0].piece`.
 
 Los tipos generados del contrato de la API tampoco son constantes del dominio. Se usan para tipar los datos de la prueba.
 

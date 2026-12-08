@@ -69,12 +69,14 @@ Si un estado solo se puede comprobar por su clase, la persona que usa un lector 
 ## La negación
 
 ```tsx
+const error = screen.queryByRole('alert')
+
 // ✅ Con .not
-expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+expect(error).not.toBeInTheDocument()
 expect(checkbox).not.toBeChecked()
 
 // ❌ Negada a mano
-expect(screen.queryByRole('alert')).toEqual(null)
+expect(error).toEqual(null)
 expect(checkbox.checked).toBe(false)
 ```
 

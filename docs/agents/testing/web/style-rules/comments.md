@@ -13,7 +13,8 @@ Regla 7: cuándo se comenta una prueba y cuándo no.
 ```tsx
 // "cabezal" matches "Cabezal de bajo" but not "Base de batería"
 await typeInPieceFilter('cabezal')
-expect(within(board).getAllByRole('listitem')).toHaveLength(1)
+const posts = within(board).getAllByRole('listitem')
+expect(posts).toHaveLength(1)
 ```
 
 **Una decisión que no es evidente:**
@@ -73,13 +74,15 @@ it('shows the wanted posts of the city when the board opens', async () => {
 it('filter test', async () => {
   // Type a term that matches one post only
   await typeInPieceFilter('cabezal')
-  expect(within(board).getAllByRole('listitem')).toHaveLength(1)
+  const posts = within(board).getAllByRole('listitem')
+  expect(posts).toHaveLength(1)
 })
 
 // ✅ No lo necesita
 it('shows one post when the user types a piece that only one post has', async () => {
   await typeInPieceFilter('cabezal')
-  expect(within(board).getAllByRole('listitem')).toHaveLength(1)
+  const posts = within(board).getAllByRole('listitem')
+  expect(posts).toHaveLength(1)
 })
 ```
 

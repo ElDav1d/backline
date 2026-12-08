@@ -30,9 +30,12 @@ Antes de decir que algo «es» o «no es» la convención de pruebas de este rep
 | | [style-rules/assertion-syntax.md](style-rules/assertion-syntax.md) | Qué comparador se usa para cada cosa | Escrita |
 | | [style-rules/async-waitfor.md](style-rules/async-waitfor.md) | Cómo se espera | Escrita |
 | | [style-rules/mock-restore.md](style-rules/mock-restore.md) | Espías, dobles y limpieza | Escrita |
-| Organización | `file-organization/` | Dónde vive cada fichero de prueba, cómo se llama y cuándo se parte | Pendiente |
-| Patrones | `patterns/` | Los datos de la API, las variantes de red, los helpers de interacción y las pruebas tipo: primer render, error, espera, filtro, navegación y mensajes de estado | Pendiente |
-| Lo propio de Next.js | `patterns/` y `setup/` | La configuración de Vitest, los dobles de los módulos del framework y los escenarios de render: página pública y pantalla con sesión | Pendiente |
+| Organización | [file-organization/index.md](file-organization/index.md) | Dónde vive cada fichero de prueba y cómo se llama | Escrita |
+| | [file-organization/split-when.md](file-organization/split-when.md) | Cuándo se parte un fichero | Escrita |
+| Patrones | [patterns/api-mocks.md](patterns/api-mocks.md) | `mocks.ts`, `handlers.ts` y las variantes de red en funciones `with…()` | Escrita |
+| | [patterns/interaction-helpers.md](patterns/interaction-helpers.md) | `helpers.ts`: lo que hace la persona | Escrita |
+| | `patterns/` | Las pruebas tipo: primer render, error, espera, filtro, navegación y mensajes de estado | Pendiente |
+| Lo propio de Next.js | `patterns/` y `setup/` | La configuración de Vitest, `setupTests.ts`, los dobles de los módulos del framework y los escenarios de render: página pública y pantalla con sesión | Pendiente |
 | Referencia | `checklist.md` y `commands.md` | La lista de antes de escribir y los comandos | Pendiente |
 
 Una página pendiente no es libertad para improvisar. Si tu ticket necesita lo que diría una de ellas, déjalo comentado en el ticket y ponle la etiqueta `ready-for-human`.

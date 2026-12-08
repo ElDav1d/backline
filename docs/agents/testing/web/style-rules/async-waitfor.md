@@ -8,10 +8,12 @@ Lo que aparece después de una petición o de un cambio de estado **se espera co
 
 ```tsx
 // ✅ Bien
-expect(await screen.findByRole('status')).toHaveTextContent(/guardado/i)
+const saved = await screen.findByRole('status')
+expect(saved).toHaveTextContent(/guardado/i)
 
 // ❌ Mal: puede fallar porque el elemento aún no está
-expect(screen.getByRole('status')).toHaveTextContent(/guardado/i)
+const saved = screen.getByRole('status')
+expect(saved).toHaveTextContent(/guardado/i)
 ```
 
 ## `findBy` o `waitFor`
@@ -29,7 +31,8 @@ it('shows the pieces of the gig sheet when it opens', async () => {
   render(<GigSheetScreen />)
 
   const pieces = await screen.findByRole('list', { name: /piezas del concierto/i })
-  expect(within(pieces).getByText('Cabezal de bajo')).toBeInTheDocument()
+  const bassHead = within(pieces).getByText('Cabezal de bajo')
+  expect(bassHead).toBeInTheDocument()
 })
 ```
 
@@ -37,8 +40,10 @@ it('shows the pieces of the gig sheet when it opens', async () => {
 
 ```tsx
 await waitFor(() => {
-  expect(within(board).getAllByRole('listitem')).toHaveLength(1)
-  expect(within(board).getByText('Cabezal de bajo')).toBeInTheDocument()
+  const posts = within(board).getAllByRole('listitem')
+  expect(posts).toHaveLength(1)
+  const bassHead = within(board).getByText('Cabezal de bajo')
+  expect(bassHead).toBeInTheDocument()
 })
 ```
 
@@ -46,7 +51,8 @@ await waitFor(() => {
 
 ```tsx
 await waitFor(() => {
-  expect(screen.queryByRole('status', { name: /cargando/i })).not.toBeInTheDocument()
+  const loading = screen.queryByRole('status', { name: /cargando/i })
+  expect(loading).not.toBeInTheDocument()
 })
 ```
 
@@ -59,7 +65,7 @@ Saber que la pantalla ya ha pintado es localizar, así que se hace **por rol y n
 await screen.findByText('Piezas del concierto')
 
 // ✅ Falla diciendo qué rol y qué nombre no encuentra
-await screen.findByRole('list', { name: /piezas del concierto/i })
+const pieces = await screen.findByRole('list', { name: /piezas del concierto/i })
 ```
 
 ## Lo que no está
@@ -68,7 +74,8 @@ Para comprobar que algo no está se usa `queryBy` con `.not`. `getBy` no vale: f
 
 ```tsx
 // ✅
-expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+const error = screen.queryByRole('alert')
+expect(error).not.toBeInTheDocument()
 
 // ❌
 expect(() => screen.getByRole('alert')).toThrow()
@@ -82,7 +89,8 @@ expect(() => screen.getByRole('alert')).toThrow()
 // The API takes up to 2 s to wake up, and the notice stays until it answers
 await waitFor(
   () => {
-    expect(screen.queryByRole('status', { name: /despertando/i })).not.toBeInTheDocument()
+    const wakingUp = screen.queryByRole('status', { name: /despertando/i })
+    expect(wakingUp).not.toBeInTheDocument()
   },
   { timeout: 3000 },
 )
@@ -107,7 +115,8 @@ await waitFor(() => {
 
 // ✅
 await waitFor(() => {
-  expect(screen.getByRole('status')).toBeInTheDocument()
+  const saved = screen.getByRole('status')
+  expect(saved).toBeInTheDocument()
 })
 ```
 
@@ -133,10 +142,10 @@ await waitFor(() => { ... })
 ```tsx
 // ❌ Lento, y falla a ratos
 await new Promise((resolve) => setTimeout(resolve, 500))
-expect(screen.getByRole('status')).toBeInTheDocument()
+const saved = screen.getByRole('status')
 
 // ✅
-expect(await screen.findByRole('status')).toBeInTheDocument()
+const saved = await screen.findByRole('status')
 ```
 
 Si lo que se prueba depende del tiempo, como un plazo o un aviso que espera, se usa el reloj simulado de Vitest. No se espera de verdad.
