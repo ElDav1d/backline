@@ -34,7 +34,7 @@ Lo que no se rompe:
 ## En el servidor
 
 - **La prueba de integración entra por la ruta HTTP** y llega a un PostgreSQL de verdad.
-- **Una prueba de ruta comprueba lo que ve quien llama a la API:** la respuesta, una lectura posterior y el correo que salió. No comprueba cómo quedó guardado por dentro.
+- **Una prueba de ruta comprueba lo que ve quien llama a la API:** la respuesta, una lectura posterior y el correo que salió. Nunca mira una tabla. Lo que no sale por HTTP se comprueba con la consulta del producto que lo lee. Lo que no debe guardarse lo vigila una especificación.
 - **El estado se prepara con constructores y factorías,** que esconden cómo se guarda cada dato. Su forma está por decidir, antes del #21: hasta entonces no la improvises.
 - **Solo el correo y el reloj tienen una versión de prueba.** No hay repositorios falsos.
 - **Las reglas con fechas se prueban con el reloj fijado.**
