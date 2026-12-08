@@ -9,7 +9,7 @@ Es lo que queda en el repositorio de cada cosa diseñada: un componente UI o una
 | Pieza | Qué es |
 |---|---|
 | Los tokens | Un solo fichero para todo el producto, con las dos capas y los dos temas. De él salen las propiedades de CSS |
-| La ficha | Un fichero por componente UI o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos, lo que no hace y el registro de sus nodos en la herramienta de diseño |
+| La ficha | Un fichero por componente UI o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos, sus requisitos propios, lo que no hace y el registro de sus nodos en la herramienta de diseño |
 | Las capturas | Una imagen por estado, en cada tema |
 | Los pictogramas | En SVG |
 
