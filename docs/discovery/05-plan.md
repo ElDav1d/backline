@@ -2,10 +2,10 @@
 
 Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 2026: calendario, alcance medido y recortado, stack, identidad y avisos, regla de aprendizaje, sistema de diseño, entorno de agentes y tickets. Parte de `03-solucion.md` y de `04-direccion-visual.md`, que no se reabren salvo que una decisión técnica lo obligue. Cuando ocurre, se dice aquí y lo decide David.
 
-- **Fecha:** sesión 2b, empezada el 7 de diciembre de 2026.
+- **Fecha:** sesión 2b, del 7 al 8 de diciembre de 2026.
 - **Método:** preguntas a David, de una en una, con Fable (un agente de IA, Claude Fable 5.2) como entrevistador. En cada pregunta Fable hace una apuesta para que David la acepte o la corrija. Antes de preguntar, Fable comprobó en fuentes primarias lo que el plan no puede dar por sabido.
 - **Fuente:** una sola persona, David.
-- **Estado:** en curso. Este documento se escribe mientras avanza la entrevista.
+- **Estado:** cerrado. La especificación y los tickets están publicados en GitHub Issues. Todo está aceptado «de momento»: cada decisión abierta tiene su fecha tope y su ticket.
 
 ## Hasta dónde ha llegado la sesión
 
@@ -20,7 +20,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | 5. Regla de aprendizaje | Hecho. En el front David dirige y revisa. En el servidor Fable escribe las especificaciones, que son tablas, y David las revisa y hace un cambio a mano antes de aprobarlas. Las fechas de las cuatro defensas sin agente se ponen en el bloque 8 |
 | 6. Sistema de diseño y Figma | Hecho, a falta de evaluar la herramienta. No se paga por diseñar: Figma gratuito no da de sí y el martes 8 se evalúa Penpot. Decididas las doce bases, el orden de diseño y la dirección de los tokens. El formato de la foto del contrato, fijado como provisional |
 | 7. Entorno de agentes | Hecho. El repositorio pasa a público como está. El entorno está escrito como provisional, con su deuda. Los tres primeros tickets del entorno se hacen en primer plano |
-| 8. Configuración, especificación y tickets | En curso |
+| 8. Configuración, especificación y tickets | Hecho. La especificación es el issue 5, y los 82 tickets van del 6 al 87, con sus bloqueos y sus hitos |
 
 ## Cómo leer este documento
 
@@ -1332,7 +1332,7 @@ Con ellos se decide si un tipo de ticket baja de modelo, y si una guía falta o 
 
 ## Tickets
 
-Propuesta de Fable, pendiente de que David la apruebe. No se publica nada antes.
+Aprobado por David en la pregunta 50 y publicado el 8 de diciembre. David: «sí; si más adelante nos parecen grandes, los romperemos».
 
 ### La configuración
 
@@ -1350,7 +1350,8 @@ Hecha el 7 de diciembre, con la skill de configuración.
 - **Los bloqueos son las dependencias nativas de GitHub.** Un ticket está libre cuando todos los que lo bloquean están cerrados.
 - **Si la foto del contrato no está aprobada cuando un ticket queda libre,** se parte en dos: primero el servidor y después la pantalla.
 - **Las costuras de prueba** son las de la pregunta 31: en la web, la pantalla; en el servidor, la ruta HTTP contra PostgreSQL; en el sistema, el guion de la demo sobre lo desplegado.
-- **Los identificadores de abajo son provisionales.** Al publicar, cada ticket recibe su número de issue.
+- **Los identificadores de abajo son los del plan.** El número de issue de cada uno está en «Dónde está cada ticket».
+- **Los hitos son milestones de GitHub,** con su fecha.
 
 ### La doble vía, por semanas
 
@@ -1495,17 +1496,57 @@ Las decisiones abiertas que no tienen fecha en diciembre van también como ticke
 
 Además de sus tickets, David revisa y fusiona cada PR de agente. No es un ticket: es continuo.
 
+### Dónde está cada ticket
+
+La especificación del MVP es el issue #5. Todos los tickets son subissues suyos.
+
+| Grupo | Identificador del plan y número de issue |
+|---|---|
+| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56 |
+| Esqueleto | S1 #21, S2 #28, S3 #22, S4 #38, S5 #43 |
+| Bases | B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
+| Identidad y permisos | I1 #29, I2 #59, I3 #55 |
+| Hoja | H1 #61, H2 #62, H3 #63, H4 #66, H5 #64 |
+| «Se busca» | Q1 #65, Q2 #67, Q3 #70, Q4 #71 |
+| Trato | T1 #72, T2 #73, T3 #74, T4 #78, T5 #75, T6 #84 |
+| Lo demás | L1 #68, O1 #76, O2 #79, X1 #80, V1 #81, A1 #85, A2 #86 |
+| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17 |
+
+Lo primero, el martes 8:
+
+1. David hace público el repositorio (#7).
+2. David y Fable evalúan Penpot (#8).
+3. David y Fable hacen el primer ticket del entorno (#6).
+4. Al fusionarlo quedan libres los dos primeros tickets de fondo: el esqueleto de la API (#21) y el paquete de bases (#22).
+
+Hoy no hay ningún ticket de agente libre: todos dependen de ese primer ticket del entorno.
+
 ## Riesgos para el 31 de diciembre
 
-Pendiente. Los que ya se ven antes de preguntar:
+Ordenados por lo que pueden costar.
 
-| Riesgo | De dónde sale |
+| Riesgo | De dónde sale | Qué hay previsto |
+|---|---|---|
+| No hay herramienta de diseño decidida, y el diseño va por delante de toda la interfaz | Figma gratuito da 20 llamadas y David no paga por diseñar. Penpot está sin probar | La evaluación del martes 8. Si no pasa, prototipos en código |
+| El camino crítico no tiene más holgura que los tres días de congelación | La estimación del bloque 2 | El orden de recorte: primero cae el tablón, el martes 22 |
+| Leer sin cobertura con Next.js está sin comprobar | Depende de una librería de terceros con esta combinación de versiones | La prueba temprana sobre lo desplegado, el domingo 13, y la salida de la página estática |
+| La semana del 14 es la más cargada para David | Diseño casi a diario, tres especificaciones y una defensa | Las defensas no bloquean la demo, y las consultas de eventos son lo primero que se aplaza |
+| La API gratuita tarda en torno a un minuto en despertar | El plan gratuito del proveedor | Las tres medidas que lo tapan, y el plan de pago como decisión del lunes 28 |
+| El correo sale de una cuenta de Gmail | No hay dominio propio | Basta para la demo. Puede acabar en correo no deseado, y Google no recomienda las contraseñas de aplicación |
+| Solo caben dos agentes a la vez en la máquina de David | Tiene 8 GB de memoria | Probar la nube con una base, el viernes 11 |
+| Nada impide por norma un push a `main` hasta que el repositorio sea público y estén los hooks | El plan gratuito de GitHub en un repositorio privado | Son los dos primeros pasos del martes 8 |
+| Varias piezas del stack acaban de cambiar de versión mayor | TypeScript 7, Storybook 11, Vitest 5 y PostgreSQL 19 | El primer ticket del entorno comprueba juntas las versiones elegidas |
+| Las especificaciones las escribe un agente | David cambió quién las escribe | Su cambio a mano antes de aprobar cada una, y las cuatro defensas sin agente |
+
+### Lo que esta sesión cierra de `03-solucion.md`
+
+| Decisión abierta allí | Cómo queda |
 |---|---|
-| Diseñar en Figma conversando exige un plan de pago | Confirmado el 7 de diciembre: el plan gratuito escribe, pero solo da 20 llamadas |
-| El servicio gratuito tarda un minuto en despertar | Una demo de dos minutos y un «se busca» abierto por un desconocido no aguantan esa espera |
-| Sin dominio propio no hay correo a terceros | El proveedor de correo gratuito solo entrega a la dirección de la cuenta |
-| Nada impide por norma un push a `main` | El repositorio es privado en un plan sin reglas de rama |
-| Varias piezas del stack acaban de cambiar de versión mayor | TypeScript 7, Storybook 11, Vitest 5 y PostgreSQL 19 |
+| Si el alcance cabe en el plazo | Medido. Cabe con la lista cerrada del bloque 2, sin holgura |
+| Cómo se comprueba la identidad | Por correo, con un enlace y un código |
+| Por qué canal llegan los avisos | Por correo, y solo los que salen de un hecho |
+| Cuánto puede pesar una página | Sigue sin cifra. Se fija al medir el esqueleto desplegado |
+| Las condiciones de uso y la política de datos | Siguen abiertas, con su ticket y su fecha tope |
 
 ## Rastro de la entrevista
 
@@ -1542,3 +1583,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 47 | ¿Se hace público el repositorio ya? | Sí. Da gratis las reglas que impiden un push a `main` y minutos de CI sin límite. Los documentos ya se escriben para ser públicos | «Ok, público». El repaso del historial encontró versiones antiguas con lo que David pidió retirar el 6 de diciembre |
 | 48 | ¿Se crea un repositorio público nuevo con el historial limpio, y el actual se queda privado como archivo? | Sí. Reescribir el historial en el repositorio actual no basta, porque la primera PR conserva sus commits. Los tickets aún no están publicados, así que no se pierde nada | No: «esos datos me dan igual si se hacen públicos». El repositorio se hace público como está |
 | 49 | ¿Los tres primeros tickets del entorno se hacen en primer plano, con David, y el resto ya los hacen agentes de fondo? | Sí. Son la estructura con `AGENTS.md`, los hooks con las reglas de rama, y la CI mínima con sus guardas. Son las reglas que vigilan todo lo demás, y todavía no hay nada que vigile a quien las escribe | «Sí, lo compro» |
+| 50 | ¿Se aprueba el desglose para publicarlo en GitHub Issues? Son 51 tickets de agente y 31 de David, con la doble vía por semanas | Sí. Antes avisó de tres cosas: la prueba sin cobertura pasa al domingo 13, un ticket se parte en dos si su foto no está aprobada, y la semana del 14 es la más cargada para David | «Sí; si más adelante nos parecen grandes, los romperemos». Publicado el 8 de diciembre: la especificación es el issue 5, y los tickets van del 6 al 87 |
