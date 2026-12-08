@@ -1,0 +1,38 @@
+# La lista de antes de escribir una prueba del servidor
+
+Repásala antes de escribir, y otra vez antes de dar la prueba por buena. Entre paréntesis, la regla de origen. Las marcadas con P son propuestas.
+
+## La preparación
+
+- [ ] Parto de un criterio del ticket y escribo la prueba antes que el código, en rojo (D-plan)
+- [ ] Entro por la ruta HTTP, contra PostgreSQL de verdad (D-plan)
+- [ ] El estado lo preparo con constructores y factorías, y solo escribo el constructor que esta prueba necesita (56)
+- [ ] La sesión la consigo con `sign_in`, por el flujo real (P9)
+- [ ] Si fijo o adelanto la hora, uso el reloj de prueba (57)
+- [ ] Si me falta algo en el `conftest.py` raíz, lo comento en el ticket con `ready-for-human` (61)
+
+## La prueba
+
+- [ ] Función suelta, sin clase (P1)
+- [ ] Nombre con el estado HTTP y la condición (P2)
+- [ ] Preparar, actuar y comprobar, separados por una línea en blanco (P3)
+- [ ] Un comportamiento (P4)
+- [ ] Valores esperados a mano (P5)
+- [ ] Comentarios solo para el porqué (P6)
+- [ ] `assert` a secas (P7)
+- [ ] Compruebo el efecto, no solo el estado (P8)
+- [ ] Un error: estado HTTP y código, nunca el mensaje (60)
+- [ ] Solo miro lo que ve quien llama: respuesta, lectura por HTTP, correo (55)
+- [ ] Datos claramente falsos y correos `example.test` (P14)
+- [ ] Si son muchos bordes de una regla, una unitaria en tabla (P10)
+
+## Lo que no se hace
+
+- [ ] No miro una tabla ni escribo SQL (55, 56)
+- [ ] No uso `freeze_time` ni `now()` (57)
+- [ ] No uso `async def` (58)
+- [ ] No envuelvo la prueba en una transacción (59)
+- [ ] No uso `dependency_overrides`, `monkeypatch` ni `unittest.mock`, ni creo otro `conftest.py` (61)
+- [ ] No importo un repositorio ni el controlador de la base de datos en una prueba de ruta (61)
+- [ ] No hago una prueba para mi migración ni edito el contrato a mano (P13)
+- [ ] No desactivo una prueba ni la cambio para que pase

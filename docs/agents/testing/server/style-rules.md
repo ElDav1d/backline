@@ -1,0 +1,55 @@
+# Reglas de estilo
+
+Todas estas reglas son propuestas de la sesión que encargó la guía. David aún no las ha aceptado. Origen de cada una: *Propuesta.*
+
+Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código del servidor.
+
+## La tabla
+
+| # | Regla | Por qué |
+|---|---|---|
+| P1 | **Funciones sueltas, sin clases.** Sin `class Test…` | Es la regla «sin `describe()`» de la web llevada a pytest |
+| P2 | **El nombre dice el estado HTTP y la condición.** Una unitaria del dominio dice la regla | El fallo se lee sin abrir la prueba |
+| P3 | **Tres partes: preparar, actuar y comprobar,** separadas por una línea en blanco | Se ve qué es cada cosa |
+| P4 | **Un comportamiento por prueba** | Un fallo señala una sola causa |
+| P5 | **Valores esperados a mano.** No se importa una constante del dominio para comparar | Si la constante cambia por error, la prueba lo ve |
+| P6 | **Comentarios solo para el porqué** | El qué ya lo dice el código |
+| P7 | **`assert` a secas.** El cuerpo entero si es pequeño; si no, los campos por su nombre | Un fallo enseña la diferencia |
+| P8 | **Se comprueba el efecto, no solo el estado:** el cuerpo o una lectura posterior | Una prueba que solo mira el estado pasa sin que nada funcione |
+
+## Un ejemplo completo
+
+```python
+def test_returns_403_when_supplier_cancels_reconfirmed_deal(client, outbox):
+    deal = a_reconfirmed_deal(supplier="supplier@example.test")
+    sign_in(client, outbox, "supplier@example.test")
+
+    cancelled = client.post(f"/deals/{deal.id}/cancel")
+
+    assert cancelled.status_code == 403
+    assert cancelled.json()["code"] == "deal_reconfirmed"
+    assert client.get(f"/deals/{deal.id}").json()["state"] == "reconfirmed"
+```
+
+Qué cumple:
+
+- P1, P2: función suelta, y el nombre dice 403 y la condición.
+- P3: preparar (dos líneas), actuar (una), comprobar (tres).
+- P4: un comportamiento, el rechazo.
+- P5, P7: valores a mano, `assert` a secas.
+- P8: además del estado, el código y una lectura posterior.
+
+El campo `code` es ilustrativo: la forma del cuerpo del error está sin decidir.
+
+## La lista rápida para copiar
+
+```
+[ ] Función suelta, sin clase
+[ ] Nombre: test_returns_<estado>_when_<condición>
+[ ] Preparar / actuar / comprobar, con línea en blanco
+[ ] Un solo comportamiento
+[ ] Valores esperados escritos a mano
+[ ] Sin comentarios que digan qué hace el código
+[ ] assert a secas
+[ ] Compruebo el efecto, no solo el código de estado
+```
