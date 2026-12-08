@@ -26,6 +26,7 @@ Lo que no se rompe:
 - **El código de producto no se toca para poder probarlo.** La única excepción es darle nombre accesible a un elemento que no lo tiene.
 - **La red se simula a nivel de HTTP,** contra el contrato de la API. No se sustituye un hook ni un módulo nuestro.
 - **Antes de afirmar una convención de pruebas, se lee la guía.** No se deduce de las pruebas que ya existen.
+- **El modelo tiene pruebas unitarias solo en tres casos:** fechas y plazos, validaciones de un formulario y la tabla de estados. Lo demás lo cubre la prueba de pantalla. Está a prueba: se revisa al terminar el primer recorrido.
 - **Las vistas se prueban por propiedades,** con una historia por estado.
 - **Cada base del sistema de diseño** tiene una historia por estado de su ficha, con su prueba de interacción y su comprobación de accesibilidad.
 

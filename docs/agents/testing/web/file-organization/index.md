@@ -29,7 +29,7 @@ Si un recorrido tiene más de una pantalla, todas comparten el `__tests__/` del 
 
 | Qué | Dónde |
 |---|---|
-| La prueba unitaria de un fichero del modelo | A su lado: `model/deadline.test.ts` |
+| La prueba unitaria de un fichero del modelo, cuando le toca tenerla: [../model-unit-tests.md](../model-unit-tests.md) | A su lado: `model/deadline.test.ts` |
 | La historia de una vista | A su lado: `views/PieceList.stories.tsx` |
 
 ## Cómo se llama cada fichero
