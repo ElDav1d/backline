@@ -11,10 +11,10 @@ Lee la que toca tu ticket antes de empezar. Son cortas.
 | Si vas a tocar | Lee |
 |---|---|
 | El código de la API | `docs/agents/server.md` |
-| El código de la web o del paquete de bases | `docs/agents/web.md` |
+| El código de la web o del paquete de componentes UI | `docs/agents/web.md` |
 | Cualquier prueba | `docs/agents/testing.md` |
 | Una rama, un commit o una PR | `docs/agents/git.md` |
-| Una base del sistema de diseño o una pantalla | `docs/agents/contract-photo.md` |
+| Un componente UI o una pantalla | `docs/agents/contract-photo.md` |
 | Los permisos, una migración con datos, una página pública o los eventos | `docs/agents/specs.md` |
 
 ## Las reglas que no se rompen

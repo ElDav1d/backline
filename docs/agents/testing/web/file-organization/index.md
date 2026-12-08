@@ -31,7 +31,7 @@ El `__tests__/` de un recorrido es de sus pruebas de pantalla. Lo demás va así
 |---|---|
 | La prueba unitaria de un fichero del modelo, cuando le toca tenerla: [../model-unit-tests.md](../model-unit-tests.md) | A su lado: `model/deadline.test.ts` |
 | La historia de una vista | A su lado: `views/PieceList.stories.tsx` |
-| La prueba unitaria de una base: [../base-unit-tests.md](../base-unit-tests.md) | En el `__tests__/` de la base, con su `helpers.ts` |
+| La prueba unitaria de un componente UI: [../ui-component-unit-tests.md](../ui-component-unit-tests.md) | En el `__tests__/` del componente, con su `helpers.ts` |
 
 ## Cómo se llama cada fichero
 

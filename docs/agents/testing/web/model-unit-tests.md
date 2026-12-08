@@ -19,7 +19,7 @@ La pregunta que lo decide: **«¿cubrir estos casos desde la pantalla pediría v
 
 ## Cuándo no
 
-- **Una vista.** La cubre la prueba de pantalla, como dice [base-unit-tests.md](base-unit-tests.md).
+- **Una vista.** La cubre la prueba de pantalla, como dice [ui-component-unit-tests.md](ui-component-unit-tests.md).
 - **Un hook.**
 - **El papel de datos.** Lo cubre la prueba de pantalla, con la red simulada.
 - **Una función del modelo que no es de los tres casos.** La cubre la prueba de pantalla.

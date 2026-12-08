@@ -28,7 +28,7 @@ Lo que no se rompe:
 - **Antes de afirmar una convención de pruebas, se lee la guía.** No se deduce de las pruebas que ya existen.
 - **El modelo tiene pruebas unitarias solo en tres casos:** fechas y plazos, validaciones de un formulario y la tabla de estados. Lo demás lo cubre la prueba de pantalla. Está a prueba: se revisa al terminar el primer recorrido.
 - **Las vistas se enseñan por propiedades,** con una historia por estado. No tienen pruebas unitarias: las cubre la prueba de pantalla.
-- **Cada base del sistema de diseño** tiene sus pruebas unitarias, que dicen qué hace, y una historia por estado de su ficha, que dice cómo se ve, con su comprobación de accesibilidad. Las historias no llevan prueba de interacción.
+- **Cada componente UI** tiene sus pruebas unitarias, que dicen qué hace, y una historia por estado de su ficha, que dice cómo se ve, con su comprobación de accesibilidad. Las historias no llevan prueba de interacción.
 
 ## En el servidor
 

@@ -2,7 +2,7 @@
 
 Toda acción de la persona vive en `helpers.ts`. Una prueba no llama a `userEvent`.
 
-Vale para las pruebas de pantalla y para las pruebas unitarias de las bases.
+Vale para las pruebas de pantalla y para las pruebas unitarias de los componentes UI.
 
 ## La regla de oro
 

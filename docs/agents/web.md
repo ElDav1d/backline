@@ -30,7 +30,7 @@ La regla de importación, que comprueba la CI:
 
 - La ruta importa a la pantalla.
 - La pantalla importa a datos, modelo y vistas.
-- Las vistas importan al modelo y a las bases del sistema de diseño.
+- Las vistas importan al modelo y a los componentes UI.
 - El modelo no importa a nadie.
 - Un recorrido solo importa de otro a través de su índice.
 
@@ -42,7 +42,7 @@ Los papeles aparecen cuando hacen falta: una pantalla sin datos no tiene papel d
 |---|---|
 | Un hook que pide o cambia datos del servidor | En el papel de datos del recorrido |
 | Un hook que coordina una pantalla | Junto a la pantalla |
-| Un hook de comportamiento de interfaz, sin datos | Junto a su vista. Si es de una base, en el paquete de bases |
+| Un hook de comportamiento de interfaz, sin datos | Junto a su vista. Si es de un componente UI, en el paquete de componentes UI |
 | Un hook que usan varios recorridos, como la sesión | En lo compartido |
 | Una utilidad pura | Junto a quien la usa. Sube a lo compartido cuando la necesita un segundo recorrido |
 
@@ -65,7 +65,7 @@ Los papeles aparecen cuando hacen falta: una pantalla sin datos no tiene papel d
 - **Ningún texto se escribe dentro de un componente.** Los textos viven en un fichero por idioma.
 - **Las fechas, las horas y los plurales** salen de funciones que reciben el idioma.
 - **Las direcciones en castellano no llevan prefijo de idioma.**
-- **Las bases del sistema de diseño no saben nada del dominio, ni de los datos, ni del framework.** Lo que junta bases para enseñar un trato es una vista de su recorrido.
+- **Un componente UI es una pieza del sistema de diseño, como el botón o el campo de texto. No sabe nada del dominio, ni de los datos, ni del framework.** Lo que junta componentes UI para enseñar un trato es una vista de su recorrido.
 - **Solo se usan tokens semánticos.** Ningún color, espacio ni tamaño se escribe a mano.
 - **Navegar es un enlace, nunca un botón.** Ir a una dirección se hace con un enlace. Un botón es para una acción, aunque después de hacerla navegue.
 

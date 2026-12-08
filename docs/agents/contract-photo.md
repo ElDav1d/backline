@@ -4,12 +4,12 @@ Qué es, qué lleva y cómo se construye desde ella. La regla del repositorio es
 
 ## Qué es
 
-Es lo que queda en el repositorio de cada cosa diseñada: una base del sistema de diseño o una pantalla. Se construye desde la ficha y los tokens. Las capturas no son la fuente: sirven para comparar el resultado.
+Es lo que queda en el repositorio de cada cosa diseñada: un componente UI o una pantalla. Se construye desde la ficha y los tokens. Las capturas no son la fuente: sirven para comparar el resultado.
 
 | Pieza | Qué es |
 |---|---|
 | Los tokens | Un solo fichero para todo el producto, con las dos capas y los dos temas. De él salen las propiedades de CSS |
-| La ficha | Un fichero por base o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos y lo que no hace |
+| La ficha | Un fichero por componente UI o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos y lo que no hace |
 | Las capturas | Una imagen por estado, en cada tema |
 | Los pictogramas | En SVG |
 
@@ -30,7 +30,7 @@ Si quien implementa lee también la herramienta de diseño. Hay dos formas:
 | Solo la foto | De la ficha, que lo describe con palabras y tokens | El layout y qué pasa cuando el contenido no cabe |
 | La foto y la herramienta | Del nodo de la herramienta, leído por su identificador | El registro de nodos, uno por estado y tema. Solo esos nodos son contrato |
 
-- **La apuesta es la segunda,** si la herramienta deja leer los valores de un nodo y aguanta las lecturas de una base entera.
+- **La apuesta es la segunda,** si la herramienta deja leer los valores de un nodo y aguanta las lecturas de un componente UI entero.
 - **Se decide en la primera sesión de diseño,** antes de fusionar la primera foto.
 - **No frena a nadie.** Todo ticket de interfaz espera a una foto fusionada, y la primera sale de esa sesión.
 
@@ -42,7 +42,7 @@ Si quien implementa lee también la herramienta de diseño. Hay dos formas:
 4. **Comprueba los dos temas.** Tienen el mismo rango.
 5. **En la PR, enseña la captura de cada historia junto a la de la foto.** La comparación la hace David.
 
-## Lo que toda base cumple
+## Lo que todo componente UI cumple
 
 - **No sabe nada del dominio.** Ninguna palabra del glosario aparece en sus propiedades. Qué palabra lleva una etiqueta de estado lo decide el recorrido que la usa.
 - **No conoce los datos ni el framework de la web.**
