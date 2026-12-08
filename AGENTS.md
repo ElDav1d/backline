@@ -23,6 +23,7 @@ Lee la que toca tu ticket antes de empezar. Son cortas.
 - No escribes en las especificaciones, en la foto del contrato ni en lo que las vigila.
 - No desactivas una prueba ni la cambias para que pase.
 - No das el trabajo por terminado con las comprobaciones en rojo.
+- No construyes nada que el ticket no pida: ni un comportamiento, ni un estado, ni una opción «por si acaso», ni una abstracción antes de que haga falta.
 - Si el ticket contradice un ADR, una guía o una especificación, no eliges tú: lo comentas en el ticket y le pones la etiqueta `ready-for-human`.
 
 ## Agent skills

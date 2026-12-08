@@ -9,7 +9,8 @@ Las reglas vienen del método de un repositorio anterior de David, rehechas para
 | Qué se prueba | Con qué | Qué páginas le aplican |
 |---|---|---|
 | Una pantalla, como la usa una persona | Vitest, Testing Library y la red simulada con MSW | Todas |
-| Una vista o una base, por propiedades | Una historia de Storybook por estado, con su prueba de interacción | La filosofía y las reglas de estilo |
+| Una base del sistema de diseño | Pruebas unitarias para lo que hace, y una historia por estado para cómo se ve | [base-unit-tests.md](base-unit-tests.md) |
+| Una vista | Una historia por estado. Sin pruebas propias: la cubre la prueba de pantalla | [base-unit-tests.md](base-unit-tests.md) |
 | El modelo, solo en tres casos: fechas y plazos, validaciones y la tabla de estados | Pruebas unitarias puras | [model-unit-tests.md](model-unit-tests.md) |
 
 ## Antes de afirmar una convención
@@ -30,6 +31,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas de este rep
 | | [style-rules/assertion-syntax.md](style-rules/assertion-syntax.md) | Qué comparador se usa para cada cosa | Escrita |
 | | [style-rules/async-waitfor.md](style-rules/async-waitfor.md) | Cómo se espera | Escrita |
 | | [style-rules/mock-restore.md](style-rules/mock-restore.md) | Espías, dobles y limpieza | Escrita |
+| Las bases | [base-unit-tests.md](base-unit-tests.md) | Las pruebas unitarias de una base, el reparto con sus historias, y por qué una vista no las tiene | Escrita |
 | El modelo | [model-unit-tests.md](model-unit-tests.md) | Cuándo tiene pruebas unitarias una función del modelo, y cuándo no. A prueba | Escrita |
 | Organización | [file-organization/index.md](file-organization/index.md) | Dónde vive cada fichero de prueba y cómo se llama | Escrita |
 | | [file-organization/split-when.md](file-organization/split-when.md) | Cuándo se parte un fichero | Escrita |
