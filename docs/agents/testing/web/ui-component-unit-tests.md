@@ -1,6 +1,23 @@
-# Las pruebas unitarias de un componente UI
+# Los componentes UI: su ciclo y sus pruebas unitarias
 
-Un componente UI se construye antes que ninguna pantalla y sin ninguna pantalla que lo use. En su ticket no hay prueba de pantalla que pueda ponerse en rojo primero: su prueba propia es la única.
+Un componente UI no se implementa por adelantado. Se diseña antes, nace dentro de una pantalla y sube al paquete de componentes UI cuando ya funciona.
+
+## El ciclo
+
+1. **Se diseña.** Queda en la foto del contrato antes de que nadie lo implemente.
+2. **Nace en una vista.** La primera pantalla que lo necesita lo implementa en su vista, con el ciclo de la prueba de pantalla de [philosophy.md](philosophy.md).
+3. **Se extrae al paquete de componentes UI,** con el ciclo de sus pruebas unitarias: primero la prueba, después el componente. Sube solo con lo que esa pantalla usa. La prueba de pantalla sigue en verde.
+
+Cuando otra pantalla lo necesita, hay dos casos:
+
+| Caso | Qué se hace |
+|---|---|
+| Se comporta igual | Se usa desde el paquete, con el ciclo de la prueba de pantalla |
+| Necesita un comportamiento más | Se copia a la vista la versión del paquete y se amplía ahí, con el ciclo de la prueba de pantalla. Después las dos versiones se unen en el paquete, con el ciclo de las pruebas unitarias. Todas las pruebas de pantalla afectadas siguen en verde |
+
+- **La extracción es el paso de reordenar de la pantalla.** Va en su mismo ticket.
+- **La copia no sale del ticket.** Al terminar hay una sola versión, en el paquete.
+- **Lo diseñado no se implementa hasta que una pantalla lo usa.** Un estado que está en la ficha y que ninguna pantalla usa todavía no está en el componente.
 
 ## El reparto
 
@@ -11,16 +28,18 @@ Un componente UI se construye antes que ninguna pantalla y sin ninguna pantalla 
 
 Las historias no llevan prueba de interacción. Lo que hace el componente se comprueba una sola vez, en su prueba unitaria.
 
+Las dos se escriben al extraer, y solo para los estados que el componente tiene.
+
 ## Qué comprueba
 
-Lo de fuera de un componente UI son sus propiedades, sus eventos y su ARIA. Se comprueba **solo lo que dice su ficha:**
+Lo de fuera de un componente UI son sus propiedades, sus eventos y su ARIA. Se comprueba **solo lo que el componente tiene:**
 
 - **El teclado:** con qué teclas se usa.
-- **Los eventos:** los emite con el dato correcto, y no los emite deshabilitado ni esperando.
+- **Los eventos:** los emite con el dato correcto. Si tiene los estados deshabilitado o esperando, en ellos no los emite.
 - **El valor que le pasan:** lo refleja.
 - **El nombre accesible que le pasan:** llega a quien usa un lector de pantalla.
 
-Un componente UI no tiene un estado, una propiedad ni una variante que su ficha no pida. Y su prueba no comprueba nada que la ficha no diga.
+Un componente UI tiene dos límites: nada que ninguna pantalla use, y nada que su ficha no diga. Su prueba no comprueba nada más.
 
 ## En qué se distingue de una prueba de pantalla
 
@@ -33,4 +52,4 @@ Un componente UI no tiene un estado, una propiedad ni una variante que su ficha 
 
 Una vista sale de una pantalla al reordenar, cuando la prueba de pantalla ya la cubre. Darle una prueba propia sería comprobar lo mismo dos veces.
 
-Si una vista sube al paquete de componentes UI, pasa a ser librería y recibe sus pruebas unitarias en ese momento.
+Lo que sube al paquete de componentes UI pasa a ser librería: lo usarán pantallas que todavía no existen. Por eso recibe sus pruebas unitarias al subir.

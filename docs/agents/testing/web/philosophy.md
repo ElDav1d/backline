@@ -63,6 +63,8 @@ De ahí sale qué se simula y qué no. La frontera es el punto donde nuestro có
 
 Funciona porque la prueba mira el comportamiento y no la estructura. Por eso se puede reordenar sin miedo.
 
+Si al reordenar aparece un componente UI, se extrae al paquete con sus pruebas unitarias primero. El ciclo está en [ui-component-unit-tests.md](ui-component-unit-tests.md).
+
 **El ciclo no lo atrapa todo.** Una consulta por texto va a rojo y después a verde igual de bien que una por rol. El ciclo obliga a que el elemento exista, no a que se pueda localizar por rol y nombre. Ese paso lo das tú a propósito, o no ocurre.
 
 ## De dónde salen los datos de una pantalla

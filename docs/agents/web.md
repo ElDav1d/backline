@@ -66,6 +66,7 @@ Los papeles aparecen cuando hacen falta: una pantalla sin datos no tiene papel d
 - **Las fechas, las horas y los plurales** salen de funciones que reciben el idioma.
 - **Las direcciones en castellano no llevan prefijo de idioma.**
 - **Un componente UI es una pieza del sistema de diseño, como el botón o el campo de texto. No sabe nada del dominio, ni de los datos, ni del framework.** Lo que junta componentes UI para enseñar un trato es una vista de su recorrido.
+- **Un componente UI no se implementa por adelantado.** Nace en la vista de la primera pantalla que lo necesita y se extrae al paquete al reordenar, solo con lo que esa pantalla usa. El ciclo está en `docs/agents/testing/web/ui-component-unit-tests.md`.
 - **Solo se usan tokens semánticos.** Ningún color, espacio ni tamaño se escribe a mano.
 - **Navegar es un enlace, nunca un botón.** Ir a una dirección se hace con un enlace. Un botón es para una acción, aunque después de hacerla navegue.
 

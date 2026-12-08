@@ -36,8 +36,10 @@ Si quien implementa lee también la herramienta de diseño. Hay dos formas:
 
 ## Cómo se construye desde una foto
 
+Un componente UI no se construye por adelantado: nace en la vista de la primera pantalla que lo necesita y se extrae al paquete solo con lo que esa pantalla usa. El ciclo está en `docs/agents/testing/web/ui-component-unit-tests.md`.
+
 1. **Lee la ficha entera** antes de escribir nada.
-2. **Escribe una historia por cada estado de la ficha,** con el mismo nombre que le da la ficha. Una comprobación compara las dos listas y falla si falta una.
+2. **Escribe una historia por cada estado que construyes,** con el mismo nombre que le da la ficha. Una comprobación falla si una historia no tiene su estado en la ficha.
 3. **Usa solo tokens semánticos.** Ningún color, espacio ni tamaño se escribe a mano. Si necesitas un valor que no tiene token, falta en la foto: dilo en el ticket.
 4. **Comprueba los dos temas.** Tienen el mismo rango.
 5. **En la PR, enseña la captura de cada historia junto a la de la foto.** La comparación la hace David.
