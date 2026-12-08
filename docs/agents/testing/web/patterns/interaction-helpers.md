@@ -2,6 +2,8 @@
 
 Toda acción de la persona vive en `helpers.ts`. Una prueba no llama a `userEvent`.
 
+Vale para las pruebas de pantalla y para las pruebas unitarias de las bases.
+
 ## La regla de oro
 
 **Un helper es encontrar un elemento y hacer con él lo que haría la persona.**

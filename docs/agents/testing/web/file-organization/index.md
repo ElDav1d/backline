@@ -25,12 +25,13 @@ src/features/gig-sheet/
 
 Si un recorrido tiene más de una pantalla, todas comparten el `__tests__/` del recorrido, y el nombre de cada fichero dice de cuál es.
 
-`__tests__/` es de las pruebas de pantalla. Lo demás va junto a lo que prueba:
+El `__tests__/` de un recorrido es de sus pruebas de pantalla. Lo demás va así:
 
 | Qué | Dónde |
 |---|---|
 | La prueba unitaria de un fichero del modelo, cuando le toca tenerla: [../model-unit-tests.md](../model-unit-tests.md) | A su lado: `model/deadline.test.ts` |
 | La historia de una vista | A su lado: `views/PieceList.stories.tsx` |
+| La prueba unitaria de una base: [../base-unit-tests.md](../base-unit-tests.md) | En el `__tests__/` de la base, con su `helpers.ts` |
 
 ## Cómo se llama cada fichero
 

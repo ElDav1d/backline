@@ -6,7 +6,7 @@ Una base del sistema de diseño se construye antes que ninguna pantalla y sin ni
 
 | Qué | Dónde | Qué dice |
 |---|---|---|
-| La prueba unitaria | Junto al componente: `Button.test.tsx` | Qué hace la base |
+| La prueba unitaria | En el `__tests__/` de la base: `Button.test.tsx`, con su `helpers.ts` | Qué hace la base |
 | La historia | Junto al componente: `Button.stories.tsx` | Cómo se ve: un estado por historia, con su comprobación de accesibilidad y su captura |
 
 Las historias no llevan prueba de interacción. Lo que hace la base se comprueba una sola vez, en su prueba unitaria.
@@ -25,8 +25,8 @@ Una base no tiene un estado, una propiedad ni una variante que su ficha no pida.
 ## En qué se distingue de una prueba de pantalla
 
 - **Aquí sí se usan espías** sobre las funciones que la base recibe por propiedades. Son su frontera.
-- **No hay red ni `__tests__/`.** No hay nada que simular.
-- **`userEvent` se usa en la propia prueba.** La regla de los helpers es de las pruebas de pantalla.
+- **No hay red.** Su `__tests__/` solo lleva la prueba y `helpers.ts`: no hay nada que simular.
+- **Toda acción va a `helpers.ts`,** igual que en una prueba de pantalla. La prueba no llama a `userEvent`. Está en [patterns/interaction-helpers.md](patterns/interaction-helpers.md).
 - **Le aplican las diez reglas de estilo** de [style-rules/index.md](style-rules/index.md).
 
 ## Las vistas no tienen pruebas unitarias
