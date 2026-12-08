@@ -67,6 +67,7 @@ Los papeles aparecen cuando hacen falta: una pantalla sin datos no tiene papel d
 - **Las direcciones en castellano no llevan prefijo de idioma.**
 - **Las bases del sistema de diseño no saben nada del dominio, ni de los datos, ni del framework.** Lo que junta bases para enseñar un trato es una vista de su recorrido.
 - **Solo se usan tokens semánticos.** Ningún color, espacio ni tamaño se escribe a mano.
+- **Navegar es un enlace, nunca un botón.** Ir a una dirección se hace con un enlace. Un botón es para una acción, aunque después de hacerla navegue.
 
 ## Los nombres
 

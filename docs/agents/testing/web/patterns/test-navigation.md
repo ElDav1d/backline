@@ -13,6 +13,8 @@ No son dos formas a elegir por comodidad. La forma de comprobar depende de **qu�
 
 Por qué es una regla y no una preferencia: comprobar que el enrutador se llamó **también pasa** con un botón que hace de enlace. El espía da por bueno un elemento mal elegido y lo cuela en la PR. Comprobar por rol `link` y `href` obliga a que sea un enlace de verdad: si el producto usa un botón, `getByRole('link')` no lo encuentra y la prueba se queda en rojo.
 
+La regla de código hermana está en `docs/agents/web.md`: navegar es un enlace, nunca un botón.
+
 ## Un enlace: se comprueba su `href`
 
 Es el caso normal de navegar.
