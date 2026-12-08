@@ -43,3 +43,7 @@ Los hooks y la CI impiden todo esto. Si uno te frena, no busques otro camino: es
 ## Dos tickets a la vez
 
 Los puntos de choque entre tickets que corren en paralelo son las migraciones y el contrato de la API. Solo un ticket con migración está en marcha a la vez, y eso está escrito como bloqueo en el ticket.
+
+**Para lo demás, las sesiones se hablan.** Si tu ticket y otro que está en marcha tocan lo mismo, las dos sesiones se comunican para entregar lo mejor posible, como harían dos equipos distintos de una misma organización. El caso más común son dos pantallas que necesitan el mismo componente UI.
+
+Cómo se comunican dos sesiones está pendiente. Lo fija el lanzador de agentes.
