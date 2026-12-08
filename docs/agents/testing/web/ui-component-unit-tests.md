@@ -25,9 +25,9 @@ Cuando otra pantalla lo necesita, hay dos casos:
 | Qué | Dónde | Qué dice |
 |---|---|---|
 | La prueba unitaria | En el `__tests__/` del componente: `Button.test.tsx`, con su `helpers.ts` | Qué hace el componente |
-| La historia | Junto al componente: `Button.stories.tsx` | Cómo se ve: un estado por historia, con su comprobación de accesibilidad y su captura |
+| La historia | Junto al componente: `Button.stories.tsx` | Un estado por historia, con su prueba de interacción, su comprobación de accesibilidad y su captura |
 
-Las historias no llevan prueba de interacción. Lo que hace el componente se comprueba una sola vez, en su prueba unitaria.
+Un componente UI tiene las dos. Las pruebas unitarias no sustituyen a la prueba de interacción de la historia.
 
 Las dos se escriben al extraer, y solo para los estados que el componente tiene.
 

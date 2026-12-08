@@ -9,8 +9,8 @@ Las reglas vienen del método de un repositorio anterior de David, rehechas para
 | Qué se prueba | Con qué | Qué páginas le aplican |
 |---|---|---|
 | Una pantalla, como la usa una persona | Vitest, Testing Library y la red simulada con MSW | Todas |
-| Un componente UI | Pruebas unitarias para lo que hace, y una historia por estado para cómo se ve. Se escriben al extraerlo de una vista | [ui-component-unit-tests.md](ui-component-unit-tests.md) |
-| Una vista | Una historia por estado. Sin pruebas propias: la cubre la prueba de pantalla | [ui-component-unit-tests.md](ui-component-unit-tests.md) |
+| Un componente UI | Pruebas unitarias y, además, una historia por estado con su prueba de interacción y su comprobación de accesibilidad. Se escriben al extraerlo de una vista | [ui-component-unit-tests.md](ui-component-unit-tests.md) |
+| Una vista | Una historia por estado. Sin pruebas unitarias: la cubre la prueba de pantalla | [ui-component-unit-tests.md](ui-component-unit-tests.md) |
 | El modelo, solo en tres casos: fechas y plazos, validaciones y la tabla de estados | Pruebas unitarias puras | [model-unit-tests.md](model-unit-tests.md) |
 
 ## Antes de afirmar una convención

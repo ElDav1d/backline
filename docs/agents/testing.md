@@ -27,9 +27,9 @@ Lo que no se rompe:
 - **La red se simula a nivel de HTTP,** contra el contrato de la API. No se sustituye un hook ni un módulo nuestro.
 - **Antes de afirmar una convención de pruebas, se lee la guía.** No se deduce de las pruebas que ya existen.
 - **El modelo tiene pruebas unitarias solo en tres casos:** fechas y plazos, validaciones de un formulario y la tabla de estados. Lo demás lo cubre la prueba de pantalla. Está a prueba: se revisa al terminar el primer recorrido.
-- **Las vistas se enseñan por propiedades,** con una historia por estado. No tienen pruebas unitarias: las cubre la prueba de pantalla.
+- **Las vistas se prueban por propiedades,** con una historia por estado. No tienen pruebas unitarias: las cubre la prueba de pantalla.
 - **Un componente UI nace en una vista y se extrae al paquete,** con sus pruebas unitarias primero y la prueba de pantalla en verde. Sube solo con lo que esa pantalla usa.
-- **Cada componente UI** tiene sus pruebas unitarias, que dicen qué hace, y una historia por cada estado que tiene, que dice cómo se ve, con su comprobación de accesibilidad. Las historias no llevan prueba de interacción.
+- **Cada componente UI** tiene sus pruebas unitarias y, además, una historia por cada estado que tiene, con su prueba de interacción y su comprobación de accesibilidad.
 
 ## En el servidor
 
