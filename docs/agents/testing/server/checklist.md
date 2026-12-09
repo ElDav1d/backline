@@ -19,7 +19,7 @@ Repásala antes de escribir, y otra vez antes de dar la prueba por buena. Entre 
 - [ ] Un comportamiento (63)
 - [ ] Valores esperados a mano (63)
 - [ ] Comentarios solo para el porqué, y concisos (63)
-- [ ] `assert` a secas (P7)
+- [ ] `assert` a secas. Si la respuesta es pequeña, una prueba de su fichero compara el cuerpo entero (64)
 - [ ] Compruebo el efecto, no solo el estado (P8)
 - [ ] Un error: estado HTTP y código, nunca el mensaje (60)
 - [ ] Solo miro lo que ve quien llama: respuesta, lectura por HTTP, correo (55)

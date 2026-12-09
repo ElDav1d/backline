@@ -30,9 +30,15 @@ def test_returns_201_when_organizer_publishes_wanted(client, outbox):
     )
 
     assert created.status_code == 201
-    assert created.json()["piece"] == "combo"
+    assert created.json() == {
+        "id": created.json()["id"],
+        "piece": "combo",
+        "state": "open",
+    }
     assert client.get(f"/wanted/{created.json()['id']}").status_code == 200
 ```
+
+La respuesta del ejemplo es pequeña, así que esta prueba la compara entera (64). El identificador lo genera el servidor y se toma de la propia respuesta.
 
 ## Un rechazo
 

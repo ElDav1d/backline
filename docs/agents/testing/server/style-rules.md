@@ -1,6 +1,6 @@
 # Reglas de estilo
 
-De la P1 a la P6 están decididas (preguntas 62 y 63 del plan). La P7 y la P8 son propuestas de la sesión que encargó la guía, y David aún no las ha aceptado.
+De la P1 a la P7 están decididas (preguntas 62 a 64 del plan). La P8 es una propuesta de la sesión que encargó la guía, y David aún no la ha aceptado.
 
 Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código del servidor.
 
@@ -14,8 +14,16 @@ Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código de
 | P4 | **Un comportamiento por prueba** | Un fallo señala una sola causa |
 | P5 | **Valores esperados a mano.** No se importa una constante del dominio para comparar | Si la constante cambia por error, la prueba lo ve |
 | P6 | **Comentarios solo para el porqué, y concisos** | El qué ya lo dice el código |
-| P7 | **`assert` a secas.** El cuerpo entero si es pequeño; si no, los campos por su nombre | Un fallo enseña la diferencia |
+| P7 | **`assert` a secas.** Una respuesta pequeña se compara entera al menos en una prueba de su fichero; en una grande, los campos por su nombre | Un fallo enseña la diferencia |
 | P8 | **Se comprueba el efecto, no solo el estado:** el cuerpo o una lectura posterior | Una prueba que solo mira el estado pasa sin que nada funcione |
+
+## Qué es una respuesta pequeña (64)
+
+- **Es pequeña** si su esquema, en el contrato guardado, no tiene listas y suma como mucho 8 campos, contando los anidados. El 8 está a prueba: se revisa al terminar el primer recorrido.
+- **Solo cuentan las respuestas que salen bien.** De un error se comprueban el estado y el código.
+- **Un cuerpo esperado escrito a mano no pasa de 8 valores.**
+- **El fichero de pruebas se llama como la operación en el contrato:** `cancel_deal` es `test_cancel_deal.py`.
+- **Lo vigila la CI.** Falla si una operación no tiene fichero, si a una pequeña le falta la prueba que compara el cuerpo entero o si un cuerpo esperado pasa de 8 valores.
 
 ## Un ejemplo completo
 
@@ -50,6 +58,6 @@ El campo `code` es ilustrativo: la forma del cuerpo del error está sin decidir.
 [ ] Un solo comportamiento
 [ ] Valores esperados escritos a mano
 [ ] Sin comentarios que digan qué hace el código; los del porqué, concisos
-[ ] assert a secas
+[ ] assert a secas; si la respuesta es pequeña, una prueba del fichero la compara entera
 [ ] Compruebo el efecto, no solo el código de estado
 ```

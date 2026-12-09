@@ -54,7 +54,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 | P4 | Un comportamiento por prueba | Decidido (63) |
 | P5 | Valores esperados a mano | Decidido (63) |
 | P6 | Comentarios solo para el porqué, y concisos | Decidido (63) |
-| P7 | `assert` a secas; cuerpo entero si es pequeño | Propuesta |
+| P7 | `assert` a secas; una respuesta pequeña (sin listas y hasta 8 campos en el contrato) se compara entera al menos una vez | Decidido (64) |
 | P8 | Comprobar el efecto, no solo el estado | Propuesta |
 | P9 | La sesión sale del flujo real | Propuesta |
 | P10 | Unitaria del dominio si la ruta pediría pruebas casi iguales | Propuesta |
