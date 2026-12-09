@@ -25,7 +25,7 @@ La hora entra en cada consulta como parámetro. Ninguna consulta ni valor por de
 ## Un «se busca» que vence
 
 ```python
-def test_returns_200_and_expired_state_when_deadline_has_passed(client, outbox, clock):
+def test_returns_expired_wanted_when_deadline_has_passed(client, outbox, clock):
     clock.set(datetime(2030, 1, 1, tzinfo=UTC))
     wanted = a_wanted(deadline=datetime(2030, 1, 10, tzinfo=UTC))
     sign_in(client, outbox, "band@example.test")

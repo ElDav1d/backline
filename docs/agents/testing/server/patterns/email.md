@@ -17,7 +17,7 @@ El correo que salió es lo que ve quien llama fuera de HTTP, así que una prueba
 ## Comprobar que salió un correo
 
 ```python
-def test_returns_201_when_band_replies_and_organizer_is_notified(client, outbox):
+def test_notifies_organizer_when_band_replies(client, outbox):
     wanted = a_wanted(organizer="organizer@example.test")
     sign_in(client, outbox, "band@example.test")
 

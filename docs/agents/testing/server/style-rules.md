@@ -1,6 +1,6 @@
 # Reglas de estilo
 
-La P1 está decidida (pregunta 62 del plan). Las demás son propuestas de la sesión que encargó la guía, y David aún no las ha aceptado.
+De la P1 a la P6 están decididas (preguntas 62 y 63 del plan). La P7 y la P8 son propuestas de la sesión que encargó la guía, y David aún no las ha aceptado.
 
 Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código del servidor.
 
@@ -9,11 +9,11 @@ Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código de
 | # | Regla | Por qué |
 |---|---|---|
 | P1 | **Funciones sueltas, sin clases.** Sin `class Test…`. Un fichero por operación | Es la regla «sin `describe()`» de la web llevada a pytest |
-| P2 | **El nombre dice el estado HTTP y la condición.** Una unitaria del dominio dice la regla | El fallo se lee sin abrir la prueba |
+| P2 | **El nombre dice lo que ve quien llama y cuándo.** Lleva el estado HTTP si el estado es lo que se prueba (`test_returns_403_when_…`), y el efecto si lo que se prueba es el efecto (`test_notifies_organizer_when_…`). Una unitaria del dominio dice la regla | El fallo se lee sin abrir la prueba |
 | P3 | **Tres partes: preparar, actuar y comprobar,** separadas por una línea en blanco | Se ve qué es cada cosa |
 | P4 | **Un comportamiento por prueba** | Un fallo señala una sola causa |
 | P5 | **Valores esperados a mano.** No se importa una constante del dominio para comparar | Si la constante cambia por error, la prueba lo ve |
-| P6 | **Comentarios solo para el porqué** | El qué ya lo dice el código |
+| P6 | **Comentarios solo para el porqué, y concisos** | El qué ya lo dice el código |
 | P7 | **`assert` a secas.** El cuerpo entero si es pequeño; si no, los campos por su nombre | Un fallo enseña la diferencia |
 | P8 | **Se comprueba el efecto, no solo el estado:** el cuerpo o una lectura posterior | Una prueba que solo mira el estado pasa sin que nada funcione |
 
@@ -45,11 +45,11 @@ El campo `code` es ilustrativo: la forma del cuerpo del error está sin decidir.
 
 ```
 [ ] Función suelta, sin clase
-[ ] Nombre: test_returns_<estado>_when_<condición>
+[ ] Nombre: lo que ve quien llama y cuándo (test_returns_<estado>_when_… o test_<efecto>_when_…)
 [ ] Preparar / actuar / comprobar, con línea en blanco
 [ ] Un solo comportamiento
 [ ] Valores esperados escritos a mano
-[ ] Sin comentarios que digan qué hace el código
+[ ] Sin comentarios que digan qué hace el código; los del porqué, concisos
 [ ] assert a secas
 [ ] Compruebo el efecto, no solo el código de estado
 ```

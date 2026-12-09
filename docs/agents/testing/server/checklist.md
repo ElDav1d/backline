@@ -14,11 +14,11 @@ Repásala antes de escribir, y otra vez antes de dar la prueba por buena. Entre 
 ## La prueba
 
 - [ ] Función suelta, sin clase, en el fichero de su operación (62)
-- [ ] Nombre con el estado HTTP y la condición (P2)
-- [ ] Preparar, actuar y comprobar, separados por una línea en blanco (P3)
-- [ ] Un comportamiento (P4)
-- [ ] Valores esperados a mano (P5)
-- [ ] Comentarios solo para el porqué (P6)
+- [ ] El nombre dice lo que ve quien llama y cuándo: el estado HTTP o el efecto (63)
+- [ ] Preparar, actuar y comprobar, separados por una línea en blanco (63)
+- [ ] Un comportamiento (63)
+- [ ] Valores esperados a mano (63)
+- [ ] Comentarios solo para el porqué, y concisos (63)
 - [ ] `assert` a secas (P7)
 - [ ] Compruebo el efecto, no solo el estado (P8)
 - [ ] Un error: estado HTTP y código, nunca el mensaje (60)

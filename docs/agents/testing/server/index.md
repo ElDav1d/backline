@@ -49,11 +49,11 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 | 60 | Estado HTTP y código estable, nunca el mensaje | Decidido |
 | 61 | Un solo `conftest.py`, protegido; la CI rechaza dobles fuera de él | Decidido |
 | P1 | Funciones sueltas, sin clases, con un fichero por operación | Decidido (62) |
-| P2 | El nombre dice el estado y la condición | Propuesta |
-| P3 | Preparar, actuar y comprobar, con línea en blanco | Propuesta |
-| P4 | Un comportamiento por prueba | Propuesta |
-| P5 | Valores esperados a mano | Propuesta |
-| P6 | Comentarios solo para el porqué | Propuesta |
+| P2 | El nombre dice lo que ve quien llama y cuándo: el estado HTTP o el efecto | Decidido (63) |
+| P3 | Preparar, actuar y comprobar, con línea en blanco | Decidido (63) |
+| P4 | Un comportamiento por prueba | Decidido (63) |
+| P5 | Valores esperados a mano | Decidido (63) |
+| P6 | Comentarios solo para el porqué, y concisos | Decidido (63) |
 | P7 | `assert` a secas; cuerpo entero si es pequeño | Propuesta |
 | P8 | Comprobar el efecto, no solo el estado | Propuesta |
 | P9 | La sesión sale del flujo real | Propuesta |
