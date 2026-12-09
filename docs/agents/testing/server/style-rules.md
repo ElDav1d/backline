@@ -22,7 +22,7 @@ Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código de
 - **Es pequeña** si su esquema, en el contrato guardado, no tiene listas y suma como mucho 8 campos, contando los anidados. El 8 está a prueba: se revisa al terminar el primer recorrido.
 - **Solo cuentan las respuestas que salen bien.** De un error se comprueban el estado y el código.
 - **Un cuerpo esperado escrito a mano no pasa de 8 valores.**
-- **El fichero de pruebas se llama como la operación en el contrato:** `cancel_deal` es `test_cancel_deal.py`.
+- **El fichero de pruebas se llama como la operación en el contrato, y va en la carpeta de su etiqueta:** `cancel_deal`, etiquetada `deal`, es `routes/deal/test_cancel_deal.py`.
 - **Lo vigila la CI.** Falla si una operación no tiene fichero, si a una pequeña le falta la prueba que compara el cuerpo entero o si un cuerpo esperado pasa de 8 valores.
 
 ## Un ejemplo completo

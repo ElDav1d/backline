@@ -32,6 +32,18 @@ Decidido (59).
 
 Decidido (58). Las rutas son `def`. Las pruebas usan `TestClient` de FastAPI. No hay complemento asíncrono ni pruebas `async def`.
 
+## Dónde va cada prueba (68)
+
+Decidido (68). El tipo de prueba arriba, y el recorrido dentro de las rutas. Dónde cuelga esta carpeta dentro de la API: pendiente del #21.
+
+| Carpeta | Qué contiene |
+|---|---|
+| `routes/<recorrido>/` | Las pruebas de ruta, un fichero por operación: `routes/deal/test_cancel_deal.py` |
+| `domain/` | Las tablas unitarias del dominio |
+| `repositories/` | Las pruebas de repositorio |
+
+El recorrido de una operación es su etiqueta en el contrato OpenAPI, y el fichero se llama como la operación. No es probar por capa: ninguna capa tiene pruebas por obligación.
+
 ## Dónde van tus ayudas
 
 **Una ayuda es una función normal** que la prueba importa. No es una fixture ni va en un `conftest.py`. Decidido (61).

@@ -58,7 +58,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 | P8 | Quien escribe, lee después: tras una escritura, una lectura por HTTP o el correo | Decidido (65) |
 | P9 | La sesión sale del flujo real | Decidido (66) |
 | P10 | La prueba de ruta es la norma; tabla unitaria del dominio solo si dos pruebas de ruta serían iguales salvo en los valores | Decidido (67) |
-| P11 | Ordenar por recorrido, no por capa | Propuesta |
+| P11 | Carpetas: `routes/<recorrido>/`, `domain/` y `repositories/` | Decidido (68) |
 | P12 | Prueba de repositorio: constructores, consulta, resultado | Propuesta |
 | P13 | La migración no lleva prueba; el contrato se regenera | Propuesta |
 | P14 | Datos de prueba claramente falsos | Propuesta |
@@ -67,7 +67,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 ## Sin decidir
 
 - La forma exacta del cuerpo de un error. Fecha tope: antes del #29.
-- Las carpetas de las pruebas y los comandos. Pendiente del #21.
+- Dónde cuelga la carpeta de pruebas dentro de la API, y los comandos. Pendiente del #21.
 - Los nombres de las fixtures del `conftest.py` raíz (`client`, `clock`, `outbox`) y la forma de la bandeja: son ilustrativos hasta el #21.
 
 Una página pendiente no es libertad para improvisar. Si tu ticket necesita lo que diría una de ellas, déjalo comentado en el ticket y ponle la etiqueta `ready-for-human`.
