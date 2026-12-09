@@ -58,7 +58,7 @@ def test_returns_403_when_supplier_cancels_reconfirmed_deal(client, outbox):
 
 Cada error lleva un código estable. La prueba comprueba el estado HTTP y ese código, nunca el mensaje. Decidido (60).
 
-La forma exacta del cuerpo del error está sin decidir (fecha tope: antes del #29). El campo `code` de los ejemplos es ilustrativo.
+El cuerpo es solo el código: `{"code": "deal_reconfirmed"}`. Un fallo de validación es un 422 con `{"code": "validation_failed"}`. Decidido (77).
 
 ```python
 # ❌ El mensaje cambia cuando se reescribe el texto

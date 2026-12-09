@@ -44,7 +44,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 | 57 | El reloj es un puerto; sin `freeze_time`; sin `now()` | Decidido |
 | 58 | Rutas síncronas, `TestClient`, sin `async def` | Decidido |
 | 59 | Migraciones una vez por sesión, tablas vacías antes de cada prueba, sin transacción, sin paralelo | Decidido |
-| 60 | Estado HTTP y código estable, nunca el mensaje | Decidido |
+| 60 | Estado HTTP y código estable, nunca el mensaje; el cuerpo es solo `{"code": …}` | Decidido (60 y 77) |
 | 61 | Un solo `conftest.py`, protegido; la CI rechaza dobles fuera de él | Decidido |
 | P1 | Funciones sueltas, sin clases, con un fichero por operación | Decidido (62) |
 | P2 | El nombre dice lo que ve quien llama y cuándo: el estado HTTP o el efecto | Decidido (63) |
@@ -64,7 +64,6 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 
 ## Sin decidir
 
-- La forma exacta del cuerpo de un error. Fecha tope: antes del #29. Es el #95, que lo bloquea.
 - Dónde cuelga la carpeta de pruebas dentro de la API, y los comandos. Pendiente del #21.
 - En qué operaciones no se aplica la guarda de pruebas iguales salvo en los valores, ahora que una consulta se prueba por su ruta. Fecha tope: antes del #71. Está anotado en ese ticket.
 - Detectar los cambios de contrato que rompen a una web antigua. Fecha tope: antes de que use el producto alguien que no sea David. Es el #96.

@@ -47,8 +47,6 @@ Qué cumple:
 - P5, P7: valores a mano, `assert` a secas.
 - P8: además del estado, el código y una lectura posterior.
 
-El campo `code` es ilustrativo: la forma del cuerpo del error está sin decidir.
-
 ## La lista rápida para copiar
 
 ```
