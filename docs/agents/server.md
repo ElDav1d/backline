@@ -26,6 +26,7 @@ La CI comprueba esta regla. Si necesitas saltártela, el código está en la zon
 - **El correo sale por su puerto.** En las pruebas no se envía nada.
 - **La validación de lo que entra y sale por HTTP vive en el borde,** con los modelos del framework. El dominio usa tipos de la biblioteca estándar.
 - **Cada error lleva un código estable.** Quien llama a la API decide con el código, nunca con el mensaje.
+- **El contrato OpenAPI guardado se regenera con su comando,** nunca a mano. Si dos ramas chocan en él, se rebasa y se regenera.
 - **Cada respuesta lleva las acciones permitidas** a quien la pide. La web enseña u oculta botones con ese dato y no repite ninguna regla.
 - **Los datos con dueño guardan de quién son.**
 

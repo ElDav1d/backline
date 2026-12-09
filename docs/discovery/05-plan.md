@@ -1442,7 +1442,7 @@ En todo momento hay trabajo de fondo que no depende del primer plano, salvo la m
 
 ### Los tickets de agente
 
-Son 39. «PP» quiere decir que se hace en primer plano. «∥» quiere decir que puede ir en paralelo con los de su grupo.
+Son 40. «PP» quiere decir que se hace en primer plano. «∥» quiere decir que puede ir en paralelo con los de su grupo.
 
 El entorno:
 
@@ -1457,6 +1457,7 @@ El entorno:
 | E7 | Textos fuera de los componentes | Los textos viven en un fichero por idioma, y el lint rechaza un texto escrito dentro de un componente | S2 |
 | E8 | Guardas de arquitectura y de vocabulario | La CI rechaza una importación entre capas que no toca, un fichero `utils`, una prueba que no localiza por rol y un sinónimo prohibido del glosario | S1, S2, D7 |
 | E9 | Mutantes: los permisos en la PR, el dominio de noche | Una PR que toca los permisos pasa sus mutantes. Una pasada nocturna abre un ticket si sobrevive uno nuevo | I3 |
+| E10 | Guardas de las pruebas del servidor | La CI rechaza una prueba del servidor que se salta sus convenciones, clasifica cada migración y comprueba su vuelta atrás, y etiqueta la PR que cambia el contrato | S1, E5 |
 
 El esqueleto desplegado:
 
@@ -1571,7 +1572,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 
 | Grupo | Identificador del plan y número de issue |
 |---|---|
-| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56 |
+| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56, E10 #94 |
 | Esqueleto | S1 #21, S2 #28, S3 #22, S4 #38, S5 #43 |
 | Componentes UI | Sin tickets: se cerraron el 8 de diciembre. B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
 | Identidad y permisos | I1 #29, I2 #59, I3 #55 |
@@ -1671,3 +1672,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 67 | ¿Cuándo tiene una regla del dominio su prueba unitaria? Salió al revisar la PR #89 | La prueba de ruta es la norma. Una tabla unitaria del dominio aparece solo cuando dos pruebas de ruta serían iguales salvo en los valores. Es el criterio de la referencia de David, fuera por defecto y dentro cuando duele, convertido en algo que se comprueba. La CI rechaza dos pruebas de un fichero de ruta que quedan idénticas al borrar sus valores, y `parametrize` en una prueba de ruta. Una tabla unitaria solo importa del dominio, no recibe nada de la preparación común y lleva un borde por fila. Van como criterios del #31. Lo que no cubre: una regla con un solo caso se queda sin tabla, y a sus mutantes los matan las pruebas de ruta. Cómo corren los mutantes lo fija el #56 | «Ok, apruebo tu propuesta» |
 | 68 | ¿Cómo se ordenan en carpetas las pruebas del servidor? Salió al revisar la PR #89 | El tipo de prueba arriba y el recorrido dentro de las rutas: `routes/<recorrido>/test_<operación>.py`, `domain/` para las tablas unitarias y `repositories/` para las pruebas de repositorio (esta última la quitó la pregunta 69). El recorrido de una operación es su etiqueta en el contrato OpenAPI, y con ella y el nombre la CI empareja cada operación con su fichero. Las guardas se aplican por carpeta. No es probar por capa: ninguna capa tiene pruebas por obligación. El #21 solo fija dónde cuelga la carpeta de pruebas dentro de la API | «Ok, apruebo tu propuesta» |
 | 69 | ¿Tiene pruebas propias un repositorio? Salió al revisar la PR #89. Sustituye, en la estrategia de pruebas del servidor de la pregunta 31, al nivel «Repositorio, solo en consultas densas» | No. Una consulta se prueba por su ruta, desde fuera, aunque salgan pruebas casi iguales. Las tres consultas de eventos siguen comprobándose con su especificación. Abierto: la guarda de la pregunta 67 rechaza dos pruebas de ruta iguales salvo en los valores, y las combinaciones de una consulta como la del tablón pueden caer ahí. Propuesta sin decidir: una lista, en la configuración protegida, de las operaciones donde esa guarda no se aplica. Fecha tope: antes de lanzar el #71 | «Omitimos pruebas de repositorio, no queda claro el retorno, ya tenemos otras pruebas "desde fuera", no me preocupa cierta redundancia ("pruebas casi iguales")» |
+| 70 | ¿Qué prueba lleva una migración, y cómo se mantiene el contrato guardado? Salió al revisar la PR #89 | Una migración no lleva prueba propia del agente: la ensaya la CI. Dos guardas cierran lo que el ensayo no veía. Un guion clasifica cada migración por sus sentencias: crear una tabla, un índice o una columna opcional es estructura, y cualquier otra cosa cuenta como tocar datos y exige su fila en la especificación. Y tras subir y bajar, el esquema tiene que ser idéntico al de antes. El contrato guardado se regenera con su comando y nunca se edita a mano; si dos ramas chocan en él, se rebasa y se regenera. La CI etiqueta sola la PR que lo cambia. Abierto: detectar los cambios de contrato que rompen a una web antigua. Fecha tope: antes de que use el producto alguien que no sea David | «OK, acepto tu recomendación» |
+| 71 | ¿Se parte el ticket de las guardas, el #31, que pasó de 6 criterios a 14 con esta revisión? | Sí, en dos. El #31 se queda con la arquitectura y el vocabulario. El #94, E10, lleva las guardas de las pruebas del servidor, las dos de las migraciones y la etiqueta del contrato. Donde las preguntas 61 a 67 dicen «criterio del #31», ahora es el #94 | «Sí, conviene partirlo en 2» |

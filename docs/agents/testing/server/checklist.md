@@ -34,5 +34,5 @@ Repásala antes de escribir, y otra vez antes de dar la prueba por buena. Entre 
 - [ ] No envuelvo la prueba en una transacción (59)
 - [ ] No uso `dependency_overrides`, `monkeypatch` ni `unittest.mock`, ni creo otro `conftest.py` (61)
 - [ ] No importo un repositorio ni el controlador de la base de datos en una prueba de ruta (61)
-- [ ] No hago una prueba para mi migración ni edito el contrato a mano (P13)
+- [ ] No hago una prueba para mi migración ni edito el contrato a mano (70)
 - [ ] No desactivo una prueba ni la cambio para que pase

@@ -31,10 +31,10 @@ No inventes un comando ni una ruta de carpeta. Si hace falta uno y no está aqu�
    ↓ (en verde, sin desactivar ninguna)
 
 8. Si hay migración: la ensaya la CI. Si cambia el contrato: regenerarlo
-   ↓ (P13)
+   ↓ (70)
 
 9. La PR
-   (dice si el contrato ha cambiado; ver `docs/agents/git.md`)
+   (ver `docs/agents/git.md`)
 ```
 
 ## Si algo no encaja
