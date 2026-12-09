@@ -18,7 +18,7 @@ El correo que salió es lo que ve quien llama fuera de HTTP, así que una prueba
 
 ```python
 def test_notifies_organizer_when_band_replies(client, outbox):
-    wanted = a_wanted(organizer="organizer@example.test")
+    wanted = WantedBuilder().owned_by("organizer@example.test").save()
     sign_in(client, outbox, "band@example.test")
 
     created = client.post(f"/wanted/{wanted.id}/replies", json={"piece": "combo"})

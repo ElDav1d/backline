@@ -60,7 +60,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 | P12 | No hay pruebas de repositorio: una consulta se prueba por su ruta | Decidido (69) |
 | P13 | La migración no lleva prueba y la CI la clasifica; el contrato se regenera y la CI etiqueta la PR | Decidido (70) |
 | P14 | Datos claramente falsos: correos `@example.test`, nombres con el papel y una letra, teléfonos cualesquiera | Decidido (73) |
-| P15 | El constructor es una función con valores por defecto, no una clase con métodos `with_…()` | Propuesta |
+| P15 | El constructor es una clase con métodos en lenguaje del dominio, que termina en `.build()` o `.save()` | Decidido (74) |
 
 ## Sin decidir
 

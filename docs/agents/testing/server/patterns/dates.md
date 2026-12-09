@@ -27,7 +27,7 @@ La hora entra en cada consulta como parámetro. Ninguna consulta ni valor por de
 ```python
 def test_returns_expired_wanted_when_deadline_has_passed(client, outbox, clock):
     clock.set(datetime(2030, 1, 1, tzinfo=UTC))
-    wanted = a_wanted(deadline=datetime(2030, 1, 10, tzinfo=UTC))
+    wanted = WantedBuilder().with_deadline(datetime(2030, 1, 10, tzinfo=UTC)).save()
     sign_in(client, outbox, "band@example.test")
 
     clock.advance(days=10)

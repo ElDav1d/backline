@@ -29,7 +29,7 @@ Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código de
 
 ```python
 def test_returns_403_when_supplier_cancels_reconfirmed_deal(client, outbox):
-    deal = a_reconfirmed_deal(supplier="supplier@example.test")
+    deal = DealFactory().reconfirmed().with_supplier("supplier@example.test").save()
     sign_in(client, outbox, "supplier@example.test")
 
     cancelled = client.post(f"/deals/{deal.id}/cancel")

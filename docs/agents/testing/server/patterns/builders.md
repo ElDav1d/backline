@@ -18,47 +18,62 @@ Las ciudades, las piezas y las fechas no son datos personales: una prueba puede 
 
 ## Cuándo se escribe uno
 
-**Un constructor se escribe la primera vez que una prueba lo necesita, no antes.** Decidido (56).
+**Un constructor se escribe la primera vez que una prueba lo necesita, no antes.** Y un método, la primera vez que una prueba necesita cambiar ese dato. Decidido (56).
 
-## Qué forma tiene
+## Qué forma tiene (74)
+
+Decidido (74).
 
 | Pieza | Qué hace |
 |---|---|
-| Constructor | Monta un objeto del dominio con valores por defecto. La prueba solo dice lo que le importa |
-| Factoría | Da nombre a un caso que se repite, como «un trato ya reconfirmado» |
+| Constructor | Una clase por tipo de dato, con valores por defecto. Sus métodos dicen en lenguaje del dominio lo que la prueba cambia, y devuelven el propio constructor |
+| Factoría | Una clase que da nombre a los casos que se repiten, como «un trato ya reconfirmado». Devuelve el constructor ya preparado |
 
-*Propuesta (P15).* El constructor es una función con valores por defecto que la prueba sobrescribe. La alternativa es una clase con métodos `with_…()` encadenados: hace lo mismo con más código.
+| La cadena termina en | Qué hace |
+|---|---|
+| `.build()` | Devuelve el objeto del dominio, sin guardarlo |
+| `.save()` | Lo guarda por el puerto del repositorio y lo devuelve |
 
-## Cómo se guarda
-
-Se guarda por el puerto del repositorio. Solo el módulo de constructores importa los repositorios. Una prueba nunca escribe SQL.
-
-El motivo: si un día hay un ORM, cambian los repositorios y ninguna prueba se entera.
+Solo el módulo de constructores importa los repositorios. Una prueba nunca escribe SQL. El motivo: si un día hay un ORM, cambian los repositorios y ninguna prueba se entera.
 
 ## Un constructor
 
 ```python
-def a_wanted(**overrides) -> Wanted:
-    values = {"piece": "combo", "deadline": datetime(2030, 1, 10, tzinfo=UTC)} | overrides
-    if "gig_sheet_id" not in values:
-        values["gig_sheet_id"] = a_gig_sheet().id
-    wanted = Wanted(**values)
-    wanted_repository.save(wanted)
-    return wanted
+class WantedBuilder:
+    def __init__(self) -> None:
+        self._piece = "combo"
+        self._organizer = "organizer@example.test"
+
+    def with_piece(self, piece: str) -> "WantedBuilder":
+        self._piece = piece
+        return self
+
+    def owned_by(self, organizer: str) -> "WantedBuilder":
+        self._organizer = organizer
+        return self
+
+    def build(self) -> Wanted:
+        return Wanted(piece=self._piece, organizer=self._organizer)
+
+    def save(self) -> Wanted:
+        wanted = self.build()
+        wanted_repository.save(wanted)
+        return wanted
 ```
 
 ## Una factoría
 
 ```python
-def a_reconfirmed_deal(**overrides) -> Deal:
-    return a_deal(reconfirmed_at=datetime(2030, 1, 5, tzinfo=UTC), **overrides)
+class DealFactory:
+    def reconfirmed(self) -> DealBuilder:
+        return DealBuilder().with_reconfirmation(datetime(2030, 1, 5, tzinfo=UTC))
 ```
 
 ## Cómo se usa
 
 ```python
 def test_returns_200_when_band_lists_open_wanted(client, outbox):
-    a_wanted(piece="amp_head")
+    WantedBuilder().with_piece("amp_head").save()
     sign_in(client, outbox, "band@example.test")
 
     listed = client.get("/board")

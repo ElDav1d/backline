@@ -21,7 +21,7 @@ def sign_in(client, outbox, email):
 
 ```python
 def test_returns_201_when_organizer_publishes_wanted(client, outbox):
-    gig_sheet = a_gig_sheet(organizer="organizer@example.test")
+    gig_sheet = GigSheetBuilder().owned_by("organizer@example.test").save()
     sign_in(client, outbox, "organizer@example.test")
 
     created = client.post(
@@ -44,7 +44,7 @@ La respuesta del ejemplo es pequeña, así que esta prueba la compara entera (64
 
 ```python
 def test_returns_403_when_supplier_cancels_reconfirmed_deal(client, outbox):
-    deal = a_reconfirmed_deal(supplier="supplier@example.test")
+    deal = DealFactory().reconfirmed().with_supplier("supplier@example.test").save()
     sign_in(client, outbox, "supplier@example.test")
 
     cancelled = client.post(f"/deals/{deal.id}/cancel")
