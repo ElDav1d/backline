@@ -31,6 +31,7 @@ Los hooks y la CI impiden todo esto. Si uno te frena, no busques otro camino: es
 - **El título, en inglés,** con la misma forma que un commit.
 - **La descripción enlaza el ticket** con `Closes #<número>`.
 - **Dice qué se ha comprobado y cómo,** criterio a criterio del ticket. Si algo no se ha podido comprobar, lo dice.
+- **Copia cada criterio del ticket tal cual,** en una línea `- [x]` si la PR lo cumple y `- [ ]` si no. Vale igual con `Closes #<número>` que con `Part of #<número>`. Al fusionarse la PR, la CI marca en el ticket los criterios que coinciden letra por letra, y señala en un comentario de la PR los que no coinciden. Lo pone el #19.
 - **En una PR de interfaz,** enseña la captura de cada historia junto a la de la foto del contrato.
 - **No da nada por hecho con la CI en rojo.**
 
