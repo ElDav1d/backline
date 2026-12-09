@@ -18,7 +18,7 @@ Cómo se construye backline (nombre provisional) antes del 31 de diciembre de 20
 | 3. Stack y arquitectura | Hecho. Decididos la web, el acceso a datos, el alojamiento, la arquitectura por dentro, FastAPI, la estrategia de pruebas, el monorepo, los datos en el navegador, el idioma del código y que el inglés no entra. Quedan como provisionales Python 3.14, Pydantic, los tipos generados del contrato y PostgreSQL 18 |
 | 4. Identidad y avisos | Hecho. El canal es el correo, se envía desde una cuenta nueva, entran los avisos que salen de un hecho y un trato se puede cancelar |
 | 5. Regla de aprendizaje | Hecho. En el front David dirige y revisa. En el servidor Fable escribe las especificaciones, que son tablas, y David las revisa y hace un cambio a mano antes de aprobarlas. Las fechas de las cuatro defensas sin agente se ponen en el bloque 8 |
-| 6. Sistema de diseño y Figma | Hecho. No se paga por diseñar: Figma gratuito no da de sí. Penpot pasó la evaluación el martes 8 y es la herramienta de diseño. Decididas las doce bases, el orden de diseño y la dirección de los tokens. El formato de la foto del contrato, fijado como provisional |
+| 6. Sistema de diseño y Figma | Hecho. No se paga por diseñar: Figma gratuito no da de sí. Penpot pasó la evaluación el martes 8 y es la herramienta de diseño. Decididos los doce componentes UI, el orden de diseño y la dirección de los tokens. El formato de la foto del contrato, fijado como provisional |
 | 7. Entorno de agentes | Hecho. El repositorio pasa a público como está. El entorno está escrito como provisional, con su deuda. Los tres primeros tickets del entorno se hacen en primer plano |
 | 8. Configuración, especificación y tickets | Hecho. La especificación es el issue 5, y los 82 tickets van del 6 al 87, con sus bloqueos y sus hitos |
 
@@ -210,7 +210,6 @@ David los aceptó «como punto de partida» en la pregunta 24. Si caben lo dice 
 | Tickets publicados | Martes 8 | La especificación y los tickets están en GitHub Issues |
 | Entorno listo | Jueves 10 | Una sesión de fondo abre sola un PR con la CI en verde, en TypeScript y en Python |
 | Esqueleto desplegado | Sábado 12 | Una dirección pública con web, API y base de datos. La migración la aplica el pipeline |
-| Bases del sistema de diseño | Lunes 14 | Tokens en dos capas con los dos temas, y los primeros componentes con sus historias |
 | La hoja cabe | Jueves 17 | Crear la hoja, las bandas, las piezas, quién pone cada una y la lista de carga |
 | Del «se busca» al trato | Martes 22 | Publicar, responder sin identificarse, elegir, identificarse y cerrar |
 | Núcleo completo | Domingo 27 | Reconfirmación, resultado, lista de conciertos, sin cobertura y el concierto de ejemplo |
@@ -226,7 +225,7 @@ Es el reparto de la pregunta 24. El definitivo sale del desglose de tickets.
 
 | Semana | Vía de fondo: agentes | Primer plano: David y Fable |
 |---|---|---|
-| Del 7 al 13 | Entorno de agentes, CI, esqueleto y despliegue | Cerrar esta sesión, cuentas de alojamiento, prueba de Figma, tokens y primeros componentes |
+| Del 7 al 13 | Entorno de agentes, CI, esqueleto y despliegue | Cerrar esta sesión, cuentas de alojamiento, prueba de Figma, tokens y diseño de los componentes UI |
 | Del 14 al 20 | Paquete del sistema de diseño, API de la hoja y del «se busca», pantallas de la hoja | Diseño de la hoja, del «se busca» y del trato. Tickets de David. Revisión de PRs |
 | Del 21 al 27 | Trato, reconfirmación, resultado, lista de conciertos y consulta sin cobertura | Diseño de lo que quede y de la tarjeta del «se busca» |
 | Del 28 al 31 | Solo arreglos | Accesibilidad con teclado y lector de pantalla, ensayo y demo |
@@ -251,7 +250,7 @@ Propuesta de Fable, que David aceptó «de momento» en la pregunta 27. Todas la
 |---|---|---|---|
 | Entorno de agentes | Monorepo, `AGENTS.md`, formato, lint, tipos y tests en los dos lenguajes, hooks, CI, guardas, lanzador de sesiones y registro. Con la condición del servidor: protección de las especificaciones, tests de mutación sobre la autorización y ensayo de cada migración con su vuelta atrás | 9 | 3, la revisión a fondo de hooks y permisos |
 | Esqueleto desplegado | API, web y paquete de diseño vacíos pero conectados, base de datos, despliegue desde la CI | 5 | 2, cuentas y secretos |
-| Bases del sistema de diseño | Tokens en dos capas con dos temas y unos once componentes | 12 | 10 de diseño y del componente de referencia |
+| Componentes UI del sistema de diseño | Tokens en dos capas con dos temas y unos once componentes. Sin ticket propio desde el 8 de diciembre: cada componente nace dentro del ticket de la pantalla que lo usa | 0 | 10 de diseño |
 | Identidad y autorización | Comprobar la identidad, sesiones y permisos sobre cada hoja y cada trato, contra la matriz de autorización | 3 | En «Especificaciones del servidor» |
 | 1. Hoja del concierto | Crear la hoja, bandas, piezas, quién pone cada una, «nos vale» o «traemos lo nuestro», lista de carga y vista del día | 5 | 2,5 de diseño |
 | 2 y 3. «Se busca» y respuesta | Publicar con fecha límite y plan B, página pública con vista previa, responder sin identificarse | 4 | 1,5 de diseño |
@@ -264,7 +263,7 @@ Propuesta de Fable, que David aceptó «de momento» en la pregunta 27. Todas la
 | Eventos | Una tabla de eventos y tres consultas. Puerta de aprendizaje: se puede aplazar | 1 | En «Especificaciones del servidor» |
 | Especificaciones del servidor | La matriz de autorización, las migraciones con datos, lo que enseña la página pública, los resultados de las consultas de eventos y los mutantes vivos de la autorización. Las escribe Fable en primer plano y las revisa David | 0 | De 4 a 6 |
 | Decisiones abiertas con fecha | Textos, nombres y plazos por defecto | 0 | 3 |
-| **Total** | | **Unos 48** | **Unas 55** |
+| **Total** | | **Unos 36** | **Unas 55** |
 
 - **Las horas de David caben.** 55 horas, y 72 con un 30 % de imprevistos, frente a las 105 que dan 21 días a 5 horas.
 - **La condición del servidor cambia el reparto.** David pasa de escribir cuatro o cinco tickets de Python, que Fable había supuesto en 16 horas, a revisar las especificaciones que escribe Fable, entre 4 y 6. A cambio hay cinco tickets de agente más: tres de entorno, uno de autorización y uno de eventos.
@@ -433,7 +432,7 @@ Dentro de cada recorrido, cuatro papeles. Los nombres definitivos dependen del i
 | Pantalla | Junta los otros tres. Es el único sitio con hooks de datos | Tener lógica propia |
 
 - **Las carpetas del router quedan finas:** leen la dirección, eligen la pantalla y, en las páginas públicas, piden el dato en el servidor y pintan la misma vista.
-- **La regla de importación,** comprobada con ESLint: la ruta importa a la pantalla; la pantalla, a datos, modelo y vistas; las vistas, al modelo y a las bases del sistema de diseño; el modelo, a nadie. Un recorrido no importa las tripas de otro.
+- **La regla de importación,** comprobada con ESLint: la ruta importa a la pantalla; la pantalla, a datos, modelo y vistas; las vistas, al modelo y a los componentes UI del sistema de diseño; el modelo, a nadie. Un recorrido no importa las tripas de otro.
 - **Los papeles aparecen cuando hacen falta.** Una pantalla sin datos no tiene papel de datos. La regla de importación sí vale siempre.
 
 Cómo queda en carpetas. Los nombres son ilustrativos: el idioma del código aún no se ha preguntado.
@@ -454,7 +453,7 @@ apps/web/
     shared/
       api/                cliente generado del contrato OpenAPI
       lib/                utilidades puras, un fichero por tema
-packages/ui/              bases del sistema de diseño
+packages/ui/              componentes UI del sistema de diseño
 ```
 
 Las tres piezas que David ya daba por hechas tienen cada una su sitio: los recorridos en `features/`, el Atomic Design en `packages/ui/` y el router en `app/`. Lo nuevo son las capas dentro de cada recorrido y la regla de importación.
@@ -472,7 +471,7 @@ Dónde van los hooks y las utilidades. Lo preguntó David. Un hook es un mecanis
 |---|---|
 | Un hook que pide o cambia datos del servidor | En `data/` del recorrido |
 | Un hook que coordina una pantalla: junta datos, modelo y estado local | Junto a la pantalla |
-| Un hook de comportamiento de interfaz, sin datos | Junto a su vista. Si es de una base del sistema de diseño, en `packages/ui/` |
+| Un hook de comportamiento de interfaz, sin datos | Junto a su vista. Si es de un componente UI del sistema de diseño, en `packages/ui/` |
 | Un hook que usan varios recorridos, como la sesión o saber si hay red | En `shared/` |
 | Una utilidad pura | Nace junto a quien la usa. Sube a `shared/lib/` cuando la necesita un segundo recorrido |
 
@@ -501,7 +500,7 @@ Lo que queda fuera: puertos, casos de uso, entidades y objetos de valor en el fr
 - **Para que el modelo no acabe decidiendo permisos, la API dice qué se puede hacer.** Cada trato, hoja o «se busca» llega con las acciones que quien lo mira tiene permitidas. La web enseña u oculta botones con ese dato. Si una función del modelo decide si alguien puede hacer algo, está en el lado equivocado.
 - **Lo que cuesta:** más ficheros por pantalla que con una carpeta suelta, y el riesgo de que el modelo se vuelva un cajón de sastre.
 - **Cuándo se revisa:** si la web empieza a escribir sin cobertura y a sincronizar después, o si aparece un segundo servidor. Hoy sin cobertura solo se lee.
-- **Qué se deja para el bloque 6:** los niveles del Atomic Design y qué es una base del sistema de diseño frente a una vista de un recorrido.
+- **Qué se deja para el bloque 6:** los niveles del Atomic Design y qué es un componente UI del sistema de diseño frente a una vista de un recorrido.
 
 #### Cortes verticales y pruebas de fuera adentro
 
@@ -509,7 +508,7 @@ David preguntó si esto es un corte vertical en la web y si las pruebas irán de
 
 El corte vertical, en dos sentidos:
 
-- **En el código,** cada recorrido es una carpeta con todas sus capas. Dentro del corte sigue habiendo capas, y lo compartido es horizontal por naturaleza: las bases del sistema de diseño y `shared/`.
+- **En el código,** cada recorrido es una carpeta con todas sus capas. Dentro del corte sigue habiendo capas, y lo compartido es horizontal por naturaleza: los componentes UI del sistema de diseño y `shared/`.
 - **En los tickets,** cada uno entrega un comportamiento visible que cruza el sistema entero, del SQL a la pantalla. Cuando el diseño aún no está, el corte se parte en dos tickets, primero el servidor y después la web, para que la vía de fondo no espere. Se concreta en el bloque 8.
 
 Las pruebas de fuera adentro, en los dos lados:
@@ -521,7 +520,7 @@ Las pruebas de fuera adentro, en los dos lados:
 | Sistema | Unas pocas pruebas de Playwright sobre lo desplegado, con el guion de la demo | |
 
 - **No hay tests por capa por sistema.** Una capa tiene tests propios cuando la prueba de fuera no alcanza a cubrir sus combinaciones.
-- **Storybook prueba piezas; la prueba de fuera adentro prueba recorridos.** Las bases y las vistas tienen su historia por estado, con accesibilidad e interacción. La pantalla tiene su prueba de fuera.
+- **Storybook prueba piezas; la prueba de fuera adentro prueba recorridos.** Los componentes UI y las vistas tienen su historia por estado, con accesibilidad e interacción. La pantalla tiene su prueba de fuera.
 - **Localizar por rol hace de la accesibilidad un requisito de las pruebas.** Lo que no es accesible no se puede probar como lo usa una persona.
 - **Cómo se obliga a un agente a escribir primero la prueba, y a localizar por rol,** se decide en el bloque 7.
 
@@ -533,7 +532,7 @@ David preguntó por ella y dio la suya: unitarios para hacer TDD de los módulos
 |---|---|---|
 | Unitarias del dominio | Las reglas: la matriz de permisos, los cambios de estado de un trato y los plazos, con el reloj fijado. Son tablas de casos | Nada: funciones puras |
 | Integración del caso de uso | El comportamiento entero, entrando por la ruta HTTP. Una por cada criterio del ticket. Es el grueso del trabajo de pruebas | Un PostgreSQL de verdad en Docker. Solo el correo y el reloj son de prueba |
-| Repositorio, solo en consultas densas | El listado del tablón y las tres consultas de eventos, con sus resultados esperados | Un PostgreSQL de verdad |
+| Repositorio, solo en consultas densas | Sustituida por la pregunta 69: no hay pruebas de repositorio. El listado del tablón se prueba por su ruta, y las tres consultas de eventos, con su especificación | |
 | Migraciones | Cada una sube y baja. Las que mueven datos, con datos cargados antes | Un PostgreSQL de verdad |
 | Contrato | Que el esquema OpenAPI guardado es el que genera el código. Si cambia y la web no, falla su compilación | La CI |
 | Extremo a extremo | El guion de la demo, con Playwright. Pocas | El sistema entero levantado |
@@ -633,7 +632,7 @@ Por qué no Django. Su valor es lo que trae hecho, y casi nada se usaría:
 Decidido al cerrar la pregunta 31. David preguntó antes qué son y por qué no se usan.
 
 - **Qué son.** Dos herramientas para monorepos de JavaScript. Conocen qué paquete depende de cuál, lanzan las tareas en orden y en paralelo, y guardan el resultado de cada una para no repetirla si nada de lo que usa ha cambiado. Turborepo es poco más que eso. Nx añade generadores de código, complementos y reglas propias.
-- **Qué se usa en su lugar.** Los espacios de trabajo de pnpm para la web y las bases del sistema de diseño, y `uv` para el servidor. En la CI, cada parte corre solo si la PR toca sus ficheros.
+- **Qué se usa en su lugar.** Los espacios de trabajo de pnpm para la web y los componentes UI del sistema de diseño, y `uv` para el servidor. En la CI, cada parte corre solo si la PR toca sus ficheros.
 
 Por qué no:
 
@@ -725,7 +724,7 @@ Lo que no pone «Decidido» sigue sin decidir. «Provisional» es lo que Fable f
 | Aplicación | Sustituida por la decisión de arriba: Next.js 16 con React 19 y TypeScript 6 | Decidido |
 | Rutas y datos en el front | Las rutas son las de Next.js. TanStack Query para las pantallas con sesión, con la caché guardada en el dispositivo para consultar sin cobertura | Decidido |
 | Estilos | CSS con los tokens como propiedades personalizadas. Sin librería de estilos en tiempo de ejecución | Bloque 6 |
-| Bases del sistema de diseño | Un paquete propio en el monorepo, con Storybook y sus tests de interacción y de accesibilidad | Bloque 6 |
+| Componentes UI del sistema de diseño | Un paquete propio en el monorepo, con Storybook y sus tests de interacción y de accesibilidad | Bloque 6 |
 | API | FastAPI sobre Python 3.14, con Pydantic para los datos de entrada y de salida. La 3.14 y no la 3.15, que es la última: una versión por detrás, para que las dependencias ya la admitan. Sin comprobar una por una | FastAPI, decidido. Python 3.14 y Pydantic, provisionales |
 | Acceso a datos | psycopg con SQL escrito a mano, sin ORM. Migraciones escritas a mano con Alembic | Decidido |
 | Páginas públicas | Sustituida por la decisión de arriba: las renderiza Next.js en servidor | Decidido |
@@ -883,7 +882,7 @@ Decidido en la pregunta 25. David: «me parece ok».
 
 - **Lo implementan los agentes,** desde la foto del contrato y las historias de Storybook.
 - **David dirige y revisa.** Dirige el diseño, aprueba cada foto del contrato, revisa cada PR de interfaz y hace la revisión de accesibilidad con teclado y lector de pantalla.
-- **Una excepción: el componente de referencia.** El primer componente del paquete se hace en primer plano, con David. Fija el patrón que los agentes copian en los demás: cómo consume los tokens semánticos, cómo queda abierto a la extensión sin abstraer de más y cómo es una historia por estado con sus tests.
+- **El patrón de los componentes UI es su ciclo,** escrito en `docs/agents/testing/web/ui-component-unit-tests.md`. La primera pantalla, #59, es el ejemplo de referencia. Ya no hay un componente de referencia hecho en primer plano: lo sustituyó la pregunta 52. Está en «Los componentes UI del sistema de diseño».
 - **Por qué la asimetría con Python.** En el front David juzga en minutos lo que entrega un agente. En Python todavía no, y revisar lo que no sabría escribir ni se lo enseña ni le deja defenderlo.
 
 ### El servidor
@@ -1033,7 +1032,7 @@ Comprobado el 7 de diciembre con la cuenta de David, que conectó Figma a esta s
 
 Lo que implica, según la documentación de Figma:
 
-- **Leer: 20 llamadas al mes.** Cada vez que Fable mira lo que ha dibujado gasta una, y guardar una captura en el repositorio gasta otra. Con unas doce bases, sus estados y dos temas, 20 no llegan.
+- **Leer: 20 llamadas al mes.** Cada vez que Fable mira lo que ha dibujado gasta una, y guardar una captura en el repositorio gasta otra. Con unos doce componentes UI, sus estados y dos temas, 20 no llegan.
 - **Escribir: sin comprobar.** La documentación deja el plan gratuito fuera de la lista de los que pueden. Falta probarlo, y probarlo es gratis.
 - **Con el plan Professional y un asiento Full,** las lecturas pasan a 200 al día. Son 16 dólares al mes, o algo más si esa cifra es la del pago anual.
 
@@ -1100,16 +1099,16 @@ Comprobado el 7 de diciembre en la página de cada producto:
 | Paper | 100 llamadas de MCP a la semana | Pocas: la prueba de hoy gastó ocho. El plan de pago son 16 dólares al mes con pago anual |
 | pen.dev, antes Pencil | Llamadas ilimitadas, con variables, temas y componentes. Los ficheros son locales | Solo 5 días al mes diseñando con un agente. El plan de pago son 16 dólares al mes |
 
-### Las bases del sistema de diseño
+### Los componentes UI del sistema de diseño
 
-Decidido en la pregunta 46. David: «OK». Dos reglas ordenan la lista:
+Decididos en la pregunta 46. David: «OK». Hasta el 8 de diciembre se llamaban «bases»: de ahí los identificadores B1 a B12. Son el inventario de lo que se diseña, no una lista de tickets: la pregunta 52 quitó el ticket propio de cada uno. Dos reglas ordenan la lista:
 
-- **Una base entra solo si la pide una pantalla del núcleo.** Ninguna «por si acaso».
-- **Una base no sabe nada del dominio.** No conoce tratos ni piezas. Lo que junta bases para enseñar un trato es una vista de su recorrido, y vive allí.
+- **Un componente UI entra solo si lo pide una pantalla del núcleo.** Ninguno «por si acaso».
+- **Un componente UI no sabe nada del dominio.** No conoce tratos ni piezas. Lo que junta componentes UI para enseñar un trato es una vista de su recorrido, y vive allí.
 
-Antes de las bases van los cimientos: los tokens, en dos capas y dos temas. Son los tres papeles de color de `04-direccion-visual.md`, la tipografía con sus dos voces, los espacios, los tamaños y las formas.
+Antes de los componentes UI van los cimientos: los tokens, en dos capas y dos temas. Son los tres papeles de color de `04-direccion-visual.md`, la tipografía con sus dos voces, los espacios, los tamaños y las formas.
 
-| # | Base | Qué pantalla la pide | Sus estados |
+| # | Componente UI | Qué pantalla lo pide | Sus estados |
 |---|---|---|---|
 | 1 | Texto y estructura de página | Todas. Las dos voces tipográficas, los títulos y el espaciado entre bloques | |
 | 2 | Pictogramas | Volver, añadir, compartir, llamar, dirección, sin cobertura. Pocos, propios y siempre con su texto | |
@@ -1124,9 +1123,33 @@ Antes de las bases van los cimientos: los tokens, en dos capas y dos temas. Son 
 | 11 | Dato con su rótulo | La hora, la dirección y el teléfono, en grande, en la vista del día y en el trato | |
 | 12 | Barra de página | La cabecera con volver y, abajo, las acciones al alcance del pulgar | Con una acción y con dos |
 
-- **Son doce, como en la estimación del bloque 2.** Cada una es un ticket de agente, con su foto del contrato delante.
-- **El componente de referencia es el botón.** Es el que se hace en primer plano con David. Tiene todos los estados, se prueba su interacción y lo usan todas las pantallas.
-- **La etiqueta de estado recibe la palabra y la forma desde fuera.** Qué palabra corresponde a cada estado de un trato lo decide el recorrido, no la base.
+- **Son doce.** Se diseñan en las sesiones de diseño 1, 2 y 3 (#20, #26 y #27), que dejan sus fichas en la foto del contrato antes de que nadie implemente. Diseñar por adelantado no rompe la regla de no construir lo que no se necesita: diseñarlo no es implementarlo.
+- **La etiqueta de estado recibe la palabra y la forma desde fuera.** Qué palabra corresponde a cada estado de un trato lo decide el recorrido, no el componente UI.
+
+#### El ciclo de un componente UI
+
+Decidido en la pregunta 52. El ciclo completo, con sus pruebas, está en [`docs/agents/testing/web/ui-component-unit-tests.md`](../agents/testing/web/ui-component-unit-tests.md). En corto:
+
+1. **Se diseña,** y su ficha queda en la foto del contrato.
+2. **Nace en la vista de la primera pantalla que lo necesita,** con la prueba de pantalla primero.
+3. **Se extrae a `packages/ui`,** con pruebas unitarias primero, solo con lo que esa pantalla usa y con la prueba de pantalla en verde.
+4. **En la pantalla siguiente,** si se comporta igual se usa desde el paquete. Si necesita un comportamiento más, se copia a la vista la versión del paquete, se amplía ahí y después se unen las dos versiones en el paquete, con las pruebas de pantalla afectadas en verde.
+
+Cuatro precisiones que David aceptó:
+
+- **La extracción va en el mismo ticket que la pantalla,** como paso de reordenar.
+- **La copia no sale del ticket.** Al terminar hay una sola versión, en el paquete.
+- **Un estado diseñado que ninguna pantalla usa todavía no está en el componente.**
+- **Las historias se escriben al extraer,** junto con las pruebas unitarias.
+
+Qué cambia en los tickets:
+
+- **Un componente UI ya no tiene ticket propio.** Los doce tickets, #39 y #44 a #54, se cerraron el 8 de diciembre. Sus criterios propios están copiados en los tickets de las sesiones de diseño (#20, #26 y #27), camino de la ficha de cada componente.
+- **Lo que le falta a cada componente no lo lleva un ticket.** Lo dice la comprobación del ticket de Storybook (#25, E6): compara por nombre las historias con los estados de la ficha, falla si una historia no tiene su estado en la ficha y lista, sin fallar, los estados de la ficha que todavía no tienen historia.
+- **Las cinco pantallas no esperan a ningún ticket de componente.** Las fichas están fusionadas antes de la primera pantalla: #59 espera al #33, y este a #26 y #27, que esperan al #20. Las cinco van en cadena (#59, #61, #62, #63, #66), así que no corren dos a la vez.
+- **El patrón que iba a dejar escrito el botón (#39) es este ciclo.** La primera pantalla, #59, es el ejemplo de referencia.
+- **Riesgo aceptado: la #59 crece.** Hace nacer el botón, el campo de texto y el aviso, con sus pruebas unitarias, sus historias y la lectura de sus nodos, y puede no caber en una sesión. Es la ejecución que se mide, con vueltas, retrabajo y tokens en el registro de ejecuciones. Si no cabe, se parte entonces.
+
 
 Lo que se queda fuera, y por qué:
 
@@ -1138,14 +1161,14 @@ Lo que se queda fuera, y por qué:
 | Pestañas, acordeón, menú desplegable, tabla, paginación | Ninguna pantalla del núcleo los pide | Listas, y una pregunta por pantalla |
 | Texto emergente al pasar el ratón | Se usa con el pulgar | El texto está siempre a la vista |
 
-Lo que no es una base aunque se diseñe: la tarjeta pública del «se busca», el resumen de un trato, la lista de piezas de la hoja y el mensaje para enviar a mano. Son vistas de su recorrido, hechas con bases.
+Lo que no es un componente UI aunque se diseñe: la tarjeta pública del «se busca», el resumen de un trato, la lista de piezas de la hoja y el mensaje para enviar a mano. Son vistas de su recorrido, hechas con componentes UI.
 
 El orden de diseño:
 
 | Sesión | Qué se diseña | Para qué va primero |
 |---|---|---|
 | 0 | La evaluación de la herramienta | Sin ella no hay sesión 1 |
-| 1 | Los tokens en los dos temas, con el contraste medido, y el botón y el enlace | Todo lo demás se enlaza a los tokens, y el botón es la referencia |
+| 1 | Los tokens en los dos temas, con el contraste medido, y el botón y el enlace | Todo lo demás se enlaza a los tokens, y el botón lo usan todas las pantallas |
 | 2 | La etiqueta de estado, la fila de lista, el dato y el aviso | Son lo que pide la hoja, que es el primer recorrido |
 | 3 | El campo, el selector, las opciones, la fecha y hora, la barra de página y los pictogramas | Los formularios |
 | Después | Las pantallas, recorrido a recorrido: la hoja, el «se busca» con su respuesta y su tarjeta, el trato, la identidad, la lista de conciertos, el tablón y la consulta sin cobertura | En el orden de los hitos |
@@ -1159,19 +1182,19 @@ Dos cosas que la primera sesión tiene que resolver:
 
 Fijado por Fable como provisional. David la verá entera en la primera sesión de diseño y puede cambiarla ahí.
 
-Es lo que queda en el repositorio de cada cosa diseñada, y es lo que lee un agente. Si además lee la herramienta de diseño está sin decidir: se decide en la primera sesión de diseño (#20).
+Es lo que queda en el repositorio de cada cosa diseñada, y es lo que lee un agente. Quien implementa lee también la herramienta de diseño, pero solo los nodos que registra la ficha, por su identificador. Lo decidió David el 8 de diciembre, al revisar la PR #89, y está en la pregunta 54. El cómo está en `docs/agents/contract-photo.md`.
 
 | Pieza de la foto | Qué es |
 |---|---|
 | Los tokens | Un solo fichero JSON para todo el producto, con las dos capas y los dos temas, sacado de la herramienta de diseño. De él salen las propiedades de CSS |
-| La ficha | Un fichero por base o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos y lo que no hace |
+| La ficha | Un fichero por componente UI o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos y lo que no hace |
 | Las capturas | Una imagen por estado, en cada tema |
 | Los pictogramas | En SVG |
 
 - **No depende de la herramienta.** Es lo que permite cambiar de herramienta de diseño, o migrar a Figma, sin tocar el código.
 - **Aprobarla es fusionar su PR.** Esa PR solo toca la carpeta de diseño. Es un ticket de David, y bloquea el ticket de interfaz que la necesita: sin prototipo no hay código.
 - **Un agente no puede cambiarla.** Tiene la misma protección que las especificaciones.
-- **Cada estado de la ficha tiene su historia en Storybook.** Una comprobación compara las dos listas por nombre. El detalle es del bloque 7.
+- **Cada historia de Storybook tiene su estado en la ficha.** Una comprobación compara las dos listas por nombre y falla si una historia no está en la ficha. Los estados de la ficha que aún no tienen historia los lista sin fallar. El detalle es del bloque 7.
 - **La comparación visual la hace David,** en la PR de interfaz, con la captura de la historia junto a la de la foto. No se automatiza: la herramienta de diseño y el navegador no pintan igual, píxel a píxel.
 
 ### La evaluación de Penpot
@@ -1255,7 +1278,7 @@ Lo que sale de ahí:
 | Los componentes, con sus variantes y su layout | No, directamente | No se ha encontrado ningún conversor de Penpot a Figma. El oficial va en el otro sentido. Hay que redibujarlos |
 
 - **Migrar es redibujar, no convertir.** Lo que lo abarata es la foto del contrato, que no depende de la herramienta: los tokens en JSON, los iconos en SVG y una ficha por componente con su anatomía, sus variantes, su layout y a qué token va enlazada cada propiedad. Con esa ficha, Fable redibuja en Figma con un guion.
-- **Lo que costaría.** Un mes de Figma de pago, porque redibujar gasta llamadas, y en torno a medio día de primer plano para las doce bases. Estimación de Fable.
+- **Lo que costaría.** Un mes de Figma de pago, porque redibujar gasta llamadas, y en torno a medio día de primer plano para los doce componentes UI. Estimación de Fable.
 - **Lo que comprobó la evaluación:**
   - **Los tokens salen en JSON por código,** con las dos capas, las referencias entre ellas y los dos temas. Los saca un guion de Fable leyendo el archivo, porque el servidor no ofrece la exportación de Penpot. Esa exportación, la del formato del W3C, queda sin probar.
   - **Los tipos y los valores son los de Penpot:** `spacing`, `borderRadius` o `fontSizes`, y números sin unidad. Lo tiene que saber quien saque de ahí las propiedades de CSS.
@@ -1327,7 +1350,7 @@ Lo que comprueba la CI en cada PR:
 
 | Parte | Comprobaciones |
 |---|---|
-| Web | Formato. Lint, con las reglas de importación entre capas, sin ficheros `utils`, sin textos escritos dentro de un componente y con las pruebas localizando por rol. Tipos. Pruebas unitarias y de pantalla. Las de Storybook, con interacción y accesibilidad. Que cada estado de una ficha tenga su historia. La compilación, y el peso del JavaScript contra un tope |
+| Web | Formato. Lint, con las reglas de importación entre capas, sin ficheros `utils`, sin textos escritos dentro de un componente y con las pruebas localizando por rol. Tipos. Pruebas unitarias y de pantalla. Las de Storybook, con interacción y accesibilidad. Que cada historia tenga su estado en la ficha, con la lista, sin fallar, de los estados de la ficha que aún no tienen historia. La compilación, y el peso del JavaScript contra un tope |
 | Servidor | Formato y lint. Tipos. La regla de importación entre zonas. Pruebas unitarias y de integración contra PostgreSQL. El ensayo de cada migración, de ida y de vuelta. Las especificaciones ejecutables. Los mutantes del módulo de permisos, si la PR lo toca |
 | Las dos | Que el contrato OpenAPI guardado es el que genera el código, y los tipos de la web, los que salen de él. Los sinónimos prohibidos del glosario. Que nadie ha tocado una carpeta protegida fuera de su tipo de PR. Que ninguna prueba se ha desactivado |
 
@@ -1341,7 +1364,7 @@ Lo que comprueba la CI en cada PR:
 - **Quién los lanza:** la sesión de primer plano, al empezar cada día. Mira qué tickets están listos y sin bloqueos, y lanza hasta el tope.
 - **Cuántos a la vez:** dos en la máquina de David para empezar, que tiene 8 GB. En los primeros tickets se miden la memoria y los tiempos, y se sube si aguanta. David pidió tantos como permitan el hardware y el plan.
 - **PostgreSQL:** una sola instancia en Docker, con una base de datos por copia de trabajo.
-- **La nube se prueba pronto,** con un ticket que no necesite base de datos: una base del sistema de diseño. Si funciona, las doce bases corren allí en paralelo y no gastan la máquina. Sin comprobar: que esas sesiones tengan Docker y un navegador para las pruebas.
+- **La nube se prueba pronto,** con el primer ticket de agente que esté listo (D6, #40). Detrás hay una regla de David: «todos los tickets que no necesiten de mi toma de decisiones activamente deberían ser susceptibles de hacerse en la nube». Qué tickets corren en la nube y cuáles en la máquina de David es la decisión de ese ticket. Qué tiene que tener una sesión en la nube para eso es una propuesta sin decidir ni comprobar: PostgreSQL, un navegador, la herramienta de diseño conectada y cómo escribirse con otra sesión.
 - **Los puntos de choque** entre tickets paralelos son las migraciones y el contrato OpenAPI. Solo un ticket con migración está en marcha a la vez, y eso se escribe como bloqueo.
 - **Cuando un agente se atasca,** comenta en el ticket qué intentó y lo deja con la etiqueta de David.
 
@@ -1352,7 +1375,7 @@ Con qué modelo, para empezar. David pidió el ajuste más barato que no pierda 
 | Sesiones de primer plano con David: diseño, especificaciones y los tres primeros tickets del entorno | Fable 5.2 | Alto |
 | Tickets de la puerta de riesgo: permisos, identidad, migraciones y página pública | Fable 5.2 | Alto |
 | El resto de tickets marcados «el más capaz»: entorno, despliegue y consulta sin cobertura | Opus 5.5 | Alto |
-| Tickets marcados «el intermedio»: recorridos y bases del sistema de diseño | Sonnet 5.5 | Medio |
+| Tickets marcados «el intermedio»: recorridos, con los componentes UI que nacen en ellos | Sonnet 5.5 | Medio |
 | Textos, documentación y tareas menores | Haiku 5.5 | Medio |
 
 - **De dónde sale.** De la guía de modelos que acompaña a Claude Code, con fecha de 3 de noviembre de 2026: en Fable 5.2 recomienda empezar en esfuerzo alto y subir solo donde se mida una mejora, y en Sonnet 5.5, empezar en medio para programar con agentes. Qué modelo rinde mejor en cada tipo de ticket de este proyecto no está medido: lo dirá el registro.
@@ -1410,8 +1433,8 @@ Hecha el 7 de diciembre, con la skill de configuración.
 
 | Semana | Primer plano: David y Fable | Fondo: agentes | Hito |
 |---|---|---|---|
-| Del martes 8 al domingo 13 | Evaluar Penpot. Los tres primeros tickets del entorno. Las tres sesiones de diseño de las bases y el botón de referencia. Las cuentas. La matriz de permisos. El diseño de la identidad y de la hoja | En cuanto se fusiona el primer ticket: los esqueletos de la API, la web y el paquete de bases. Después, el resto del entorno, el despliegue, la prueba de la consulta sin cobertura y las primeras bases | Entorno listo el jueves 10. Esqueleto desplegado el sábado 12 |
-| Del lunes 14 al domingo 20 | El diseño del «se busca», del trato y del resto. Las especificaciones de la página pública, las migraciones y los eventos. La defensa de los permisos | El resto de las bases. La identidad y los permisos. La hoja entera. El «se busca», su página pública y la respuesta. La lista de conciertos | Bases el lunes 14. La hoja cabe el jueves 17 |
+| Del martes 8 al domingo 13 | Evaluar Penpot. Los tres primeros tickets del entorno. Las tres sesiones de diseño de los componentes UI. Las cuentas. La matriz de permisos. El diseño de la identidad y de la hoja | En cuanto se fusiona el primer ticket: los esqueletos de la API, la web y el paquete de componentes UI. Después, el resto del entorno, el despliegue y la prueba de la consulta sin cobertura | Entorno listo el jueves 10. Esqueleto desplegado el sábado 12 |
+| Del lunes 14 al domingo 20 | El diseño del «se busca», del trato y del resto. Las especificaciones de la página pública, las migraciones y los eventos. La defensa de los permisos | La identidad y los permisos. La hoja entera. El «se busca», su página pública y la respuesta. La lista de conciertos | La hoja cabe el jueves 17 |
 | Del lunes 21 al domingo 27, con el 24 y el 25 libres | Las defensas de la página pública y de las migraciones. Las decisiones del martes 22. La revisión manual de accesibilidad. La prueba en dos móviles | El trato entero. El tablón. La consulta sin cobertura. El concierto de ejemplo y el guion de la demo. Los eventos. Las pasadas de accesibilidad y de peso | Del «se busca» al trato el martes 22. Núcleo completo el domingo 27 |
 | Del lunes 28 al jueves 31 | El ensayo de la demo. La decisión sobre el plan de pago de la API. La defensa de los eventos | Solo arreglos | Congelación el lunes 28. Demo el jueves 31 |
 
@@ -1419,7 +1442,7 @@ En todo momento hay trabajo de fondo que no depende del primer plano, salvo la m
 
 ### Los tickets de agente
 
-Son 51. «PP» quiere decir que se hace en primer plano. «∥» quiere decir que puede ir en paralelo con los de su grupo.
+Son 40. «PP» quiere decir que se hace en primer plano. «∥» quiere decir que puede ir en paralelo con los de su grupo.
 
 El entorno:
 
@@ -1427,13 +1450,14 @@ El entorno:
 |---|---|---|---|
 | E1 | Estructura del monorepo y contexto para agentes. PP | Las carpetas de las dos aplicaciones y del paquete, `AGENTS.md` completo, las guías y un comando por parte para arrancar, comprobar y probar | Nada |
 | E2 | Hooks y reglas de rama. PP | Las cuatro capas locales funcionando, y `main` protegida en GitHub | E1, D1 |
-| E3 | CI mínima con sus guardas. PP | Cada PR pasa formato, lint, tipos y pruebas de la parte que toca, y se rechaza si toca una carpeta protegida | E1 |
+| E3 | CI mínima con sus guardas. PP | Cada PR pasa formato, lint, tipos y pruebas de la parte que toca, y se rechaza si toca una carpeta protegida. Al fusionarse, marca en el ticket los criterios que la PR cumple | E1 |
 | E4 | Lanzador de agentes y registro de ejecuciones | Un comando que, dado un ticket, crea la copia de trabajo y la rama, lanza el agente y apunta la ejecución | E2 |
 | E5 | Ejecutor de especificaciones y su protección | Una tabla de ejemplo se ejecuta como pruebas. La CI exige el commit de David en una PR de especificación | E3, S1 |
-| E6 | Storybook con pruebas de interacción y de accesibilidad | Una historia de ejemplo pasa sus pruebas en la CI, y se comprueba que cada estado de una ficha tiene su historia | E3, S3 |
+| E6 | Storybook con pruebas de interacción y de accesibilidad | Una historia de ejemplo pasa sus pruebas en la CI, y una comprobación compara por nombre las historias con los estados de la ficha: falla si una historia no tiene su estado en la ficha y lista, sin fallar, los estados de la ficha que aún no tienen historia | E3, S3 |
 | E7 | Textos fuera de los componentes | Los textos viven en un fichero por idioma, y el lint rechaza un texto escrito dentro de un componente | S2 |
 | E8 | Guardas de arquitectura y de vocabulario | La CI rechaza una importación entre capas que no toca, un fichero `utils`, una prueba que no localiza por rol y un sinónimo prohibido del glosario | S1, S2, D7 |
 | E9 | Mutantes: los permisos en la PR, el dominio de noche | Una PR que toca los permisos pasa sus mutantes. Una pasada nocturna abre un ticket si sobrevive uno nuevo | I3 |
+| E10 | Guardas de las pruebas del servidor | La CI rechaza una prueba del servidor que se salta sus convenciones, clasifica cada migración y comprueba su vuelta atrás, y etiqueta la PR que cambia el contrato | S1, E5 |
 
 El esqueleto desplegado:
 
@@ -1441,35 +1465,28 @@ El esqueleto desplegado:
 |---|---|---|---|
 | S1 | Esqueleto de la API. ∥ | Una ruta que lee de PostgreSQL, con las tres zonas, la primera migración con su vuelta atrás, su prueba de integración y el contrato guardado | E1 |
 | S2 | Esqueleto de la web | Una página pública y una pantalla con sesión de ejemplo que leen de la API a través del dominio de la web, con los tipos generados del contrato | S1 |
-| S3 | Paquete de bases y tokens, vacío y conectado. ∥ | Un token de ejemplo llega del fichero de tokens a una propiedad de CSS que la web usa, en los dos temas | E1 |
+| S3 | Paquete de componentes UI y tokens, vacío y conectado. ∥ | Un token de ejemplo llega del fichero de tokens a una propiedad de CSS que la web usa, en los dos temas | E1 |
 | S4 | Despliegue continuo con prueba de humo | Al fusionar, la CI despliega la web y la API, y una prueba comprueba lo desplegado | S2, E3, D4 |
 | S5 | Prueba temprana de la consulta sin cobertura | Los cuatro casos probados sobre lo desplegado, con el resultado escrito: recargar, navegar, tras un despliegue y en un iPhone | S4 |
 
-Las bases del sistema de diseño. Cada una entrega el componente con una historia por estado, sus pruebas de interacción y de accesibilidad, y los dos temas:
-
-| Id | Ticket | Bloqueado por |
-|---|---|---|
-| B3 | Botón y enlace. PP: es la referencia | E6, D3 |
-| B1, B2 | Texto y estructura de página. Pictogramas. ∥ | B3, y D3 o D8 |
-| B8, B9, B10, B11 | Etiqueta de estado. Fila de lista. Aviso. Dato con su rótulo. ∥ | B3, D5 |
-| B4, B5, B6, B7, B12 | Campo de texto. Selector. Opciones. Fecha y hora. Barra de página. ∥ | B3, D8 |
+Los doce tickets de componentes UI del sistema de diseño (B1 a B12: #39 y #44 a #54) se cerraron el 8 de diciembre. Un componente UI nace en la pantalla que lo usa y sube al paquete en el mismo ticket (pregunta 52).
 
 La identidad y los permisos:
 
 | Id | Ticket | Qué entrega | Bloqueado por |
 |---|---|---|---|
 | I1 | Identificarse por correo, en el servidor | Pedir el código, comprobarlo, abrir sesión y cerrarla. El correo sale por un adaptador, y en las pruebas no se envía nada | S1 |
-| I2 | Identificarse por correo, en la pantalla | Una persona escribe su correo, recibe el enlace y el código y entra | I1, E7, B3, B4, B10, D10 |
+| I2 | Identificarse por correo, en la pantalla | Una persona escribe su correo, recibe el enlace y el código y entra | I1, E7, D10 |
 | I3 | Los permisos según la matriz | La matriz aprobada pasa entera, contra la regla y contra las rutas | I1, E5, D9 |
 
 La hoja del concierto:
 
 | Id | Ticket | Qué entrega | Bloqueado por |
 |---|---|---|---|
-| H1 | Crear una hoja y abrirla por su enlace | Quien organiza crea la hoja con el día, la sala, la dirección, el contacto, los horarios y las bandas. Cualquiera con el enlace la abre | I2, I3, B7, B12, D7, D10 |
-| H2 | Las piezas de la hoja | Se añaden piezas con sus especificaciones y quién pone cada una. Cada pieza enseña su estado | H1, B5, B8, B9 |
-| H3 | «Nos vale» o «traemos lo nuestro» | Alguien de una banda dice quién es y decide, pieza a pieza, sin identificarse | H2, B6 |
-| H4 | La lista de carga y la vista del día | Cada banda ve qué carga. El día del concierto se ve qué se carga, adónde se va, a qué hora y a quién se llama | H3, B11 |
+| H1 | Crear una hoja y abrirla por su enlace | Quien organiza crea la hoja con el día, la sala, la dirección, el contacto, los horarios y las bandas. Cualquiera con el enlace la abre | I2, I3, D7, D10 |
+| H2 | Las piezas de la hoja | Se añaden piezas con sus especificaciones y quién pone cada una. Cada pieza enseña su estado | H1 |
+| H3 | «Nos vale» o «traemos lo nuestro» | Alguien de una banda dice quién es y decide, pieza a pieza, sin identificarse | H2 |
+| H4 | La lista de carga y la vista del día | Cada banda ve qué carga. El día del concierto se ve qué se carga, adónde se va, a qué hora y a quién se llama | H3 |
 | H5 | Copiar una hoja anterior. ∥ | Una hoja nueva parte de las bandas y las piezas de otra | H2 |
 
 El «se busca»:
@@ -1515,7 +1532,7 @@ Llevan la etiqueta `ready-for-human`. La fecha es la de terminarlos.
 | D3 | Sesión de diseño 1: los tokens, el botón y el enlace. Aprobar su foto | Miércoles 9 |
 | D4 | Crear las cuentas de Vercel, Render, Neon y Gmail, y guardar sus secretos | Jueves 10 |
 | D5 | Sesión de diseño 2: la etiqueta de estado, la fila, el dato y el aviso. Aprobar sus fotos | Jueves 10 |
-| D6 | Probar un agente en la nube con una base | Jueves 10 |
+| D6 | Agentes: probar una sesión en la nube con un ticket de agente | Jueves 10 |
 | D7 | Revisar la tabla de nombres en inglés del glosario | Viernes 11 |
 | D8 | Sesión de diseño 3: los formularios, la barra de página y los pictogramas. Aprobar sus fotos | Viernes 11 |
 | D9 | La matriz de permisos: la sesión con Fable, la revisión y el cambio a mano | Sábado 12 |
@@ -1546,6 +1563,8 @@ Las decisiones abiertas que no tienen fecha en diciembre van también como ticke
 | D29 | Las pruebas de extremo a extremo antes de fusionar | Antes de que lo use otra persona |
 | D30 | Las condiciones de uso y la política de datos | Antes de que lo use otra persona |
 | D31 | La licencia del repositorio | Sin fecha |
+| D32 | La forma del cuerpo de un error de la API | Decidida el 9 de diciembre, en la pregunta 77 |
+| D33 | Detectar los cambios de contrato que rompen | Antes de que lo use otra persona |
 
 Además de sus tickets, David revisa y fusiona cada PR de agente. No es un ticket: es continuo.
 
@@ -1555,22 +1574,22 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 
 | Grupo | Identificador del plan y número de issue |
 |---|---|
-| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56 |
+| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56, E10 #94 |
 | Esqueleto | S1 #21, S2 #28, S3 #22, S4 #38, S5 #43 |
-| Bases | B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
+| Componentes UI | Sin tickets: se cerraron el 8 de diciembre. B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
 | Identidad y permisos | I1 #29, I2 #59, I3 #55 |
 | Hoja | H1 #61, H2 #62, H3 #63, H4 #66, H5 #64 |
 | «Se busca» | Q1 #65, Q2 #67, Q3 #70, Q4 #71 |
 | Trato | T1 #72, T2 #73, T3 #74, T4 #78, T5 #75, T6 #84 |
 | Lo demás | L1 #68, O1 #76, O2 #79, X1 #80, V1 #81, A1 #85, A2 #86 |
-| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17 |
+| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17, D32 #95, D33 #96 |
 
 Lo primero, el martes 8:
 
 1. David hace público el repositorio (#7).
 2. David y Fable evalúan Penpot (#8).
 3. David y Fable hacen el primer ticket del entorno (#6).
-4. Al fusionarlo quedan libres los dos primeros tickets de fondo: el esqueleto de la API (#21) y el paquete de bases (#22).
+4. Al fusionarlo quedan libres los dos primeros tickets de fondo: el esqueleto de la API (#21) y el paquete de componentes UI (#22).
 
 Hoy no hay ningún ticket de agente libre: todos dependen de ese primer ticket del entorno.
 
@@ -1585,7 +1604,7 @@ Ordenados por lo que pueden costar.
 | La semana del 14 es la más cargada para David | Diseño casi a diario, tres especificaciones y una defensa | Las defensas no bloquean la demo, y las consultas de eventos son lo primero que se aplaza |
 | La API gratuita tarda en torno a un minuto en despertar | El plan gratuito del proveedor | Las tres medidas que lo tapan, y el plan de pago como decisión del lunes 28 |
 | El correo sale de una cuenta de Gmail | No hay dominio propio | Basta para la demo. Puede acabar en correo no deseado, y Google no recomienda las contraseñas de aplicación |
-| Solo caben dos agentes a la vez en la máquina de David | Tiene 8 GB de memoria | Probar la nube con una base, el viernes 11 |
+| Solo caben dos agentes a la vez en la máquina de David | Tiene 8 GB de memoria | Probar la nube con el primer ticket de agente que esté listo (#40), el viernes 11 |
 | Nada impide por norma un push a `main` hasta que el repositorio sea público y estén los hooks | El plan gratuito de GitHub en un repositorio privado | Son los dos primeros pasos del martes 8 |
 | Varias piezas del stack acaban de cambiar de versión mayor | TypeScript 7, Storybook 11, Vitest 5 y PostgreSQL 19 | El primer ticket del entorno comprueba juntas las versiones elegidas |
 | Las especificaciones las escribe un agente | David cambió quién las escribe | Su cambio a mano antes de aprobar cada una, y las cuatro defensas sin agente |
@@ -1608,7 +1627,7 @@ Continúa la numeración de `04-direccion-visual.md`.
 |---|---|---|---|
 | 23 | ¿Cuál es tu disponibilidad real, día a día, hasta el 31? | Tres horas los laborables, nada del 24 al 27, los fines de semana como margen: unas 44 horas | Mucho más. Todos los días salvo los festivos de Navidad, y entre 6 y 8 horas diarias si otras obligaciones no le interrumpen. La apuesta se quedó en menos de la mitad |
 | 24 | ¿Son estos los hitos y el margen? | Tickets publicados el 8, entorno listo el 10, esqueleto desplegado el 12, núcleo completo el 27, congelación el 28 y demo el 31. El 24 y el 25, libres. Se planifica con 5 horas diarias | «Sí, como punto de partida». Y una objeción al reparto de las dos vías: Fable hablaba todo el rato de los tickets de Python de David y no decía qué pasa con el front |
-| 25 | En el front, ¿diriges el diseño y revisas, y solo tecleas el componente de referencia? | Sí. Los agentes implementan desde la foto del contrato y David revisa cada PR de interfaz. El primer componente se hace en primer plano, para que el patrón que copian los agentes sea el suyo | «Me parece ok». Y otra objeción: no se había hablado del stack de front ni del de Python, y Fable no había propuesto ningún framework. Fable dejó escrita su hipótesis de trabajo, sin decidir, para poder estimar |
+| 25 | En el front, ¿diriges el diseño y revisas, y solo tecleas el componente de referencia? | Sí. Los agentes implementan desde la foto del contrato y David revisa cada PR de interfaz. El primer componente se hace en primer plano, para que el patrón que copian los agentes sea el suyo. Sustituida en esto por la 52: ya no hay componente de referencia en primer plano | «Me parece ok». Y otra objeción: no se había hablado del stack de front ni del de Python, y Fable no había propuesto ningún framework. Fable dejó escrita su hipótesis de trabajo, sin decidir, para poder estimar |
 | 26 | ¿Con qué suscripción y con qué modelo corren las sesiones de fondo? | Con la suscripción de David y un modelo más barato que el de primer plano, dos sesiones a la vez. El gasto real por ticket se mide en los primeros y decide si se sube a tres | Suscripción Max hasta el 31 de diciembre; nunca tocó el límite semanal. Sin modelo fijo: el ajuste de modelo y esfuerzo más barato que no pierda calidad. Sin tope de dos: tantas sesiones como permitan el hardware y lo que el plan deje paralelizar. Pidió un entorno con mucho determinismo en hooks y scripts y reglas muy claras en `AGENTS.md`. Además dejó dicho que tiene reservas sobre no usar Next.js, para el bloque 3 |
 | — | Sin pregunta. Con la 27 abierta llegó, por otra sesión de Claude de David, una condición para el servidor: David escribe las especificaciones ejecutables y los agentes todo el código. Fable pidió a David que la confirmara aquí | Fable daba por hecho que David escribiría cuatro o cinco tickets de Python | La confirmó cambiando quién escribe: «“Yo escribo las especificaciones” = “tú escribes las especificaciones y yo las reviso”» |
 | 27 | ¿Es esta la lista cerrada para el 31? | El núcleo entero. El aval, el tablón y la gira entran en su versión mínima, aunque el orden acordado los hacía caer primero. Caen el equipo guardado y los avisos automáticos, con su sustituto | «De momento sí» |
@@ -1631,9 +1650,36 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 43 | ¿Se empieza a diseñar con el plan gratuito de Figma, y solo se paga un mes si se toca un límite? | Sí. Los tokens mandan desde el repositorio, y el segundo tema se fotografía cambiando los valores de las variables | «De momento parece buena idea para salir del paso». Y corrigió la dirección: los tokens deberían ir de Figma al repositorio. Fable le dio la razón. Pidió un plan B y un plan C, y preguntó si existe «un Figma para pobres, o estudiantes» |
 | 44 | ¿El plan B es Penpot, probado media hora antes de necesitarlo, y el plan C son prototipos en código? | Sí. Penpot es gratuito, sin límite de llamadas y con temas de verdad. Paper y pen.dev limitan demasiado en su plan gratuito. El plan de estudiantes de Figma exige estar matriculado | Pendiente. No está matriculado en nada. Le preocupa quedarse sin llamadas enseguida, y pide que dibuje Fable: él dirige. Autorizó terminar la prueba de aguante, y Figma cortó en la llamada 21. La pregunta se rehízo: pagar un mes de Figma, o Penpot. Respuesta: «no vamos a pagar por diseñar: hay que evaluar Penpot, no solo a nivel funcional sino también su migrabilidad a Figma, si cambiásemos de opinión» |
 | 45 | ¿Se evalúa Penpot en primer plano con una prueba de 45 minutos, y si no pasa se diseña con prototipos en código? | Sí. Seis comprobaciones; las que deciden son ver lo dibujado y aguantar 40 llamadas. Migrar a Figma sería redibujar desde la foto del contrato, no convertir | «Sí, mañana» |
-| 46 | ¿Son estas las doce bases, con el botón como componente de referencia y este orden de diseño? | Sí. Entran solo las que pide una pantalla del núcleo y ninguna sabe nada del dominio. Se quedan fuera el diálogo modal, el aviso que desaparece solo y el esqueleto animado | «OK». Y preguntó qué hace falta de él |
+| 46 | ¿Son estos los doce componentes UI, con el botón como componente de referencia y este orden de diseño? | Sí. Entran solo los que pide una pantalla del núcleo y ninguno sabe nada del dominio. Se quedan fuera el diálogo modal, el aviso que desaparece solo y el esqueleto animado. Sustituida por la 52 en lo de los tickets y el componente de referencia: los doce se siguen diseñando, pero ya no son tickets | «OK». Y preguntó qué hace falta de él |
 | 47 | ¿Se hace público el repositorio ya? | Sí. Da gratis las reglas que impiden un push a `main` y minutos de CI sin límite. Los documentos ya se escriben para ser públicos | «Ok, público». El repaso del historial encontró versiones antiguas con lo que David pidió retirar el 6 de diciembre |
 | 48 | ¿Se crea un repositorio público nuevo con el historial limpio, y el actual se queda privado como archivo? | Sí. Reescribir el historial en el repositorio actual no basta, porque la primera PR conserva sus commits. Los tickets aún no están publicados, así que no se pierde nada | No: «esos datos me dan igual si se hacen públicos». El repositorio se hace público como está |
 | 49 | ¿Los tres primeros tickets del entorno se hacen en primer plano, con David, y el resto ya los hacen agentes de fondo? | Sí. Son la estructura con `AGENTS.md`, los hooks con las reglas de rama, y la CI mínima con sus guardas. Son las reglas que vigilan todo lo demás, y todavía no hay nada que vigile a quien las escribe | «Sí, lo compro» |
 | 50 | ¿Se aprueba el desglose para publicarlo en GitHub Issues? Son 51 tickets de agente y 31 de David, con la doble vía por semanas | Sí. Antes avisó de tres cosas: la prueba sin cobertura pasa al domingo 13, un ticket se parte en dos si su foto no está aprobada, y la semana del 14 es la más cargada para David | «Sí; si más adelante nos parecen grandes, los romperemos». Publicado el 8 de diciembre: la especificación es el issue 5, y los tickets van del 6 al 87 |
 | 51 | ¿Penpot pasa la evaluación y es la herramienta con la que se diseña? | Sí. Pasan las seis pruebas, y las dos que deciden sin reservas: Fable ve lo dibujado y aguantó 42 llamadas. Los cuatro tropiezos tienen arreglo conocido | «Sí, apúntalo y abre el PR» |
+| 52 | ¿Un componente UI se implementa por adelantado, con un ticket propio, o nace en la pantalla que lo usa y sube después al paquete? Salió al revisar la PR #89 | Nace en la pantalla. Se diseña antes, se implementa en su vista con la prueba de pantalla y se extrae a `packages/ui` con pruebas unitarias, en el mismo ticket, solo con lo que esa pantalla usa. Se cierran los doce tickets de componente (#39 y #44 a #54), las cinco pantallas dejan de esperarlos (once bloqueos menos) y el hito «Componentes UI» del lunes 14 desaparece sin otra fecha. Lo que le falta a cada componente lo dice la comprobación de Storybook (#25). La #59 es el ejemplo de referencia y puede no caber en una sesión: si no cabe, se parte entonces. Sustituye a la 46 en lo de los tickets | «Ciclo del componente UI: se diseña => se implementa en la vista correspondiente con TDD outside in => se extrae a packages/ui con TDD de unitarios vigilando que el outside in siga verde, solo con lo que necesita en esa implementación => en la siguiente implementación a) si no necesita extensión porque se comporta igual => se instancia en la vista correspondiente con TDD outside in b) si necesita extensión porque añade otro comportamiento => se implementa a partir de una copia de la versión que haya en packages/ui en la vista correspondiente con TDD outside in => se hace el DRY en packages/ui con TDD de unitarios, vigilando que los outside ins afectados sigan en verde». Y antes: «hay que diferenciar entre diseñarlo e implementarlo y extraerlo». Aceptó cuatro precisiones: la extracción va en el mismo ticket, la copia no sale del ticket, un estado que ninguna pantalla usa no está en el componente y las historias se escriben al extraer. Primero dijo que los tickets se irían completando a medida que las pantallas usaran sus estados; el 8 de diciembre aceptó la propuesta de cerrarlos: «sí, paremos los parches» y, vista la propuesta entera, «ok, lánzalos» |
+| 53 | ¿Qué tickets de agente corren en la nube y cuáles en la máquina de David? Abierta: la decide el ticket #40, D6 | La prueba de la nube ya no se hace con un ticket de componente, sino con el primer ticket de agente que esté listo. Qué tiene que tener una sesión en la nube (PostgreSQL, navegador, la herramienta de diseño conectada, cómo escribirse con otra sesión) es una propuesta sin decidir ni comprobar | «Todos los tickets que no necesiten de mi toma de decisiones activamente deberían ser susceptibles de hacerse en la nube» |
+| 54 | ¿Quien implementa lee también la herramienta de diseño, o solo la foto del contrato? Salió al revisar la PR #89 | Lee también la herramienta. Solo los nodos que registra la ficha, por su identificador, uno por variante y estado. La foto sigue siendo el contrato. El cómo está en `docs/agents/contract-photo.md` | «Quien implementa lee también la herramienta de diseño» |
+| 55 | ¿Qué comprueba una prueba de ruta del servidor: solo lo que ve quien llama a la API, o también las filas de la base de datos? Salió al revisar la PR #89 | Lo visible desde fuera: la respuesta, una lectura posterior por HTTP y el correo que salió. Una prueba de ruta nunca mira una tabla: lo que no sale por HTTP se comprueba con la consulta del producto que lo lee, y lo que no debe guardarse lo vigila una especificación. Es un compromiso asumido: en la referencia de David para estas pruebas sí se miran las filas. Pendiente, para la sesión de especificaciones: que el señuelo se busque también en la tabla de eventos. Anotado en el #36 | «OK a mirar filas, a "lo visible desde fuera", porque me suena a user oriented y a no testear implementación sino output». Y sobre no mirar nunca una tabla: «OK, me lo voy a tomar como un tradeoff» |
+| 56 | ¿Cómo prepara su estado una prueba del servidor? Salió al revisar la PR #89 | Con constructores y factorías que esconden cómo se guarda cada dato, para que las pruebas no cambien si un día hay un ORM. El constructor monta un objeto del dominio con valores por defecto, la factoría da nombre a los casos que se repiten, y se guarda por el puerto del repositorio: las pruebas nunca escriben SQL. Cuesta un constructor por tipo de dato, la primera vez que una prueba lo necesita | «Me gustaría una solución que escalase a ORM, aunque ahora nos cueste un poco más». Y sobre la forma: «Vale, lo acepto» |
+| 57 | ¿Cómo fijan la hora las pruebas del servidor: con una librería que para el reloj del sistema, como `freeze_time`, o con el reloj como puerto? Salió al revisar la PR #89 | Con el reloj como puerto, que ya estaba en la pregunta 31. No se usa `freeze_time`: no engaña a PostgreSQL, y aquí el SQL se escribe a mano. Por lo mismo, la hora entra en cada consulta como parámetro y ninguna usa `now()`. Es un compromiso asumido: en la referencia de David para estas pruebas se usa `freeze_time`. Con qué comprobación se vigila en la CI está en la pregunta 61 | «Vale, lo acepto» |
+| 58 | ¿Las rutas de la API son síncronas o asíncronas? Salió al revisar la PR #89 | Síncronas: rutas `def`, el controlador de PostgreSQL en su modo síncrono y, en las pruebas, el cliente de pruebas de FastAPI, sin complemento asíncrono. Es la forma más simple: una sola manera de escribir rutas y pruebas. Se revisa si una medición enseña que hace falta | «Ok a las 4» |
+| 59 | ¿Cómo se aíslan entre sí las pruebas del servidor que tocan la base de datos? Salió al revisar la PR #89 | Las migraciones de verdad se aplican una vez por sesión de pruebas y las tablas se vacían antes de cada prueba. No se envuelve cada prueba en una transacción: es más rápido, pero esconde los fallos de `commit`. Las pruebas no corren en paralelo dentro de una copia de trabajo hasta que haga falta | «Ok a las 4» |
+| 60 | ¿Qué forma tiene un error de la API y qué comprueba de él una prueba? Salió al revisar la PR #89 | Cada error lleva un código estable. Una prueba comprueba el estado HTTP y ese código, nunca el mensaje. Abierto: la forma exacta del cuerpo. Propuesta sin decidir: la de la RFC 9457, con el código en `type`. Fecha tope: antes de lanzar el #29 | «Ok a las 4» |
+| 61 | ¿El `conftest.py` raíz del servidor está protegido, y qué convenciones de pruebas vigila la CI? Salió al revisar la PR #89 | Sí: lo crea el #21 y pasa a la lista protegida al fusionarse. Un agente escribe sus ayudas como funciones normales, sin otro `conftest.py`. La CI rechaza cuatro cosas: pedir la hora al sistema fuera del adaptador del reloj, o usar `now()` en el SQL; una prueba de ruta que importa un repositorio o el controlador de la base de datos, que solo importa el módulo de constructores; `dependency_overrides`, `monkeypatch`, `unittest.mock` y `freeze_time` fuera del `conftest.py` raíz; y un `conftest.py` fuera de la raíz. Van como criterios del #31 | «Ok a las 4» |
+| 62 | ¿Las pruebas del servidor se agrupan en clases o son funciones sueltas? Salió al revisar la PR #89 | Funciones sueltas, sin clases, con un fichero por operación. Es la regla de la web de no usar `describe()` llevada a pytest, y cada prueba se lee sola. Es un compromiso asumido: en la referencia de David para estas pruebas hay una clase por ruta. Es barato de cambiar: pasar de una forma a otra es mecánico | «OK, apruebo tu propuesta» |
+| 63 | ¿Con qué reglas de estilo se escriben las pruebas del servidor? Salió al revisar la PR #89, regla a regla | Cinco, de momento. El nombre dice lo que ve quien llama y cuándo: lleva el estado HTTP cuando el estado es lo que se prueba, y el efecto cuando lo que se prueba es el efecto. Tres partes, preparar, actuar y comprobar, separadas por una línea en blanco. Un comportamiento por prueba. Los valores esperados se escriben a mano. Los comentarios, solo para el porqué, y concisos. Quedan por revisar las demás propuestas de `docs/agents/testing/server/index.md` | Sobre el nombre: «OK, apruebo tu propuesta». Sobre las tres siguientes: «Aprobada». Sobre los comentarios: «Aprobada pero deben ser concisos, no caigamos en la excesiva verbosidad» |
+| 64 | ¿Cómo se comprueba el cuerpo de una respuesta en una prueba del servidor? Salió al revisar la PR #89 | Con `assert` a secas, sin librería de comprobaciones ni ayudas propias. Una respuesta que sale bien es pequeña si su esquema, en el contrato guardado, no tiene listas y suma como mucho 8 campos contando los anidados. El 8 está a prueba: se revisa al terminar el primer recorrido. El fichero de una operación pequeña tiene al menos una prueba que compara el cuerpo entero; en una grande se comparan los campos por su nombre; y un cuerpo esperado escrito a mano no pasa de 8 valores. Lo vigila un guion en la CI, que empareja cada operación del contrato con su fichero de pruebas por el nombre y falla también si una operación no tiene fichero. Va como criterio del #31 | «Hay que decidir qué es "pequeño" y poner una guarda determinista». Y sobre la propuesta: «OK, apruebo tu propuesta» |
+| 65 | ¿Basta con que una prueba de ruta compruebe el código de estado? Salió al revisar la PR #89 | No. Quien escribe, lee después: una prueba que llama a una ruta de escritura hace después una lectura por HTTP o mira el correo que salió. Si la escritura sale bien, se ve que el cambio se guardó; si se rechaza, se ve que nada cambió. Una lectura no necesita más: su cuerpo ya es el efecto. Lo vigila un guion en la CI, que va como criterio del #31. Su límite: una operación cuyo único efecto no se lea por HTTP ni salga por correo necesitará una excepción | «Ok, me quedo con la tercera propuesta(s) y su(s) correspondiente(s) guarda(s)» |
+| 66 | ¿Cómo consigue una sesión una prueba del servidor? Salió al revisar la PR #89 | Por el flujo real de identidad, con una función de ayuda: pide el acceso, lee el código en la bandeja de salida y lo comprueba. No se falsifica la cookie ni se sustituye la dependencia de identidad | «Aprobada» |
+| 67 | ¿Cuándo tiene una regla del dominio su prueba unitaria? Salió al revisar la PR #89 | La prueba de ruta es la norma. Una tabla unitaria del dominio aparece solo cuando dos pruebas de ruta serían iguales salvo en los valores. Es el criterio de la referencia de David, fuera por defecto y dentro cuando duele, convertido en algo que se comprueba. La CI rechaza dos pruebas de un fichero de ruta que quedan idénticas al borrar sus valores, y `parametrize` en una prueba de ruta. Una tabla unitaria solo importa del dominio, no recibe nada de la preparación común y lleva un borde por fila. Van como criterios del #31. Lo que no cubre: una regla con un solo caso se queda sin tabla, y a sus mutantes los matan las pruebas de ruta. Cómo corren los mutantes lo fija el #56 | «Ok, apruebo tu propuesta» |
+| 68 | ¿Cómo se ordenan en carpetas las pruebas del servidor? Salió al revisar la PR #89 | El tipo de prueba arriba y el recorrido dentro de las rutas: `routes/<recorrido>/test_<operación>.py`, `domain/` para las tablas unitarias y `repositories/` para las pruebas de repositorio (esta última la quitó la pregunta 69). El recorrido de una operación es su etiqueta en el contrato OpenAPI, y con ella y el nombre la CI empareja cada operación con su fichero. Las guardas se aplican por carpeta. No es probar por capa: ninguna capa tiene pruebas por obligación. El #21 solo fija dónde cuelga la carpeta de pruebas dentro de la API | «Ok, apruebo tu propuesta» |
+| 69 | ¿Tiene pruebas propias un repositorio? Salió al revisar la PR #89. Sustituye, en la estrategia de pruebas del servidor de la pregunta 31, al nivel «Repositorio, solo en consultas densas» | No. Una consulta se prueba por su ruta, desde fuera, aunque salgan pruebas casi iguales. Las tres consultas de eventos siguen comprobándose con su especificación. Abierto: la guarda de la pregunta 67 rechaza dos pruebas de ruta iguales salvo en los valores, y las combinaciones de una consulta como la del tablón pueden caer ahí. Propuesta sin decidir: una lista, en la configuración protegida, de las operaciones donde esa guarda no se aplica. Fecha tope: antes de lanzar el #71 | «Omitimos pruebas de repositorio, no queda claro el retorno, ya tenemos otras pruebas "desde fuera", no me preocupa cierta redundancia ("pruebas casi iguales")» |
+| 70 | ¿Qué prueba lleva una migración, y cómo se mantiene el contrato guardado? Salió al revisar la PR #89 | Una migración no lleva prueba propia del agente: la ensaya la CI. Dos guardas cierran lo que el ensayo no veía. Un guion clasifica cada migración por sus sentencias: crear una tabla, un índice o una columna opcional es estructura, y cualquier otra cosa cuenta como tocar datos y exige su fila en la especificación. Y tras subir y bajar, el esquema tiene que ser idéntico al de antes. El contrato guardado se regenera con su comando y nunca se edita a mano; si dos ramas chocan en él, se rebasa y se regenera. La CI etiqueta sola la PR que lo cambia. Abierto: detectar los cambios de contrato que rompen a una web antigua. Fecha tope: antes de que use el producto alguien que no sea David | «OK, acepto tu recomendación» |
+| 71 | ¿Se parte el ticket de las guardas, el #31, que pasó de 6 criterios a 14 con esta revisión? | Sí, en dos. El #31 se queda con la arquitectura y el vocabulario. El #94, E10, lleva las guardas de las pruebas del servidor, las dos de las migraciones y la etiqueta del contrato. Donde las preguntas 61 a 67 dicen «criterio del #31», ahora es el #94 | «Sí, conviene partirlo en 2» |
+| 72 | ¿Qué teléfonos acepta la API del MVP? Salió al revisar la PR #89, al definir los datos de prueba | Solo números españoles. Decisión abierta: qué otros teléfonos se aceptan. Fecha tope: cuando haga falta el primero | «En la API del MVP comenzamos con números españoles, el resto de teléfonos vendrán luego y ya decidiremos cuáles: LRM» |
+| 73 | ¿Qué es un dato de prueba «claramente falso»? Salió al revisar la PR #89 | Se define por tipo de dato. Un correo termina en `@example.test`, un dominio reservado para pruebas. Un nombre de persona, banda o sala es el papel del glosario y una letra, como `Band A`. Un teléfono es cualquier número con la longitud que acepta la API, sin más: se descartó buscarle un rango reservado y ponerle guarda. La CI comprueba los correos y los nombres, como criterio del #94. Las ciudades, las piezas y las fechas no son datos personales y quedan fuera | «Estamos tomándonos demasiadas molestias con los teléfonos, esto es un MVP, usemos números random con la longitud de caracteres necesaria y a correr» |
+| 74 | ¿Qué forma tiene un constructor de datos de prueba: una función con valores por defecto, o una clase con métodos `with_…()`? Salió al revisar la PR #89 | Una clase, la forma de la referencia de David. Cada método dice en lenguaje del dominio lo que la prueba cambia, y devuelve el propio constructor. La cadena termina en `.build()`, que devuelve el objeto del dominio, o en `.save()`, que además lo guarda por el puerto del repositorio. La factoría es otra clase, que da nombre a los casos que se repiten y devuelve el constructor ya preparado. El `.save()` es un añadido de esta sesión, porque aquí no hay ORM que guarde | «La de [la referencia], porque los métodos hablan lenguaje de dominio, me parece más legible» |
+| 75 | ¿Emergen solas las decisiones que esta revisión deja abiertas? | No todas: una línea en el plan no emerge. Se atan las cinco que no tenían nada que las hiciera saltar. La forma del cuerpo de un error es el #95 (D32), que bloquea al #29. Los «pendiente del #21» de la guía son un criterio más del #21. Cómo corren los mutantes del dominio queda anotado en el #56, y revisar el tope de 8 campos, en el #37. Detectar los cambios de contrato que rompen es el #96 (D33). Además, la exención de la guarda de pruebas casi iguales queda anotada en el #71 | «OK, que subagente aten esos cinco» |
+| 76 | ¿Tienen que existir las guardas de las pruebas del servidor, el #94, antes de que un agente escriba la primera prueba de ruta en el #29? | No: el #94 no bloquea al #29. Las primeras pruebas se escriben con la guía. Cuando llega, el #94 pone las guardas y corrige las pruebas ya hechas que no las pasen. Cuesta algo de trabajo repetido y no retrasa el hito | «94 pondrá las guardas, y arreglará lo que se haya hecho que no pasaría las guardas» |
+| 77 | ¿Qué forma tiene el cuerpo de un error de la API? Es la decisión D32, el #95, que dejó abierta la pregunta 60 | Un formato propio con un solo campo: `{"code": "deal_reconfirmed"}`. Sin `message`, porque nadie decide con él y el texto lo pone la web a partir del código. Sin `status`, porque ya viaja en la respuesta HTTP. Sin errores por campo, porque la web valida los formularios antes de enviar: todo fallo de validación responde 422 con `{"code": "validation_failed"}`. Los códigos van en `snake_case`, sin prefijos, y no se renombran. El contrato tiene un solo esquema de error. Se descartaron la RFC 9457, que con un solo cliente no aporta nada y se puede adoptar después renombrando `code` a `type`, y el `detail` que FastAPI trae por defecto, que cambia de forma según el error. Un campo nuevo y opcional se añade después sin romper a nadie, como los errores por campo cuando un formulario necesite uno que solo sabe el servidor. Desde el #29, los errores que FastAPI genera solo, el de validación y su `HTTPException`, salen con esta forma | «Me quedo con la 1» |
+| 78 | ¿Se marcan solos los criterios de un ticket cuando se fusiona la PR que los cumple? Salió al revisar la PR #89 | Sí. La descripción de la PR copia cada criterio del ticket tal cual, en una línea `- [x]` si lo cumple. Al fusionarse, un workflow de la CI marca en el ticket cada criterio que coincide letra por letra con uno sin marcar, y comenta en la PR los que no coinciden. No marca nada a ciegas, ni siquiera con `Closes`: un ticket que se cierra con una casilla vacía es el aviso. Vale igual con `Closes #N` que con `Part of #N`. Es un criterio más del #19, porque el workflow es configuración de la CI. La PR #89 se fusiona antes de que exista, y sus criterios del #6 se marcan a mano | «Si un PR cumple checks de criterios, deberían marcarse automáticamente una vez mergeada» y, sobre la propuesta, «sí, apúntalo» |

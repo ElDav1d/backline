@@ -1,0 +1,50 @@
+# Git y las PR
+
+Cómo se trabaja con ramas, commits y PR en este repositorio.
+
+## Un ticket, una rama, una PR
+
+- **Cada ticket se hace en su propia rama y en su propia copia de trabajo,** y termina en una PR contra `main`.
+- **La rama se llama** `ticket/<número>-<resumen-corto>`, en inglés y con guiones.
+- **Antes de empezar, comprueba que el ticket está libre:** lleva la etiqueta `ready-for-agent` y no tiene bloqueos abiertos. Cómo se mira está en `docs/agents/issue-tracker.md`.
+- **Una PR hace lo que pide su ticket y nada más.** Si encuentras otra cosa que arreglar, déjala anotada en un comentario del ticket.
+
+## Lo que un agente no hace nunca
+
+- Fusionar una PR. Solo fusiona David.
+- Empujar a `main`.
+- Forzar un push.
+- Saltarse los hooks de git.
+- Escribir en una carpeta protegida: las especificaciones, la foto del contrato y lo que las vigila, que es la configuración de las pruebas, del lint, de los hooks y de la CI.
+- Leer o escribir un secreto.
+
+Los hooks y la CI impiden todo esto. Si uno te frena, no busques otro camino: es que el cambio no te corresponde.
+
+## Los commits
+
+- **En inglés,** con la forma `tipo(ámbito): resumen`, como los que ya hay en el historial.
+- **Todo commit hecho desde una sesión de agente lleva su línea de coautoría.** Sin ella se rechaza.
+- **Un commit, un cambio que se entiende solo.**
+
+## La PR
+
+- **El título, en inglés,** con la misma forma que un commit.
+- **La descripción enlaza el ticket** con `Closes #<número>`.
+- **Dice qué se ha comprobado y cómo,** criterio a criterio del ticket. Si algo no se ha podido comprobar, lo dice.
+- **Copia cada criterio del ticket tal cual,** en una línea `- [x]` si la PR lo cumple y `- [ ]` si no. Vale igual con `Closes #<número>` que con `Part of #<número>`. Al fusionarse la PR, la CI marca en el ticket los criterios que coinciden letra por letra, y señala en un comentario de la PR los que no coinciden. Lo pone el #19.
+- **En una PR de interfaz,** enseña la captura de cada historia junto a la de la foto del contrato.
+- **No da nada por hecho con la CI en rojo.**
+
+## Cuando el ticket no se puede terminar
+
+- **Si falta la foto del contrato de una pantalla,** haz la parte del servidor y dilo en el ticket. La pantalla va en otro ticket.
+- **Si tras tres intentos las comprobaciones siguen en rojo,** para. Comenta en el ticket qué has intentado y qué falla, y cámbiale la etiqueta a `ready-for-human`.
+- **Si el ticket contradice un ADR, una guía o una especificación,** no elijas tú. Coméntalo y cámbiale la etiqueta a `ready-for-human`.
+
+## Dos tickets a la vez
+
+Los puntos de choque entre tickets que corren en paralelo son las migraciones y el contrato de la API. Solo un ticket con migración está en marcha a la vez, y eso está escrito como bloqueo en el ticket.
+
+**Para lo demás, las sesiones se hablan.** Si tu ticket y otro que está en marcha tocan lo mismo, las dos sesiones se comunican para entregar lo mejor posible, como harían dos equipos distintos de una misma organización. El caso más común son dos pantallas que necesitan el mismo componente UI.
+
+Cómo se comunican dos sesiones está pendiente. Lo fija el lanzador de agentes.
