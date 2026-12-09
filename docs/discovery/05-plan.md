@@ -1563,6 +1563,8 @@ Las decisiones abiertas que no tienen fecha en diciembre van también como ticke
 | D29 | Las pruebas de extremo a extremo antes de fusionar | Antes de que lo use otra persona |
 | D30 | Las condiciones de uso y la política de datos | Antes de que lo use otra persona |
 | D31 | La licencia del repositorio | Sin fecha |
+| D32 | La forma del cuerpo de un error de la API | Antes de lanzar el #29 |
+| D33 | Detectar los cambios de contrato que rompen | Antes de que lo use otra persona |
 
 Además de sus tickets, David revisa y fusiona cada PR de agente. No es un ticket: es continuo.
 
@@ -1580,7 +1582,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 | «Se busca» | Q1 #65, Q2 #67, Q3 #70, Q4 #71 |
 | Trato | T1 #72, T2 #73, T3 #74, T4 #78, T5 #75, T6 #84 |
 | Lo demás | L1 #68, O1 #76, O2 #79, X1 #80, V1 #81, A1 #85, A2 #86 |
-| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17 |
+| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17, D32 #95, D33 #96 |
 
 Lo primero, el martes 8:
 
@@ -1677,3 +1679,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 72 | ¿Qué teléfonos acepta la API del MVP? Salió al revisar la PR #89, al definir los datos de prueba | Solo números españoles. Decisión abierta: qué otros teléfonos se aceptan. Fecha tope: cuando haga falta el primero | «En la API del MVP comenzamos con números españoles, el resto de teléfonos vendrán luego y ya decidiremos cuáles: LRM» |
 | 73 | ¿Qué es un dato de prueba «claramente falso»? Salió al revisar la PR #89 | Se define por tipo de dato. Un correo termina en `@example.test`, un dominio reservado para pruebas. Un nombre de persona, banda o sala es el papel del glosario y una letra, como `Band A`. Un teléfono es cualquier número con la longitud que acepta la API, sin más: se descartó buscarle un rango reservado y ponerle guarda. La CI comprueba los correos y los nombres, como criterio del #94. Las ciudades, las piezas y las fechas no son datos personales y quedan fuera | «Estamos tomándonos demasiadas molestias con los teléfonos, esto es un MVP, usemos números random con la longitud de caracteres necesaria y a correr» |
 | 74 | ¿Qué forma tiene un constructor de datos de prueba: una función con valores por defecto, o una clase con métodos `with_…()`? Salió al revisar la PR #89 | Una clase, la forma de la referencia de David. Cada método dice en lenguaje del dominio lo que la prueba cambia, y devuelve el propio constructor. La cadena termina en `.build()`, que devuelve el objeto del dominio, o en `.save()`, que además lo guarda por el puerto del repositorio. La factoría es otra clase, que da nombre a los casos que se repiten y devuelve el constructor ya preparado. El `.save()` es un añadido de esta sesión, porque aquí no hay ORM que guarde | «La de [la referencia], porque los métodos hablan lenguaje de dominio, me parece más legible» |
+| 75 | ¿Emergen solas las decisiones que esta revisión deja abiertas? | No todas: una línea en el plan no emerge. Se atan las cinco que no tenían nada que las hiciera saltar. La forma del cuerpo de un error es el #95 (D32), que bloquea al #29. Los «pendiente del #21» de la guía son un criterio más del #21. Cómo corren los mutantes del dominio queda anotado en el #56, y revisar el tope de 8 campos, en el #37. Detectar los cambios de contrato que rompen es el #96 (D33). Además, la exención de la guarda de pruebas casi iguales queda anotada en el #71 | «OK, que subagente aten esos cinco» |
