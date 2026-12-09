@@ -1,0 +1,27 @@
+[project]
+name = "api"
+version = "0.0.0"
+requires-python = ">=3.14,<3.15"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.uv]
+required-version = ">=0.13.13,<0.14"
+package = false
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.mypy]
+strict = true
+files = ["."]
+exclude = ['^\.venv/']
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

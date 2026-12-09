@@ -2,7 +2,29 @@
 
 Nombre provisional. Reparte y concreta el equipo compartido de un concierto entre las bandas que tocan esa noche. El plan de construcción está en `docs/discovery/05-plan.md`.
 
-Este fichero es un índice. Los comandos de cada parte los añade el primer ticket del entorno.
+Este fichero es un índice.
+
+## Las partes y sus comandos
+
+| Parte | Carpeta | Dependencias | Comprobarla entera |
+|---|---|---|---|
+| La web | `apps/web/` | pnpm | `pnpm check:web` |
+| El paquete de componentes UI | `packages/ui/` | pnpm | `pnpm check:ui` |
+| La API | `apps/api/` | `uv` | `pnpm check:api` |
+
+- **Se lanzan desde la raíz.** `pnpm check` comprueba las tres. Cada comando ejecuta, en orden, formato, lint, tipos y pruebas, y se para en el primer fallo.
+- **Para empezar en un clon recién hecho:** `nvm use`, `pnpm install` y `pnpm check`. `uv` instala solo el Python y las dependencias de la API la primera vez.
+- **Para arreglar el formato:** `pnpm prettier --write .` dentro de la web o del paquete, y `uv run ruff format` dentro de la API.
+- **Cómo lanzar una sola prueba** está en la guía de pruebas de cada lado.
+
+Las versiones están fijadas, y cada herramienta rechaza otra:
+
+| Herramienta | Versión | Dónde se fija |
+|---|---|---|
+| Node | 24 | `.nvmrc` y `engines` del `package.json` raíz |
+| pnpm | 11.29.0 | `packageManager` del `package.json` raíz |
+| Python | 3.14 | `apps/api/.python-version` y `requires-python` |
+| `uv` | 0.13 | `required-version` de `apps/api/pyproject.toml` |
 
 ## Guías
 
