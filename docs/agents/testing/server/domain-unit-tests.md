@@ -4,9 +4,9 @@ Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código de
 
 Unitarias solo en el dominio. Decidido (D-plan).
 
-## Cuándo sí y cuándo no (P10)
+## Cuándo sí y cuándo no (67)
 
-*Propuesta.* Se escribe una unitaria cuando la respuesta a esta pregunta es sí:
+Decidido (67). La prueba de ruta es la norma. Se escribe una unitaria cuando la respuesta a esta pregunta es sí:
 
 > ¿Cubrir estos casos desde la ruta pediría varias pruebas de ruta casi iguales?
 
@@ -14,6 +14,8 @@ Unitarias solo en el dominio. Decidido (D-plan).
 |---|---|
 | Sí | Una unitaria del dominio, con los casos en una tabla |
 | No | Basta la prueba de ruta |
+
+**«Casi iguales» significa iguales salvo en los valores.** La CI rechaza dos pruebas de un fichero de ruta que quedan idénticas al borrar sus valores, y también `parametrize` en una prueba de ruta: las dos cosas son una tabla del dominio.
 
 La prueba de ruta sigue comprobando un caso de principio a fin. No se repite en una prueba propia lo que ya cubre una fila de la matriz de permisos.
 
@@ -23,8 +25,10 @@ Al reordenar hacia el dominio, cuando aparece la regla con sus bordes. La prueba
 
 ## Qué forma tienen
 
-*Propuesta (P10).*
+Decidido (67). La CI lo comprueba, salvo el nombre.
 
+- Solo importan del dominio: ni casos de uso ni adaptadores.
+- No reciben nada de la preparación común: ni cliente, ni reloj, ni bandeja.
 - Funciones puras, sin preparación: ni base de datos, ni constructores que guarden, ni cliente.
 - Una tabla con `pytest.mark.parametrize`, un borde por fila.
 - Si la regla depende de la hora, llega como argumento. El dominio no pide la hora al sistema.

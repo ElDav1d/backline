@@ -24,8 +24,8 @@ No inventes un comando ni una ruta de carpeta. Si hace falta uno y no está aqu�
 5. Reordenar hacia el dominio
    ↓ (la prueba de ruta no se rompe)
 
-6. Una unitaria del dominio, si la regla tiene muchos bordes
-   ↓ (P10: casos en tabla)
+6. Una tabla unitaria del dominio, si dos pruebas de ruta serían iguales salvo en los valores
+   ↓ (67: casos en tabla)
 
 7. Una prueba de repositorio, solo si su consulta es densa
    ↓ (hoy, el tablón; las consultas de eventos las cubre su especificación)

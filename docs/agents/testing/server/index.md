@@ -57,7 +57,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 | P7 | `assert` a secas; una respuesta pequeña (sin listas y hasta 8 campos en el contrato) se compara entera al menos una vez | Decidido (64) |
 | P8 | Quien escribe, lee después: tras una escritura, una lectura por HTTP o el correo | Decidido (65) |
 | P9 | La sesión sale del flujo real | Decidido (66) |
-| P10 | Unitaria del dominio si la ruta pediría pruebas casi iguales | Propuesta |
+| P10 | La prueba de ruta es la norma; tabla unitaria del dominio solo si dos pruebas de ruta serían iguales salvo en los valores | Decidido (67) |
 | P11 | Ordenar por recorrido, no por capa | Propuesta |
 | P12 | Prueba de repositorio: constructores, consulta, resultado | Propuesta |
 | P13 | La migración no lleva prueba; el contrato se regenera | Propuesta |
