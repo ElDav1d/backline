@@ -23,7 +23,7 @@ Repásala antes de escribir, y otra vez antes de dar la prueba por buena. Entre 
 - [ ] Si la prueba escribe, después lee por HTTP o mira el correo (65)
 - [ ] Un error: estado HTTP y código, nunca el mensaje (60)
 - [ ] Solo miro lo que ve quien llama: respuesta, lectura por HTTP, correo (55)
-- [ ] Datos claramente falsos y correos `example.test` (P14)
+- [ ] Correos `@example.test`, y nombres con el papel y una letra, como `Band A` (73)
 - [ ] Si dos pruebas de ruta serían iguales salvo en los valores, es una tabla unitaria del dominio (67)
 
 ## Lo que no se hace

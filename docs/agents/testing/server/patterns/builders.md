@@ -4,6 +4,18 @@ Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código de
 
 El estado de una prueba se prepara con constructores y factorías. Decidido (56).
 
+## Datos claramente falsos (73)
+
+Decidido (73). La CI comprueba los dos primeros.
+
+| Dato | Regla |
+|---|---|
+| Correo | Termina en `@example.test` |
+| Nombre de persona, banda o sala | El papel del glosario y una letra: `Band A`, `Venue B`, `Supplier C` |
+| Teléfono | Cualquier número con la longitud que acepta la API |
+
+Las ciudades, las piezas y las fechas no son datos personales: una prueba puede decir «Bilbao» o `amp_head`.
+
 ## Cuándo se escribe uno
 
 **Un constructor se escribe la primera vez que una prueba lo necesita, no antes.** Decidido (56).

@@ -59,7 +59,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 | P11 | Carpetas: `routes/<recorrido>/` y `domain/` | Decidido (68 y 69) |
 | P12 | No hay pruebas de repositorio: una consulta se prueba por su ruta | Decidido (69) |
 | P13 | La migración no lleva prueba y la CI la clasifica; el contrato se regenera y la CI etiqueta la PR | Decidido (70) |
-| P14 | Datos de prueba claramente falsos | Propuesta |
+| P14 | Datos claramente falsos: correos `@example.test`, nombres con el papel y una letra, teléfonos cualesquiera | Decidido (73) |
 | P15 | El constructor es una función con valores por defecto, no una clase con métodos `with_…()` | Propuesta |
 
 ## Sin decidir
