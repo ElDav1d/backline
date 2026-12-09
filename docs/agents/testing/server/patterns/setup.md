@@ -40,9 +40,8 @@ Decidido (68). El tipo de prueba arriba, y el recorrido dentro de las rutas. Dó
 |---|---|
 | `routes/<recorrido>/` | Las pruebas de ruta, un fichero por operación: `routes/deal/test_cancel_deal.py` |
 | `domain/` | Las tablas unitarias del dominio |
-| `repositories/` | Las pruebas de repositorio |
 
-El recorrido de una operación es su etiqueta en el contrato OpenAPI, y el fichero se llama como la operación. No es probar por capa: ninguna capa tiene pruebas por obligación.
+El recorrido de una operación es su etiqueta en el contrato OpenAPI, y el fichero se llama como la operación. No es probar por capa: ninguna capa tiene pruebas por obligación. No hay pruebas de repositorio: una consulta se prueba por su ruta (69).
 
 ## Dónde van tus ayudas
 

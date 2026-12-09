@@ -42,7 +42,7 @@ Lo que no se rompe:
 - **El estado se prepara con constructores y factorías.** El constructor monta un objeto del dominio con valores por defecto, la factoría da nombre a los casos que se repiten, y se guarda por el puerto del repositorio. Una prueba nunca escribe SQL.
 - **Solo el correo y el reloj tienen una versión de prueba.** No hay repositorios falsos. Fuera del `conftest.py` raíz no se usa `dependency_overrides`, `monkeypatch` ni `unittest.mock`.
 - **Las reglas con fechas se prueban con el reloj fijado.** El reloj es un puerto: no se usa `freeze_time` ni ninguna librería que pare el reloj del sistema.
-- **Un repositorio tiene pruebas propias solo si su consulta es densa.**
+- **Un repositorio no tiene pruebas propias.** Una consulta se prueba por su ruta. Las tres consultas de eventos las comprueba su especificación.
 - **Cada migración se ensaya de ida y de vuelta.**
 - **Las pruebas son síncronas** y usan el cliente de pruebas del framework. No hay complemento asíncrono.
 - **Las tablas se vacían antes de cada prueba.** Las migraciones se aplican una vez por sesión. No se envuelve una prueba en una transacción.

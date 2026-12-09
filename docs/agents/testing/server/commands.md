@@ -27,17 +27,14 @@ No inventes un comando ni una ruta de carpeta. Si hace falta uno y no está aqu�
 6. Una tabla unitaria del dominio, si dos pruebas de ruta serían iguales salvo en los valores
    ↓ (67: casos en tabla)
 
-7. Una prueba de repositorio, solo si su consulta es densa
-   ↓ (hoy, el tablón; las consultas de eventos las cubre su especificación)
-
-8. Lanzar todas las pruebas y las comprobaciones
+7. Lanzar todas las pruebas y las comprobaciones
    ↓ (en verde, sin desactivar ninguna)
 
-9. Si hay migración: la ensaya la CI. Si cambia el contrato: regenerarlo
+8. Si hay migración: la ensaya la CI. Si cambia el contrato: regenerarlo
    ↓ (P13)
 
-10. La PR
-    (dice si el contrato ha cambiado; ver `docs/agents/git.md`)
+9. La PR
+   (dice si el contrato ha cambiado; ver `docs/agents/git.md`)
 ```
 
 ## Si algo no encaja

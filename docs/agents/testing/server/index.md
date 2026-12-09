@@ -10,7 +10,6 @@ Cada regla lleva su origen. «Decidido» viene del plan (`docs/discovery/05-plan
 |---|---|---|
 | Una operación de la API, como la ve quien llama | Ruta HTTP con `TestClient`, contra PostgreSQL de verdad | [philosophy.md](philosophy.md), [patterns/route-tests.md](patterns/route-tests.md) |
 | Una regla del dominio con muchos bordes | Pruebas unitarias puras, en tabla | [domain-unit-tests.md](domain-unit-tests.md) |
-| Una consulta densa de un repositorio: hoy, el listado del tablón | Constructores, la consulta y lo que devuelve | [patterns/repository-tests.md](patterns/repository-tests.md) |
 | Un plazo | El reloj de prueba | [patterns/dates.md](patterns/dates.md) |
 | Un correo | La bandeja de salida de prueba | [patterns/email.md](patterns/email.md) |
 | Una migración o el contrato | Lo ensaya la CI | [migrations-and-contract.md](migrations-and-contract.md) |
@@ -30,7 +29,6 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 | [patterns/route-tests.md](patterns/route-tests.md) | La prueba de ruta, el error y la sesión |
 | [patterns/dates.md](patterns/dates.md) | El reloj |
 | [patterns/email.md](patterns/email.md) | El correo |
-| [patterns/repository-tests.md](patterns/repository-tests.md) | Cuándo y cómo se prueba un repositorio |
 | [domain-unit-tests.md](domain-unit-tests.md) | Cuándo y cómo, en el dominio |
 | [migrations-and-contract.md](migrations-and-contract.md) | Migraciones y contrato guardado |
 | [checklist.md](checklist.md) | La lista de antes de escribir |
@@ -58,8 +56,8 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 | P8 | Quien escribe, lee después: tras una escritura, una lectura por HTTP o el correo | Decidido (65) |
 | P9 | La sesión sale del flujo real | Decidido (66) |
 | P10 | La prueba de ruta es la norma; tabla unitaria del dominio solo si dos pruebas de ruta serían iguales salvo en los valores | Decidido (67) |
-| P11 | Carpetas: `routes/<recorrido>/`, `domain/` y `repositories/` | Decidido (68) |
-| P12 | Prueba de repositorio: constructores, consulta, resultado | Propuesta |
+| P11 | Carpetas: `routes/<recorrido>/` y `domain/` | Decidido (68 y 69) |
+| P12 | No hay pruebas de repositorio: una consulta se prueba por su ruta | Decidido (69) |
 | P13 | La migración no lleva prueba; el contrato se regenera | Propuesta |
 | P14 | Datos de prueba claramente falsos | Propuesta |
 | P15 | El constructor es una función con valores por defecto, no una clase con métodos `with_…()` | Propuesta |
