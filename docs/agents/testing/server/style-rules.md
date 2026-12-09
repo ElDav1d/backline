@@ -1,6 +1,6 @@
 # Reglas de estilo
 
-De la P1 a la P7 están decididas (preguntas 62 a 64 del plan). La P8 es una propuesta de la sesión que encargó la guía, y David aún no la ha aceptado.
+Las ocho están decididas (preguntas 62 a 65 del plan).
 
 Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código del servidor.
 
@@ -15,7 +15,7 @@ Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código de
 | P5 | **Valores esperados a mano.** No se importa una constante del dominio para comparar | Si la constante cambia por error, la prueba lo ve |
 | P6 | **Comentarios solo para el porqué, y concisos** | El qué ya lo dice el código |
 | P7 | **`assert` a secas.** Una respuesta pequeña se compara entera al menos en una prueba de su fichero; en una grande, los campos por su nombre | Un fallo enseña la diferencia |
-| P8 | **Se comprueba el efecto, no solo el estado:** el cuerpo o una lectura posterior | Una prueba que solo mira el estado pasa sin que nada funcione |
+| P8 | **Quien escribe, lee después.** Una prueba que llama a una ruta de escritura hace después una lectura por HTTP o mira el correo que salió | Una prueba que solo mira el estado pasa sin que nada funcione |
 
 ## Qué es una respuesta pequeña (64)
 
@@ -59,5 +59,5 @@ El campo `code` es ilustrativo: la forma del cuerpo del error está sin decidir.
 [ ] Valores esperados escritos a mano
 [ ] Sin comentarios que digan qué hace el código; los del porqué, concisos
 [ ] assert a secas; si la respuesta es pequeña, una prueba del fichero la compara entera
-[ ] Compruebo el efecto, no solo el código de estado
+[ ] Si la prueba escribe, después lee por HTTP o mira el correo
 ```

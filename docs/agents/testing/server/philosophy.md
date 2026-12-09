@@ -49,7 +49,7 @@ No se prueban PostgreSQL, FastAPI ni las librerías. Se prueban nuestras decisio
 | El reloj | Sí: reloj de prueba |
 | PostgreSQL | No. Una base de verdad |
 | Nuestros módulos (casos de uso, dominio, repositorios) | No. Se usan de verdad |
-| La identidad | No. Se entra por el flujo real (P9, propuesta) |
+| La identidad | No. Se entra por el flujo real (66) |
 
 No hay repositorios falsos. Solo el correo y el reloj tienen versión de prueba.
 

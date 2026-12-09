@@ -4,9 +4,9 @@ Los nombres, rutas y campos de los ejemplos son ilustrativos: todavía no hay c�
 
 La prueba de ruta entra por HTTP contra PostgreSQL de verdad y comprueba lo que ve quien llama. Decidido (55).
 
-## La sesión (P9)
+## La sesión (66)
 
-*Propuesta.* La sesión se consigue por el flujo real, con una función de ayuda (`sign_in`, ilustrativa). Pide el acceso, lee el código en la bandeja de salida y lo comprueba.
+Decidido (66). La sesión se consigue por el flujo real, con una función de ayuda (`sign_in`, ilustrativa). Pide el acceso, lee el código en la bandeja de salida y lo comprueba.
 
 No se falsifica la cookie ni se sustituye la dependencia de identidad.
 
@@ -65,14 +65,18 @@ La forma exacta del cuerpo del error está sin decidir (fecha tope: antes del #2
 assert cancelled.json()["message"] == "The deal is already reconfirmed"
 ```
 
-## El efecto (P8)
+## Quien escribe, lee después (65)
 
-*Propuesta.* Toda prueba de ruta comprueba el efecto, no solo el código de estado: el cuerpo, o una lectura posterior. Una prueba que solo mira el estado pasa sin que nada funcione.
+Decidido (65). Una prueba que llama a una ruta de escritura (`post`, `put`, `patch` o `delete`) hace después una lectura por HTTP o mira el correo que salió. Una prueba que solo mira el estado pasa sin que nada funcione.
 
-Un rechazo también tiene efecto: la lectura posterior enseña que nada cambió.
+- **Si la escritura sale bien,** la lectura enseña que el cambio se guardó.
+- **Si se rechaza,** la lectura enseña que nada cambió.
+- **Una lectura no necesita más:** su cuerpo ya es el efecto.
+
+Lo vigila la CI. Si el único efecto de tu operación no se lee por HTTP ni sale por correo, déjalo comentado en el ticket con `ready-for-human`.
 
 ## Lo que no se hace
 
 - Mirar una tabla (55).
 - Importar un repositorio o el controlador de la base de datos (61).
-- Sustituir la dependencia de identidad (P9).
+- Sustituir la dependencia de identidad (66).

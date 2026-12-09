@@ -7,7 +7,7 @@ Repásala antes de escribir, y otra vez antes de dar la prueba por buena. Entre 
 - [ ] Parto de un criterio del ticket y escribo la prueba antes que el código, en rojo (D-plan)
 - [ ] Entro por la ruta HTTP, contra PostgreSQL de verdad (D-plan)
 - [ ] El estado lo preparo con constructores y factorías, y solo escribo el constructor que esta prueba necesita (56)
-- [ ] La sesión la consigo con `sign_in`, por el flujo real (P9)
+- [ ] La sesión la consigo con `sign_in`, por el flujo real (66)
 - [ ] Si fijo o adelanto la hora, uso el reloj de prueba (57)
 - [ ] Si me falta algo en el `conftest.py` raíz, lo comento en el ticket con `ready-for-human` (61)
 
@@ -20,7 +20,7 @@ Repásala antes de escribir, y otra vez antes de dar la prueba por buena. Entre 
 - [ ] Valores esperados a mano (63)
 - [ ] Comentarios solo para el porqué, y concisos (63)
 - [ ] `assert` a secas. Si la respuesta es pequeña, una prueba de su fichero compara el cuerpo entero (64)
-- [ ] Compruebo el efecto, no solo el estado (P8)
+- [ ] Si la prueba escribe, después lee por HTTP o mira el correo (65)
 - [ ] Un error: estado HTTP y código, nunca el mensaje (60)
 - [ ] Solo miro lo que ve quien llama: respuesta, lectura por HTTP, correo (55)
 - [ ] Datos claramente falsos y correos `example.test` (P14)
