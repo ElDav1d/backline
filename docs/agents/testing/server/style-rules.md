@@ -1,6 +1,6 @@
 # Reglas de estilo
 
-Todas estas reglas son propuestas de la sesión que encargó la guía. David aún no las ha aceptado. Origen de cada una: *Propuesta.*
+La P1 está decidida (pregunta 62 del plan). Las demás son propuestas de la sesión que encargó la guía, y David aún no las ha aceptado.
 
 Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código del servidor.
 
@@ -8,7 +8,7 @@ Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código de
 
 | # | Regla | Por qué |
 |---|---|---|
-| P1 | **Funciones sueltas, sin clases.** Sin `class Test…` | Es la regla «sin `describe()`» de la web llevada a pytest |
+| P1 | **Funciones sueltas, sin clases.** Sin `class Test…`. Un fichero por operación | Es la regla «sin `describe()`» de la web llevada a pytest |
 | P2 | **El nombre dice el estado HTTP y la condición.** Una unitaria del dominio dice la regla | El fallo se lee sin abrir la prueba |
 | P3 | **Tres partes: preparar, actuar y comprobar,** separadas por una línea en blanco | Se ve qué es cada cosa |
 | P4 | **Un comportamiento por prueba** | Un fallo señala una sola causa |

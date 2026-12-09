@@ -13,7 +13,7 @@ Repásala antes de escribir, y otra vez antes de dar la prueba por buena. Entre 
 
 ## La prueba
 
-- [ ] Función suelta, sin clase (P1)
+- [ ] Función suelta, sin clase, en el fichero de su operación (62)
 - [ ] Nombre con el estado HTTP y la condición (P2)
 - [ ] Preparar, actuar y comprobar, separados por una línea en blanco (P3)
 - [ ] Un comportamiento (P4)

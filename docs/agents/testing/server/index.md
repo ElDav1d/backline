@@ -48,7 +48,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 | 59 | Migraciones una vez por sesión, tablas vacías antes de cada prueba, sin transacción, sin paralelo | Decidido |
 | 60 | Estado HTTP y código estable, nunca el mensaje | Decidido |
 | 61 | Un solo `conftest.py`, protegido; la CI rechaza dobles fuera de él | Decidido |
-| P1 | Funciones sueltas, sin clases | Propuesta |
+| P1 | Funciones sueltas, sin clases, con un fichero por operación | Decidido (62) |
 | P2 | El nombre dice el estado y la condición | Propuesta |
 | P3 | Preparar, actuar y comprobar, con línea en blanco | Propuesta |
 | P4 | Un comportamiento por prueba | Propuesta |
