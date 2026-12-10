@@ -24,6 +24,11 @@ const HOOKS = join(import.meta.dirname, '..')
 const SESSION_VARIABLES =
   /^(CLAUDECODE|CLAUDE_CODE_CHILD_SESSION|CLAUDE_JOB_DIR|CLAUDE_CODE_REMOTE|BACKLINE_.*|GIT_.*)$/
 
+const temporary: string[] = []
+process.on('exit', () => {
+  for (const folder of temporary) rmSync(folder, { recursive: true, force: true })
+})
+
 export const BACKGROUND: SessionKind = { CLAUDE_JOB_DIR: '/tmp/job' }
 export const FOREGROUND: SessionKind = {}
 
@@ -69,7 +74,7 @@ export function executable(root: string, path: string, script: string): void {
 // main holds `filesOnMain`.
 export function workingCopy(filesOnMain: Record<string, string> = {}): string {
   const base = realpathSync(mkdtempSync(join(tmpdir(), 'backline-guards-')))
-  process.on('exit', () => rmSync(base, { recursive: true, force: true }))
+  temporary.push(base)
   const root = join(base, 'work')
   git(base, 'init', '--quiet', '--bare', '--initial-branch=main', 'remote.git')
   git(base, 'clone', '--quiet', 'remote.git', 'work')

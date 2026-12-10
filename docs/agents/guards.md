@@ -1,6 +1,6 @@
-# Las salvaguardas locales
+# Las salvaguardas
 
-Qué frena a un agente en su máquina, antes de que la CI diga la última palabra. El razonamiento está en `docs/discovery/05-plan.md`, sección «Las salvaguardas, en capas».
+Qué frena a un agente en su máquina, y qué le dice después la CI, que tiene la última palabra. El razonamiento está en `docs/discovery/05-plan.md`, sección «Las salvaguardas, en capas».
 
 ## Las capas
 
@@ -10,12 +10,14 @@ Qué frena a un agente en su máquina, antes de que la CI diga la última palabr
 | Al editar | Después de cada fichero editado | Formato y lint de ese fichero. Avisa solo de los problemas que no estaban tras la edición anterior del mismo fichero | `.claude/hooks/post-tool-use.ts` |
 | Al terminar | Cuando una sesión de fondo da su turno por terminado | Lanza `pnpm check:<parte>` de cada parte tocada y mira que no haya cambiado ninguna ruta protegida. En rojo, no deja parar | `.claude/hooks/stop.ts` |
 | Al hacer commit | En cada commit | Exige la línea de coautoría si el commit sale de una sesión de agente | `.githooks/commit-msg` |
+| En la CI | En cada PR | Lanza la comprobación de cada parte que la PR toca. Con la copia de `main`, mira que la PR no cambie una ruta protegida fuera de su tipo de ticket y que no deje ninguna prueba desactivada | `.github/workflows/` y `.github/scripts/` |
+| Al fusionar | Cuando David fusiona una PR | Marca en el ticket los criterios que la PR trae marcados | `.github/workflows/criteria.yml` |
 
 - **Los hooks de Claude Code se cargan solos** desde `.claude/settings.json`, también en una sesión en la nube.
 - **El hook de git lo instala `pnpm install`** en un clon recién hecho. En un clon que ya estaba instalado, `pnpm run prepare`. Queda en la carpeta de git que comparten todas las copias de trabajo, y desde ahí llama al `.githooks/commit-msg` de la copia donde se hace el commit.
 - **Funcionan en cualquier copia de trabajo,** no solo en la carpeta principal.
 - **Están escritos en TypeScript,** y Node 24 los ejecuta tal cual, sin compilar. Por eso solo llevan sintaxis que se borra: ni `enum` ni `namespace`, y los `import` con su extensión `.ts`.
-- **Se comprueban con `pnpm check:guards`:** primero los tipos, con `tsc --noEmit` y el `tsconfig.json` de la raíz, y después las pruebas. Hay un intento probado de cada negativa.
+- **Se comprueban con `pnpm check:guards`,** ellos y los scripts de la CI: primero los tipos, con `tsc --noEmit` y el `tsconfig.json` de la raíz, y después las pruebas. Hay un intento probado de cada negativa.
 - **No pasan por ESLint ni por Prettier.** `tsc` hace de lint, con los avisos de variables y parámetros sin usar y de funciones que no devuelven en todos los caminos (pregunta 88 del plan).
 
 ## Primer plano y fondo
@@ -34,12 +36,12 @@ En una sesión de primer plano David está delante. Las negativas, el aviso al e
 
 La lista está en `.claude/hooks/lib/protected.ts`.
 
-| Qué | Rutas | Quién las escribe de fondo |
-|---|---|---|
-| Las especificaciones | `specs/` | Nadie |
-| La foto del contrato | `contract-photo/` | Nadie |
-| El interruptor | `.claude/guard-switch.json` | Nadie |
-| La configuración que vigila: los hooks, la CI, el formato, el lint y las pruebas | `.claude/settings.json`, `.claude/hooks/`, `.githooks/`, `.github/` y los ficheros de configuración de Prettier, ESLint, ruff, Vitest y pytest | Solo una sesión con permiso, y con el interruptor abierto |
+| Qué | Rutas | Quién las escribe de fondo | Qué PR las cambia |
+|---|---|---|---|
+| Las especificaciones | `specs/` | Nadie | La de un ticket «Especificación:» |
+| La foto del contrato | `contract-photo/` | Nadie | La de un ticket «Diseño:» |
+| El interruptor | `.claude/guard-switch.json` | Nadie | Una que no toca ningún otro fichero |
+| La configuración que vigila: los hooks, la CI, el formato, el lint y las pruebas | `.claude/settings.json`, `.claude/hooks/`, `.githooks/`, `.github/` y los ficheros de configuración de Prettier, ESLint, ruff, Vitest y pytest | Solo una sesión con permiso, y con el interruptor abierto | La de un ticket «Entorno:» o «Esqueleto:» |
 
 - **Una ruta queda protegida desde que existe en `main`.** El ticket que la crea puede crearla.
 - **El permiso lo da quien lanza la sesión,** con `BACKLINE_GUARDS=1`, y solo a un ticket titulado «Entorno:» o «Esqueleto:». Un agente no puede dárselo: las variables de su sesión no se cambian desde dentro, y el hook niega la orden que lo intenta.
@@ -65,8 +67,29 @@ Cada vez que intenta terminar en rojo recibe lo que falla y sigue trabajando. Al
 
 El número del ticket sale del nombre de la rama, `ticket/<número>-…`.
 
+## La CI
+
+Son tres workflows, en `.github/workflows/`. Sus scripts están en `.github/scripts/`, escritos como los hooks y probados con ellos.
+
+| Workflow | Cuándo corre | Qué hace |
+|---|---|---|
+| `ci.yml` | En cada PR, con el código de la PR | Lanza `pnpm check:<parte>` de cada parte que la PR toca, y de ninguna otra |
+| `pr-rules.yml` | En cada PR, con la copia de `main` | Falla si la PR cambia una ruta protegida fuera de su tipo de ticket, o si deja una prueba desactivada. Dice qué fichero y por qué |
+| `criteria.yml` | Al fusionarse una PR | Marca en el ticket cada criterio que la descripción trae como `- [x]` y que coincide letra por letra con uno sin marcar. Los que no coinciden con ninguno los lista en un comentario de la PR |
+
+- **`main` exige dos comprobaciones en verde:** `ci` y `pr-rules`.
+- **Qué rutas tocan cada parte** lo dice `.claude/hooks/lib/parts.ts`. Es la misma tabla que lee el freno al terminar. La CI, las versiones fijadas y las dependencias tocan todas las partes, y el paquete de componentes UI toca también la web, que lo usa.
+- **La API se comprueba con su `uv.lock` tal cual.** Si no está al día con el `pyproject.toml`, la CI falla en vez de rehacerlo: se arregla con `uv lock`.
+- **El tipo de una PR lo dice el ticket que enlaza,** con `Closes #<número>` o `Part of #<número>`, por cómo empieza su título (pregunta 91 del plan). El nombre de la rama no cuenta: lo pone el propio agente. Una PR que no enlaza ningún ticket no cambia ninguna ruta protegida.
+- **El interruptor no tiene ticket.** Lo cambia una PR que no toca ningún otro fichero, para que no vaya escondido en otra.
+- **`pr-rules.yml` corre con la copia de `main`** del workflow, de sus scripts y de la lista de rutas. Una PR que los cambia se juzga con los de antes. El código de la PR se lee con git y no se ejecuta nunca.
+- **Una prueba desactivada** es una saltada, una pendiente, una marcada como fallo esperado o una enfocada, que deja fuera a las demás: `it.skip`, `it.todo`, `it.fails`, `it.only`, `@pytest.mark.skip`, `@pytest.mark.xfail` y sus variantes. Se mira el árbol entero de la PR: se empieza en cero y se sigue en cero.
+- **Un aviso del lint hace fallar la comprobación de su parte.** ESLint corre con `--max-warnings 0`, y ni ruff ni mypy distinguen un aviso de un error.
+- **Las acciones de GitHub van fijadas por su commit,** con la versión en un comentario.
+
 ## Lo que estas capas no cubren
 
 - **La configuración de los tipos no está en la lista:** el plan protege la de las pruebas, el lint, los hooks y la CI.
 - **Los scripts `check` tampoco:** viven en los `package.json`, donde un agente tiene que poder añadir dependencias.
+- **Una PR que enlaza un ticket que no es el suyo:** la CI se fía del enlace. Lo ve David al revisar.
 - **Un agente que quiera hacer trampa a propósito** tiene la misma cuenta de GitHub que David. Estas capas frenan el atajo de un agente atascado, no un ataque. Lo que manda es la CI, que corre con la copia de `main`, y la revisión de David al fusionar.

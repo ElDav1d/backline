@@ -18,6 +18,7 @@
     ]
   },
   "include": [
-    ".claude/hooks"
+    ".claude/hooks",
+    ".github/scripts"
   ]
 }

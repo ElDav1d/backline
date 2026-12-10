@@ -139,6 +139,16 @@ describe('when a background agent says it has finished', () => {
     assert.match(reason, /eslint\.config\.js.+protegido/)
   })
 
+  it('sees a protected path whose name has a letter outside ASCII', () => {
+    const specification = 'specs/permisos-por-año.csv'
+    const root = workingCopy({ [specification]: '' })
+    write(root, specification, 'changed\n')
+
+    const reason = reasonOf(session(root).stop())
+
+    assert.match(reason, /año\.csv.+protegido/)
+  })
+
   it('at the third failed attempt writes it down in the ticket and hands it to David', () => {
     const root = workingCopyThatTouched('apps/web/src/page.ts')
     const agent = session(root)
