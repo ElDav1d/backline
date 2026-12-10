@@ -1,0 +1,175 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { join } from 'node:path'
+import { describe, it } from 'node:test'
+import {
+  BACKGROUND,
+  FOREGROUND,
+  environment,
+  executable,
+  git,
+  readLines,
+  runHook,
+  workingCopy,
+  write,
+} from './helpers.mjs'
+
+const LINT_CONFIG = 'apps/web/eslint.config.js'
+
+// Stand-ins for pnpm and gh. Each one writes down how it was called, and pnpm
+// fails the checks that `failing.json` names.
+const PNPM = `const fs = require('node:fs')
+const script = process.argv[2]
+fs.appendFileSync(process.env.CHECKS_RUN, script + '\\n')
+if (JSON.parse(fs.readFileSync(process.env.FAILING, 'utf8')).includes(script)) {
+  console.log('1 test failed in ' + script)
+  process.exit(1)
+}`
+const GH = `require('node:fs').appendFileSync(process.env.GH_CALLS, JSON.stringify(process.argv.slice(2)) + '\\n')`
+
+function workingCopyThatTouched(...paths) {
+  const root = workingCopy({ [LINT_CONFIG]: '' })
+  executable(root, '../bin/pnpm', PNPM)
+  executable(root, '../bin/gh', GH)
+  for (const path of paths) write(root, path, 'changed\n')
+  return root
+}
+
+function session(root, kind = BACKGROUND) {
+  const sessionId = randomUUID()
+  const checksRun = join(root, '../checks-run')
+  const ghCalls = join(root, '../gh-calls')
+  const env = {
+    ...environment(kind),
+    CHECKS_RUN: checksRun,
+    FAILING: join(root, '../failing.json'),
+    GH_CALLS: ghCalls,
+    PATH: `${join(root, '../bin')}:${process.env.PATH}`,
+  }
+  return {
+    checksRun: () => readLines(checksRun),
+    ghCalls: () => readLines(ghCalls).map((line) => JSON.parse(line)),
+    stop(failing = []) {
+      write(root, '../failing.json', JSON.stringify(failing))
+      const result = runHook(
+        'stop.mjs',
+        { session_id: sessionId, cwd: root },
+        env,
+      )
+      return result.stdout ? JSON.parse(result.stdout) : { decision: 'allow' }
+    },
+  }
+}
+
+describe('when a background agent says it has finished', () => {
+  it('lets it stop when the checks of the part it touched pass', () => {
+    const root = workingCopyThatTouched('apps/web/src/page.ts')
+    const agent = session(root)
+
+    const answer = agent.stop()
+
+    assert.equal(answer.decision, 'allow')
+    assert.deepEqual(agent.checksRun(), ['check:web'])
+  })
+
+  it('counts a committed change as touching its part', () => {
+    const root = workingCopyThatTouched('apps/api/src/route.py')
+    git(root, 'add', '--all')
+    git(root, 'commit', '--quiet', '--message', 'route')
+    const agent = session(root)
+
+    agent.stop()
+
+    assert.deepEqual(agent.checksRun(), ['check:api'])
+  })
+
+  it('runs no check when it touched no part', () => {
+    const root = workingCopyThatTouched('docs/notes.md')
+    const agent = session(root)
+
+    const answer = agent.stop()
+
+    assert.equal(answer.decision, 'allow')
+    assert.deepEqual(agent.checksRun(), [])
+  })
+
+  it('does not let it stop while a check fails, and shows why', () => {
+    const root = workingCopyThatTouched('apps/web/src/page.ts')
+
+    const answer = session(root).stop(['check:web'])
+
+    assert.equal(answer.decision, 'block')
+    assert.match(answer.reason, /pnpm check:web/)
+    assert.match(answer.reason, /1 test failed in check:web/)
+    assert.match(answer.reason, /intento 1 de 3/)
+  })
+
+  it('does not let it stop when it changed a protected path through the shell', () => {
+    const root = workingCopyThatTouched(LINT_CONFIG)
+
+    const answer = session(root).stop()
+
+    assert.equal(answer.decision, 'block')
+    assert.match(answer.reason, /eslint\.config\.js.+protegido/)
+  })
+
+  it('at the third failed attempt writes it down in the ticket and hands it to David', () => {
+    const root = workingCopyThatTouched('apps/web/src/page.ts')
+    const agent = session(root)
+    agent.stop(['check:web'])
+    agent.stop(['check:web'])
+
+    const answer = agent.stop(['check:web'])
+
+    assert.equal(answer.decision, 'allow')
+    const [comment, label] = agent.ghCalls()
+    assert.deepEqual(comment.slice(0, 4), ['issue', 'comment', '7', '--body'])
+    assert.match(comment[4], /atascado/)
+    assert.match(comment[4], /1 test failed in check:web/)
+    assert.deepEqual(label, [
+      'issue',
+      'edit',
+      '7',
+      '--add-label',
+      'agent-stuck',
+      '--remove-label',
+      'ready-for-agent',
+    ])
+  })
+
+  it('does not write in the ticket again once it has handed it over', () => {
+    const root = workingCopyThatTouched('apps/web/src/page.ts')
+    const agent = session(root)
+    agent.stop(['check:web'])
+    agent.stop(['check:web'])
+    agent.stop(['check:web'])
+
+    agent.stop(['check:web'])
+
+    assert.equal(agent.ghCalls().length, 2)
+  })
+
+  it('starts counting again after the checks pass', () => {
+    const root = workingCopyThatTouched('apps/web/src/page.ts')
+    const agent = session(root)
+    agent.stop(['check:web'])
+    agent.stop(['check:web'])
+    agent.stop()
+
+    const answer = agent.stop(['check:web'])
+
+    assert.match(answer.reason, /intento 1 de 3/)
+  })
+})
+
+describe('when a foreground agent ends its turn', () => {
+  it('lets it stop with failing checks, without running them', () => {
+    const root = workingCopyThatTouched('apps/web/src/page.ts')
+    const agent = session(root, FOREGROUND)
+
+    const answer = agent.stop(['check:web'])
+
+    assert.equal(answer.decision, 'allow')
+    assert.deepEqual(agent.checksRun(), [])
+  })
+})

@@ -7,9 +7,11 @@
     "pnpm": ">=11.29 <12"
   },
   "scripts": {
-    "check": "pnpm check:web && pnpm check:ui && pnpm check:api",
+    "prepare": "git config core.hooksPath .githooks",
+    "check": "pnpm check:web && pnpm check:ui && pnpm check:api && pnpm check:guards",
     "check:web": "pnpm --filter web check",
     "check:ui": "pnpm --filter ui check",
-    "check:api": "cd apps/api && uv run ruff format --check && uv run ruff check && uv run mypy && uv run pytest"
+    "check:api": "cd apps/api && uv run ruff format --check && uv run ruff check && uv run mypy && uv run pytest",
+    "check:guards": "node --test \".claude/hooks/test/*.test.mjs\""
   }
 }

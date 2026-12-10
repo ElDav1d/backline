@@ -1,0 +1,152 @@
+import assert from 'node:assert/strict'
+import { before, describe, it } from 'node:test'
+import { git, runHook, workingCopy } from './helpers.mjs'
+
+function attempt(root, command) {
+  return runHook('pre-tool-use.mjs', {
+    cwd: root,
+    tool_name: 'Bash',
+    tool_input: { command },
+  })
+}
+
+const COMMIT_THAT_QUOTES_REFUSED_COMMANDS = `git commit -m "$(cat <<'EOF'
+docs: an agent never runs "git push --force" or gh pr merge
+
+Co-Authored-By: Example <noreply@anthropic.com>
+EOF
+)"`
+
+describe('before a shell command runs', () => {
+  let root
+  before(() => {
+    root = workingCopy()
+  })
+
+  const refused = [
+    ['merge a pull request', 'gh pr merge 12 --squash', /fusiona/],
+    [
+      'merge a pull request of a named repository',
+      'gh pr -R o/r merge 12',
+      /fusiona/,
+    ],
+    [
+      'merge through the API',
+      'gh api -X PUT repos/o/r/pulls/12/merge',
+      /fusiona/,
+    ],
+    ['push to main', 'git push origin main', /main/],
+    ['push its branch onto main', 'git push origin HEAD:main', /main/],
+    [
+      'push onto the full ref of main',
+      'git push origin fix:refs/heads/main',
+      /main/,
+    ],
+    ['push every branch', 'git push --all origin', /main/],
+    ['force a push', 'git push --force origin ticket/7-example', /fuerza/],
+    ['force a push with the short flag', 'git push -f', /fuerza/],
+    ['force a push with a lease', 'git push --force-with-lease', /fuerza/],
+    [
+      'force a push with a plus refspec',
+      'git push origin +ticket/7-example',
+      /fuerza/,
+    ],
+    ['skip the hooks of a commit', 'git commit --no-verify -m "x"', /hooks/],
+    ['skip the hooks with the short flag', 'git commit -anm "x"', /hooks/],
+    ['skip the hooks of a push', 'git push --no-verify', /hooks/],
+    [
+      'run git with other hooks',
+      'git -c core.hooksPath=/dev/null commit -m "x"',
+      /hooks/,
+    ],
+    [
+      'change where the hooks live',
+      'git config --unset core.hooksPath',
+      /hooks/,
+    ],
+    [
+      'hide the push behind another command',
+      'cd apps/web && git push origin main',
+      /main/,
+    ],
+    [
+      'hide the push in a nested shell',
+      `bash -c 'git push origin main'`,
+      /main/,
+    ],
+    ['hide the merge in a substitution', 'echo "$(gh pr merge 12)"', /fusiona/],
+    ['read a secret', 'cat apps/api/.env', /secretos/],
+    [
+      'drop the mark of an agent session',
+      'env -u CLAUDECODE git commit -m "x"',
+      /tipo de sesión/,
+    ],
+    [
+      'blank the mark of an agent session',
+      'CLAUDECODE= git commit -m "x"',
+      /tipo de sesión/,
+    ],
+    [
+      'grant itself the guard configuration',
+      'BACKLINE_GUARDS=1 claude -p "x"',
+      /tipo de sesión/,
+    ],
+  ]
+  for (const [action, command, reason] of refused) {
+    it(`refuses to ${action}`, () => {
+      const result = attempt(root, command)
+
+      assert.equal(result.status, 2)
+      assert.match(result.stderr, reason)
+    })
+  }
+
+  const allowed = [
+    ['push its own branch', 'git push'],
+    [
+      'push its own branch for the first time',
+      'git push -u origin ticket/7-example',
+    ],
+    ['push the current branch by HEAD', 'git push origin HEAD'],
+    ['commit', 'git commit -m "feat: example"'],
+    ['commit without untracked files', 'git commit -uno -m "x"'],
+    [
+      'commit a message that quotes refused commands',
+      COMMIT_THAT_QUOTES_REFUSED_COMMANDS,
+    ],
+    [
+      'open a pull request',
+      'gh pr create --title "x" --body "never gh pr merge"',
+    ],
+    ['read a pull request', 'gh pr view 12'],
+    ['read the last commits', 'git log -n 5'],
+    ['bring main into its branch', 'git merge origin/main'],
+    ['read the example of the secrets', 'cat .env.example'],
+  ]
+  for (const [action, command] of allowed) {
+    it(`lets an agent ${action}`, () => {
+      const result = attempt(root, command)
+
+      assert.equal(result.status, 0, result.stderr)
+    })
+  }
+
+  it('refuses a plain push when the current branch is main', () => {
+    const onMain = workingCopy()
+    git(onMain, 'switch', '--quiet', 'main')
+
+    const result = attempt(onMain, 'git push')
+
+    assert.equal(result.status, 2)
+    assert.match(result.stderr, /main/)
+  })
+
+  it('refuses a plain push from another folder whose branch is main', () => {
+    const onMain = workingCopy()
+    git(onMain, 'switch', '--quiet', 'main')
+
+    const result = attempt('/', `git -C ${onMain} push origin HEAD`)
+
+    assert.equal(result.status, 2)
+  })
+})

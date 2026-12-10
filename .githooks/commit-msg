@@ -1,0 +1,12 @@
+#!/bin/sh
+# Every commit made from an agent session carries its co-author line. Without
+# it the commit is refused, so a commit that lacks the line came from a
+# terminal where no agent was running.
+
+if [ "$CLAUDECODE" = "1" ] || [ "$CLAUDE_CODE_CHILD_SESSION" = "1" ]; then
+  if ! grep -qiE '^Co-Authored-By: .+ <noreply@anthropic\.com>$' "$1"; then
+    echo "Este commit sale de una sesión de agente y no lleva su línea de coautoría." >&2
+    echo "Añade al final del mensaje: Co-Authored-By: <modelo> <noreply@anthropic.com>" >&2
+    exit 1
+  fi
+fi
