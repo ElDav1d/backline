@@ -9,7 +9,9 @@ import {
   secondWorkingCopy,
   workingCopy,
   write,
-} from './helpers.mjs'
+  type HookResult,
+  type SessionKind,
+} from './helpers.ts'
 
 const SWITCH = '.claude/guard-switch.json'
 const OPEN = JSON.stringify({ open: true })
@@ -17,23 +19,28 @@ const CLOSED = JSON.stringify({ open: false })
 const LINT_CONFIG = 'apps/web/eslint.config.js'
 const SPECIFICATION = 'specs/permissions.csv'
 const ON_MAIN = { [LINT_CONFIG]: '', [SPECIFICATION]: '', [SWITCH]: OPEN }
-const GRANTED = { ...BACKGROUND, BACKLINE_GUARDS: '1' }
+const GRANTED: SessionKind = { ...BACKGROUND, BACKLINE_GUARDS: '1' }
 
-function attemptToWrite(root, path, kind, tool = 'Write') {
+function attemptToWrite(
+  root: string,
+  path: string,
+  kind: SessionKind,
+  tool: 'Write' | 'Edit' | 'Read' = 'Write',
+): HookResult {
   return runHook(
-    'pre-tool-use.mjs',
+    'pre-tool-use.ts',
     { cwd: root, tool_name: tool, tool_input: { file_path: join(root, path) } },
     environment(kind),
   )
 }
 
 describe('before a session writes a file', () => {
-  let root
+  let root: string
   before(() => {
     root = workingCopy(ON_MAIN)
   })
 
-  const backgrounds = [
+  const backgrounds: [description: string, kind: SessionKind][] = [
     ['started in the background', BACKGROUND],
     ['running in the cloud', { CLAUDE_CODE_REMOTE: 'true' }],
     ['marked by the launcher', { BACKLINE_BACKGROUND: '1' }],

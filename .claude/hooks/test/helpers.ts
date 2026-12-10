@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import {
   mkdirSync,
   mkdtempSync,
@@ -9,17 +10,25 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { randomUUID } from 'node:crypto'
+
+// The variables that make a session of one kind: background, granted, agent.
+export type SessionKind = Record<string, string>
+
+export interface HookResult {
+  status: number | null
+  stdout: string
+  stderr: string
+}
 
 const HOOKS = join(import.meta.dirname, '..')
 const SESSION_VARIABLES =
   /^(CLAUDECODE|CLAUDE_CODE_CHILD_SESSION|CLAUDE_JOB_DIR|CLAUDE_CODE_REMOTE|BACKLINE_.*|GIT_.*)$/
 
-export const BACKGROUND = { CLAUDE_JOB_DIR: '/tmp/job' }
-export const FOREGROUND = {}
+export const BACKGROUND: SessionKind = { CLAUDE_JOB_DIR: '/tmp/job' }
+export const FOREGROUND: SessionKind = {}
 
 // The environment of a session of the given kind, whatever session runs the tests.
-export function environment(kind = FOREGROUND) {
+export function environment(kind: SessionKind = FOREGROUND): NodeJS.ProcessEnv {
   const inherited = Object.entries(process.env).filter(
     ([name]) => !SESSION_VARIABLES.test(name),
   )
@@ -35,7 +44,7 @@ export function environment(kind = FOREGROUND) {
   }
 }
 
-export function git(directory, ...args) {
+export function git(directory: string, ...args: string[]): string {
   const result = spawnSync('git', ['-C', directory, ...args], {
     encoding: 'utf8',
     env: environment(),
@@ -45,19 +54,20 @@ export function git(directory, ...args) {
   return result.stdout.trim()
 }
 
-export function write(root, path, content = '') {
+export function write(root: string, path: string, content = ''): void {
   mkdirSync(dirname(join(root, path)), { recursive: true })
   writeFileSync(join(root, path), content)
 }
 
-export function executable(root, path, script) {
+// Writes a Node script that the tests can run as a command.
+export function executable(root: string, path: string, script: string): void {
   write(root, path, `#!/usr/bin/env node\n${script}\n`)
   spawnSync('chmod', ['+x', join(root, path)])
 }
 
 // A working copy on the branch `ticket/7-example`, cloned from a remote whose
 // main holds `filesOnMain`.
-export function workingCopy(filesOnMain = {}) {
+export function workingCopy(filesOnMain: Record<string, string> = {}): string {
   const base = realpathSync(mkdtempSync(join(tmpdir(), 'backline-guards-')))
   process.on('exit', () => rmSync(base, { recursive: true, force: true }))
   const root = join(base, 'work')
@@ -74,7 +84,7 @@ export function workingCopy(filesOnMain = {}) {
   return root
 }
 
-export function secondWorkingCopy(root) {
+export function secondWorkingCopy(root: string): string {
   const tree = join(dirname(root), 'tree')
   git(
     root,
@@ -89,7 +99,11 @@ export function secondWorkingCopy(root) {
   return tree
 }
 
-export function runHook(name, input, env = environment()) {
+export function runHook(
+  name: string,
+  input: object,
+  env: NodeJS.ProcessEnv = environment(),
+): HookResult {
   const result = spawnSync(process.execPath, [join(HOOKS, name)], {
     input: JSON.stringify({ session_id: randomUUID(), ...input }),
     encoding: 'utf8',
@@ -98,7 +112,7 @@ export function runHook(name, input, env = environment()) {
   return { status: result.status, stdout: result.stdout, stderr: result.stderr }
 }
 
-export function readLines(file) {
+export function readLines(file: string): string[] {
   try {
     return readFileSync(file, 'utf8').trim().split('\n')
   } catch {

@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import { before, describe, it } from 'node:test'
-import { git, runHook, workingCopy } from './helpers.mjs'
+import { git, runHook, workingCopy, type HookResult } from './helpers.ts'
 
-function attempt(root, command) {
-  return runHook('pre-tool-use.mjs', {
+type Refused = [action: string, command: string, reason: RegExp]
+type Allowed = [action: string, command: string]
+
+function attempt(root: string, command: string): HookResult {
+  return runHook('pre-tool-use.ts', {
     cwd: root,
     tool_name: 'Bash',
     tool_input: { command },
@@ -18,12 +21,12 @@ EOF
 )"`
 
 describe('before a shell command runs', () => {
-  let root
+  let root: string
   before(() => {
     root = workingCopy()
   })
 
-  const refused = [
+  const refused: Refused[] = [
     ['merge a pull request', 'gh pr merge 12 --squash', /fusiona/],
     [
       'merge a pull request of a named repository',
@@ -106,7 +109,7 @@ describe('before a shell command runs', () => {
     })
   }
 
-  const allowed = [
+  const allowed: Allowed[] = [
     ['push its own branch', 'git push'],
     [
       'push its own branch for the first time',

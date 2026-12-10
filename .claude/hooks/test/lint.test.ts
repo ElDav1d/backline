@@ -8,7 +8,19 @@ import {
   runHook,
   workingCopy,
   write,
-} from './helpers.mjs'
+  type HookResult,
+} from './helpers.ts'
+
+// What the stand-in tools answer for the file being edited.
+interface Plan {
+  unformatted?: boolean
+  eslint?: object[]
+  ruff?: object[]
+}
+
+interface EditingSession {
+  edit(path: string, plan: Plan): HookResult
+}
 
 const UNUSED = {
   ruleId: 'no-unused-vars',
@@ -22,14 +34,14 @@ const LOOSE_EQUALITY = {
   line: 2,
   column: 3,
 }
-const SOURCE = 'const a = 1\nif (b == c) run()\n'
-const PAGE = 'apps/web/src/page.ts'
-const ROUTE = 'apps/api/src/route.py'
 const UNUSED_IMPORT = {
   code: 'F401',
   message: '`os` imported but unused',
   location: { row: 1, column: 8 },
 }
+const SOURCE = 'const a = 1\nif (b == c) run()\n'
+const PAGE = 'apps/web/src/page.ts'
+const ROUTE = 'apps/api/src/route.py'
 
 // Stand-ins for the tools of each part. Each one answers what `plan.json` says.
 const READ_PLAN = `const plan = JSON.parse(require('node:fs').readFileSync(process.env.PLAN, 'utf8'))`
@@ -45,7 +57,7 @@ const found = plan.ruff ?? []
 console.log(JSON.stringify(found))
 process.exit(found.length > 0 ? 1 : 0)`
 
-function workingCopyWithTools() {
+function workingCopyWithTools(): string {
   const root = workingCopy()
   executable(root, 'apps/web/node_modules/.bin/prettier', PRETTIER)
   executable(root, 'apps/web/node_modules/.bin/eslint', ESLINT)
@@ -55,7 +67,7 @@ function workingCopyWithTools() {
   return root
 }
 
-function session(root) {
+function session(root: string): EditingSession {
   const sessionId = randomUUID()
   const env = {
     ...environment(),
@@ -66,7 +78,7 @@ function session(root) {
     edit(path, plan) {
       write(root, 'plan.json', JSON.stringify(plan))
       return runHook(
-        'post-tool-use.mjs',
+        'post-tool-use.ts',
         {
           session_id: sessionId,
           cwd: root,

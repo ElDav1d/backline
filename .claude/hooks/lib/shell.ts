@@ -2,15 +2,24 @@
 // words. It follows quoting, command substitution and here-documents closely
 // enough to tell a command that runs from text that is only quoted.
 
+export type Command = string[]
+
+interface HereDocument {
+  delimiter: string
+  stripTabs: boolean
+}
+
+type Closing = ')' | '`' | null
+
 const SEPARATORS = ';&|)'
 
-export function parseCommands(source) {
-  const commands = []
+export function parseCommands(source: string): Command[] {
+  const commands: Command[] = []
   let i = 0
+  const at = (index: number): string => source.charAt(index)
 
-  function skipHereDocuments(pending) {
-    while (pending.length > 0) {
-      const { delimiter, stripTabs } = pending.shift()
+  function skipHereDocuments(pending: HereDocument[]): void {
+    for (const { delimiter, stripTabs } of pending.splice(0)) {
       while (i < source.length) {
         let end = source.indexOf('\n', i)
         if (end === -1) end = source.length
@@ -21,44 +30,44 @@ export function parseCommands(source) {
     }
   }
 
-  function readHereDocumentStart() {
+  function readHereDocumentStart(): HereDocument {
     i += 2
-    const stripTabs = source[i] === '-'
+    const stripTabs = at(i) === '-'
     if (stripTabs) i++
-    while (source[i] === ' ' || source[i] === '\t') i++
+    while (at(i) === ' ' || at(i) === '\t') i++
     let delimiter = ''
-    while (i < source.length && !/[\s;&|()<>]/.test(source[i])) {
-      if (!`'"\\`.includes(source[i])) delimiter += source[i]
+    while (i < source.length && !/[\s;&|()<>]/.test(at(i))) {
+      if (!`'"\\`.includes(at(i))) delimiter += at(i)
       i++
     }
     return { delimiter, stripTabs }
   }
 
-  function parseList(closing) {
-    let words = []
-    let word = null
-    const hereDocuments = []
-    const endWord = () => {
+  function parseList(closing: Closing): void {
+    let words: Command = []
+    let word: string | null = null
+    const hereDocuments: HereDocument[] = []
+    const endWord = (): void => {
       if (word !== null) words.push(word)
       word = null
     }
-    const endCommand = () => {
+    const endCommand = (): void => {
       endWord()
       if (words.length > 0) commands.push(words)
       words = []
     }
-    const add = (text) => {
+    const add = (text: string): void => {
       word = (word ?? '') + text
     }
 
     while (i < source.length) {
-      const char = source[i]
+      const char = at(i)
       if (char === closing) {
         i++
         break
       }
       if (char === '\\') {
-        if (source[i + 1] !== '\n') add(source[i + 1] ?? '')
+        if (at(i + 1) !== '\n') add(at(i + 1))
         i += 2
       } else if (char === "'") {
         let end = source.indexOf("'", i + 1)
@@ -68,23 +77,23 @@ export function parseCommands(source) {
       } else if (char === '"') {
         i++
         add('')
-        while (i < source.length && source[i] !== '"') {
-          if (source[i] === '\\') {
-            add(source[i + 1] ?? '')
+        while (i < source.length && at(i) !== '"') {
+          if (at(i) === '\\') {
+            add(at(i + 1))
             i += 2
-          } else if (source[i] === '$' && source[i + 1] === '(') {
+          } else if (at(i) === '$' && at(i + 1) === '(') {
             i += 2
             parseList(')')
-          } else if (source[i] === '`' && closing !== '`') {
+          } else if (at(i) === '`' && closing !== '`') {
             i++
             parseList('`')
           } else {
-            add(source[i])
+            add(at(i))
             i++
           }
         }
         i++
-      } else if (char === '$' && source[i + 1] === '(') {
+      } else if (char === '$' && at(i + 1) === '(') {
         i += 2
         parseList(')')
         add('')
@@ -95,10 +104,10 @@ export function parseCommands(source) {
       } else if (char === '<' && source.startsWith('<<<', i)) {
         add('<<<')
         i += 3
-      } else if (char === '<' && source[i + 1] === '<') {
+      } else if (char === '<' && at(i + 1) === '<') {
         hereDocuments.push(readHereDocumentStart())
       } else if (char === '#' && word === null) {
-        while (i < source.length && source[i] !== '\n') i++
+        while (i < source.length && at(i) !== '\n') i++
       } else if (char === '\n') {
         i++
         endCommand()

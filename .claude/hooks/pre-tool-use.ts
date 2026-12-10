@@ -2,15 +2,15 @@
 // and a background session writing to a protected path.
 
 import { resolve } from 'node:path'
-import { isSecretPath, refusal } from './lib/commands.mjs'
-import { currentBranch } from './lib/git.mjs'
-import { readInput } from './lib/input.mjs'
-import { fileWriteRefusal } from './lib/protected.mjs'
+import { isSecretPath, refusal } from './lib/commands.ts'
+import { currentBranch } from './lib/git.ts'
+import { readInput } from './lib/input.ts'
+import { fileWriteRefusal } from './lib/protected.ts'
 
 const input = readInput()
 const tool = input.tool_input ?? {}
 
-function refuse(reason) {
+function refuse(reason: string): never {
   process.stderr.write(`${reason}\n`)
   process.exit(2)
 }

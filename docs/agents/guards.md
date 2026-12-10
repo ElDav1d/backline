@@ -6,15 +6,16 @@ Qué frena a un agente en su máquina, antes de que la CI diga la última palabr
 
 | Capa | Cuándo corre | Qué hace | Dónde está |
 |---|---|---|---|
-| Antes de actuar | Antes de cada orden de terminal y de cada lectura o escritura de un fichero | Niega fusionar una PR, empujar a `main`, forzar un push, saltarse los hooks de git y leer un secreto. En una sesión de fondo, niega también escribir en una ruta protegida | `.claude/hooks/pre-tool-use.mjs` |
-| Al editar | Después de cada fichero editado | Formato y lint de ese fichero. Avisa solo de los problemas que no estaban tras la edición anterior del mismo fichero | `.claude/hooks/post-tool-use.mjs` |
-| Al terminar | Cuando una sesión de fondo da su turno por terminado | Lanza `pnpm check:<parte>` de cada parte tocada y mira que no haya cambiado ninguna ruta protegida. En rojo, no deja parar | `.claude/hooks/stop.mjs` |
+| Antes de actuar | Antes de cada orden de terminal y de cada lectura o escritura de un fichero | Niega fusionar una PR, empujar a `main`, forzar un push, saltarse los hooks de git y leer un secreto. En una sesión de fondo, niega también escribir en una ruta protegida | `.claude/hooks/pre-tool-use.ts` |
+| Al editar | Después de cada fichero editado | Formato y lint de ese fichero. Avisa solo de los problemas que no estaban tras la edición anterior del mismo fichero | `.claude/hooks/post-tool-use.ts` |
+| Al terminar | Cuando una sesión de fondo da su turno por terminado | Lanza `pnpm check:<parte>` de cada parte tocada y mira que no haya cambiado ninguna ruta protegida. En rojo, no deja parar | `.claude/hooks/stop.ts` |
 | Al hacer commit | En cada commit | Exige la línea de coautoría si el commit sale de una sesión de agente | `.githooks/commit-msg` |
 
 - **Los hooks de Claude Code se cargan solos** desde `.claude/settings.json`, también en una sesión en la nube.
 - **El hook de git lo instala `pnpm install`** en un clon recién hecho. En un clon que ya estaba instalado, `pnpm run prepare`. Queda en la carpeta de git que comparten todas las copias de trabajo, y desde ahí llama al `.githooks/commit-msg` de la copia donde se hace el commit.
 - **Funcionan en cualquier copia de trabajo,** no solo en la carpeta principal.
-- **Se prueban con `pnpm check:guards`.** Hay un intento probado de cada negativa.
+- **Están escritos en TypeScript,** y Node 24 los ejecuta tal cual, sin compilar. Por eso solo llevan sintaxis que se borra: ni `enum` ni `namespace`, y los `import` con su extensión `.ts`.
+- **Se comprueban con `pnpm check:guards`:** primero los tipos, con `tsc --noEmit` y el `tsconfig.json` de la raíz, y después las pruebas. Hay un intento probado de cada negativa.
 
 ## Primer plano y fondo
 
@@ -30,7 +31,7 @@ En una sesión de primer plano David está delante. Las negativas, el aviso al e
 
 ## Las rutas protegidas
 
-La lista está en `.claude/hooks/lib/protected.mjs`.
+La lista está en `.claude/hooks/lib/protected.ts`.
 
 | Qué | Rutas | Quién las escribe de fondo |
 |---|---|---|

@@ -12,7 +12,21 @@ import {
   runHook,
   workingCopy,
   write,
-} from './helpers.mjs'
+  type SessionKind,
+} from './helpers.ts'
+
+// What the hook answers when a session tries to stop.
+type Answer = { decision: 'allow' } | { decision: 'block'; reason: string }
+
+// The arguments of one call to a stand-in command.
+type Call = string[]
+
+interface StoppingSession {
+  checksRun(): string[]
+  ghCalls(): Call[]
+  // Tries to stop while the named checks fail.
+  stop(failing?: string[]): Answer
+}
 
 const LINT_CONFIG = 'apps/web/eslint.config.js'
 
@@ -27,7 +41,7 @@ if (JSON.parse(fs.readFileSync(process.env.FAILING, 'utf8')).includes(script)) {
 }`
 const GH = `require('node:fs').appendFileSync(process.env.GH_CALLS, JSON.stringify(process.argv.slice(2)) + '\\n')`
 
-function workingCopyThatTouched(...paths) {
+function workingCopyThatTouched(...paths: string[]): string {
   const root = workingCopy({ [LINT_CONFIG]: '' })
   executable(root, '../bin/pnpm', PNPM)
   executable(root, '../bin/gh', GH)
@@ -35,7 +49,10 @@ function workingCopyThatTouched(...paths) {
   return root
 }
 
-function session(root, kind = BACKGROUND) {
+function session(
+  root: string,
+  kind: SessionKind = BACKGROUND,
+): StoppingSession {
   const sessionId = randomUUID()
   const checksRun = join(root, '../checks-run')
   const ghCalls = join(root, '../gh-calls')
@@ -48,17 +65,24 @@ function session(root, kind = BACKGROUND) {
   }
   return {
     checksRun: () => readLines(checksRun),
-    ghCalls: () => readLines(ghCalls).map((line) => JSON.parse(line)),
+    ghCalls: () => readLines(ghCalls).map((line) => JSON.parse(line) as Call),
     stop(failing = []) {
       write(root, '../failing.json', JSON.stringify(failing))
       const result = runHook(
-        'stop.mjs',
+        'stop.ts',
         { session_id: sessionId, cwd: root },
         env,
       )
-      return result.stdout ? JSON.parse(result.stdout) : { decision: 'allow' }
+      return result.stdout
+        ? (JSON.parse(result.stdout) as Answer)
+        : { decision: 'allow' }
     },
   }
+}
+
+function reasonOf(answer: Answer): string {
+  assert.equal(answer.decision, 'block')
+  return answer.reason
 }
 
 describe('when a background agent says it has finished', () => {
@@ -96,21 +120,19 @@ describe('when a background agent says it has finished', () => {
   it('does not let it stop while a check fails, and shows why', () => {
     const root = workingCopyThatTouched('apps/web/src/page.ts')
 
-    const answer = session(root).stop(['check:web'])
+    const reason = reasonOf(session(root).stop(['check:web']))
 
-    assert.equal(answer.decision, 'block')
-    assert.match(answer.reason, /pnpm check:web/)
-    assert.match(answer.reason, /1 test failed in check:web/)
-    assert.match(answer.reason, /intento 1 de 3/)
+    assert.match(reason, /pnpm check:web/)
+    assert.match(reason, /1 test failed in check:web/)
+    assert.match(reason, /intento 1 de 3/)
   })
 
   it('does not let it stop when it changed a protected path through the shell', () => {
     const root = workingCopyThatTouched(LINT_CONFIG)
 
-    const answer = session(root).stop()
+    const reason = reasonOf(session(root).stop())
 
-    assert.equal(answer.decision, 'block')
-    assert.match(answer.reason, /eslint\.config\.js.+protegido/)
+    assert.match(reason, /eslint\.config\.js.+protegido/)
   })
 
   it('at the third failed attempt writes it down in the ticket and hands it to David', () => {
@@ -122,10 +144,10 @@ describe('when a background agent says it has finished', () => {
     const answer = agent.stop(['check:web'])
 
     assert.equal(answer.decision, 'allow')
-    const [comment, label] = agent.ghCalls()
+    const [comment = [], label] = agent.ghCalls()
     assert.deepEqual(comment.slice(0, 4), ['issue', 'comment', '7', '--body'])
-    assert.match(comment[4], /atascado/)
-    assert.match(comment[4], /1 test failed in check:web/)
+    assert.match(comment[4] ?? '', /atascado/)
+    assert.match(comment[4] ?? '', /1 test failed in check:web/)
     assert.deepEqual(label, [
       'issue',
       'edit',
@@ -156,9 +178,9 @@ describe('when a background agent says it has finished', () => {
     agent.stop(['check:web'])
     agent.stop()
 
-    const answer = agent.stop(['check:web'])
+    const reason = reasonOf(agent.stop(['check:web']))
 
-    assert.match(answer.reason, /intento 1 de 3/)
+    assert.match(reason, /intento 1 de 3/)
   })
 })
 

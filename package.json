@@ -1,6 +1,7 @@
 {
   "name": "backline",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@11.29.0",
   "engines": {
     "node": ">=24 <25",
@@ -12,6 +13,10 @@
     "check:web": "pnpm --filter web check",
     "check:ui": "pnpm --filter ui check",
     "check:api": "cd apps/api && uv run ruff format --check && uv run ruff check && uv run mypy && uv run pytest",
-    "check:guards": "node --test \".claude/hooks/test/*.test.mjs\""
+    "check:guards": "tsc --noEmit && node --test \".claude/hooks/test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "6.0.3"
   }
 }

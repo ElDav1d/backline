@@ -6,12 +6,27 @@
 // configuration is writable only when whoever launched the session granted it
 // and the switch, read from main, is open.
 
-import { existsOnMain, hasMainRef, locate, readFromMain } from './git.mjs'
+import type { Refusal } from './commands.ts'
+import { existsOnMain, hasMainRef, locate, readFromMain } from './git.ts'
+
+export type Environment = NodeJS.ProcessEnv
+
+interface ProtectedEntry {
+  // A path that ends in `/` is a folder and covers everything under it.
+  path: string
+  // What it is, in the words of the refusal an agent reads.
+  what: string
+  // Guard configuration: writable from the background with the grant.
+  guard?: true
+}
+
+interface Switch {
+  open: boolean
+}
 
 export const SWITCH_PATH = '.claude/guard-switch.json'
 
-// A path that ends in `/` is a folder and covers everything under it.
-export const PROTECTED = [
+export const PROTECTED: ProtectedEntry[] = [
   { path: 'specs/', what: 'las especificaciones' },
   { path: 'contract-photo/', what: 'la foto del contrato' },
   { path: SWITCH_PATH, what: 'el interruptor de las salvaguardas' },
@@ -30,7 +45,7 @@ export const PROTECTED = [
   { path: 'apps/api/tests/conftest.py', what: 'las pruebas', guard: true },
 ]
 
-export function isBackground(env) {
+export function isBackground(env: Environment): boolean {
   return (
     Boolean(env.CLAUDE_JOB_DIR) ||
     env.CLAUDE_CODE_REMOTE === 'true' ||
@@ -38,7 +53,7 @@ export function isBackground(env) {
   )
 }
 
-function entryFor(path) {
+function entryFor(path: string): ProtectedEntry | undefined {
   return PROTECTED.find((entry) =>
     entry.path.endsWith('/')
       ? path.startsWith(entry.path)
@@ -46,17 +61,23 @@ function entryFor(path) {
   )
 }
 
-function switchIsOpen(root) {
+function switchIsOpen(root: string): boolean {
+  const content = readFromMain(root, SWITCH_PATH)
+  if (content === null) return false
   try {
-    return JSON.parse(readFromMain(root, SWITCH_PATH)).open === true
+    return (JSON.parse(content) as Partial<Switch>).open === true
   } catch {
     return false
   }
 }
 
-// Returns why this session may not write `path`, relative to the root of its
-// working copy, or null when it may.
-export function writeRefusal(root, path, env) {
+// Why this session may not write `path`, relative to the root of its working
+// copy.
+export function writeRefusal(
+  root: string,
+  path: string,
+  env: Environment,
+): Refusal {
   if (!isBackground(env)) return null
   const entry = entryFor(path)
   if (!entry) return null
@@ -73,7 +94,7 @@ export function writeRefusal(root, path, env) {
 }
 
 // The same question for an absolute path that may be outside any working copy.
-export function fileWriteRefusal(file, env) {
+export function fileWriteRefusal(file: string, env: Environment): Refusal {
   if (!isBackground(env)) return null
   const located = locate(file)
   return located ? writeRefusal(located.root, located.path, env) : null

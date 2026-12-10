@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
@@ -9,20 +9,21 @@ import {
   git,
   secondWorkingCopy,
   workingCopy,
-} from './helpers.mjs'
+  type SessionKind,
+} from './helpers.ts'
 
 const HOOKS = '.githooks'
-const AGENT = { CLAUDECODE: '1' }
+const AGENT: SessionKind = { CLAUDECODE: '1' }
 const CO_AUTHOR = 'Co-Authored-By: Example Model <noreply@anthropic.com>'
 
-function install(root) {
+function install(root: string): void {
   spawnSync('sh', [`${HOOKS}/install`], { cwd: root, env: environment() })
 }
 
 // A working copy that tracks the hooks of this repository and has run their
 // installer, as `pnpm install` does.
-function workingCopyWithHooks() {
-  const tracked = (name) =>
+function workingCopyWithHooks(): string {
+  const tracked = (name: string): string =>
     readFileSync(join(import.meta.dirname, '../../..', HOOKS, name), 'utf8')
   const root = workingCopy({
     [`${HOOKS}/commit-msg`]: tracked('commit-msg'),
@@ -36,7 +37,11 @@ function workingCopyWithHooks() {
   return root
 }
 
-function commit(directory, message, kind) {
+function commit(
+  directory: string,
+  message: string,
+  kind: SessionKind,
+): SpawnSyncReturns<string> {
   return spawnSync(
     'git',
     ['-C', directory, 'commit', '--allow-empty', '--message', message],
