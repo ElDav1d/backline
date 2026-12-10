@@ -1,0 +1,5 @@
+@import 'ui/tokens.css';
+
+body {
+  background: var(--color-surface);
+}

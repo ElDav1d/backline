@@ -1,0 +1,72 @@
+// Turns the token file (two layers, two themes) into CSS custom properties.
+// The primitive layer holds values; the semantic layer, one set per theme,
+// points at it. Light is the default, dark follows the device, and a
+// `data-theme` attribute on the root overrides both.
+
+interface Leaf {
+  $value: string
+}
+
+interface Group {
+  [key: string]: Group | Leaf
+}
+
+interface Tokens {
+  primitive: Group
+  semantic: { light: Group; dark: Group }
+}
+
+function isLeaf(node: Group | Leaf): node is Leaf {
+  return typeof node.$value === 'string'
+}
+
+// Flattens a group into `[name, value]` pairs: `color.paper` -> `color-paper`.
+function flatten(group: Group, path: string[] = []): [string, string][] {
+  return Object.entries(group).flatMap(([key, node]) =>
+    key.startsWith('$')
+      ? []
+      : isLeaf(node)
+        ? [[[...path, key].join('-'), node.$value] as [string, string]]
+        : flatten(node, [...path, key]),
+  )
+}
+
+function resolveReference(value: string, primitives: Set<string>): string {
+  const reference = /^{primitive\.(.+)}$/.exec(value)
+  if (!reference?.[1]) return value
+  const name = reference[1].replaceAll('.', '-')
+  if (!primitives.has(name))
+    throw new Error(`Unknown token reference: primitive.${reference[1]}`)
+  return `var(--primitive-${name})`
+}
+
+function block(selector: string, declarations: [string, string][]): string {
+  const lines = declarations.map(([name, value]) => `  ${name}: ${value};`)
+  return `${selector} {\n${lines.join('\n')}\n}\n`
+}
+
+export function tokensToCss(input: unknown): string {
+  const tokens = input as Tokens
+  const primitives = flatten(tokens.primitive)
+  const known = new Set(primitives.map(([name]) => name))
+  const semantic = (theme: Group): [string, string][] =>
+    flatten(theme).map(([name, value]) => [
+      `--${name}`,
+      resolveReference(value, known),
+    ])
+  const light = semantic(tokens.semantic.light)
+  const dark = semantic(tokens.semantic.dark)
+
+  return [
+    block(':root', [
+      ...primitives.map(([name, value]): [string, string] => [
+        `--primitive-${name}`,
+        value,
+      ]),
+      ...light,
+    ]),
+    `@media (prefers-color-scheme: dark) {\n${block(":root:not([data-theme='light'])", dark).replace(/^/gm, '  ').replace(/ +$/gm, '')}}\n`,
+    block(":root[data-theme='dark']", dark),
+    block(":root[data-theme='light']", light),
+  ].join('\n')
+}
