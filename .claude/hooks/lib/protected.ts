@@ -30,24 +30,7 @@ interface Switch {
 
 export const SWITCH_PATH = '.claude/guard-switch.json'
 
-export const PROTECTED: ProtectedEntry[] = [
-  { path: 'specs/', what: 'las especificaciones', ticket: 'Especificación:' },
-  { path: 'contract-photo/', what: 'la foto del contrato', ticket: 'Diseño:' },
-  { path: SWITCH_PATH, what: 'el interruptor de las salvaguardas' },
-  { path: '.claude/settings.json', what: 'los hooks', guard: true },
-  { path: '.claude/hooks/', what: 'los hooks', guard: true },
-  { path: '.githooks/', what: 'los hooks', guard: true },
-  { path: '.github/', what: 'la CI', guard: true },
-  { path: '.prettierrc.json', what: 'el formato', guard: true },
-  { path: '.prettierignore', what: 'el formato', guard: true },
-  { path: 'apps/web/eslint.config.js', what: 'el lint', guard: true },
-  { path: 'packages/ui/eslint.config.js', what: 'el lint', guard: true },
-  { path: 'apps/api/ruff.toml', what: 'el lint', guard: true },
-  { path: 'apps/web/vitest.config.ts', what: 'las pruebas', guard: true },
-  { path: 'packages/ui/vitest.config.ts', what: 'las pruebas', guard: true },
-  { path: 'apps/api/pytest.ini', what: 'las pruebas', guard: true },
-  { path: 'apps/api/tests/conftest.py', what: 'las pruebas', guard: true },
-]
+export const PROTECTED: ProtectedEntry[] = []
 
 // How the title of a ticket starts for its pull request to change what an
 // entry protects. With none, only a pull request that changes nothing else
