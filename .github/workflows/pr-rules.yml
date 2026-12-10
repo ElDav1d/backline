@@ -1,0 +1,38 @@
+# Judges a pull request with main's copy of the rules, so that the pull request
+# cannot loosen the rule that judges it: `pull_request_target` takes this
+# workflow and its scripts from `main`. The code of the pull request is read
+# through git and never run. Its only job, `pr-rules`, is one `main` requires.
+
+name: PR rules
+
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  pr-rules:
+    runs-on: ubuntu-latest
+    env:
+      HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: git fetch --quiet origin "refs/pull/$NUMBER/head"
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+      - name: No protected path changed outside its kind of ticket
+        run: node .github/scripts/protected-paths.ts "$HEAD"
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+      - name: No disabled test
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/disabled-tests.ts "$HEAD"

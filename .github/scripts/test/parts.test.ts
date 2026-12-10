@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { workingCopy } from '../../../.claude/hooks/test/helpers.ts'
+import { commit, runScript } from './helpers.ts'
+
+const EVERY_PART = ['web', 'ui', 'api', 'guards']
+
+function partsTouchedBy(path: string): string[] {
+  const root = workingCopy()
+  commit(root, { [path]: 'changed\n' })
+  const { stdout } = runScript('parts.ts', root)
+  return JSON.parse(stdout.replace(/^parts=/, '')) as string[]
+}
+
+describe('the parts whose checks the CI runs for a pull request', () => {
+  const cases: [description: string, path: string, parts: string[]][] = [
+    ['only the web when it touches only the web', 'apps/web/src/page.ts', ['web']],
+    ['only the API when it touches only the server', 'apps/api/src/route.py', ['api']],
+    ['only the UI package when it touches only that', 'packages/ui/src/button.ts', ['ui']],
+    ['only the guards when it touches a hook', '.claude/hooks/stop.ts', ['guards']],
+    ['the web and the UI package when it touches the format', '.prettierrc.json', ['web', 'ui']],
+    ['every part when it touches the dependencies', 'pnpm-lock.yaml', EVERY_PART],
+    ['every part when it touches the CI', '.github/workflows/ci.yml', EVERY_PART],
+    ['none when it touches only the documents', 'docs/notes.md', []],
+  ]
+  for (const [description, path, parts] of cases) {
+    it(`are ${description}`, () => {
+      assert.deepEqual(partsTouchedBy(path), parts)
+    })
+  }
+})

@@ -11,12 +11,22 @@ export interface Located {
 
 const MAIN_REF = 'origin/main'
 
-// The output of a git command, or null when git fails.
-function git(directory: string, ...args: string[]): string | null {
+// The output of a git command as git wrote it, or null when git fails.
+function raw(directory: string, ...args: string[]): string | null {
   const result = spawnSync('git', ['-C', directory, ...args], {
     encoding: 'utf8',
   })
-  return result.status === 0 ? result.stdout.trim() : null
+  return result.status === 0 ? result.stdout : null
+}
+
+function git(directory: string, ...args: string[]): string | null {
+  return raw(directory, ...args)?.trim() ?? null
+}
+
+// The paths git lists with `-z`, which writes them as they are: without it,
+// git quotes a path that has a letter outside ASCII.
+function paths(output: string | null): string[] {
+  return (output ?? '').split('\0').filter(Boolean)
 }
 
 function nearestDirectory(file: string): string {
@@ -54,15 +64,39 @@ export function existsOnMain(root: string, path: string): boolean {
 }
 
 export function readFromMain(root: string, path: string): string | null {
-  return git(root, 'show', `${MAIN_REF}:${path}`)
+  return readFrom(root, MAIN_REF, path)
+}
+
+// A file as a commit has it, with its lines where they are.
+export function readFrom(
+  root: string,
+  commit: string,
+  path: string,
+): string | null {
+  return raw(root, 'show', `${commit}:${path}`)
+}
+
+export function filesIn(root: string, commit: string): string[] {
+  return paths(raw(root, 'ls-tree', '-r', '-z', '--name-only', commit))
+}
+
+// Every file a commit has changed since it left main.
+export function changedIn(root: string, commit: string): string[] {
+  const base = git(root, 'merge-base', MAIN_REF, commit) ?? MAIN_REF
+  return paths(raw(root, 'diff', '-z', '--name-only', base, commit))
 }
 
 // Every file this working copy has changed since it left main: committed,
 // staged, unstaged and untracked.
 export function changedFiles(root: string): string[] {
   const base = git(root, 'merge-base', MAIN_REF, 'HEAD') ?? MAIN_REF
-  const tracked = git(root, 'diff', '--name-only', base) ?? ''
-  const untracked =
-    git(root, 'ls-files', '--others', '--exclude-standard') ?? ''
-  return [...new Set(`${tracked}\n${untracked}`.split('\n').filter(Boolean))]
+  const tracked = raw(root, 'diff', '-z', '--name-only', base)
+  const untracked = raw(
+    root,
+    'ls-files',
+    '-z',
+    '--others',
+    '--exclude-standard',
+  )
+  return [...new Set([...paths(tracked), ...paths(untracked)])]
 }
