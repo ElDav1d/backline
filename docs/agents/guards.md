@@ -77,12 +77,14 @@ Son tres workflows, en `.github/workflows/`. Sus scripts están en `.github/scri
 | `pr-rules.yml` | En cada PR, con la copia de `main` | Falla si la PR cambia una ruta protegida fuera de su tipo de ticket, o si deja una prueba desactivada. Dice qué fichero y por qué |
 | `criteria.yml` | Al fusionarse una PR | Marca en el ticket cada criterio que la descripción trae como `- [x]` y que coincide letra por letra con uno sin marcar. Los que no coinciden con ninguno los lista en un comentario de la PR |
 
-- **`main` exige dos comprobaciones en verde:** `ci` y `pr-rules`.
+- **`main` exige dos comprobaciones en verde:** `ci` y `pr-rules`. Sin las dos, una PR no se fusiona, tampoco la de David. No exige que la rama esté al día con `main`.
+- **Si la propia CI se rompe, bloquea todas las PR.** La salida es de David: quita las dos comprobaciones de la regla de `main`, en Settings → Rules, y las vuelve a poner cuando esté arreglada.
 - **Qué rutas tocan cada parte** lo dice `.claude/hooks/lib/parts.ts`. Es la misma tabla que lee el freno al terminar. La CI, las versiones fijadas y las dependencias tocan todas las partes, y el paquete de componentes UI toca también la web, que lo usa.
 - **La API se comprueba con su `uv.lock` tal cual.** Si no está al día con el `pyproject.toml`, la CI falla en vez de rehacerlo: se arregla con `uv lock`.
 - **El tipo de una PR lo dice el ticket que enlaza,** con `Closes #<número>` o `Part of #<número>`, por cómo empieza su título (pregunta 91 del plan). El nombre de la rama no cuenta: lo pone el propio agente. Una PR que no enlaza ningún ticket no cambia ninguna ruta protegida.
 - **El interruptor no tiene ticket.** Lo cambia una PR que no toca ningún otro fichero, para que no vaya escondido en otra.
 - **`pr-rules.yml` corre con la copia de `main`** del workflow, de sus scripts y de la lista de rutas. Una PR que los cambia se juzga con los de antes. El código de la PR se lee con git y no se ejecuta nunca.
+- **GitHub bloquea `pull_request_target` en un repositorio público,** salvo que una política de Actions lo permita. La de este repositorio se lo permite solo a `pr-rules.yml` y a `criteria.yml`, y está en Settings → Actions → Policies. Un workflow nuevo con ese evento no arranca hasta que David lo añada a la política.
 - **Una prueba desactivada** es una saltada, una pendiente, una marcada como fallo esperado o una enfocada, que deja fuera a las demás: `it.skip`, `it.todo`, `it.fails`, `it.only`, `@pytest.mark.skip`, `@pytest.mark.xfail` y sus variantes. Se mira el árbol entero de la PR: se empieza en cero y se sigue en cero.
 - **Un aviso del lint hace fallar la comprobación de su parte.** ESLint corre con `--max-warnings 0`, y ni ruff ni mypy distinguen un aviso de un error.
 - **Las acciones de GitHub van fijadas por su commit,** con la versión en un comentario.
