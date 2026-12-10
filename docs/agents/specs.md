@@ -19,7 +19,7 @@ Las decide David, regla a regla, en una sesión de primer plano. Por eso un agen
 
 - **Las lee antes de tocar lo que cubren:** los permisos, una migración que mueve datos, una página pública o los eventos.
 - **Hace que el código las cumpla.** Todas las filas tienen que pasar.
-- **No las cambia.** La carpeta está protegida: un hook impide escribir en ella y la CI rechaza cualquier PR que la toque fuera de una rama de especificación.
+- **No las cambia.** La carpeta está protegida: un hook impide escribir en ella y la CI rechaza cualquier PR que la toque y no sea la de un ticket titulado «Especificación:».
 
 ## Cuando una fila parece equivocada
 

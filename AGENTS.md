@@ -11,7 +11,7 @@ Este fichero es un índice.
 | La web | `apps/web/` | pnpm | `pnpm check:web` |
 | El paquete de componentes UI | `packages/ui/` | pnpm | `pnpm check:ui` |
 | La API | `apps/api/` | `uv` | `pnpm check:api` |
-| Las salvaguardas | `.claude/hooks/` y `.githooks/` | pnpm, en la raíz | `pnpm check:guards` |
+| Las salvaguardas | `.claude/hooks/`, `.githooks/` y `.github/` | pnpm, en la raíz | `pnpm check:guards` |
 
 - **Se lanzan desde la raíz.** `pnpm check` comprueba las cuatro. El comando de cada una de las tres primeras ejecuta, en orden, formato, lint, tipos y pruebas, y se para en el primer fallo. El de las salvaguardas ejecuta tipos y pruebas.
 - **Para empezar en un clon recién hecho:** `nvm use`, `pnpm install` y `pnpm check`. `uv` instala solo el Python y las dependencias de la API la primera vez, y `pnpm install` instala el hook de git.
@@ -37,7 +37,7 @@ Lee la que toca tu ticket antes de empezar. Son cortas.
 | El código de la web o del paquete de componentes UI | `docs/agents/web.md` |
 | Cualquier prueba | `docs/agents/testing.md` |
 | Una rama, un commit o una PR | `docs/agents/git.md` |
-| Un hook, la lista de rutas protegidas o el interruptor | `docs/agents/guards.md` |
+| Un hook, la CI, la lista de rutas protegidas o el interruptor | `docs/agents/guards.md` |
 | Un componente UI o una pantalla | `docs/agents/contract-photo.md` |
 | Los permisos, una migración con datos, una página pública o los eventos | `docs/agents/specs.md` |
 
