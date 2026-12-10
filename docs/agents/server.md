@@ -10,6 +10,8 @@ Cómo está ordenado el código de la API y qué puede importar cada parte. El r
 | Aplicación | Un caso de uso por operación | El dominio y los puertos |
 | Adaptadores | De entrada, las rutas HTTP. De salida, los repositorios con su SQL, el correo y el reloj | Todo lo anterior |
 
+Cada zona es una carpeta de `apps/api/app/`: `domain/`, `application/` y `adapters/`. Los puertos están en `application/ports.py`, y `main.py` monta la aplicación. Las migraciones van en `apps/api/migrations/versions/`.
+
 La CI comprueba esta regla. Si necesitas saltártela, el código está en la zona equivocada.
 
 ## Las reglas

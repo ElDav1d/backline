@@ -1,6 +1,6 @@
 # La prueba de ruta
 
-Los nombres, rutas y campos de los ejemplos son ilustrativos: todavía no hay código del servidor.
+Los nombres, rutas y campos de los ejemplos son ilustrativos. Las fixtures `client` y `outbox` son las reales del `conftest.py` raíz ([setup.md](setup.md)).
 
 La prueba de ruta entra por HTTP contra PostgreSQL de verdad y comprueba lo que ve quien llama. Decidido (55).
 
@@ -13,7 +13,7 @@ No se falsifica la cookie ni se sustituye la dependencia de identidad.
 ```python
 def sign_in(client, outbox, email):
     client.post("/sign-in", json={"email": email})
-    code = outbox.last_to(email).code
+    code = code_in(outbox.last_to(email).body)
     client.post("/sign-in/confirm", json={"email": email, "code": code})
 ```
 

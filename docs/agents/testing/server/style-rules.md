@@ -2,7 +2,7 @@
 
 Las ocho están decididas (preguntas 62 a 65 del plan).
 
-Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código del servidor.
+Los nombres y rutas de los ejemplos son ilustrativos. Las fixtures `client`, `clock` y `outbox` son las reales del `conftest.py` raíz ([patterns/setup.md](patterns/setup.md)).
 
 ## La tabla
 

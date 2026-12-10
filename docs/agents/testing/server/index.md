@@ -32,7 +32,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 | [domain-unit-tests.md](domain-unit-tests.md) | Cuándo y cómo, en el dominio |
 | [migrations-and-contract.md](migrations-and-contract.md) | Migraciones y contrato guardado |
 | [checklist.md](checklist.md) | La lista de antes de escribir |
-| [commands.md](commands.md) | El flujo; los comandos, pendientes del #21 |
+| [commands.md](commands.md) | Los comandos y el flujo |
 
 ## Qué está decidido y qué es propuesta
 
@@ -56,7 +56,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 | P8 | Quien escribe, lee después: tras una escritura, una lectura por HTTP o el correo | Decidido (65) |
 | P9 | La sesión sale del flujo real | Decidido (66) |
 | P10 | La prueba de ruta es la norma; tabla unitaria del dominio solo si dos pruebas de ruta serían iguales salvo en los valores | Decidido (67) |
-| P11 | Carpetas: `routes/<recorrido>/` y `domain/` | Decidido (68 y 69) |
+| P11 | Carpetas: `tests/routes/<recorrido>/` y `tests/domain/`, dentro de `apps/api/` | Decidido (68 y 69) |
 | P12 | No hay pruebas de repositorio: una consulta se prueba por su ruta | Decidido (69) |
 | P13 | La migración no lleva prueba y la CI la clasifica; el contrato se regenera y la CI etiqueta la PR | Decidido (70) |
 | P14 | Datos claramente falsos: correos `@example.test`, nombres con el papel y una letra, teléfonos cualesquiera | Decidido (73) |
@@ -64,9 +64,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 
 ## Sin decidir
 
-- Dónde cuelga la carpeta de pruebas dentro de la API, y los comandos. Pendiente del #21.
 - En qué operaciones no se aplica la guarda de pruebas iguales salvo en los valores, ahora que una consulta se prueba por su ruta. Fecha tope: antes del #71. Está anotado en ese ticket.
 - Detectar los cambios de contrato que rompen a una web antigua. Fecha tope: antes de que use el producto alguien que no sea David. Es el #96.
-- Los nombres de las fixtures del `conftest.py` raíz (`client`, `clock`, `outbox`) y la forma de la bandeja: son ilustrativos hasta el #21.
 
 Una página pendiente no es libertad para improvisar. Si tu ticket necesita lo que diría una de ellas, déjalo comentado en el ticket y ponle la etiqueta `agent-stuck`.

@@ -1,0 +1,69 @@
+"""The only conftest.py of the server's tests. It is protected.
+
+What it offers a test: `client`, `clock` and `outbox`. What it does on its own:
+applies the migrations once per session to a database of this working copy,
+and empties its tables before each test.
+"""
+
+from collections.abc import Iterator
+from datetime import UTC, datetime
+
+import psycopg
+import pytest
+from fastapi.testclient import TestClient
+from psycopg import sql
+
+from app.adapters.clock import FixedClock
+from app.adapters.email import Outbox
+from app.adapters.http.dependencies import get_clock, get_database_url, get_mailer
+from app.main import app
+from tools.database import database_name, drop_database, recreate_database, upgrade
+
+
+@pytest.fixture(scope="session")
+def database_url() -> Iterator[str]:
+    name = database_name("tests")
+    url = recreate_database(name)
+    upgrade(url)
+    yield url
+    drop_database(name)
+
+
+@pytest.fixture(autouse=True)
+def empty_tables(database_url: str) -> None:
+    with psycopg.connect(database_url) as connection:
+        tables = [
+            sql.Identifier(row[0])
+            for row in connection.execute(
+                "select tablename from pg_tables"
+                " where schemaname = 'public' and tablename <> 'alembic_version'"
+            )
+        ]
+        if tables:
+            connection.execute(
+                sql.SQL("truncate {} restart identity cascade").format(
+                    sql.SQL(", ").join(tables)
+                )
+            )
+
+
+@pytest.fixture
+def clock() -> FixedClock:
+    return FixedClock(datetime(2030, 1, 1, 12, 0, tzinfo=UTC))
+
+
+@pytest.fixture
+def outbox() -> Outbox:
+    return Outbox()
+
+
+@pytest.fixture
+def client(
+    database_url: str, clock: FixedClock, outbox: Outbox
+) -> Iterator[TestClient]:
+    app.dependency_overrides[get_database_url] = lambda: database_url
+    app.dependency_overrides[get_clock] = lambda: clock
+    app.dependency_overrides[get_mailer] = lambda: outbox
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
