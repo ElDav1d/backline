@@ -45,6 +45,9 @@ jobs:
           working-directory: apps/api
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:${{ matrix.part }}
+        env:
+          # uv fails when `uv.lock` is out of date, instead of writing it again.
+          UV_LOCKED: 1
 
   ci:
     needs: [parts, check]

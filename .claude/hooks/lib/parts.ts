@@ -20,7 +20,8 @@ const SHARED = [
 const FORMAT = ['.prettierrc.json', '.prettierignore']
 
 export const PARTS: Part[] = [
-  { name: 'web', paths: ['apps/web/', ...FORMAT, ...SHARED] },
+  // The web uses the UI package, so a change there can break it.
+  { name: 'web', paths: ['apps/web/', 'packages/ui/', ...FORMAT, ...SHARED] },
   { name: 'ui', paths: ['packages/ui/', ...FORMAT, ...SHARED] },
   { name: 'api', paths: ['apps/api/', ...SHARED] },
   {
