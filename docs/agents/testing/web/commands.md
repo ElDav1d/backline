@@ -2,7 +2,15 @@
 
 ## Los comandos
 
-Pendiente. Los crea el primer ticket del entorno. Cuando existan, aquí va cómo se lanzan todas las pruebas, cómo se dejan en modo de vigilancia, cómo se lanza un solo fichero y cómo se lanzan las que coinciden con un nombre.
+Se lanzan dentro de `apps/web/`, o de `packages/ui/` para el paquete de componentes UI.
+
+| Qué | Comando |
+|---|---|
+| Todas las pruebas, una vez | `pnpm vitest run` |
+| Todas, en modo de vigilancia | `pnpm test` |
+| Un solo fichero | `pnpm vitest run <ruta del fichero>` |
+| Las que coinciden con un nombre | `pnpm vitest run -t "<parte del nombre>"` |
+| Formato, lint, tipos y pruebas, como la CI | `pnpm check` |
 
 ## El flujo, en diez pasos
 
@@ -120,4 +128,4 @@ screen.getByRole('') // falla, y el error lista los roles que hay
 
 Ni `screen.debug()` ni esa consulta se dejan en la prueba.
 
-**Pruebas lentas.** Se mide lo que tarda cada una con el comando de las pruebas. Pendiente, como los demás comandos.
+**Pruebas lentas.** `pnpm vitest run --reporter=verbose` enseña lo que tarda cada una.

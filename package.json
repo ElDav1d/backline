@@ -1,0 +1,15 @@
+{
+  "name": "backline",
+  "private": true,
+  "packageManager": "pnpm@11.29.0",
+  "engines": {
+    "node": ">=24 <25",
+    "pnpm": ">=11.29 <12"
+  },
+  "scripts": {
+    "check": "pnpm check:web && pnpm check:ui && pnpm check:api",
+    "check:web": "pnpm --filter web check",
+    "check:ui": "pnpm --filter ui check",
+    "check:api": "cd apps/api && uv run ruff format --check && uv run ruff check && uv run mypy && uv run pytest"
+  }
+}
