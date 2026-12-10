@@ -8,13 +8,8 @@ import { spawnSync } from 'node:child_process'
 import { BOARD, moveCard } from './lib/board.ts'
 import { changedFiles, currentBranch, workingCopyRoot } from './lib/git.ts'
 import { readInput, sessionState } from './lib/input.ts'
+import { touchedParts, type Part } from './lib/parts.ts'
 import { isBackground, writeRefusal } from './lib/protected.ts'
-
-// The check of one part, and the paths whose change makes it run.
-interface Check {
-  script: string
-  paths: string[]
-}
 
 interface StopState {
   // How many times in a row the session has tried to stop with a failure.
@@ -27,23 +22,9 @@ const ATTEMPTS = 3
 const STUCK_LABEL = 'agent-stuck'
 const READY_LABEL = 'ready-for-agent'
 const OUTPUT_LINES = 40
-const CHECKS: Check[] = [
-  { script: 'check:web', paths: ['apps/web/'] },
-  { script: 'check:ui', paths: ['packages/ui/'] },
-  { script: 'check:api', paths: ['apps/api/'] },
-  {
-    script: 'check:guards',
-    paths: [
-      '.claude/hooks/',
-      'scripts/agents/',
-      '.claude/settings.json',
-      '.githooks/',
-      'tsconfig.json',
-    ],
-  },
-]
 
-function failureOf({ script }: Check, root: string): string | null {
+function failureOf({ name }: Part, root: string): string | null {
+  const script = `check:${name}`
   const result = spawnSync('pnpm', [script], { cwd: root, encoding: 'utf8' })
   if (result.status === 0) return null
   const output = `${result.stdout}${result.stderr}${result.error?.message ?? ''}`
@@ -87,12 +68,9 @@ const { attempts, handedOver = false } = state.read() ?? { attempts: 0 }
 if (handedOver) process.exit(0)
 
 const files = changedFiles(root)
-const touched = CHECKS.filter(({ paths }) =>
-  files.some((file) => paths.some((path) => file.startsWith(path))),
-)
 const failures = [
   ...files.map((file) => writeRefusal(root, file, process.env)),
-  ...touched.map((check) => failureOf(check, root)),
+  ...touchedParts(files).map((part) => failureOf(part, root)),
 ].filter((failure) => failure !== null)
 
 if (failures.length === 0) {

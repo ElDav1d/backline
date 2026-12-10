@@ -12,4 +12,20 @@ export default defineConfig(
       },
     },
   },
+  {
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['next', 'next/*', 'web', 'web/*', '**/apps/web/**'],
+              message:
+                'El paquete de componentes UI no importa de la web ni de Next.js.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 )

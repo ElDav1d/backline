@@ -1,6 +1,11 @@
 # Migraciones y contrato
 
-Decidido (pregunta 70 del plan). Las rutas de carpetas y los comandos: pendiente del #21.
+Decidido (pregunta 70 del plan). Los comandos están en [commands.md](commands.md).
+
+| Qué | Dónde |
+|---|---|
+| Las migraciones | `apps/api/migrations/versions/`, una por fichero, numeradas: `0001_baseline.py` |
+| El contrato guardado | `apps/api/openapi.json` |
 
 ## Una migración no lleva prueba propia del agente
 
@@ -25,7 +30,7 @@ En qué caso está tu migración no lo decides tú: lo decide el guion.
 ## El contrato guardado
 
 - **Tiene que coincidir con el que genera el código.** La CI lo comprueba.
-- **Se regenera con su comando y nunca se edita a mano.** El comando: pendiente del #21.
+- **Se regenera con su comando y nunca se edita a mano.** El comando es `pnpm contract:api`, desde la raíz.
 - **Si tu rama choca con otra en ese fichero,** rebasa y regenera. No lo mezcles a mano.
 - **La CI etiqueta sola la PR que cambia el contrato.** No tienes que avisarlo tú.
 

@@ -1,17 +1,17 @@
 # El `conftest.py` raíz y el aislamiento
 
-Los nombres y las carpetas de esta página son ilustrativos: todavía no hay código del servidor. Las carpetas las fija el #21: pendiente del #21.
-
 ## Solo hay un `conftest.py` (61)
 
-Es el de la raíz de las pruebas del servidor. Lo crea el #21 y después está protegido: el agente no lo toca. Decidido (61).
+Es `apps/api/tests/conftest.py`, la raíz de las pruebas del servidor. Está protegido: el agente no lo toca. Decidido (61).
 
-| Ofrece | Para qué |
-|---|---|
-| El cliente (`client`) | Llamar a la API con `TestClient` |
-| El reloj fijado (`clock`) | Fijar y adelantar la hora |
-| La bandeja de salida del correo (`outbox`) | Ver qué correos salieron |
-| El aislamiento | Tablas vacías antes de cada prueba |
+| Ofrece | Qué es | Para qué |
+|---|---|---|
+| `client` | Un `TestClient` de FastAPI | Llamar a la API |
+| `clock` | Un `FixedClock` de `app/adapters/clock.py`, que empieza en el 1 de enero de 2030 a las 12:00 UTC | Fijar y adelantar la hora: [dates.md](dates.md) |
+| `outbox` | Un `Outbox` de `app/adapters/email.py` | Ver qué correos salieron: [email.md](email.md) |
+| El aislamiento | Sin nombre: se aplica solo | Tablas vacías antes de cada prueba |
+
+La API que recibe `client` usa ese reloj y esa bandeja, y una base de datos de esta copia de trabajo.
 
 **Si te falta algo en él,** no lo añadas ni crees otro. Coméntalo en el ticket y ponle la etiqueta `agent-stuck`.
 
@@ -23,7 +23,8 @@ Decidido (59).
 
 | Qué | Cómo |
 |---|---|
-| Migraciones | De verdad, una vez por sesión de pruebas |
+| Base de datos | Una sola instancia de PostgreSQL en Docker, compartida por todas las copias de trabajo (`apps/api/compose.yaml`). Cada copia crea sus propias bases dentro, con un nombre que sale de su carpeta |
+| Migraciones | De verdad, una vez por sesión de pruebas, sobre una base recién creada |
 | Tablas | Se vacían antes de cada prueba |
 | Transacción por prueba | No: esconde los fallos de `commit` |
 | Paralelo | Las pruebas no corren en paralelo dentro de una copia de trabajo |
@@ -34,14 +35,14 @@ Decidido (58). Las rutas son `def`. Las pruebas usan `TestClient` de FastAPI. No
 
 ## Dónde va cada prueba (68)
 
-Decidido (68). El tipo de prueba arriba, y el recorrido dentro de las rutas. Dónde cuelga esta carpeta dentro de la API: pendiente del #21.
+Decidido (68). El tipo de prueba arriba, y el recorrido dentro de las rutas. Las dos carpetas cuelgan de `apps/api/tests/`.
 
 | Carpeta | Qué contiene |
 |---|---|
-| `routes/<recorrido>/` | Las pruebas de ruta, un fichero por operación: `routes/deal/test_cancel_deal.py` |
+| `routes/<recorrido>/` | Las pruebas de ruta, un fichero por operación: `routes/deal/test_cancel_deal.py`. La primera es `routes/health/test_read_health.py` |
 | `domain/` | Las tablas unitarias del dominio |
 
-El recorrido de una operación es su etiqueta en el contrato OpenAPI, y el fichero se llama como la operación. No es probar por capa: ninguna capa tiene pruebas por obligación. No hay pruebas de repositorio: una consulta se prueba por su ruta (69).
+El recorrido de una operación es su etiqueta en el contrato OpenAPI, y el fichero se llama como la operación. La operación se llama como la función de su ruta: `def read_health` es `read_health`. Cada carpeta lleva su `__init__.py`, vacío. No es probar por capa: ninguna capa tiene pruebas por obligación. No hay pruebas de repositorio: una consulta se prueba por su ruta (69).
 
 ## Dónde van tus ayudas
 
@@ -49,10 +50,10 @@ El recorrido de una operación es su etiqueta en el contrato OpenAPI, y el fiche
 
 ```python
 # ✅ una función normal, importada donde se usa
-from tests.helpers import sign_in
+from tests.session import sign_in
 ```
 
-La ruta del módulo es ilustrativa: pendiente del #21.
+Una ayuda vive en un módulo de `apps/api/tests/` que se llama por lo que hace, como `tests/session.py` para `sign_in`. Los constructores y las factorías van en `tests/builders.py`. Ninguno de los dos existe todavía: los crea la primera prueba que los necesite.
 
 ## Lo que la CI rechaza
 

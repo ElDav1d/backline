@@ -11,10 +11,10 @@ Este fichero es un índice.
 | La web | `apps/web/` | pnpm | `pnpm check:web` |
 | El paquete de componentes UI | `packages/ui/` | pnpm | `pnpm check:ui` |
 | La API | `apps/api/` | `uv` | `pnpm check:api` |
-| Las salvaguardas y el lanzador de agentes | `.claude/hooks/`, `.githooks/` y `scripts/agents/` | pnpm, en la raíz | `pnpm check:guards` |
+| Las salvaguardas y el lanzador de agentes | `.claude/hooks/`, `.githooks/`, `.github/` y `scripts/agents/` | pnpm, en la raíz | `pnpm check:guards` |
 
-- **Se lanzan desde la raíz.** `pnpm check` comprueba las cuatro. El comando de cada una de las tres primeras ejecuta, en orden, formato, lint, tipos y pruebas, y se para en el primer fallo. El de las salvaguardas ejecuta tipos y pruebas.
-- **Para empezar en un clon recién hecho:** `nvm use`, `pnpm install` y `pnpm check`. `uv` instala solo el Python y las dependencias de la API la primera vez, y `pnpm install` instala el hook de git.
+- **Se lanzan desde la raíz.** `pnpm check` comprueba las cuatro. El comando de cada una de las tres primeras ejecuta, en orden, formato, lint, tipos y pruebas, y se para en el primer fallo. El de la API comprueba además el contrato guardado y ensaya las migraciones. El de las salvaguardas ejecuta tipos y pruebas.
+- **Para empezar en un clon recién hecho:** `nvm use`, `pnpm install` y `pnpm check`. `uv` instala solo el Python y las dependencias de la API la primera vez, y `pnpm install` instala el hook de git. Las pruebas de la API necesitan Docker en marcha: `pnpm check:api` levanta su PostgreSQL.
 - **Para arreglar el formato:** `pnpm prettier --write .` dentro de la web o del paquete, y `uv run ruff format` dentro de la API.
 - **Cómo lanzar una sola prueba** está en la guía de pruebas de cada lado.
 - **Para lanzar un agente de fondo sobre un ticket:** `pnpm agents:launch <número> [resumen-en-ingles]`. `pnpm agents:summary` resume el registro de ejecuciones en los tres números de cada semana. Cómo funcionan, en `docs/agents/guards.md`.
@@ -38,7 +38,7 @@ Lee la que toca tu ticket antes de empezar. Son cortas.
 | El código de la web o del paquete de componentes UI | `docs/agents/web.md` |
 | Cualquier prueba | `docs/agents/testing.md` |
 | Una rama, un commit o una PR | `docs/agents/git.md` |
-| Un hook, la lista de rutas protegidas o el interruptor | `docs/agents/guards.md` |
+| Un hook, la CI, la lista de rutas protegidas o el interruptor | `docs/agents/guards.md` |
 | Un componente UI o una pantalla | `docs/agents/contract-photo.md` |
 | Los permisos, una migración con datos, una página pública o los eventos | `docs/agents/specs.md` |
 

@@ -37,7 +37,7 @@ def test_returns_201_when_organizer_publishes_wanted(client):
     assert client.get(f"/wanted/{created.json()['id']}").json()["state"] == "open"
 ```
 
-Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código del servidor.
+Los nombres y rutas de los ejemplos son ilustrativos. La fixture `client` es la real del `conftest.py` raíz ([patterns/setup.md](patterns/setup.md)).
 
 ## No se prueba lo que no es nuestro
 

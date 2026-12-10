@@ -16,8 +16,12 @@ interface ProtectedEntry {
   path: string
   // What it is, in the words of the refusal an agent reads.
   what: string
-  // Guard configuration: writable from the background with the grant.
+  // Guard configuration: writable from the background with the grant, and
+  // changed by the pull request of an environment or a skeleton ticket.
   guard?: true
+  // The kind of ticket whose pull request changes a path that is not guard
+  // configuration: how its title starts.
+  ticket?: string
 }
 
 interface Switch {
@@ -27,8 +31,8 @@ interface Switch {
 export const SWITCH_PATH = '.claude/guard-switch.json'
 
 export const PROTECTED: ProtectedEntry[] = [
-  { path: 'specs/', what: 'las especificaciones' },
-  { path: 'contract-photo/', what: 'la foto del contrato' },
+  { path: 'specs/', what: 'las especificaciones', ticket: 'Especificación:' },
+  { path: 'contract-photo/', what: 'la foto del contrato', ticket: 'Diseño:' },
   { path: SWITCH_PATH, what: 'el interruptor de las salvaguardas' },
   { path: '.claude/settings.json', what: 'los hooks', guard: true },
   { path: '.claude/hooks/', what: 'los hooks', guard: true },
@@ -45,6 +49,14 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: 'apps/api/tests/conftest.py', what: 'las pruebas', guard: true },
 ]
 
+// How the title of a ticket starts for its pull request to change what an
+// entry protects. With none, only a pull request that changes nothing else
+// changes it.
+export function ticketsOf(entry: ProtectedEntry): string[] {
+  if (entry.guard) return ['Entorno:', 'Esqueleto:']
+  return entry.ticket ? [entry.ticket] : []
+}
+
 export function isBackground(env: Environment): boolean {
   return (
     Boolean(env.CLAUDE_JOB_DIR) ||
@@ -53,12 +65,21 @@ export function isBackground(env: Environment): boolean {
   )
 }
 
-function entryFor(path: string): ProtectedEntry | undefined {
-  return PROTECTED.find((entry) =>
+// The entry that protects `path`, relative to the root of its working copy.
+// A path on the list is not protected until it exists on main.
+export function protectedEntry(
+  root: string,
+  path: string,
+): ProtectedEntry | null {
+  const entry = PROTECTED.find((entry) =>
     entry.path.endsWith('/')
       ? path.startsWith(entry.path)
       : path === entry.path,
   )
+  if (!entry) return null
+  if (hasMainRef(root) && !existsOnMain(root, entry.path.replace(/\/$/, '')))
+    return null
+  return entry
 }
 
 function switchIsOpen(root: string): boolean {
@@ -79,10 +100,8 @@ export function writeRefusal(
   env: Environment,
 ): Refusal {
   if (!isBackground(env)) return null
-  const entry = entryFor(path)
+  const entry = protectedEntry(root, path)
   if (!entry) return null
-  if (hasMainRef(root) && !existsOnMain(root, entry.path.replace(/\/$/, '')))
-    return null
   const refused = `\`${path}\` está protegido (${entry.what}): una sesión de fondo no lo escribe.`
   if (!entry.guard)
     return `${refused} Si hace falta cambiarlo, déjalo comentado en el ticket.`

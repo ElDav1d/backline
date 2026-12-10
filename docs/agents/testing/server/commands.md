@@ -2,7 +2,18 @@
 
 ## Los comandos
 
-Pendiente del #21. Cuando existan, aquí va cómo se lanzan todas las pruebas del servidor, un solo fichero, las que coinciden con un nombre, y la regeneración del contrato.
+Las pruebas necesitan el PostgreSQL de Docker. `pnpm check:api` lo levanta solo; para lanzarlas sueltas, levántalo antes con `docker compose up -d --wait` dentro de `apps/api/`. Es una sola instancia para todas las copias de trabajo, y si ya está levantada no hace nada.
+
+| Qué | Comando | Desde |
+|---|---|---|
+| Todo: formato, lint, tipos, contrato, pruebas y ensayo de las migraciones | `pnpm check:api` | La raíz |
+| Todas las pruebas | `uv run pytest` | `apps/api/` |
+| Un solo fichero | `uv run pytest tests/routes/health/test_read_health.py` | `apps/api/` |
+| Las que coinciden con un nombre | `uv run pytest -k read_health` | `apps/api/` |
+| Regenerar el contrato guardado | `pnpm contract:api` | La raíz |
+| Comprobar que el contrato está al día | `uv run python -m tools.contract --check` | `apps/api/` |
+| Ensayar las migraciones de ida, de vuelta y otra vez de ida | `uv run python -m tools.migrations` | `apps/api/` |
+| Crear una migración | `uv run alembic revision -m "create deal" --rev-id 0002`, con el número siguiente. Escribe a mano su ida y su vuelta | `apps/api/` |
 
 No inventes un comando ni una ruta de carpeta. Si hace falta uno y no está aquí, déjalo comentado en el ticket con `agent-stuck`.
 

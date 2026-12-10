@@ -1,6 +1,6 @@
 # Constructores y factorías
 
-Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código del servidor.
+Los nombres de los ejemplos son ilustrativos. Los constructores y las factorías van en `apps/api/tests/builders.py`, que crea la primera prueba que necesite uno.
 
 El estado de una prueba se prepara con constructores y factorías. Decidido (56).
 
