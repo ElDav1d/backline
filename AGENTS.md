@@ -11,12 +11,13 @@ Este fichero es un índice.
 | La web | `apps/web/` | pnpm | `pnpm check:web` |
 | El paquete de componentes UI | `packages/ui/` | pnpm | `pnpm check:ui` |
 | La API | `apps/api/` | `uv` | `pnpm check:api` |
-| Las salvaguardas | `.claude/hooks/` y `.githooks/` | pnpm, en la raíz | `pnpm check:guards` |
+| Las salvaguardas y el lanzador de agentes | `.claude/hooks/`, `.githooks/` y `scripts/agents/` | pnpm, en la raíz | `pnpm check:guards` |
 
 - **Se lanzan desde la raíz.** `pnpm check` comprueba las cuatro. El comando de cada una de las tres primeras ejecuta, en orden, formato, lint, tipos y pruebas, y se para en el primer fallo. El de las salvaguardas ejecuta tipos y pruebas.
 - **Para empezar en un clon recién hecho:** `nvm use`, `pnpm install` y `pnpm check`. `uv` instala solo el Python y las dependencias de la API la primera vez, y `pnpm install` instala el hook de git.
 - **Para arreglar el formato:** `pnpm prettier --write .` dentro de la web o del paquete, y `uv run ruff format` dentro de la API.
 - **Cómo lanzar una sola prueba** está en la guía de pruebas de cada lado.
+- **Para lanzar un agente de fondo sobre un ticket:** `pnpm agents:launch <número> [resumen-en-ingles]`. `pnpm agents:summary` resume el registro de ejecuciones en los tres números de cada semana. Cómo funcionan, en `docs/agents/guards.md`.
 
 Las versiones están fijadas, y cada herramienta rechaza otra:
 

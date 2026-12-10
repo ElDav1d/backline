@@ -65,6 +65,18 @@ Cada vez que intenta terminar en rojo recibe lo que falla y sigue trabajando. Al
 
 El número del ticket sale del nombre de la rama, `ticket/<número>-…`.
 
+## El lanzador de agentes
+
+`pnpm agents:launch <número> [resumen-en-ingles]`, en `scripts/agents/`. Lo usa la sesión de primer plano.
+
+- **Se niega** si el ticket no lleva `ready-for-agent`, si tiene bloqueos abiertos, si sus notas no dicen un modelo de partida conocido o si ya hay en marcha tantas sesiones como el tope de `scripts/agents/config.json`.
+- **Crea la copia de trabajo** en `.claude/worktrees/ticket-<número>`, con la rama `ticket/<número>-<resumen>` desde `origin/main`. Sin resumen, lo saca del título.
+- **Crea su base de datos,** `backline_ticket_<número>`, en un solo PostgreSQL 18 en Docker, el contenedor `backline-postgres`, y se la da a la sesión en `DATABASE_URL`.
+- **Arranca la sesión** con `claude -p`, el ticket como encargo y el modelo de su tipo: «El más capaz», Opus con esfuerzo alto, y «El intermedio», Sonnet con esfuerzo medio. Le pone Node 24 delante en el PATH, `BACKLINE_BACKGROUND=1` y, solo a un ticket «Entorno:» o «Esqueleto:», `BACKLINE_GUARDS=1`.
+- **Pasa el ticket a En curso** en el tablero.
+
+Cada ejecución deja un fichero en `.claude/runs/` de la copia principal, fuera de git: el ticket, su tipo, el modelo, la duración y el coste que informa Claude Code, las veces que la frenó un hook, contadas en su transcripción, si la CI de la PR salió verde tal como la dejó el agente y si el ticket volvió a David con `agent-stuck`. `pnpm agents:summary` lo resume por semanas en los tres números del plan.
+
 ## Lo que estas capas no cubren
 
 - **La configuración de los tipos no está en la lista:** el plan protege la de las pruebas, el lint, los hooks y la CI.
