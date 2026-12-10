@@ -7,7 +7,7 @@
     "pnpm": ">=11.29 <12"
   },
   "scripts": {
-    "prepare": "git config core.hooksPath .githooks",
+    "prepare": "sh .githooks/install",
     "check": "pnpm check:web && pnpm check:ui && pnpm check:api && pnpm check:guards",
     "check:web": "pnpm --filter web check",
     "check:ui": "pnpm --filter ui check",

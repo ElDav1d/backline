@@ -23,7 +23,7 @@ Los hooks y la CI impiden todo esto. Si uno te frena, no busques otro camino: es
 ## Los commits
 
 - **En inglés,** con la forma `tipo(ámbito): resumen`, como los que ya hay en el historial.
-- **Todo commit hecho desde una sesión de agente lleva su línea de coautoría.** Sin ella lo rechaza el hook de git, que activa `pnpm install`.
+- **Todo commit hecho desde una sesión de agente lleva su línea de coautoría.** Sin ella lo rechaza el hook de git, que instala `pnpm install`.
 - **Un commit, un cambio que se entiende solo.**
 
 ## La PR

@@ -12,7 +12,7 @@ Qué frena a un agente en su máquina, antes de que la CI diga la última palabr
 | Al hacer commit | En cada commit | Exige la línea de coautoría si el commit sale de una sesión de agente | `.githooks/commit-msg` |
 
 - **Los hooks de Claude Code se cargan solos** desde `.claude/settings.json`, también en una sesión en la nube.
-- **El hook de git lo activa `pnpm install`** en un clon recién hecho. En un clon que ya estaba instalado, `pnpm run prepare`.
+- **El hook de git lo instala `pnpm install`** en un clon recién hecho. En un clon que ya estaba instalado, `pnpm run prepare`. Queda en la carpeta de git que comparten todas las copias de trabajo, y desde ahí llama al `.githooks/commit-msg` de la copia donde se hace el commit.
 - **Funcionan en cualquier copia de trabajo,** no solo en la carpeta principal.
 - **Se prueban con `pnpm check:guards`.** Hay un intento probado de cada negativa.
 

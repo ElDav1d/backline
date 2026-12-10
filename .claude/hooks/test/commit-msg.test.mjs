@@ -11,18 +11,28 @@ import {
   workingCopy,
 } from './helpers.mjs'
 
-const HOOK = '.githooks/commit-msg'
+const HOOKS = '.githooks'
 const AGENT = { CLAUDECODE: '1' }
 const CO_AUTHOR = 'Co-Authored-By: Example Model <noreply@anthropic.com>'
 
+function install(root) {
+  spawnSync('sh', [`${HOOKS}/install`], { cwd: root, env: environment() })
+}
+
+// A working copy that tracks the hooks of this repository and has run their
+// installer, as `pnpm install` does.
 function workingCopyWithHooks() {
-  const hook = readFileSync(join(import.meta.dirname, '../../..', HOOK), 'utf8')
-  const root = workingCopy({ [HOOK]: hook })
-  spawnSync('chmod', ['+x', join(root, HOOK)])
-  git(root, 'update-index', '--chmod=+x', HOOK)
+  const tracked = (name) =>
+    readFileSync(join(import.meta.dirname, '../../..', HOOKS, name), 'utf8')
+  const root = workingCopy({
+    [`${HOOKS}/commit-msg`]: tracked('commit-msg'),
+    [`${HOOKS}/install`]: tracked('install'),
+  })
+  git(root, 'update-index', '--chmod=+x', `${HOOKS}/commit-msg`)
   git(root, 'commit', '--quiet', '--message', 'executable hook')
   git(root, 'push', '--quiet', 'origin', 'HEAD:main')
-  git(root, 'config', 'core.hooksPath', '.githooks')
+  git(root, 'reset', '--quiet', '--hard')
+  install(root)
   return root
 }
 
@@ -58,6 +68,16 @@ describe('when a commit is made', () => {
     const result = commit(root, 'feat: example', FOREGROUND)
 
     assert.equal(result.status, 0, result.stderr)
+  })
+
+  it('refuses one after a tool had pointed git at the hooks of another folder', () => {
+    const root = workingCopyWithHooks()
+    git(root, 'config', 'core.hooksPath', '/nowhere/.githooks')
+    install(root)
+
+    const result = commit(root, 'feat: example', AGENT)
+
+    assert.notEqual(result.status, 0)
   })
 
   it('refuses one without the line in a second working copy', () => {
