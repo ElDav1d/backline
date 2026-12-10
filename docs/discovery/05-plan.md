@@ -1570,6 +1570,7 @@ Las decisiones abiertas que no tienen fecha en diciembre van también como ticke
 | D31 | La licencia del repositorio | Sin fecha |
 | D32 | La forma del cuerpo de un error de la API | Decidida el 9 de diciembre, en la pregunta 77 |
 | D33 | Detectar los cambios de contrato que rompen | Antes de que lo use otra persona |
+| D34 | El tablero kanban de los tickets y los avisos de un ticket devuelto por un agente | Antes de lanzar agentes de fondo en serie con el lanzador |
 
 Además de sus tickets, David revisa y fusiona cada PR de agente. No es un ticket: es continuo.
 
@@ -1587,7 +1588,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 | «Se busca» | Q1 #65, Q2 #67, Q3 #70, Q4 #71 |
 | Trato | T1 #72, T2 #73, T3 #74, T4 #78, T5 #75, T6 #84 |
 | Lo demás | L1 #68, O1 #76, O2 #79, X1 #80, V1 #81, A1 #85, A2 #86 |
-| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17, D32 #95, D33 #96 |
+| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17, D32 #95, D33 #96, D34 #99 |
 
 Lo primero, el martes 8:
 
@@ -1695,5 +1696,5 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 83 | ¿Quién puede escribir en la configuración protegida, si los tickets de agente del entorno y del esqueleto tienen que tocarla? Salió en el #18 | Lo dice el prefijo de la rama: `env/` puede y `ticket/` no | No: «si un agente quiere trampear las reglas, solo tiene que cambiar el nombre de rama». Queda la segunda apuesta: el permiso lo da quien lanza la sesión, con una variable que el agente no puede cambiar, solo a un ticket titulado «Entorno:» o «Esqueleto:», y nunca para las especificaciones ni para la foto. Una ruta queda protegida desde que existe en `main` |
 | 84 | ¿Basta con que el lanzador dé ese permiso? Salió en el #18 | Sí | «OK, pero ese enfoque necesita un interruptor del que solo yo seré responsable»: cuando esté lo necesario para el MVP dirá que se cierre, y nadie tendrá autorización hasta que decida abrirlo. Es un fichero que solo cuenta en su versión de `main` |
 | 85 | ¿El freno «al terminar» vale también en una sesión de primer plano? Salió en el #18 | No: solo en las de fondo. Con David delante, parar en rojo para enseñar un paso o preguntar es legítimo | «OK, cuando estoy delante no tiene mucho sentido» |
-| 86 | ¿Cómo se distingue un ticket que devuelve un agente entre los que ya llevan `ready-for-human`? Lo planteó David en el #18: «veo muchos tickets ready-for-human ahora mismo y no sabría priorizar mi atención, porque no tengo ni avisos, ni kanban» | Una tercera etiqueta, `agent-stuck`, para todo ticket que devuelve un agente. Los avisos y el tablero, en un ticket aparte | Sí a la etiqueta, junto a un tablero kanban donde reordenar los tickets por prioridad, moverlos según su estado y tener una columna de bloqueos. El tablero no entra en el #18 |
+| 86 | ¿Cómo se distingue un ticket que devuelve un agente entre los que ya llevan `ready-for-human`? Lo planteó David en el #18: «veo muchos tickets ready-for-human ahora mismo y no sabría priorizar mi atención, porque no tengo ni avisos, ni kanban» | Una tercera etiqueta, `agent-stuck`, para todo ticket que devuelve un agente. Los avisos y el tablero, en un ticket aparte | Sí a la etiqueta, junto a un tablero kanban donde reordenar los tickets por prioridad, moverlos según su estado y tener una columna de bloqueos. El tablero no entra en el #18: es el D34, el #99 |
 | 87 | ¿Qué se hace con «`main` no admite una PR con la CI en rojo», que no se puede cumplir ni probar hasta que exista la CI del #19? Salió en el #18 | Mudar esa mitad del criterio al #19 y aplicar ya en GitHub la regla de `main`: solo por PR, sin push directo, sin push forzado y sin borrado, sin excepción para nadie | «Sí a mudarla» |
