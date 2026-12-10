@@ -1,0 +1,14 @@
+# The one PostgreSQL instance that every working copy shares in local. Each
+# working copy creates its own databases in it: see tools/database.py.
+name: backline
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 1s
+      retries: 30
