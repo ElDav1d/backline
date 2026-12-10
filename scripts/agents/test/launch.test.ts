@@ -194,41 +194,14 @@ describe('refusing to launch', () => {
 })
 
 describe('the database of each worktree', () => {
-  it('gives each worktree its own database, inside a single PostgreSQL', () => {
+  it('leaves the databases to the API, which names them after the worktree', () => {
     const repo = repository()
     repo.ticket(7, READY)
-    repo.ticket(8, READY)
 
     repo.launch('7')
-    repo.launch('8')
 
     repo.finished(7)
-    repo.finished(8)
-    const urls = repo.sessions().map((session) => session.env.DATABASE_URL)
-    assert.deepEqual(urls.sort(), [
-      'postgresql://postgres:postgres@localhost:5432/backline_ticket_7',
-      'postgresql://postgres:postgres@localhost:5432/backline_ticket_8',
-    ])
-    const created = repo
-      .dockerCalls()
-      .filter((call) => call.includes('createdb'))
-    assert.deepEqual(created, [
-      [
-        'exec',
-        'backline-postgres',
-        'createdb',
-        '--username',
-        'postgres',
-        'backline_ticket_7',
-      ],
-      [
-        'exec',
-        'backline-postgres',
-        'createdb',
-        '--username',
-        'postgres',
-        'backline_ticket_8',
-      ],
-    ])
+    assert.deepEqual(repo.dockerCalls(), [])
+    assert.equal(repo.sessions()[0]?.env.DATABASE_URL, undefined)
   })
 })

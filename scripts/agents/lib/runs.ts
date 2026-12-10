@@ -14,7 +14,6 @@ export interface Run {
   effort: string
   branch: string
   worktree: string
-  database: string
   startedAt: string
   // The process that runs the session and writes the rest when it ends.
   pid?: number

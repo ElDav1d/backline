@@ -1,6 +1,6 @@
 // Launches a background agent on a ticket: `pnpm agents:launch <ticket>
 // [summary]`. Checks that the ticket is free and that there is room for one
-// more session, creates its worktree, its branch and its database, starts the
+// more session, creates its worktree and its branch, starts the
 // session with the model of the ticket's type, writes the run down and moves
 // the ticket to En curso on the board. The session itself runs in `run.ts`,
 // detached, so this command returns at once.
@@ -9,7 +9,6 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, openSync, readFileSync } from 'node:fs'
 import { delimiter, dirname, join } from 'node:path'
 import { BOARD, moveCard } from '../../.claude/hooks/lib/board.ts'
-import { databaseName, ensureDatabase } from './lib/database.ts'
 import {
   mainRoot,
   runningRuns,
@@ -98,7 +97,7 @@ function slug(text: string): string {
 function prompt(number: number, ticket: Ticket, branch: string): string {
   return `Eres un agente de fondo. Tu encargo es el ticket #${number}, «${ticket.title}», que va abajo. Lee también sus comentarios, con \`gh issue view ${number} --comments\`, y cumple sus criterios de aceptación, ni más ni menos.
 
-Trabajas en esta copia de trabajo, en la rama \`${branch}\`, que sale de \`main\`. Empieza con \`pnpm install\`. Tu base de datos es la de \`DATABASE_URL\`. Al terminar, con las comprobaciones en verde, empuja la rama y abre la PR contra \`main\` como dice \`docs/agents/git.md\`.
+Trabajas en esta copia de trabajo, en la rama \`${branch}\`, que sale de \`main\`. Empieza con \`pnpm install\`. Al terminar, con las comprobaciones en verde, empuja la rama y abre la PR contra \`main\` como dice \`docs/agents/git.md\`.
 
 ${ticket.body}
 `
@@ -145,14 +144,6 @@ const added = run(
 )
 if (!added.ok) refuse(`No se puede crear la copia de trabajo:\n${added.output}`)
 
-const database = databaseName(number)
-let databaseUrl: string
-try {
-  databaseUrl = ensureDatabase(database)
-} catch (error) {
-  refuse((error as Error).message)
-}
-
 const startedAt = new Date().toISOString()
 const file = join(
   runsDirectory(root),
@@ -166,18 +157,16 @@ const record: Run = {
   effort: choice.effort,
   branch,
   worktree,
-  database,
   startedAt,
 }
 writeRun(file, record)
 
-// The session runs with Node 24 first in the PATH, marked as background, with
-// its own database and, only for an environment or skeleton ticket, the grant.
+// The session runs with Node 24 first in the PATH, marked as background and,
+// only for an environment or skeleton ticket, with the grant.
 const env: NodeJS.ProcessEnv = {
   ...process.env,
   PATH: `${dirname(process.execPath)}${delimiter}${process.env.PATH ?? ''}`,
   BACKLINE_BACKGROUND: '1',
-  DATABASE_URL: databaseUrl,
 }
 delete env.BACKLINE_GUARDS
 if (GRANTED.test(ticket.title)) env.BACKLINE_GUARDS = '1'

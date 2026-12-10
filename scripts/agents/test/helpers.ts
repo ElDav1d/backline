@@ -170,7 +170,6 @@ export function repository(variables: Record<string, string> = {}): Repository {
         effort: 'high',
         branch: 'ticket/1-something',
         worktree: root,
-        database: 'backline_ticket_1',
         startedAt,
         ...run,
       })
