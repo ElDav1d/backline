@@ -1365,7 +1365,7 @@ Lo que comprueba la CI en cada PR:
 ### Cómo trabajan los agentes de fondo
 
 - **Un ticket, una rama, una copia de trabajo y una PR.** El agente nunca fusiona.
-- **Un guion lanza cada agente.** Recibe el número del ticket, crea la copia de trabajo y la rama, arranca la sesión de fondo con el ticket como encargo y con el modelo que le toca, y apunta la ejecución.
+- **Un guion lanza cada agente.** Recibe el número del ticket, crea la copia de trabajo y la rama, arranca la sesión de fondo con el ticket como encargo y con el modelo que le toca, apunta la ejecución y pasa el ticket a En curso en el tablero (pregunta 90).
 - **Quién los lanza:** la sesión de primer plano, al empezar cada día. Mira qué tickets están listos y sin bloqueos, y lanza hasta el tope.
 - **Cuántos a la vez:** dos en la máquina de David para empezar, que tiene 8 GB. En los primeros tickets se miden la memoria y los tiempos, y se sube si aguanta. David pidió tantos como permitan el hardware y el plan.
 - **PostgreSQL:** una sola instancia en Docker, con una base de datos por copia de trabajo.
@@ -1571,6 +1571,7 @@ Las decisiones abiertas que no tienen fecha en diciembre van también como ticke
 | D32 | La forma del cuerpo de un error de la API | Decidida el 9 de diciembre, en la pregunta 77 |
 | D33 | Detectar los cambios de contrato que rompen | Antes de que lo use otra persona |
 | D34 | El tablero kanban de los tickets y los avisos de un ticket devuelto por un agente | Decidida el 10 de diciembre, en la pregunta 89. El aviso sigue abierto hasta que se lancen agentes de fondo en serie con el lanzador |
+| D35 | Que el tablero ordene solo los tickets por fecha | Antes de lanzar agentes de fondo en serie con el lanzador |
 
 Además de sus tickets, David revisa y fusiona cada PR de agente. No es un ticket: es continuo.
 
@@ -1588,7 +1589,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 | «Se busca» | Q1 #65, Q2 #67, Q3 #70, Q4 #71 |
 | Trato | T1 #72, T2 #73, T3 #74, T4 #78, T5 #75, T6 #84 |
 | Lo demás | L1 #68, O1 #76, O2 #79, X1 #80, V1 #81, A1 #85, A2 #86 |
-| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17, D32 #95, D33 #96, D34 #99 |
+| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17, D32 #95, D33 #96, D34 #99, D35 #102 |
 
 Lo primero, el martes 8:
 
@@ -1700,3 +1701,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 87 | ¿Qué se hace con «`main` no admite una PR con la CI en rojo», que no se puede cumplir ni probar hasta que exista la CI del #19? Salió en el #18 | Mudar esa mitad del criterio al #19 y aplicar ya en GitHub la regla de `main`: solo por PR, sin push directo, sin push forzado y sin borrado, sin excepción para nadie | «Sí a mudarla» |
 | 88 | ¿Pasan las salvaguardas por ESLint y Prettier, como las otras tres partes? Salió en el #18, al migrar los hooks a TypeScript | No. Prettier no previene bugs, y lo que ESLint añadiría sobre `tsc` apenas cabe en unos hooks síncronos. A cambio, `tsc` enciende los avisos de lo que no se usa y de las funciones que no devuelven en todos los caminos, sin ninguna dependencia nueva | «OK, sólo TS en la raíz» |
 | 89 | ¿Cómo es el tablero de tickets, quién pasa a Bloqueado un ticket devuelto y quién avisa a David? Salió en el #99 | Cuatro columnas: Por hacer, En curso, Bloqueado y Hecho. El hook de «al terminar», que ya pone `agent-stuck`, pasa también el ticket a Bloqueado: no necesita ningún secreto nuevo, aunque no ve una etiqueta puesta a mano. Sin aviso de momento, porque GitHub no avisa de lo hecho con la propia cuenta, que es la de los agentes: David lo ve en el tablero | Cinco columnas, con En revisión entre En curso y Bloqueado; un flujo de serie la llena al enlazar una PR. Sí al hook. Sin aviso de momento: la decisión sigue abierta hasta que se lancen agentes de fondo en serie con el lanzador (#23). Las salidas que quedan, un aviso al móvil desde el hook o una cuenta de GitHub aparte para los agentes |
+| 90 | ¿Quién pone el orden de los tickets dentro de cada columna del tablero? Salió al cerrar el #99 | David, arrastrando las tarjetas. Fable ofreció dejar un primer orden hecho con las fechas del plan y los bloqueos | No: «no quiero arrastrar tarjetas a mano: el propósito era tener un tablero automático». Fable propuso un campo «Fecha» en el tablero y una vista que ordena cada columna por él, con la fecha del plan en cada ticket abierto. GitHub no ordena por bloqueos, pero el lanzador solo arranca los tickets libres. El lanzador pasa además a En curso cada ticket que arranca. David: «sí, abre el ticket y apúntalo en el plan». Es el D35, el #102; lo de En curso, en el #23 |
