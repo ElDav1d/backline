@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
+import { BOARD } from '../lib/board.ts'
 import {
   BACKGROUND,
   FOREGROUND,
@@ -30,8 +31,9 @@ interface StoppingSession {
 
 const LINT_CONFIG = 'apps/web/eslint.config.js'
 
-// Stand-ins for pnpm and gh. Each one writes down how it was called, and pnpm
-// fails the checks that `failing.json` names.
+// Stand-ins for pnpm and gh. Each one writes down how it was called, pnpm
+// fails the checks that `failing.json` names, and gh answers the id of the
+// ticket's card on the board.
 const PNPM = `const fs = require('node:fs')
 const script = process.argv[2]
 fs.appendFileSync(process.env.CHECKS_RUN, script + '\\n')
@@ -39,7 +41,9 @@ if (JSON.parse(fs.readFileSync(process.env.FAILING, 'utf8')).includes(script)) {
   console.log('1 test failed in ' + script)
   process.exit(1)
 }`
-const GH = `require('node:fs').appendFileSync(process.env.GH_CALLS, JSON.stringify(process.argv.slice(2)) + '\\n')`
+const GH = `const args = process.argv.slice(2)
+require('node:fs').appendFileSync(process.env.GH_CALLS, JSON.stringify(args) + '\\n')
+if (args[1] === 'item-add') console.log('ITEM_7')`
 
 function workingCopyThatTouched(...paths: string[]): string {
   const root = workingCopy({ [LINT_CONFIG]: '' })
@@ -159,6 +163,31 @@ describe('when a background agent says it has finished', () => {
     ])
   })
 
+  it('at the third failed attempt moves the ticket to the blocked column of the board', () => {
+    const root = workingCopyThatTouched('apps/web/src/page.ts')
+    const agent = session(root)
+    agent.stop(['check:web'])
+    agent.stop(['check:web'])
+
+    agent.stop(['check:web'])
+
+    const [, , add = [], move = []] = agent.ghCalls()
+    assert.deepEqual(add.slice(0, 2), ['project', 'item-add'])
+    assert.equal(add[add.indexOf('--url') + 1], `${BOARD.issues}7`)
+    assert.deepEqual(move, [
+      'project',
+      'item-edit',
+      '--id',
+      'ITEM_7',
+      '--project-id',
+      BOARD.id,
+      '--field-id',
+      BOARD.status,
+      '--single-select-option-id',
+      BOARD.blocked,
+    ])
+  })
+
   it('does not write in the ticket again once it has handed it over', () => {
     const root = workingCopyThatTouched('apps/web/src/page.ts')
     const agent = session(root)
@@ -168,7 +197,7 @@ describe('when a background agent says it has finished', () => {
 
     agent.stop(['check:web'])
 
-    assert.equal(agent.ghCalls().length, 2)
+    assert.equal(agent.ghCalls().length, 4)
   })
 
   it('starts counting again after the checks pass', () => {

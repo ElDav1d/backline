@@ -1,9 +1,11 @@
 // When a background agent says it has finished: the checks of every part it
 // touched have to pass, and no protected path may have changed. If not, it
 // cannot stop. At the third attempt the hook writes it down in the ticket,
-// hands the ticket to David and lets the session end.
+// hands the ticket to David, moves it to the blocked column of the board and
+// lets the session end.
 
 import { spawnSync } from 'node:child_process'
+import { BOARD } from './lib/board.ts'
 import { changedFiles, currentBranch, workingCopyRoot } from './lib/git.ts'
 import { readInput, sessionState } from './lib/input.ts'
 import { isBackground, writeRefusal } from './lib/protected.ts'
@@ -70,6 +72,36 @@ function handOver(root: string, report: string): void {
     STUCK_LABEL,
     '--remove-label',
     READY_LABEL,
+  )
+  const card = spawnSync(
+    'gh',
+    [
+      'project',
+      'item-add',
+      BOARD.number,
+      '--owner',
+      BOARD.owner,
+      '--url',
+      `${BOARD.issues}${ticket}`,
+      '--format',
+      'json',
+      '--jq',
+      '.id',
+    ],
+    { cwd: root, encoding: 'utf8' },
+  ).stdout?.trim()
+  if (!card) return
+  gh(
+    'project',
+    'item-edit',
+    '--id',
+    card,
+    '--project-id',
+    BOARD.id,
+    '--field-id',
+    BOARD.status,
+    '--single-select-option-id',
+    BOARD.blocked,
   )
 }
 
