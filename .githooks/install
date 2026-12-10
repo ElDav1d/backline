@@ -1,0 +1,17 @@
+#!/bin/sh
+# Installs the git hooks of this repository, once for all its working copies.
+#
+# The installed hook lives in the shared git folder and hands over to the
+# tracked hook of the working copy where git runs. `core.hooksPath` is left
+# unset on purpose: a tool that creates a working copy can rewrite it into an
+# absolute path that points at another working copy.
+
+hooks="$(git rev-parse --git-common-dir 2>/dev/null)/hooks" || exit 0
+git config --unset core.hooksPath
+mkdir -p "$hooks"
+cat > "$hooks/commit-msg" <<'HOOK'
+#!/bin/sh
+hook="$(git rev-parse --show-toplevel)/.githooks/commit-msg"
+if [ -x "$hook" ]; then exec "$hook" "$@"; fi
+HOOK
+chmod +x "$hooks/commit-msg"

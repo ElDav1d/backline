@@ -23,7 +23,7 @@ Las decide David, regla a regla, en una sesión de primer plano. Por eso un agen
 
 ## Cuando una fila parece equivocada
 
-Puede estarlo. No la cambies, no la rodees y no escribas el código para que pase sin cumplir lo que dice. Déjalo comentado en el ticket, con la fila y lo que has visto, y ponle la etiqueta `ready-for-human`.
+Puede estarlo. No la cambies, no la rodees y no escribas el código para que pase sin cumplir lo que dice. Déjalo comentado en el ticket, con la fila y lo que has visto, y ponle la etiqueta `agent-stuck`.
 
 ## Cuando falta una fila
 

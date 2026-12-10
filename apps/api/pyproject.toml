@@ -15,13 +15,7 @@ dev = [
 required-version = ">=0.13.13,<0.14"
 package = false
 
-[tool.ruff]
-target-version = "py314"
-
 [tool.mypy]
 strict = true
 files = ["."]
 exclude = ['^\.venv/']
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]

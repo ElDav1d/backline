@@ -11,9 +11,10 @@ Este fichero es un índice.
 | La web | `apps/web/` | pnpm | `pnpm check:web` |
 | El paquete de componentes UI | `packages/ui/` | pnpm | `pnpm check:ui` |
 | La API | `apps/api/` | `uv` | `pnpm check:api` |
+| Las salvaguardas | `.claude/hooks/` y `.githooks/` | pnpm, en la raíz | `pnpm check:guards` |
 
-- **Se lanzan desde la raíz.** `pnpm check` comprueba las tres. Cada comando ejecuta, en orden, formato, lint, tipos y pruebas, y se para en el primer fallo.
-- **Para empezar en un clon recién hecho:** `nvm use`, `pnpm install` y `pnpm check`. `uv` instala solo el Python y las dependencias de la API la primera vez.
+- **Se lanzan desde la raíz.** `pnpm check` comprueba las cuatro. El comando de cada una de las tres primeras ejecuta, en orden, formato, lint, tipos y pruebas, y se para en el primer fallo. El de las salvaguardas ejecuta tipos y pruebas.
+- **Para empezar en un clon recién hecho:** `nvm use`, `pnpm install` y `pnpm check`. `uv` instala solo el Python y las dependencias de la API la primera vez, y `pnpm install` instala el hook de git.
 - **Para arreglar el formato:** `pnpm prettier --write .` dentro de la web o del paquete, y `uv run ruff format` dentro de la API.
 - **Cómo lanzar una sola prueba** está en la guía de pruebas de cada lado.
 
@@ -36,6 +37,7 @@ Lee la que toca tu ticket antes de empezar. Son cortas.
 | El código de la web o del paquete de componentes UI | `docs/agents/web.md` |
 | Cualquier prueba | `docs/agents/testing.md` |
 | Una rama, un commit o una PR | `docs/agents/git.md` |
+| Un hook, la lista de rutas protegidas o el interruptor | `docs/agents/guards.md` |
 | Un componente UI o una pantalla | `docs/agents/contract-photo.md` |
 | Los permisos, una migración con datos, una página pública o los eventos | `docs/agents/specs.md` |
 
@@ -46,7 +48,7 @@ Lee la que toca tu ticket antes de empezar. Son cortas.
 - No desactivas una prueba ni la cambias para que pase.
 - No das el trabajo por terminado con las comprobaciones en rojo.
 - No construyes nada que el ticket no pida: ni un comportamiento, ni un estado, ni una opción «por si acaso», ni una abstracción antes de que haga falta.
-- Si el ticket contradice un ADR, una guía o una especificación, no eliges tú: lo comentas en el ticket y le pones la etiqueta `ready-for-human`.
+- Si el ticket contradice un ADR, una guía o una especificación, no eliges tú: lo comentas en el ticket y le pones la etiqueta `agent-stuck`.
 
 ## Agent skills
 
@@ -56,7 +58,7 @@ Los tickets y la especificación viven en GitHub Issues. Ver `docs/agents/issue-
 
 ### Triage labels
 
-Dos etiquetas: `ready-for-agent` y `ready-for-human`. Ver `docs/agents/triage-labels.md`.
+Tres etiquetas: `ready-for-agent`, `ready-for-human` y `agent-stuck`. Ver `docs/agents/triage-labels.md`.
 
 ### Domain docs
 

@@ -1,0 +1,101 @@
+// What a background session may not write, and who lifts the ban.
+//
+// A path on the list is protected from the moment it exists on main, so the
+// ticket that creates it can create it. The specifications, the contract photo
+// and the switch are never writable from a background session. The guard
+// configuration is writable only when whoever launched the session granted it
+// and the switch, read from main, is open.
+
+import type { Refusal } from './commands.ts'
+import { existsOnMain, hasMainRef, locate, readFromMain } from './git.ts'
+
+export type Environment = NodeJS.ProcessEnv
+
+interface ProtectedEntry {
+  // A path that ends in `/` is a folder and covers everything under it.
+  path: string
+  // What it is, in the words of the refusal an agent reads.
+  what: string
+  // Guard configuration: writable from the background with the grant.
+  guard?: true
+}
+
+interface Switch {
+  open: boolean
+}
+
+export const SWITCH_PATH = '.claude/guard-switch.json'
+
+export const PROTECTED: ProtectedEntry[] = [
+  { path: 'specs/', what: 'las especificaciones' },
+  { path: 'contract-photo/', what: 'la foto del contrato' },
+  { path: SWITCH_PATH, what: 'el interruptor de las salvaguardas' },
+  { path: '.claude/settings.json', what: 'los hooks', guard: true },
+  { path: '.claude/hooks/', what: 'los hooks', guard: true },
+  { path: '.githooks/', what: 'los hooks', guard: true },
+  { path: '.github/', what: 'la CI', guard: true },
+  { path: '.prettierrc.json', what: 'el formato', guard: true },
+  { path: '.prettierignore', what: 'el formato', guard: true },
+  { path: 'apps/web/eslint.config.js', what: 'el lint', guard: true },
+  { path: 'packages/ui/eslint.config.js', what: 'el lint', guard: true },
+  { path: 'apps/api/ruff.toml', what: 'el lint', guard: true },
+  { path: 'apps/web/vitest.config.ts', what: 'las pruebas', guard: true },
+  { path: 'packages/ui/vitest.config.ts', what: 'las pruebas', guard: true },
+  { path: 'apps/api/pytest.ini', what: 'las pruebas', guard: true },
+  { path: 'apps/api/tests/conftest.py', what: 'las pruebas', guard: true },
+]
+
+export function isBackground(env: Environment): boolean {
+  return (
+    Boolean(env.CLAUDE_JOB_DIR) ||
+    env.CLAUDE_CODE_REMOTE === 'true' ||
+    env.BACKLINE_BACKGROUND === '1'
+  )
+}
+
+function entryFor(path: string): ProtectedEntry | undefined {
+  return PROTECTED.find((entry) =>
+    entry.path.endsWith('/')
+      ? path.startsWith(entry.path)
+      : path === entry.path,
+  )
+}
+
+function switchIsOpen(root: string): boolean {
+  const content = readFromMain(root, SWITCH_PATH)
+  if (content === null) return false
+  try {
+    return (JSON.parse(content) as Partial<Switch>).open === true
+  } catch {
+    return false
+  }
+}
+
+// Why this session may not write `path`, relative to the root of its working
+// copy.
+export function writeRefusal(
+  root: string,
+  path: string,
+  env: Environment,
+): Refusal {
+  if (!isBackground(env)) return null
+  const entry = entryFor(path)
+  if (!entry) return null
+  if (hasMainRef(root) && !existsOnMain(root, entry.path.replace(/\/$/, '')))
+    return null
+  const refused = `\`${path}\` está protegido (${entry.what}): una sesión de fondo no lo escribe.`
+  if (!entry.guard)
+    return `${refused} Si hace falta cambiarlo, déjalo comentado en el ticket.`
+  if (env.BACKLINE_GUARDS !== '1')
+    return `${refused} Solo lo toca un ticket de entorno, lanzado con ese permiso.`
+  if (!switchIsOpen(root))
+    return `${refused} El interruptor de \`${SWITCH_PATH}\` está cerrado en \`main\`, y solo David lo abre.`
+  return null
+}
+
+// The same question for an absolute path that may be outside any working copy.
+export function fileWriteRefusal(file: string, env: Environment): Refusal {
+  if (!isBackground(env)) return null
+  const located = locate(file)
+  return located ? writeRefusal(located.root, located.path, env) : null
+}

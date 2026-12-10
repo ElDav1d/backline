@@ -69,4 +69,4 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 - Detectar los cambios de contrato que rompen a una web antigua. Fecha tope: antes de que use el producto alguien que no sea David. Es el #96.
 - Los nombres de las fixtures del `conftest.py` raíz (`client`, `clock`, `outbox`) y la forma de la bandeja: son ilustrativos hasta el #21.
 
-Una página pendiente no es libertad para improvisar. Si tu ticket necesita lo que diría una de ellas, déjalo comentado en el ticket y ponle la etiqueta `ready-for-human`.
+Una página pendiente no es libertad para improvisar. Si tu ticket necesita lo que diría una de ellas, déjalo comentado en el ticket y ponle la etiqueta `agent-stuck`.

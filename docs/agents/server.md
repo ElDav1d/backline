@@ -43,4 +43,4 @@ El código va en inglés. Cada término del glosario tiene un solo nombre, que e
 
 ## Si algo no encaja
 
-Si un ticket parece pedir algo que contradice esta guía o un ADR, no lo resuelvas por tu cuenta. Déjalo comentado en el ticket y ponle la etiqueta `ready-for-human`.
+Si un ticket parece pedir algo que contradice esta guía o un ADR, no lo resuelvas por tu cuenta. Déjalo comentado en el ticket y ponle la etiqueta `agent-stuck`.
