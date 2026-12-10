@@ -24,6 +24,8 @@ Los tickets están en un tablero de GitHub Projects, [«backline»](https://gith
 | Bloqueado | Solo, cuando el hook de «al terminar» le pone `agent-stuck`. A mano si la etiqueta la pone otro |
 | Hecho | Solo, al cerrarse |
 
-- **La prioridad es el orden dentro de la columna:** arriba, lo primero. La pone David arrastrando las tarjetas.
+- **La prioridad la pone el campo Fecha:** la vista ordena cada columna por él, de la más cercana a la más lejana. Nadie arrastra tarjetas (pregunta 90 del plan).
+- **La fecha de un ticket** es el día de su sección «Fecha», si es un día concreto; si no, la del hito de GitHub que tiene asignado. Si no tiene ninguna de las dos, se queda vacía y el ticket va al final de su columna. Cómo se pone está en `docs/agents/issue-tracker.md`.
+- **Lo que GitHub no ordena son los bloqueos:** un ticket bloqueado puede salir arriba. El lanzador solo arranca los libres.
 - **Lo que hace el tablero solo lo hacen los flujos de serie de GitHub Projects,** que se configuran en su web. Lo de Bloqueado no viene de serie: lo hace el hook.
 - **Un ticket devuelto no avisa a David.** Lo ve en la columna Bloqueado. Por qué, y hasta cuándo, en la pregunta 89 del plan.

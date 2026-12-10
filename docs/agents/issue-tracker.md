@@ -10,6 +10,7 @@ Los tickets y la especificación de este repositorio son issues de GitHub. Todas
 - **Hacer de un issue un subissue de otro:** `gh issue create --parent <padre> ...`, o después `gh issue edit <padre> --add-sub-issue <hijo>`. Los tickets son subissues de la especificación.
 - **Bloqueos:** las dependencias nativas de GitHub, que se ven en la interfaz. Se añaden con `gh issue create --blocked-by <n>,<n> ...` o con `gh issue edit <hijo> --add-blocked-by <bloqueante>`. Un ticket está libre cuando todos sus bloqueantes están cerrados.
 - **Contar los bloqueos abiertos:** `gh api repos/<dueño>/<repo>/issues/<n> --jq .issue_dependencies_summary.blocked_by`. Cero significa que se puede empezar.
+- **Ponerle fecha en el tablero:** quien crea el ticket se la pone en el mismo momento. La regla de qué fecha le toca está en `docs/agents/triage-labels.md`. `gh project item-add 1 --owner ElDav1d --url <url del issue> --format json --jq .id` devuelve el identificador de su tarjeta, también si ya estaba en el tablero, y `gh project item-edit --id <tarjeta> --project-id PVT_kwHOAKpFjM4BvYP5 --field-id PVTF_lAHOAKpFjM4BvYP5zhtY5zQ --date <AAAA-MM-DD>` le pone la fecha. Hace falta el permiso `project` en el token de `gh`.
 - **Comentar:** `gh issue comment <número> --body "..."`.
 - **Poner o quitar una etiqueta:** `gh issue edit <número> --add-label "..."` o `--remove-label "..."`.
 - **Cerrar:** primero la explicación, con `gh issue comment`, y después `gh issue close <número>`.
