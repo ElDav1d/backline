@@ -87,6 +87,11 @@ describe('before a shell command runs', () => {
       /tipo de sesión/,
     ],
     [
+      'export another mark of an agent session',
+      'export CLAUDECODE=0',
+      /tipo de sesión/,
+    ],
+    [
       'grant itself the guard configuration',
       'BACKLINE_GUARDS=1 claude -p "x"',
       /tipo de sesión/,
@@ -122,6 +127,7 @@ describe('before a shell command runs', () => {
     ['read the last commits', 'git log -n 5'],
     ['bring main into its branch', 'git merge origin/main'],
     ['read the example of the secrets', 'cat .env.example'],
+    ['print the mark of an agent session', 'echo "CLAUDECODE=$CLAUDECODE"'],
   ]
   for (const [action, command] of allowed) {
     it(`lets an agent ${action}`, () => {

@@ -9,6 +9,7 @@ const MAIN = 'main'
 const SHELLS = ['bash', 'sh', 'zsh']
 const SESSION_VARIABLES =
   /^(CLAUDECODE|CLAUDE_CODE_CHILD_SESSION|CLAUDE_JOB_DIR|CLAUDE_CODE_REMOTE|BACKLINE_[A-Z_]+)$/
+const ASSIGNMENT = /^([A-Za-z_][A-Za-z0-9_]*)=/
 const GIT_OPTIONS_WITH_VALUE = [
   '-C',
   '-c',
@@ -51,9 +52,12 @@ export function refusal(commandLine, currentBranch) {
 function sessionVariableRefusal(words) {
   const reason =
     'No se cambian las variables que dicen qué tipo de sesión es esta.'
+  const program = words.findIndex((word) => !ASSIGNMENT.test(word))
+  const assigns = program === -1 || ['env', 'export'].includes(words[program])
   for (const [index, word] of words.entries()) {
-    const assigned = word.match(/^([A-Za-z_][A-Za-z0-9_]*)=/)
-    if (assigned && SESSION_VARIABLES.test(assigned[1])) return reason
+    const assigned = word.match(ASSIGNMENT)
+    if (assigned && (index < program || assigns))
+      if (SESSION_VARIABLES.test(assigned[1])) return reason
     const removes = ['unset', '-u', '--unset'].includes(words[index - 1])
     if (removes && SESSION_VARIABLES.test(word)) return reason
     if (word.startsWith('--unset=') && SESSION_VARIABLES.test(word.slice(8)))
