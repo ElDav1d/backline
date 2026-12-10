@@ -16,6 +16,7 @@ Qué frena a un agente en su máquina, antes de que la CI diga la última palabr
 - **Funcionan en cualquier copia de trabajo,** no solo en la carpeta principal.
 - **Están escritos en TypeScript,** y Node 24 los ejecuta tal cual, sin compilar. Por eso solo llevan sintaxis que se borra: ni `enum` ni `namespace`, y los `import` con su extensión `.ts`.
 - **Se comprueban con `pnpm check:guards`:** primero los tipos, con `tsc --noEmit` y el `tsconfig.json` de la raíz, y después las pruebas. Hay un intento probado de cada negativa.
+- **No pasan por ESLint ni por Prettier.** `tsc` hace de lint, con los avisos de variables y parámetros sin usar y de funciones que no devuelven en todos los caminos (pregunta 88 del plan).
 
 ## Primer plano y fondo
 
