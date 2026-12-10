@@ -1371,7 +1371,7 @@ Lo que comprueba la CI en cada PR:
 - **PostgreSQL:** una sola instancia en Docker, con una base de datos por copia de trabajo.
 - **La nube se prueba pronto,** con el primer ticket de agente que esté listo (D6, #40). Detrás hay una regla de David: «todos los tickets que no necesiten de mi toma de decisiones activamente deberían ser susceptibles de hacerse en la nube». Qué tickets corren en la nube y cuáles en la máquina de David es la decisión de ese ticket. Qué tiene que tener una sesión en la nube para eso es una propuesta sin decidir ni comprobar: PostgreSQL, un navegador, la herramienta de diseño conectada y cómo escribirse con otra sesión.
 - **Los puntos de choque** entre tickets paralelos son las migraciones y el contrato OpenAPI. Solo un ticket con migración está en marcha a la vez, y eso se escribe como bloqueo.
-- **Cuando un agente se atasca,** comenta en el ticket qué intentó y le pone la etiqueta `agent-stuck`, que separa lo devuelto de lo que David ya tenía en su agenda (pregunta 86).
+- **Cuando un agente se atasca,** comenta en el ticket qué intentó y le pone la etiqueta `agent-stuck`, que separa lo devuelto de lo que David ya tenía en su agenda (pregunta 86). El hook de «al terminar» lo pasa además a la columna Bloqueado del tablero de tickets (pregunta 89).
 
 Con qué modelo, para empezar. David pidió el ajuste más barato que no pierda calidad, así que esto es un punto de partida que el registro corrige:
 
@@ -1570,7 +1570,7 @@ Las decisiones abiertas que no tienen fecha en diciembre van también como ticke
 | D31 | La licencia del repositorio | Sin fecha |
 | D32 | La forma del cuerpo de un error de la API | Decidida el 9 de diciembre, en la pregunta 77 |
 | D33 | Detectar los cambios de contrato que rompen | Antes de que lo use otra persona |
-| D34 | El tablero kanban de los tickets y los avisos de un ticket devuelto por un agente | Antes de lanzar agentes de fondo en serie con el lanzador |
+| D34 | El tablero kanban de los tickets y los avisos de un ticket devuelto por un agente | Decidida el 10 de diciembre, en la pregunta 89. El aviso sigue abierto hasta que se lancen agentes de fondo en serie con el lanzador |
 
 Además de sus tickets, David revisa y fusiona cada PR de agente. No es un ticket: es continuo.
 
@@ -1699,3 +1699,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 86 | ¿Cómo se distingue un ticket que devuelve un agente entre los que ya llevan `ready-for-human`? Lo planteó David en el #18: «veo muchos tickets ready-for-human ahora mismo y no sabría priorizar mi atención, porque no tengo ni avisos, ni kanban» | Una tercera etiqueta, `agent-stuck`, para todo ticket que devuelve un agente. Los avisos y el tablero, en un ticket aparte | Sí a la etiqueta, junto a un tablero kanban donde reordenar los tickets por prioridad, moverlos según su estado y tener una columna de bloqueos. El tablero no entra en el #18: es el D34, el #99 |
 | 87 | ¿Qué se hace con «`main` no admite una PR con la CI en rojo», que no se puede cumplir ni probar hasta que exista la CI del #19? Salió en el #18 | Mudar esa mitad del criterio al #19 y aplicar ya en GitHub la regla de `main`: solo por PR, sin push directo, sin push forzado y sin borrado, sin excepción para nadie | «Sí a mudarla» |
 | 88 | ¿Pasan las salvaguardas por ESLint y Prettier, como las otras tres partes? Salió en el #18, al migrar los hooks a TypeScript | No. Prettier no previene bugs, y lo que ESLint añadiría sobre `tsc` apenas cabe en unos hooks síncronos. A cambio, `tsc` enciende los avisos de lo que no se usa y de las funciones que no devuelven en todos los caminos, sin ninguna dependencia nueva | «OK, sólo TS en la raíz» |
+| 89 | ¿Cómo es el tablero de tickets, quién pasa a Bloqueado un ticket devuelto y quién avisa a David? Salió en el #99 | Cuatro columnas: Por hacer, En curso, Bloqueado y Hecho. El hook de «al terminar», que ya pone `agent-stuck`, pasa también el ticket a Bloqueado: no necesita ningún secreto nuevo, aunque no ve una etiqueta puesta a mano. Sin aviso de momento, porque GitHub no avisa de lo hecho con la propia cuenta, que es la de los agentes: David lo ve en el tablero | Cinco columnas, con En revisión entre En curso y Bloqueado; un flujo de serie la llena al enlazar una PR. Sí al hook. Sin aviso de momento: la decisión sigue abierta hasta que se lancen agentes de fondo en serie con el lanzador (#23). Las salidas que quedan, un aviso al móvil desde el hook o una cuenta de GitHub aparte para los agentes |

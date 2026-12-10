@@ -60,7 +60,8 @@ Cada vez que intenta terminar en rojo recibe lo que falla y sigue trabajando. Al
 
 1. Comenta en el ticket qué falla, con la salida de la comprobación.
 2. Le quita `ready-for-agent` y le pone `agent-stuck`.
-3. Deja terminar la sesión.
+3. Lo pasa a la columna Bloqueado del tablero de tickets.
+4. Deja terminar la sesión.
 
 El número del ticket sale del nombre de la rama, `ticket/<número>-…`.
 
