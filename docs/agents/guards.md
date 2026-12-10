@@ -98,6 +98,7 @@ Son tres workflows, en `.github/workflows/`. Sus scripts están en `.github/scri
 - **No crea ninguna base de datos.** Cada copia de trabajo ya tiene las suyas: la API les pone un nombre que sale de la ruta de la copia, dentro del único PostgreSQL que levanta `pnpm check:api` con `apps/api/compose.yaml`.
 - **Arranca la sesión** con `claude -p`, el ticket como encargo y el modelo de su tipo: «El más capaz», Opus con esfuerzo alto, y «El intermedio», Sonnet con esfuerzo medio. Le pone Node 24 delante en el PATH, `BACKLINE_BACKGROUND=1` y, solo a un ticket «Entorno:» o «Esqueleto:», `BACKLINE_GUARDS=1`.
 - **Pasa el ticket a En curso** en el tablero.
+- **La sesión no pide permisos:** corre con `--permission-mode bypassPermissions`. La frenan los hooks, y lo que entra en `main` lo frenan la CI y la regla de `main`. Lo aprobó David el 10 de diciembre, al revisar la PR #107.
 
 Cada ejecución deja un fichero en `.claude/runs/` de la copia principal, fuera de git: el ticket, su tipo, el modelo, la duración y el coste que informa Claude Code, las veces que la frenó un hook, contadas en su transcripción, si la CI de la PR salió verde tal como la dejó el agente y si el ticket volvió a David con `agent-stuck`. `pnpm agents:summary` lo resume por semanas en los tres números del plan.
 
