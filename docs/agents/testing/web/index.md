@@ -52,4 +52,4 @@ Antes de decir que algo «es» o «no es» la convención de pruebas de este rep
 | Referencia | [checklist.md](checklist.md) | La lista de antes de escribir una prueba | Escrita |
 | | [commands.md](commands.md) | Los comandos, el flujo en diez pasos, el paso a paso de la primera prueba y la depuración | Escrita |
 
-Una página pendiente no es libertad para improvisar. Si tu ticket necesita lo que diría una de ellas, déjalo comentado en el ticket y ponle la etiqueta `ready-for-human`.
+Una página pendiente no es libertad para improvisar. Si tu ticket necesita lo que diría una de ellas, déjalo comentado en el ticket y ponle la etiqueta `agent-stuck`.

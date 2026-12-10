@@ -18,7 +18,7 @@ La ensaya la CI.
 | Caso | Qué haces |
 |---|---|
 | Solo estructura | Nada más: la CI la ensaya |
-| Toca datos | Necesita su fila en la especificación de migraciones, que no escribes tú (`docs/agents/specs.md`). Si no existe, déjalo comentado en el ticket con `ready-for-human` |
+| Toca datos | Necesita su fila en la especificación de migraciones, que no escribes tú (`docs/agents/specs.md`). Si no existe, déjalo comentado en el ticket con `agent-stuck` |
 
 En qué caso está tu migración no lo decides tú: lo decide el guion.
 

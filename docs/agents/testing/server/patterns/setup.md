@@ -13,7 +13,7 @@ Es el de la raíz de las pruebas del servidor. Lo crea el #21 y después está p
 | La bandeja de salida del correo (`outbox`) | Ver qué correos salieron |
 | El aislamiento | Tablas vacías antes de cada prueba |
 
-**Si te falta algo en él,** no lo añadas ni crees otro. Coméntalo en el ticket y ponle la etiqueta `ready-for-human`.
+**Si te falta algo en él,** no lo añadas ni crees otro. Coméntalo en el ticket y ponle la etiqueta `agent-stuck`.
 
 La CI rechaza un `conftest.py` fuera de la raíz, y `dependency_overrides`, `monkeypatch`, `unittest.mock` y `freeze_time` fuera de él.
 

@@ -76,4 +76,4 @@ El código va en inglés, con los nombres de la sección «En el código» de `G
 
 ## Si algo no encaja
 
-Si un ticket parece pedir algo que contradice esta guía o un ADR, no lo resuelvas por tu cuenta. Déjalo comentado en el ticket y ponle la etiqueta `ready-for-human`.
+Si un ticket parece pedir algo que contradice esta guía o un ADR, no lo resuelvas por tu cuenta. Déjalo comentado en el ticket y ponle la etiqueta `agent-stuck`.

@@ -4,7 +4,7 @@
 
 Pendiente del #21. Cuando existan, aquí va cómo se lanzan todas las pruebas del servidor, un solo fichero, las que coinciden con un nombre, y la regeneración del contrato.
 
-No inventes un comando ni una ruta de carpeta. Si hace falta uno y no está aquí, déjalo comentado en el ticket con `ready-for-human`.
+No inventes un comando ni una ruta de carpeta. Si hace falta uno y no está aquí, déjalo comentado en el ticket con `agent-stuck`.
 
 ## El flujo, en pasos
 
@@ -41,6 +41,6 @@ No inventes un comando ni una ruta de carpeta. Si hace falta uno y no está aqu�
 
 | Situación | Qué haces |
 |---|---|
-| Te falta algo en el `conftest.py` raíz | Comentario en el ticket y `ready-for-human` |
-| El ticket contradice una regla de esta guía | Comentario en el ticket y `ready-for-human` |
-| Una página pendiente cubre tu caso | Comentario en el ticket y `ready-for-human` |
+| Te falta algo en el `conftest.py` raíz | Comentario en el ticket y `agent-stuck` |
+| El ticket contradice una regla de esta guía | Comentario en el ticket y `agent-stuck` |
+| Una página pendiente cubre tu caso | Comentario en el ticket y `agent-stuck` |

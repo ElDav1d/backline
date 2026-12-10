@@ -73,7 +73,7 @@ Decidido (65). Una prueba que llama a una ruta de escritura (`post`, `put`, `pat
 - **Si se rechaza,** la lectura enseña que nada cambió.
 - **Una lectura no necesita más:** su cuerpo ya es el efecto.
 
-Lo vigila la CI. Si el único efecto de tu operación no se lee por HTTP ni sale por correo, déjalo comentado en el ticket con `ready-for-human`.
+Lo vigila la CI. Si el único efecto de tu operación no se lee por HTTP ni sale por correo, déjalo comentado en el ticket con `agent-stuck`.
 
 ## Lo que no se hace
 

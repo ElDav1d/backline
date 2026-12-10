@@ -62,4 +62,4 @@ Son cuatro tablas que no escribes tú: la matriz de permisos, las migraciones co
 
 ## Cuando una prueba falla y crees que tiene razón el código
 
-Puede pasar. No la cambies por tu cuenta si viene de un criterio del ticket o de una especificación: déjalo comentado en el ticket, con lo que has visto, y ponle la etiqueta `ready-for-human`.
+Puede pasar. No la cambies por tu cuenta si viene de un criterio del ticket o de una especificación: déjalo comentado en el ticket, con lo que has visto, y ponle la etiqueta `agent-stuck`.

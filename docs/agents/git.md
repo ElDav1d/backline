@@ -15,7 +15,7 @@ Cómo se trabaja con ramas, commits y PR en este repositorio.
 - Empujar a `main`.
 - Forzar un push.
 - Saltarse los hooks de git.
-- Escribir en una carpeta protegida: las especificaciones, la foto del contrato y lo que las vigila, que es la configuración de las pruebas, del lint, de los hooks y de la CI.
+- Escribir, desde una sesión de fondo, en una ruta protegida: las especificaciones, la foto del contrato y lo que las vigila, que es la configuración de las pruebas, del lint, de los hooks y de la CI. La lista, y el permiso que tiene un ticket de entorno, están en `docs/agents/guards.md`.
 - Leer o escribir un secreto.
 
 Los hooks y la CI impiden todo esto. Si uno te frena, no busques otro camino: es que el cambio no te corresponde.
@@ -23,7 +23,7 @@ Los hooks y la CI impiden todo esto. Si uno te frena, no busques otro camino: es
 ## Los commits
 
 - **En inglés,** con la forma `tipo(ámbito): resumen`, como los que ya hay en el historial.
-- **Todo commit hecho desde una sesión de agente lleva su línea de coautoría.** Sin ella se rechaza.
+- **Todo commit hecho desde una sesión de agente lleva su línea de coautoría.** Sin ella lo rechaza el hook de git, que activa `pnpm install`.
 - **Un commit, un cambio que se entiende solo.**
 
 ## La PR
@@ -38,8 +38,8 @@ Los hooks y la CI impiden todo esto. Si uno te frena, no busques otro camino: es
 ## Cuando el ticket no se puede terminar
 
 - **Si falta la foto del contrato de una pantalla,** haz la parte del servidor y dilo en el ticket. La pantalla va en otro ticket.
-- **Si tras tres intentos las comprobaciones siguen en rojo,** para. Comenta en el ticket qué has intentado y qué falla, y cámbiale la etiqueta a `ready-for-human`.
-- **Si el ticket contradice un ADR, una guía o una especificación,** no elijas tú. Coméntalo y cámbiale la etiqueta a `ready-for-human`.
+- **Si las comprobaciones siguen en rojo,** una sesión de fondo no puede terminar. Al tercer intento, el propio hook comenta en el ticket qué falla, le cambia la etiqueta a `agent-stuck` y deja terminar.
+- **Si el ticket contradice un ADR, una guía o una especificación,** no elijas tú. Coméntalo y cámbiale la etiqueta a `agent-stuck`.
 
 ## Dos tickets a la vez
 

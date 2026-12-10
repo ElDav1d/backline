@@ -9,7 +9,7 @@ Repásala antes de escribir, y otra vez antes de dar la prueba por buena. Entre 
 - [ ] El estado lo preparo con constructores y factorías, y solo escribo el constructor que esta prueba necesita (56)
 - [ ] La sesión la consigo con `sign_in`, por el flujo real (66)
 - [ ] Si fijo o adelanto la hora, uso el reloj de prueba (57)
-- [ ] Si me falta algo en el `conftest.py` raíz, lo comento en el ticket con `ready-for-human` (61)
+- [ ] Si me falta algo en el `conftest.py` raíz, lo comento en el ticket con `agent-stuck` (61)
 
 ## La prueba
 

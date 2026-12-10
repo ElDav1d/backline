@@ -1338,13 +1338,17 @@ Fijado por Fable como provisional, salvo lo que lleva pregunta. Es el método de
 
 | Capa | Cuándo corre | Qué hace |
 |---|---|---|
-| Antes de actuar | Cuando el agente va a ejecutar una orden o a escribir un fichero | Impide fusionar, empujar a `main`, forzar un push, saltarse los hooks de git, leer secretos y escribir en las carpetas protegidas |
+| Antes de actuar | Cuando el agente va a ejecutar una orden o a escribir un fichero | Impide fusionar, empujar a `main`, forzar un push, saltarse los hooks de git y leer secretos. A una sesión de fondo le impide también escribir en las carpetas protegidas |
 | Al editar | Después de cada fichero que el agente toca | Formato y lint de ese fichero. Avisa solo de los problemas nuevos |
-| Al terminar | Cuando el agente dice que ha acabado | Tipos, lint y pruebas de la parte tocada. Si falla, no puede parar. A los tres intentos lo deja escrito en el ticket y lo pasa a David |
+| Al terminar | Cuando una sesión de fondo dice que ha acabado | Tipos, lint y pruebas de la parte tocada. Si falla, no puede parar. A los tres intentos el hook lo deja escrito en el ticket y le pone la etiqueta `agent-stuck`. En primer plano no frena (pregunta 85) |
 | En la CI | En cada PR | Todo. Es la que manda |
 | En GitHub | Siempre | `main` solo cambia por PR y con la CI en verde. Solo David fusiona. Un push que lleva un secreto se rechaza: el escaneo de secretos y su protección al hacer push están activos desde el 8 de diciembre |
 
 - **Las carpetas protegidas** son las especificaciones, la foto del contrato y lo que las vigila: la configuración de las pruebas, del lint, de los hooks y de la CI.
+- **Una ruta queda protegida desde que existe en `main`,** así que el ticket que la crea puede crearla.
+- **Los tickets de agente del entorno y del esqueleto tienen que escribir en la configuración que vigila.** El permiso se lo da quien lanza la sesión, con una variable que el agente no puede cambiar desde dentro. No alcanza a las especificaciones ni a la foto (pregunta 83).
+- **Un interruptor que solo maneja David abre y cierra ese permiso.** Es un fichero que solo cuenta en su versión de `main`, y `main` solo cambia cuando David fusiona. Cerrado, ninguna sesión de fondo toca la configuración (pregunta 84).
+- **El detalle está en `docs/agents/guards.md`.**
 - **Las comprobaciones que vigilan esas carpetas corren con la copia de `main`,** para que una PR no pueda aflojar la regla que la revisa.
 
 Lo que comprueba la CI en cada PR:
@@ -1367,7 +1371,7 @@ Lo que comprueba la CI en cada PR:
 - **PostgreSQL:** una sola instancia en Docker, con una base de datos por copia de trabajo.
 - **La nube se prueba pronto,** con el primer ticket de agente que esté listo (D6, #40). Detrás hay una regla de David: «todos los tickets que no necesiten de mi toma de decisiones activamente deberían ser susceptibles de hacerse en la nube». Qué tickets corren en la nube y cuáles en la máquina de David es la decisión de ese ticket. Qué tiene que tener una sesión en la nube para eso es una propuesta sin decidir ni comprobar: PostgreSQL, un navegador, la herramienta de diseño conectada y cómo escribirse con otra sesión.
 - **Los puntos de choque** entre tickets paralelos son las migraciones y el contrato OpenAPI. Solo un ticket con migración está en marcha a la vez, y eso se escribe como bloqueo.
-- **Cuando un agente se atasca,** comenta en el ticket qué intentó y lo deja con la etiqueta de David.
+- **Cuando un agente se atasca,** comenta en el ticket qué intentó y le pone la etiqueta `agent-stuck`, que separa lo devuelto de lo que David ya tenía en su agenda (pregunta 86).
 
 Con qué modelo, para empezar. David pidió el ajuste más barato que no pierda calidad, así que esto es un punto de partida que el registro corrige:
 
@@ -1416,7 +1420,7 @@ Aprobado por David en la pregunta 50 y publicado el 8 de diciembre. David: «sí
 Hecha el 7 de diciembre, con la skill de configuración.
 
 - **Los tickets y la especificación son issues de GitHub.** Está en `docs/agents/issue-tracker.md`.
-- **Hay dos etiquetas, ya creadas:** `ready-for-agent` y `ready-for-human`. Está en `docs/agents/triage-labels.md`.
+- **Hay dos etiquetas, ya creadas:** `ready-for-agent` y `ready-for-human`. Está en `docs/agents/triage-labels.md`. El 10 de diciembre se añadió la tercera, `agent-stuck` (pregunta 86).
 - **El dominio es un solo contexto.** Está en `docs/agents/domain.md`.
 - **`AGENTS.md` existe ya, con lo mínimo,** y `CLAUDE.md` lo importa. La skill pedía preguntar cuál de los dos crear; el encargo de David ya lo decía. El primer ticket del entorno lo completa.
 
@@ -1450,8 +1454,8 @@ El entorno:
 | Id | Ticket | Qué entrega | Bloqueado por |
 |---|---|---|---|
 | E1 | Estructura del monorepo y contexto para agentes. PP | Las carpetas de las dos aplicaciones y del paquete, `AGENTS.md` completo, las guías y un comando por parte para arrancar, comprobar y probar | Nada |
-| E2 | Hooks y reglas de rama. PP | Las cuatro capas locales funcionando, y `main` protegida en GitHub | E1, D1 |
-| E3 | CI mínima con sus guardas. PP | Cada PR pasa formato, lint, tipos y pruebas de la parte que toca, y se rechaza si toca una carpeta protegida. Al fusionarse, marca en el ticket los criterios que la PR cumple | E1 |
+| E2 | Hooks y reglas de rama. PP | Las cuatro capas locales funcionando, y `main` sin push directo en GitHub | E1, D1 |
+| E3 | CI mínima con sus guardas. PP | Cada PR pasa formato, lint, tipos y pruebas de la parte que toca, y se rechaza si toca una carpeta protegida. `main` no admite una PR con la CI en rojo. Al fusionarse, marca en el ticket los criterios que la PR cumple | E1 |
 | E4 | Lanzador de agentes y registro de ejecuciones | Un comando que, dado un ticket, crea la copia de trabajo y la rama, lanza el agente y apunta la ejecución | E2 |
 | E5 | Ejecutor de especificaciones y su protección | Una tabla de ejemplo se ejecuta como pruebas. La CI exige el commit de David en una PR de especificación | E3, S1 |
 | E6 | Storybook con pruebas de interacción y de accesibilidad | Una historia de ejemplo pasa sus pruebas en la CI, y una comprobación compara por nombre las historias con los estados de la ficha: falla si una historia no tiene su estado en la ficha y lista, sin fallar, los estados de la ficha que aún no tienen historia | E3, S3 |
@@ -1688,3 +1692,8 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 80 | ¿Qué versión de pnpm se fija? Salió en el #6 | La 12, la última: es una herramienta, y el despliegue comprobaría que Vercel la acepta | La 11, sin sorpresas de una versión mayor recién salida. Queda la 11.29.0 |
 | 81 | ¿Qué comprobador de tipos usa la API? El plan lo dejaba abierto. Salió en el #6 | mypy: el maduro, con complemento oficial de Pydantic, frente a ty | mypy |
 | 82 | ¿Qué instala el #6 en cada parte? Salió en el #6 | Solo las herramientas de formato, lint, tipos y pruebas, con una prueba mínima por parte que comprueba la versión fijada. Next.js, FastAPI y Storybook entran en sus tickets, que comprueban sus versiones juntas | Preguntó si había otro ticket para los frameworks. Sí: el #21, el #28, el #22 y el #25. Con eso, solo las herramientas |
+| 83 | ¿Quién puede escribir en la configuración protegida, si los tickets de agente del entorno y del esqueleto tienen que tocarla? Salió en el #18 | Lo dice el prefijo de la rama: `env/` puede y `ticket/` no | No: «si un agente quiere trampear las reglas, solo tiene que cambiar el nombre de rama». Queda la segunda apuesta: el permiso lo da quien lanza la sesión, con una variable que el agente no puede cambiar, solo a un ticket titulado «Entorno:» o «Esqueleto:», y nunca para las especificaciones ni para la foto. Una ruta queda protegida desde que existe en `main` |
+| 84 | ¿Basta con que el lanzador dé ese permiso? Salió en el #18 | Sí | «OK, pero ese enfoque necesita un interruptor del que solo yo seré responsable»: cuando esté lo necesario para el MVP dirá que se cierre, y nadie tendrá autorización hasta que decida abrirlo. Es un fichero que solo cuenta en su versión de `main` |
+| 85 | ¿El freno «al terminar» vale también en una sesión de primer plano? Salió en el #18 | No: solo en las de fondo. Con David delante, parar en rojo para enseñar un paso o preguntar es legítimo | «OK, cuando estoy delante no tiene mucho sentido» |
+| 86 | ¿Cómo se distingue un ticket que devuelve un agente entre los que ya llevan `ready-for-human`? Lo planteó David en el #18: «veo muchos tickets ready-for-human ahora mismo y no sabría priorizar mi atención, porque no tengo ni avisos, ni kanban» | Una tercera etiqueta, `agent-stuck`, para todo ticket que devuelve un agente. Los avisos y el tablero, en un ticket aparte | Sí a la etiqueta, junto a un tablero kanban donde reordenar los tickets por prioridad, moverlos según su estado y tener una columna de bloqueos. El tablero no entra en el #18 |
+| 87 | ¿Qué se hace con «`main` no admite una PR con la CI en rojo», que no se puede cumplir ni probar hasta que exista la CI del #19? Salió en el #18 | Mudar esa mitad del criterio al #19 y aplicar ya en GitHub la regla de `main`: solo por PR, sin push directo, sin push forzado y sin borrado, sin excepción para nadie | «Sí a mudarla» |

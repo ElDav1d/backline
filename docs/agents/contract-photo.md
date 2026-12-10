@@ -16,7 +16,7 @@ Es lo que queda en el repositorio de cada cosa diseñada: un componente UI o una
 ## Las reglas
 
 - **Una foto está aprobada cuando su PR está fusionada.** Hasta entonces, el ticket de interfaz que depende de ella está bloqueado.
-- **Un agente no cambia la foto.** Su carpeta está protegida. Si la foto tiene un error o le falta un estado, déjalo comentado en el ticket y ponle la etiqueta `ready-for-human`.
+- **Un agente no cambia la foto.** Su carpeta está protegida. Si la foto tiene un error o le falta un estado, déjalo comentado en el ticket y ponle la etiqueta `agent-stuck`.
 - **El fichero de tokens no se edita a mano.** Solo cambia en una PR de foto.
 - **No se inventa lo que la foto no dice.** Si la ficha no cubre un caso, se pregunta en el ticket.
 - **Nada se mide sobre una captura.** Ni un valor ni el layout se sacan de una imagen.
