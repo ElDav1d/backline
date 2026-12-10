@@ -1362,6 +1362,18 @@ Lo que comprueba la CI en cada PR:
 
 - **El tope de peso del JavaScript** se fija al medir el esqueleto desplegado. Hoy no hay cifra.
 - **No hay avisos tolerados:** el lint empieza en cero y se queda en cero. En un repositorio nuevo no hace falta la regla del repositorio anterior, que solo impedía empeorar.
+- **Lo que tarda la CI en el repositorio vacío,** como punto de comparación. Medido el 10 de diciembre en la PR #108, que toca las cuatro partes, en su primera ejecución y sin nada en caché: 48 segundos de principio a fin. Cada parte tiene entonces una sola prueba, y las salvaguardas, 123. La API aún no levanta PostgreSQL.
+
+| Job | Segundos |
+|---|---|
+| Decidir qué partes toca la PR | 7 |
+| La web | 31 |
+| El paquete de componentes UI | 22 |
+| La API | 21 |
+| Las salvaguardas | 27 |
+| El job final, el que exige `main` | 2 |
+
+Los cuatro del medio corren a la vez. `pr-rules`, que corre con la copia de `main`, no se puede medir hasta que esté en `main`.
 
 ### Cómo trabajan los agentes de fondo
 
@@ -1704,3 +1716,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 89 | ¿Cómo es el tablero de tickets, quién pasa a Bloqueado un ticket devuelto y quién avisa a David? Salió en el #99 | Cuatro columnas: Por hacer, En curso, Bloqueado y Hecho. El hook de «al terminar», que ya pone `agent-stuck`, pasa también el ticket a Bloqueado: no necesita ningún secreto nuevo, aunque no ve una etiqueta puesta a mano. Sin aviso de momento, porque GitHub no avisa de lo hecho con la propia cuenta, que es la de los agentes: David lo ve en el tablero | Cinco columnas, con En revisión entre En curso y Bloqueado; un flujo de serie la llena al enlazar una PR. Sí al hook. Sin aviso de momento: la decisión sigue abierta hasta que se lancen agentes de fondo en serie con el lanzador (#23). Las salidas que quedan, un aviso al móvil desde el hook o una cuenta de GitHub aparte para los agentes |
 | 90 | ¿Quién pone el orden de los tickets dentro de cada columna del tablero? Salió al cerrar el #99 | David, arrastrando las tarjetas. Fable ofreció dejar un primer orden hecho con las fechas del plan y los bloqueos | No: «no quiero arrastrar tarjetas a mano: el propósito era tener un tablero automático». Fable propuso un campo «Fecha» en el tablero y una vista que ordena cada columna por él, con la fecha del plan en cada ticket abierto. GitHub no ordena por bloqueos, pero el lanzador solo arranca los tickets libres. El lanzador pasa además a En curso cada ticket que arranca. David: «sí, abre el ticket y apúntalo en el plan». Es el D35, el #102; lo de En curso, en el #23. Al hacerlo, la fecha de un ticket de agente salió de su hito de GitHub, que es el de su semana en la doble vía |
 | 91 | ¿Qué hace la CI con una PR que toca las especificaciones, la foto del contrato o el interruptor? La nota del #19 solo fijaba la regla de la configuración que vigila: la toca la PR de un ticket titulado «Entorno:» o «Esqueleto:». Salió en el #19 | El mismo mecanismo para todo, por el título del ticket que enlaza la PR: la foto solo la toca la PR de un ticket «Diseño:», y las especificaciones, la de uno «Especificación:». El interruptor no tiene ticket: lo cambia una PR que no toca ningún otro fichero, para que no vaya escondido en otra. Exigir además el commit de David en una PR de especificación sigue en el #24. Las alternativas eran vigilar de momento solo la configuración, o exigir que esas PR no toquen nada más, sin mirar el título | Eligió la apuesta: «Por título del ticket» |
+| 92 | ¿Qué se hace con «la primera migración de la API sube y baja en la CI» y «la CI falla si el contrato OpenAPI guardado no coincide con el que genera el código», que el #21 no puede cumplir hasta que exista la CI del #19? Salió al revisar la PR #106, cuando David preguntó si sus dos casillas vacías esperaban algo de él | Mudar los dos criterios al #19, igual que en la pregunta 87: el #19 es el que hace que la CI ejecute `pnpm check:api`, y con eso quedan cumplidos los dos. En el #21 quedan como «con un comando», que es lo que la PR #106 entrega: `uv run python -m tools.migrations` y `uv run python -m tools.contract --check`, dentro de `pnpm check:api` | «Muévelos a 19 y díselo a la sesión Ejecución del issue #19» |
