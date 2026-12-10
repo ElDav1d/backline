@@ -5,7 +5,7 @@
 // lets the session end.
 
 import { spawnSync } from 'node:child_process'
-import { BOARD } from './lib/board.ts'
+import { BOARD, moveCard } from './lib/board.ts'
 import { changedFiles, currentBranch, workingCopyRoot } from './lib/git.ts'
 import { readInput, sessionState } from './lib/input.ts'
 import { touchedParts, type Part } from './lib/parts.ts'
@@ -55,36 +55,7 @@ function handOver(root: string, report: string): void {
     '--remove-label',
     READY_LABEL,
   )
-  const card = spawnSync(
-    'gh',
-    [
-      'project',
-      'item-add',
-      BOARD.number,
-      '--owner',
-      BOARD.owner,
-      '--url',
-      `${BOARD.issues}${ticket}`,
-      '--format',
-      'json',
-      '--jq',
-      '.id',
-    ],
-    { cwd: root, encoding: 'utf8' },
-  ).stdout?.trim()
-  if (!card) return
-  gh(
-    'project',
-    'item-edit',
-    '--id',
-    card,
-    '--project-id',
-    BOARD.id,
-    '--field-id',
-    BOARD.status,
-    '--single-select-option-id',
-    BOARD.blocked,
-  )
+  moveCard(root, ticket, BOARD.blocked)
 }
 
 if (!isBackground(process.env)) process.exit(0)

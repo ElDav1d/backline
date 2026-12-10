@@ -13,8 +13,10 @@
     "check:web": "pnpm --filter web check",
     "check:ui": "pnpm --filter ui check",
     "check:api": "cd apps/api && uv run ruff format --check && uv run ruff check && uv run mypy && uv run python -m tools.contract --check && docker compose up -d --wait && uv run pytest && uv run python -m tools.migrations",
-    "check:guards": "tsc --noEmit && node --test \".claude/hooks/test/*.test.ts\" \".github/scripts/test/*.test.ts\"",
-    "contract:api": "cd apps/api && uv run python -m tools.contract"
+    "check:guards": "tsc --noEmit && node --test \".claude/hooks/test/*.test.ts\" \".github/scripts/test/*.test.ts\" \"scripts/agents/test/*.test.ts\"",
+    "contract:api": "cd apps/api && uv run python -m tools.contract",
+    "agents:launch": "node scripts/agents/launch.ts",
+    "agents:summary": "node scripts/agents/summary.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

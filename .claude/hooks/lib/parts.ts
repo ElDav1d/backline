@@ -28,6 +28,7 @@ export const PARTS: Part[] = [
     name: 'guards',
     paths: [
       '.claude/hooks/',
+      'scripts/agents/',
       '.claude/settings.json',
       '.githooks/',
       'tsconfig.json',
