@@ -1,0 +1,19 @@
+:root {
+  --primitive-color-paper: #f4efe4;
+  --primitive-color-road: #16181d;
+  --color-surface: var(--primitive-color-paper);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-surface: var(--primitive-color-road);
+  }
+}
+
+:root[data-theme='dark'] {
+  --color-surface: var(--primitive-color-road);
+}
+
+:root[data-theme='light'] {
+  --color-surface: var(--primitive-color-paper);
+}

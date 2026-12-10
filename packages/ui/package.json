@@ -2,7 +2,11 @@
   "name": "ui",
   "private": true,
   "type": "module",
+  "exports": {
+    "./tokens.css": "./src/tokens/tokens.css"
+  },
   "scripts": {
+    "build:tokens": "node src/tokens/write-css.ts",
     "check": "prettier --check . && eslint --max-warnings 0 . && tsc --noEmit && vitest run",
     "test": "vitest"
   },
