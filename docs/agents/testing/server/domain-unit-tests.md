@@ -1,6 +1,6 @@
 # Pruebas unitarias del dominio
 
-Los nombres y rutas de los ejemplos son ilustrativos: todavía no hay código del servidor. Las carpetas: pendiente del #21.
+Los nombres de los ejemplos son ilustrativos. Las pruebas van en `apps/api/tests/domain/`, y el dominio está en `apps/api/app/domain/`.
 
 Unitarias solo en el dominio. Decidido (D-plan).
 
