@@ -46,6 +46,50 @@ Un componente UI no se construye por adelantado: nace en la vista de la primera 
 5. **Comprueba los dos temas.** Tienen el mismo rango.
 6. **En la PR, enseña la captura de cada historia junto a la de la foto.** La comparación la hace David.
 
+## Una historia por estado
+
+Vale para los componentes UI. Hay un ejemplo en `packages/ui/src/example/`, que se borra cuando el paquete tenga su primer componente.
+
+- **El fichero se llama como el identificador de la ficha:** `Button.stories.tsx` para la ficha que dice `` Identificador: `Button`. `` Va junto al componente.
+- **Cada historia se exporta con el nombre que la ficha da a su estado,** en «Estados»: `PrimaryRest`, `PressedFocus`. Cuenta el nombre exportado, no el que se enseña.
+- **La historia termina en el estado que nombra.** Si su prueba de interacción deja el foco puesto y el estado no es de foco, lo quita al acabar.
+- **No se escribe una historia por tema.** Cada historia se prueba de día y de noche, y en Storybook el tema se cambia en la barra.
+- **La prueba de interacción va en `play`,** y localiza por rol y nombre accesible, como cualquier prueba.
+
+```tsx
+const meta = {
+  component: Example,
+  args: { label: 'Guardar', onPress: fn() },
+} satisfies Meta<typeof Example>
+
+export default meta
+
+type Story = StoryObj<typeof meta>
+
+export const Rest: Story = {
+  play: async ({ args, canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'Guardar' })
+
+    await userEvent.click(button)
+
+    await expect(args.onPress).toHaveBeenCalledOnce()
+    button.blur()
+  },
+}
+```
+
+`pnpm check:ui` falla en tres casos:
+
+| Qué falla | Qué mira |
+|---|---|
+| Una historia sin su estado en una ficha | Los nombres. Los estados que aún no tienen historia los lista, sin fallar. Solo la lista, con `pnpm --filter ui check:states` |
+| La accesibilidad de una historia, en cualquiera de los dos temas | Las reglas de axe, con el contraste del texto a 7:1 |
+| Un elemento interactivo de menos de 44 por 44 px | Su tamaño en el navegador |
+
+**Lo que no mide ninguna comprobación** se revisa a mano: el contraste de 3:1 de las formas y los bordes, el texto al 200 % y el ancho de 320 px.
+
+Para ver las historias, `pnpm --filter ui storybook`. Las pruebas de historias corren en Chromium, que `pnpm check:ui` descarga la primera vez.
+
 ## Lo que todo componente UI cumple
 
 - **No sabe nada del dominio.** Ninguna palabra del glosario aparece en sus propiedades. Qué palabra lleva una etiqueta de estado lo decide el recorrido que la usa.

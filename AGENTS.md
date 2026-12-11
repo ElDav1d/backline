@@ -16,6 +16,7 @@ Este fichero es un índice.
 - **Se lanzan desde la raíz.** `pnpm check` comprueba las cuatro. El comando de cada una de las tres primeras ejecuta, en orden, formato, lint, tipos y pruebas, y se para en el primer fallo. El de la API comprueba además el contrato guardado y ensaya las migraciones. El de las salvaguardas ejecuta tipos y pruebas.
 - **Para empezar en un clon recién hecho:** `nvm use`, `pnpm install` y `pnpm check`. `uv` instala solo el Python y las dependencias de la API la primera vez, y `pnpm install` instala el hook de git. Las pruebas de la API necesitan Docker en marcha: `pnpm check:api` levanta su PostgreSQL.
 - **Para arreglar el formato:** `pnpm prettier --write .` dentro de la web o del paquete, y `uv run ruff format` dentro de la API.
+- **Para ver los componentes UI:** `pnpm --filter ui storybook`. Cómo se escribe una historia, en `docs/agents/contract-photo.md`.
 - **Cómo lanzar una sola prueba** está en la guía de pruebas de cada lado.
 - **Para lanzar un agente de fondo sobre un ticket:** `pnpm agents:launch <número> [resumen-en-ingles]`. `pnpm agents:summary` resume el registro de ejecuciones en los tres números de cada semana. Cómo funcionan, en `docs/agents/guards.md`.
 
