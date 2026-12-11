@@ -1,0 +1,84 @@
+# La foto del contrato
+
+Lo que queda en el repositorio de cada cosa diseñada. Qué es y cómo se construye desde ella está en `docs/agents/contract-photo.md`.
+
+## Qué hay aquí
+
+| Qué | Dónde |
+|---|---|
+| Los tokens | `tokens.json` |
+| Las fuentes | `fonts/` |
+| El botón | `button/button.md` y `button/captures/` |
+| El enlace | `link/link.md` y `link/captures/` |
+| El texto y la estructura de página | `text/text.md` y `text/captures/` |
+
+Cada captura se llama `<variante>-<estado>.<tema>.png`, o `<estado>.<tema>.png` si el componente no tiene variantes. Las del texto se llaman `<estilo>.<tema>.png`, y las de sus dos páginas de muestra, `page-320.<tema>.png` y `page-200.<tema>.png`. Los temas son `light`, el de día, y `dark`, el de noche.
+
+## De dónde sale
+
+Del archivo de Penpot «Sistema de diseño».
+
+| Qué | Identificador |
+|---|---|
+| El archivo | `91105550-651e-80c4-8009-144fe08d7589` |
+| La página | `91105550-651e-80c4-8009-144fe08d758a` |
+
+Cada ficha registra sus nodos de esa página. Solo esos nodos son contrato.
+
+## Los tokens
+
+Son dos capas y dos temas.
+
+- **La capa primitiva** guarda los valores.
+- **La capa semántica** dice para qué sirve cada uno, y apunta a la primitiva. Es lo único que usa un componente UI.
+- **Cada tema lleva todos sus tokens semánticos.** Los que no son de color valen lo mismo en los dos.
+
+En Penpot los valores son números sin unidad. Al pasarlos al fichero:
+
+| En Penpot | En el fichero |
+|---|---|
+| Un espacio, un tamaño, un radio o un grosor de borde | En `px` |
+| Un tamaño de letra | En `rem`, a 16 px por `rem` |
+| Un color | En hexadecimal, en minúsculas |
+| Un peso o un interlineado | El número, sin unidad |
+| Un espacio entre palabras | En `em`. Es lo que se le resta al espacio de la fuente |
+
+## El contraste, medido
+
+El mínimo es 7:1 en el texto y 3:1 en las formas. Medido con la fórmula de WCAG 2.2 sobre los valores de `tokens.json`.
+
+| Pareja | De día | De noche |
+|---|---|---|
+| `color.ink` sobre `color.surface` | 16,38:1 | 16,38:1 |
+| `color.tension` sobre `color.surface` | 7,26:1 | 8,93:1 |
+| `color.on-tension` sobre `color.tension-fill` | 8,93:1 | 8,93:1 |
+| `color.tension-fill` junto a `color.surface` | 1,83:1 | 8,93:1 |
+| `color.disabled` sobre `color.surface` | 3,32:1 | 4,93:1 |
+| `color.disabled` junto a `color.ink` | 4,93:1 | 3,32:1 |
+
+De día, el relleno de tensión no llega a 3:1 contra el fondo. Por eso una forma rellena de tensión lleva siempre un borde de `color.on-tension`, que contra el fondo está a 16,38:1. De noche ese borde no se ve, y no hace falta.
+
+`color.disabled` es la tinta al 50 %, que da el mismo valor en los dos temas. Como texto no llega a 7:1: es la única excepción, y solo la usa un control deshabilitado, al que WCAG no le pide contraste. Como forma pasa de 3:1 contra el fondo y contra la tinta, y esa mezcla es la única que lo consigue en los dos temas a la vez.
+
+## Las fuentes
+
+| Familia | Para qué | Fichero | Peso | Tamaño |
+|---|---|---|---|---|
+| Atkinson Hyperlegible Next, versión 2.001 | La voz de trabajo: todo | `fonts/atkinson-hyperlegible-next.woff2` | De 200 a 800, en un solo fichero | 32 KB |
+| Barlow Condensed, versión 1.408 | La voz de las ciudades: solo en tamaños grandes | `fonts/barlow-condensed-700.woff2` | 700 | 20 KB |
+
+- **Son libres.** Las dos llevan la licencia SIL Open Font License 1.1, que está junto a cada fichero.
+- **Salen de los ficheros originales** del repositorio de Google Fonts, recortados a los caracteres que escriben el castellano, el catalán, el gallego y el euskera, más el euro y el ohmio.
+- **Penpot pinta las mismas familias** desde su catálogo de Google Fonts. No se ha comprobado que sean los mismos ficheros byte a byte.
+- **Atkinson es una fuente variable.** Se declara con su rango de pesos, de 200 a 800. Sin el rango, el navegador imita la negrita en vez de usar la del fichero.
+- **Las cifras de ancho fijo son opcionales en las dos.** Los ficheros las llevan, y se activan con `font-variant-numeric: tabular-nums`. Penpot no las activa: en una captura con cifras, su ancho puede no coincidir con el del navegador.
+- **El espacio entre palabras de la voz de trabajo va reducido.** El de la fuente mide 0,28 em. Con `font.word-spacing.regular` queda en 0,25 em en el peso normal, y con `font.word-spacing.strong`, en 0,20 em en negrita y en los títulos. Se aplica con `word-spacing`. Penpot no tiene esa propiedad: en sus nodos está imitado a mano, con el espaciado del carácter de espacio.
+
+Cómo se recortó cada una, con `pyftsubset` de fontTools:
+
+```sh
+pyftsubset <original>.ttf \
+  --unicodes="U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+20AC,U+03A9,U+2212,U+00D7" \
+  --layout-features=kern,liga,tnum,lnum,case,locl,ccmp,mark,mkmk,calt \
+  --flavor=woff2
+```

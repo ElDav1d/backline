@@ -12,7 +12,7 @@ const tokens: unknown = JSON.parse(
 it('turns the primitive layer into custom properties', () => {
   const css = tokensToCss(tokens)
 
-  expect(css).toMatch(/:root\s*{[^}]*--primitive-color-paper:\s*#f4efe4;/)
+  expect(css).toMatch(/:root\s*{[^}]*--primitive-color-white:\s*#f4f6f7;/)
   expect(css).toMatch(/:root\s*{[^}]*--primitive-color-road:\s*#16181d;/)
 })
 
@@ -20,7 +20,7 @@ it('points the semantic layer at the primitive layer, light by default', () => {
   const css = tokensToCss(tokens)
 
   expect(css).toMatch(
-    /:root\s*{[^}]*--color-surface:\s*var\(--primitive-color-paper\);/,
+    /:root\s*{[^}]*--color-surface:\s*var\(--primitive-color-white\);/,
   )
 })
 
@@ -39,7 +39,7 @@ it('lets a manual choice override the device preference', () => {
     /:root\[data-theme='dark'\]\s*{[^}]*--color-surface:\s*var\(--primitive-color-road\);/,
   )
   expect(css).toMatch(
-    /:root\[data-theme='light'\]\s*{[^}]*--color-surface:\s*var\(--primitive-color-paper\);/,
+    /:root\[data-theme='light'\]\s*{[^}]*--color-surface:\s*var\(--primitive-color-white\);/,
   )
 })
 
