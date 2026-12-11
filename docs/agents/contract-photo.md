@@ -31,6 +31,7 @@ Decidido por David el 8 de diciembre de 2026.
 - **El tema no cambia los nodos.** Los valores que devuelve un nodo son los del tema activo. El valor en cada tema sale del fichero de tokens.
 - **Si un nodo del registro no existe, o no es el estado que dice el registro,** no se busca otro parecido: se dice en el ticket.
 - **Quien implementa solo lee.** No cambia nada en la herramienta.
+- **En el fichero de diseño no queda nada descartado.** Lo que se compara en una sesión de diseño y no se elige se borra en cuanto David decide: no se archiva. Decidido por David el 11 de diciembre de 2026.
 
 Las rutinas para verificar un nodo y para barrer un componente UI contra sus nodos están por escribir.
 
