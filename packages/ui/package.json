@@ -7,16 +7,32 @@
   },
   "scripts": {
     "build:tokens": "node src/tokens/write-css.ts",
-    "check": "prettier --check . && eslint --max-warnings 0 . && tsc --noEmit && vitest run",
+    "check": "prettier --check . && eslint --max-warnings 0 . && tsc --noEmit && playwright install chromium && vitest run",
+    "storybook": "storybook dev -p 6006",
     "test": "vitest"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@storybook/addon-a11y": "11.0.3",
+    "@storybook/addon-vitest": "11.0.3",
+    "@storybook/react-vite": "11.0.3",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
     "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitest/browser-playwright": "5.1.2",
     "eslint": "10.16.0",
+    "jsdom": "31.0.1",
+    "playwright": "1.65.2",
     "prettier": "3.10.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "storybook": "11.0.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",
+    "vite": "8.4.2",
     "vitest": "5.1.2"
   }
 }

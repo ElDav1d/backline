@@ -3,3 +3,7 @@ packages:
   - packages/ui
 
 engineStrict: true
+
+# Storybook builds with esbuild, whose install script fetches its binary.
+allowBuilds:
+  esbuild: true
