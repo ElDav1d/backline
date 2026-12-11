@@ -1,0 +1,80 @@
+import re
+
+from fastapi.testclient import TestClient
+
+from app.adapters.clock import FixedClock
+from app.adapters.email import Outbox
+from tests.session import sign_in
+
+
+def test_sends_a_6_digit_code_and_a_link_when_someone_asks_for_access(
+    client: TestClient, outbox: Outbox
+) -> None:
+    asked = client.post("/sign-in", json={"email": "organizer@example.test"})
+
+    assert asked.status_code == 204
+    body = outbox.last_to("organizer@example.test").body
+    assert re.search(r"\b\d{6}\b", body)
+    assert re.search(r"https?://\S+/sign-in\?token=[\w-]{32,}", body)
+
+
+def test_answers_the_same_whether_or_not_the_address_was_used_before(
+    client: TestClient, outbox: Outbox
+) -> None:
+    sign_in(client, outbox, "organizer@example.test")
+
+    known = client.post("/sign-in", json={"email": "organizer@example.test"})
+    unknown = client.post("/sign-in", json={"email": "supplier@example.test"})
+
+    assert (known.status_code, known.content) == (unknown.status_code, unknown.content)
+    assert len(outbox.sent_to("organizer@example.test")) == 2
+    assert len(outbox.sent_to("supplier@example.test")) == 1
+
+
+def test_returns_429_when_an_address_asks_for_a_sixth_code_within_an_hour(
+    client: TestClient, outbox: Outbox
+) -> None:
+    for _ in range(5):
+        client.post("/sign-in", json={"email": "organizer@example.test"})
+
+    asked = client.post("/sign-in", json={"email": "organizer@example.test"})
+
+    assert asked.status_code == 429
+    assert asked.json() == {"code": "too_many_requests"}
+    assert len(outbox.sent_to("organizer@example.test")) == 5
+
+
+def test_sends_again_to_an_address_an_hour_after_it_reached_its_limit(
+    client: TestClient, outbox: Outbox, clock: FixedClock
+) -> None:
+    for _ in range(5):
+        client.post("/sign-in", json={"email": "organizer@example.test"})
+
+    clock.advance(hours=1)
+    asked = client.post("/sign-in", json={"email": "organizer@example.test"})
+
+    assert asked.status_code == 204
+    assert len(outbox.sent_to("organizer@example.test")) == 6
+
+
+def test_returns_429_when_an_origin_asks_for_a_21st_code_within_an_hour(
+    client: TestClient, outbox: Outbox
+) -> None:
+    for n in range(20):
+        client.post("/sign-in", json={"email": f"organizer{n}@example.test"})
+
+    asked = client.post("/sign-in", json={"email": "supplier@example.test"})
+
+    assert asked.status_code == 429
+    assert asked.json() == {"code": "too_many_requests"}
+    assert outbox.sent_to("supplier@example.test") == []
+
+
+def test_returns_422_when_the_email_is_not_an_address(
+    client: TestClient, outbox: Outbox
+) -> None:
+    asked = client.post("/sign-in", json={"email": "organizer"})
+
+    assert asked.status_code == 422
+    assert asked.json() == {"code": "validation_failed"}
+    assert outbox.sent_to("organizer") == []

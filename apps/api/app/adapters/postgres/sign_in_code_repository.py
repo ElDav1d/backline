@@ -1,0 +1,75 @@
+from datetime import datetime
+from typing import Any
+
+from psycopg import Connection
+from psycopg.rows import class_row
+
+from app.domain.sign_in import SignInCode
+
+COLUMNS = "id, email, code_digest, created_at, attempts, used_at"
+
+
+class PostgresSignInCodeRepository:
+    def __init__(self, connection: Connection[Any]) -> None:
+        self._connection = connection
+
+    def add(
+        self,
+        *,
+        email: str,
+        origin: str,
+        code_digest: str,
+        link_digest: str,
+        created_at: datetime,
+    ) -> None:
+        self._connection.execute(
+            "insert into sign_in_code"
+            " (email, origin, code_digest, link_digest, created_at)"
+            " values (%s, %s, %s, %s, %s)",
+            (email, origin, code_digest, link_digest, created_at),
+        )
+
+    def count_for_address(self, email: str, since: datetime) -> int:
+        return self._count("email", email, since)
+
+    def count_from_origin(self, origin: str, since: datetime) -> int:
+        return self._count("origin", origin, since)
+
+    # Both lookups lock the row until the request ends, so that two attempts
+    # at once cannot both find it unused or with attempts left.
+    def latest_for(self, email: str) -> SignInCode | None:
+        with self._connection.cursor(row_factory=class_row(SignInCode)) as cursor:
+            return cursor.execute(
+                f"select {COLUMNS} from sign_in_code where email = %s"
+                " order by created_at desc, id desc limit 1 for update",
+                (email,),
+            ).fetchone()
+
+    def find_by_link(self, link_digest: str) -> SignInCode | None:
+        with self._connection.cursor(row_factory=class_row(SignInCode)) as cursor:
+            return cursor.execute(
+                f"select {COLUMNS} from sign_in_code where link_digest = %s for update",
+                (link_digest,),
+            ).fetchone()
+
+    def record_attempt(self, code_id: int) -> None:
+        self._connection.execute(
+            "update sign_in_code set attempts = attempts + 1 where id = %s",
+            (code_id,),
+        )
+
+    def mark_used(self, code_id: int, used_at: datetime) -> None:
+        self._connection.execute(
+            "update sign_in_code set used_at = %s where id = %s",
+            (used_at, code_id),
+        )
+
+    def _count(self, column: str, value: str, since: datetime) -> int:
+        row = self._connection.execute(
+            f"select count(*) from sign_in_code where {column} = %s"
+            " and created_at > %s",
+            (value, since),
+        ).fetchone()
+        assert row is not None
+        count: int = row[0]
+        return count

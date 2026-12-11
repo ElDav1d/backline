@@ -14,7 +14,18 @@ from fastapi import Depends
 from app.adapters.clock import SystemClock
 from app.adapters.email import SmtpMailer
 from app.adapters.postgres.health_repository import PostgresHealthRepository
-from app.application.ports import Clock, HealthRepository, Mailer
+from app.adapters.postgres.session_repository import PostgresSessionRepository
+from app.adapters.postgres.sign_in_code_repository import (
+    PostgresSignInCodeRepository,
+)
+from app.application.ports import (
+    Clock,
+    HealthRepository,
+    Mailer,
+    SessionRepository,
+    SignInCodeRepository,
+)
+from app.domain.refusal import Refused
 
 
 def get_database_url() -> str:
@@ -25,7 +36,13 @@ def get_connection(
     database_url: Annotated[str, Depends(get_database_url)],
 ) -> Iterator[psycopg.Connection]:
     with psycopg.connect(database_url) as connection:
-        yield connection
+        try:
+            yield connection
+        except Refused:
+            # A refusal is an answer, not a failure: what the operation wrote
+            # before refusing, such as a wrong attempt, stays.
+            connection.commit()
+            raise
 
 
 def get_clock() -> Clock:
@@ -36,7 +53,24 @@ def get_mailer() -> Mailer:
     return SmtpMailer()
 
 
+def get_web_url() -> str:
+    """Where the web lives, for the links in the emails."""
+    return os.environ.get("WEB_URL", "http://localhost:3000")
+
+
 def get_health_repository(
     connection: Annotated[psycopg.Connection, Depends(get_connection)],
 ) -> HealthRepository:
     return PostgresHealthRepository(connection)
+
+
+def get_sign_in_code_repository(
+    connection: Annotated[psycopg.Connection, Depends(get_connection)],
+) -> SignInCodeRepository:
+    return PostgresSignInCodeRepository(connection)
+
+
+def get_session_repository(
+    connection: Annotated[psycopg.Connection, Depends(get_connection)],
+) -> SessionRepository:
+    return PostgresSessionRepository(connection)

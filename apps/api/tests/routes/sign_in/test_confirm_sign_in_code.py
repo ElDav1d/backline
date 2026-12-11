@@ -1,0 +1,98 @@
+from fastapi.testclient import TestClient
+
+from app.adapters.clock import FixedClock
+from app.adapters.email import Outbox
+from tests.session import code_in
+
+
+def test_opens_a_session_when_the_code_is_right(
+    client: TestClient, outbox: Outbox
+) -> None:
+    client.post("/sign-in", json={"email": "organizer@example.test"})
+    code = code_in(outbox.last_to("organizer@example.test").body)
+
+    confirmed = client.post(
+        "/sign-in/code", json={"email": "organizer@example.test", "code": code}
+    )
+
+    assert confirmed.status_code == 204
+    assert client.get("/session").json() == {"email": "organizer@example.test"}
+
+
+def test_keeps_the_session_in_a_cookie_that_scripts_cannot_read(
+    client: TestClient, outbox: Outbox
+) -> None:
+    client.post("/sign-in", json={"email": "organizer@example.test"})
+    code = code_in(outbox.last_to("organizer@example.test").body)
+
+    confirmed = client.post(
+        "/sign-in/code", json={"email": "organizer@example.test", "code": code}
+    )
+
+    assert "httponly" in confirmed.headers["set-cookie"].lower()
+
+
+def test_returns_400_when_the_code_is_wrong(client: TestClient, outbox: Outbox) -> None:
+    client.post("/sign-in", json={"email": "organizer@example.test"})
+    code = code_in(outbox.last_to("organizer@example.test").body)
+    wrong = "000000" if code != "000000" else "111111"
+
+    confirmed = client.post(
+        "/sign-in/code", json={"email": "organizer@example.test", "code": wrong}
+    )
+
+    assert confirmed.status_code == 400
+    assert confirmed.json() == {"code": "wrong_code"}
+    assert client.get("/session").status_code == 401
+
+
+def test_returns_400_when_the_code_is_used_a_second_time(
+    client: TestClient, outbox: Outbox
+) -> None:
+    client.post("/sign-in", json={"email": "organizer@example.test"})
+    code = code_in(outbox.last_to("organizer@example.test").body)
+    body = {"email": "organizer@example.test", "code": code}
+    client.post("/sign-in/code", json=body)
+    client.delete("/session")
+
+    confirmed = client.post("/sign-in/code", json=body)
+
+    assert confirmed.status_code == 400
+    assert confirmed.json() == {"code": "code_expired"}
+    assert client.get("/session").status_code == 401
+
+
+def test_returns_400_when_the_code_is_used_after_10_minutes(
+    client: TestClient, outbox: Outbox, clock: FixedClock
+) -> None:
+    client.post("/sign-in", json={"email": "organizer@example.test"})
+    code = code_in(outbox.last_to("organizer@example.test").body)
+
+    clock.advance(minutes=10)
+    confirmed = client.post(
+        "/sign-in/code", json={"email": "organizer@example.test", "code": code}
+    )
+
+    assert confirmed.status_code == 400
+    assert confirmed.json() == {"code": "code_expired"}
+    assert client.get("/session").status_code == 401
+
+
+def test_returns_400_when_the_right_code_comes_after_five_wrong_attempts(
+    client: TestClient, outbox: Outbox
+) -> None:
+    client.post("/sign-in", json={"email": "organizer@example.test"})
+    code = code_in(outbox.last_to("organizer@example.test").body)
+    wrong = "000000" if code != "000000" else "111111"
+    for _ in range(5):
+        client.post(
+            "/sign-in/code", json={"email": "organizer@example.test", "code": wrong}
+        )
+
+    confirmed = client.post(
+        "/sign-in/code", json={"email": "organizer@example.test", "code": code}
+    )
+
+    assert confirmed.status_code == 400
+    assert confirmed.json() == {"code": "code_expired"}
+    assert client.get("/session").status_code == 401
