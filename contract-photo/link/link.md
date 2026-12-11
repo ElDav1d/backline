@@ -25,6 +25,7 @@ No tiene variantes.
 | Reposo | `rest` | Nada: es la forma de partida | `Rest` |
 | Foco | `focus` | El anillo de foco, por fuera | `Focus` |
 | Pulsado | `pressed` | La caja se rellena de tinta y el rótulo pasa al color del fondo | `Pressed` |
+| Pulsado con foco | `pressed-focus` | El de pulsado más el anillo de foco | `PressedFocus` |
 
 ## A qué token va cada propiedad
 
@@ -35,7 +36,7 @@ No tiene variantes.
 | La caja | Relleno a los lados | `space.link.inline` |
 | La caja | Relleno arriba y abajo | `space.control.block` |
 | La caja | Radio de las esquinas | `radius.control` |
-| La caja | Fondo, en pulsado | `color.ink` |
+| La caja | Fondo, en pulsado, con foco o sin él | `color.ink` |
 | La caja | Fondo, en reposo y en foco | Ninguno |
 | El rótulo | Familia | `font.family.work` |
 | El rótulo | Tamaño | `font.size.body` |
@@ -43,7 +44,7 @@ No tiene variantes.
 | El rótulo | Interlineado | `font.leading.body` |
 | El rótulo | Espacio entre palabras | `font.word-spacing.regular` |
 | El rótulo | Color, en reposo y en foco | `color.ink` |
-| El rótulo | Color, en pulsado | `color.surface` |
+| El rótulo | Color, en pulsado, con foco o sin él | `color.surface` |
 | El anillo de foco | Grosor | `border.focus` |
 | El anillo de foco | Color | `color.ink` |
 | El anillo de foco | Hueco hasta la caja | `space.control.inset` |
@@ -52,7 +53,7 @@ No tiene variantes.
 - **La caja no tiene borde.** Solo se ve en pulsado, por el relleno, y en foco, por el anillo.
 - **El anillo de foco no ocupa sitio:** no mueve lo que hay alrededor. Sus esquinas siguen a las de la caja. Sobresale de la caja lo que miden su hueco y su grosor: quien coloca el enlace deja ese sitio y no lo recorta.
 - **El anillo se ve también en el modo de alto contraste del sistema.** Se hace con un contorno, no con una sombra, y en ese modo no se cambia su color.
-- **El foco se suma al pulsado.** El anillo se dibuja siempre que el enlace tiene el foco del teclado. Esa combinación no tiene captura.
+- **El foco se suma al pulsado.** El anillo se dibuja siempre que el enlace tiene el foco del teclado. Esa combinación es el estado `pressed-focus`.
 - **Si el rótulo no cabe en una línea,** parte en varias y la caja crece hacia abajo.
 
 ## Con teclado y con lector de pantalla
@@ -88,3 +89,4 @@ Componente `Link` del archivo de Penpot que dice `contract-photo/README.md`, con
 | `rest` | `ca632bcd-c996-8084-8009-14511c20126e` | ![](captures/rest.light.png) | ![](captures/rest.dark.png) |
 | `focus` | `ca632bcd-c996-8084-8009-14511d05a771` | ![](captures/focus.light.png) | ![](captures/focus.dark.png) |
 | `pressed` | `ca632bcd-c996-8084-8009-14511db1a858` | ![](captures/pressed.light.png) | ![](captures/pressed.dark.png) |
+| `pressed-focus` | `ca632bcd-c996-8084-8009-1479a32a7d9f` | ![](captures/pressed-focus.light.png) | ![](captures/pressed-focus.dark.png) |

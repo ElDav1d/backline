@@ -13,14 +13,14 @@ Lanza una acción en la pantalla donde está: guardar, enviar, confirmar. Para i
 | La caja | `Button` | Una fila con el rótulo centrado en los dos ejes. Su ancho es el del rótulo más el relleno |
 | El rótulo | `label` | Una línea de texto |
 | El anillo de foco | `focus ring` | Un marco por fuera de la caja. Aparece con el foco del teclado |
-| El marco de pulsado | `pressed frame` | Un marco por dentro de la caja. Solo en pulsado y en esperando |
+| El marco de pulsado | `pressed frame` | Un marco por dentro de la caja. Solo en pulsado y en esperando, con foco o sin él |
 
 ## Variantes
 
 | Variante | Identificador | Cuándo se usa | Cómo se ve |
 |---|---|---|---|
 | Principal | `primary` | La acción principal de la pantalla | Rellena de tinta, con el rótulo del color del fondo |
-| Secundaria | `secondary` | Cualquier otra acción | Sin relleno, con el borde y el rótulo de tinta |
+| Secundaria | `secondary` | Cualquier otra acción | En reposo, sin relleno, con el borde y el rótulo de tinta |
 
 ## Estados
 
@@ -30,11 +30,16 @@ Cada estado se distingue por una forma o una palabra, no por el color.
 |---|---|---|
 | Reposo | `rest` | Nada: es la forma de partida |
 | Foco | `focus` | El anillo de foco, por fuera |
-| Pulsado | `pressed` | El marco de pulsado, por dentro |
+| Pulsado | `pressed` | La caja se rellena de tinta, el rótulo pasa al color del fondo y aparece el marco de pulsado, por dentro. Las dos variantes se ven igual |
 | Deshabilitado | `disabled` | El borde es discontinuo y no hay relleno. El rótulo va en tinta, a contraste completo. Las dos variantes se ven igual |
-| Esperando | `waiting` | Sigue con el marco de pulsado, y el rótulo pasa a ser el texto de espera |
+| Esperando | `waiting` | Sigue como en pulsado, y el rótulo pasa a ser el texto de espera |
+| Pulsado con foco | `pressed-focus` | El de pulsado más el anillo de foco |
+| Deshabilitado con foco | `disabled-focus` | El de deshabilitado más el anillo de foco |
+| Esperando con foco | `waiting-focus` | El de esperando más el anillo de foco |
 
-**El foco se suma a los demás estados.** El anillo se dibuja siempre que el botón tiene el foco del teclado, también en pulsado, en deshabilitado y en esperando. El estado `focus` es el de reposo más el anillo. Esas combinaciones no tienen captura: el anillo se pone encima sin cambiar nada más.
+**El foco se suma a los demás estados.** El anillo se dibuja siempre que el botón tiene el foco del teclado, también en pulsado, en deshabilitado y en esperando. El estado `focus` es el de reposo más el anillo. Cada combinación tiene su estado, su nodo y su captura: el anillo se pone encima sin cambiar nada más.
+
+**Pulsado y foco no se confunden:** pulsado rellena la caja, y el foco la rodea por fuera.
 
 La historia de cada estado lleva este identificador:
 
@@ -45,6 +50,9 @@ La historia de cada estado lleva este identificador:
 | Pulsado | `PrimaryPressed` | `SecondaryPressed` |
 | Deshabilitado | `PrimaryDisabled` | `SecondaryDisabled` |
 | Esperando | `PrimaryWaiting` | `SecondaryWaiting` |
+| Pulsado con foco | `PrimaryPressedFocus` | `SecondaryPressedFocus` |
+| Deshabilitado con foco | `PrimaryDisabledFocus` | `SecondaryDisabledFocus` |
+| Esperando con foco | `PrimaryWaitingFocus` | `SecondaryWaitingFocus` |
 
 ## A qué token va cada propiedad
 
@@ -57,15 +65,15 @@ La historia de cada estado lleva este identificador:
 | La caja | Radio de las esquinas | `radius.control` |
 | La caja | Grosor del borde | `border.control` |
 | La caja | Color del borde | `color.ink` |
-| La caja | Fondo, en la principal | `color.ink` |
-| La caja | Fondo, en la secundaria y en deshabilitado | Ninguno |
+| La caja | Fondo, en la principal en reposo y en foco, y en pulsado y en esperando en las dos variantes | `color.ink` |
+| La caja | Fondo, en la secundaria en reposo y en foco, y en deshabilitado en las dos variantes | Ninguno |
 | El rótulo | Familia | `font.family.work` |
 | El rótulo | Tamaño | `font.size.body` |
 | El rótulo | Peso | `font.weight.strong` |
 | El rótulo | Interlineado | `font.leading.body` |
 | El rótulo | Espacio entre palabras | `font.word-spacing.strong` |
-| El rótulo | Color, en la principal | `color.surface` |
-| El rótulo | Color, en la secundaria y en deshabilitado | `color.ink` |
+| El rótulo | Color, sobre el fondo de tinta | `color.surface` |
+| El rótulo | Color, sin fondo | `color.ink` |
 | El anillo de foco | Grosor | `border.focus` |
 | El anillo de foco | Color | `color.ink` |
 | El anillo de foco | Hueco hasta la caja | `space.control.inset` |
@@ -73,6 +81,7 @@ La historia de cada estado lleva este identificador:
 | El marco de pulsado | Color | El del rótulo |
 | El marco de pulsado | Hueco hasta el borde de la caja, por dentro | `space.control.inset` |
 
+- **Un estado con foco lleva los valores de su estado sin foco,** más el anillo.
 - **El borde está siempre,** también en la principal, donde no se ve porque es del color del relleno. Así las dos variantes miden lo mismo.
 - **En deshabilitado el borde es discontinuo,** con el mismo grosor y el mismo color.
 - **El anillo de foco no ocupa sitio:** no mueve lo que hay alrededor. Sobresale de la caja lo que miden su hueco y su grosor: quien coloca el botón deja ese sitio y no lo recorta.
@@ -86,10 +95,10 @@ La historia de cada estado lleva este identificador:
 - **Es un botón nativo.** Llega el foco con el tabulador, y se activa con Intro y con la barra espaciadora.
 - **El anillo de foco solo sale con el foco del teclado,** no al tocar ni al pulsar con el ratón.
 - **Su nombre es su rótulo.** No hay botón sin texto.
-- **Deshabilitado,** sigue recibiendo el foco y se anuncia como no disponible: lleva `aria-disabled="true"`, y nunca el atributo `disabled`, que lo sacaría del recorrido del tabulador. Al activarlo no pasa nada, y tampoco envía un formulario.
+- **Deshabilitado,** sigue recibiendo el foco y se anuncia como no disponible: lleva `aria-disabled="true"`, y nunca el atributo `disabled`, que lo sacaría del recorrido del tabulador. Al activarlo no pasa nada, y tampoco envía un formulario. Eso lo impide quien lo construye: `aria-disabled` no lo hace por sí solo.
 - **El porqué de un botón deshabilitado** no lo dice el botón. Lo dice un texto junto a él, enlazado con `aria-describedby`.
 - **Esperando,** conserva el foco y no se puede activar otra vez: lleva también `aria-disabled="true"`.
-- **El texto de espera lo anuncia una región de estado,** con `role="status"`, que va junto al botón, fuera de él, y no se ve. Cambiar el rótulo de un botón que tiene el foco no basta: un lector de pantalla puede no decirlo.
+- **El texto de espera lo anuncia una región de estado,** con `role="status"`, que va junto al botón, fuera de él, y no se ve. Está oculta solo a la vista, no con `hidden` ni con `display: none`, y está en la página, vacía, antes de que cambie el texto: si nace con el texto puesto, no se anuncia. Cambiar el rótulo de un botón que tiene el foco no basta: un lector de pantalla puede no decirlo.
 
 ## Textos
 
@@ -100,6 +109,7 @@ La historia de cada estado lleva este identificador:
 ## Requisitos propios
 
 - El botón tiene sus estados: reposo, foco, pulsado, deshabilitado y esperando.
+- Un botón secundario en espera no se confunde con uno principal en reposo: el primero lleva el marco de pulsado.
 - Ningún estado usa el color de tensión.
 
 ## Lo que no hace
@@ -122,8 +132,14 @@ Componente `Button` del archivo de Penpot que dice `contract-photo/README.md`, c
 | `primary` | `pressed` | `ca632bcd-c996-8084-8009-1450a33eb478` | ![](captures/primary-pressed.light.png) | ![](captures/primary-pressed.dark.png) |
 | `primary` | `disabled` | `ca632bcd-c996-8084-8009-1450a459a5f5` | ![](captures/primary-disabled.light.png) | ![](captures/primary-disabled.dark.png) |
 | `primary` | `waiting` | `ca632bcd-c996-8084-8009-1450a53729db` | ![](captures/primary-waiting.light.png) | ![](captures/primary-waiting.dark.png) |
+| `primary` | `pressed-focus` | `ca632bcd-c996-8084-8009-14799b7508b2` | ![](captures/primary-pressed-focus.light.png) | ![](captures/primary-pressed-focus.dark.png) |
+| `primary` | `disabled-focus` | `ca632bcd-c996-8084-8009-14799d40eb05` | ![](captures/primary-disabled-focus.light.png) | ![](captures/primary-disabled-focus.dark.png) |
+| `primary` | `waiting-focus` | `ca632bcd-c996-8084-8009-14799e672829` | ![](captures/primary-waiting-focus.light.png) | ![](captures/primary-waiting-focus.dark.png) |
 | `secondary` | `rest` | `ca632bcd-c996-8084-8009-1450a608e0e9` | ![](captures/secondary-rest.light.png) | ![](captures/secondary-rest.dark.png) |
 | `secondary` | `focus` | `ca632bcd-c996-8084-8009-1450a6f0dacc` | ![](captures/secondary-focus.light.png) | ![](captures/secondary-focus.dark.png) |
 | `secondary` | `pressed` | `ca632bcd-c996-8084-8009-1450a7e47b48` | ![](captures/secondary-pressed.light.png) | ![](captures/secondary-pressed.dark.png) |
 | `secondary` | `disabled` | `ca632bcd-c996-8084-8009-1450a8c91c52` | ![](captures/secondary-disabled.light.png) | ![](captures/secondary-disabled.dark.png) |
 | `secondary` | `waiting` | `ca632bcd-c996-8084-8009-1450a9b2bb0d` | ![](captures/secondary-waiting.light.png) | ![](captures/secondary-waiting.dark.png) |
+| `secondary` | `pressed-focus` | `ca632bcd-c996-8084-8009-14799fabc057` | ![](captures/secondary-pressed-focus.light.png) | ![](captures/secondary-pressed-focus.dark.png) |
+| `secondary` | `disabled-focus` | `ca632bcd-c996-8084-8009-1479a0ff9119` | ![](captures/secondary-disabled-focus.light.png) | ![](captures/secondary-disabled-focus.dark.png) |
+| `secondary` | `waiting-focus` | `ca632bcd-c996-8084-8009-1479a1f6938e` | ![](captures/secondary-waiting-focus.light.png) | ![](captures/secondary-waiting-focus.dark.png) |

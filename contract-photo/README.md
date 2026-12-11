@@ -10,8 +10,9 @@ Lo que queda en el repositorio de cada cosa diseñada. Qué es y cómo se constr
 | Las fuentes | `fonts/` |
 | El botón | `button/button.md` y `button/captures/` |
 | El enlace | `link/link.md` y `link/captures/` |
+| El texto y la estructura de página | `text/text.md` y `text/captures/` |
 
-Cada captura se llama `<variante>-<estado>.<tema>.png`, o `<estado>.<tema>.png` si el componente no tiene variantes. Los temas son `light`, el de día, y `dark`, el de noche.
+Cada captura se llama `<variante>-<estado>.<tema>.png`, o `<estado>.<tema>.png` si el componente no tiene variantes. Las del texto se llaman `<estilo>.<tema>.png`, y las de sus dos páginas de muestra, `page-320.<tema>.png` y `page-200.<tema>.png`. Los temas son `light`, el de día, y `dark`, el de noche.
 
 ## De dónde sale
 
@@ -65,6 +66,7 @@ De día, el relleno de tensión no llega a 3:1 contra el fondo. Por eso una form
 - **Son libres.** Las dos llevan la licencia SIL Open Font License 1.1, que está junto a cada fichero.
 - **Salen de los ficheros originales** del repositorio de Google Fonts, recortados a los caracteres que escriben el castellano, el catalán, el gallego y el euskera, más el euro y el ohmio.
 - **Penpot pinta las mismas familias** desde su catálogo de Google Fonts. No se ha comprobado que sean los mismos ficheros byte a byte.
+- **Atkinson es una fuente variable.** Se declara con su rango de pesos, de 200 a 800. Sin el rango, el navegador imita la negrita en vez de usar la del fichero.
 - **Las cifras de ancho fijo son opcionales en las dos.** Los ficheros las llevan, y se activan con `font-variant-numeric: tabular-nums`. Penpot no las activa: en una captura con cifras, su ancho puede no coincidir con el del navegador.
 - **El espacio entre palabras de la voz de trabajo va reducido.** El de la fuente mide 0,28 em. Con `font.word-spacing.regular` queda en 0,25 em en el peso normal, y con `font.word-spacing.strong`, en 0,20 em en negrita y en los títulos. Se aplica con `word-spacing`. Penpot no tiene esa propiedad: en sus nodos está imitado a mano, con el espaciado del carácter de espacio.
 

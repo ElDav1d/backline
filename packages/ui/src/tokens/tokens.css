@@ -7,8 +7,13 @@
   --primitive-color-white: #f4f6f7;
   --primitive-font-family-atkinson: Atkinson Hyperlegible Next;
   --primitive-font-family-barlow: Barlow Condensed;
+  --primitive-font-leading-105: 1.05;
+  --primitive-font-leading-110: 1.1;
   --primitive-font-leading-140: 1.4;
   --primitive-font-size-18: 1.125rem;
+  --primitive-font-size-22: 1.375rem;
+  --primitive-font-size-28: 1.75rem;
+  --primitive-font-size-40: 2.5rem;
   --primitive-font-weight-400: 400;
   --primitive-font-weight-700: 700;
   --primitive-font-word-spacing-minus-3: -0.03em;
@@ -19,7 +24,9 @@
   --primitive-space-4: 4px;
   --primitive-space-8: 8px;
   --primitive-space-12: 12px;
+  --primitive-space-16: 16px;
   --primitive-space-24: 24px;
+  --primitive-space-32: 32px;
   --border-control: var(--primitive-border-2);
   --border-focus: var(--primitive-border-3);
   --color-ink: var(--primitive-color-road);
@@ -30,7 +37,12 @@
   --font-family-city: var(--primitive-font-family-barlow);
   --font-family-work: var(--primitive-font-family-atkinson);
   --font-leading-body: var(--primitive-font-leading-140);
+  --font-leading-city: var(--primitive-font-leading-105);
+  --font-leading-heading: var(--primitive-font-leading-110);
   --font-size-body: var(--primitive-font-size-18);
+  --font-size-city: var(--primitive-font-size-40);
+  --font-size-heading: var(--primitive-font-size-28);
+  --font-size-subheading: var(--primitive-font-size-22);
   --font-weight-regular: var(--primitive-font-weight-400);
   --font-weight-strong: var(--primitive-font-weight-700);
   --font-word-spacing-regular: var(--primitive-font-word-spacing-minus-3);
@@ -42,6 +54,9 @@
   --space-control-inline: var(--primitive-space-24);
   --space-control-inset: var(--primitive-space-4);
   --space-link-inline: var(--primitive-space-12);
+  --space-page-gap: var(--primitive-space-32);
+  --space-page-inline: var(--primitive-space-16);
+  --space-text-gap: var(--primitive-space-12);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -56,7 +71,12 @@
     --font-family-city: var(--primitive-font-family-barlow);
     --font-family-work: var(--primitive-font-family-atkinson);
     --font-leading-body: var(--primitive-font-leading-140);
+    --font-leading-city: var(--primitive-font-leading-105);
+    --font-leading-heading: var(--primitive-font-leading-110);
     --font-size-body: var(--primitive-font-size-18);
+    --font-size-city: var(--primitive-font-size-40);
+    --font-size-heading: var(--primitive-font-size-28);
+    --font-size-subheading: var(--primitive-font-size-22);
     --font-weight-regular: var(--primitive-font-weight-400);
     --font-weight-strong: var(--primitive-font-weight-700);
     --font-word-spacing-regular: var(--primitive-font-word-spacing-minus-3);
@@ -68,6 +88,9 @@
     --space-control-inline: var(--primitive-space-24);
     --space-control-inset: var(--primitive-space-4);
     --space-link-inline: var(--primitive-space-12);
+    --space-page-gap: var(--primitive-space-32);
+    --space-page-inline: var(--primitive-space-16);
+    --space-text-gap: var(--primitive-space-12);
   }
 }
 
@@ -82,7 +105,12 @@
   --font-family-city: var(--primitive-font-family-barlow);
   --font-family-work: var(--primitive-font-family-atkinson);
   --font-leading-body: var(--primitive-font-leading-140);
+  --font-leading-city: var(--primitive-font-leading-105);
+  --font-leading-heading: var(--primitive-font-leading-110);
   --font-size-body: var(--primitive-font-size-18);
+  --font-size-city: var(--primitive-font-size-40);
+  --font-size-heading: var(--primitive-font-size-28);
+  --font-size-subheading: var(--primitive-font-size-22);
   --font-weight-regular: var(--primitive-font-weight-400);
   --font-weight-strong: var(--primitive-font-weight-700);
   --font-word-spacing-regular: var(--primitive-font-word-spacing-minus-3);
@@ -94,6 +122,9 @@
   --space-control-inline: var(--primitive-space-24);
   --space-control-inset: var(--primitive-space-4);
   --space-link-inline: var(--primitive-space-12);
+  --space-page-gap: var(--primitive-space-32);
+  --space-page-inline: var(--primitive-space-16);
+  --space-text-gap: var(--primitive-space-12);
 }
 
 :root[data-theme='light'] {
@@ -107,7 +138,12 @@
   --font-family-city: var(--primitive-font-family-barlow);
   --font-family-work: var(--primitive-font-family-atkinson);
   --font-leading-body: var(--primitive-font-leading-140);
+  --font-leading-city: var(--primitive-font-leading-105);
+  --font-leading-heading: var(--primitive-font-leading-110);
   --font-size-body: var(--primitive-font-size-18);
+  --font-size-city: var(--primitive-font-size-40);
+  --font-size-heading: var(--primitive-font-size-28);
+  --font-size-subheading: var(--primitive-font-size-22);
   --font-weight-regular: var(--primitive-font-weight-400);
   --font-weight-strong: var(--primitive-font-weight-700);
   --font-word-spacing-regular: var(--primitive-font-word-spacing-minus-3);
@@ -119,4 +155,7 @@
   --space-control-inline: var(--primitive-space-24);
   --space-control-inset: var(--primitive-space-4);
   --space-link-inline: var(--primitive-space-12);
+  --space-page-gap: var(--primitive-space-32);
+  --space-page-inline: var(--primitive-space-16);
+  --space-text-gap: var(--primitive-space-12);
 }
