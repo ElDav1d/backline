@@ -10,7 +10,7 @@ Qué frena a un agente en su máquina, y qué le dice después la CI, que tiene 
 | Al editar | Después de cada fichero editado | Formato y lint de ese fichero. Avisa solo de los problemas que no estaban tras la edición anterior del mismo fichero | `.claude/hooks/post-tool-use.ts` |
 | Al terminar | Cuando una sesión de fondo da su turno por terminado | Lanza `pnpm check:<parte>` de cada parte tocada y mira que no haya cambiado ninguna ruta protegida. En rojo, no deja parar | `.claude/hooks/stop.ts` |
 | Al hacer commit | En cada commit | Exige la línea de coautoría si el commit sale de una sesión de agente | `.githooks/commit-msg` |
-| En la CI | En cada PR | Lanza la comprobación de cada parte que la PR toca. Con la copia de `main`, mira que la PR no cambie una ruta protegida fuera de su tipo de ticket y que no deje ninguna prueba desactivada | `.github/workflows/` y `.github/scripts/` |
+| En la CI | En cada PR | Lanza la comprobación de cada parte que la PR toca. Con la copia de `main`, mira que la PR no cambie una ruta protegida fuera de su tipo de ticket, que una PR de especificación traiga el commit de David y que no deje ninguna prueba desactivada | `.github/workflows/` y `.github/scripts/` |
 | Al fusionar | Cuando David fusiona una PR | Marca en el ticket los criterios que la PR trae marcados | `.github/workflows/criteria.yml` |
 
 - **Los hooks de Claude Code se cargan solos** desde `.claude/settings.json`, también en una sesión en la nube.
@@ -38,7 +38,7 @@ La lista está en `.claude/hooks/lib/protected.ts`.
 
 | Qué | Rutas | Quién las escribe de fondo | Qué PR las cambia |
 |---|---|---|---|
-| Las especificaciones | `specs/` | Nadie | La de un ticket «Especificación:» |
+| Las especificaciones, su registro y su ejecutor | `specs/` y `apps/api/tests/specs/` | Nadie | La de un ticket «Especificación:», con un commit hecho fuera de una sesión de agente |
 | La foto del contrato | `contract-photo/` | Nadie | La de un ticket «Diseño:» |
 | El interruptor | `.claude/guard-switch.json` | Nadie | Una que no toca ningún otro fichero |
 | La configuración que vigila: los hooks, la CI, el formato, el lint y las pruebas | `.claude/settings.json`, `.claude/hooks/`, `.githooks/`, `.github/` y los ficheros de configuración de Prettier, ESLint, ruff, Vitest y pytest | Solo una sesión con permiso, y con el interruptor abierto | La de un ticket «Entorno:» o «Esqueleto:» |
@@ -74,12 +74,12 @@ Son tres workflows, en `.github/workflows/`. Sus scripts están en `.github/scri
 | Workflow | Cuándo corre | Qué hace |
 |---|---|---|
 | `ci.yml` | En cada PR, con el código de la PR | Lanza `pnpm check:<parte>` de cada parte que la PR toca, y de ninguna otra |
-| `pr-rules.yml` | En cada PR, con la copia de `main` | Falla si la PR cambia una ruta protegida fuera de su tipo de ticket, o si deja una prueba desactivada. Dice qué fichero y por qué |
+| `pr-rules.yml` | En cada PR, con la copia de `main` | Falla si la PR cambia una ruta protegida fuera de su tipo de ticket, si es de especificación y ninguno de sus commits que cambian `specs/` se hizo fuera de una sesión de agente, o si deja una prueba desactivada. Dice qué fichero y por qué |
 | `criteria.yml` | Al fusionarse una PR | Marca en el ticket cada criterio que la descripción trae como `- [x]` y que coincide letra por letra con uno sin marcar. Los que no coinciden con ninguno los lista en un comentario de la PR |
 
 - **`main` exige dos comprobaciones en verde:** `ci` y `pr-rules`. Sin las dos, una PR no se fusiona, tampoco la de David. No exige que la rama esté al día con `main`.
 - **Si la propia CI se rompe, bloquea todas las PR.** La salida es de David: quita las dos comprobaciones de la regla de `main`, en Settings → Rules, y las vuelve a poner cuando esté arreglada.
-- **Qué rutas tocan cada parte** lo dice `.claude/hooks/lib/parts.ts`. Es la misma tabla que lee el freno al terminar. La CI, las versiones fijadas y las dependencias tocan todas las partes, el paquete de componentes UI toca también la web, que lo usa, y la foto del contrato toca el paquete, que se comprueba contra ella.
+- **Qué rutas tocan cada parte** lo dice `.claude/hooks/lib/parts.ts`. Es la misma tabla que lee el freno al terminar. La CI, las versiones fijadas y las dependencias tocan todas las partes, el paquete de componentes UI toca también la web, que lo usa, la foto del contrato toca el paquete, que se comprueba contra ella, y las especificaciones tocan la API, cuyas pruebas las leen.
 - **La API se comprueba con su `uv.lock` tal cual.** Si no está al día con el `pyproject.toml`, la CI falla en vez de rehacerlo: se arregla con `uv lock`.
 - **El tipo de una PR lo dice el ticket que enlaza,** con `Closes #<número>` o `Part of #<número>`, por cómo empieza su título (pregunta 91 del plan). El nombre de la rama no cuenta: lo pone el propio agente. Una PR que no enlaza ningún ticket no cambia ninguna ruta protegida.
 - **El interruptor no tiene ticket.** Lo cambia una PR que no toca ningún otro fichero, para que no vaya escondido en otra.

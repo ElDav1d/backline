@@ -86,6 +86,29 @@ export function changedIn(root: string, commit: string): string[] {
   return paths(raw(root, 'diff', '-z', '--name-only', base, commit))
 }
 
+// A commit with its message and the files it changed.
+export interface Commit {
+  sha: string
+  message: string
+  files: string[]
+}
+
+// Every commit a commit has added since it left main, merges aside.
+export function commitsIn(root: string, commit: string): Commit[] {
+  const base = git(root, 'merge-base', MAIN_REF, commit) ?? MAIN_REF
+  const shas = git(root, 'rev-list', '--no-merges', `${base}..${commit}`)
+  return (shas ?? '')
+    .split('\n')
+    .filter(Boolean)
+    .map((sha) => ({
+      sha,
+      message: raw(root, 'show', '--no-patch', '--format=%B', sha) ?? '',
+      files: paths(
+        raw(root, 'diff-tree', '--no-commit-id', '--name-only', '-r', '-z', sha),
+      ),
+    }))
+}
+
 // Every file this working copy has changed since it left main: committed,
 // staged, unstaged and untracked.
 export function changedFiles(root: string): string[] {

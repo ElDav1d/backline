@@ -30,8 +30,23 @@ interface Switch {
 
 export const SWITCH_PATH = '.claude/guard-switch.json'
 
+// The tables of the specifications and the log where David writes down his
+// change by hand. The pull request of a ticket whose title starts like this
+// changes them.
+export const SPECIFICATIONS = 'specs/'
+export const SPECIFICATION_TICKET = 'Especificación:'
+
 export const PROTECTED: ProtectedEntry[] = [
-  { path: 'specs/', what: 'las especificaciones', ticket: 'Especificación:' },
+  {
+    path: SPECIFICATIONS,
+    what: 'las especificaciones',
+    ticket: SPECIFICATION_TICKET,
+  },
+  {
+    path: 'apps/api/tests/specs/',
+    what: 'el ejecutor de las especificaciones',
+    ticket: SPECIFICATION_TICKET,
+  },
   { path: 'contract-photo/', what: 'la foto del contrato', ticket: 'Diseño:' },
   { path: SWITCH_PATH, what: 'el interruptor de las salvaguardas' },
   { path: '.claude/settings.json', what: 'los hooks', guard: true },
@@ -40,6 +55,7 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: '.github/', what: 'la CI', guard: true },
   { path: '.prettierrc.json', what: 'el formato', guard: true },
   { path: '.prettierignore', what: 'el formato', guard: true },
+  { path: 'apps/web/.prettierignore', what: 'el formato', guard: true },
   { path: 'apps/web/eslint.config.js', what: 'el lint', guard: true },
   { path: 'packages/ui/eslint.config.js', what: 'el lint', guard: true },
   { path: 'apps/api/ruff.toml', what: 'el lint', guard: true },

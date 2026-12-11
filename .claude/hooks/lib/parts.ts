@@ -20,14 +20,26 @@ const SHARED = [
 const FORMAT = ['.prettierrc.json', '.prettierignore']
 
 export const PARTS: Part[] = [
-  // The web uses the UI package, so a change there can break it.
-  { name: 'web', paths: ['apps/web/', 'packages/ui/', ...FORMAT, ...SHARED] },
+  // The web uses the UI package, so a change there can break it. Its types
+  // are generated from the API contract, and its check fails if they are out
+  // of date.
+  {
+    name: 'web',
+    paths: [
+      'apps/web/',
+      'packages/ui/',
+      'apps/api/openapi.json',
+      ...FORMAT,
+      ...SHARED,
+    ],
+  },
   // Its tokens and the states of its stories are checked against the photo.
   {
     name: 'ui',
     paths: ['packages/ui/', 'contract-photo/', ...FORMAT, ...SHARED],
   },
-  { name: 'api', paths: ['apps/api/', ...SHARED] },
+  // The specifications are tables that the API's tests read.
+  { name: 'api', paths: ['apps/api/', 'specs/', ...SHARED] },
   {
     name: 'guards',
     paths: [
