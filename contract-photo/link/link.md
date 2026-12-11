@@ -41,6 +41,7 @@ No tiene variantes.
 | El rótulo | Tamaño | `font.size.body` |
 | El rótulo | Peso | `font.weight.regular` |
 | El rótulo | Interlineado | `font.leading.body` |
+| El rótulo | Espacio entre palabras | `font.word-spacing.regular` |
 | El rótulo | Color, en reposo y en foco | `color.ink` |
 | El rótulo | Color, en pulsado | `color.surface` |
 | El anillo de foco | Grosor | `border.focus` |

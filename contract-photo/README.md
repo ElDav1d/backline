@@ -40,6 +40,7 @@ En Penpot los valores son números sin unidad. Al pasarlos al fichero:
 | Un tamaño de letra | En `rem`, a 16 px por `rem` |
 | Un color | En hexadecimal, en minúsculas |
 | Un peso o un interlineado | El número, sin unidad |
+| Un espacio entre palabras | En `em`. Es lo que se le resta al espacio de la fuente |
 
 ## El contraste, medido
 
@@ -65,6 +66,7 @@ De día, el relleno de tensión no llega a 3:1 contra el fondo. Por eso una form
 - **Salen de los ficheros originales** del repositorio de Google Fonts, recortados a los caracteres que escriben el castellano, el catalán, el gallego y el euskera, más el euro y el ohmio.
 - **Penpot pinta las mismas familias** desde su catálogo de Google Fonts. No se ha comprobado que sean los mismos ficheros byte a byte.
 - **Las cifras de ancho fijo son opcionales en las dos.** Los ficheros las llevan, y se activan con `font-variant-numeric: tabular-nums`. Penpot no las activa: en una captura con cifras, su ancho puede no coincidir con el del navegador.
+- **El espacio entre palabras de la voz de trabajo va reducido.** El de la fuente mide 0,28 em. Con `font.word-spacing.regular` queda en 0,25 em en el peso normal, y con `font.word-spacing.strong`, en 0,20 em en negrita y en los títulos. Se aplica con `word-spacing`. Penpot no tiene esa propiedad: en sus nodos está imitado a mano, con el espaciado del carácter de espacio.
 
 Cómo se recortó cada una, con `pyftsubset` de fontTools:
 

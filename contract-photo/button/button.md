@@ -63,6 +63,7 @@ La historia de cada estado lleva este identificador:
 | El rótulo | Tamaño | `font.size.body` |
 | El rótulo | Peso | `font.weight.strong` |
 | El rótulo | Interlineado | `font.leading.body` |
+| El rótulo | Espacio entre palabras | `font.word-spacing.strong` |
 | El rótulo | Color, en la principal | `color.surface` |
 | El rótulo | Color, en la secundaria y en deshabilitado | `color.ink` |
 | El anillo de foco | Grosor | `border.focus` |
