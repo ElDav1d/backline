@@ -23,7 +23,8 @@ export const PARTS: Part[] = [
   // The web uses the UI package, so a change there can break it.
   { name: 'web', paths: ['apps/web/', 'packages/ui/', ...FORMAT, ...SHARED] },
   { name: 'ui', paths: ['packages/ui/', ...FORMAT, ...SHARED] },
-  { name: 'api', paths: ['apps/api/', ...SHARED] },
+  // The specifications are tables that the API's tests read.
+  { name: 'api', paths: ['apps/api/', 'specs/', ...SHARED] },
   {
     name: 'guards',
     paths: [

@@ -6,9 +6,16 @@ import { commit, github, runScript, type ScriptResult } from './helpers.ts'
 const SWITCH = '.claude/guard-switch.json'
 const LINT_CONFIG = 'apps/web/eslint.config.js'
 const SPECIFICATION = 'specs/permisos-por-año.csv'
+const RUNNER = 'apps/api/tests/specs/test_permissions.py'
 const PHOTO = 'contract-photo/tokens.json'
 const PAGE = 'apps/web/src/page.ts'
-const ON_MAIN = { [LINT_CONFIG]: '', [SPECIFICATION]: '', [PHOTO]: '', [SWITCH]: '' }
+const ON_MAIN = {
+  [LINT_CONFIG]: '',
+  [SPECIFICATION]: '',
+  [RUNNER]: '',
+  [PHOTO]: '',
+  [SWITCH]: '',
+}
 const TICKETS = {
   7: { title: 'Hoja: crear una hoja y abrirla por su enlace' },
   18: { title: 'Entorno: hooks y reglas de rama' },
@@ -61,6 +68,7 @@ describe('a pull request that changes a protected path', () => {
     ['the guard configuration for an environment ticket', 'Closes #18', LINT_CONFIG],
     ['the guard configuration for a skeleton ticket', 'Part of #21', LINT_CONFIG],
     ['the specifications for a specification ticket', 'Closes #32', SPECIFICATION],
+    ['the runner of the specifications for a specification ticket', 'Closes #32', RUNNER],
     ['the contract photo for a design ticket', 'Part of #20', PHOTO],
   ]
   for (const [description, link, path] of allowed) {
@@ -73,6 +81,7 @@ describe('a pull request that changes a protected path', () => {
 
   const refused: [description: string, link: string, path: string][] = [
     ['the specifications for an environment ticket', 'Closes #18', SPECIFICATION],
+    ['the runner of the specifications for an environment ticket', 'Closes #18', RUNNER],
     ['the contract photo for a skeleton ticket', 'Closes #21', PHOTO],
     ['the guard configuration for a design ticket', 'Closes #20', LINT_CONFIG],
   ]
