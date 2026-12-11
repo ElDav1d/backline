@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
 from app.adapters.http import health
+from app.adapters.http.errors import answer_errors_with_their_code
 
 
 def operation_id(route: APIRoute) -> str:
@@ -11,4 +12,5 @@ def operation_id(route: APIRoute) -> str:
 
 
 app = FastAPI(title="backline", generate_unique_id_function=operation_id)
+answer_errors_with_their_code(app)
 app.include_router(health.router)
