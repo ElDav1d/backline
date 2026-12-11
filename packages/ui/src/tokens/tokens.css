@@ -1,19 +1,112 @@
 :root {
-  --primitive-color-paper: #f4efe4;
+  --primitive-border-2: 2px;
+  --primitive-border-3: 3px;
+  --primitive-color-amber: #ffa400;
   --primitive-color-road: #16181d;
-  --color-surface: var(--primitive-color-paper);
+  --primitive-color-umber: #744800;
+  --primitive-color-white: #f4f6f7;
+  --primitive-font-family-atkinson: Atkinson Hyperlegible Next;
+  --primitive-font-family-barlow: Barlow Condensed;
+  --primitive-font-leading-150: 1.5;
+  --primitive-font-size-18: 1.125rem;
+  --primitive-font-weight-400: 400;
+  --primitive-font-weight-700: 700;
+  --primitive-radius-4: 4px;
+  --primitive-size-44: 44px;
+  --primitive-size-48: 48px;
+  --primitive-space-4: 4px;
+  --primitive-space-8: 8px;
+  --primitive-space-12: 12px;
+  --primitive-space-24: 24px;
+  --border-control: var(--primitive-border-2);
+  --border-focus: var(--primitive-border-3);
+  --color-ink: var(--primitive-color-road);
+  --color-on-tension: var(--primitive-color-road);
+  --color-surface: var(--primitive-color-white);
+  --color-tension: var(--primitive-color-umber);
+  --color-tension-fill: var(--primitive-color-amber);
+  --font-family-city: var(--primitive-font-family-barlow);
+  --font-family-work: var(--primitive-font-family-atkinson);
+  --font-leading-body: var(--primitive-font-leading-150);
+  --font-size-body: var(--primitive-font-size-18);
+  --font-weight-regular: var(--primitive-font-weight-400);
+  --font-weight-strong: var(--primitive-font-weight-700);
+  --radius-control: var(--primitive-radius-4);
+  --size-control: var(--primitive-size-48);
+  --size-target: var(--primitive-size-44);
+  --space-control-block: var(--primitive-space-8);
+  --space-control-inline: var(--primitive-space-24);
+  --space-control-inset: var(--primitive-space-4);
+  --space-link-inline: var(--primitive-space-12);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
+    --border-control: var(--primitive-border-2);
+    --border-focus: var(--primitive-border-3);
+    --color-ink: var(--primitive-color-white);
+    --color-on-tension: var(--primitive-color-road);
     --color-surface: var(--primitive-color-road);
+    --color-tension: var(--primitive-color-amber);
+    --color-tension-fill: var(--primitive-color-amber);
+    --font-family-city: var(--primitive-font-family-barlow);
+    --font-family-work: var(--primitive-font-family-atkinson);
+    --font-leading-body: var(--primitive-font-leading-150);
+    --font-size-body: var(--primitive-font-size-18);
+    --font-weight-regular: var(--primitive-font-weight-400);
+    --font-weight-strong: var(--primitive-font-weight-700);
+    --radius-control: var(--primitive-radius-4);
+    --size-control: var(--primitive-size-48);
+    --size-target: var(--primitive-size-44);
+    --space-control-block: var(--primitive-space-8);
+    --space-control-inline: var(--primitive-space-24);
+    --space-control-inset: var(--primitive-space-4);
+    --space-link-inline: var(--primitive-space-12);
   }
 }
 
 :root[data-theme='dark'] {
+  --border-control: var(--primitive-border-2);
+  --border-focus: var(--primitive-border-3);
+  --color-ink: var(--primitive-color-white);
+  --color-on-tension: var(--primitive-color-road);
   --color-surface: var(--primitive-color-road);
+  --color-tension: var(--primitive-color-amber);
+  --color-tension-fill: var(--primitive-color-amber);
+  --font-family-city: var(--primitive-font-family-barlow);
+  --font-family-work: var(--primitive-font-family-atkinson);
+  --font-leading-body: var(--primitive-font-leading-150);
+  --font-size-body: var(--primitive-font-size-18);
+  --font-weight-regular: var(--primitive-font-weight-400);
+  --font-weight-strong: var(--primitive-font-weight-700);
+  --radius-control: var(--primitive-radius-4);
+  --size-control: var(--primitive-size-48);
+  --size-target: var(--primitive-size-44);
+  --space-control-block: var(--primitive-space-8);
+  --space-control-inline: var(--primitive-space-24);
+  --space-control-inset: var(--primitive-space-4);
+  --space-link-inline: var(--primitive-space-12);
 }
 
 :root[data-theme='light'] {
-  --color-surface: var(--primitive-color-paper);
+  --border-control: var(--primitive-border-2);
+  --border-focus: var(--primitive-border-3);
+  --color-ink: var(--primitive-color-road);
+  --color-on-tension: var(--primitive-color-road);
+  --color-surface: var(--primitive-color-white);
+  --color-tension: var(--primitive-color-umber);
+  --color-tension-fill: var(--primitive-color-amber);
+  --font-family-city: var(--primitive-font-family-barlow);
+  --font-family-work: var(--primitive-font-family-atkinson);
+  --font-leading-body: var(--primitive-font-leading-150);
+  --font-size-body: var(--primitive-font-size-18);
+  --font-weight-regular: var(--primitive-font-weight-400);
+  --font-weight-strong: var(--primitive-font-weight-700);
+  --radius-control: var(--primitive-radius-4);
+  --size-control: var(--primitive-size-48);
+  --size-target: var(--primitive-size-44);
+  --space-control-block: var(--primitive-space-8);
+  --space-control-inline: var(--primitive-space-24);
+  --space-control-inset: var(--primitive-space-4);
+  --space-link-inline: var(--primitive-space-12);
 }
