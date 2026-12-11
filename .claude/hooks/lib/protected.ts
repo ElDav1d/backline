@@ -55,6 +55,7 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: '.github/', what: 'la CI', guard: true },
   { path: '.prettierrc.json', what: 'el formato', guard: true },
   { path: '.prettierignore', what: 'el formato', guard: true },
+  { path: 'apps/web/.prettierignore', what: 'el formato', guard: true },
   { path: 'apps/web/eslint.config.js', what: 'el lint', guard: true },
   { path: 'packages/ui/eslint.config.js', what: 'el lint', guard: true },
   { path: 'apps/api/ruff.toml', what: 'el lint', guard: true },

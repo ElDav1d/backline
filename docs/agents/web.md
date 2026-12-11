@@ -15,6 +15,18 @@ Cómo está ordenado el código de la web y qué puede importar cada parte. El r
 | Páginas públicas: el «se busca» y el tablón | Se renderizan en el servidor, con caché |
 | Pantallas con sesión | Leen de la API desde el navegador, con la caché de datos guardada en el dispositivo |
 
+- **Una página pública:** la ruta, asíncrona y fina, pide el dato en el servidor y se lo pasa a la pantalla, que no es asíncrona. La función que pide el dato está en el papel de datos y guarda en caché, con `'use cache'` y `cacheLife`.
+- **La ruta de una página pública importa de la entrada `public.ts` del recorrido,** no de su índice. Por el índice cargaría también la caché de datos de las pantallas con sesión, que no usa.
+- **Una pantalla con sesión vive bajo `app/(session)/`,** cuyo layout monta la caché de datos guardada en el dispositivo. Su ruta la envuelve en `BrowserOnly`: el servidor no sabe qué hay guardado en el dispositivo, y React no podría hidratarla.
+- **El navegador llama a la API en `/api/…`,** y Next.js lo reenvía a `API_URL`. El servidor de la web llama a `API_URL` directamente.
+- **Abrir cualquier página despierta la API:** el layout raíz lanza una llamada de fondo.
+
+## Los tipos de la API
+
+- **Se generan del contrato,** en `src/shared/api/schema.ts`, y no se editan a mano.
+- **`pnpm contract:api`, desde la raíz, regenera el contrato y estos tipos.**
+- **`pnpm check:web` falla si no coinciden con el contrato,** y la CI la lanza también cuando una PR cambia el contrato.
+
 ## Los cuatro papeles de un recorrido
 
 Cada recorrido es una carpeta, y dentro tiene cuatro papeles:
@@ -28,7 +40,7 @@ Cada recorrido es una carpeta, y dentro tiene cuatro papeles:
 
 La regla de importación, que comprueba la CI:
 
-- La ruta importa a la pantalla.
+- La ruta importa a la pantalla y, en una página pública, la función que pide su dato en el servidor.
 - La pantalla importa a datos, modelo y vistas.
 - Las vistas importan al modelo y a los componentes UI.
 - El modelo no importa a nadie.
@@ -73,6 +85,11 @@ Los papeles aparecen cuando hacen falta: una pantalla sin datos no tiene papel d
 ## Los nombres
 
 El código va en inglés, con los nombres de la sección «En el código» de `GLOSSARY.md`. Los textos de la interfaz y las direcciones públicas van en castellano, con las palabras del glosario.
+
+## Arrancarla
+
+- **`API_URL=http://localhost:8000 pnpm dev`,** dentro de `apps/web/`, con la API escuchando en esa dirección. Sin `API_URL` la web no arranca.
+- **Next.js cambia mucho entre versiones.** La guía de la versión fijada está en `apps/web/node_modules/next/dist/docs/`. Léela antes de usar una API de Next.js.
 
 ## Si algo no encaja
 
