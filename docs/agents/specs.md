@@ -15,11 +15,55 @@ Son tablas de datos, no código. Cada fila es un caso, y un ejecutor saca una pr
 
 Las decide David, regla a regla, en una sesión de primer plano. Por eso un agente de fondo no las escribe.
 
+## Dónde están
+
+| Qué | Dónde |
+|---|---|
+| Las tablas, una por especificación, en CSV | `specs/` |
+| El registro donde David apunta su cambio a mano y el resultado de cada defensa sin agente | `specs/log.md` |
+| El ejecutor: una prueba de pytest por tabla, que saca un caso de cada fila | `apps/api/tests/specs/` |
+| La tabla de ejemplo, lo que responde cada ruta | `specs/example.csv` |
+
+- **La primera fila de una tabla son los nombres de sus columnas,** en inglés. La columna `why`, el porqué, va en castellano.
+- **Cada fila es una prueba que se llama como la tabla y su línea:** `example.csv:3` es la tercera línea de esa tabla. Si no se cumple, el fallo nombra la fila y su porqué.
+- **La matriz de permisos es `specs/permissions.csv`,** con las columnas `who`, `action`, `state`, `allowed` y `why`. Su ejecutor falla si un quién de la matriz no tiene fila para un qué que sale en otra.
+
+## Cómo se añade una fila
+
+1. Abre la tabla y escribe la fila debajo de las demás, con una celda por columna y su porqué. Si una celda lleva una coma, va entre comillas dobles.
+2. Lanza el ejecutor. La fila nueva sale como una prueba más, con su línea en el nombre.
+3. Si la fila pide algo que el código todavía no hace, su prueba sale en rojo. Eso es lo que pide la fila, no un fallo del ejecutor.
+
+Una tabla nueva necesita además su ejecutor, que dice cómo se comprueba una fila contra el código. Los dos van en la misma PR de especificación.
+
+## Cómo se lanza el ejecutor a mano
+
+Desde `apps/api/`, con el PostgreSQL de Docker levantado (`docker compose up -d --wait`):
+
+| Qué | Comando |
+|---|---|
+| Todas las especificaciones | `uv run pytest tests/specs` |
+| Una tabla | `uv run pytest tests/specs/test_permissions.py` |
+| Una fila | `uv run pytest "tests/specs/test_example.py::test_row[example.csv:3]"` |
+
+`pnpm check:api` las lanza con el resto de las pruebas del servidor, y la CI también en cada PR que toca `specs/`.
+
+## El compromiso de David al aprobar
+
+Antes de aprobar una PR de especificación, David hace a mano, sin agente, una de dos cosas:
+
+- **Añade un caso que no estaba,** y hace el commit desde su terminal.
+- **Cambia una regla, mira qué prueba se pone en rojo y lo deshace.** En la tabla no queda rastro, así que lo apunta en `specs/log.md`: qué regla cambió y qué prueba se puso en rojo. Esa línea es su commit.
+
+La CI lo comprueba: una PR de especificación falla si ninguno de sus commits que cambian `specs/` se hizo fuera de una sesión de agente. Un commit de una sesión de agente lleva siempre su línea de coautoría, porque sin ella lo rechaza el hook de git. Prueba que el commit salió del terminal de David, no que lo pensara él: es un aviso, no un candado.
+
+El resultado de cada defensa sin agente se apunta en el mismo registro.
+
 ## Lo que hace un agente
 
 - **Las lee antes de tocar lo que cubren:** los permisos, una migración que mueve datos, una página pública o los eventos.
 - **Hace que el código las cumpla.** Todas las filas tienen que pasar.
-- **No las cambia.** La carpeta está protegida: un hook impide escribir en ella y la CI rechaza cualquier PR que la toque y no sea la de un ticket titulado «Especificación:».
+- **No las cambia.** Las tablas, el registro y el ejecutor están protegidos: un hook impide escribir en ellos y la CI rechaza cualquier PR que los toque y no sea la de un ticket titulado «Especificación:».
 
 ## Cuando una fila parece equivocada
 

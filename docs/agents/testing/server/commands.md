@@ -10,6 +10,7 @@ Las pruebas necesitan el PostgreSQL de Docker. `pnpm check:api` lo levanta solo;
 | Todas las pruebas | `uv run pytest` | `apps/api/` |
 | Un solo fichero | `uv run pytest tests/routes/health/test_read_health.py` | `apps/api/` |
 | Las que coinciden con un nombre | `uv run pytest -k read_health` | `apps/api/` |
+| Las especificaciones ejecutables (`docs/agents/specs.md`) | `uv run pytest tests/specs` | `apps/api/` |
 | Regenerar el contrato guardado | `pnpm contract:api` | La raíz |
 | Comprobar que el contrato está al día | `uv run python -m tools.contract --check` | `apps/api/` |
 | Ensayar las migraciones de ida, de vuelta y otra vez de ida | `uv run python -m tools.migrations` | `apps/api/` |
