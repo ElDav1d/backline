@@ -128,7 +128,7 @@ _Evitar_: caja (se confunde con la caja de la batería)
 
 El código se escribe en inglés (`docs/adr/0008-codigo-en-ingles-glosario-en-espanol.md`). Cada término tiene un solo nombre en el código, y es este.
 
-Propuesta, pendiente de que David la revise. Fecha tope: antes de la primera migración con tablas del dominio. Los nombres de las piezas concretas solo hacen falta si acaban siendo categorías en el código.
+Revisada por David el 11 de diciembre de 2026. Los nombres de las piezas concretas solo hacen falta si acaban siendo categorías en el código.
 
 | Término | En el código | Nota |
 |---|---|---|
@@ -148,7 +148,7 @@ Propuesta, pendiente de que David la revise. Fecha tope: antes de la primera mig
 | Hoja del concierto | `gig_sheet` | No `rider` |
 | Poner | `provide` | No `lend` |
 | Alquilar | `rent` | |
-| Quien alquila | `supplier` | No `renter`, que en inglés puede ser cualquiera de las dos partes. A revisar: en español se evita «proveedor» |
+| Quien alquila | `supplier` | No `renter`, que en inglés puede ser cualquiera de las dos partes |
 | Trato | `deal` | No `agreement`, `contract` ni `booking` |
 | Se busca | `wanted` | No `request`, que se confunde con una petición HTTP. Tampoco `ad` ni `offer` |
 | Respuesta | `reply` | No `response`, que se confunde con la respuesta HTTP. Tampoco `offer` ni `bid` |
