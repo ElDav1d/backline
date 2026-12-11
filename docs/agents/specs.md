@@ -34,7 +34,7 @@ Las decide David, regla a regla, en una sesión de primer plano. Por eso un agen
 2. Lanza el ejecutor. La fila nueva sale como una prueba más, con su línea en el nombre.
 3. Si la fila pide algo que el código todavía no hace, su prueba sale en rojo. Eso es lo que pide la fila, no un fallo del ejecutor.
 
-Una tabla nueva necesita además su ejecutor, que dice cómo se comprueba una fila contra el código. Los dos van en la misma PR de especificación.
+Una tabla nueva necesita además su ejecutor. La PR de especificación escribe la tabla y, en la cabecera del ejecutor, la puerta por la que preguntará al código. La parte del ejecutor que pregunta al código va en una segunda PR de especificación, cuando el código ya existe, y la escriben David y Fable en primer plano.
 
 ## Cómo se lanza el ejecutor a mano
 
@@ -62,7 +62,7 @@ El resultado de cada defensa sin agente se apunta en el mismo registro.
 ## Lo que hace un agente
 
 - **Las lee antes de tocar lo que cubren:** los permisos, una migración que mueve datos, una página pública o los eventos.
-- **Hace que el código las cumpla.** Todas las filas tienen que pasar.
+- **Construye la puerta que fija la cabecera del ejecutor,** tal como está escrita. No conecta el ejecutor con el código: eso lo hace después una PR de especificación en primer plano, porque el agente no escribe la prueba que juzga su propio código. Si la especificación ya está conectada, todas sus filas tienen que pasar.
 - **No las cambia.** Las tablas, el registro y el ejecutor están protegidos: un hook impide escribir en ellos y la CI rechaza cualquier PR que los toque y no sea la de un ticket titulado «Especificación:».
 
 ## Cuando una fila parece equivocada
