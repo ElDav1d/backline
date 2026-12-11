@@ -1176,7 +1176,7 @@ El orden de diseño:
 
 Dos cosas que la primera sesión tiene que resolver:
 
-- **Las dos familias tipográficas.** Tienen que ser libres, servirse desde el propio producto y pesar poco. La voz de trabajo es Atkinson Hyperlegible Next, decidida en la pregunta 96. La voz de las ciudades sigue abierta.
+- **Las dos familias tipográficas.** Tienen que ser libres, servirse desde el propio producto y pesar poco. La voz de trabajo es Atkinson Hyperlegible Next, decidida en la pregunta 96. La voz de las ciudades es Barlow Condensed, decidida en la pregunta 100.
 - **La palabra del estado cuando un trato se cancela.** Decidido en la pregunta 97: «Cancelado». `04-direccion-visual.md` decía «Falló», que es la palabra del resultado.
 
 ### La foto del contrato
@@ -1724,3 +1724,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 97 | ¿Qué palabra lleva el estado de un trato cancelado? `04-direccion-visual.md` decía «Falló» y el glosario, «trato cancelado». Salió en la sesión de diseño 1 (#20) | «Cancelado». «Falló» es la palabra del resultado: lo que una parte dice de la otra después del concierto | «Cancelado me vale». Queda sin palabra el «se busca» al que nadie responde, que compartía fila con el trato fallido: Fable propone decidirla en la sesión de diseño 2 (#26) |
 | 98 | ¿Lleva la PR de la foto el CSS regenerado? El #20 pide que esa PR solo toque la carpeta de diseño, y una prueba del #22 exige que el CSS generado del paquete de componentes UI vaya a la par del fichero de tokens. Salió en la sesión de diseño 1 (#20) | Sí: que la PR de la foto lleve también el CSS regenerado | No: «NO quiero CSS en esta PR». Queda por decidir, antes de abrir la PR de la foto, cómo sigue en verde esa prueba cuando cambie el fichero de tokens. Sustituida por la 99 |
 | 99 | ¿Lleva la PR de la foto el CSS regenerado? Sustituye a la 98, el mismo día | Fable explicó lo que implica dejarlo fuera: la prueba del #22 fallaría en `main` sin que la CI lo viera, porque un cambio en la carpeta de diseño no lanza la comprobación del paquete de componentes UI. Ofreció dos salidas, las dos con un ticket de agente más | «Me retracto de lo del CSS, que vaya en la PR». La PR de la foto toca la carpeta de diseño y el CSS generado, y nada más. El criterio del #20 que pide tocar solo la carpeta de diseño no está editado |
+| 100 | ¿Cuál es la voz de las ciudades? Salió en la sesión de diseño 1 (#20) | Primero, Big Shoulders. Después de dibujar las candidatas, Barlow Condensed, peso 700: es la única que mete un nombre largo en una línea a 40 px en un móvil de 320 px, pesa 19 KB con un solo peso y tiene cifras de ancho fijo. David pidió ver Interstate, que es de pago, y se dibujó su pariente libre, Overpass, también con el espaciado apretado | «Ok, me gusta Barlow» |
