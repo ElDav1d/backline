@@ -12,7 +12,7 @@ Cómo está ordenado el código de la API y qué puede importar cada parte. El r
 
 Cada zona es una carpeta de `apps/api/app/`: `domain/`, `application/` y `adapters/`. Los puertos están en `application/ports.py`, y `main.py` monta la aplicación. Las migraciones van en `apps/api/migrations/versions/`.
 
-La CI comprueba esta regla. Si necesitas saltártela, el código está en la zona equivocada.
+La CI comprueba esta regla, con los contratos de `apps/api/.importlinter`. Si necesitas saltártela, el código está en la zona equivocada.
 
 ## Las reglas
 
@@ -35,6 +35,8 @@ La CI comprueba esta regla. Si necesitas saltártela, el código está en la zon
 ## Los nombres
 
 El código va en inglés. Cada término del glosario tiene un solo nombre, que está en la sección «En el código» de `GLOSSARY.md`. No uses un sinónimo: la CI lo rechaza.
+
+La CI lo mira en todo nombre que declara el código, y en el de cada fichero y carpeta. `request` y `response` conservan su sentido de HTTP solo en el adaptador HTTP y en las pruebas, y `contract`, el del contrato de la API, solo en `tools/`.
 
 ## Lo que no se hace
 

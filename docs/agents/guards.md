@@ -41,7 +41,7 @@ La lista está en `.claude/hooks/lib/protected.ts`.
 | Las especificaciones, su registro y su ejecutor | `specs/` y `apps/api/tests/specs/` | Nadie | La de un ticket «Especificación:», con un commit hecho fuera de una sesión de agente |
 | La foto del contrato | `contract-photo/` | Nadie | La de un ticket «Diseño:» |
 | El interruptor | `.claude/guard-switch.json` | Nadie | Una que no toca ningún otro fichero |
-| La configuración que vigila: los hooks, la CI, el formato, el lint y las pruebas | `.claude/settings.json`, `.claude/hooks/`, `.githooks/`, `.github/` y los ficheros de configuración de Prettier, ESLint, ruff, Vitest y pytest | Solo una sesión con permiso, y con el interruptor abierto | La de un ticket «Entorno:» o «Esqueleto:» |
+| La configuración que vigila: los hooks, la CI, el formato, el lint y las pruebas | `.claude/settings.json`, `.claude/hooks/`, `.githooks/`, `.github/`, los ficheros de configuración de Prettier, ESLint, ruff, import-linter, Vitest y pytest, las reglas propias del lint de la web y la guarda de vocabulario del servidor | Solo una sesión con permiso, y con el interruptor abierto | La de un ticket «Entorno:» o «Esqueleto:» |
 
 - **Una ruta queda protegida desde que existe en `main`.** El ticket que la crea puede crearla.
 - **El permiso lo da quien lanza la sesión,** con `BACKLINE_GUARDS=1`, y solo a un ticket titulado «Entorno:» o «Esqueleto:». Un agente no puede dárselo: las variables de su sesión no se cambian desde dentro, y el hook niega la orden que lo intenta.
@@ -79,7 +79,7 @@ Son tres workflows, en `.github/workflows/`. Sus scripts están en `.github/scri
 
 - **`main` exige dos comprobaciones en verde:** `ci` y `pr-rules`. Sin las dos, una PR no se fusiona, tampoco la de David. No exige que la rama esté al día con `main`.
 - **Si la propia CI se rompe, bloquea todas las PR.** La salida es de David: quita las dos comprobaciones de la regla de `main`, en Settings → Rules, y las vuelve a poner cuando esté arreglada.
-- **Qué rutas tocan cada parte** lo dice `.claude/hooks/lib/parts.ts`. Es la misma tabla que lee el freno al terminar. La CI, las versiones fijadas y las dependencias tocan todas las partes, el paquete de componentes UI toca también la web, que lo usa, la foto del contrato toca el paquete, que se comprueba contra ella, y las especificaciones tocan la API, cuyas pruebas las leen.
+- **Qué rutas tocan cada parte** lo dice `.claude/hooks/lib/parts.ts`. Es la misma tabla que lee el freno al terminar. La CI, las versiones fijadas y las dependencias tocan todas las partes, el paquete de componentes UI toca también la web, que lo usa, la foto del contrato toca el paquete, que se comprueba contra ella, las especificaciones tocan la API, cuyas pruebas las leen, y el glosario toca la web y la API, cuyo lint lee los sinónimos prohibidos.
 - **La API se comprueba con su `uv.lock` tal cual.** Si no está al día con el `pyproject.toml`, la CI falla en vez de rehacerlo: se arregla con `uv lock`.
 - **El tipo de una PR lo dice el ticket que enlaza,** con `Closes #<número>` o `Part of #<número>`, por cómo empieza su título (pregunta 91 del plan). El nombre de la rama no cuenta: lo pone el propio agente. Una PR que no enlaza ningún ticket no cambia ninguna ruta protegida.
 - **El interruptor no tiene ticket.** Lo cambia una PR que no toca ningún otro fichero, para que no vaya escondido en otra.

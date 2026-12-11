@@ -2,6 +2,24 @@ import js from '@eslint/js'
 import { defineConfig } from 'eslint/config'
 import tseslint from 'typescript-eslint'
 
+// What a test may not locate an element by: a selector or a test id. It
+// locates by role and accessible name.
+const SELECTORS = [
+  'querySelector',
+  'querySelectorAll',
+  'getElementById',
+  'getElementsByClassName',
+  'getElementsByTagName',
+  'getElementsByName',
+  'closest',
+  'getByTestId',
+  'getAllByTestId',
+  'queryByTestId',
+  'queryAllByTestId',
+  'findByTestId',
+  'findAllByTestId',
+]
+
 export default defineConfig(
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
@@ -24,6 +42,54 @@ export default defineConfig(
                 'El paquete de componentes UI no importa de la web ni de Next.js.',
             },
           ],
+        },
+      ],
+    },
+  },
+  {
+    // A UI component knows nothing of the data: it never calls the network.
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].map(
+          (name) => ({
+            name,
+            message:
+              'Un componente UI no llama a la red: lo recibe todo por propiedades. docs/agents/web.md, «Las reglas».',
+          }),
+        ),
+      ],
+    },
+  },
+  {
+    // The unit tests and the stories, whose play functions are tests too.
+    files: [
+      '**/*.test.{ts,tsx}',
+      '**/__tests__/**/*.{ts,tsx}',
+      '**/*.stories.tsx',
+    ],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        ...SELECTORS.map((property) => ({
+          property,
+          message:
+            'Una prueba localiza por rol y nombre accesible, nunca por selector ni por identificador de prueba. docs/agents/testing/web/style-rules/queries.md.',
+        })),
+      ],
+    },
+  },
+  {
+    // The file is wrong whatever it holds.
+    files: ['**/utils.*', '**/utils/**', '**/helpers/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Program',
+          message:
+            'No hay ficheros `utils` ni carpetas `helpers`: cada fichero se llama por su tema. docs/agents/web.md, «Dónde va cada cosa».',
         },
       ],
     },

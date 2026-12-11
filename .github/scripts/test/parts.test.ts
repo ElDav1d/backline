@@ -20,6 +20,7 @@ describe('the parts whose checks the CI runs for a pull request', () => {
     ['the UI package and the web, which uses it, when it touches the package', 'packages/ui/src/button.ts', ['web', 'ui']],
     ['only the UI package when it touches the contract photo', 'contract-photo/button/button.md', ['ui']],
     ['only the API when it touches the specifications, which its tests read', 'specs/permissions.csv', ['api']],
+    ['the web and the API, whose lint reads it, when it touches the glossary', 'GLOSSARY.md', ['web', 'api']],
     ['only the guards when it touches a hook', '.claude/hooks/stop.ts', ['guards']],
     ['the web and the UI package when it touches the format', '.prettierrc.json', ['web', 'ui']],
     ['every part when it touches the dependencies', 'pnpm-lock.yaml', EVERY_PART],

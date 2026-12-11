@@ -1,0 +1,27 @@
+# The three zones of the server and who may import whom, in
+# docs/agents/server.md. If a contract stops you, the code is in the wrong zone.
+
+[importlinter]
+root_package = app
+include_external_packages = True
+
+[importlinter:contract:domain-knows-no-framework]
+name = El dominio no conoce el framework ni la base de datos (docs/agents/server.md)
+type = forbidden
+source_modules =
+    app.domain
+forbidden_modules =
+    fastapi
+    starlette
+    pydantic
+    psycopg
+    sqlalchemy
+    alembic
+
+[importlinter:contract:zones]
+name = Quién importa a quién entre las tres zonas (docs/agents/server.md)
+type = layers
+layers =
+    app.adapters
+    app.application
+    app.domain
