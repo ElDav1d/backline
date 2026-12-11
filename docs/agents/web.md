@@ -86,6 +86,8 @@ Los papeles aparecen cuando hacen falta: una pantalla sin datos no tiene papel d
 
 El código va en inglés, con los nombres de la sección «En el código» de `GLOSSARY.md`. Los textos de la interfaz y las direcciones públicas van en castellano, con las palabras del glosario.
 
+Un sinónimo prohibido lo rechaza el lint, en todo nombre que declara el código y en el de cada fichero y carpeta. `request` y `response` conservan su sentido de HTTP solo en el papel de datos, en `src/shared/api/` y en las pruebas.
+
 ## Arrancarla
 
 - **`API_URL=http://localhost:8000 pnpm dev`,** dentro de `apps/web/`, con la API escuchando en esa dirección. Sin `API_URL` la web no arranca.

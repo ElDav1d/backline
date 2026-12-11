@@ -1,6 +1,25 @@
 import js from '@eslint/js'
 import { defineConfig } from 'eslint/config'
 import tseslint from 'typescript-eslint'
+import { backline } from './eslint.rules.ts'
+
+// What a test may not locate an element by: a selector or a test id. It
+// locates by role and accessible name.
+const SELECTORS = [
+  'querySelector',
+  'querySelectorAll',
+  'getElementById',
+  'getElementsByClassName',
+  'getElementsByTagName',
+  'getElementsByName',
+  'closest',
+  'getByTestId',
+  'getAllByTestId',
+  'queryByTestId',
+  'queryAllByTestId',
+  'findByTestId',
+  'findAllByTestId',
+]
 
 export default defineConfig(
   js.configs.recommended,
@@ -29,6 +48,72 @@ export default defineConfig(
           selector:
             'JSXAttribute[name.name=/^(alt|title|placeholder|aria-label|aria-description)$/] > Literal',
           message: 'Write the text in src/shared/texts/, not in the component.',
+        },
+      ],
+    },
+  },
+  {
+    // The layers of a journey, and a web that only presents.
+    files: ['app/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}'],
+    plugins: { backline },
+    rules: {
+      'backline/layers': 'error',
+      'backline/presentation-only': 'error',
+    },
+  },
+  {
+    // Every name in the code is the glossary's. The types generated from the
+    // contract carry the names of OpenAPI, not ours.
+    files: ['app/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}'],
+    ignores: ['src/shared/api/schema.ts'],
+    plugins: { backline },
+    rules: { 'backline/vocabulary': 'error' },
+  },
+  {
+    // Only the data role talks to the API. A component that calls the network
+    // on its own skips the data cache and what the device saved.
+    files: ['app/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}'],
+    ignores: ['src/features/*/data/**', 'src/shared/api/**'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].map(
+          (name) => ({
+            name,
+            message:
+              'Solo el papel de datos llama a la API. docs/agents/web.md, «Los cuatro papeles de un recorrido».',
+          }),
+        ),
+      ],
+    },
+  },
+  {
+    files: [
+      '**/*.test.{ts,tsx}',
+      '**/__tests__/**/*.{ts,tsx}',
+      'src/testing/**/*.{ts,tsx}',
+    ],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        ...SELECTORS.map((property) => ({
+          property,
+          message:
+            'Una prueba localiza por rol y nombre accesible, nunca por selector ni por identificador de prueba. docs/agents/testing/web/style-rules/queries.md.',
+        })),
+      ],
+    },
+  },
+  {
+    // Last, so that it wins: the file is wrong whatever it holds.
+    files: ['**/utils.*', '**/utils/**', '**/helpers/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Program',
+          message:
+            'No hay ficheros `utils` ni carpetas `helpers`: cada fichero se llama por su tema. docs/agents/web.md, «Dónde va cada cosa».',
         },
       ],
     },
