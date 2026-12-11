@@ -1012,7 +1012,8 @@ Ya estaba confirmada con la condición del servidor. Fable fija aquí la forma, 
 
 Fijado por Fable como provisional. El detalle es del bloque 7.
 
-- **Viven en una carpeta propia,** con sus datos de prueba y su ejecutor.
+- **Las tablas viven en una carpeta propia,** `specs/`, con sus datos de prueba. El ejecutor vive en `apps/api/tests/specs/`, porque solo ahí llega a la base de datos de las pruebas, y se protege igual que las tablas (PR #113).
+- **La conexión del ejecutor con el código la escriben David y Fable en primer plano,** en una segunda PR de especificación, cuando el ticket de agente ya ha construido ese código. La primera PR de especificación fija la puerta por la que el ejecutor preguntará, y el agente la construye sin tocar el ejecutor. Decidido el 11 de diciembre: el agente no escribe la prueba que juzga su propio código.
 - **Solo las cambia la PR de un ticket titulado «Especificación:»,** que sale de una sesión de primer plano con David. Una PR de esas no toca nada más. Antes decía «una rama de especificación»: el nombre de la rama lo pone el agente y no cuenta (preguntas 83 y 91).
 - **Un hook impide a un agente de fondo escribir en esa carpeta** y en lo que la vigila: la configuración de los tests, del lint, de los hooks y de la CI.
 - **La CI rechaza cualquier otra PR que toque esa carpeta.** Y la comprobación corre con la copia de la rama principal, para que una PR no pueda aflojar la regla que la revisa.
@@ -1495,7 +1496,7 @@ La identidad y los permisos:
 |---|---|---|---|
 | I1 | Identificarse por correo, en el servidor | Pedir el código, comprobarlo, abrir sesión y cerrarla. El correo sale por un adaptador, y en las pruebas no se envía nada | S1 |
 | I2 | Identificarse por correo, en la pantalla | Una persona escribe su correo, recibe el enlace y el código y entra | I1, E7, D10 |
-| I3 | Los permisos según la matriz | La matriz aprobada pasa entera, contra la regla y contra las rutas | I1, E5, D9 |
+| I3 | Los permisos según la matriz | Construye la puerta que fija la matriz: la función que decide un permiso y la ruta de cada acción. La matriz la conecta D36 | I1, E5, D9 |
 
 La hoja del concierto:
 
@@ -1512,7 +1513,7 @@ El «se busca»:
 | Id | Ticket | Qué entrega | Bloqueado por |
 |---|---|---|---|
 | Q1 | Publicar un «se busca» | Sale de una pieza sin cubrir, con su fecha límite y su plan B, que son obligatorios | H2, D12 |
-| Q2 | La página pública y su tarjeta | Se lee sin sesión, enseña la tarjeta al compartir el enlace y pasa la especificación de lo que es público | Q1, D11 |
+| Q2 | La página pública y su tarjeta | Se lee sin sesión, enseña la tarjeta al compartir el enlace y construye la puerta que fija la especificación de lo que es público. La conecta D37 | Q1, D11 |
 | Q3 | Responder sin identificarse | Alguien responde con su pieza, su precio y un correo. Quien organiza recibe el aviso | Q2 |
 | Q4 | El tablón de una ciudad. ∥ | Una lista pública de los «se busca» abiertos de una ciudad. Cae si el martes 22 no se ha cumplido su hito | Q2, D16 |
 
@@ -1535,7 +1536,7 @@ Lo demás:
 | O1 | Leer sin cobertura lo ya abierto | Sin señal se leen la hoja, la lista de carga y el trato, con la hora de la última actualización | S5, H4, T2, D16 |
 | O2 | No perder lo escrito sin cobertura | Un formulario a medias sobrevive a un corte, y la pantalla dice que hace falta cobertura para guardar | O1 |
 | X1 | El concierto de ejemplo y el guion de la demo | Los datos de la demo se cargan con un comando, con bandas, sala y personas inventadas. El guion corre como prueba de extremo a extremo | T3, T5 |
-| V1 | La tabla de eventos y sus tres consultas | Las tres consultas dan el resultado que dice su especificación | T5, D17 |
+| V1 | La tabla de eventos y sus tres consultas | Las tres consultas construyen la puerta que fija su especificación. La conecta D38 | T5, D17 |
 | A1 | Accesibilidad automática en los recorridos | La comprobación automática no da errores en ningún paso del guion | X1 |
 | A2 | Peso, 320 px y texto al 200 %. ∥ | Las páginas públicas quedan bajo el tope de peso, y todo se usa a 320 px de ancho y con el texto al doble | X1 |
 
@@ -1570,6 +1571,9 @@ Llevan la etiqueta `ready-for-human`. La fecha es la de terminarlos.
 | D23 | El ensayo de la demo, y decidir si se paga el plan de la API | Lunes 28 |
 | D24 | Defensa sin agente: los eventos | Martes 29 |
 | D25 | Revisar el registro de ejecuciones | Domingos 13, 20 y 27 |
+| D36 | Conectar el ejecutor de la matriz de permisos | Jueves 17, antes de D15 |
+| D37 | Conectar el ejecutor de la página pública | Lunes 21, antes de D18 |
+| D38 | Conectar el ejecutor de las consultas de eventos | Martes 29, antes de D24 |
 
 Las decisiones abiertas que no tienen fecha en diciembre van también como tickets de David, cada una con su fecha tope escrita:
 
@@ -1602,7 +1606,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 | «Se busca» | Q1 #65, Q2 #67, Q3 #70, Q4 #71 |
 | Trato | T1 #72, T2 #73, T3 #74, T4 #78, T5 #75, T6 #84 |
 | Lo demás | L1 #68, O1 #76, O2 #79, X1 #80, V1 #81, A1 #85, A2 #86 |
-| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17, D32 #95, D33 #96, D34 #99, D35 #102 |
+| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17, D32 #95, D33 #96, D34 #99, D35 #102, D36 #116, D37 #117, D38 #118 |
 
 Lo primero, el martes 8:
 

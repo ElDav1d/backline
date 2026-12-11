@@ -60,11 +60,15 @@ export function github(
 
 // Commits what a pull request changes on the branch of a working copy, and
 // answers its last commit.
-export function commit(root: string, files: Record<string, string>): string {
+export function commit(
+  root: string,
+  files: Record<string, string>,
+  message = 'change',
+): string {
   for (const [path, content] of Object.entries(files))
     write(root, path, content)
   git(root, 'add', '--all')
-  git(root, 'commit', '--quiet', '--message', 'change')
+  git(root, 'commit', '--quiet', '--message', message)
   return git(root, 'rev-parse', 'HEAD')
 }
 

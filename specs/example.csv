@@ -1,0 +1,3 @@
+path,status,why
+/health,200,La API responde y llega a su base de datos
+/does-not-exist,404,Una ruta que no existe no responde como si existiera
