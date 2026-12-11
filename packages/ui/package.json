@@ -7,7 +7,8 @@
   },
   "scripts": {
     "build:tokens": "node src/tokens/write-css.ts",
-    "check": "prettier --check . && eslint --max-warnings 0 . && tsc --noEmit && playwright install chromium && vitest run",
+    "check": "prettier --check . && eslint --max-warnings 0 . && tsc --noEmit && node src/states/check-states.ts && playwright install chromium && vitest run",
+    "check:states": "node src/states/check-states.ts",
     "storybook": "storybook dev -p 6006",
     "test": "vitest"
   },
