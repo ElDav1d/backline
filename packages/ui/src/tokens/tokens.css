@@ -2,6 +2,7 @@
   --primitive-border-2: 2px;
   --primitive-border-3: 3px;
   --primitive-color-amber: #ffa400;
+  --primitive-color-gravel: #85878a;
   --primitive-color-road: #16181d;
   --primitive-color-umber: #744800;
   --primitive-color-white: #f4f6f7;
@@ -29,6 +30,7 @@
   --primitive-space-32: 32px;
   --border-control: var(--primitive-border-2);
   --border-focus: var(--primitive-border-3);
+  --color-disabled: var(--primitive-color-gravel);
   --color-ink: var(--primitive-color-road);
   --color-on-tension: var(--primitive-color-road);
   --color-surface: var(--primitive-color-white);
@@ -63,6 +65,7 @@
   :root:not([data-theme='light']) {
     --border-control: var(--primitive-border-2);
     --border-focus: var(--primitive-border-3);
+    --color-disabled: var(--primitive-color-gravel);
     --color-ink: var(--primitive-color-white);
     --color-on-tension: var(--primitive-color-road);
     --color-surface: var(--primitive-color-road);
@@ -97,6 +100,7 @@
 :root[data-theme='dark'] {
   --border-control: var(--primitive-border-2);
   --border-focus: var(--primitive-border-3);
+  --color-disabled: var(--primitive-color-gravel);
   --color-ink: var(--primitive-color-white);
   --color-on-tension: var(--primitive-color-road);
   --color-surface: var(--primitive-color-road);
@@ -130,6 +134,7 @@
 :root[data-theme='light'] {
   --border-control: var(--primitive-border-2);
   --border-focus: var(--primitive-border-3);
+  --color-disabled: var(--primitive-color-gravel);
   --color-ink: var(--primitive-color-road);
   --color-on-tension: var(--primitive-color-road);
   --color-surface: var(--primitive-color-white);

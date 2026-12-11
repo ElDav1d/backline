@@ -53,8 +53,12 @@ El mínimo es 7:1 en el texto y 3:1 en las formas. Medido con la fórmula de WCA
 | `color.tension` sobre `color.surface` | 7,26:1 | 8,93:1 |
 | `color.on-tension` sobre `color.tension-fill` | 8,93:1 | 8,93:1 |
 | `color.tension-fill` junto a `color.surface` | 1,83:1 | 8,93:1 |
+| `color.disabled` sobre `color.surface` | 3,32:1 | 4,93:1 |
+| `color.disabled` junto a `color.ink` | 4,93:1 | 3,32:1 |
 
 De día, el relleno de tensión no llega a 3:1 contra el fondo. Por eso una forma rellena de tensión lleva siempre un borde de `color.on-tension`, que contra el fondo está a 16,38:1. De noche ese borde no se ve, y no hace falta.
+
+`color.disabled` es la tinta al 50 %, que da el mismo valor en los dos temas. Como texto no llega a 7:1: es la única excepción, y solo la usa un control deshabilitado, al que WCAG no le pide contraste. Como forma pasa de 3:1 contra el fondo y contra la tinta, y esa mezcla es la única que lo consigue en los dos temas a la vez.
 
 ## Las fuentes
 

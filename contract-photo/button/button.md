@@ -24,14 +24,14 @@ Lanza una acción en la pantalla donde está: guardar, enviar, confirmar. Para i
 
 ## Estados
 
-Cada estado se distingue por una forma o una palabra, no por el color.
+Cada estado se distingue por una forma o una palabra, no por el color. La excepción es deshabilitado, que se distingue por el tono y por el texto que lo acompaña.
 
 | Estado | Identificador | Qué lo distingue |
 |---|---|---|
 | Reposo | `rest` | Nada: es la forma de partida |
 | Foco | `focus` | El anillo de foco, por fuera |
 | Pulsado | `pressed` | La caja se rellena de tinta, el rótulo pasa al color del fondo y aparece el marco de pulsado, por dentro. Las dos variantes se ven igual |
-| Deshabilitado | `disabled` | El borde es discontinuo y no hay relleno. El rótulo va en tinta, a contraste completo. Las dos variantes se ven igual |
+| Deshabilitado | `disabled` | No hay relleno, y el borde y el rótulo van en el color de deshabilitado, que es la tinta al 50 %. Las dos variantes se ven igual |
 | Esperando | `waiting` | Sigue como en pulsado, y el rótulo pasa a ser el texto de espera |
 | Pulsado con foco | `pressed-focus` | El de pulsado más el anillo de foco |
 | Deshabilitado con foco | `disabled-focus` | El de deshabilitado más el anillo de foco |
@@ -65,6 +65,7 @@ La historia de cada estado lleva este identificador:
 | La caja | Radio de las esquinas | `radius.control` |
 | La caja | Grosor del borde | `border.control` |
 | La caja | Color del borde | `color.ink` |
+| La caja | Color del borde, en deshabilitado | `color.disabled` |
 | La caja | Fondo, en la principal en reposo y en foco, y en pulsado y en esperando en las dos variantes | `color.ink` |
 | La caja | Fondo, en la secundaria en reposo y en foco, y en deshabilitado en las dos variantes | Ninguno |
 | El rótulo | Familia | `font.family.work` |
@@ -74,6 +75,7 @@ La historia de cada estado lleva este identificador:
 | El rótulo | Espacio entre palabras | `font.word-spacing.strong` |
 | El rótulo | Color, sobre el fondo de tinta | `color.surface` |
 | El rótulo | Color, sin fondo | `color.ink` |
+| El rótulo | Color, en deshabilitado | `color.disabled` |
 | El anillo de foco | Grosor | `border.focus` |
 | El anillo de foco | Color | `color.ink` |
 | El anillo de foco | Hueco hasta la caja | `space.control.inset` |
@@ -83,7 +85,9 @@ La historia de cada estado lleva este identificador:
 
 - **Un estado con foco lleva los valores de su estado sin foco,** más el anillo.
 - **El borde está siempre,** también en la principal, donde no se ve porque es del color del relleno. Así las dos variantes miden lo mismo.
-- **En deshabilitado el borde es discontinuo,** con el mismo grosor y el mismo color.
+- **En deshabilitado el borde es continuo,** con el mismo grosor.
+- **El color de deshabilitado es la única excepción al mínimo de 7:1 en el texto.** Contra el fondo está a 3,32:1 de día y a 4,93:1 de noche, y contra la tinta, a 4,93:1 de día y a 3,32:1 de noche. WCAG no pide contraste a un control inactivo. Por eso el porqué va siempre en un texto junto al botón, a contraste completo.
+- **El anillo de foco de un botón deshabilitado va en tinta,** como en los demás estados.
 - **El anillo de foco no ocupa sitio:** no mueve lo que hay alrededor. Sobresale de la caja lo que miden su hueco y su grosor: quien coloca el botón deja ese sitio y no lo recorta.
 - **Las esquinas del anillo de foco** siguen a las de la caja. Las del marco de pulsado son rectas.
 - **El hueco del marco de pulsado** se mide desde la cara interior del borde de la caja.
@@ -96,7 +100,7 @@ La historia de cada estado lleva este identificador:
 - **El anillo de foco solo sale con el foco del teclado,** no al tocar ni al pulsar con el ratón.
 - **Su nombre es su rótulo.** No hay botón sin texto.
 - **Deshabilitado,** sigue recibiendo el foco y se anuncia como no disponible: lleva `aria-disabled="true"`, y nunca el atributo `disabled`, que lo sacaría del recorrido del tabulador. Al activarlo no pasa nada, y tampoco envía un formulario. Eso lo impide quien lo construye: `aria-disabled` no lo hace por sí solo.
-- **El porqué de un botón deshabilitado** no lo dice el botón. Lo dice un texto junto a él, enlazado con `aria-describedby`.
+- **El porqué de un botón deshabilitado** no lo dice el botón. Lo dice un texto junto a él, enlazado con `aria-describedby`. Ese texto no es opcional: no hay botón deshabilitado sin él.
 - **Esperando,** conserva el foco y no se puede activar otra vez: lleva también `aria-disabled="true"`.
 - **El texto de espera lo anuncia una región de estado,** con `role="status"`, que va junto al botón, fuera de él, y no se ve. Está oculta solo a la vista, no con `hidden` ni con `display: none`, y está en la página, vacía, antes de que cambie el texto: si nace con el texto puesto, no se anuncia. Cambiar el rótulo de un botón que tiene el foco no basta: un lector de pantalla puede no decirlo.
 
