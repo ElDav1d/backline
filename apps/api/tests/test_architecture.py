@@ -1,0 +1,58 @@
+"""The import rules between the server's zones, in `.importlinter`."""
+
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+API = Path(__file__).resolve().parent.parent
+
+
+def lint_imports_with(tmp_path: Path, module: str, source: str) -> str:
+    """Runs the contracts on a copy of the code with one more module."""
+    shutil.copytree(API / "app", tmp_path / "app")
+    (tmp_path / module).write_text(source)
+    checked = subprocess.run(
+        [
+            Path(sys.executable).parent / "lint-imports",
+            "--no-cache",
+            "--no-logo",
+            API / ".importlinter",
+        ],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert checked.returncode == 1, checked.stdout + checked.stderr
+    return checked.stdout
+
+
+def test_rejects_a_domain_that_imports_the_framework(tmp_path: Path) -> None:
+    output = lint_imports_with(
+        tmp_path, "app/domain/rule.py", "import fastapi  # noqa: F401\n"
+    )
+
+    assert "El dominio no conoce el framework ni la base de datos" in output
+    assert "app.domain.rule -> fastapi" in output
+
+
+def test_rejects_a_domain_that_imports_the_database_driver(tmp_path: Path) -> None:
+    output = lint_imports_with(
+        tmp_path, "app/domain/rule.py", "import psycopg  # noqa: F401\n"
+    )
+
+    assert "El dominio no conoce el framework ni la base de datos" in output
+    assert "app.domain.rule -> psycopg" in output
+
+
+def test_rejects_an_application_that_imports_an_adapter(tmp_path: Path) -> None:
+    output = lint_imports_with(
+        tmp_path,
+        "app/application/use_case.py",
+        "from app.adapters.clock import SystemClock  # noqa: F401\n",
+    )
+
+    assert "Quién importa a quién entre las tres zonas" in output
+    assert "app.application is not allowed to import app.adapters" in output
+    assert "app.application.use_case -> app.adapters.clock" in output
