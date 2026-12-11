@@ -1,0 +1,16 @@
+.example {
+  min-width: var(--size-target);
+  min-height: var(--size-control);
+  padding: var(--space-control-block) var(--space-control-inline);
+  border: var(--border-control) solid var(--color-ink);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--font-size-body);
+}
+
+.example:focus-visible {
+  outline: var(--border-focus) solid var(--color-ink);
+  outline-offset: var(--space-control-inset);
+}

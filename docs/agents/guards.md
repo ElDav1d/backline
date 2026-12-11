@@ -79,7 +79,7 @@ Son tres workflows, en `.github/workflows/`. Sus scripts están en `.github/scri
 
 - **`main` exige dos comprobaciones en verde:** `ci` y `pr-rules`. Sin las dos, una PR no se fusiona, tampoco la de David. No exige que la rama esté al día con `main`.
 - **Si la propia CI se rompe, bloquea todas las PR.** La salida es de David: quita las dos comprobaciones de la regla de `main`, en Settings → Rules, y las vuelve a poner cuando esté arreglada.
-- **Qué rutas tocan cada parte** lo dice `.claude/hooks/lib/parts.ts`. Es la misma tabla que lee el freno al terminar. La CI, las versiones fijadas y las dependencias tocan todas las partes, el paquete de componentes UI toca también la web, que lo usa, y las especificaciones tocan la API, cuyas pruebas las leen.
+- **Qué rutas tocan cada parte** lo dice `.claude/hooks/lib/parts.ts`. Es la misma tabla que lee el freno al terminar. La CI, las versiones fijadas y las dependencias tocan todas las partes, el paquete de componentes UI toca también la web, que lo usa, la foto del contrato toca el paquete, que se comprueba contra ella, y las especificaciones tocan la API, cuyas pruebas las leen.
 - **La API se comprueba con su `uv.lock` tal cual.** Si no está al día con el `pyproject.toml`, la CI falla en vez de rehacerlo: se arregla con `uv lock`.
 - **El tipo de una PR lo dice el ticket que enlaza,** con `Closes #<número>` o `Part of #<número>`, por cómo empieza su título (pregunta 91 del plan). El nombre de la rama no cuenta: lo pone el propio agente. Una PR que no enlaza ningún ticket no cambia ninguna ruta protegida.
 - **El interruptor no tiene ticket.** Lo cambia una PR que no toca ningún otro fichero, para que no vaya escondido en otra.

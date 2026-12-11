@@ -18,6 +18,7 @@ describe('the parts whose checks the CI runs for a pull request', () => {
     ['only the API when it touches only the server', 'apps/api/src/route.py', ['api']],
     ['the web, whose types come from it, and the API when it touches the contract', 'apps/api/openapi.json', ['web', 'api']],
     ['the UI package and the web, which uses it, when it touches the package', 'packages/ui/src/button.ts', ['web', 'ui']],
+    ['only the UI package when it touches the contract photo', 'contract-photo/button/button.md', ['ui']],
     ['only the API when it touches the specifications, which its tests read', 'specs/permissions.csv', ['api']],
     ['only the guards when it touches a hook', '.claude/hooks/stop.ts', ['guards']],
     ['the web and the UI package when it touches the format', '.prettierrc.json', ['web', 'ui']],

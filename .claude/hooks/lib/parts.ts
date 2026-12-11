@@ -33,7 +33,11 @@ export const PARTS: Part[] = [
       ...SHARED,
     ],
   },
-  { name: 'ui', paths: ['packages/ui/', ...FORMAT, ...SHARED] },
+  // Its tokens and the states of its stories are checked against the photo.
+  {
+    name: 'ui',
+    paths: ['packages/ui/', 'contract-photo/', ...FORMAT, ...SHARED],
+  },
   // The specifications are tables that the API's tests read.
   { name: 'api', paths: ['apps/api/', 'specs/', ...SHARED] },
   {
