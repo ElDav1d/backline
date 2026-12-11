@@ -1549,7 +1549,7 @@ Llevan la etiqueta `ready-for-human`. La fecha es la de terminarlos.
 | D1 | Hacer público el repositorio | Martes 8 |
 | D2 | Evaluar Penpot, con Fable | Martes 8 |
 | D3 | Sesión de diseño 1: los tokens, el botón y el enlace. Aprobar su foto | Miércoles 9 |
-| D4 | Crear las cuentas de Vercel, Render, Neon y Gmail, y guardar sus secretos | Jueves 10 |
+| D4 | Crear las cuentas de Vercel, Render, Neon y Gmail, y poner en Render las variables de la API. Los secretos de la CI pasan al #38, porque sus nombres dependen de cómo despliegue (11 de diciembre) | Jueves 10 |
 | D5 | Sesión de diseño 2: la etiqueta de estado, la fila, el dato y el aviso. Aprobar sus fotos | Jueves 10 |
 | D6 | Agentes: probar una sesión en la nube con un ticket de agente | Jueves 10 |
 | D7 | Revisar la tabla de nombres en inglés del glosario | Viernes 11 |
