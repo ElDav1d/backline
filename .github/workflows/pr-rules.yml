@@ -33,6 +33,12 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           GH_TOKEN: ${{ github.token }}
+      - name: A specification pull request carries a commit made outside an agent session
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/specification-commit.ts "$HEAD"
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
       - name: No disabled test
         if: ${{ !cancelled() }}
         run: node .github/scripts/disabled-tests.ts "$HEAD"
