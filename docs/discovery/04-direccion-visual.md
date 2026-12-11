@@ -112,7 +112,8 @@ Cada estado de una pieza o de un trato tiene una palabra y una forma propias. El
 | Hay una petición abierta | Se busca | Sí, cuando se acerca la fecha límite |
 | Hay trato, a falta de reconfirmar | Sin reconfirmar | Sí |
 | Trato reconfirmado | Reconfirmado | No |
-| El trato falló o nadie respondió | Falló | Sí |
+| El trato se canceló | Cancelado | Sí |
+| Nadie respondió al «se busca» | Sin decidir. Hasta el 11 de diciembre compartía «Falló» con el trato | Sí |
 
 ### Dos densidades
 
