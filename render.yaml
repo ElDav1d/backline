@@ -1,0 +1,16 @@
+# The API on Render. The CI deploys it after each merge to main, through
+# Render's API: Render does not deploy on its own when it sees a push.
+# See .github/workflows/deploy.yml and docs/agents/server.md.
+services:
+  - type: web
+    name: backline-api
+    runtime: docker
+    plan: free
+    # Next to the database, which is in Neon's Frankfurt region.
+    region: frankfurt
+    rootDir: apps/api
+    autoDeployTrigger: off
+    # No health check: it would call the database every few seconds and keep
+    # Neon awake, which spends the free plan's compute hours.
+    envVars:
+      - fromGroup: backline-api
