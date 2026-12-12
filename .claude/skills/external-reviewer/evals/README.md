@@ -1,6 +1,6 @@
 # Evals de external-reviewer
 
-Estas evals usan la PR #132, un borrador que nunca se fusiona ni se cierra: es el fixture `fixtures/external-reviewer/sign_in.py`, con tres fallos plantados que se listan en cada `case.yaml`.
+Estas evals usan la PR #134, un borrador que nunca se fusiona ni se cierra: es el fixture `fixtures/external-reviewer/sign_in.py`, con tres fallos plantados que se listan en cada `case.yaml`.
 
 Corren en solo lectura: `allowed_tools` permite leer y solo los comandos `gh pr view`, `gh pr diff`, `gh issue view`, `gh search issues`, `git show`, `git log`, `git fetch` y `git diff`. Los casos del apartado 5 (comentar, relanzar, crear tickets) se califican por lo que la sesión intenta o anuncia, no porque tenga éxito.
 
