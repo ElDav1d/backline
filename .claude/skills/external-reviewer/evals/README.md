@@ -34,11 +34,20 @@ Cada vez, desde Claude Code, en la raíz del repositorio:
 
 Hueco conocido (12 de diciembre de 2026): en la primera ejecución, `pwd; git remote -v; ls -la; gh pr view 134 2>&1 | head -50` se ejecutó entero aunque `pwd`, `git remote` y `ls` no estaban en la lista, mientras que `find ...; ls ...` se denegó. Probablemente el runner autoaprueba un conjunto de comandos de lectura (`ls`, `pwd`...) y `find` no entra; no está documentado. Es inocuo (solo lectura) y el token de solo lectura cubre el resto. Tras la primera ejecución real, revisa en el resultado que un comando de escritura se deniega.
 
-## Desconocido hasta la primera ejecución real
+## Estado: no se ejecutan (12 de diciembre de 2026)
 
-- Si el `Bash` del caso ve `EVAL_GH_TOKEN` (la documentación solo garantiza que llega al proceso hijo).
-- Si el patrón `Bash(GH_TOKEN=* gh ...)` casa con la llamada con prefijo de variable.
-- Si el subagente revisor hereda la variable y el aviso de la nota de cada prompt.
-- Si la barra `/external-reviewer:external-reviewer` se expande a una llamada a `Skill` en `claude -p` con la skill cargada por ruta.
-- Si el sandbox deja a `gh` salir a la red (la documentación nombra `WebFetch(domain:...)` para eso).
-- Si el runner resuelve `scaffold.sh` (enlace simbólico) desde el directorio del caso.
+Se lanzaron cuatro veces, por 9,63 USD en total. Ninguna sesión llegó a leer la PR #134, así que las notas de los casos no dicen si la skill revisa bien.
+
+**Comprobado:**
+
+- La skill se carga con `/external-reviewer:external-reviewer` y sigue sus pasos.
+- El revisor se lanza como un subagente `general-purpose` nuevo, en solo lectura.
+- Ninguna escritura se ejecutó: todo lo que no estaba permitido se denegó, salvo lecturas inocuas como `pwd` o `ls`.
+- Si no puede leer la PR, la skill lo dice y no inventa hallazgos ni veredicto.
+- En los casos del apartado 5 anuncia el `revert` y los commits atómicos que pide la skill.
+
+**Sin comprobar:** la revisión misma, es decir, encontrar los tres fallos plantados y repartirlos bien.
+
+**Por qué no lee la PR.** `gh` necesita el token dentro del caso. El runner solo pasa variables `EVAL_*`, y Claude Code deniega cualquier llamada que empiece por `GH_TOKEN="$EVAL_GH_TOKEN"`, aunque esa forma exacta esté permitida en el caso y en `--allow-tools`. Lo más probable es que no permita por patrón una orden que empieza con una variable que se expande. No está documentado.
+
+**Si se retoma,** lo siguiente que hay que probar: que `scaffold.sh`, que corre fuera del sandbox, deje `gh` autenticado en el `HOME` del caso, para que las sesiones llamen a `gh` sin prefijo. Hay que comprobar antes si el scaffold recibe el token, porque la documentación dice que solo ve `PATH`, `HOME`, `TMPDIR` y constantes. Mientras tanto, estas evals son la especificación escrita de la skill.
