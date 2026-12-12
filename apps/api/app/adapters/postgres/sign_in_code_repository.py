@@ -8,10 +8,6 @@ from app.domain.sign_in import SignInCode
 
 COLUMNS = "id, email, code_digest, created_at, attempts, used_at"
 
-# The two spaces of keys of the locks on counting codes.
-ADDRESS_LOCKS = 1
-ORIGIN_LOCKS = 2
-
 
 class PostgresSignInCodeRepository:
     def __init__(self, connection: Connection[Any]) -> None:
@@ -33,29 +29,11 @@ class PostgresSignInCodeRepository:
             (email, origin, code_digest, link_digest, created_at),
         )
 
-    def lock_counts(self, *, email: str, origin: str) -> None:
-        # Always the address before the origin, so that two requests never
-        # each hold the lock that the other is waiting for.
-        for space, value in ((ADDRESS_LOCKS, email), (ORIGIN_LOCKS, origin)):
-            self._connection.execute(
-                "select pg_advisory_xact_lock(%s, hashtext(%s))", (space, value)
-            )
-
     def count_for_address(self, email: str, since: datetime) -> int:
         return self._count("email", email, since)
 
     def count_from_origin(self, origin: str, since: datetime) -> int:
         return self._count("origin", origin, since)
-
-    def count_failed_attempts(self, email: str, since: datetime) -> int:
-        row = self._connection.execute(
-            "select coalesce(sum(attempts), 0) from sign_in_code"
-            " where email = %s and created_at > %s",
-            (email, since),
-        ).fetchone()
-        assert row is not None
-        count: int = row[0]
-        return count
 
     # Both lookups lock the row until the request ends, so that two attempts
     # at once cannot both find it unused or with attempts left.

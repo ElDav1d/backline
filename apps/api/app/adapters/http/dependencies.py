@@ -40,8 +40,7 @@ def get_connection(
             yield connection
         except Refused:
             # A refusal is an answer, not a failure: what the operation wrote
-            # before refusing, such as a wrong attempt, stays. The rule is in
-            # docs/agents/server.md.
+            # before refusing, such as a wrong attempt, stays.
             connection.commit()
             raise
 
@@ -59,26 +58,19 @@ def get_web_url() -> str:
     return os.environ.get("WEB_URL", "http://localhost:3000")
 
 
-# Each operation's transaction ends before its answer leaves, not after: by
-# default FastAPI closes a dependency once the answer is sent, so the browser
-# could get a session cookie before its session is saved, or one whose save
-# then fails.
-Connection = Annotated[psycopg.Connection, Depends(get_connection, scope="function")]
-
-
 def get_health_repository(
-    connection: Connection,
+    connection: Annotated[psycopg.Connection, Depends(get_connection)],
 ) -> HealthRepository:
     return PostgresHealthRepository(connection)
 
 
 def get_sign_in_code_repository(
-    connection: Connection,
+    connection: Annotated[psycopg.Connection, Depends(get_connection)],
 ) -> SignInCodeRepository:
     return PostgresSignInCodeRepository(connection)
 
 
 def get_session_repository(
-    connection: Connection,
+    connection: Annotated[psycopg.Connection, Depends(get_connection)],
 ) -> SessionRepository:
     return PostgresSessionRepository(connection)

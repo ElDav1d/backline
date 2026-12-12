@@ -38,7 +38,7 @@ class LinkConfirmation(BaseModel):
     token: Annotated[str, Field(min_length=1, max_length=128)]
 
 
-@router.post("/sign-in", status_code=204, responses=errors(422, 429, 503))
+@router.post("/sign-in", status_code=204, responses=errors(422, 429))
 def start_sign_in(
     body: SignInStart,
     request: Request,

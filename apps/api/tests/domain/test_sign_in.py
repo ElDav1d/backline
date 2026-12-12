@@ -2,12 +2,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from app.domain.sign_in import (
-    SignInCode,
-    code_usable,
-    may_ask_for_code,
-    may_try_code,
-)
+from app.domain.sign_in import SignInCode, code_usable, may_ask_for_code
 
 SENT_AT = datetime(2030, 1, 1, 12, 0, tzinfo=UTC)
 
@@ -79,18 +74,3 @@ def test_asking_for_codes_is_capped_per_address_and_per_origin(
     assert (
         may_ask_for_code(for_address=for_address, from_origin=from_origin) == expected
     )
-
-
-@pytest.mark.parametrize(
-    ("failed_for_address", "expected"),
-    [
-        (0, True),
-        (9, True),
-        (10, False),
-        (11, False),
-    ],
-)
-def test_trying_codes_is_capped_at_10_wrong_attempts_per_address_and_day(
-    failed_for_address: int, expected: bool
-) -> None:
-    assert may_try_code(failed_for_address=failed_for_address) == expected

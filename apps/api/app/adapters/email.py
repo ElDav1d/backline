@@ -2,11 +2,7 @@ import os
 import smtplib
 from email.message import EmailMessage
 
-from app.application.ports import Email, EmailNotSent
-
-# How long the provider may take to answer, so that a provider that hangs does
-# not hang the request, and its connection to the database, with it.
-SMTP_TIMEOUT_SECONDS = 10
+from app.application.ports import Email
 
 
 class SmtpMailer:
@@ -18,17 +14,12 @@ class SmtpMailer:
         message["To"] = email.to
         message["Subject"] = email.subject
         message.set_content(email.body)
-        try:
-            with smtplib.SMTP(
-                os.environ["SMTP_HOST"],
-                int(os.environ["SMTP_PORT"]),
-                timeout=SMTP_TIMEOUT_SECONDS,
-            ) as smtp:
-                smtp.starttls()
-                smtp.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])
-                smtp.send_message(message)
-        except TimeoutError as error:
-            raise EmailNotSent from error
+        with smtplib.SMTP(
+            os.environ["SMTP_HOST"], int(os.environ["SMTP_PORT"])
+        ) as smtp:
+            smtp.starttls()
+            smtp.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])
+            smtp.send_message(message)
 
 
 class Outbox:
@@ -36,16 +27,9 @@ class Outbox:
 
     def __init__(self) -> None:
         self._sent: list[Email] = []
-        self._answering = True
 
     def send(self, email: Email) -> None:
-        if not self._answering:
-            raise EmailNotSent
         self._sent.append(email)
-
-    def stop_answering(self) -> None:
-        """From now on, behaves as a provider that does not answer in time."""
-        self._answering = False
 
     def sent_to(self, address: str) -> list[Email]:
         return [email for email in self._sent if email.to == address]

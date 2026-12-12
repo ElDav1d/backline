@@ -23,14 +23,8 @@ class Email:
     body: str
 
 
-class EmailNotSent(Exception):
-    """The email provider did not take the email in time."""
-
-
 class Mailer(Protocol):
-    def send(self, email: Email) -> None:
-        """Raises `EmailNotSent` when the provider does not answer in time."""
-        ...
+    def send(self, email: Email) -> None: ...
 
 
 class SignInCodeRepository(Protocol):
@@ -44,18 +38,9 @@ class SignInCodeRepository(Protocol):
         created_at: datetime,
     ) -> None: ...
 
-    def lock_counts(self, *, email: str, origin: str) -> None:
-        """Until the operation ends, no other one counts or adds codes for the
-        address or from the origin."""
-        ...
-
     def count_for_address(self, email: str, since: datetime) -> int: ...
 
     def count_from_origin(self, origin: str, since: datetime) -> int: ...
-
-    def count_failed_attempts(self, email: str, since: datetime) -> int:
-        """The wrong attempts on the address's codes sent since then."""
-        ...
 
     def latest_for(self, email: str) -> SignInCode | None: ...
 

@@ -10,7 +10,6 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
-from app.application.ports import EmailNotSent
 from app.domain.refusal import Refused
 
 # The status of each refusal that is not a plain 400.
@@ -38,10 +37,6 @@ def _refused(_: Request, refusal: Exception) -> JSONResponse:
     return _answer(STATUS.get(refusal.code, 400), refusal.code)
 
 
-def _email_not_sent(_: Request, __: Exception) -> JSONResponse:
-    return _answer(503, "email_not_sent")
-
-
 def _validation_failed(_: Request, __: Exception) -> JSONResponse:
     return _answer(422, "validation_failed")
 
@@ -63,7 +58,6 @@ def _unexpected(_: Request, __: Exception) -> JSONResponse:
 
 def answer_errors_with_their_code(app: FastAPI) -> None:
     app.add_exception_handler(Refused, _refused)
-    app.add_exception_handler(EmailNotSent, _email_not_sent)
     app.add_exception_handler(RequestValidationError, _validation_failed)
     app.add_exception_handler(HTTPException, _http_error)
     app.add_exception_handler(Exception, _unexpected)
