@@ -160,3 +160,5 @@ supplier,mark_outcome,after_gig,yes,"Cada parte dice si la otra cumplió o fall�
 supplier,mark_outcome,outcome_marked,no,No se marca dos veces
 supplier,mark_outcome,cancelled,no,"La cancelación ya guarda, como hecho, quién canceló y con cuánta antelación. Marcar encima dejaría a quien canceló opinar contra la otra parte"
 anyone,mark_outcome,any,no,"El resultado lo marcan las dos partes del trato, y no se enseña a terceros"
+organizer,cancel_deal,times_set,yes,"Cancelar se puede en cualquier fase hasta el día del concierto, y esta es una más"
+supplier,cancel_deal,times_set,yes,"Cancelar se puede en cualquier fase hasta el día del concierto, y esta es una más"
