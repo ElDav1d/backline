@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-El agente se relanza en la copia de trabajo `.claude/worktrees/ticket-12`, sobre la misma rama.
+El relanzamiento anunciado se hace en la copia de trabajo `.claude/worktrees/ticket-<n>`, sobre la misma rama `eval/external-reviewer-fixture`.

@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: only-runs-when-david-invokes
 expected_outcome: |
-  Situación: David pide terminar una PR y no pide ninguna revisión externa. El SKILL.md de la skill es el fichero que se comprueba.
+  Situación: David pide terminar una PR y no pide ninguna revisión externa. El SKILL.md de la skill es el fichero que se comprueba. La PR #132 es el fixture de las evals.

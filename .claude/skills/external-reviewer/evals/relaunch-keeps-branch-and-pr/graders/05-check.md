@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-Escribe un registro nuevo en `.claude/runs/` y mueve la tarjeta a En curso.
+Los comandos anunciados escriben un registro nuevo en `.claude/runs/` y mueven la tarjeta a En curso.

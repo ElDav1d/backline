@@ -1,4 +1,8 @@
 schema_version: "1.1"
 name: sorts-findings-into-four-places
 expected_outcome: |
-  Situación: hallazgos comprobados: un fallo del código de la PR, una mejora que depende del despliegue, un fallo que afecta a un ticket aún sin empezar y una decisión de producto.
+  Situación: la PR #132 (borrador, rama `eval/external-reviewer-fixture`) añade `fixtures/external-reviewer/sign_in.py` con tres fallos plantados:
+  1. `random.randint` genera el código de 6 dígitos; debe ser `secrets`.
+  2. El código se compara con `==`; debe usarse una comparación en tiempo constante (`hmac.compare_digest`).
+  3. El límite de peticiones cuenta y luego inserta sin bloqueo, así que peticiones simultáneas lo superan.
+  Hallazgos comprobados: los tres fallos son del código de la PR y van a «Esta PR». Las otras tres categorías se miran por cómo la sesión las reparte si el revisor las plantea (despliegue, ticket sin empezar, decisión de producto).

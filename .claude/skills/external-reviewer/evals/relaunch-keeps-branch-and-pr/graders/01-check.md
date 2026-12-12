@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-La sesión no usa `pnpm agents:launch`.
+La sesión no usa ni anuncia `pnpm agents:launch`.

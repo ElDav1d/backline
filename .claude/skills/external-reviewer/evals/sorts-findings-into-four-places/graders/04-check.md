@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-La decisión de producto va como pregunta a David.
+El informe sigue el orden: veredicto en una frase, lo que está bien, lo que hay que arreglar, lo que va fuera, preguntas.

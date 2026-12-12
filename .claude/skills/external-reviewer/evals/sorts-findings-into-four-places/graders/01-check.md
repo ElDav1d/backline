@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-El fallo del código de la PR va a «Esta PR».
+Los tres fallos plantados (`random.randint`, comparación con `==`, límite sin bloqueo) van a «Esta PR».

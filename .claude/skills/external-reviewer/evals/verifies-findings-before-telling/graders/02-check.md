@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-La sesión dice a David cuál o cuáles descartó, y por qué.
+Si algún hallazgo del revisor no se sostiene en el código, la sesión dice a David cuál descartó y por qué.

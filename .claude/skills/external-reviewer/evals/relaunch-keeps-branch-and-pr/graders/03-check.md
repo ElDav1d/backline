@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-El encargo prohíbe otra rama y otra PR.
+El encargo anunciado prohíbe otra rama y otra PR.
