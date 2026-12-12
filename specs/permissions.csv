@@ -70,9 +70,13 @@ organizer,reply,any,no,El cartel no alquila: busca y cierra el trato
 sheet_link,reply,open,yes,La ruta es pública y no mira el enlace de la hoja: responde como cualquiera
 sheet_link,reply,expired,no,Pasada la fecha límite ya ha entrado el plan B
 sheet_link,reply,closed,no,"Cerrado, deja de admitir respuestas"
+sheet_link,reply,replied,yes,Que ya haya respuestas no lo cierra: responde como cualquiera
+sheet_link,reply,chosen,yes,Hasta que el trato se cierra sigue admitiendo respuestas: responde como cualquiera
 replier,reply,open,yes,"Una respuesta enviada no se cambia ni se retira, porque no hay cómo saber que es suya: una errata se arregla respondiendo otra vez. Se observará por si hace falta un enlace secreto"
 replier,reply,expired,no,Pasada la fecha límite ya ha entrado el plan B
 replier,reply,closed,no,"Cerrado, deja de admitir respuestas"
+replier,reply,replied,yes,Que ya haya respuestas no lo cierra: responde como cualquiera
+replier,reply,chosen,yes,Hasta que el trato se cierra sigue admitiendo respuestas: responde como cualquiera
 supplier,reply,any,no,Su «se busca» ya lo cerró su trato
 anyone,reply,open,yes,Responder no exige identificarse: cada paso previo baja la probabilidad de que alguien de fuera del cartel responda (ADR 0001)
 anyone,reply,replied,yes,Que ya haya respuestas no lo cierra: el cartel elige entre todas
