@@ -58,19 +58,26 @@ def get_web_url() -> str:
     return os.environ.get("WEB_URL", "http://localhost:3000")
 
 
+# Each operation's transaction ends before its answer leaves, not after: by
+# default FastAPI closes a dependency once the answer is sent, so the browser
+# could get a session cookie before its session is saved, or one whose save
+# then fails.
+Connection = Annotated[psycopg.Connection, Depends(get_connection, scope="function")]
+
+
 def get_health_repository(
-    connection: Annotated[psycopg.Connection, Depends(get_connection)],
+    connection: Connection,
 ) -> HealthRepository:
     return PostgresHealthRepository(connection)
 
 
 def get_sign_in_code_repository(
-    connection: Annotated[psycopg.Connection, Depends(get_connection)],
+    connection: Connection,
 ) -> SignInCodeRepository:
     return PostgresSignInCodeRepository(connection)
 
 
 def get_session_repository(
-    connection: Annotated[psycopg.Connection, Depends(get_connection)],
+    connection: Connection,
 ) -> SessionRepository:
     return PostgresSessionRepository(connection)
