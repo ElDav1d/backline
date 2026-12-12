@@ -47,6 +47,16 @@ class PostgresSignInCodeRepository:
     def count_from_origin(self, origin: str, since: datetime) -> int:
         return self._count("origin", origin, since)
 
+    def count_failed_attempts(self, email: str, since: datetime) -> int:
+        row = self._connection.execute(
+            "select coalesce(sum(attempts), 0) from sign_in_code"
+            " where email = %s and created_at > %s",
+            (email, since),
+        ).fetchone()
+        assert row is not None
+        count: int = row[0]
+        return count
+
     # Both lookups lock the row until the request ends, so that two attempts
     # at once cannot both find it unused or with attempts left.
     def latest_for(self, email: str) -> SignInCode | None:

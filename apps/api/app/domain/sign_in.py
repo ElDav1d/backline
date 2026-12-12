@@ -13,6 +13,11 @@ CODE_WINDOW = timedelta(hours=1)
 CODES_PER_ADDRESS = 5
 CODES_PER_ORIGIN = 20
 
+# The cap on wrong attempts, so that nobody guesses a code by asking for new
+# ones, each with its own attempts, day after day.
+ATTEMPTS_WINDOW = timedelta(days=1)
+FAILED_ATTEMPTS_PER_ADDRESS = 10
+
 
 @dataclass(frozen=True)
 class SignInCode:
@@ -36,6 +41,16 @@ def may_ask_for_code(*, for_address: int, from_origin: int) -> bool:
     """Whether one more code may be sent, given how many were asked for in the
     window for the same address and from the same origin."""
     return for_address < CODES_PER_ADDRESS and from_origin < CODES_PER_ORIGIN
+
+
+def attempts_counted_since(now: datetime) -> datetime:
+    return now - ATTEMPTS_WINDOW
+
+
+def may_try_code(*, failed_for_address: int) -> bool:
+    """Whether one more code may be tried, given how many wrong attempts the
+    address made in the window."""
+    return failed_for_address < FAILED_ATTEMPTS_PER_ADDRESS
 
 
 def code_usable(code: SignInCode, now: datetime) -> bool:

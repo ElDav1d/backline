@@ -12,9 +12,11 @@ from app.domain.refusal import Refused
 from app.domain.session import Session
 from app.domain.sign_in import (
     SignInCode,
+    attempts_counted_since,
     code_usable,
     codes_counted_since,
     may_ask_for_code,
+    may_try_code,
     normalize_email,
 )
 
@@ -74,7 +76,16 @@ def confirm_sign_in_code(
 ) -> str:
     """Opens a session when the code is right, and returns its token."""
     now = clock.now()
-    latest = codes.latest_for(normalize_email(email))
+    email = normalize_email(email)
+    # Counted after the latest code is locked, so that two attempts at once
+    # cannot both count below the cap.
+    latest = codes.latest_for(email)
+    if not may_try_code(
+        failed_for_address=codes.count_failed_attempts(
+            email, attempts_counted_since(now)
+        )
+    ):
+        raise Refused("too_many_requests")
     if latest is None or not code_usable(latest, now):
         raise Refused("code_expired")
     if not hmac.compare_digest(latest.code_digest, digest(code)):
