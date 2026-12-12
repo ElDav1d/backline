@@ -159,14 +159,42 @@ const DATABASES =
 const DECIDES_PERMISSION =
   /^(can|may)[A-Z]|^(is|are)(Allowed|Permitted)|^hasPermission/
 
+// The name a key or a property is written with, as a name or as a string.
+function keyName(
+  key: { type: string; name?: string; value?: unknown },
+  computed: boolean,
+): string | null {
+  if (
+    (key.type === 'Identifier' || key.type === 'PrivateIdentifier') &&
+    !computed
+  )
+    return key.name ?? null
+  if (key.type === 'Literal' && typeof key.value === 'string') return key.value
+  return null
+}
+
+function isFunction(node: { type: string } | null | undefined): boolean {
+  return (
+    node?.type === 'ArrowFunctionExpression' ||
+    node?.type === 'FunctionExpression'
+  )
+}
+
 const presentationOnly: Rule.RuleModule = {
   meta: { type: 'problem', schema: [] },
   create(context) {
-    const decides = (name: string, node: Rule.Node) => {
-      if (DECIDES_PERMISSION.test(name))
+    const decides = (name: string | null, node: Rule.Node) => {
+      if (name && DECIDES_PERMISSION.test(name))
         context.report({
           node,
           message: `\`${name}\` decide si alguien puede hacer algo, y eso es del servidor: la API dice qué acciones tiene permitidas quien mira. ${PRESENTS}.`,
+        })
+    }
+    const database = (name: string | null, node: Rule.Node) => {
+      if (name === 'DATABASE_URL')
+        context.report({
+          node,
+          message: `La web no accede a la base de datos: todo dato pasa por la API. ${PRESENTS}.`,
         })
     }
     return {
@@ -184,15 +212,23 @@ const presentationOnly: Rule.RuleModule = {
             message: `La web no tiene acciones de servidor: toda escritura pasa por la API. ${PRESENTS}.`,
           })
       },
+      // `process.env.DATABASE_URL` and `process.env['DATABASE_URL']`.
       MemberExpression(node) {
-        if (
-          node.property.type === 'Identifier' &&
-          node.property.name === 'DATABASE_URL'
-        )
-          context.report({
-            node,
-            message: `La web no accede a la base de datos: todo dato pasa por la API. ${PRESENTS}.`,
-          })
+        database(keyName(node.property, node.computed), node)
+      },
+      Property(node) {
+        const name = keyName(node.key, node.computed)
+        // `const { DATABASE_URL } = process.env`.
+        if (node.parent.type === 'ObjectPattern') database(name, node)
+        // `{ canDelete: () => true }` and `{ canDelete() {} }`.
+        else if (isFunction(node.value)) decides(name, node)
+      },
+      MethodDefinition(node) {
+        decides(keyName(node.key, node.computed), node)
+      },
+      PropertyDefinition(node) {
+        if (isFunction(node.value))
+          decides(keyName(node.key, node.computed), node)
       },
       FunctionDeclaration(node) {
         // `export default function () {}` has no name.
@@ -200,11 +236,7 @@ const presentationOnly: Rule.RuleModule = {
         if (id) decides(id.name, node)
       },
       VariableDeclarator(node) {
-        const init = node.init?.type
-        if (
-          node.id.type === 'Identifier' &&
-          (init === 'ArrowFunctionExpression' || init === 'FunctionExpression')
-        )
+        if (node.id.type === 'Identifier' && isFunction(node.init))
           decides(node.id.name, node)
       },
     }

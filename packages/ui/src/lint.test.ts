@@ -48,6 +48,28 @@ it('rejects a utils file and a helpers folder', async () => {
   expect(inHelpers).toEqual(['no-restricted-syntax'])
 })
 
+it('rejects a util or helper folder and a util file, whatever their case, and lets a helpers file through', async () => {
+  const code = 'export const half = (value: number) => value / 2\n'
+
+  const broken = await Promise.all(
+    [
+      'src/util/size.ts',
+      'src/helper/size.ts',
+      'src/Utils/size.ts',
+      'src/button/util.ts',
+      'src/button/helpers.ts',
+    ].map((path) => rulesBroken(path, code)),
+  )
+
+  expect(broken).toEqual([
+    ['no-restricted-syntax'],
+    ['no-restricted-syntax'],
+    ['no-restricted-syntax'],
+    ['no-restricted-syntax'],
+    [],
+  ])
+})
+
 it('rejects a test that locates by a selector or by a test id', async () => {
   const broken = await rulesBroken(
     'src/button/__tests__/Button.test.tsx',

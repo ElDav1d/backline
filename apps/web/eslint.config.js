@@ -130,7 +130,8 @@ export default defineConfig(
   },
   {
     // Last, so that it wins: the file is wrong whatever it holds.
-    files: ['**/utils.*', '**/utils/**', '**/helpers/**'],
+    // A `helpers` file is let through on purpose.
+    files: ['**/{u,U}til{,s}.*', '**/{u,U}til{,s}/**', '**/{h,H}elper{,s}/**'],
     rules: {
       'no-restricted-syntax': [
         'error',

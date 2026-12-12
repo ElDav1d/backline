@@ -197,6 +197,52 @@ it('rejects a function that decides a permission', async () => {
   expect(broken).toEqual(['backline/presentation-only'])
 })
 
+it('rejects a method or a property that decides a permission', async () => {
+  const broken = await rulesBroken(
+    'src/features/deal/model/deal.ts',
+    'export class Deal {\n  canEdit() {\n    return true\n  }\n}\nexport const actions = { canDelete: () => true }\n',
+  )
+
+  expect(broken).toEqual([
+    'backline/presentation-only',
+    'backline/presentation-only',
+  ])
+})
+
+it('rejects the database address however it is read', async () => {
+  const broken = await rulesBroken(
+    'src/features/deal/data/deal.ts',
+    "const { DATABASE_URL } = process.env\nexport const address = [DATABASE_URL, process.env['DATABASE_URL']]\n",
+  )
+
+  expect(broken).toEqual([
+    'backline/presentation-only',
+    'backline/presentation-only',
+  ])
+})
+
+it('rejects a util or helper folder and a util file, whatever their case, and lets a helpers file through', async () => {
+  const code = 'export const half = (value: number) => value / 2\n'
+
+  const broken = await Promise.all(
+    [
+      'src/shared/util/dates.ts',
+      'src/shared/helper/dates.ts',
+      'src/shared/Utils/dates.ts',
+      'src/shared/lib/util.ts',
+      'src/shared/lib/helpers.ts',
+    ].map((path) => rulesBroken(path, code)),
+  )
+
+  expect(broken).toEqual([
+    ['no-restricted-syntax'],
+    ['no-restricted-syntax'],
+    ['no-restricted-syntax'],
+    ['no-restricted-syntax'],
+    [],
+  ])
+})
+
 it('rejects a utils file', async () => {
   const broken = await rulesBroken(
     'src/shared/lib/utils.ts',
