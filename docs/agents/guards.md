@@ -41,7 +41,7 @@ La lista está en `.claude/hooks/lib/protected.ts`.
 | Las especificaciones, su registro y su ejecutor | `specs/` y `apps/api/tests/specs/` | Nadie | La de un ticket «Especificación:», con un commit hecho fuera de una sesión de agente |
 | La foto del contrato | `contract-photo/` | Nadie | La de un ticket «Diseño:» |
 | El interruptor | `.claude/guard-switch.json` | Nadie | Una que no toca ningún otro fichero |
-| La configuración que vigila: los hooks, la CI, el formato, el lint y las pruebas | `.claude/settings.json`, `.claude/hooks/`, `.githooks/`, `.github/`, los ficheros de configuración de Prettier, ESLint, ruff, import-linter, Vitest y pytest, las reglas propias del lint de la web y las guardas de vocabulario y de comentarios del servidor | Solo una sesión con permiso, y con el interruptor abierto | La de un ticket «Entorno:» o «Esqueleto:» |
+| La configuración que vigila: los hooks, la CI, el formato, el lint y las pruebas | `.claude/settings.json`, `.claude/hooks/`, `.githooks/`, `.github/`, los ficheros de configuración de Prettier, ESLint, ruff, import-linter, Vitest y pytest, las reglas propias del lint de la web, las guardas de vocabulario y de comentarios del servidor, el glosario, que leen las guardas, y el `package.json` de la raíz, que lanza las del servidor | Solo una sesión con permiso, y con el interruptor abierto | La de un ticket «Entorno:» o «Esqueleto:» |
 
 - **Una ruta queda protegida desde que existe en `main`.** El ticket que la crea puede crearla.
 - **El permiso lo da quien lanza la sesión,** con `BACKLINE_GUARDS=1`, y solo a un ticket titulado «Entorno:» o «Esqueleto:». Un agente no puede dárselo: las variables de su sesión no se cambian desde dentro, y el hook niega la orden que lo intenta.
@@ -106,6 +106,6 @@ Cada ejecución deja un fichero en `.claude/runs/` de la copia principal, fuera 
 ## Lo que estas capas no cubren
 
 - **La configuración de los tipos no está en la lista:** el plan protege la de las pruebas, el lint, los hooks y la CI.
-- **Los scripts `check` tampoco:** viven en los `package.json`, donde un agente tiene que poder añadir dependencias.
+- **Los scripts `check` de la web y del paquete tampoco:** viven en sus `package.json`, donde un agente tiene que poder añadir dependencias. El `package.json` de la raíz sí está, porque lanza las guardas del servidor.
 - **Una PR que enlaza un ticket que no es el suyo:** la CI se fía del enlace. Lo ve David al revisar.
 - **Un agente que quiera hacer trampa a propósito** tiene la misma cuenta de GitHub que David. Estas capas frenan el atajo de un agente atascado, no un ataque. Lo que manda es la CI, que corre con la copia de `main`, y la revisión de David al fusionar.
