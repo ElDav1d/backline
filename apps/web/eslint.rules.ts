@@ -284,8 +284,11 @@ const HTTP_SENSE = {
   where: HTTP,
   sense: 'HTTP, en el papel de datos, en `src/shared/api/` y en las pruebas',
 }
-const TECHNICAL: Record<string, { where: RegExp; sense: string } | undefined> =
-  { request: HTTP_SENSE, response: HTTP_SENSE }
+// Keyed by strings: as names, the keys would break the rule they belong to.
+const TECHNICAL = new Map([
+  ['request', HTTP_SENSE],
+  ['response', HTTP_SENSE],
+])
 
 let glossarySynonyms: Map<string, Synonym> | undefined
 
@@ -308,7 +311,7 @@ const vocabulary: Rule.RuleModule = {
         ].find((singular) => synonyms.has(singular))
         const found = forbidden && synonyms.get(forbidden)
         if (!forbidden || !found) continue
-        const technical = TECHNICAL[forbidden]
+        const technical = TECHNICAL.get(forbidden)
         if (technical?.where.test(path)) continue
         const sense = technical
           ? ` Solo vale con su sentido de ${technical.sense}.`

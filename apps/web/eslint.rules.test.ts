@@ -15,8 +15,8 @@ const eslint = new ESLint({
 })
 
 async function rulesBroken(path: string, code: string): Promise<string[]> {
-  const [result] = await eslint.lintText(code, { filePath: path })
-  return (result?.messages ?? []).map(({ ruleId }) => ruleId ?? 'parsing')
+  const [linted] = await eslint.lintText(code, { filePath: path })
+  return (linted?.messages ?? []).map(({ ruleId }) => ruleId ?? 'parsing')
 }
 
 it('rejects a view that imports the data role', async () => {
@@ -286,6 +286,15 @@ it('rejects a synonym that the glossary forbids, in any name or file name', asyn
     'backline/vocabulary',
     'backline/vocabulary',
   ])
+})
+
+it('rejects a synonym that the glossary forbids in a configuration file of the root', async () => {
+  const broken = await rulesBroken(
+    'next.config.ts',
+    'export const concerts: string[] = []\n',
+  )
+
+  expect(broken).toEqual(['backline/vocabulary'])
 })
 
 it('lets a forbidden word keep its technical sense only where the code speaks that technology', async () => {

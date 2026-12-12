@@ -54,3 +54,26 @@ def test_lets_a_technical_word_through_where_the_code_speaks_that_technology() -
     assert in_the_http_adapter == []
     assert len(in_the_domain) == 1
     assert "Solo vale con su sentido de HTTP" in in_the_domain[0]
+
+
+def test_rejects_a_forbidden_synonym_captured_in_a_match_pattern() -> None:
+    source = (
+        "match deal:\n"
+        '    case {"date": booking}:\n'
+        "        pass\n"
+        "    case Deal(date=concert):\n"
+        "        pass\n"
+        "    case [*bookings]:\n"
+        "        pass\n"
+        "    case {**concerts}:\n"
+        "        pass\n"
+    )
+
+    found = offences("app/domain/deal.py", source, SYNONYMS)
+
+    assert sorted(offence.split(": ")[1] for offence in found) == [
+        "`booking`",
+        "`bookings`",
+        "`concert`",
+        "`concerts`",
+    ]

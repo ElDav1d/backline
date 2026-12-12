@@ -69,7 +69,7 @@ export default defineConfig(
   {
     // Every name in the code is the glossary's. The types generated from the
     // contract carry the names of OpenAPI, not ours.
-    files: ['app/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}'],
+    files: ['*.{ts,tsx,js,mjs,cjs}', 'app/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}'],
     ignores: ['src/shared/api/schema.ts'],
     plugins: { backline },
     rules: { 'backline/vocabulary': 'error' },

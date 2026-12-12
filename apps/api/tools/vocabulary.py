@@ -93,6 +93,12 @@ def declared_names(tree: ast.AST) -> list[tuple[str, int]]:
                 names.append((name, node.lineno))
             case ast.TypeVar() | ast.ParamSpec() | ast.TypeVarTuple():
                 names.append((node.name, node.lineno))
+            # The names a `case` captures: `{"a": name}`, `Class(a=name)`,
+            # `[*name]` and `{**name}`.
+            case ast.MatchAs(name=str() as name) | ast.MatchStar(name=str() as name):
+                names.append((name, node.lineno))
+            case ast.MatchMapping(rest=str() as name):
+                names.append((name, node.lineno))
     return names
 
 
