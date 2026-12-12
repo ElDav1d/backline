@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "types:api": "openapi-typescript ../api/openapi.json -o src/shared/api/schema.ts",
-    "check": "prettier --check . && eslint --max-warnings 0 . && openapi-typescript ../api/openapi.json -o src/shared/api/schema.ts --check && tsc --noEmit && vitest run",
+    "check": "prettier --check . && eslint -c eslint.config.js --max-warnings 0 . && openapi-typescript ../api/openapi.json -o src/shared/api/schema.ts --check && tsc --noEmit && vitest run",
     "test": "vitest"
   },
   "dependencies": {

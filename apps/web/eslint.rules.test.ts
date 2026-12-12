@@ -1,6 +1,9 @@
 // @vitest-environment node
 
 import { ESLint } from 'eslint'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import tseslint from 'typescript-eslint'
 import { expect, it } from 'vitest'
 
@@ -169,3 +172,37 @@ it('lets a forbidden word keep its technical sense only where the code speaks th
   expect(inData).toEqual([])
   expect(inModel).toEqual(['backline/vocabulary'])
 })
+
+it('lints with the web configuration in the check, even in a folder that brings its own', () => {
+  const folder = join(import.meta.dirname, 'src/features/lint-probe')
+  const file = join(folder, 'model/probe.ts')
+  const { scripts } = JSON.parse(
+    readFileSync(join(import.meta.dirname, 'package.json'), 'utf8'),
+  ) as { scripts: { check: string } }
+  const command = scripts.check
+    .split('&&')
+    .map((step) => step.trim().split(/\s+/))
+    .find(([tool]) => tool === 'eslint')
+  mkdirSync(join(folder, 'model'), { recursive: true })
+  try {
+    writeFileSync(
+      join(folder, 'eslint.config.mjs'),
+      "export default [{ files: ['**/*.ts'] }]\n",
+    )
+    writeFileSync(
+      file,
+      "import { useState } from 'react'\nexport { useState }\n",
+    )
+
+    const linted = spawnSync(
+      join(import.meta.dirname, 'node_modules/.bin/eslint'),
+      [...(command ?? []).slice(1).filter((arg) => arg !== '.'), file],
+      { cwd: import.meta.dirname, encoding: 'utf8' },
+    )
+
+    expect(linted.stdout).toContain('backline/layers')
+    expect(linted.status).toBe(1)
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+}, 60_000)

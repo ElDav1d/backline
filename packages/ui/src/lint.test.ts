@@ -1,4 +1,6 @@
 import { ESLint } from 'eslint'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import tseslint from 'typescript-eslint'
 import { expect, it } from 'vitest'
@@ -54,3 +56,35 @@ it('rejects a story whose play function locates by a test id', async () => {
 
   expect(broken).toEqual(['no-restricted-properties'])
 })
+
+it('lints with the package configuration in the check, even in a folder that brings its own', () => {
+  const root = join(import.meta.dirname, '..')
+  const folder = join(root, 'src/lint-probe')
+  const file = join(folder, 'probe.ts')
+  const { scripts } = JSON.parse(
+    readFileSync(join(root, 'package.json'), 'utf8'),
+  ) as { scripts: { check: string } }
+  const command = scripts.check
+    .split('&&')
+    .map((step) => step.trim().split(/\s+/))
+    .find(([tool]) => tool === 'eslint')
+  mkdirSync(folder, { recursive: true })
+  try {
+    writeFileSync(
+      join(folder, 'eslint.config.mjs'),
+      "export default [{ files: ['**/*.ts'] }]\n",
+    )
+    writeFileSync(file, "export const probe = () => fetch('/api/health')\n")
+
+    const linted = spawnSync(
+      join(root, 'node_modules/.bin/eslint'),
+      [...(command ?? []).slice(1).filter((arg) => arg !== '.'), file],
+      { cwd: root, encoding: 'utf8' },
+    )
+
+    expect(linted.stdout).toContain('no-restricted-globals')
+    expect(linted.status).toBe(1)
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+}, 60_000)
