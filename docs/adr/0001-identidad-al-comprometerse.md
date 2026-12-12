@@ -17,3 +17,4 @@ Lo decidimos así por dos motivos. Cada paso previo baja la probabilidad de que 
 - La reputación va en los dos sentidos y recae en quien firma: quien alquila, quien organiza y las bandas que comparten la pieza.
 - Quien está identificado puede recibir avisos. Quien no lo está, no, porque no hay por dónde.
 - Cómo se comprueba la identidad, por correo o por teléfono, se decide en la sesión 2b.
+- El miembro que se identifica por una banda que comparte una pieza alquilada no entra en la primera matriz de permisos: por el cartel firma quien organiza. Es una decisión abierta, con su fecha tope en `docs/discovery/05-plan.md`, «Lo que fijó la matriz de permisos».

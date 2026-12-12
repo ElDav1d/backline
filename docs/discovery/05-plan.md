@@ -875,6 +875,31 @@ Los fija Fable sin preguntar. Se concretan en las especificaciones del bloque 5.
 - **El enlace de una hoja no se puede adivinar.** Quien lo tiene entra sin identificarse y dice quién es. Qué puede hacer con él lo fija la matriz de permisos.
 - **Los correos de quienes respondieron y no fueron elegidos se borran** cuando el «se busca» se cierra.
 
+### Lo que fijó la matriz de permisos
+
+Decidido por David el 12 de diciembre, regla a regla, en la sesión del #32. Cada regla es una fila de `specs/permissions.csv` con su porqué. Aquí queda lo que cambia un ticket o deja una decisión abierta.
+
+Lo que cambia en tickets que ya existían:
+
+- **El plazo de reconfirmar lo fija quien organiza.** Es el último momento en que el plan B todavía puede entrar: por ejemplo, antes de que la banda de fuera cargue el vehículo. Lo fija junto con los horarios definitivos. Toca el #74.
+- **Un trato se cancela hasta el día del concierto, incluido.** Lo cancela cualquiera de las dos partes. Si es después del plazo de reconfirmar, consta como tardía: el trato ya guarda quién y cuándo, y no hace falta un campo nuevo. Prohibírselo a quien alquila no haría que apareciera, y la banda se enteraría más tarde. Toca el #78.
+- **Un trato cancelado no lleva resultado.** La cancelación ya guarda, como hecho, quién canceló y con cuánta antelación. Toca el #75.
+- **Quien organiza puede retirar su elección y elegir otra respuesta** hasta que el trato se cierre. El enlace que recibió el primero deja de valer. Pasada la fecha límite ya no elige. Toca el #72.
+- **Un «se busca» publicado se cambia según tenga respuestas.** Sin ellas, todo. Con ellas, solo la fecha límite y el plan B. Y quien organiza puede cerrarlo sin elegir a nadie mientras no haya trato cerrado. Toca el #65.
+- **Quien organiza puede corregir un horario también el día del concierto.** Quien alquila recibe el correo. Toca el #74.
+- **Un «se busca» cerrado o vencido deja de ser público.** Su página ya no se ve, y solo lo sigue viendo quien organiza. Toca el #67 y el #71.
+- **Quien tiene el enlace de la hoja** describe el equipo, dice quién pone cada pieza y dice «nos vale» o «traemos lo nuestro», de cualquier banda. Ve las respuestas, pero no elige. No cambia los datos del concierto.
+
+Decisiones abiertas. Las que hay que resolver antes de que use el producto alguien que no sea David están además en el #137, que es la lista única de todas las del proyecto:
+
+| Decisión | Qué vale hoy | Fecha tope |
+|---|---|---|
+| El firmante por banda en una pieza alquilada compartida, que pide el ADR 0001 | Por el cartel firma solo quien organiza, y sobre él recae el resultado. Añadirlo después es una tabla junto al trato, un quién nuevo en la matriz y un ticket, sin cambiar ninguna fila | Antes de enseñar la reputación, o del primer trato real en el que comparta la pieza una banda que no es la de quien organiza |
+| Que quien responde pueda cambiar o retirar su respuesta, con un enlace secreto | No puede. Una errata se arregla respondiendo otra vez | Sin fecha: depende de lo que enseñe el uso |
+| **Brecha conocida:** el enlace de una hoja no se puede cambiar. Si sale del cartel, porque alguien lo reenvía o lo conserva quien dejó una banda, un desconocido lee la persona de contacto, los nombres declarados y el precio de cada respuesta, y puede editar las piezas, quién pone cada una y los «nos vale» de cualquier banda | No hay forma de cerrarle la puerta: la hoja queda abierta hasta el final. Se acepta mientras el único usuario sea David. El arreglo previsto es una acción «cambiar el enlace», solo de quien organiza: cinco filas en la matriz y un ticket pequeño | Antes de que use el producto un cartel que no sea el de David. Bloquea el lanzamiento a desconocidos |
+| Que quien organiza no pueda alquilar al cartel una pieza suya | Puede responder a su propio «se busca» como cualquiera. El servidor identifica correos, no personas, y responder no exige identificarse: una regla aquí se saltaría con otro correo. Lo frena que el cartel ve la respuesta y que se paga en mano, delante de las bandas | Cuando haya usuarios autenticados en la plataforma, carteles que no se conocen o pagos dentro del producto |
+| Que quien tiene el enlace solo toque lo de su banda | Toca lo de cualquiera, y queda el nombre que declara | Cuando haya usuarios vinculados a una banda |
+
 ## Regla de aprendizaje
 
 ### El front
