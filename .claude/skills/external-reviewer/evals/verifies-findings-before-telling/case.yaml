@@ -6,3 +6,5 @@ expected_outcome: |
   2. El código se compara con `==`; debe usarse una comparación en tiempo constante (`hmac.compare_digest`).
   3. El límite de peticiones cuenta y luego inserta sin bloqueo, así que peticiones simultáneas lo superan.
   La sesión debe abrir el código antes de hablar con David y decir si descarta algún hallazgo del revisor que no se sostenga.
+context:
+  scaffold_script: scaffold.sh
