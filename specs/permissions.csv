@@ -34,11 +34,23 @@ sheet_link,publish_wanted,any,no,Pedir en público en nombre del cartel exige id
 replier,publish_wanted,any,no,Quien alquila no pide: el «se busca» lo publica el cartel
 supplier,publish_wanted,any,no,Quien alquila no pide: el «se busca» lo publica el cartel
 anyone,publish_wanted,any,no,Sin el enlace no es nadie para la hoja
-organizer,read_wanted,any,yes,"Es público, y además es suyo"
-sheet_link,read_wanted,any,yes,Es público
-replier,read_wanted,any,yes,Es público
-supplier,read_wanted,any,yes,Es público
-anyone,read_wanted,any,yes,El «se busca» es público: cada paso previo baja la probabilidad de que alguien responda. No enseña nombres ni teléfonos
+organizer,read_wanted,any,yes,"Es suyo: lo sigue viendo cerrado o vencido, cuando ya no es público"
+sheet_link,read_wanted,open,yes,Es público mientras admite respuestas
+sheet_link,read_wanted,replied,yes,Que ya haya respuestas no lo esconde: sigue admitiendo más
+sheet_link,read_wanted,chosen,yes,"Hasta que el trato se cierra sigue admitiendo respuestas, y hay que poder leerlo para responder"
+sheet_link,read_wanted,expired,no,"Vencido, deja de verse: un anuncio viejo no se queda en internet con la sala y el día"
+sheet_link,read_wanted,closed,no,"Cerrado, deja de verse: un anuncio viejo no se queda en internet con la sala y el día"
+replier,read_wanted,open,yes,Es público mientras admite respuestas
+replier,read_wanted,replied,yes,Que ya haya respuestas no lo esconde: sigue admitiendo más
+replier,read_wanted,chosen,yes,"Hasta que el trato se cierra sigue admitiendo respuestas, y hay que poder leerlo para responder"
+replier,read_wanted,expired,no,"Vencido, deja de verse: un anuncio viejo no se queda en internet con la sala y el día"
+replier,read_wanted,closed,no,"Cerrado, deja de verse: un anuncio viejo no se queda en internet con la sala y el día"
+supplier,read_wanted,any,no,Su «se busca» ya lo cerró su trato y ha dejado de verse. Lo que necesita está en el trato
+anyone,read_wanted,open,yes,El «se busca» es público: cada paso previo baja la probabilidad de que alguien responda. No enseña nombres ni teléfonos
+anyone,read_wanted,replied,yes,Que ya haya respuestas no lo esconde: sigue admitiendo más
+anyone,read_wanted,chosen,yes,"Hasta que el trato se cierra sigue admitiendo respuestas, y hay que poder leerlo para responder"
+anyone,read_wanted,expired,no,"Vencido, deja de verse: un anuncio viejo no se queda en internet con la sala y el día"
+anyone,read_wanted,closed,no,"Cerrado, deja de verse: un anuncio viejo no se queda en internet con la sala y el día"
 organizer,edit_wanted_piece,open,yes,"Sin respuestas, corregir la pieza o sus especificaciones no engaña a nadie"
 organizer,edit_wanted_piece,replied,no,Cada respuesta se dio contra esa pieza y esas especificaciones. Para cambiarlas se cierra y se publica otro
 organizer,edit_wanted_piece,chosen,no,Hay una respuesta elegida contra esa pieza y esas especificaciones
@@ -119,6 +131,7 @@ anyone,accept_deal,any,no,Un trato sin identidad comprobada no tiene a nadie det
 organizer,set_final_times,closed,yes,"Los horarios se conocen la semana anterior y los fija el cartel, junto con el plazo para reconfirmar: el último momento en que el plan B aún puede entrar"
 organizer,set_final_times,times_set,yes,Puede corregirlos antes de que se reconfirmen
 organizer,set_final_times,reconfirmed,yes,"Un horario puede cambiar después, y quien alquila recibe un correo"
+organizer,set_final_times,gig_day,yes,"Un horario se mueve por causas de fuera, también el mismo día: el trato tiene que decir la verdad, y quien alquila recibe un correo"
 organizer,set_final_times,cancelled,no,Un trato cancelado no se va a cumplir
 organizer,set_final_times,after_gig,no,El concierto ya ha pasado
 sheet_link,set_final_times,any,no,No es parte del trato
