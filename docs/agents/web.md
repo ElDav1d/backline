@@ -88,6 +88,15 @@ El código va en inglés, con los nombres de la sección «En el código» de `G
 
 Un sinónimo prohibido lo rechaza el lint, en todo nombre que declara el código y en el de cada fichero y carpeta. `request` y `response` conservan su sentido de HTTP solo en el papel de datos, en `src/shared/api/` y en las pruebas.
 
+## Saltarse una regla
+
+Una regla del lint se salta solo en una línea, con un comentario que la nombra y dice por qué detrás de ` -- `. El lint rechaza el que no nombra la regla o no dice por qué. Vale igual en `packages/ui`.
+
+```ts
+// eslint-disable-next-line no-restricted-globals -- la sonda de salud no pasa por la caché de datos
+void fetch('/api/health')
+```
+
 ## Arrancarla
 
 - **`API_URL=http://localhost:8000 pnpm dev`,** dentro de `apps/web/`, con la API escuchando en esa dirección. Sin `API_URL` la web no arranca.

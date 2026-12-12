@@ -76,6 +76,34 @@ it('rejects a component that calls the network through window or globalThis', as
   ])
 })
 
+it('rejects a comment that turns a rule off without saying why, and lets one that says why through', async () => {
+  const code = (comment: string) =>
+    `export function GigSheetView() {\n  ${comment}\n  void fetch('/api/gig-sheets')\n  return null\n}\n`
+
+  const withoutWhy = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    code('// eslint-disable-next-line no-restricted-globals'),
+  )
+  const withoutRule = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    code('// eslint-disable-next-line -- the probe of the health check'),
+  )
+  const withWhy = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    code(
+      '// eslint-disable-next-line no-restricted-globals -- the probe of the health check',
+    ),
+  )
+
+  expect(withoutWhy).toEqual([
+    '@eslint-community/eslint-comments/require-description',
+  ])
+  expect(withoutRule).toEqual([
+    '@eslint-community/eslint-comments/no-unlimited-disable',
+  ])
+  expect(withWhy).toEqual([])
+})
+
 it('lets the data role call the API', async () => {
   const broken = await rulesBroken(
     'src/features/gig-sheet/data/gig-sheet.ts',

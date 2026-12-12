@@ -38,6 +38,34 @@ it('rejects a component that calls the network through window or globalThis', as
   ])
 })
 
+it('rejects a comment that turns a rule off without saying why, and lets one that says why through', async () => {
+  const code = (comment: string) =>
+    `export function Button() {\n  ${comment}\n  void fetch('/api/health')\n  return null\n}\n`
+
+  const withoutWhy = await rulesBroken(
+    'src/button/Button.tsx',
+    code('// eslint-disable-next-line no-restricted-globals'),
+  )
+  const withoutRule = await rulesBroken(
+    'src/button/Button.tsx',
+    code('// eslint-disable-next-line -- the probe of the health check'),
+  )
+  const withWhy = await rulesBroken(
+    'src/button/Button.tsx',
+    code(
+      '// eslint-disable-next-line no-restricted-globals -- the probe of the health check',
+    ),
+  )
+
+  expect(withoutWhy).toEqual([
+    '@eslint-community/eslint-comments/require-description',
+  ])
+  expect(withoutRule).toEqual([
+    '@eslint-community/eslint-comments/no-unlimited-disable',
+  ])
+  expect(withWhy).toEqual([])
+})
+
 it('rejects a utils file and a helpers folder', async () => {
   const code = 'export const half = (value: number) => value / 2\n'
 

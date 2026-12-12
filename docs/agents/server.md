@@ -38,6 +38,15 @@ El código va en inglés. Cada término del glosario tiene un solo nombre, que e
 
 La CI lo mira en todo nombre que declara el código, y en el de cada fichero y carpeta. `request` y `response` conservan su sentido de HTTP solo en el adaptador HTTP y en las pruebas, y `contract`, el del contrato de la API, solo en `tools/`.
 
+## Saltarse una regla
+
+Una regla del lint o de los tipos se salta solo en una línea, con un comentario que nombra la regla y dice por qué, en otro comentario detrás. La CI rechaza el que no nombra la regla o no dice por qué.
+
+```python
+import fastapi  # noqa: F401  # la prueba necesita el módulo cargado
+value: int = read()  # type: ignore[assignment]  # el tipo de la biblioteca está mal
+```
+
 ## Lo que no se hace
 
 - Un repositorio falso en memoria. Los casos de uso se prueban contra un PostgreSQL de verdad.

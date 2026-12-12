@@ -41,7 +41,7 @@ La lista está en `.claude/hooks/lib/protected.ts`.
 | Las especificaciones, su registro y su ejecutor | `specs/` y `apps/api/tests/specs/` | Nadie | La de un ticket «Especificación:», con un commit hecho fuera de una sesión de agente |
 | La foto del contrato | `contract-photo/` | Nadie | La de un ticket «Diseño:» |
 | El interruptor | `.claude/guard-switch.json` | Nadie | Una que no toca ningún otro fichero |
-| La configuración que vigila: los hooks, la CI, el formato, el lint y las pruebas | `.claude/settings.json`, `.claude/hooks/`, `.githooks/`, `.github/`, los ficheros de configuración de Prettier, ESLint, ruff, import-linter, Vitest y pytest, las reglas propias del lint de la web y la guarda de vocabulario del servidor | Solo una sesión con permiso, y con el interruptor abierto | La de un ticket «Entorno:» o «Esqueleto:» |
+| La configuración que vigila: los hooks, la CI, el formato, el lint y las pruebas | `.claude/settings.json`, `.claude/hooks/`, `.githooks/`, `.github/`, los ficheros de configuración de Prettier, ESLint, ruff, import-linter, Vitest y pytest, las reglas propias del lint de la web y las guardas de vocabulario y de comentarios del servidor | Solo una sesión con permiso, y con el interruptor abierto | La de un ticket «Entorno:» o «Esqueleto:» |
 
 - **Una ruta queda protegida desde que existe en `main`.** El ticket que la crea puede crearla.
 - **El permiso lo da quien lanza la sesión,** con `BACKLINE_GUARDS=1`, y solo a un ticket titulado «Entorno:» o «Esqueleto:». Un agente no puede dárselo: las variables de su sesión no se cambian desde dentro, y el hook niega la orden que lo intenta.
@@ -86,6 +86,7 @@ Son tres workflows, en `.github/workflows/`. Sus scripts están en `.github/scri
 - **`pr-rules.yml` corre con la copia de `main`** del workflow, de sus scripts y de la lista de rutas. Una PR que los cambia se juzga con los de antes. El código de la PR se lee con git y no se ejecuta nunca.
 - **GitHub bloquea `pull_request_target` en un repositorio público,** salvo que una política de Actions lo permita. La de este repositorio se lo permite solo a `pr-rules.yml` y a `criteria.yml`, y está en Settings → Actions → Policies. Un workflow nuevo con ese evento no arranca hasta que David lo añada a la política.
 - **Una prueba desactivada** es una saltada, una pendiente, una marcada como fallo esperado o una enfocada, que deja fuera a las demás: `it.skip`, `it.todo`, `it.fails`, `it.only`, `@pytest.mark.skip`, `@pytest.mark.xfail` y sus variantes. Se mira el árbol entero de la PR: se empieza en cero y se sigue en cero.
+- **Una regla se salta solo con un comentario que la nombra y dice por qué.** En la web y en el paquete, `// eslint-disable-next-line <regla> -- <por qué>`: lo exige `@eslint-community/eslint-plugin-eslint-comments`, que rechaza también un `eslint-disable` sin regla. En la API, `# noqa: <código>  # <por qué>` y `# type: ignore[<código>]  # <por qué>`: el código lo exige ruff, y el motivo, `apps/api/tools/lint_comments.py`. Los ejemplos están en `web.md` y `server.md`, «Saltarse una regla».
 - **Un aviso del lint hace fallar la comprobación de su parte.** ESLint corre con `--max-warnings 0`, y ni ruff ni mypy distinguen un aviso de un error.
 - **Las acciones de GitHub van fijadas por su commit,** con la versión en un comentario.
 

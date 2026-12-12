@@ -62,6 +62,7 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: 'apps/api/ruff.toml', what: 'el lint', guard: true },
   { path: 'apps/api/.importlinter', what: 'el lint', guard: true },
   { path: 'apps/api/tools/vocabulary.py', what: 'el lint', guard: true },
+  { path: 'apps/api/tools/lint_comments.py', what: 'el lint', guard: true },
   { path: 'apps/web/vitest.config.ts', what: 'las pruebas', guard: true },
   { path: 'packages/ui/vitest.config.ts', what: 'las pruebas', guard: true },
   { path: 'apps/api/pytest.ini', what: 'las pruebas', guard: true },

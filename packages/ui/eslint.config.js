@@ -1,3 +1,4 @@
+import comments from '@eslint-community/eslint-plugin-eslint-comments'
 import js from '@eslint/js'
 import { defineConfig } from 'eslint/config'
 import tseslint from 'typescript-eslint'
@@ -33,6 +34,15 @@ export default defineConfig(
       parserOptions: {
         projectService: { allowDefaultProject: ['eslint.config.js'] },
       },
+    },
+  },
+  {
+    // A rule is turned off only by a comment that names it and says why:
+    // `// eslint-disable-next-line <rule> -- <why>`.
+    plugins: { '@eslint-community/eslint-comments': comments },
+    rules: {
+      '@eslint-community/eslint-comments/require-description': 'error',
+      '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
     },
   },
   {
