@@ -5,6 +5,7 @@ import { commit, runScript, type ScriptResult } from './helpers.ts'
 
 const WEB_TEST = 'apps/web/src/features/board/__tests__/Board.test.tsx'
 const API_TEST = 'apps/api/tests/routes/deal/test_cancel_deal.py'
+const END_TO_END_TEST = 'e2e/tests/deal.test.ts'
 
 // The CI reads this file too, so no marker is written here in one piece.
 const dotted = (...names: string[]): string => names.join('.')
@@ -45,6 +46,21 @@ describe('a pull request with a disabled test', () => {
   for (const [description, line] of inTheApi) {
     it(`fails with ${description} in the API`, () => {
       const result = pullRequest({ [API_TEST]: `${line}\n` })
+
+      assert.equal(result.status, 1)
+    })
+  }
+
+  const inTheEndToEndTests: [description: string, line: string][] = [
+    ['a skipped test', `${dotted('test', 'skip')}('opens the deal', async () => {})`],
+    ['a test to fix', `${dotted('test', 'fixme')}('opens the deal', async () => {})`],
+    ['a suite to fix', `${dotted('test', 'describe', 'fixme')}('the deal', () => {})`],
+    ['a test expected to fail', `${dotted('test', 'fail')}('opens the deal', async () => {})`],
+    ['a test that marks itself to fix', `  ${dotted('test', 'fixme')}()`],
+  ]
+  for (const [description, line] of inTheEndToEndTests) {
+    it(`fails with ${description} in the end-to-end tests`, () => {
+      const result = pullRequest({ [END_TO_END_TEST]: `${line}\n` })
 
       assert.equal(result.status, 1)
     })
