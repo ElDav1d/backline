@@ -93,3 +93,23 @@ def test_keeps_its_rules_when_a_setup_cfg_brings_others(tmp_path: Path) -> None:
 
     assert "El dominio no conoce el framework ni la base de datos" in output
     assert "app.domain.rule -> fastapi" in output
+
+
+def test_rejects_an_application_that_imports_the_database_driver(
+    tmp_path: Path,
+) -> None:
+    output = lint_imports_with(
+        tmp_path, "app/application/use_case.py", "import psycopg  # noqa: F401\n"
+    )
+
+    assert "La aplicación solo conoce el dominio y los puertos" in output
+    assert "app.application.use_case -> psycopg" in output
+
+
+def test_rejects_a_domain_that_imports_any_dependency(tmp_path: Path) -> None:
+    output = lint_imports_with(
+        tmp_path, "app/domain/rule.py", "import pydantic_core  # noqa: F401\n"
+    )
+
+    assert "El dominio no conoce el framework ni la base de datos" in output
+    assert "app.domain.rule -> pydantic_core" in output
