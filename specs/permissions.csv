@@ -78,7 +78,11 @@ sheet_link,close_wanted,any,no,Retirar una petición pública del cartel exige i
 replier,close_wanted,any,no,"Si ya no le interesa, le basta con no aceptar el trato"
 supplier,close_wanted,any,no,Su «se busca» ya lo cerró su trato
 anyone,close_wanted,any,no,"Puede leerlo y responder, no cerrarlo"
-organizer,reply,any,no,El cartel no alquila: busca y cierra el trato
+organizer,reply,open,yes,"Responder no exige identificarse, así que el servidor no puede impedírselo: le bastaría con cerrar la sesión. Lo frena que el cartel ve la respuesta y que se paga en mano. Se revisa cuando haya usuarios autenticados en la plataforma"
+organizer,reply,replied,yes,Como cualquiera: que ya haya respuestas no lo cierra
+organizer,reply,chosen,yes,Como cualquiera: hasta que el trato se cierra sigue admitiendo respuestas
+organizer,reply,expired,no,Pasada la fecha límite ya ha entrado el plan B
+organizer,reply,closed,no,"Cerrado, deja de admitir respuestas"
 sheet_link,reply,open,yes,La ruta es pública y no mira el enlace de la hoja: responde como cualquiera
 sheet_link,reply,expired,no,Pasada la fecha límite ya ha entrado el plan B
 sheet_link,reply,closed,no,"Cerrado, deja de admitir respuestas"
