@@ -8,6 +8,10 @@ from app.domain.sign_in import SignInCode
 
 COLUMNS = "id, email, code_digest, created_at, attempts, used_at"
 
+# The two spaces of keys of the locks on counting codes.
+ADDRESS_LOCKS = 1
+ORIGIN_LOCKS = 2
+
 
 class PostgresSignInCodeRepository:
     def __init__(self, connection: Connection[Any]) -> None:
@@ -28,6 +32,14 @@ class PostgresSignInCodeRepository:
             " values (%s, %s, %s, %s, %s)",
             (email, origin, code_digest, link_digest, created_at),
         )
+
+    def lock_counts(self, *, email: str, origin: str) -> None:
+        # Always the address before the origin, so that two requests never
+        # each hold the lock that the other is waiting for.
+        for space, value in ((ADDRESS_LOCKS, email), (ORIGIN_LOCKS, origin)):
+            self._connection.execute(
+                "select pg_advisory_xact_lock(%s, hashtext(%s))", (space, value)
+            )
 
     def count_for_address(self, email: str, since: datetime) -> int:
         return self._count("email", email, since)

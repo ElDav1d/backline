@@ -33,6 +33,8 @@ def start_sign_in(
     email = normalize_email(email)
     now = clock.now()
     since = codes_counted_since(now)
+    # Two requests at once would otherwise both count below the cap.
+    codes.lock_counts(email=email, origin=origin)
     if not may_ask_for_code(
         for_address=codes.count_for_address(email, since),
         from_origin=codes.count_from_origin(origin, since),
