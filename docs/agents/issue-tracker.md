@@ -19,6 +19,13 @@ El repositorio se deduce de `git remote -v`; `gh` lo hace solo dentro de un clon
 
 Los issues se crean solo en este repositorio. Antes del primer `gh issue create` de una sesión, comprueba el destino con `gh repo view --json nameWithOwner`.
 
+## Lo que hay que resolver antes de abrir el producto
+
+El ticket #137 es la lista única de lo que hay que resolver antes de que use el producto alguien que no sea David.
+
+- **Si dejas una decisión abierta o una brecha conocida con esa fecha tope,** añade su línea al #137 en el mismo cambio, con el sitio donde está razonada.
+- **Si resuelves una,** márcala allí.
+
 ## Las PR no son una vía de entrada de peticiones
 
 **PR como vía de peticiones: no.**

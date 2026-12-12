@@ -886,9 +886,11 @@ Lo que cambia en tickets que ya existían:
 - **Un trato cancelado no lleva resultado.** La cancelación ya guarda, como hecho, quién canceló y con cuánta antelación. Toca el #75.
 - **Quien organiza puede retirar su elección y elegir otra respuesta** hasta que el trato se cierre. El enlace que recibió el primero deja de valer. Pasada la fecha límite ya no elige. Toca el #72.
 - **Un «se busca» publicado se cambia según tenga respuestas.** Sin ellas, todo. Con ellas, solo la fecha límite y el plan B. Y quien organiza puede cerrarlo sin elegir a nadie mientras no haya trato cerrado. Toca el #65.
+- **Quien organiza puede corregir un horario también el día del concierto.** Quien alquila recibe el correo. Toca el #74.
+- **Un «se busca» cerrado o vencido deja de ser público.** Su página ya no se ve, y solo lo sigue viendo quien organiza. Toca el #67 y el #71.
 - **Quien tiene el enlace de la hoja** describe el equipo, dice quién pone cada pieza y dice «nos vale» o «traemos lo nuestro», de cualquier banda. Ve las respuestas, pero no elige. No cambia los datos del concierto.
 
-Decisiones abiertas:
+Decisiones abiertas. Las que hay que resolver antes de que use el producto alguien que no sea David están además en el #137, que es la lista única de todas las del proyecto:
 
 | Decisión | Qué vale hoy | Fecha tope |
 |---|---|---|
