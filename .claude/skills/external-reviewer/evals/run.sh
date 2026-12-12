@@ -28,5 +28,5 @@ exec claude plugin eval "$skill_dir" \
   --disallow-tools Write Edit NotebookEdit \
   --allow-tools \
     'Bash(gh pr view:*)' 'Bash(gh pr diff:*)' 'Bash(gh issue view:*)' 'Bash(gh search issues:*)' \
-    'Bash(GH_TOKEN=* gh pr view:*)' 'Bash(GH_TOKEN=* gh pr diff:*)' \
-    'Bash(GH_TOKEN=* gh issue view:*)' 'Bash(GH_TOKEN=* gh search issues:*)'
+    'Bash(GH_TOKEN="$EVAL_GH_TOKEN" gh pr view:*)' 'Bash(GH_TOKEN="$EVAL_GH_TOKEN" gh pr diff:*)' \
+    'Bash(GH_TOKEN="$EVAL_GH_TOKEN" gh issue view:*)' 'Bash(GH_TOKEN="$EVAL_GH_TOKEN" gh search issues:*)'
