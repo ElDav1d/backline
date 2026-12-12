@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { workingCopy } from '../../../.claude/hooks/test/helpers.ts'
 import { commit, runScript } from './helpers.ts'
 
-const EVERY_PART = ['web', 'ui', 'api', 'guards']
+const EVERY_PART = ['web', 'ui', 'api', 'guards', 'e2e']
 
 function partsTouchedBy(path: string): string[] {
   const root = workingCopy()
@@ -21,7 +21,8 @@ describe('the parts whose checks the CI runs for a pull request', () => {
     ['only the UI package when it touches the contract photo', 'contract-photo/button/button.md', ['ui']],
     ['only the API when it touches the specifications, which its tests read', 'specs/permissions.csv', ['api']],
     ['only the guards when it touches a hook', '.claude/hooks/stop.ts', ['guards']],
-    ['the web and the UI package when it touches the format', '.prettierrc.json', ['web', 'ui']],
+    ['only the end-to-end tests when it touches them', 'e2e/tests/example.test.ts', ['e2e']],
+    ['the web, the UI package and the end-to-end tests when it touches the format', '.prettierrc.json', ['web', 'ui', 'e2e']],
     ['every part when it touches the dependencies', 'pnpm-lock.yaml', EVERY_PART],
     ['every part when it touches the CI', '.github/workflows/ci.yml', EVERY_PART],
     ['none when it touches only the documents', 'docs/notes.md', []],

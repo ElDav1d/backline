@@ -43,6 +43,57 @@ El código va en inglés. Cada término del glosario tiene un solo nombre, que e
 - Un nombre, un teléfono o un correo en una respuesta pública, en un registro o en la tabla de eventos.
 - Una regla de negocio dentro de una ruta o de un repositorio.
 
+## Arrancarla en local
+
+Con Docker en marcha, desde `apps/api/`:
+
+```sh
+docker compose up -d --wait
+docker compose exec postgres createdb -U postgres backline   # solo la primera vez
+export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/backline
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload
+```
+
+- **La API queda en `http://localhost:8000`.** La web la encuentra con `API_URL=http://localhost:8000 pnpm --filter web dev`, desde la raíz.
+- **El servidor HTTP es Uvicorn,** declarado entre las dependencias de la API. En Render arranca igual, dentro de la imagen de `apps/api/Dockerfile`.
+
+## El despliegue
+
+La web va en Vercel, la API en Render y la base de datos en Neon, todo en planes gratuitos. Lo decidió el plan, en «Dónde se despliega».
+
+- **Cada fusión en `main` despliega,** con `.github/workflows/deploy.yml`, en este orden: aplica las migraciones, despliega la API y espera a que esté viva, construye la web y la sube. Después, las pruebas de extremo a extremo de `e2e/` despiertan la API a través de la web y abren la página pública y la pantalla de ejemplo sobre lo desplegado.
+- **Ni Render ni Vercel despliegan por su cuenta al ver un push.** Lo apagan `render.yaml` y `apps/web/vercel.json`. Así la CI sabe qué versión está viva.
+- **Las migraciones se aplican antes de desplegar la API.** Mientras se despliega, la versión anterior sigue sirviendo con la base de datos ya migrada.
+- **La web se construye después de la API** porque, al construirla, Next.js pinta las páginas públicas pidiendo sus datos a la API.
+
+### Los secretos
+
+Ninguno está en el repositorio. Un agente no los lee ni los escribe: los pone David. Los de la CI están en el entorno `production` de Actions, que solo puede usar `main`: un workflow que corre en una PR no los ve.
+
+| Nombre | Dónde vive | Para qué |
+|---|---|---|
+| `DATABASE_URL` | Render, en el grupo de variables `backline-api` | La conexión directa a Neon, sin pooling |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` y `SMTP_PASSWORD` | Render, en el grupo `backline-api` | El correo que envía la API |
+| `API_URL` | Vercel, en las variables del entorno de producción | Dónde está la API. No es secreta |
+| `DATABASE_URL` | La CI, en los secretos del entorno `production` | Aplicar las migraciones. Es la misma que la de Render: si cambia, se cambia en los dos sitios |
+| `RENDER_API_KEY` | La CI, en los secretos del entorno `production` | Lanzar el despliegue de la API y esperarlo |
+| `RENDER_SERVICE_ID` | La CI, en los secretos del entorno `production` | Qué servicio de Render se despliega. Empieza por `srv-` |
+| `VERCEL_TOKEN` | La CI, en los secretos del entorno `production` | Desplegar la web |
+| `VERCEL_ORG_ID` y `VERCEL_PROJECT_ID` | La CI, en los secretos del entorno `production` | Qué proyecto de Vercel se despliega |
+| `WEB_URL` | La CI, en las variables del entorno `production` | El dominio de producción de la web, contra el que corren las pruebas de extremo a extremo. No es secreta |
+
+### Si falla
+
+Si falla cualquier paso, o la prueba de después, `main` queda en rojo. No se fusiona nada más hasta que vuelva a verde, salvo el arreglo.
+
+- **Si el fallo fue pasajero,** como un despertar de la API más lento de lo normal, basta con volver a lanzar el workflow desde Actions.
+- **Para volver a la versión anterior,** David lo hace en los paneles, sin esperar a la CI:
+  - **La web:** en Vercel, Deployments, el despliegue de producción anterior, Instant Rollback. En el plan gratuito solo se vuelve al inmediatamente anterior. Desde ese momento Vercel no da el dominio de producción a los despliegues nuevos: cuando el arreglo esté desplegado, se promociona con Promote.
+  - **La API:** en Render, Deploys, el despliegue anterior, Rollback. En el plan gratuito solo se vuelve a uno de los dos anteriores.
+  - **Las migraciones no vuelven solas.** Si la versión rota traía una que la anterior no soporta, David la baja desde `apps/api/` en `main`, con la `DATABASE_URL` de Neon: `uv run alembic downgrade -1`.
+- **Después, el arreglo:** una PR que lo corrige o que revierte la fusión con `git revert -m 1 <commit de la fusión>`. Al fusionarla se despliega de nuevo, y `main` vuelve a verde cuando pasa la prueba. Si la reversión quita una migración, se baja antes de fusionarla: si no, el paso de las migraciones falla, porque la base de datos está en una versión que el código ya no tiene.
+
 ## Si algo no encaja
 
 Si un ticket parece pedir algo que contradice esta guía o un ADR, no lo resuelvas por tu cuenta. Déjalo comentado en el ticket y ponle la etiqueta `agent-stuck`.

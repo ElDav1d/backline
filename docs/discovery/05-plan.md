@@ -1361,7 +1361,7 @@ Lo que comprueba la CI en cada PR:
 | Servidor | Formato y lint. Tipos. La regla de importación entre zonas. Pruebas unitarias y de integración contra PostgreSQL. El ensayo de cada migración, de ida y de vuelta. Las especificaciones ejecutables. Los mutantes del módulo de permisos, si la PR lo toca |
 | Las dos | Que el contrato OpenAPI guardado es el que genera el código, y los tipos de la web, los que salen de él. Los sinónimos prohibidos del glosario. Que nadie ha tocado una carpeta protegida fuera de su tipo de PR. Que ninguna prueba se ha desactivado |
 
-- **El tope de peso del JavaScript** se fija al medir el esqueleto desplegado. Hoy no hay cifra.
+- **El tope de peso del JavaScript** se fija al medir el esqueleto desplegado. El punto de partida, medido el 12 de diciembre en el #38: la página pública de ejemplo, `/ejemplo`, carga 5 ficheros de JavaScript, que pesan 134 KB comprimidos con gzip y 450 KB sin comprimir. La pantalla de ejemplo con sesión carga 7, con 147 KB y 489 KB. Medido con la compilación de producción servida en local por `next start`, que comprime con gzip, sumando lo que el navegador recibe de cada fichero de JavaScript. Sin medir: lo desplegado en Vercel, que comprime con Brotli y debería pesar algo menos.
 - **No hay avisos tolerados:** el lint empieza en cero y se queda en cero. En un repositorio nuevo no hace falta la regla del repositorio anterior, que solo impedía empeorar.
 - **Lo que tarda la CI en el repositorio vacío,** como punto de comparación. Medido el 10 de diciembre en la PR #108, que toca las cuatro partes, en su primera ejecución y sin nada en caché: 48 segundos de principio a fin. Cada parte tiene entonces una sola prueba, y las salvaguardas, 123. La API aún no levanta PostgreSQL.
 

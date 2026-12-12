@@ -9,11 +9,12 @@
   },
   "scripts": {
     "prepare": "sh .githooks/install",
-    "check": "pnpm check:web && pnpm check:ui && pnpm check:api && pnpm check:guards",
+    "check": "pnpm check:web && pnpm check:ui && pnpm check:api && pnpm check:guards && pnpm check:e2e",
     "check:web": "pnpm --filter web check",
     "check:ui": "pnpm --filter ui check",
     "check:api": "cd apps/api && uv run ruff format --check && uv run ruff check && uv run mypy && uv run python -m tools.contract --check && docker compose up -d --wait && uv run pytest && uv run python -m tools.migrations",
     "check:guards": "tsc --noEmit && node --test \".claude/hooks/test/*.test.ts\" \".github/scripts/test/*.test.ts\" \"scripts/agents/test/*.test.ts\"",
+    "check:e2e": "pnpm --filter e2e check",
     "contract:api": "cd apps/api && uv run python -m tools.contract && pnpm --filter web types:api",
     "agents:launch": "node scripts/agents/launch.ts",
     "agents:summary": "node scripts/agents/summary.ts"

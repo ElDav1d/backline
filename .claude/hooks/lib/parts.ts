@@ -51,6 +51,9 @@ export const PARTS: Part[] = [
       ...SHARED,
     ],
   },
+  // The tests of the deployed system. They run after each deploy: in a pull
+  // request, only their format and their types are checked.
+  { name: 'e2e', paths: ['e2e/', ...FORMAT, ...SHARED] },
 ]
 
 export function touchedParts(files: string[]): Part[] {

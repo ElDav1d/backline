@@ -61,6 +61,7 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: 'apps/api/ruff.toml', what: 'el lint', guard: true },
   { path: 'apps/web/vitest.config.ts', what: 'las pruebas', guard: true },
   { path: 'packages/ui/vitest.config.ts', what: 'las pruebas', guard: true },
+  { path: 'e2e/playwright.config.ts', what: 'las pruebas', guard: true },
   { path: 'apps/api/pytest.ini', what: 'las pruebas', guard: true },
   { path: 'apps/api/tests/conftest.py', what: 'las pruebas', guard: true },
 ]
