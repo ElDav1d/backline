@@ -1486,7 +1486,7 @@ En todo momento hay trabajo de fondo que no depende del primer plano, salvo la m
 
 ### Los tickets de agente
 
-Son 40. «PP» quiere decir que se hace en primer plano. «∥» quiere decir que puede ir en paralelo con los de su grupo.
+Son 43. «PP» quiere decir que se hace en primer plano. «∥» quiere decir que puede ir en paralelo con los de su grupo.
 
 El entorno:
 
@@ -1502,6 +1502,9 @@ El entorno:
 | E8 | Guardas de arquitectura y de vocabulario | La CI rechaza una importación entre capas que no toca, un fichero `utils`, una prueba que no localiza por rol y un sinónimo prohibido del glosario | S1, S2, D7 |
 | E9 | Mutantes: los permisos en la PR, el dominio de noche | Una PR que toca los permisos pasa sus mutantes. Una pasada nocturna abre un ticket si sobrevive uno nuevo | I3 |
 | E10 | Guardas de las pruebas del servidor | La CI rechaza una prueba del servidor que se salta sus convenciones, clasifica cada migración y comprueba su vuelta atrás, y etiqueta la PR que cambia el contrato | S1, E5 |
+| E11 | Guardas de las pruebas de la web | La CI rechaza una prueba de la web que se salta una regla de su guía que un programa puede ver | E8 |
+| E12 | Guarda de solo tokens en el CSS | La CI rechaza un color, un espacio o un tamaño escrito a mano en el CSS de la web y del paquete de componentes UI | E8 |
+| E13 | El registro de una ejecución se escribe de una sola vez | Nadie lee el registro de una ejecución a medio escribir: ni el lanzador, ni el resumen, ni sus pruebas | E4 |
 
 El esqueleto desplegado:
 
@@ -1623,7 +1626,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 
 | Grupo | Identificador del plan y número de issue |
 |---|---|
-| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56, E10 #94 |
+| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56, E10 #94, E11 #139, E12 #140, E13 #142 |
 | Esqueleto | S1 #21, S2 #28, S3 #22, S4 #38, S5 #43 |
 | Componentes UI | Sin tickets: se cerraron el 8 de diciembre. B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
 | Identidad y permisos | I1 #29, I2 #59, I3 #55 |
@@ -1764,3 +1767,9 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 108 | ¿Cuánto espacio entre palabras e interlineado lleva la voz de trabajo? La abrió David al ver la propuesta de texto en la sesión de diseño 1 (#20): en Atkinson le parecían exagerados, «especialmente en los cuerpos más grandes y en los pesos altos», con la información dispersa. Medido: el espacio de la fuente es de 0,28 em, el más ancho en proporción a sus letras de las seis fuentes medidas. Se compararon tres ajustes, dibujados a 320 px y con el texto al 200 %: el de entonces (0,28 em; interlineado 1,5 en el texto y 1,2 en los títulos), uno medio (0,25 em en el texto y 0,23 em en negrita y títulos; 1,4 y 1,15) y uno fuerte (0,23 em y 0,20 em; 1,3 y 1,05) | Una mezcla: 0,25 em e interlineado 1,4 en el texto; 0,20 em en negrita y en los títulos; interlineado 1,1 en los títulos, y no 1,05, para que una mayúscula con tilde no toque la línea de arriba. Se aparta del criterio 1.4.8 de WCAG, de nivel AAA, que pide 1,5 dentro del párrafo y que no está entre los criterios de la dirección visual | «La mezcla». El espacio entre palabras va en dos tokens y se aplica con CSS |
 | 109 | ¿Qué tamaños y qué espacios llevan el texto y la estructura de página? Es la ficha que la pregunta 106 puso en la sesión de diseño 1 (#20) | Cinco estilos: título de página a 28 px, título de sección a 22 px, texto y texto fuerte a 18 px, y ciudad, en la voz de las ciudades, a 40 px. Ningún tamaño por debajo de 18 px: si la sesión 2 necesita un rótulo menor, se añade allí. La estructura: 16 px de margen a los lados, 32 px entre bloques y 12 px entre un título y su texto. Y una regla que salió al dibujarla con el texto al 200 %: una cifra y su unidad no se separan al partir la línea | «Ok», el 11 de diciembre, con el ajuste de la pregunta 108 |
 | 110 | ¿Cómo se ve el botón deshabilitado? Salió al cerrar la sesión de diseño 1 (#20): una revisión de accesibilidad de las fichas avisó de que el borde discontinuo, con el rótulo a contraste completo, era una diferencia débil al sol | El borde discontinuo y el rótulo en tinta, a contraste completo, para no bajar de 7:1 en ningún texto | «Sí, deshabilitado es flojo; prefiero un ink al 50 % y el borde continuo». La tinta al 50 % da el mismo valor en los dos temas, `#85878A`. Contra el fondo está a 3,32:1 de día y a 4,93:1 de noche: es la única excepción al mínimo de 7:1 en el texto, y WCAG no le pide contraste a un control inactivo. Es también la única mezcla que pasa de 3:1 contra el fondo y contra la tinta en los dos temas. El porqué de un botón deshabilitado va siempre en un texto junto a él, a contraste completo |
+| 111 | ¿Se puede apagar una guarda con un comentario en el código? Salió en la revisión externa de la PR #124: hoy un `eslint-disable` sin motivo apaga cualquier regla y nada lo ve | Hay tres salidas: prohibirlos, exigir un motivo o dejarlo como está | «Exigir un motivo». La CI rechaza el comentario que apaga una regla sin decir por qué, en la web, en el paquete de componentes UI y en la API. Lo construye el #31 |
+| 112 | ¿Entran `GLOSSARY.md` y el `package.json` de la raíz en las rutas protegidas? Salió en la revisión externa de la PR #124: las guardas leen el glosario, y el `package.json` lanza las del servidor | Sí. Proteger no impide cambiarlos: solo los cambia David, o un ticket de entorno o de esqueleto. A cambio, un agente no puede apagar una guarda quitando la palabra del glosario o la orden del `package.json` | Primero, «deberían ser susceptibles de modificación, hay que pensarlo más a fondo». Explicado qué cambia, «OK, protégelos». Lo construye el #31 |
+| 113 | ¿Qué se hace con `event`, `item` y `result`? El glosario los prohíbe sin matices, y son palabras corrientes en el código de interfaz. Salió en la revisión externa de la PR #124 | `event` tiene un sentido técnico, el evento de la interfaz, como `request` y `response`: se permite en la web, salvo en `model/`, `data/` y `src/shared/api/`, y en todo el paquete de componentes UI. `item` y `result` siguen prohibidos: se sustituyen sin esfuerzo | «Tu recomendación». Lo construye el #31. Lo que hace el #81 con sus eventos se decide antes de que empiece |
+| 114 | ¿Se acepta `contract`, que el glosario prohíbe, con el sentido de «contrato de la API»? Salió en la revisión externa de la PR #124: el agente del #31 lo permitió por su cuenta | Sí, solo en `apps/api/tools/`, donde vive el guion del contrato | «OK» |
+| 115 | ¿Qué se hace con lo que el #31 dejaba abierto: la guarda de solo tokens en el CSS, las guardas de las pruebas de la web y el SQL dentro de textos? Salió en la revisión externa de la PR #124 | Un ticket para cada guarda. El SQL se descarta: un nombre prohibido en una tabla casi siempre va con su clase, y esa sí se comprueba | «OK a tu recomendación». Las guardas de las pruebas de la web son E11, el #139. La de los tokens es E12, el #140 |
+| 116 | ¿Se arregla en la PR #124 la prueba del lanzador que falla a veces? El agente del #31 vio que `launch.test.ts` falló 2 de 13 veces, porque lee el registro de una ejecución mientras se escribe | No: el #31 no lo pide, y mezclaría un arreglo ajeno con las guardas. Va en un ticket propio, que se puede hacer en la nube | «OK, ticket». Es E13, el #142 |
