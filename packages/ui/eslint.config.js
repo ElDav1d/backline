@@ -20,6 +20,11 @@ const SELECTORS = [
   'findAllByTestId',
 ]
 
+// What calls the network, as a global or through `window` and `globalThis`.
+const NETWORK = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource']
+const CALLS_THE_NETWORK =
+  'Un componente UI no llama a la red: lo recibe todo por propiedades. docs/agents/web.md, «Las reglas».'
+
 export default defineConfig(
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
@@ -52,12 +57,16 @@ export default defineConfig(
     rules: {
       'no-restricted-globals': [
         'error',
-        ...['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].map(
-          (name) => ({
-            name,
-            message:
-              'Un componente UI no llama a la red: lo recibe todo por propiedades. docs/agents/web.md, «Las reglas».',
-          }),
+        ...NETWORK.map((name) => ({ name, message: CALLS_THE_NETWORK })),
+      ],
+      'no-restricted-properties': [
+        'error',
+        ...['window', 'globalThis'].flatMap((object) =>
+          NETWORK.map((property) => ({
+            object,
+            property,
+            message: CALLS_THE_NETWORK,
+          })),
         ),
       ],
     },

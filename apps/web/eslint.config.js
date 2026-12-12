@@ -21,6 +21,11 @@ const SELECTORS = [
   'findAllByTestId',
 ]
 
+// What calls the network, as a global or through `window` and `globalThis`.
+const NETWORK = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource']
+const CALLS_THE_NETWORK =
+  'Solo el papel de datos llama a la API. docs/agents/web.md, «Los cuatro papeles de un recorrido».'
+
 export default defineConfig(
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
@@ -77,12 +82,16 @@ export default defineConfig(
     rules: {
       'no-restricted-globals': [
         'error',
-        ...['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].map(
-          (name) => ({
-            name,
-            message:
-              'Solo el papel de datos llama a la API. docs/agents/web.md, «Los cuatro papeles de un recorrido».',
-          }),
+        ...NETWORK.map((name) => ({ name, message: CALLS_THE_NETWORK })),
+      ],
+      'no-restricted-properties': [
+        'error',
+        ...['window', 'globalThis'].flatMap((object) =>
+          NETWORK.map((property) => ({
+            object,
+            property,
+            message: CALLS_THE_NETWORK,
+          })),
         ),
       ],
     },

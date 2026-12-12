@@ -26,6 +26,18 @@ it('rejects a component that calls the network on its own', async () => {
   expect(broken).toEqual(['no-restricted-globals'])
 })
 
+it('rejects a component that calls the network through window or globalThis', async () => {
+  const broken = await rulesBroken(
+    'src/button/Button.tsx',
+    "export function Button() {\n  void globalThis.fetch('/api/health')\n  void window.fetch('/api/health')\n  return null\n}\n",
+  )
+
+  expect(broken).toEqual([
+    'no-restricted-properties',
+    'no-restricted-properties',
+  ])
+})
+
 it('rejects a utils file and a helpers folder', async () => {
   const code = 'export const half = (value: number) => value / 2\n'
 

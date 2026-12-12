@@ -64,6 +64,18 @@ it('rejects a component that calls the network on its own', async () => {
   expect(broken).toEqual(['no-restricted-globals'])
 })
 
+it('rejects a component that calls the network through window or globalThis', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    "export function GigSheetView() {\n  void globalThis.fetch('/api/gig-sheets')\n  void window.fetch('/api/gig-sheets')\n  return null\n}\n",
+  )
+
+  expect(broken).toEqual([
+    'no-restricted-properties',
+    'no-restricted-properties',
+  ])
+})
+
 it('lets the data role call the API', async () => {
   const broken = await rulesBroken(
     'src/features/gig-sheet/data/gig-sheet.ts',
