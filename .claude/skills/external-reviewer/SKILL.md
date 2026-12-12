@@ -1,5 +1,5 @@
 ---
-name: revision-externa
+name: external-reviewer
 description: Revisión de una PR por un experto externo, sin el contexto de la sesión que la pide ni de la que la escribió, y su resultado convertido en trabajo. Úsala cuando David pida «una revisión externa», «una code review de un experto» o «que alguien de fuera revise la PR N», sobre todo si la PR toca un lado que David no domina.
 disable-model-invocation: true
 ---
