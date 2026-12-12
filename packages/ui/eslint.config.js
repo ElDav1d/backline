@@ -2,6 +2,8 @@ import comments from '@eslint-community/eslint-plugin-eslint-comments'
 import js from '@eslint/js'
 import { defineConfig } from 'eslint/config'
 import tseslint from 'typescript-eslint'
+// eslint-disable-next-line no-restricted-imports -- the package names things with the glossary's rule, which lives in the web
+import { backline } from '../../apps/web/eslint.rules.ts'
 
 // What a test may not locate an element by: a selector or a test id. It
 // locates by role and accessible name.
@@ -60,6 +62,11 @@ export default defineConfig(
         },
       ],
     },
+  },
+  {
+    // Every name in the code is the glossary's.
+    plugins: { backline },
+    rules: { 'backline/vocabulary': 'error' },
   },
   {
     // A UI component knows nothing of the data: it never calls the network.

@@ -36,9 +36,18 @@ export const PARTS: Part[] = [
     ],
   },
   // Its tokens and the states of its stories are checked against the photo.
+  // Its lint names things with the web's vocabulary rule, which reads the
+  // glossary.
   {
     name: 'ui',
-    paths: ['packages/ui/', 'contract-photo/', ...FORMAT, ...SHARED],
+    paths: [
+      'packages/ui/',
+      'contract-photo/',
+      GLOSSARY,
+      'apps/web/eslint.rules.ts',
+      ...FORMAT,
+      ...SHARED,
+    ],
   },
   // The specifications are tables that the API's tests read, and its check
   // reads the names that the glossary forbids.

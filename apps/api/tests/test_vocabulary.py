@@ -77,3 +77,14 @@ def test_rejects_a_forbidden_synonym_captured_in_a_match_pattern() -> None:
         "`concert`",
         "`concerts`",
     ]
+
+
+def test_rejects_the_interface_word_anywhere_in_the_server() -> None:
+    source = "def saved(event: str) -> None:\n    pass\n"
+
+    in_the_http_adapter = offences("app/adapters/http/gig.py", source, SYNONYMS)
+    in_the_domain = offences("app/domain/gig.py", source, SYNONYMS)
+
+    assert len(in_the_http_adapter) == 1
+    assert len(in_the_domain) == 1
+    assert "`event` es un sinónimo prohibido de Concierto" in in_the_domain[0]

@@ -341,6 +341,38 @@ it('lets a forbidden word keep its technical sense only where the code speaks th
   expect(inModel).toEqual(['backline/vocabulary'])
 })
 
+it('lets the event of the interface through in a view and in the helpers of a test', async () => {
+  const inView = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    'export function GigSheetView({ onSave }: { onSave: () => void }) {\n  return <button onClick={(event) => { event.preventDefault(); onSave() }} />\n}\n',
+  )
+  const inHelpers = await rulesBroken(
+    'src/features/gig-sheet/__tests__/helpers.ts',
+    "import userEvent from '@testing-library/user-event'\nexport const user = userEvent.setup()\n",
+  )
+
+  expect(inView).toEqual([])
+  expect(inHelpers).toEqual([])
+})
+
+it('rejects an event in the model, in the data role and in the API types', async () => {
+  const code = 'export function saved(event: Event) {\n  return event.type\n}\n'
+
+  const broken = await Promise.all(
+    [
+      'src/features/gig-sheet/model/gig-sheet.ts',
+      'src/features/gig-sheet/data/gig-sheet.ts',
+      'src/shared/api/client.ts',
+    ].map((path) => rulesBroken(path, code)),
+  )
+
+  expect(broken).toEqual([
+    ['backline/vocabulary'],
+    ['backline/vocabulary'],
+    ['backline/vocabulary'],
+  ])
+})
+
 it('lints with the web configuration in the check, even in a folder that brings its own', () => {
   const folder = join(import.meta.dirname, 'src/features/lint-probe')
   const file = join(folder, 'model/probe.ts')

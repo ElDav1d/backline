@@ -6,7 +6,8 @@ import { dirname, join, relative, sep } from 'node:path'
 import type { Rule } from 'eslint'
 
 const ROOT = import.meta.dirname
-const GLOSSARY = join(ROOT, '..', '..', 'GLOSSARY.md')
+const REPOSITORY = join(ROOT, '..', '..')
+const GLOSSARY = join(REPOSITORY, 'GLOSSARY.md')
 
 const ROLES = 'docs/agents/web.md, «Los cuatro papeles de un recorrido»'
 const PRESENTS = 'docs/agents/web.md, «La web solo presenta»'
@@ -277,17 +278,30 @@ function wordsOf(name: string): string[] {
 }
 
 // A forbidden word that is also a technical one keeps its technical sense in
-// the code that speaks that technology.
+// the code that speaks that technology. The paths are relative to the
+// repository: the UI package lints its names with this rule too.
 const HTTP =
-  /^src\/(features\/[^/]+\/data|shared\/api|testing)\/|\/__tests__\/|\.test\.tsx?$/
+  /^apps\/web\/src\/(features\/[^/]+\/data|shared\/api|testing)\/|\/__tests__\/|\.test\.tsx?$/
 const HTTP_SENSE = {
   where: HTTP,
   sense: 'HTTP, en el papel de datos, en `src/shared/api/` y en las pruebas',
 }
+// The event of the interface: everywhere in the web but the model, the data
+// role and `src/shared/api/`, and everywhere in the UI package.
+const INTERFACE =
+  /^apps\/web\/(?!src\/(features\/[^/]+\/(model|data)|shared\/api)\/)|^packages\/ui\//
 // Keyed by strings: as names, the keys would break the rule they belong to.
 const TECHNICAL = new Map([
   ['request', HTTP_SENSE],
   ['response', HTTP_SENSE],
+  [
+    'event',
+    {
+      where: INTERFACE,
+      sense:
+        'evento de la interfaz, fuera del modelo, del papel de datos y de `src/shared/api/`',
+    },
+  ],
 ])
 
 let glossarySynonyms: Map<string, Synonym> | undefined
@@ -297,7 +311,7 @@ const vocabulary: Rule.RuleModule = {
   create(context) {
     glossarySynonyms ??= synonymsOf(readFileSync(GLOSSARY, 'utf8'))
     const synonyms = glossarySynonyms
-    const path = fromRoot(context.filename)
+    const path = relative(REPOSITORY, context.filename).split(sep).join('/')
     const check = (
       name: string,
       node: Extract<Rule.ReportDescriptor, { node: unknown }>['node'],

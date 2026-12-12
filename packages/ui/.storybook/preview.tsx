@@ -18,6 +18,7 @@ const preview: Preview = {
       toolbar: {
         title: 'Tema',
         dynamicTitle: true,
+        // eslint-disable-next-line backline/vocabulary -- Storybook names the options of a toolbar `items`
         items: [
           { value: 'light', title: 'De día' },
           { value: 'dark', title: 'De noche' },

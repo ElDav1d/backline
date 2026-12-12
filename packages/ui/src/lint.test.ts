@@ -13,8 +13,8 @@ const eslint = new ESLint({
 })
 
 async function rulesBroken(path: string, code: string): Promise<string[]> {
-  const [result] = await eslint.lintText(code, { filePath: path })
-  return (result?.messages ?? []).map(({ ruleId }) => ruleId ?? 'parsing')
+  const [linted] = await eslint.lintText(code, { filePath: path })
+  return (linted?.messages ?? []).map(({ ruleId }) => ruleId ?? 'parsing')
 }
 
 it('rejects a component that calls the network on its own', async () => {
@@ -117,6 +117,29 @@ it('rejects a story whose play function locates by a test id', async () => {
   )
 
   expect(broken).toEqual(['no-restricted-properties'])
+})
+
+it('rejects a synonym that the glossary forbids', async () => {
+  const broken = await rulesBroken(
+    'src/button/Button.tsx',
+    'export const items: string[] = []\n',
+  )
+
+  expect(broken).toEqual(['backline/vocabulary'])
+})
+
+it('lets the event of the interface through in a story and in the helpers of a test', async () => {
+  const inStory = await rulesBroken(
+    'src/button/Button.stories.tsx',
+    'export const Pressed = {\n  play: async ({ userEvent }: { userEvent: { tab: () => Promise<void> } }) => {\n    await userEvent.tab()\n  },\n}\n',
+  )
+  const inHelpers = await rulesBroken(
+    'src/button/__tests__/helpers.ts',
+    "import userEvent from '@testing-library/user-event'\nexport const user = userEvent.setup()\n",
+  )
+
+  expect(inStory).toEqual([])
+  expect(inHelpers).toEqual([])
 })
 
 it('lints with the package configuration in the check, even in a folder that brings its own', () => {
