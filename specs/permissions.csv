@@ -1,1 +1,158 @@
 who,action,state,allowed,why
+organizer,read_gig_sheet,any,yes,Es su hoja
+sheet_link,read_gig_sheet,any,yes,El enlace es la puerta del cartel: quien lo tiene entra sin identificarse y dice quién es (ADR 0001)
+replier,read_gig_sheet,any,no,"Responder a un «se busca» no abre la hoja, que lleva nombres y un contacto"
+supplier,read_gig_sheet,any,no,"Lo que necesita para cumplir está en su trato, no en la hoja"
+anyone,read_gig_sheet,any,no,"La hoja lleva nombres y un contacto, y solo se abre con su enlace, que no se puede adivinar"
+organizer,edit_gig_sheet,any,yes,"Responde del día, la sala, los horarios y las bandas del cartel"
+sheet_link,edit_gig_sheet,any,no,De esos datos salen los «se busca» y los tratos: no los cambia alguien sin identidad
+replier,edit_gig_sheet,any,no,Responder a un «se busca» no da nada sobre la hoja
+supplier,edit_gig_sheet,any,no,Ser parte de un trato no da nada sobre la hoja: los datos del concierto son del cartel
+anyone,edit_gig_sheet,any,no,Sin el enlace no es nadie para la hoja
+organizer,edit_piece,any,yes,Apunta lo que tiene la sala y rellena por una banda que tarda
+sheet_link,edit_piece,any,yes,"Cada banda describe su equipo sin identificarse. Puede tocar el de cualquier banda, porque el servidor no sabe de cuál es: queda el nombre que declara. Se revisa cuando haya usuarios vinculados a una banda"
+replier,edit_piece,any,no,"Su pieza la describe en su respuesta, no en la hoja"
+supplier,edit_piece,any,no,"Su pieza está descrita en el trato, y la hoja es del cartel"
+anyone,edit_piece,any,no,Sin el enlace no es nadie para la hoja
+organizer,set_who_provides,any,yes,"Es del cartel, y lo que pone la sala lo apunta él"
+sheet_link,set_who_provides,any,yes,"«Unos bultos por otros» se acuerda entre las bandas, sin pasar por una sola persona"
+replier,set_who_provides,any,no,Quién pone cada pieza lo decide el cartel
+supplier,set_who_provides,any,no,Quién pone cada pieza lo decide el cartel. Lo que él lleva consta en su trato
+anyone,set_who_provides,any,no,Sin el enlace no es nadie para la hoja
+organizer,say_accepts_shared_or_brings_own,any,yes,"Es del cartel: lo dice por su banda, o por una que tarda"
+sheet_link,say_accepts_shared_or_brings_own,any,yes,"Lo dice cada banda, y consta con el nombre que declara quien lo marca (ADR 0001). De cualquier banda, por lo mismo que en edit_piece"
+replier,say_accepts_shared_or_brings_own,any,no,Si una pieza le vale a una banda lo dice esa banda
+supplier,say_accepts_shared_or_brings_own,any,no,"Si una pieza le vale a una banda lo dice esa banda, no quien la alquila"
+anyone,say_accepts_shared_or_brings_own,any,no,Sin el enlace no es nadie para la hoja
+organizer,copy_gig_sheet,any,yes,Copiar una hoja suya es su forma de no volver a describir el equipo
+sheet_link,copy_gig_sheet,any,no,"Una hoja nueva tiene detrás a alguien identificado, y quien solo tiene el enlace no lo está"
+replier,copy_gig_sheet,any,no,Responder a un «se busca» no da nada sobre la hoja
+supplier,copy_gig_sheet,any,no,Ser parte de un trato no da nada sobre la hoja
+anyone,copy_gig_sheet,any,no,Sin el enlace no es nadie para la hoja
+organizer,publish_wanted,any,yes,"Publicar es comprometerse, y se compromete quien se ha identificado (ADR 0001)"
+sheet_link,publish_wanted,any,no,Pedir en público en nombre del cartel exige identidad
+replier,publish_wanted,any,no,Quien alquila no pide: el «se busca» lo publica el cartel
+supplier,publish_wanted,any,no,Quien alquila no pide: el «se busca» lo publica el cartel
+anyone,publish_wanted,any,no,Sin el enlace no es nadie para la hoja
+organizer,read_wanted,any,yes,"Es público, y además es suyo"
+sheet_link,read_wanted,any,yes,Es público
+replier,read_wanted,any,yes,Es público
+supplier,read_wanted,any,yes,Es público
+anyone,read_wanted,any,yes,El «se busca» es público: cada paso previo baja la probabilidad de que alguien responda. No enseña nombres ni teléfonos
+organizer,edit_wanted_piece,open,yes,"Sin respuestas, corregir la pieza o sus especificaciones no engaña a nadie"
+organizer,edit_wanted_piece,replied,no,Cada respuesta se dio contra esa pieza y esas especificaciones. Para cambiarlas se cierra y se publica otro
+organizer,edit_wanted_piece,chosen,no,Hay una respuesta elegida contra esa pieza y esas especificaciones
+organizer,edit_wanted_piece,expired,no,Pasada la fecha límite ya ha entrado el plan B
+organizer,edit_wanted_piece,closed,no,Un «se busca» cerrado no se toca
+sheet_link,edit_wanted_piece,any,no,Lo que el cartel pide en público lo cambia quien se identificó para publicarlo
+replier,edit_wanted_piece,any,no,"Lo que se pide lo decide el cartel, no quien responde"
+supplier,edit_wanted_piece,any,no,"Lo que se pide lo decide el cartel, y su «se busca» ya está cerrado"
+anyone,edit_wanted_piece,any,no,"Puede leerlo y responder, no cambiarlo"
+organizer,edit_wanted_deadline,open,yes,La fecha límite y el plan B son del cartel
+organizer,edit_wanted_deadline,replied,yes,La fecha límite y el plan B no cambian aquello a lo que se respondió
+organizer,edit_wanted_deadline,chosen,yes,"Si el elegido tarda en cerrar, el cartel puede darse más margen o quitárselo"
+organizer,edit_wanted_deadline,expired,no,"Alargarla después volvería a mover la lista de carga de la banda del plan B. Si queda margen, se publica otro"
+organizer,edit_wanted_deadline,closed,no,Un «se busca» cerrado no se toca
+sheet_link,edit_wanted_deadline,any,no,"La fecha límite y el plan B comprometen al cartel, y eso exige identidad"
+replier,edit_wanted_deadline,any,no,Hasta cuándo se espera lo decide el cartel
+supplier,edit_wanted_deadline,any,no,"Hasta cuándo se espera lo decide el cartel, y su «se busca» ya está cerrado"
+anyone,edit_wanted_deadline,any,no,"Puede leerlo y responder, no cambiarlo"
+organizer,close_wanted,open,yes,"Puede dejar de hacer falta, por ejemplo porque una banda del cartel decide poner la pieza"
+organizer,close_wanted,replied,yes,No está obligado a elegir ninguna respuesta. Los correos de quienes respondieron se borran
+organizer,close_wanted,chosen,yes,"Mientras el trato no esté cerrado puede echarse atrás, y la elección queda retirada"
+organizer,close_wanted,expired,no,Ya no admite respuestas ni elección: no queda nada que cerrar
+organizer,close_wanted,closed,no,"Ya está cerrado. Si lo cerró un trato, lo que cabe es cancelar el trato"
+sheet_link,close_wanted,any,no,Retirar una petición pública del cartel exige identidad
+replier,close_wanted,any,no,"Si ya no le interesa, le basta con no aceptar el trato"
+supplier,close_wanted,any,no,Su «se busca» ya lo cerró su trato
+anyone,close_wanted,any,no,"Puede leerlo y responder, no cerrarlo"
+organizer,reply,any,no,El cartel no alquila: busca y cierra el trato
+sheet_link,reply,open,yes,La ruta es pública y no mira el enlace de la hoja: responde como cualquiera
+sheet_link,reply,expired,no,Pasada la fecha límite ya ha entrado el plan B
+sheet_link,reply,closed,no,"Cerrado, deja de admitir respuestas"
+replier,reply,open,yes,"Una respuesta enviada no se cambia ni se retira, porque no hay cómo saber que es suya: una errata se arregla respondiendo otra vez. Se observará por si hace falta un enlace secreto"
+replier,reply,expired,no,Pasada la fecha límite ya ha entrado el plan B
+replier,reply,closed,no,"Cerrado, deja de admitir respuestas"
+supplier,reply,any,no,Su «se busca» ya lo cerró su trato
+anyone,reply,open,yes,Responder no exige identificarse: cada paso previo baja la probabilidad de que alguien de fuera del cartel responda (ADR 0001)
+anyone,reply,replied,yes,Que ya haya respuestas no lo cierra: el cartel elige entre todas
+anyone,reply,chosen,yes,"Hasta que el trato se cierra sigue admitiendo respuestas, por si el elegido no acepta"
+anyone,reply,expired,no,Pasada la fecha límite ya ha entrado el plan B
+anyone,reply,closed,no,"Cerrado, deja de admitir respuestas"
+organizer,read_replies,any,yes,Tiene que elegir entre ellas
+sheet_link,read_replies,any,yes,"El coste se reparte entre las bandas que usan la pieza, y cada una decide si le vale con las especificaciones y el precio delante. El correo de quien responde no lo ve nadie"
+replier,read_replies,any,no,El precio y la pieza de los demás no son suyos
+supplier,read_replies,any,no,El precio y la pieza de los demás no son suyos
+anyone,read_replies,any,no,Una respuesta lleva el precio y la pieza de alguien: no es pública
+organizer,choose_reply,replied,yes,"El cartel elige entre las respuestas, o ninguna"
+organizer,choose_reply,chosen,yes,"Si el elegido no contesta, el cartel no se queda bloqueado: elige otra y el enlace del primero deja de valer"
+organizer,choose_reply,expired,no,"Pasada la fecha límite ya ha entrado el plan B, y elegir después volvería a mover la lista de carga. Si queda margen, se publica otro"
+organizer,choose_reply,closed,no,Con el trato cerrado no se elige otra: se cancela el trato
+sheet_link,choose_reply,any,no,"Ve las respuestas, pero elegir compromete al cartel y eso exige identidad"
+replier,choose_reply,any,no,"Elige el cartel, no quien responde"
+supplier,choose_reply,any,no,"Elige el cartel, y su «se busca» ya está cerrado"
+anyone,choose_reply,any,no,Elige el cartel
+organizer,withdraw_choice,chosen,yes,Hasta que el trato se cierra puede quedarse sin elegir a nadie
+organizer,withdraw_choice,closed,no,"Con el trato cerrado ya no se retira la elección: se cancela el trato, y queda escrito"
+sheet_link,withdraw_choice,any,no,Deshacer una elección del cartel exige la misma identidad que hacerla
+replier,withdraw_choice,any,no,"Si no quiere el trato, le basta con no aceptarlo"
+supplier,withdraw_choice,any,no,Su trato ya está cerrado: lo que cabe es cancelarlo
+anyone,withdraw_choice,any,no,Elige el cartel
+organizer,read_deal,any,yes,Es una de las dos partes
+sheet_link,read_deal,any,no,"El trato lleva un nombre y un teléfono, y solo lo ven las dos partes. La hoja ya dice si la pieza está cubierta"
+replier,read_deal,chosen,yes,"Antes de aceptar tiene que ver qué acepta, y que queda registrado a su nombre"
+replier,read_deal,choice_withdrawn,no,El enlace que recibió deja de valer cuando el cartel retira la elección
+supplier,read_deal,any,yes,Es una de las dos partes
+anyone,read_deal,any,no,"El trato lleva un nombre y un teléfono, y solo lo ven las dos partes"
+organizer,accept_deal,chosen,yes,"El trato se cierra cuando lo aceptan las dos partes, identificadas. Por el cartel firma quien organiza"
+organizer,accept_deal,expired,no,Pasada la fecha límite sin trato cerrado ya ha entrado el plan B
+sheet_link,accept_deal,any,no,"Un trato tiene detrás a alguien identificado, y por el cartel firma quien organiza. El firmante por banda del ADR 0001 queda abierto"
+replier,accept_deal,chosen,yes,Abrir el enlace que llegó a su correo lo identifica: identificarse y cerrar son el mismo paso
+replier,accept_deal,choice_withdrawn,no,El cartel retiró la elección antes de que aceptara
+replier,accept_deal,expired,no,Pasada la fecha límite sin trato cerrado ya ha entrado el plan B
+supplier,accept_deal,any,no,Ya lo aceptó: un trato se cierra una sola vez
+anyone,accept_deal,any,no,Un trato sin identidad comprobada no tiene a nadie detrás (ADR 0001)
+organizer,set_final_times,closed,yes,"Los horarios se conocen la semana anterior y los fija el cartel, junto con el plazo para reconfirmar: el último momento en que el plan B aún puede entrar"
+organizer,set_final_times,times_set,yes,Puede corregirlos antes de que se reconfirmen
+organizer,set_final_times,reconfirmed,yes,"Un horario puede cambiar después, y quien alquila recibe un correo"
+organizer,set_final_times,cancelled,no,Un trato cancelado no se va a cumplir
+organizer,set_final_times,after_gig,no,El concierto ya ha pasado
+sheet_link,set_final_times,any,no,No es parte del trato
+replier,set_final_times,any,no,"Sin trato cerrado no hay horarios que fijar, y los fija el cartel"
+supplier,set_final_times,any,no,Los horarios son del concierto: los fija el cartel y él los reconfirma
+anyone,set_final_times,any,no,No es parte del trato
+organizer,reconfirm,any,no,Reconfirma quien lleva la pieza: que lo haga el cartel por él no dice nada
+sheet_link,reconfirm,any,no,No es parte del trato
+replier,reconfirm,any,no,Sin trato cerrado no hay nada que reconfirmar
+supplier,reconfirm,closed,no,Todavía no tiene delante los horarios definitivos
+supplier,reconfirm,times_set,yes,"Con los horarios definitivos delante, repite que va a cumplir"
+supplier,reconfirm,reconfirmed,no,"Ya lo hizo. Si cambia un horario, le llega un correo"
+supplier,reconfirm,cancelled,no,"Un trato cancelado no vuelve: si queda margen, el cartel publica otro «se busca»"
+supplier,reconfirm,after_gig,no,El concierto ya ha pasado
+anyone,reconfirm,any,no,No es parte del trato
+organizer,cancel_deal,closed,yes,"El cartel puede dejar de necesitar la pieza, o saber por otra vía que no va a llegar. Queda escrito quién y cuándo"
+organizer,cancel_deal,reconfirmed,yes,Reconfirmado también: la hoja no puede seguir dando por cubierta una pieza que no va a llegar
+organizer,cancel_deal,gig_day,yes,El mismo día todavía sirve: la hoja y la lista de carga dejan de dar la pieza por cubierta
+organizer,cancel_deal,cancelled,no,"Ya está cancelado, y quién lo canceló no se reescribe"
+organizer,cancel_deal,after_gig,no,Desde el día siguiente lo que toca es marcar el resultado
+sheet_link,cancel_deal,any,no,Un tercero no cancela un trato: solo sus dos partes
+replier,cancel_deal,any,no,Sin trato cerrado no hay nada que cancelar: le basta con no aceptarlo
+supplier,cancel_deal,closed,yes,"Si no puede cumplir, que lo diga cuanto antes: el plan B entra en ese momento y queda escrito quién y cuándo"
+supplier,cancel_deal,reconfirmed,yes,"Reconfirmar no le quita la salida: prohibírsela no haría que apareciera, y el cartel se enteraría más tarde"
+supplier,cancel_deal,gig_day,yes,Pasado el plazo se le deja y consta como tardía: la banda se entera en el acto y le quedan horas para improvisar ante la sala y el público
+supplier,cancel_deal,cancelled,no,"Ya está cancelado, y quién lo canceló no se reescribe"
+supplier,cancel_deal,after_gig,no,Desde el día siguiente lo que toca es marcar el resultado
+anyone,cancel_deal,any,no,Un tercero no cancela un trato: solo sus dos partes
+organizer,mark_outcome,reconfirmed,no,Antes del concierto no hay nada que valorar
+organizer,mark_outcome,gig_day,no,"Se marca desde el día siguiente al concierto, con la pieza ya recogida"
+organizer,mark_outcome,after_gig,yes,"Cada parte dice si la otra cumplió o falló: aquí, si cumplió quien alquila"
+organizer,mark_outcome,outcome_marked,no,No se marca dos veces
+organizer,mark_outcome,cancelled,no,"La cancelación ya guarda, como hecho, quién canceló y con cuánta antelación. Marcar encima dejaría a quien canceló opinar contra la otra parte"
+sheet_link,mark_outcome,any,no,"El resultado lo marcan las dos partes del trato, y no se enseña a terceros"
+replier,mark_outcome,any,no,Sin trato cerrado no hay resultado
+supplier,mark_outcome,reconfirmed,no,Antes del concierto no hay nada que valorar
+supplier,mark_outcome,gig_day,no,"Se marca desde el día siguiente al concierto, con la pieza ya recogida"
+supplier,mark_outcome,after_gig,yes,"Cada parte dice si la otra cumplió o falló: aquí, si cumplió el cartel"
+supplier,mark_outcome,outcome_marked,no,No se marca dos veces
+supplier,mark_outcome,cancelled,no,"La cancelación ya guarda, como hecho, quién canceló y con cuánta antelación. Marcar encima dejaría a quien canceló opinar contra la otra parte"
+anyone,mark_outcome,any,no,"El resultado lo marcan las dos partes del trato, y no se enseña a terceros"
