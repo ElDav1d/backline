@@ -46,6 +46,15 @@ it('rejects a model that imports React', async () => {
   expect(broken).toEqual(['backline/layers'])
 })
 
+it('rejects a JavaScript file, which the rules of the web do not reach', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.jsx',
+    "import { useQuery } from '@tanstack/react-query'\nexport { useQuery }\n",
+  )
+
+  expect(broken).toEqual(['no-restricted-syntax'])
+})
+
 it('rejects a component that calls the network on its own', async () => {
   const broken = await rulesBroken(
     'src/features/gig-sheet/views/GigSheetView.tsx',

@@ -105,6 +105,21 @@ export default defineConfig(
     },
   },
   {
+    // The rules of the web only look at TypeScript, and Next.js would compile
+    // a JavaScript file too. The file is wrong whatever it holds.
+    files: ['{app,src}/**/*.{js,jsx,mjs,cjs}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Program',
+          message:
+            'La web se escribe en TypeScript: este fichero va en `.ts` o `.tsx`, que es lo que miran las reglas del lint.',
+        },
+      ],
+    },
+  },
+  {
     // Last, so that it wins: the file is wrong whatever it holds.
     files: ['**/utils.*', '**/utils/**', '**/helpers/**'],
     rules: {
