@@ -9,12 +9,16 @@ const SPECIFICATION = 'specs/permisos-por-año.csv'
 const RUNNER = 'apps/api/tests/specs/test_permissions.py'
 const PHOTO = 'contract-photo/tokens.json'
 const PAGE = 'apps/web/src/page.ts'
+const GLOSSARY = 'GLOSSARY.md'
+const ROOT_PACKAGE = 'package.json'
 const ON_MAIN = {
   [LINT_CONFIG]: '',
   [SPECIFICATION]: '',
   [RUNNER]: '',
   [PHOTO]: '',
   [SWITCH]: '',
+  [GLOSSARY]: '',
+  [ROOT_PACKAGE]: '',
 }
 const TICKETS = {
   7: { title: 'Hoja: crear una hoja y abrirla por su enlace' },
@@ -50,6 +54,15 @@ describe('a pull request that changes a protected path', () => {
     assert.doesNotMatch(result.stdout, /page\.ts/)
   })
 
+  it('fails when it changes the glossary or the root package.json for a ticket that is not an environment or a skeleton one', () => {
+    const result = pullRequest('Closes #7', [GLOSSARY, ROOT_PACKAGE])
+
+    assert.equal(result.status, 1)
+    assert.match(result.stdout, /`GLOSSARY\.md` está protegido/)
+    assert.match(result.stdout, /`package\.json` está protegido/)
+    assert.match(result.stdout, /«Entorno:» o «Esqueleto:»/)
+  })
+
   it('fails when it links no ticket, and says so', () => {
     const result = pullRequest('A change with no ticket', [LINT_CONFIG])
 
@@ -67,6 +80,8 @@ describe('a pull request that changes a protected path', () => {
   const allowed: [description: string, link: string, path: string][] = [
     ['the guard configuration for an environment ticket', 'Closes #18', LINT_CONFIG],
     ['the guard configuration for a skeleton ticket', 'Part of #21', LINT_CONFIG],
+    ['the glossary for an environment ticket', 'Closes #18', GLOSSARY],
+    ['the root package.json for a skeleton ticket', 'Part of #21', ROOT_PACKAGE],
     ['the specifications for a specification ticket', 'Closes #32', SPECIFICATION],
     ['the runner of the specifications for a specification ticket', 'Closes #32', RUNNER],
     ['the contract photo for a design ticket', 'Part of #20', PHOTO],

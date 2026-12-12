@@ -1,6 +1,32 @@
+import comments from '@eslint-community/eslint-plugin-eslint-comments'
 import js from '@eslint/js'
 import { defineConfig } from 'eslint/config'
 import tseslint from 'typescript-eslint'
+// eslint-disable-next-line no-restricted-imports -- the package names things with the glossary's rule, which lives in the web
+import { backline } from '../../apps/web/eslint.rules.ts'
+
+// What a test may not locate an element by: a selector or a test id. It
+// locates by role and accessible name.
+const SELECTORS = [
+  'querySelector',
+  'querySelectorAll',
+  'getElementById',
+  'getElementsByClassName',
+  'getElementsByTagName',
+  'getElementsByName',
+  'closest',
+  'getByTestId',
+  'getAllByTestId',
+  'queryByTestId',
+  'queryAllByTestId',
+  'findByTestId',
+  'findAllByTestId',
+]
+
+// What calls the network, as a global or through `window` and `globalThis`.
+const NETWORK = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource']
+const CALLS_THE_NETWORK =
+  'Un componente UI no llama a la red: lo recibe todo por propiedades. docs/agents/web.md, «Las reglas».'
 
 export default defineConfig(
   js.configs.recommended,
@@ -10,6 +36,15 @@ export default defineConfig(
       parserOptions: {
         projectService: { allowDefaultProject: ['eslint.config.js'] },
       },
+    },
+  },
+  {
+    // A rule is turned off only by a comment that names it and says why:
+    // `// eslint-disable-next-line <rule> -- <why>`.
+    plugins: { '@eslint-community/eslint-comments': comments },
+    rules: {
+      '@eslint-community/eslint-comments/require-description': 'error',
+      '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
     },
   },
   {
@@ -24,6 +59,64 @@ export default defineConfig(
                 'El paquete de componentes UI no importa de la web ni de Next.js.',
             },
           ],
+        },
+      ],
+    },
+  },
+  {
+    // Every name in the code is the glossary's.
+    plugins: { backline },
+    rules: { 'backline/vocabulary': 'error' },
+  },
+  {
+    // A UI component knows nothing of the data: it never calls the network.
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...NETWORK.map((name) => ({ name, message: CALLS_THE_NETWORK })),
+      ],
+      'no-restricted-properties': [
+        'error',
+        ...['window', 'globalThis'].flatMap((object) =>
+          NETWORK.map((property) => ({
+            object,
+            property,
+            message: CALLS_THE_NETWORK,
+          })),
+        ),
+      ],
+    },
+  },
+  {
+    // The unit tests and the stories, whose play functions are tests too.
+    files: [
+      '**/*.test.{ts,tsx}',
+      '**/__tests__/**/*.{ts,tsx}',
+      '**/*.stories.tsx',
+    ],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        ...SELECTORS.map((property) => ({
+          property,
+          message:
+            'Una prueba localiza por rol y nombre accesible, nunca por selector ni por identificador de prueba. docs/agents/testing/web/style-rules/queries.md.',
+        })),
+      ],
+    },
+  },
+  {
+    // The file is wrong whatever it holds.
+    // A `helpers` file is let through on purpose.
+    files: ['**/{u,U}til{,s}.*', '**/{u,U}til{,s}/**', '**/{h,H}elper{,s}/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Program',
+          message:
+            'No hay ficheros `utils` ni carpetas `helpers`: cada fichero se llama por su tema. docs/agents/web.md, «Dónde va cada cosa».',
         },
       ],
     },

@@ -57,8 +57,20 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: '.prettierignore', what: 'el formato', guard: true },
   { path: 'apps/web/.prettierignore', what: 'el formato', guard: true },
   { path: 'apps/web/eslint.config.js', what: 'el lint', guard: true },
+  { path: 'apps/web/eslint.rules.ts', what: 'el lint', guard: true },
   { path: 'packages/ui/eslint.config.js', what: 'el lint', guard: true },
   { path: 'apps/api/ruff.toml', what: 'el lint', guard: true },
+  { path: 'apps/api/.importlinter', what: 'el lint', guard: true },
+  { path: 'apps/api/tools/vocabulary.py', what: 'el lint', guard: true },
+  { path: 'apps/api/tools/lint_comments.py', what: 'el lint', guard: true },
+  // The lint of the web and the API reads the forbidden synonyms from the
+  // glossary, and the root package.json runs the API's guards in check:api.
+  { path: 'GLOSSARY.md', what: 'el glosario, que leen las guardas', guard: true },
+  {
+    path: 'package.json',
+    what: 'las órdenes que lanzan las guardas',
+    guard: true,
+  },
   { path: 'apps/web/vitest.config.ts', what: 'las pruebas', guard: true },
   { path: 'packages/ui/vitest.config.ts', what: 'las pruebas', guard: true },
   { path: 'apps/api/pytest.ini', what: 'las pruebas', guard: true },

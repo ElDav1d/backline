@@ -18,28 +18,40 @@ const SHARED = [
   'pnpm-workspace.yaml',
 ]
 const FORMAT = ['.prettierrc.json', '.prettierignore']
+const GLOSSARY = 'GLOSSARY.md'
 
 export const PARTS: Part[] = [
   // The web uses the UI package, so a change there can break it. Its types
   // are generated from the API contract, and its check fails if they are out
-  // of date.
+  // of date. Its lint reads the names that the glossary forbids.
   {
     name: 'web',
     paths: [
       'apps/web/',
       'packages/ui/',
       'apps/api/openapi.json',
+      GLOSSARY,
       ...FORMAT,
       ...SHARED,
     ],
   },
   // Its tokens and the states of its stories are checked against the photo.
+  // Its lint names things with the web's vocabulary rule, which reads the
+  // glossary.
   {
     name: 'ui',
-    paths: ['packages/ui/', 'contract-photo/', ...FORMAT, ...SHARED],
+    paths: [
+      'packages/ui/',
+      'contract-photo/',
+      GLOSSARY,
+      'apps/web/eslint.rules.ts',
+      ...FORMAT,
+      ...SHARED,
+    ],
   },
-  // The specifications are tables that the API's tests read.
-  { name: 'api', paths: ['apps/api/', 'specs/', ...SHARED] },
+  // The specifications are tables that the API's tests read, and its check
+  // reads the names that the glossary forbids.
+  { name: 'api', paths: ['apps/api/', 'specs/', GLOSSARY, ...SHARED] },
   {
     name: 'guards',
     paths: [

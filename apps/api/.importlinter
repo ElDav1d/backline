@@ -1,0 +1,122 @@
+# The three zones of the server and who may import whom, in
+# docs/agents/server.md. If a contract stops you, the code is in the wrong zone.
+
+[importlinter]
+root_package = app
+include_external_packages = True
+
+# The domain uses only the standard library, and the application only the
+# domain and the ports. The forbidden modules are those of every package in
+# uv.lock on 12 December 2026: import-linter cannot forbid every external
+# package at once, so a dependency added later is not on these lists until
+# someone adds it.
+
+[importlinter:contract:domain-knows-no-framework]
+name = El dominio no conoce el framework ni la base de datos (docs/agents/server.md)
+type = forbidden
+source_modules =
+    app.domain
+forbidden_modules =
+    _pytest
+    alembic
+    annotated_doc
+    annotated_types
+    anyio
+    ast_serialize
+    click
+    colorama
+    fastapi
+    grimp
+    h11
+    httpcore2
+    httpx2
+    httpx2_jsfetch
+    idna
+    importlinter
+    iniconfig
+    librt
+    mako
+    markdown_it
+    markupsafe
+    mdurl
+    mypy
+    mypy_extensions
+    mypyc
+    opentelemetry
+    packaging
+    pathspec
+    pluggy
+    psycopg
+    psycopg_binary
+    py
+    pydantic
+    pydantic_core
+    pygments
+    pytest
+    rich
+    ruff
+    sqlalchemy
+    starlette
+    truststore
+    typing_extensions
+    typing_inspection
+    tzdata
+
+[importlinter:contract:application-knows-the-domain-and-the-ports]
+name = La aplicación solo conoce el dominio y los puertos (docs/agents/server.md)
+type = forbidden
+source_modules =
+    app.application
+forbidden_modules =
+    _pytest
+    alembic
+    annotated_doc
+    annotated_types
+    anyio
+    ast_serialize
+    click
+    colorama
+    fastapi
+    grimp
+    h11
+    httpcore2
+    httpx2
+    httpx2_jsfetch
+    idna
+    importlinter
+    iniconfig
+    librt
+    mako
+    markdown_it
+    markupsafe
+    mdurl
+    mypy
+    mypy_extensions
+    mypyc
+    opentelemetry
+    packaging
+    pathspec
+    pluggy
+    psycopg
+    psycopg_binary
+    py
+    pydantic
+    pydantic_core
+    pygments
+    pytest
+    rich
+    ruff
+    sqlalchemy
+    starlette
+    truststore
+    typing_extensions
+    typing_inspection
+    tzdata
+
+[importlinter:contract:zones]
+name = Quién importa a quién entre las tres zonas (docs/agents/server.md)
+type = layers
+layers =
+    app.adapters
+    app.application
+    app.domain
