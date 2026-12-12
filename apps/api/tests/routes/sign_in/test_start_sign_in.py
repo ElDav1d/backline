@@ -110,6 +110,18 @@ def test_sends_twenty_codes_when_an_origin_asks_for_thirty_at_once(
     assert len(sent) == 20
 
 
+def test_returns_503_when_the_email_provider_does_not_answer_in_time(
+    client: TestClient, outbox: Outbox
+) -> None:
+    outbox.stop_answering()
+
+    asked = client.post("/sign-in", json={"email": "organizer@example.test"})
+
+    assert asked.status_code == 503
+    assert asked.json() == {"code": "email_not_sent"}
+    assert outbox.sent_to("organizer@example.test") == []
+
+
 def test_returns_422_when_the_email_is_not_an_address(
     client: TestClient, outbox: Outbox
 ) -> None:

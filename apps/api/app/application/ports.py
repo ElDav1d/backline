@@ -23,8 +23,14 @@ class Email:
     body: str
 
 
+class EmailNotSent(Exception):
+    """The email provider did not take the email in time."""
+
+
 class Mailer(Protocol):
-    def send(self, email: Email) -> None: ...
+    def send(self, email: Email) -> None:
+        """Raises `EmailNotSent` when the provider does not answer in time."""
+        ...
 
 
 class SignInCodeRepository(Protocol):
