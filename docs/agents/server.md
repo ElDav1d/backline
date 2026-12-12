@@ -69,19 +69,19 @@ La web va en Vercel, la API en Render y la base de datos en Neon, todo en planes
 
 ### Los secretos
 
-Ninguno está en el repositorio. Un agente no los lee ni los escribe: los pone David.
+Ninguno está en el repositorio. Un agente no los lee ni los escribe: los pone David. Los de la CI están en el entorno `production` de Actions, que solo puede usar `main`: un workflow que corre en una PR no los ve.
 
 | Nombre | Dónde vive | Para qué |
 |---|---|---|
 | `DATABASE_URL` | Render, en el grupo de variables `backline-api` | La conexión directa a Neon, sin pooling |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` y `SMTP_PASSWORD` | Render, en el grupo `backline-api` | El correo que envía la API |
 | `API_URL` | Vercel, en las variables del entorno de producción | Dónde está la API. No es secreta |
-| `DATABASE_URL` | La CI, en los secretos de Actions | Aplicar las migraciones. Es la misma que la de Render: si cambia, se cambia en los dos sitios |
-| `RENDER_API_KEY` | La CI, en los secretos de Actions | Lanzar el despliegue de la API y esperarlo |
-| `RENDER_SERVICE_ID` | La CI, en los secretos de Actions | Qué servicio de Render se despliega. Empieza por `srv-` |
-| `VERCEL_TOKEN` | La CI, en los secretos de Actions | Desplegar la web |
-| `VERCEL_ORG_ID` y `VERCEL_PROJECT_ID` | La CI, en los secretos de Actions | Qué proyecto de Vercel se despliega |
-| `WEB_URL` | La CI, en las variables de Actions | El dominio de producción de la web, contra el que corren las pruebas de extremo a extremo. No es secreta |
+| `DATABASE_URL` | La CI, en los secretos del entorno `production` | Aplicar las migraciones. Es la misma que la de Render: si cambia, se cambia en los dos sitios |
+| `RENDER_API_KEY` | La CI, en los secretos del entorno `production` | Lanzar el despliegue de la API y esperarlo |
+| `RENDER_SERVICE_ID` | La CI, en los secretos del entorno `production` | Qué servicio de Render se despliega. Empieza por `srv-` |
+| `VERCEL_TOKEN` | La CI, en los secretos del entorno `production` | Desplegar la web |
+| `VERCEL_ORG_ID` y `VERCEL_PROJECT_ID` | La CI, en los secretos del entorno `production` | Qué proyecto de Vercel se despliega |
+| `WEB_URL` | La CI, en las variables del entorno `production` | El dominio de producción de la web, contra el que corren las pruebas de extremo a extremo. No es secreta |
 
 ### Si falla
 
