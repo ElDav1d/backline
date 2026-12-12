@@ -103,6 +103,70 @@ it('lets a journey and a route import another journey through its index or its p
   expect(broken).toEqual([])
 })
 
+it('rejects a model that imports a view, the screen or the data role', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/model/gig-sheet.ts',
+    "import { GigSheetView } from '../views/GigSheetView'\nimport { GigSheetScreen } from '..'\nimport { readGigSheet } from '../data/gig-sheet'\nexport { GigSheetView, GigSheetScreen, readGigSheet }\n",
+  )
+
+  expect(broken).toEqual([
+    'backline/layers',
+    'backline/layers',
+    'backline/layers',
+  ])
+})
+
+it('rejects a view that imports the screen, the data role or another journey, even through its index', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    "import { GigSheetScreen } from '../GigSheetScreen'\nimport { readGigSheet } from '../data/gig-sheet'\nimport { DealScreen } from '@/features/deal'\nexport { GigSheetScreen, readGigSheet, DealScreen }\n",
+  )
+
+  expect(broken).toEqual([
+    'backline/layers',
+    'backline/layers',
+    'backline/layers',
+  ])
+})
+
+it('rejects a shared file that imports a journey, unless it is a test', async () => {
+  const code =
+    "import { GigSheetScreen } from '@/features/gig-sheet'\nexport { GigSheetScreen }\n"
+
+  const inCode = await rulesBroken('src/shared/lib/dates.ts', code)
+  const inTest = await rulesBroken('src/shared/lib/dates.test.ts', code)
+
+  expect(inCode).toEqual(['backline/layers'])
+  expect(inTest).toEqual([])
+})
+
+it('lets the screen import the data role, the model and the views', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/GigSheetScreen.tsx',
+    "import { useGigSheet } from './data/gig-sheet'\nimport { gigSheetOf } from './model/gig-sheet'\nimport { GigSheetView } from './views/GigSheetView'\nexport { useGigSheet, gigSheetOf, GigSheetView }\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
+it('lets a view import the model, other views, the UI components and the texts', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    "import type { GigSheet } from '../model/gig-sheet'\nimport { PieceRow } from './PieceRow'\nimport { Button } from 'ui'\nimport { texts } from '@/shared/texts/es'\nexport type { GigSheet }\nexport { PieceRow, Button, texts }\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
+it('lets the model import only itself and the types of the API', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/model/gig-sheet.ts',
+    "import type { components } from '@/shared/api/schema'\nimport { daysLeft } from './deadline'\nexport type GigSheet = components['schemas']['GigSheet']\nexport { daysLeft }\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
 it('rejects a server action', async () => {
   const broken = await rulesBroken(
     'src/features/deal/data/deal.ts',

@@ -28,11 +28,11 @@ interface Place {
 
 function placeOf(path: string): Place {
   const route = path.startsWith('app/')
+  const test = /(^|\/)__tests__\/|\.test\.tsx?$/.test(path)
   const match = /^src\/features\/([^/]+)\/(.+)$/.exec(path)
-  if (!match) return { feature: null, role: 'other', route }
+  if (!match) return { feature: null, role: test ? 'test' : 'other', route }
   const [, feature = '', inside = ''] = match
-  if (inside.includes('__tests__/') || /\.test\.tsx?$/.test(inside))
-    return { feature, role: 'test', route }
+  if (test) return { feature, role: 'test', route }
   const folder = inside.includes('/') ? inside.split('/')[0] : null
   if (folder === 'data' || folder === 'model' || folder === 'views')
     return { feature, role: folder, route }
@@ -52,6 +52,26 @@ function targetOf(file: string, source: string): Target {
 
 function isPackage(target: Target, names: RegExp): boolean {
   return 'pkg' in target && names.test(target.pkg)
+}
+
+interface Journey {
+  feature: string
+  role: Role
+  // Whether the import comes in through the journey's index or its public
+  // entry.
+  entry: boolean
+}
+
+// The journey and the role an import leads to, if it leads into one.
+function journeyOf(target: Target): Journey | null {
+  if (!('path' in target)) return null
+  const match = /^src\/features\/([^/]+)(?:\/(.+?))?(?:\.[cm]?[jt]sx?)?$/.exec(
+    target.path,
+  )
+  if (!match) return null
+  const [, feature = '', inside = 'index'] = match
+  const { role } = placeOf(`src/features/${feature}/${inside}`)
+  return { feature, role, entry: inside === 'index' || inside === 'public' }
 }
 
 // The modules an import names: static, re-exported and dynamic.
@@ -78,44 +98,54 @@ function onImport(
 const REACT = /^(react|react-dom|next|ui|@tanstack\/react-[^/]+)(\/.*)?$/
 const DATA_CACHE = /^@tanstack\/react-query(\/.*)?$/
 
+// Why a file in `place` may not import `source`, if it may not. The import
+// rule of docs/agents/web.md, line by line, and the plan's rule for what is
+// shared.
+function refusalOf(
+  path: string,
+  place: Place,
+  target: Target,
+  source: string,
+): string | null {
+  const into = journeyOf(target)
+  if (path.startsWith('src/shared/') && place.role !== 'test' && into)
+    return `Lo compartido no importa de ningún recorrido. docs/discovery/05-plan.md, «\`shared/\` no importa de ningún recorrido».`
+  if (place.role === 'model') {
+    if (isPackage(target, REACT))
+      return `El modelo es TypeScript sin React: no importa \`${source}\`. ${ROLES}.`
+    if (into && (into.feature !== place.feature || into.role !== 'model'))
+      return `El modelo no importa a nadie: ni a otro papel de su recorrido ni a otro recorrido. ${ROLES}.`
+  }
+  if (place.role === 'views') {
+    if (
+      isPackage(target, DATA_CACHE) ||
+      (into?.feature === place.feature && into.role === 'data')
+    )
+      return `Una vista no pide datos: lo recibe todo por propiedades desde la pantalla. ${ROLES}.`
+    if (into && into.feature !== place.feature)
+      return `Una vista no importa otro recorrido, tampoco por su índice: lo recibe todo por propiedades desde la pantalla. ${ROLES}.`
+    if (into && into.role !== 'model' && into.role !== 'views')
+      return `Una vista importa solo el modelo y los componentes UI, no la pantalla ni otro papel. ${ROLES}.`
+  }
+  if (
+    into &&
+    (place.feature !== null || place.route) &&
+    into.feature !== place.feature &&
+    !into.entry
+  )
+    return `Un recorrido no importa las tripas de otro: entra por su índice, o por \`public.ts\` desde una página pública. ${ROLES}.`
+  return null
+}
+
 const layers: Rule.RuleModule = {
   meta: { type: 'problem', schema: [] },
   create(context) {
     const file = context.filename
-    const place = placeOf(fromRoot(file))
+    const path = fromRoot(file)
+    const place = placeOf(path)
     return onImport((node, source) => {
-      const target = targetOf(file, source)
-      const report = (message: string) => {
-        context.report({ node, message })
-      }
-      if ('path' in target && (place.feature !== null || place.route)) {
-        const into = /^src\/features\/([^/]+)(?:\/(.+?))?(?:\.tsx?)?$/.exec(
-          target.path,
-        )
-        const [, feature, inside = 'index'] = into ?? []
-        if (
-          feature !== undefined &&
-          feature !== place.feature &&
-          inside !== 'index' &&
-          inside !== 'public'
-        )
-          report(
-            `Un recorrido no importa las tripas de otro: entra por su índice, o por \`public.ts\` desde una página pública. ${ROLES}.`,
-          )
-      }
-      if (place.role === 'views') {
-        const data =
-          'path' in target &&
-          /^src\/features\/[^/]+\/data(\/|$)/.test(target.path)
-        if (data || isPackage(target, DATA_CACHE))
-          report(
-            `Una vista no pide datos: lo recibe todo por propiedades desde la pantalla. ${ROLES}.`,
-          )
-      }
-      if (place.role === 'model' && isPackage(target, REACT))
-        report(
-          `El modelo es TypeScript sin React: no importa \`${source}\`. ${ROLES}.`,
-        )
+      const message = refusalOf(path, place, targetOf(file, source), source)
+      if (message) context.report({ node, message })
     })
   },
 }
