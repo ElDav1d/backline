@@ -1,4 +1,5 @@
 import re
+from concurrent.futures import ThreadPoolExecutor
 
 from fastapi.testclient import TestClient
 
@@ -57,6 +58,25 @@ def test_sends_again_to_an_address_an_hour_after_it_reached_its_limit(
     assert len(outbox.sent_to("organizer@example.test")) == 6
 
 
+def test_sends_five_codes_when_an_address_asks_for_ten_at_once(
+    client: TestClient, outbox: Outbox
+) -> None:
+    with ThreadPoolExecutor(max_workers=10) as requests:
+        asked = list(
+            requests.map(
+                lambda _: (
+                    client.post(
+                        "/sign-in", json={"email": "organizer@example.test"}
+                    ).status_code
+                ),
+                range(10),
+            )
+        )
+
+    assert sorted(asked) == [204] * 5 + [429] * 5
+    assert len(outbox.sent_to("organizer@example.test")) == 5
+
+
 def test_returns_429_when_an_origin_asks_for_a_21st_code_within_an_hour(
     client: TestClient, outbox: Outbox
 ) -> None:
@@ -68,6 +88,38 @@ def test_returns_429_when_an_origin_asks_for_a_21st_code_within_an_hour(
     assert asked.status_code == 429
     assert asked.json() == {"code": "too_many_requests"}
     assert outbox.sent_to("supplier@example.test") == []
+
+
+def test_sends_twenty_codes_when_an_origin_asks_for_thirty_at_once(
+    client: TestClient, outbox: Outbox
+) -> None:
+    with ThreadPoolExecutor(max_workers=30) as requests:
+        asked = list(
+            requests.map(
+                lambda n: (
+                    client.post(
+                        "/sign-in", json={"email": f"organizer{n}@example.test"}
+                    ).status_code
+                ),
+                range(30),
+            )
+        )
+
+    assert sorted(asked) == [204] * 20 + [429] * 10
+    sent = [n for n in range(30) if outbox.sent_to(f"organizer{n}@example.test")]
+    assert len(sent) == 20
+
+
+def test_returns_503_when_the_email_provider_does_not_answer_in_time(
+    client: TestClient, outbox: Outbox
+) -> None:
+    outbox.stop_answering()
+
+    asked = client.post("/sign-in", json={"email": "organizer@example.test"})
+
+    assert asked.status_code == 503
+    assert asked.json() == {"code": "email_not_sent"}
+    assert outbox.sent_to("organizer@example.test") == []
 
 
 def test_returns_422_when_the_email_is_not_an_address(
