@@ -40,7 +40,8 @@ def get_connection(
             yield connection
         except Refused:
             # A refusal is an answer, not a failure: what the operation wrote
-            # before refusing, such as a wrong attempt, stays.
+            # before refusing, such as a wrong attempt, stays. The rule is in
+            # docs/agents/server.md.
             connection.commit()
             raise
 
