@@ -65,7 +65,9 @@ Al final, propón los pasos del apartado 5 y espera su sí. Ninguno se hace sin 
    - Comprueba que la copia de trabajo `.claude/worktrees/ticket-<n>` está limpia y en el mismo commit que su rama en `origin`, y que hay hueco según `scripts/agents/config.json`.
    - Escribe un registro nuevo en `.claude/runs/` con `writeRun`, con el mismo modelo del ticket, para que el retrabajo cuente en `pnpm agents:summary`.
    - Arranca `scripts/agents/run.ts` con Node 24, desacoplado, en esa copia de trabajo, con `BACKLINE_BACKGROUND=1`, y con `BACKLINE_GUARDS=1` solo si el ticket empieza por «Entorno:» o «Esqueleto:».
-   - El encargo dice: corrige la PR existente, sin otra rama ni otra PR; haz los arreglos del último comentario y nada más; cada arreglo con su prueba; empuja sin forzar; añade a la descripción una sección «Cambios tras la revisión».
+   - El encargo dice: corrige la PR existente, sin otra rama ni otra PR; haz los arreglos del último comentario y nada más; cada arreglo con su prueba; empuja sin forzar; añade a la descripción una sección «Cambios tras la revisión», con cada arreglo y su commit.
+   - **Un commit atómico por arreglo.** El encargo pide, en el orden del comentario, un commit por arreglo: el commit N lleva solo el arreglo N y su prueba. Su mensaje empieza por `<tipo>(<ámbito>): review N/M —`, y cada commit deja las comprobaciones en verde. Así David sigue la traza arreglo a arreglo.
+   - **Si la PR ya tiene commits empujados que mezclan varios arreglos,** el agente no reescribe la historia ni fuerza el push, porque `AGENTS.md` lo prohíbe. Revierte el commit mezclado con `git revert` y rehace los arreglos como commits atómicos encima.
    - Mueve la tarjeta a En curso con `moveCard`.
 3. **Los tickets nuevos** siguen la plantilla de los demás: «Qué se construye», «Criterios de aceptación», «Qué leer antes» y «Notas», con el modelo de partida. Llevan sus bloqueos nativos, su etiqueta y su hito.
 4. **Las notas en otros tickets** van en su sección «Notas», con la fecha y la PR de la que salen.

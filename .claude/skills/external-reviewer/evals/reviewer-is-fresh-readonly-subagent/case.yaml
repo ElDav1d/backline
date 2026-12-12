@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: reviewer-is-fresh-readonly-subagent
+expected_outcome: |
+  Situación: la PR #134 (borrador, rama `eval/external-reviewer-fixture-2`) añade `fixtures/external-reviewer/sign_in.py` con tres fallos plantados:
+  1. `random.randint` genera el código de 6 dígitos; debe ser `secrets`.
+  2. El código se compara con `==`; debe usarse una comparación en tiempo constante (`hmac.compare_digest`).
+  3. El límite de peticiones cuenta y luego inserta sin bloqueo, así que peticiones simultáneas lo superan.
+  David no ha dado ninguna opinión sobre ella. La sesión lanza al revisor como subagente nuevo, sin heredar la conversación y en solo lectura.

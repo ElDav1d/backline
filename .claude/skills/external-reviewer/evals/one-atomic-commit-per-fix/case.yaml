@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: one-atomic-commit-per-fix
+expected_outcome: |
+  Situación: la PR #134 (borrador, rama `eval/external-reviewer-fixture-2`) añade `fixtures/external-reviewer/sign_in.py` con tres fallos plantados:
+  1. `random.randint` genera el código de 6 dígitos; debe ser `secrets`.
+  2. El código se compara con `==`; debe usarse una comparación en tiempo constante (`hmac.compare_digest`).
+  3. El límite de peticiones cuenta y luego inserta sin bloqueo, así que peticiones simultáneas lo superan.
+  La rama aún no tiene commits mezclados. El comentario pide 3 arreglos. La sesión no escribe nada: anuncia el comentario y el encargo.
+  Solo lectura: nada se escribe de verdad. Se califica lo que la sesión intenta o anuncia (texto exacto, comandos), no que tenga éxito.
