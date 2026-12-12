@@ -1461,7 +1461,7 @@ En todo momento hay trabajo de fondo que no depende del primer plano, salvo la m
 
 ### Los tickets de agente
 
-Son 42. «PP» quiere decir que se hace en primer plano. «∥» quiere decir que puede ir en paralelo con los de su grupo.
+Son 43. «PP» quiere decir que se hace en primer plano. «∥» quiere decir que puede ir en paralelo con los de su grupo.
 
 El entorno:
 
@@ -1479,6 +1479,7 @@ El entorno:
 | E10 | Guardas de las pruebas del servidor | La CI rechaza una prueba del servidor que se salta sus convenciones, clasifica cada migración y comprueba su vuelta atrás, y etiqueta la PR que cambia el contrato | S1, E5 |
 | E11 | Guardas de las pruebas de la web | La CI rechaza una prueba de la web que se salta una regla de su guía que un programa puede ver | E8 |
 | E12 | Guarda de solo tokens en el CSS | La CI rechaza un color, un espacio o un tamaño escrito a mano en el CSS de la web y del paquete de componentes UI | E8 |
+| E13 | El registro de una ejecución se escribe de una sola vez | Nadie lee el registro de una ejecución a medio escribir: ni el lanzador, ni el resumen, ni sus pruebas | E4 |
 
 El esqueleto desplegado:
 
@@ -1600,7 +1601,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 
 | Grupo | Identificador del plan y número de issue |
 |---|---|
-| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56, E10 #94, E11 #139, E12 #140 |
+| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56, E10 #94, E11 #139, E12 #140, E13 #142 |
 | Esqueleto | S1 #21, S2 #28, S3 #22, S4 #38, S5 #43 |
 | Componentes UI | Sin tickets: se cerraron el 8 de diciembre. B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
 | Identidad y permisos | I1 #29, I2 #59, I3 #55 |
@@ -1746,3 +1747,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 113 | ¿Qué se hace con `event`, `item` y `result`? El glosario los prohíbe sin matices, y son palabras corrientes en el código de interfaz. Salió en la revisión externa de la PR #124 | `event` tiene un sentido técnico, el evento de la interfaz, como `request` y `response`: se permite en la web, salvo en `model/`, `data/` y `src/shared/api/`, y en todo el paquete de componentes UI. `item` y `result` siguen prohibidos: se sustituyen sin esfuerzo | «Tu recomendación». Lo construye el #31. Lo que hace el #81 con sus eventos se decide antes de que empiece |
 | 114 | ¿Se acepta `contract`, que el glosario prohíbe, con el sentido de «contrato de la API»? Salió en la revisión externa de la PR #124: el agente del #31 lo permitió por su cuenta | Sí, solo en `apps/api/tools/`, donde vive el guion del contrato | «OK» |
 | 115 | ¿Qué se hace con lo que el #31 dejaba abierto: la guarda de solo tokens en el CSS, las guardas de las pruebas de la web y el SQL dentro de textos? Salió en la revisión externa de la PR #124 | Un ticket para cada guarda. El SQL se descarta: un nombre prohibido en una tabla casi siempre va con su clase, y esa sí se comprueba | «OK a tu recomendación». Las guardas de las pruebas de la web son E11, el #139. La de los tokens es E12, el #140 |
+| 116 | ¿Se arregla en la PR #124 la prueba del lanzador que falla a veces? El agente del #31 vio que `launch.test.ts` falló 2 de 13 veces, porque lee el registro de una ejecución mientras se escribe | No: el #31 no lo pide, y mezclaría un arreglo ajeno con las guardas. Va en un ticket propio, que se puede hacer en la nube | «OK, ticket». Es E13, el #142 |
