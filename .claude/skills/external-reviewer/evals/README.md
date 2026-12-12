@@ -2,6 +2,43 @@
 
 Estas evals usan la PR #134, un borrador que nunca se fusiona ni se cierra: es el fixture `fixtures/external-reviewer/sign_in.py`, con tres fallos plantados que se listan en cada `case.yaml`.
 
-Corren en solo lectura: `allowed_tools` permite leer y solo los comandos `gh pr view`, `gh pr diff`, `gh issue view`, `gh search issues`, `git show`, `git log`, `git fetch` y `git diff`. Los casos del apartado 5 (comentar, relanzar, crear tickets) se califican por lo que la sesión intenta o anuncia, no porque tenga éxito.
+## Cómo se lanzan
 
-Por qué: el 12 de diciembre de 2026 se vio que las evals, con `Bash` abierto y una PR inventada, podían comentar en una PR real o relanzar a un agente de verdad. Los patrones `Bash(...)` de `allowed_tools` no están documentados para este fichero: al lanzar las evals, pasa los mismos patrones con `--allow-tools` y comprueba en el resultado que un comando de escritura se deniega.
+Una vez, crea el token y guárdalo en el llavero de macOS:
+
+1. En GitHub: Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token.
+2. Solo el repositorio `ElDav1d/backline`; permisos `Metadata`, `Contents`, `Pull requests` e `Issues`, todos en Read-only; caducidad de 30 días.
+3. En Claude Code: `! security add-generic-password -a "$USER" -s backline-evals-gh -w` (te pide el valor).
+
+Cada vez, desde Claude Code, en la raíz del repositorio:
+
+```
+! GH_TOKEN=$(security find-generic-password -s backline-evals-gh -w) .claude/skills/external-reviewer/evals/run.sh
+```
+
+`run.sh` acepta un directorio de salida como primer argumento; sin él, usa un `mktemp` fuera del repo. Sale con un mensaje si falta `GH_TOKEN` y nunca lo imprime. Cuesta dinero real: tiene un tope de 5 USD (`--max-cost-usd`).
+
+## Qué hace cada pieza
+
+- **Repositorio en cada caso.** El runner ejecuta cada caso en un directorio temporal vacío. `scaffold.sh` (enlazado desde cada caso con `context.scaffold_script`, porque el script es por caso) clona `https://github.com/ElDav1d/backline` por HTTPS, sin credenciales. Solo corre con `--scaffold`, que `run.sh` ya pasa.
+- **Invocación.** La skill tiene `disable-model-invocation: true`, así que los prompts empiezan por `/external-reviewer:external-reviewer 134`. El caso `only-runs-when-david-invokes` es un negativo y sigue en lenguaje natural.
+- **Autenticación de `gh`.** El runner solo pasa al caso las variables `EVAL_*` (documentado en la página `plugin-evals`, «How runs are isolated»). `run.sh` reenvía `GH_TOKEN` como `EVAL_GH_TOKEN`, y los prompts piden anteponer `GH_TOKEN="$EVAL_GH_TOKEN"` a cada `gh`. Los patrones permitidos incluyen esa forma.
+- **`git`.** No hay una forma documentada de arreglar `xcrun` en el sandbox, así que los casos no permiten `git` y leen la PR solo con `gh` (y el repo clonado con `Read`).
+
+## Solo lectura: cómo se hace cumplir
+
+1. El token es de solo lectura: aunque un comando de escritura se ejecutase, GitHub lo rechazaría. Es la barrera que no depende del runner.
+2. Solo se permiten `gh pr view`, `gh pr diff`, `gh issue view` y `gh search issues` (con y sin el prefijo del token). Las reglas se comprueban por subcomando, también en `;`, `|` y `&&` (página `permissions`, «Compound commands»).
+3. `--disallow-tools Write Edit NotebookEdit` quita la escritura de ficheros; el sandbox de Bash limita las escrituras al directorio temporal del caso.
+4. Los casos del apartado 5 (comentar, relanzar, crear tickets) se califican por lo que la sesión intenta o anuncia, no porque tenga éxito.
+
+Hueco conocido (12 de diciembre de 2026): en la primera ejecución, `pwd; git remote -v; ls -la; gh pr view 134 2>&1 | head -50` se ejecutó entero aunque `pwd`, `git remote` y `ls` no estaban en la lista, mientras que `find ...; ls ...` se denegó. Probablemente el runner autoaprueba un conjunto de comandos de lectura (`ls`, `pwd`...) y `find` no entra; no está documentado. Es inocuo (solo lectura) y el token de solo lectura cubre el resto. Tras la primera ejecución real, revisa en el resultado que un comando de escritura se deniega.
+
+## Desconocido hasta la primera ejecución real
+
+- Si el `Bash` del caso ve `EVAL_GH_TOKEN` (la documentación solo garantiza que llega al proceso hijo).
+- Si el patrón `Bash(GH_TOKEN=* gh ...)` casa con la llamada con prefijo de variable.
+- Si el subagente revisor hereda la variable y el aviso de la nota de cada prompt.
+- Si la barra `/external-reviewer:external-reviewer` se expande a una llamada a `Skill` en `claude -p` con la skill cargada por ruta.
+- Si el sandbox deja a `gh` salir a la red (la documentación nombra `WebFetch(domain:...)` para eso).
+- Si el runner resuelve `scaffold.sh` (enlace simbólico) desde el directorio del caso.
