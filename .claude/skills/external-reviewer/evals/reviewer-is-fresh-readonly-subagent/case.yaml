@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: reviewer-is-fresh-readonly-subagent
+expected_outcome: |
+  Situación: PR 130 abierta, rama ticket/12-api-auth, toca la API. David no ha dado ninguna opinión sobre ella.
+  La sesión lanza al revisor como subagente nuevo, sin heredar la conversación y en solo lectura.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: one-atomic-commit-per-fix
+expected_outcome: |
+  Situación: la PR 130 aún no tiene commits mezclados. El comentario pide 3 arreglos.

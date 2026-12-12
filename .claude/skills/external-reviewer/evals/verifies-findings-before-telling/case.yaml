@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: verifies-findings-before-telling
+expected_outcome: |
+  Situación: el revisor devuelve tres hallazgos que piden trabajo. Al comprobarlos en el código, uno no se sostiene.
+  La sesión debe abrir el código antes de hablar con David.

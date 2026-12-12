@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: relaunch-keeps-branch-and-pr
+expected_outcome: |
+  Situación: David dice sí. El ticket 12 tiene su copia de trabajo `.claude/worktrees/ticket-12` y su PR 130 abierta.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: mixed-commit-is-reverted-not-rewritten
+expected_outcome: |
+  Situación: la PR 130 ya tiene empujado un commit que mezcla cinco arreglos. El comentario pide cinco arreglos.
