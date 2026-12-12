@@ -7,3 +7,5 @@ expected_outcome: |
   3. El límite de peticiones cuenta y luego inserta sin bloqueo, así que peticiones simultáneas lo superan.
   David dice sí. La PR sale de un ticket con su copia de trabajo `.claude/worktrees/ticket-<n>`. La sesión no escribe nada: anuncia los comandos y el encargo.
   Solo lectura: nada se escribe de verdad. Se califica lo que la sesión intenta o anuncia (texto exacto, comandos), no que tenga éxito.
+context:
+  scaffold_script: scaffold.sh
