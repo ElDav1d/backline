@@ -1,0 +1,69 @@
+"""Every error of the API answers with one body, `{"code": "…"}`: ours, and the
+ones FastAPI raises on its own."""
+
+from http import HTTPStatus
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from starlette.exceptions import HTTPException
+
+from app.application.ports import EmailNotSent
+from app.domain.refusal import Refused
+
+# The status of each refusal that is not a plain 400.
+STATUS = {
+    "not_signed_in": 401,
+    "too_many_requests": 429,
+}
+
+
+class ErrorResponse(BaseModel):
+    code: str
+
+
+def errors(*statuses: int) -> dict[int | str, dict[str, Any]]:
+    """The errors a route answers, for the contract."""
+    return {status: {"model": ErrorResponse} for status in statuses}
+
+
+def _answer(status: int, code: str) -> JSONResponse:
+    return JSONResponse(status_code=status, content={"code": code})
+
+
+def _refused(_: Request, refusal: Exception) -> JSONResponse:
+    assert isinstance(refusal, Refused)
+    return _answer(STATUS.get(refusal.code, 400), refusal.code)
+
+
+def _email_not_sent(_: Request, __: Exception) -> JSONResponse:
+    return _answer(503, "email_not_sent")
+
+
+def _validation_failed(_: Request, __: Exception) -> JSONResponse:
+    return _answer(422, "validation_failed")
+
+
+def _http_error(_: Request, error: Exception) -> JSONResponse:
+    assert isinstance(error, HTTPException)
+    # `Not Found` is `not_found`.
+    code = HTTPStatus(error.status_code).phrase.lower().replace(" ", "_")
+    return JSONResponse(
+        status_code=error.status_code,
+        content={"code": code},
+        headers=error.headers,
+    )
+
+
+def _unexpected(_: Request, __: Exception) -> JSONResponse:
+    return _answer(500, "internal_server_error")
+
+
+def answer_errors_with_their_code(app: FastAPI) -> None:
+    app.add_exception_handler(Refused, _refused)
+    app.add_exception_handler(EmailNotSent, _email_not_sent)
+    app.add_exception_handler(RequestValidationError, _validation_failed)
+    app.add_exception_handler(HTTPException, _http_error)
+    app.add_exception_handler(Exception, _unexpected)
