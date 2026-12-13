@@ -25,6 +25,7 @@ La CI comprueba esta regla, con los contratos de `apps/api/.importlinter`. Si ne
 - **La hora la da el reloj, que es un puerto.** Ninguna regla pregunta la hora al sistema. Así las pruebas la fijan.
 - **La hora entra en el SQL como parámetro.** Ninguna consulta ni valor por defecto usa `now()`: la base de datos tiene su propio reloj, y las pruebas no lo fijan.
 - **Lo que depende de una fecha se calcula al leer.** Un «se busca» vencido o un trato sin reconfirmar a tiempo no los cambia ninguna tarea programada: el estado sale de comparar sus fechas con el reloj.
+- **La fecha y los horarios del concierto se guardan en la hora de la sala, no como un instante.** La zona la da `gig_time_zone`, y el dominio la recibe como parámetro.
 - **El correo sale por su puerto.** En las pruebas no se envía nada.
 - **La validación de lo que entra y sale por HTTP vive en el borde,** con los modelos del framework. El dominio usa tipos de la biblioteca estándar.
 - **Cada error lleva un código estable.** Quien llama a la API decide con el código, nunca con el mensaje. El cuerpo de un error es solo ese código, como `{"code": "deal_reconfirmed"}`, en `snake_case` y sin prefijos, y un código no se renombra. Un fallo de validación responde 422 con `{"code": "validation_failed"}`. Los errores que FastAPI genera solo salen con esta misma forma.

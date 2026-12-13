@@ -1,0 +1,87 @@
+from datetime import datetime
+from typing import Any
+
+from psycopg import Connection
+from psycopg.errors import UniqueViolation
+from psycopg.rows import class_row
+
+from app.application.ports import ChoiceConflict
+from app.domain.deal import Deal, Outcome
+
+DEAL = (
+    "deal.id, deal.wanted_id, deal.reply_id, reply.email as reply_author,"
+    " deal.withdrawn_at, deal.organizer_accepted_at, deal.supplier_accepted_at,"
+    " deal.reconfirm_by, deal.reconfirmed_at, deal.cancelled_at,"
+    " deal.organizer_outcome, deal.supplier_outcome"
+    " from deal join reply on reply.id = deal.reply_id"
+)
+
+
+class PostgresDealRepository:
+    def __init__(self, connection: Connection[Any]) -> None:
+        self._connection = connection
+
+    def add(self, wanted_id: int, reply_id: int) -> Deal:
+        try:
+            row = self._connection.execute(
+                "insert into deal (wanted_id, reply_id) values (%s, %s) returning id",
+                (wanted_id, reply_id),
+            ).fetchone()
+        except UniqueViolation as violation:
+            # Only `deal_one_choice` can be violated here.
+            raise ChoiceConflict from violation
+        assert row is not None
+        added = self.find(row[0])
+        assert added is not None
+        return added
+
+    def find(self, deal_id: int) -> Deal | None:
+        with self._connection.cursor(row_factory=class_row(Deal)) as cursor:
+            return cursor.execute(
+                f"select {DEAL} where deal.id = %s", (deal_id,)
+            ).fetchone()
+
+    def chosen_of(self, wanted_id: int) -> Deal | None:
+        with self._connection.cursor(row_factory=class_row(Deal)) as cursor:
+            return cursor.execute(
+                f"select {DEAL} where deal.wanted_id = %s"
+                " and deal.withdrawn_at is null",
+                (wanted_id,),
+            ).fetchone()
+
+    def withdraw(self, deal_id: int, withdrawn_at: datetime) -> None:
+        self._set(deal_id, "withdrawn_at", withdrawn_at)
+
+    def accept_as_organizer(self, deal_id: int, accepted_at: datetime) -> None:
+        self._connection.execute(
+            "update deal set organizer_accepted_at"
+            " = coalesce(organizer_accepted_at, %s) where id = %s",
+            (accepted_at, deal_id),
+        )
+
+    def accept_as_supplier(self, deal_id: int, accepted_at: datetime) -> None:
+        self._connection.execute(
+            "update deal set supplier_accepted_at"
+            " = coalesce(supplier_accepted_at, %s) where id = %s",
+            (accepted_at, deal_id),
+        )
+
+    def set_reconfirm_by(self, deal_id: int, reconfirm_by: datetime) -> None:
+        self._set(deal_id, "reconfirm_by", reconfirm_by)
+
+    def reconfirm(self, deal_id: int, reconfirmed_at: datetime) -> None:
+        self._set(deal_id, "reconfirmed_at", reconfirmed_at)
+
+    def cancel(self, deal_id: int, cancelled_at: datetime) -> None:
+        self._set(deal_id, "cancelled_at", cancelled_at)
+
+    def mark_outcome_as_organizer(self, deal_id: int, outcome: Outcome) -> None:
+        self._set(deal_id, "organizer_outcome", outcome)
+
+    def mark_outcome_as_supplier(self, deal_id: int, outcome: Outcome) -> None:
+        self._set(deal_id, "supplier_outcome", outcome)
+
+    def _set(self, deal_id: int, column: str, value: object) -> None:
+        self._connection.execute(
+            f"update deal set {column} = %s where id = %s", (value, deal_id)
+        )

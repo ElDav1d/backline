@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
-from app.adapters.http import health, session, sign_in
+from app.adapters.http import deal, gig_sheet, health, session, sign_in, wanted
 from app.adapters.http.errors import answer_errors_with_their_code
 
 
@@ -16,3 +16,6 @@ answer_errors_with_their_code(app)
 app.include_router(health.router)
 app.include_router(sign_in.router)
 app.include_router(session.router)
+app.include_router(gig_sheet.router)
+app.include_router(wanted.router)
+app.include_router(deal.router)

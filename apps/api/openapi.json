@@ -1,6 +1,70 @@
 {
   "components": {
     "schemas": {
+      "Action": {
+        "enum": [
+          "read_gig_sheet",
+          "edit_gig_sheet",
+          "edit_piece",
+          "set_who_provides",
+          "say_accepts_shared_or_brings_own",
+          "copy_gig_sheet",
+          "publish_wanted",
+          "read_wanted",
+          "edit_wanted_piece",
+          "edit_wanted_deadline",
+          "close_wanted",
+          "reply",
+          "read_replies",
+          "choose_reply",
+          "withdraw_choice",
+          "read_deal",
+          "accept_deal",
+          "set_final_times",
+          "reconfirm",
+          "cancel_deal",
+          "mark_outcome"
+        ],
+        "title": "Action",
+        "type": "string"
+      },
+      "BandDecisionBody": {
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "declared_by": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Declared By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision",
+          "declared_by"
+        ],
+        "title": "BandDecisionBody",
+        "type": "object"
+      },
+      "BandResponse": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "BandResponse",
+        "type": "object"
+      },
       "CodeConfirmation": {
         "properties": {
           "code": {
@@ -22,6 +86,100 @@
         "title": "CodeConfirmation",
         "type": "object"
       },
+      "DealResponse": {
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "organizer_accepted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organizer Accepted At"
+          },
+          "reconfirm_by": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reconfirm By"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "supplier_accepted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Accepted At"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "organizer_accepted_at",
+          "supplier_accepted_at",
+          "reconfirm_by",
+          "actions"
+        ],
+        "title": "DealResponse",
+        "type": "object"
+      },
+      "Decision": {
+        "enum": [
+          "accepts_shared",
+          "brings_own"
+        ],
+        "title": "Decision",
+        "type": "string"
+      },
+      "DecisionResponse": {
+        "properties": {
+          "band": {
+            "title": "Band",
+            "type": "integer"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "declared_by": {
+            "title": "Declared By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "band",
+          "decision",
+          "declared_by"
+        ],
+        "title": "DecisionResponse",
+        "type": "object"
+      },
       "ErrorResponse": {
         "properties": {
           "code": {
@@ -33,6 +191,104 @@
           "code"
         ],
         "title": "ErrorResponse",
+        "type": "object"
+      },
+      "FinalTimes": {
+        "properties": {
+          "reconfirm_by": {
+            "format": "date-time",
+            "title": "Reconfirm By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reconfirm_by"
+        ],
+        "title": "FinalTimes",
+        "type": "object"
+      },
+      "GigSheetCopy": {
+        "properties": {
+          "gig_date": {
+            "format": "date",
+            "title": "Gig Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gig_date"
+        ],
+        "title": "GigSheetCopy",
+        "type": "object"
+      },
+      "GigSheetEdit": {
+        "properties": {
+          "gig_date": {
+            "format": "date",
+            "title": "Gig Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gig_date"
+        ],
+        "title": "GigSheetEdit",
+        "type": "object"
+      },
+      "GigSheetResponse": {
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "bands": {
+            "items": {
+              "$ref": "#/components/schemas/BandResponse"
+            },
+            "title": "Bands",
+            "type": "array"
+          },
+          "gig_date": {
+            "format": "date",
+            "title": "Gig Date",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "pieces": {
+            "items": {
+              "$ref": "#/components/schemas/PieceResponse"
+            },
+            "title": "Pieces",
+            "type": "array"
+          }
+        },
+        "required": [
+          "link",
+          "gig_date",
+          "bands",
+          "pieces",
+          "actions"
+        ],
+        "title": "GigSheetResponse",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
         "type": "object"
       },
       "HealthResponse": {
@@ -63,6 +319,186 @@
         "title": "LinkConfirmation",
         "type": "object"
       },
+      "Outcome": {
+        "enum": [
+          "fulfilled",
+          "failed"
+        ],
+        "title": "Outcome",
+        "type": "string"
+      },
+      "OutcomeBody": {
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "title": "OutcomeBody",
+        "type": "object"
+      },
+      "PieceAddition": {
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "PieceAddition",
+        "type": "object"
+      },
+      "PieceResponse": {
+        "properties": {
+          "band": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionResponse"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "provided_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Provider"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "provided_by",
+          "band",
+          "decisions"
+        ],
+        "title": "PieceResponse",
+        "type": "object"
+      },
+      "Provider": {
+        "enum": [
+          "band",
+          "venue"
+        ],
+        "title": "Provider",
+        "type": "string"
+      },
+      "ProviderChoice": {
+        "properties": {
+          "band": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band"
+          },
+          "provided_by": {
+            "$ref": "#/components/schemas/Provider"
+          }
+        },
+        "required": [
+          "provided_by"
+        ],
+        "title": "ProviderChoice",
+        "type": "object"
+      },
+      "RepliesResponse": {
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "replies": {
+            "items": {
+              "$ref": "#/components/schemas/ReplyResponse"
+            },
+            "title": "Replies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "replies",
+          "actions"
+        ],
+        "title": "RepliesResponse",
+        "type": "object"
+      },
+      "ReplyBody": {
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "pattern": "^[^@\\s]+@[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "ReplyBody",
+        "type": "object"
+      },
+      "ReplyChoice": {
+        "properties": {
+          "reply": {
+            "title": "Reply",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reply"
+        ],
+        "title": "ReplyChoice",
+        "type": "object"
+      },
+      "ReplyResponse": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "ReplyResponse",
+        "type": "object"
+      },
       "SessionResponse": {
         "properties": {
           "email": {
@@ -90,6 +526,144 @@
         ],
         "title": "SignInStart",
         "type": "object"
+      },
+      "State": {
+        "description": "The state of a wanted, for the actions on it and on its replies, or of\na deal. `wanted_state` and `deal_state` work it out.",
+        "enum": [
+          "open",
+          "replied",
+          "chosen",
+          "expired",
+          "closed",
+          "choice_withdrawn",
+          "times_set",
+          "reconfirmed",
+          "gig_day",
+          "after_gig",
+          "outcome_marked",
+          "cancelled"
+        ],
+        "title": "State",
+        "type": "string"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WantedDeadlineEdit": {
+        "properties": {
+          "deadline": {
+            "format": "date-time",
+            "title": "Deadline",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deadline"
+        ],
+        "title": "WantedDeadlineEdit",
+        "type": "object"
+      },
+      "WantedPieceEdit": {
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "WantedPieceEdit",
+        "type": "object"
+      },
+      "WantedPublication": {
+        "properties": {
+          "deadline": {
+            "format": "date-time",
+            "title": "Deadline",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deadline"
+        ],
+        "title": "WantedPublication",
+        "type": "object"
+      },
+      "WantedResponse": {
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "deadline": {
+            "format": "date-time",
+            "title": "Deadline",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "deadline",
+          "state",
+          "actions"
+        ],
+        "title": "WantedResponse",
+        "type": "object"
       }
     }
   },
@@ -99,6 +673,1403 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/deals/{deal_id}": {
+      "get": {
+        "operationId": "read_deal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deal_id",
+            "required": true,
+            "schema": {
+              "title": "Deal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Deal",
+        "tags": [
+          "deal"
+        ]
+      }
+    },
+    "/deals/{deal_id}/acceptance": {
+      "post": {
+        "operationId": "accept_deal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deal_id",
+            "required": true,
+            "schema": {
+              "title": "Deal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept Deal",
+        "tags": [
+          "deal"
+        ]
+      }
+    },
+    "/deals/{deal_id}/cancellation": {
+      "post": {
+        "operationId": "cancel_deal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deal_id",
+            "required": true,
+            "schema": {
+              "title": "Deal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Deal",
+        "tags": [
+          "deal"
+        ]
+      }
+    },
+    "/deals/{deal_id}/outcome": {
+      "post": {
+        "operationId": "mark_outcome",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deal_id",
+            "required": true,
+            "schema": {
+              "title": "Deal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutcomeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Mark Outcome",
+        "tags": [
+          "deal"
+        ]
+      }
+    },
+    "/deals/{deal_id}/reconfirmation": {
+      "post": {
+        "operationId": "reconfirm",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deal_id",
+            "required": true,
+            "schema": {
+              "title": "Deal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reconfirm",
+        "tags": [
+          "deal"
+        ]
+      }
+    },
+    "/deals/{deal_id}/times": {
+      "put": {
+        "operationId": "set_final_times",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deal_id",
+            "required": true,
+            "schema": {
+              "title": "Deal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalTimes"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Set Final Times",
+        "tags": [
+          "deal"
+        ]
+      }
+    },
+    "/gig-sheets/{link}": {
+      "get": {
+        "operationId": "read_gig_sheet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Link",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GigSheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Gig Sheet",
+        "tags": [
+          "gig_sheet"
+        ]
+      },
+      "patch": {
+        "operationId": "edit_gig_sheet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Link",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GigSheetEdit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GigSheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Edit Gig Sheet",
+        "tags": [
+          "gig_sheet"
+        ]
+      }
+    },
+    "/gig-sheets/{link}/copies": {
+      "post": {
+        "operationId": "copy_gig_sheet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Link",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GigSheetCopy"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GigSheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Copy Gig Sheet",
+        "tags": [
+          "gig_sheet"
+        ]
+      }
+    },
+    "/gig-sheets/{link}/pieces": {
+      "post": {
+        "operationId": "edit_piece",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Link",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PieceAddition"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GigSheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Edit Piece",
+        "tags": [
+          "gig_sheet"
+        ]
+      }
+    },
+    "/gig-sheets/{link}/pieces/{piece}/decisions/{band}": {
+      "put": {
+        "operationId": "say_accepts_shared_or_brings_own",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Link",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "piece",
+            "required": true,
+            "schema": {
+              "title": "Piece",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "band",
+            "required": true,
+            "schema": {
+              "title": "Band",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BandDecisionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GigSheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Say Accepts Shared Or Brings Own",
+        "tags": [
+          "gig_sheet"
+        ]
+      }
+    },
+    "/gig-sheets/{link}/pieces/{piece}/provider": {
+      "put": {
+        "operationId": "set_who_provides",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Link",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "piece",
+            "required": true,
+            "schema": {
+              "title": "Piece",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GigSheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Set Who Provides",
+        "tags": [
+          "gig_sheet"
+        ]
+      }
+    },
+    "/gig-sheets/{link}/pieces/{piece}/wanted": {
+      "post": {
+        "operationId": "publish_wanted",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Link",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "piece",
+            "required": true,
+            "schema": {
+              "title": "Piece",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WantedPublication"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WantedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Publish Wanted",
+        "tags": [
+          "wanted"
+        ]
+      }
+    },
+    "/gig-sheets/{link}/wanted/{wanted_id}": {
+      "patch": {
+        "operationId": "edit_wanted_piece",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Link",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "wanted_id",
+            "required": true,
+            "schema": {
+              "title": "Wanted Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WantedPieceEdit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WantedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Edit Wanted Piece",
+        "tags": [
+          "wanted"
+        ]
+      }
+    },
+    "/gig-sheets/{link}/wanted/{wanted_id}/choice": {
+      "delete": {
+        "operationId": "withdraw_choice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Link",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "wanted_id",
+            "required": true,
+            "schema": {
+              "title": "Wanted Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WantedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw Choice",
+        "tags": [
+          "wanted"
+        ]
+      },
+      "put": {
+        "operationId": "choose_reply",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Link",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "wanted_id",
+            "required": true,
+            "schema": {
+              "title": "Wanted Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WantedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Choose Reply",
+        "tags": [
+          "wanted"
+        ]
+      }
+    },
+    "/gig-sheets/{link}/wanted/{wanted_id}/closure": {
+      "post": {
+        "operationId": "close_wanted",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Link",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "wanted_id",
+            "required": true,
+            "schema": {
+              "title": "Wanted Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WantedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Close Wanted",
+        "tags": [
+          "wanted"
+        ]
+      }
+    },
+    "/gig-sheets/{link}/wanted/{wanted_id}/deadline": {
+      "put": {
+        "operationId": "edit_wanted_deadline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Link",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "wanted_id",
+            "required": true,
+            "schema": {
+              "title": "Wanted Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WantedDeadlineEdit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WantedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Edit Wanted Deadline",
+        "tags": [
+          "wanted"
+        ]
+      }
+    },
+    "/gig-sheets/{link}/wanted/{wanted_id}/replies": {
+      "get": {
+        "operationId": "read_replies",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Link",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "wanted_id",
+            "required": true,
+            "schema": {
+              "title": "Wanted Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepliesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Replies",
+        "tags": [
+          "wanted"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "read_health",
@@ -302,6 +2273,140 @@
         "summary": "Confirm Sign In Link",
         "tags": [
           "sign_in"
+        ]
+      }
+    },
+    "/wanted/{wanted_id}": {
+      "get": {
+        "operationId": "read_wanted",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wanted_id",
+            "required": true,
+            "schema": {
+              "title": "Wanted Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WantedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Wanted",
+        "tags": [
+          "wanted"
+        ]
+      }
+    },
+    "/wanted/{wanted_id}/replies": {
+      "post": {
+        "operationId": "reply",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wanted_id",
+            "required": true,
+            "schema": {
+              "title": "Wanted Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WantedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Reply",
+        "tags": [
+          "wanted"
         ]
       }
     }

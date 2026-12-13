@@ -1,11 +1,14 @@
 """What the application needs from outside, declared as types."""
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Protocol
 
+from app.domain.deal import Deal, Outcome
+from app.domain.gig_sheet import Band, BandDecision, GigSheet, Piece, Provider
 from app.domain.session import Session
 from app.domain.sign_in import SignInCode
+from app.domain.wanted import Reply, Wanted
 
 
 class HealthRepository(Protocol):
@@ -21,6 +24,10 @@ class Email:
     to: str
     subject: str
     body: str
+
+
+class ChoiceConflict(Exception):
+    """Another operation chose a reply of the same wanted at the same time."""
 
 
 class EmailNotSent(Exception):
@@ -74,3 +81,86 @@ class SessionRepository(Protocol):
     def touch(self, token_digest: str, last_used_at: datetime) -> None: ...
 
     def remove(self, token_digest: str) -> None: ...
+
+
+class GigSheetRepository(Protocol):
+    def add(self, *, link: str, organizer: str, gig_date: date) -> GigSheet: ...
+
+    def find_by_link(self, link: str) -> GigSheet | None: ...
+
+    def find(self, gig_sheet_id: int) -> GigSheet: ...
+
+    def set_gig_date(self, gig_sheet_id: int, gig_date: date) -> None: ...
+
+    def add_band(self, gig_sheet_id: int, name: str) -> Band: ...
+
+    def bands_of(self, gig_sheet_id: int) -> list[Band]: ...
+
+    def add_piece(self, gig_sheet_id: int, name: str) -> Piece: ...
+
+    def pieces_of(self, gig_sheet_id: int) -> list[Piece]: ...
+
+    def set_provider(
+        self, piece_id: int, provided_by: Provider, band_id: int | None
+    ) -> None: ...
+
+    def decide(self, decision: BandDecision) -> None:
+        """What the band says about the piece. The last one counts."""
+        ...
+
+    def decisions_of(self, gig_sheet_id: int) -> list[BandDecision]: ...
+
+
+class WantedRepository(Protocol):
+    def add(
+        self, *, gig_sheet_id: int, piece_id: int, name: str, deadline: datetime
+    ) -> Wanted: ...
+
+    def find(self, wanted_id: int) -> Wanted | None: ...
+
+    def lock(self, wanted_id: int) -> None:
+        """Until the operation ends, no other one changes the choice or the
+        deal of the wanted."""
+        ...
+
+    def set_name(self, wanted_id: int, name: str) -> None: ...
+
+    def set_deadline(self, wanted_id: int, deadline: datetime) -> None: ...
+
+    def close(self, wanted_id: int, closed_at: datetime) -> None: ...
+
+    def add_reply(self, wanted_id: int, email: str) -> Reply: ...
+
+    def replies_of(self, wanted_id: int) -> list[Reply]: ...
+
+
+class DealRepository(Protocol):
+    def add(self, wanted_id: int, reply_id: int) -> Deal:
+        """Raises `ChoiceConflict` if the wanted already has a chosen reply."""
+        ...
+
+    def find(self, deal_id: int) -> Deal | None: ...
+
+    def chosen_of(self, wanted_id: int) -> Deal | None:
+        """The deal of the wanted whose choice was not withdrawn."""
+        ...
+
+    def withdraw(self, deal_id: int, withdrawn_at: datetime) -> None: ...
+
+    def accept_as_organizer(self, deal_id: int, accepted_at: datetime) -> None:
+        """Keeps the first acceptance."""
+        ...
+
+    def accept_as_supplier(self, deal_id: int, accepted_at: datetime) -> None:
+        """Keeps the first acceptance."""
+        ...
+
+    def set_reconfirm_by(self, deal_id: int, reconfirm_by: datetime) -> None: ...
+
+    def reconfirm(self, deal_id: int, reconfirmed_at: datetime) -> None: ...
+
+    def cancel(self, deal_id: int, cancelled_at: datetime) -> None: ...
+
+    def mark_outcome_as_organizer(self, deal_id: int, outcome: Outcome) -> None: ...
+
+    def mark_outcome_as_supplier(self, deal_id: int, outcome: Outcome) -> None: ...

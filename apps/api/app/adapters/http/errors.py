@@ -10,12 +10,19 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
-from app.application.ports import EmailNotSent
+from app.application.ports import ChoiceConflict, EmailNotSent
 from app.domain.refusal import Refused
 
 # The status of each refusal that is not a plain 400.
 STATUS = {
     "not_signed_in": 401,
+    "not_allowed": 403,
+    "gig_sheet_not_found": 404,
+    "piece_not_found": 404,
+    "band_not_found": 404,
+    "wanted_not_found": 404,
+    "reply_not_found": 404,
+    "deal_not_found": 404,
     "too_many_requests": 429,
 }
 
@@ -42,6 +49,10 @@ def _email_not_sent(_: Request, __: Exception) -> JSONResponse:
     return _answer(503, "email_not_sent")
 
 
+def _choice_conflict(_: Request, __: Exception) -> JSONResponse:
+    return _answer(409, "choice_changed")
+
+
 def _validation_failed(_: Request, __: Exception) -> JSONResponse:
     return _answer(422, "validation_failed")
 
@@ -64,6 +75,7 @@ def _unexpected(_: Request, __: Exception) -> JSONResponse:
 def answer_errors_with_their_code(app: FastAPI) -> None:
     app.add_exception_handler(Refused, _refused)
     app.add_exception_handler(EmailNotSent, _email_not_sent)
+    app.add_exception_handler(ChoiceConflict, _choice_conflict)
     app.add_exception_handler(RequestValidationError, _validation_failed)
     app.add_exception_handler(HTTPException, _http_error)
     app.add_exception_handler(Exception, _unexpected)

@@ -1,0 +1,112 @@
+from datetime import date
+from typing import Any
+
+from psycopg import Connection
+from psycopg.rows import class_row
+
+from app.domain.gig_sheet import Band, BandDecision, GigSheet, Piece, Provider
+
+GIG_SHEET = "id, link, organizer, gig_date"
+PIECE = "id, name, provided_by, band_id"
+
+
+class PostgresGigSheetRepository:
+    def __init__(self, connection: Connection[Any]) -> None:
+        self._connection = connection
+
+    def add(self, *, link: str, organizer: str, gig_date: date) -> GigSheet:
+        with self._connection.cursor(row_factory=class_row(GigSheet)) as cursor:
+            added = cursor.execute(
+                "insert into gig_sheet (link, organizer, gig_date)"
+                f" values (%s, %s, %s) returning {GIG_SHEET}",
+                (link, organizer, gig_date),
+            ).fetchone()
+        assert added is not None
+        return added
+
+    def find_by_link(self, link: str) -> GigSheet | None:
+        with self._connection.cursor(row_factory=class_row(GigSheet)) as cursor:
+            return cursor.execute(
+                f"select {GIG_SHEET} from gig_sheet where link = %s", (link,)
+            ).fetchone()
+
+    def find(self, gig_sheet_id: int) -> GigSheet:
+        with self._connection.cursor(row_factory=class_row(GigSheet)) as cursor:
+            found = cursor.execute(
+                f"select {GIG_SHEET} from gig_sheet where id = %s", (gig_sheet_id,)
+            ).fetchone()
+        assert found is not None
+        return found
+
+    def set_gig_date(self, gig_sheet_id: int, gig_date: date) -> None:
+        self._connection.execute(
+            "update gig_sheet set gig_date = %s where id = %s",
+            (gig_date, gig_sheet_id),
+        )
+
+    def add_band(self, gig_sheet_id: int, name: str) -> Band:
+        with self._connection.cursor(row_factory=class_row(Band)) as cursor:
+            added = cursor.execute(
+                "insert into band (gig_sheet_id, name) values (%s, %s)"
+                " returning id, name",
+                (gig_sheet_id, name),
+            ).fetchone()
+        assert added is not None
+        return added
+
+    def bands_of(self, gig_sheet_id: int) -> list[Band]:
+        with self._connection.cursor(row_factory=class_row(Band)) as cursor:
+            return cursor.execute(
+                "select id, name from band where gig_sheet_id = %s order by id",
+                (gig_sheet_id,),
+            ).fetchall()
+
+    def add_piece(self, gig_sheet_id: int, name: str) -> Piece:
+        with self._connection.cursor(row_factory=class_row(Piece)) as cursor:
+            added = cursor.execute(
+                "insert into piece (gig_sheet_id, name) values (%s, %s)"
+                f" returning {PIECE}",
+                (gig_sheet_id, name),
+            ).fetchone()
+        assert added is not None
+        return added
+
+    def pieces_of(self, gig_sheet_id: int) -> list[Piece]:
+        with self._connection.cursor(row_factory=class_row(Piece)) as cursor:
+            return cursor.execute(
+                f"select {PIECE} from piece where gig_sheet_id = %s order by id",
+                (gig_sheet_id,),
+            ).fetchall()
+
+    def set_provider(
+        self, piece_id: int, provided_by: Provider, band_id: int | None
+    ) -> None:
+        self._connection.execute(
+            "update piece set provided_by = %s, band_id = %s where id = %s",
+            (provided_by, band_id, piece_id),
+        )
+
+    def decide(self, decision: BandDecision) -> None:
+        self._connection.execute(
+            "insert into band_decision (piece_id, band_id, decision, declared_by)"
+            " values (%s, %s, %s, %s)"
+            " on conflict (piece_id, band_id) do update"
+            " set decision = excluded.decision, declared_by = excluded.declared_by",
+            (
+                decision.piece_id,
+                decision.band_id,
+                decision.decision,
+                decision.declared_by,
+            ),
+        )
+
+    def decisions_of(self, gig_sheet_id: int) -> list[BandDecision]:
+        with self._connection.cursor(row_factory=class_row(BandDecision)) as cursor:
+            return cursor.execute(
+                "select band_decision.piece_id, band_decision.band_id,"
+                " band_decision.decision, band_decision.declared_by"
+                " from band_decision join piece on piece.id = band_decision.piece_id"
+                " where piece.gig_sheet_id = %s"
+                " order by band_decision.piece_id, band_decision.band_id",
+                (gig_sheet_id,),
+            ).fetchall()
