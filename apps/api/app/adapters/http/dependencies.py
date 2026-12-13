@@ -65,6 +65,13 @@ def get_web_url() -> str:
     return os.environ.get("WEB_URL", "http://localhost:3000")
 
 
+def get_web_proxy_secret() -> str | None:
+    """The secret the web shows when it forwards a request, so that the API
+    believes the address it says the request comes from. Without it, the API
+    believes no one."""
+    return os.environ.get("WEB_PROXY_SECRET") or None
+
+
 # Each operation's transaction ends before its answer leaves, not after: by
 # default FastAPI closes a dependency once the answer is sent, so the browser
 # could get a session cookie before its session is saved, or one whose save

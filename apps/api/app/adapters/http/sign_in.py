@@ -11,6 +11,7 @@ from app.adapters.http.dependencies import (
     get_web_url,
 )
 from app.adapters.http.errors import errors
+from app.adapters.http.origin import Origin
 from app.adapters.http.session_cookie import keep_session
 from app.application import sign_in
 from app.application.ports import (
@@ -41,7 +42,7 @@ class LinkConfirmation(BaseModel):
 @router.post("/sign-in", status_code=204, responses=errors(422, 429, 503))
 def start_sign_in(
     body: SignInStart,
-    request: Request,
+    origin: Origin,
     codes: Annotated[SignInCodeRepository, Depends(get_sign_in_code_repository)],
     mailer: Annotated[Mailer, Depends(get_mailer)],
     clock: Annotated[Clock, Depends(get_clock)],
@@ -49,7 +50,7 @@ def start_sign_in(
 ) -> None:
     sign_in.start_sign_in(
         body.email,
-        request.client.host if request.client else "unknown",
+        origin,
         codes=codes,
         mailer=mailer,
         clock=clock,
