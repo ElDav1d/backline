@@ -72,6 +72,12 @@ def get_web_proxy_secret() -> str | None:
     return os.environ.get("WEB_PROXY_SECRET") or None
 
 
+def get_secure_cookies() -> bool:
+    """Whether the session cookie only travels over https. The deployment's
+    image turns it on; locally, and in the tests, the web is on http."""
+    return os.environ.get("SECURE_COOKIES") == "true"
+
+
 # Each operation's transaction ends before its answer leaves, not after: by
 # default FastAPI closes a dependency once the answer is sent, so the browser
 # could get a session cookie before its session is saved, or one whose save

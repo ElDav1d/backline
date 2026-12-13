@@ -12,5 +12,8 @@ RUN uv sync
 
 COPY app ./app
 
+# The deployment is only reached over https: the session cookie says so.
+ENV SECURE_COOKIES=true
+
 # Render says which port to listen on.
 CMD ["sh", "-c", "exec .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

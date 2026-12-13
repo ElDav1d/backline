@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, Field
 
 from app.adapters.http.dependencies import (
@@ -12,7 +12,7 @@ from app.adapters.http.dependencies import (
 )
 from app.adapters.http.errors import errors
 from app.adapters.http.origin import Origin
-from app.adapters.http.session_cookie import keep_session
+from app.adapters.http.session_cookie import SecureCookies, keep_session
 from app.application import sign_in
 from app.application.ports import (
     Clock,
@@ -61,8 +61,8 @@ def start_sign_in(
 @router.post("/sign-in/code", status_code=204, responses=errors(400, 422))
 def confirm_sign_in_code(
     body: CodeConfirmation,
-    request: Request,
     response: Response,
+    secure: SecureCookies,
     codes: Annotated[SignInCodeRepository, Depends(get_sign_in_code_repository)],
     sessions: Annotated[SessionRepository, Depends(get_session_repository)],
     clock: Annotated[Clock, Depends(get_clock)],
@@ -70,14 +70,14 @@ def confirm_sign_in_code(
     token = sign_in.confirm_sign_in_code(
         body.email, body.code, codes=codes, sessions=sessions, clock=clock
     )
-    keep_session(request, response, token)
+    keep_session(response, token, secure=secure)
 
 
 @router.post("/sign-in/link", status_code=204, responses=errors(400, 422))
 def confirm_sign_in_link(
     body: LinkConfirmation,
-    request: Request,
     response: Response,
+    secure: SecureCookies,
     codes: Annotated[SignInCodeRepository, Depends(get_sign_in_code_repository)],
     sessions: Annotated[SessionRepository, Depends(get_session_repository)],
     clock: Annotated[Clock, Depends(get_clock)],
@@ -85,4 +85,4 @@ def confirm_sign_in_link(
     token = sign_in.confirm_sign_in_link(
         body.token, codes=codes, sessions=sessions, clock=clock
     )
-    keep_session(request, response, token)
+    keep_session(response, token, secure=secure)
