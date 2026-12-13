@@ -16,6 +16,13 @@ from app.domain.refusal import Refused
 # The status of each refusal that is not a plain 400.
 STATUS = {
     "not_signed_in": 401,
+    "not_allowed": 403,
+    "gig_sheet_not_found": 404,
+    "piece_not_found": 404,
+    "band_not_found": 404,
+    "wanted_not_found": 404,
+    "reply_not_found": 404,
+    "deal_not_found": 404,
     "too_many_requests": 429,
 }
 

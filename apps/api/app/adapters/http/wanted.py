@@ -1,0 +1,300 @@
+from datetime import datetime
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+from pydantic import AwareDatetime, BaseModel, Field
+
+from app.adapters.http.asker import Email
+from app.adapters.http.dependencies import (
+    get_clock,
+    get_deal_repository,
+    get_wanted_repository,
+)
+from app.adapters.http.errors import errors
+from app.adapters.http.gig_sheet import GigSheets, Link, Name
+from app.application import gig_sheet, wanted
+from app.application.ports import Clock, DealRepository, WantedRepository
+from app.application.wanted import WantedView
+from app.domain.permissions import Action, State
+
+router = APIRouter(tags=["wanted"])
+
+WantedStore = Annotated[WantedRepository, Depends(get_wanted_repository)]
+Deals = Annotated[DealRepository, Depends(get_deal_repository)]
+TheClock = Annotated[Clock, Depends(get_clock)]
+Address = Annotated[str, Field(pattern=r"^[^@\s]+@[^@\s]+$", max_length=254)]
+
+
+class WantedResponse(BaseModel):
+    id: int
+    name: str
+    deadline: datetime
+    state: State
+    actions: list[Action]
+
+
+class ReplyResponse(BaseModel):
+    id: int
+
+
+class RepliesResponse(BaseModel):
+    replies: list[ReplyResponse]
+    actions: list[Action]
+
+
+class WantedPublication(BaseModel):
+    deadline: AwareDatetime
+
+
+class WantedPieceEdit(BaseModel):
+    name: Name
+
+
+class WantedDeadlineEdit(BaseModel):
+    deadline: AwareDatetime
+
+
+class ReplyBody(BaseModel):
+    # Only to tell them if their reply is chosen. Nobody else sees it.
+    email: Address
+
+
+class ReplyChoice(BaseModel):
+    reply: int
+
+
+def answer(view: WantedView) -> WantedResponse:
+    return WantedResponse(
+        id=view.wanted.id,
+        name=view.wanted.name,
+        deadline=view.wanted.deadline,
+        state=view.state,
+        actions=view.actions,
+    )
+
+
+@router.post(
+    "/gig-sheets/{link}/pieces/{piece}/wanted",
+    status_code=201,
+    responses=errors(403, 404, 422),
+)
+def publish_wanted(
+    link: Link,
+    piece: int,
+    body: WantedPublication,
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted_store: WantedStore,
+    deals: Deals,
+    clock: TheClock,
+) -> WantedResponse:
+    return answer(
+        gig_sheet.publish_wanted(
+            link,
+            email,
+            piece,
+            body.deadline,
+            gig_sheets=gig_sheets,
+            wanted=wanted_store,
+            deals=deals,
+            clock=clock,
+        )
+    )
+
+
+@router.patch("/gig-sheets/{link}/wanted/{wanted_id}", responses=errors(403, 404, 422))
+def edit_wanted_piece(
+    link: Link,
+    wanted_id: int,
+    body: WantedPieceEdit,
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted_store: WantedStore,
+    deals: Deals,
+    clock: TheClock,
+) -> WantedResponse:
+    return answer(
+        wanted.edit_wanted_piece(
+            link,
+            wanted_id,
+            email,
+            body.name,
+            gig_sheets=gig_sheets,
+            wanted=wanted_store,
+            deals=deals,
+            clock=clock,
+        )
+    )
+
+
+@router.put(
+    "/gig-sheets/{link}/wanted/{wanted_id}/deadline", responses=errors(403, 404, 422)
+)
+def edit_wanted_deadline(
+    link: Link,
+    wanted_id: int,
+    body: WantedDeadlineEdit,
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted_store: WantedStore,
+    deals: Deals,
+    clock: TheClock,
+) -> WantedResponse:
+    return answer(
+        wanted.edit_wanted_deadline(
+            link,
+            wanted_id,
+            email,
+            body.deadline,
+            gig_sheets=gig_sheets,
+            wanted=wanted_store,
+            deals=deals,
+            clock=clock,
+        )
+    )
+
+
+@router.post(
+    "/gig-sheets/{link}/wanted/{wanted_id}/closure", responses=errors(403, 404)
+)
+def close_wanted(
+    link: Link,
+    wanted_id: int,
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted_store: WantedStore,
+    deals: Deals,
+    clock: TheClock,
+) -> WantedResponse:
+    return answer(
+        wanted.close_wanted(
+            link,
+            wanted_id,
+            email,
+            gig_sheets=gig_sheets,
+            wanted=wanted_store,
+            deals=deals,
+            clock=clock,
+        )
+    )
+
+
+@router.get("/gig-sheets/{link}/wanted/{wanted_id}/replies", responses=errors(403, 404))
+def read_replies(
+    link: Link,
+    wanted_id: int,
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted_store: WantedStore,
+    deals: Deals,
+    clock: TheClock,
+) -> RepliesResponse:
+    view = wanted.read_replies(
+        link,
+        wanted_id,
+        email,
+        gig_sheets=gig_sheets,
+        wanted=wanted_store,
+        deals=deals,
+        clock=clock,
+    )
+    return RepliesResponse(
+        replies=[ReplyResponse(id=one.id) for one in view.replies],
+        actions=view.actions,
+    )
+
+
+@router.put(
+    "/gig-sheets/{link}/wanted/{wanted_id}/choice", responses=errors(403, 404, 422)
+)
+def choose_reply(
+    link: Link,
+    wanted_id: int,
+    body: ReplyChoice,
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted_store: WantedStore,
+    deals: Deals,
+    clock: TheClock,
+) -> WantedResponse:
+    return answer(
+        wanted.choose_reply(
+            link,
+            wanted_id,
+            email,
+            body.reply,
+            gig_sheets=gig_sheets,
+            wanted=wanted_store,
+            deals=deals,
+            clock=clock,
+        )
+    )
+
+
+@router.delete(
+    "/gig-sheets/{link}/wanted/{wanted_id}/choice", responses=errors(403, 404)
+)
+def withdraw_choice(
+    link: Link,
+    wanted_id: int,
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted_store: WantedStore,
+    deals: Deals,
+    clock: TheClock,
+) -> WantedResponse:
+    return answer(
+        wanted.withdraw_choice(
+            link,
+            wanted_id,
+            email,
+            gig_sheets=gig_sheets,
+            wanted=wanted_store,
+            deals=deals,
+            clock=clock,
+        )
+    )
+
+
+@router.get("/wanted/{wanted_id}", responses=errors(403, 404))
+def read_wanted(
+    wanted_id: int,
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted_store: WantedStore,
+    deals: Deals,
+    clock: TheClock,
+) -> WantedResponse:
+    return answer(
+        wanted.read_wanted(
+            wanted_id,
+            email,
+            gig_sheets=gig_sheets,
+            wanted=wanted_store,
+            deals=deals,
+            clock=clock,
+        )
+    )
+
+
+@router.post("/wanted/{wanted_id}/replies", responses=errors(403, 404, 422))
+def reply(
+    wanted_id: int,
+    body: ReplyBody,
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted_store: WantedStore,
+    deals: Deals,
+    clock: TheClock,
+) -> WantedResponse:
+    return answer(
+        wanted.reply(
+            wanted_id,
+            email,
+            body.email,
+            gig_sheets=gig_sheets,
+            wanted=wanted_store,
+            deals=deals,
+            clock=clock,
+        )
+    )

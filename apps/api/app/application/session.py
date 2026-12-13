@@ -21,3 +21,14 @@ def read_session(
 def close_session(token: str | None, *, sessions: SessionRepository) -> None:
     if token:
         sessions.remove(digest(token))
+
+
+def identify(
+    token: str | None, *, sessions: SessionRepository, clock: Clock
+) -> str | None:
+    """The address of whoever asks, if they have a session. Nobody needs one
+    to ask: what they may do depends on it."""
+    try:
+        return read_session(token, sessions=sessions, clock=clock).email
+    except Refused:
+        return None

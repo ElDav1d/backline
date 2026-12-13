@@ -1,0 +1,159 @@
+"""The constructors of the state a test prepares. They save it through the
+ports of the repositories, into the database of this working copy's tests."""
+
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+
+import psycopg
+
+from app.adapters.postgres.deal_repository import PostgresDealRepository
+from app.adapters.postgres.gig_sheet_repository import PostgresGigSheetRepository
+from app.adapters.postgres.wanted_repository import PostgresWantedRepository
+from app.application.tokens import new_token
+from app.domain.deal import Deal
+from app.domain.gig_sheet import Band, GigSheet, Piece
+from app.domain.wanted import Reply, Wanted
+from tools.database import database_name, database_url
+
+
+def _connect() -> psycopg.Connection:
+    # The same database the root conftest.py prepares for the tests.
+    return psycopg.connect(database_url(database_name("tests")))
+
+
+@dataclass(frozen=True)
+class SavedGigSheet:
+    gig_sheet: GigSheet
+    bands: list[Band]
+    pieces: list[Piece]
+
+
+@dataclass(frozen=True)
+class SavedWanted:
+    gig_sheet: GigSheet
+    wanted: Wanted
+    replies: list[Reply]
+
+
+@dataclass(frozen=True)
+class SavedDeal:
+    gig_sheet: GigSheet
+    wanted: Wanted
+    deal: Deal
+
+
+class GigSheetBuilder:
+    def __init__(self) -> None:
+        self._organizer = "organizer@example.test"
+        self._gig_date = date(2030, 2, 1)
+        self._bands: list[str] = []
+        self._pieces: list[str] = []
+
+    def organized_by(self, email: str) -> GigSheetBuilder:
+        self._organizer = email
+        return self
+
+    def on(self, gig_date: date) -> GigSheetBuilder:
+        self._gig_date = gig_date
+        return self
+
+    def with_band(self, name: str) -> GigSheetBuilder:
+        self._bands.append(name)
+        return self
+
+    def with_piece(self, name: str) -> GigSheetBuilder:
+        self._pieces.append(name)
+        return self
+
+    def save(self) -> SavedGigSheet:
+        with _connect() as connection:
+            return self._save(PostgresGigSheetRepository(connection))
+
+    def _save(self, gig_sheets: PostgresGigSheetRepository) -> SavedGigSheet:
+        gig_sheet = gig_sheets.add(
+            link=new_token(), organizer=self._organizer, gig_date=self._gig_date
+        )
+        return SavedGigSheet(
+            gig_sheet,
+            [gig_sheets.add_band(gig_sheet.id, name) for name in self._bands],
+            [gig_sheets.add_piece(gig_sheet.id, name) for name in self._pieces],
+        )
+
+
+class WantedBuilder:
+    def __init__(self) -> None:
+        self._gig_sheet = GigSheetBuilder()
+        self._piece = "combo"
+        self._deadline = datetime(2030, 1, 20, tzinfo=UTC)
+        self._replies: list[str] = []
+
+    def of(self, gig_sheet: GigSheetBuilder) -> WantedBuilder:
+        self._gig_sheet = gig_sheet
+        return self
+
+    def with_deadline(self, deadline: datetime) -> WantedBuilder:
+        self._deadline = deadline
+        return self
+
+    def replied_by(self, email: str) -> WantedBuilder:
+        self._replies.append(email)
+        return self
+
+    def save(self) -> SavedWanted:
+        with _connect() as connection:
+            return self._save(connection)
+
+    def _save(self, connection: psycopg.Connection) -> SavedWanted:
+        saved = self._gig_sheet.with_piece(self._piece)._save(
+            PostgresGigSheetRepository(connection)
+        )
+        wanted = PostgresWantedRepository(connection)
+        published = wanted.add(
+            gig_sheet_id=saved.gig_sheet.id,
+            piece_id=saved.pieces[-1].id,
+            name=self._piece,
+            deadline=self._deadline,
+        )
+        return SavedWanted(
+            saved.gig_sheet,
+            published,
+            [wanted.add_reply(published.id, email) for email in self._replies],
+        )
+
+
+class DealBuilder:
+    def __init__(self) -> None:
+        self._wanted = WantedBuilder()
+        self._supplier = "supplier@example.test"
+        self._accepted_at: datetime | None = None
+        self._reconfirm_by: datetime | None = None
+
+    def of(self, wanted: WantedBuilder) -> DealBuilder:
+        self._wanted = wanted
+        return self
+
+    def with_supplier(self, email: str) -> DealBuilder:
+        self._supplier = email
+        return self
+
+    def accepted_by_both(self) -> DealBuilder:
+        self._accepted_at = datetime(2030, 1, 1, tzinfo=UTC)
+        return self
+
+    def to_reconfirm_by(self, reconfirm_by: datetime) -> DealBuilder:
+        self._reconfirm_by = reconfirm_by
+        return self
+
+    def save(self) -> SavedDeal:
+        with _connect() as connection:
+            saved = self._wanted.replied_by(self._supplier)._save(connection)
+            deals = PostgresDealRepository(connection)
+            deal = deals.add(saved.wanted.id, saved.replies[-1].id)
+            if self._accepted_at is not None:
+                deals.accept_as_organizer(deal.id, self._accepted_at)
+                deals.accept_as_supplier(deal.id, self._accepted_at)
+            if self._reconfirm_by is not None:
+                deals.set_reconfirm_by(deal.id, self._reconfirm_by)
+            found = deals.find(deal.id)
+            assert found is not None
+            return SavedDeal(saved.gig_sheet, saved.wanted, found)
