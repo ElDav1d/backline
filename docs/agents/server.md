@@ -90,6 +90,7 @@ Ninguno está en el repositorio. Un agente no los lee ni los escribe: los pone D
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` y `SMTP_PASSWORD` | Render, en el grupo `backline-api` | El correo que envía la API |
 | `EMAIL_FROM` | Render, en el grupo `backline-api` | El remitente del correo. Sin ella, el envío falla. Se pone con el #145 |
 | `WEB_URL` | Render, en el grupo `backline-api` | El dominio de la web, para los enlaces del correo. Sin ella apuntan a `http://localhost:3000`. No es secreta. Se pone con el #145 |
+| `WEB_PROXY_SECRET` | Render, en el grupo `backline-api`, y Vercel, en las variables del entorno de producción, con el mismo valor en los dos | Que la API se fíe de la dirección de quien usa la web. Ver «El origen detrás del proxy» |
 | `API_URL` | Vercel, en las variables del entorno de producción | Dónde está la API. No es secreta |
 | `DATABASE_URL` | La CI, en los secretos del entorno `production` | Aplicar las migraciones. Es la misma que la de Render: si cambia, se cambia en los dos sitios |
 | `RENDER_API_KEY` | La CI, en los secretos del entorno `production` | Lanzar el despliegue de la API y esperarlo |
@@ -97,6 +98,18 @@ Ninguno está en el repositorio. Un agente no los lee ni los escribe: los pone D
 | `VERCEL_TOKEN` | La CI, en los secretos del entorno `production` | Desplegar la web |
 | `VERCEL_ORG_ID` y `VERCEL_PROJECT_ID` | La CI, en los secretos del entorno `production` | Qué proyecto de Vercel se despliega |
 | `WEB_URL` | La CI, en las variables del entorno `production` | El dominio de producción de la web, contra el que corren las pruebas de extremo a extremo. No es secreta |
+
+### El origen detrás del proxy
+
+El navegador llega a la API a través de la web, así que la API ve siempre la dirección del proxy. El tope por origen de pedir códigos necesita la de quien usa la web.
+
+- **La web la manda en una cabecera,** `X-Web-Client-Ip`, junto con el secreto en `X-Web-Proxy-Secret`. Lo hace `apps/web/proxy.ts`, que reenvía `/api/…` a `API_URL`. La dirección la toma de `x-real-ip`, que escribe el proxy de Vercel.
+- **La API solo se fía de esa cabecera si el secreto coincide** con su `WEB_PROXY_SECRET`. Si no, cuenta la dirección que ve. Lo hace `get_origin`, en `adapters/http/origin.py`.
+- **Si falta el secreto en uno de los dos lados, o no coinciden,** nada se rompe, pero la API cuenta la dirección del proxy: el tope por origen pasa a ser de todo el producto.
+- **David lo genera,** por ejemplo con `openssl rand -hex 32`, y lo pone en los dos sitios. Para cambiarlo, en los dos a la vez.
+- **En local no hace falta.** Sin él, la API cuenta la dirección de la web.
+
+La cookie de sesión lleva `Secure` cuando `SECURE_COOKIES` vale `true`, y no según cómo le llega la petición: detrás del proxy, a la API nunca le llega el https del navegador. La pone `apps/api/Dockerfile`, así que vale en todo despliegue. No es secreta. En local y en las pruebas no está, porque la web va por http.
 
 ### Si falla
 
