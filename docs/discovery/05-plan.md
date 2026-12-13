@@ -1635,7 +1635,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 
 | Grupo | Identificador del plan y número de issue |
 |---|---|
-| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56, E10 #94, E11 #139, E12 #140, E13 #142, E14 #146, E15 #149 |
+| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56, E10 #94, E11 #139, E12 #140, E13 #142, E14 #146, E15 #149, E16 #152 |
 | Esqueleto | S1 #21, S2 #28, S3 #22, S4 #38, S5 #43, S6 #148 |
 | Componentes UI | Sin tickets: se cerraron el 8 de diciembre. B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
 | Identidad y permisos | I1 #29, I2 #59, I3 #55 |
