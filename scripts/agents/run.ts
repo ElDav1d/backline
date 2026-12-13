@@ -1,12 +1,13 @@
-// Runs one background session and writes down how it went. `launch.ts` starts
-// it detached, in the worktree and with the session's environment, with the
-// file of the run and the prompt.
+// Runs one background session and writes down how it went. `lib/session.ts`
+// starts it detached, in the worktree and with the session's environment, with
+// the file of the run and the prompt. A round of review resumes the session
+// the record names.
 
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { readRun, writeRun } from './lib/runs.ts'
+import { allRuns, mainRoot, readRun, writeRun } from './lib/runs.ts'
 import { sleep } from './lib/sleep.ts'
 
 // What `claude -p --output-format json` answers, as far as the record needs it.
@@ -99,11 +100,20 @@ const [file = '', prompt = ''] = process.argv.slice(2)
 const run = { ...readRun(file), pid: process.pid }
 writeRun(file, run)
 
+// Claude Code reports the cost of the whole session and keeps one transcript,
+// so a round only writes down what it adds to the runs before it.
+const resumed = run.round ? (run.sessionId ?? null) : null
+const spentBefore = allRuns(mainRoot(run.worktree))
+  .filter((earlier) => resumed && earlier.sessionId === resumed)
+  .reduce((sum, earlier) => sum + (earlier.costUsd ?? 0), 0)
+const blocksBefore = resumed ? (hookBlocks(resumed) ?? 0) : 0
+
 const session = spawnSync(
   'claude',
   [
     '-p',
     prompt,
+    ...(resumed ? ['--resume', resumed] : []),
     '--model',
     run.model,
     '--effort',
@@ -117,7 +127,8 @@ const session = spawnSync(
 )
 process.stderr.write(session.stderr ?? '')
 const result = parse<Result>(session.stdout ?? '')
-const sessionId = result?.session_id ?? null
+const sessionId = result?.session_id ?? resumed
+const blocks = sessionId ? hookBlocks(sessionId) : null
 
 // The session no longer counts against the limit once it ends, while the CI
 // still runs.
@@ -126,8 +137,11 @@ writeRun(file, {
   endedAt: new Date().toISOString(),
   sessionId,
   durationMs: result?.duration_ms ?? null,
-  costUsd: result?.total_cost_usd ?? null,
-  hookBlocks: sessionId ? hookBlocks(sessionId) : null,
+  costUsd:
+    result?.total_cost_usd === undefined
+      ? null
+      : result.total_cost_usd - spentBefore,
+  hookBlocks: blocks === null ? null : blocks - blocksBefore,
 })
 writeRun(file, {
   ...readRun(file),

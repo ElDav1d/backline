@@ -60,11 +60,47 @@ describe('the weekly summary of the record', () => {
         '- PR verdes a la primera: 2 de 3',
         '- Tickets que vuelven a David: 1 de 3',
         '- Coste por ticket de cada tipo: El intermedio, 1.50 $ (1 tickets); El más capaz, 3.50 $ (2 tickets)',
+        '- Vueltas de revisión por ticket: #1, 0; #2, 0; #3, 0',
         '',
         'Semana del 2026-12-14',
         '- PR verdes a la primera: 1 de 1',
         '- Tickets que vuelven a David: 0 de 1',
         '- Coste por ticket de cada tipo: El intermedio, 1.00 $ (1 tickets)',
+        '- Vueltas de revisión por ticket: #4, 0',
+        '',
+      ].join('\n'),
+    )
+  })
+
+  it('counts every round in the cost of its ticket, and leaves the CI of the rounds out', () => {
+    const repo = repository()
+    const launch = {
+      ticket: 1,
+      startedAt: '2026-12-08T10:00:00.000Z',
+      endedAt: ENDED,
+      returned: false,
+    }
+    repo.record({ ...launch, costUsd: 4, ciGreenFirstTime: false })
+    for (const [round, startedAt] of [
+      [1, '2026-12-09T10:00:00.000Z'],
+      [2, '2026-12-15T10:00:00.000Z'],
+    ] as const)
+      repo.record({
+        ...launch,
+        round,
+        startedAt,
+        costUsd: 1,
+        ciGreenFirstTime: true,
+      })
+
+    assert.equal(
+      repo.summary(),
+      [
+        'Semana del 2026-12-07',
+        '- PR verdes a la primera: 0 de 1',
+        '- Tickets que vuelven a David: 0 de 1',
+        '- Coste por ticket de cada tipo: El más capaz, 6.00 $ (1 tickets)',
+        '- Vueltas de revisión por ticket: #1, 2',
         '',
       ].join('\n'),
     )

@@ -1,0 +1,87 @@
+// What launching and resuming a background agent share: the limit of
+// sessions, and how a session is started and written down. The session itself
+// runs in `run.ts`, detached, so the command that starts it returns at once.
+
+import { spawn, spawnSync } from 'node:child_process'
+import { openSync, readFileSync } from 'node:fs'
+import { delimiter, dirname, join } from 'node:path'
+import { runningRuns, runsDirectory, writeRun, type Run } from './runs.ts'
+
+interface Config {
+  maxSessions: number
+}
+
+// Only these tickets may write the guard configuration (docs/agents/guards.md).
+const GRANTED = /^(Entorno|Esqueleto):/
+
+export function refuse(reason: string): never {
+  process.stderr.write(`${reason}\n`)
+  process.exit(1)
+}
+
+export function run(
+  command: string,
+  args: string[],
+  cwd: string,
+): { ok: boolean; stdout: string; output: string } {
+  const result = spawnSync(command, args, { cwd, encoding: 'utf8' })
+  return {
+    ok: result.status === 0,
+    stdout: result.stdout ?? '',
+    output: `${result.stdout ?? ''}${result.stderr ?? ''}${result.error?.message ?? ''}`,
+  }
+}
+
+export function worktreeOf(root: string, ticket: number): string {
+  return join(root, '.claude/worktrees', `ticket-${ticket}`)
+}
+
+// Refuses when as many sessions as the limit are already running.
+export function refuseWithoutRoom(root: string, action: string): void {
+  const config = JSON.parse(
+    readFileSync(join(import.meta.dirname, '../config.json'), 'utf8'),
+  ) as Config
+  const running = runningRuns(root).length
+  if (running >= config.maxSessions)
+    refuse(
+      `Ya hay ${running} sesiones de fondo en marcha, y el tope es ${config.maxSessions}: no se ${action}.`,
+    )
+}
+
+// The session runs with Node 24 first in the PATH, marked as background and,
+// only for an environment or skeleton ticket, with the grant.
+function environmentFor(title: string): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    PATH: `${dirname(process.execPath)}${delimiter}${process.env.PATH ?? ''}`,
+    BACKLINE_BACKGROUND: '1',
+  }
+  delete env.BACKLINE_GUARDS
+  if (GRANTED.test(title)) env.BACKLINE_GUARDS = '1'
+  return env
+}
+
+// Writes the run down and starts its session. Returns the file of the run.
+export function startSession(
+  root: string,
+  record: Run,
+  prompt: string,
+): string {
+  const file = join(
+    runsDirectory(root),
+    `${record.ticket}-${record.startedAt.replace(/[:.]/g, '-')}.json`,
+  )
+  writeRun(file, record)
+  const log = openSync(file.replace(/\.json$/, '.log'), 'a')
+  spawn(
+    process.execPath,
+    [join(import.meta.dirname, '../run.ts'), file, prompt],
+    {
+      cwd: record.worktree,
+      detached: true,
+      stdio: ['ignore', log, log],
+      env: environmentFor(record.title),
+    },
+  ).unref()
+  return file
+}
