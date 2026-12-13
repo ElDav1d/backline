@@ -69,6 +69,7 @@ def accept_deal(
 ) -> DealView:
     """Accepts the deal for each party whoever asks is. It is closed once both
     have accepted it."""
+    _lock(deal_id, wanted, deals)
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.ACCEPT_DEAL, asked.state_for)
     if _may(asked, Who.ORGANIZER, Action.ACCEPT_DEAL):
@@ -89,6 +90,7 @@ def set_final_times(
     clock: Clock,
 ) -> DealView:
     """Sets until when whoever rents the piece may reconfirm."""
+    _lock(deal_id, wanted, deals)
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.SET_FINAL_TIMES, asked.state_for)
     deals.set_reconfirm_by(deal_id, reconfirm_by)
@@ -104,6 +106,7 @@ def reconfirm(
     deals: DealRepository,
     clock: Clock,
 ) -> DealView:
+    _lock(deal_id, wanted, deals)
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.RECONFIRM, asked.state_for)
     deals.reconfirm(deal_id, clock.now())
@@ -119,6 +122,7 @@ def cancel_deal(
     deals: DealRepository,
     clock: Clock,
 ) -> DealView:
+    _lock(deal_id, wanted, deals)
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.CANCEL_DEAL, asked.state_for)
     deals.cancel(deal_id, clock.now())
@@ -137,6 +141,7 @@ def mark_outcome(
 ) -> DealView:
     """Says, for each party whoever asks is, whether the other one fulfilled
     the deal."""
+    _lock(deal_id, wanted, deals)
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.MARK_OUTCOME, asked.state_for)
     if _may(asked, Who.ORGANIZER, Action.MARK_OUTCOME):
@@ -144,6 +149,14 @@ def mark_outcome(
     if _may(asked, Who.SUPPLIER, Action.MARK_OUTCOME):
         deals.mark_outcome_as_supplier(deal_id, outcome)
     return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
+
+
+def _lock(deal_id: int, wanted: WantedRepository, deals: DealRepository) -> None:
+    """Locks the wanted of the deal, so that no other operation changes its
+    choice or its deal until this one ends."""
+    deal = deals.find(deal_id)
+    if deal is not None:
+        wanted.lock(deal.wanted_id)
 
 
 def _ask(

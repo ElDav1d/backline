@@ -130,6 +130,7 @@ def close_wanted(
     deals: DealRepository,
     clock: Clock,
 ) -> WantedView:
+    wanted.lock(wanted_id)
     asked = _by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.CLOSE_WANTED, lambda _: asked.state)
     now = clock.now()
@@ -168,6 +169,7 @@ def choose_reply(
     clock: Clock,
 ) -> WantedView:
     """Chooses a reply. A reply chosen before stops being so."""
+    wanted.lock(wanted_id)
     asked = _by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.CHOOSE_REPLY, lambda _: asked.state)
     if not any(found.id == reply_id for found in wanted.replies_of(wanted_id)):
@@ -189,6 +191,7 @@ def withdraw_choice(
     deals: DealRepository,
     clock: Clock,
 ) -> WantedView:
+    wanted.lock(wanted_id)
     asked = _by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.WITHDRAW_CHOICE, lambda _: asked.state)
     chosen = deals.chosen_of(wanted_id)

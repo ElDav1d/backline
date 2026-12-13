@@ -26,6 +26,10 @@ class Email:
     body: str
 
 
+class ChoiceConflict(Exception):
+    """Another operation chose a reply of the same wanted at the same time."""
+
+
 class EmailNotSent(Exception):
     """The email provider did not take the email in time."""
 
@@ -114,6 +118,11 @@ class WantedRepository(Protocol):
 
     def find(self, wanted_id: int) -> Wanted | None: ...
 
+    def lock(self, wanted_id: int) -> None:
+        """Until the operation ends, no other one changes the choice or the
+        deal of the wanted."""
+        ...
+
     def set_name(self, wanted_id: int, name: str) -> None: ...
 
     def set_deadline(self, wanted_id: int, deadline: datetime) -> None: ...
@@ -126,7 +135,9 @@ class WantedRepository(Protocol):
 
 
 class DealRepository(Protocol):
-    def add(self, wanted_id: int, reply_id: int) -> Deal: ...
+    def add(self, wanted_id: int, reply_id: int) -> Deal:
+        """Raises `ChoiceConflict` if the wanted already has a chosen reply."""
+        ...
 
     def find(self, deal_id: int) -> Deal | None: ...
 

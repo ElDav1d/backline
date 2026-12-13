@@ -205,7 +205,7 @@ def read_replies(
 
 
 @router.put(
-    "/gig-sheets/{link}/wanted/{wanted_id}/choice", responses=errors(403, 404, 422)
+    "/gig-sheets/{link}/wanted/{wanted_id}/choice", responses=errors(403, 404, 409, 422)
 )
 def choose_reply(
     link: Link,

@@ -34,9 +34,11 @@ class Deal:
 
     @property
     def closed(self) -> bool:
-        """Accepted by both parties."""
+        """Accepted by both parties. A deal whose choice was withdrawn is never
+        closed."""
         return (
-            self.organizer_accepted_at is not None
+            self.withdrawn_at is None
+            and self.organizer_accepted_at is not None
             and self.supplier_accepted_at is not None
         )
 

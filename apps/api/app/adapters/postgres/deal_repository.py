@@ -2,8 +2,10 @@ from datetime import datetime
 from typing import Any
 
 from psycopg import Connection
+from psycopg.errors import UniqueViolation
 from psycopg.rows import class_row
 
+from app.application.ports import ChoiceConflict
 from app.domain.deal import Deal, Outcome
 
 DEAL = (
@@ -20,10 +22,14 @@ class PostgresDealRepository:
         self._connection = connection
 
     def add(self, wanted_id: int, reply_id: int) -> Deal:
-        row = self._connection.execute(
-            "insert into deal (wanted_id, reply_id) values (%s, %s) returning id",
-            (wanted_id, reply_id),
-        ).fetchone()
+        try:
+            row = self._connection.execute(
+                "insert into deal (wanted_id, reply_id) values (%s, %s) returning id",
+                (wanted_id, reply_id),
+            ).fetchone()
+        except UniqueViolation as violation:
+            # Only `deal_one_choice` can be violated here.
+            raise ChoiceConflict from violation
         assert row is not None
         added = self.find(row[0])
         assert added is not None

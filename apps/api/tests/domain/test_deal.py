@@ -56,6 +56,12 @@ MARKED_BY_SUPPLIER = replace(RECONFIRMED, supplier_outcome=Outcome.FAILED)
             Who.REPLIER,
             State.CHOICE_WITHDRAWN,
         ),
+        (
+            replace(CLOSED, withdrawn_at=EARLIER),
+            EARLIER,
+            Who.SUPPLIER,
+            State.CHOICE_WITHDRAWN,
+        ),
         (CLOSED, DEADLINE, Who.SUPPLIER, State.CLOSED),
         (
             TIMES_SET,

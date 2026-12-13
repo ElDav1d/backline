@@ -31,6 +31,11 @@ class PostgresWantedRepository:
                 f"select {WANTED} from wanted where id = %s", (wanted_id,)
             ).fetchone()
 
+    def lock(self, wanted_id: int) -> None:
+        self._connection.execute(
+            "select id from wanted where id = %s for update", (wanted_id,)
+        )
+
     def set_name(self, wanted_id: int, name: str) -> None:
         self._connection.execute(
             "update wanted set name = %s where id = %s", (name, wanted_id)
