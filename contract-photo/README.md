@@ -11,8 +11,13 @@ Lo que queda en el repositorio de cada cosa diseñada. Qué es y cómo se constr
 | El botón | `button/button.md` y `button/captures/` |
 | El enlace | `link/link.md` y `link/captures/` |
 | El texto y la estructura de página | `text/text.md` y `text/captures/` |
+| La etiqueta de estado | `status-label/status-label.md` y `status-label/captures/` |
+| El aviso | `notice/notice.md` y `notice/captures/` |
+| La fila de lista | `list-row/list-row.md` y `list-row/captures/` |
+| El dato con su rótulo | `datum/datum.md` y `datum/captures/` |
+| Los pictogramas | `pictograms/` |
 
-Cada captura se llama `<variante>-<estado>.<tema>.png`, o `<estado>.<tema>.png` si el componente no tiene variantes. Las del texto se llaman `<estilo>.<tema>.png`, y las de sus dos páginas de muestra, `page-320.<tema>.png` y `page-200.<tema>.png`. Los temas son `light`, el de día, y `dark`, el de noche.
+Cada captura se llama `<variante>-<estado>.<tema>.png`, o `<estado>.<tema>.png` si el componente no tiene variantes. Las del texto se llaman `<estilo>.<tema>.png`, y las de sus dos páginas de muestra, `page-320.<tema>.png` y `page-200.<tema>.png`. Las muestras de un componente a 320 px de ancho y con el texto al 200 % se llaman `sample-320.<tema>.png` y `sample-200.<tema>.png`. Los temas son `light`, el de día, y `dark`, el de noche.
 
 ## De dónde sale
 
@@ -39,6 +44,7 @@ En Penpot los valores son números sin unidad. Al pasarlos al fichero:
 |---|---|
 | Un espacio, un tamaño, un radio o un grosor de borde | En `px` |
 | Un tamaño de letra | En `rem`, a 16 px por `rem` |
+| El tamaño de un pictograma | En `rem`, a 16 px por `rem`: crece con la letra |
 | Un color | En hexadecimal, en minúsculas |
 | Un peso o un interlineado | El número, sin unidad |
 | Un espacio entre palabras | En `em`. Es lo que se le resta al espacio de la fuente |
@@ -55,10 +61,34 @@ El mínimo es 7:1 en el texto y 3:1 en las formas. Medido con la fórmula de WCA
 | `color.tension-fill` junto a `color.surface` | 1,83:1 | 8,93:1 |
 | `color.disabled` sobre `color.surface` | 3,32:1 | 4,93:1 |
 | `color.disabled` junto a `color.ink` | 4,93:1 | 3,32:1 |
+| `color.inverse.ink` sobre `color.inverse.surface` | 16,38:1 | 16,38:1 |
+| `color.inverse.tension` sobre `color.inverse.surface` | 8,93:1 | 7,26:1 |
+| `color.tension-fill` junto a `color.inverse.surface` | 8,93:1 | 1,83:1 |
 
 De día, el relleno de tensión no llega a 3:1 contra el fondo. Por eso una forma rellena de tensión lleva siempre un borde de `color.on-tension`, que contra el fondo está a 16,38:1. De noche ese borde no se ve, y no hace falta.
 
+Los tres tokens `color.inverse.*` son los colores del otro tema. Los usa lo que se pinta invertido, como la fila de lista pulsada, y por eso sus contrastes son los del tema contrario. Los otros tres colores valen lo mismo en los dos temas y no tienen inverso. Una forma rellena de tensión sobre `color.inverse.surface` lleva el mismo borde de `color.on-tension`, que aquí es el que hace falta de noche.
+
 `color.disabled` es la tinta al 50 %, que da el mismo valor en los dos temas. Como texto no llega a 7:1: es la única excepción, y solo la usa un control deshabilitado, al que WCAG no le pide contraste. Como forma pasa de 3:1 contra el fondo y contra la tinta, y esa mezcla es la única que lo consigue en los dos temas a la vez.
+
+## Los pictogramas
+
+| Pictograma | Fichero | Quién lo usa |
+|---|---|---|
+| Visto | `pictograms/check.svg` | La etiqueta de estado y el aviso |
+| Furgoneta | `pictograms/van.svg` | La etiqueta de estado y el aviso |
+| Megáfono | `pictograms/megaphone.svg` | La etiqueta de estado y el aviso |
+| Reloj | `pictograms/clock.svg` | La etiqueta de estado y el aviso |
+| Visto en círculo | `pictograms/check-disc.svg` | La etiqueta de estado y el aviso |
+| Aspa | `pictograms/cross.svg` | La etiqueta de estado y el aviso |
+| Raya | `pictograms/dash.svg` | La etiqueta de estado y el aviso |
+| Flecha | `pictograms/chevron.svg` | La fila de lista |
+
+- **Son propios.** Trazos de 2 px, con los extremos y las esquinas redondos, en una rejilla de 20 px. El visto y el aspa van a 2,5 px. El visto en círculo y la raya son formas rellenas.
+- **Toman el color del texto que acompañan:** los ficheros pintan con `currentColor`.
+- **Miden `size.pictogram`,** que va en `rem` y crece con la letra.
+- **Van siempre con su texto,** y ocultos al lector de pantalla.
+- **Los nodos de cada uno** están en la ficha de la etiqueta de estado, y el de la flecha, en la de la fila de lista.
 
 ## Las fuentes
 
