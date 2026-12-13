@@ -50,6 +50,7 @@ De ahí sale la distinción que ordena el resto. La carretera regulada son las s
 - **Como una administración:** «recuerde», «es obligatorio», avisos en tono de advertencia.
 - **Como una tienda:** «oferta», «anuncio», «pedido», «reserva».
 - **Con jerga de escena impostada.** Quien lo lee sabe más de la escena que el producto.
+- **Como un informático:** «servidor», «API», «sincronizando», un código de error. Eso es lo que pasa detrás. Se dice lo que le pasa a quien lo usa: qué espera, cuánto y qué puede hacer. Si no hay frase, se busca: no se cae en la descripción técnica. Vale también para un texto de muestra, porque se copia.
 
 ## Referencias
 
