@@ -11,6 +11,7 @@ from app.application.ports import (
     GigSheetRepository,
     WantedRepository,
 )
+from app.application.time_zone import gig_time_zone
 from app.domain.deal import Deal, Outcome, deal_state
 from app.domain.permissions import (
     DEAL_ACTIONS,
@@ -172,6 +173,7 @@ def _ask(
             deal,
             deadline=its_wanted.deadline,
             gig_date=gig_sheet.gig_date,
+            zone=gig_time_zone(gig_sheet),
             now=now,
             asked_by=who,
         )

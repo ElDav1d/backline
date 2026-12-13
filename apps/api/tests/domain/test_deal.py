@@ -1,11 +1,13 @@
 from dataclasses import replace
 from datetime import UTC, date, datetime
+from zoneinfo import ZoneInfo
 
 import pytest
 
 from app.domain.deal import Deal, Outcome, deal_state
 from app.domain.permissions import State, Who
 
+MADRID = ZoneInfo("Europe/Madrid")
 DEADLINE = datetime(2030, 1, 10, tzinfo=UTC)
 GIG_DATE = date(2030, 2, 1)
 EARLIER = datetime(2030, 1, 5, tzinfo=UTC)
@@ -71,20 +73,13 @@ MARKED_BY_SUPPLIER = replace(RECONFIRMED, supplier_outcome=Outcome.FAILED)
         ),
         (
             RECONFIRMED,
-            datetime(2030, 1, 31, 23, 59, tzinfo=UTC),
-            Who.SUPPLIER,
-            State.RECONFIRMED,
-        ),
-        (
-            RECONFIRMED,
-            datetime(2030, 2, 1, 0, 0, tzinfo=UTC),
+            datetime(2030, 2, 1, 12, 0, tzinfo=UTC),
             Who.SUPPLIER,
             State.GIG_DAY,
         ),
-        (CLOSED, datetime(2030, 2, 1, 23, 59, tzinfo=UTC), Who.SUPPLIER, State.GIG_DAY),
         (
             RECONFIRMED,
-            datetime(2030, 2, 2, 0, 0, tzinfo=UTC),
+            datetime(2030, 2, 2, 12, 0, tzinfo=UTC),
             Who.SUPPLIER,
             State.AFTER_GIG,
         ),
@@ -131,7 +126,43 @@ def test_a_deal_goes_from_chosen_to_closed_and_through_the_gig(
 ) -> None:
     assert (
         deal_state(
-            deal, deadline=DEADLINE, gig_date=GIG_DATE, now=now, asked_by=asked_by
+            deal,
+            deadline=DEADLINE,
+            gig_date=GIG_DATE,
+            zone=MADRID,
+            now=now,
+            asked_by=asked_by,
+        )
+        == expected
+    )
+
+
+@pytest.mark.parametrize(
+    ("gig_date", "now", "expected"),
+    [
+        # In winter Madrid is an hour ahead of UTC.
+        (date(2030, 2, 1), datetime(2030, 1, 31, 22, 59, tzinfo=UTC), State.CLOSED),
+        (date(2030, 2, 1), datetime(2030, 1, 31, 23, 0, tzinfo=UTC), State.GIG_DAY),
+        (date(2030, 2, 1), datetime(2030, 2, 1, 22, 59, tzinfo=UTC), State.GIG_DAY),
+        (date(2030, 2, 1), datetime(2030, 2, 1, 23, 0, tzinfo=UTC), State.AFTER_GIG),
+        # In summer, two hours.
+        (date(2030, 7, 1), datetime(2030, 6, 30, 21, 59, tzinfo=UTC), State.CLOSED),
+        (date(2030, 7, 1), datetime(2030, 6, 30, 22, 0, tzinfo=UTC), State.GIG_DAY),
+        (date(2030, 7, 1), datetime(2030, 7, 1, 21, 59, tzinfo=UTC), State.GIG_DAY),
+        (date(2030, 7, 1), datetime(2030, 7, 1, 22, 0, tzinfo=UTC), State.AFTER_GIG),
+    ],
+)
+def test_the_day_of_the_gig_runs_from_midnight_to_midnight_at_the_venue(
+    gig_date: date, now: datetime, expected: State
+) -> None:
+    assert (
+        deal_state(
+            CLOSED,
+            deadline=DEADLINE,
+            gig_date=gig_date,
+            zone=MADRID,
+            now=now,
+            asked_by=Who.SUPPLIER,
         )
         == expected
     )

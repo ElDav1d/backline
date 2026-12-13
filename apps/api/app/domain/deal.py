@@ -4,6 +4,7 @@ it is in at each moment."""
 from dataclasses import dataclass
 from datetime import date, datetime
 from enum import StrEnum
+from zoneinfo import ZoneInfo
 
 from app.domain.permissions import State, Who
 
@@ -41,13 +42,19 @@ class Deal:
 
 
 def deal_state(
-    deal: Deal, *, deadline: datetime, gig_date: date, now: datetime, asked_by: Who
+    deal: Deal,
+    *,
+    deadline: datetime,
+    gig_date: date,
+    zone: ZoneInfo,
+    now: datetime,
+    asked_by: Who,
 ) -> State:
     """The state of the deal for `asked_by`: it is `outcome_marked` only for
     the party that marked it.
 
-    `deadline` is the one of its wanted. The day of the gig is the date of
-    `now` in UTC.
+    `deadline` is the one of its wanted. `gig_date` is the date at the venue,
+    and `zone` the venue's time zone, in which `now` is compared with it.
     """
     if not deal.closed:
         if deal.withdrawn_at is not None:
@@ -55,7 +62,7 @@ def deal_state(
         return State.EXPIRED if now >= deadline else State.CHOSEN
     if deal.cancelled_at is not None or _not_reconfirmed_in_time(deal, now):
         return State.CANCELLED
-    today = now.date()
+    today = now.astimezone(zone).date()
     if today > gig_date:
         return State.OUTCOME_MARKED if _marked_by(deal, asked_by) else State.AFTER_GIG
     if today == gig_date:
