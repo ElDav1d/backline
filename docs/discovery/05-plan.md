@@ -811,6 +811,14 @@ El problema: sin un dominio propio, el servicio de correo previsto solo entrega 
 - **La cuenta de Gmail sería nueva y solo para esto.** Su contraseña de aplicación da acceso al buzón entero, así que no debe ser la cuenta personal de nadie. La crea David.
 - **En los tests no se envía nada:** el adaptador de prueba guarda los mensajes. En local, el enlace sale por el registro.
 
+#### El SMTP no sale del plan gratuito de Render
+
+Comprobado el 13 de diciembre, al revisar la PR del despliegue (#125), en la documentación de Render: su plan gratuito bloquea la salida a los puertos 25, 465 y 587. Esta decisión y la de coste cero (pregunta 30) no caben juntas. «Las dos opciones usan el mismo código» deja de valer desde Render gratuito: SMTP no sale, ni a Gmail ni a Resend.
+
+- **Decisión abierta:** cómo sale el correo desde producción. Pagar el primer plan de Render, que abre el 465 y el 587 y adelanta la decisión de pago del D23, o enviar por la API HTTPS de un proveedor, con un adaptador nuevo. Las opciones, sus pegas y la apuesta de Fable están en el D39, #145.
+- **Fecha tope:** el viernes 18. El hito del martes 22 necesita que el correo salga, y si la opción elegida cambia el código, deja sitio a su ticket.
+- **Lo que no espera a esta decisión:** la pantalla de identificarse se construye y se prueba sin enviar nada.
+
 ### Qué avisos entran
 
 Decidido en la pregunta 37. David: «sí, lo compro». En el bloque 2 los avisos automáticos caían enteros. Con el correo ya decidido, una parte vuelve casi gratis.
@@ -1602,6 +1610,7 @@ Llevan la etiqueta `ready-for-human`. La fecha es la de terminarlos.
 | D36 | Conectar el ejecutor de la matriz de permisos | Jueves 17, antes de D15 |
 | D37 | Conectar el ejecutor de la página pública | Lunes 21, antes de D18 |
 | D38 | Conectar el ejecutor de las consultas de eventos | Martes 29, antes de D24 |
+| D39 | Decidir cómo sale el correo desde producción, y poner `WEB_URL` y `EMAIL_FROM` en Render | Viernes 18 |
 
 Las decisiones abiertas que no tienen fecha en diciembre van también como tickets de David, cada una con su fecha tope escrita:
 
@@ -1626,15 +1635,15 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 
 | Grupo | Identificador del plan y número de issue |
 |---|---|
-| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56, E10 #94, E11 #139, E12 #140, E13 #142 |
-| Esqueleto | S1 #21, S2 #28, S3 #22, S4 #38, S5 #43 |
+| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56, E10 #94, E11 #139, E12 #140, E13 #142, E14 #146, E15 #149 |
+| Esqueleto | S1 #21, S2 #28, S3 #22, S4 #38, S5 #43, S6 #148 |
 | Componentes UI | Sin tickets: se cerraron el 8 de diciembre. B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
 | Identidad y permisos | I1 #29, I2 #59, I3 #55 |
 | Hoja | H1 #61, H2 #62, H3 #63, H4 #66, H5 #64 |
 | «Se busca» | Q1 #65, Q2 #67, Q3 #70, Q4 #71 |
 | Trato | T1 #72, T2 #73, T3 #74, T4 #78, T5 #75, T6 #84 |
 | Lo demás | L1 #68, O1 #76, O2 #79, X1 #80, V1 #81, A1 #85, A2 #86 |
-| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17, D32 #95, D33 #96, D34 #99, D35 #102, D36 #116, D37 #117, D38 #118 |
+| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17, D32 #95, D33 #96, D34 #99, D35 #102, D36 #116, D37 #117, D38 #118, D39 #145 |
 
 Lo primero, el martes 8:
 
