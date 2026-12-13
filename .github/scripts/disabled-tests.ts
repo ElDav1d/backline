@@ -1,5 +1,5 @@
-// Whether the tree of a commit has a disabled test: skipped, left to do,
-// marked as an expected failure, or left out because another one is focused.
+// Whether the tree of a commit has a disabled test: skipped, left to do or to
+// fix, marked as an expected failure, or left out because another one is focused.
 // The count starts at zero and stays at zero. The workflow runs main's copy of
 // this script, so a pull request cannot loosen the rule that judges it.
 //
@@ -11,7 +11,8 @@ import { filesIn, readFrom } from '../../.claude/hooks/lib/git.ts'
 const TEST_FILE = /(?:\.test\.tsx?|(?:^|\/)(?:test_[^/]*|conftest)\.py)$/
 const MARKERS = [
   // Vitest and the Node test runner: `it.skip`, `describe.only`, `test.todo`…
-  /\b(?:it|test|describe|suite)(?:\.\w+)*\.(?:skip|only|todo|fails|skipIf|runIf)\b/,
+  // Playwright: `test.fixme`, `test.fail`…
+  /\b(?:it|test|describe|suite)(?:\.\w+)*\.(?:skip|only|todo|fails|fail|fixme|skipIf|runIf)\b/,
   /\bx(?:it|test|describe)\(/,
   // A test that skips itself from the inside.
   /\.skip\(/,
