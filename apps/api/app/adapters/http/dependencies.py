@@ -13,17 +13,23 @@ from fastapi import Depends
 
 from app.adapters.clock import SystemClock
 from app.adapters.email import SmtpMailer
+from app.adapters.postgres.deal_repository import PostgresDealRepository
+from app.adapters.postgres.gig_sheet_repository import PostgresGigSheetRepository
 from app.adapters.postgres.health_repository import PostgresHealthRepository
 from app.adapters.postgres.session_repository import PostgresSessionRepository
 from app.adapters.postgres.sign_in_code_repository import (
     PostgresSignInCodeRepository,
 )
+from app.adapters.postgres.wanted_repository import PostgresWantedRepository
 from app.application.ports import (
     Clock,
+    DealRepository,
+    GigSheetRepository,
     HealthRepository,
     Mailer,
     SessionRepository,
     SignInCodeRepository,
+    WantedRepository,
 )
 from app.domain.refusal import Refused
 
@@ -82,3 +88,15 @@ def get_session_repository(
     connection: Connection,
 ) -> SessionRepository:
     return PostgresSessionRepository(connection)
+
+
+def get_gig_sheet_repository(connection: Connection) -> GigSheetRepository:
+    return PostgresGigSheetRepository(connection)
+
+
+def get_wanted_repository(connection: Connection) -> WantedRepository:
+    return PostgresWantedRepository(connection)
+
+
+def get_deal_repository(connection: Connection) -> DealRepository:
+    return PostgresDealRepository(connection)

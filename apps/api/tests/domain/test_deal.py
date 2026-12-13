@@ -1,0 +1,137 @@
+from dataclasses import replace
+from datetime import UTC, date, datetime
+
+import pytest
+
+from app.domain.deal import Deal, Outcome, deal_state
+from app.domain.permissions import State, Who
+
+DEADLINE = datetime(2030, 1, 10, tzinfo=UTC)
+GIG_DATE = date(2030, 2, 1)
+EARLIER = datetime(2030, 1, 5, tzinfo=UTC)
+RECONFIRM_BY = datetime(2030, 1, 28, tzinfo=UTC)
+CHOSEN = Deal(
+    id=1,
+    wanted_id=1,
+    reply_id=1,
+    reply_author="supplier@example.test",
+    withdrawn_at=None,
+    organizer_accepted_at=None,
+    supplier_accepted_at=None,
+    reconfirm_by=None,
+    reconfirmed_at=None,
+    cancelled_at=None,
+    organizer_outcome=None,
+    supplier_outcome=None,
+)
+CLOSED = replace(CHOSEN, organizer_accepted_at=EARLIER, supplier_accepted_at=EARLIER)
+TIMES_SET = replace(CLOSED, reconfirm_by=RECONFIRM_BY)
+RECONFIRMED = replace(TIMES_SET, reconfirmed_at=EARLIER)
+MARKED_BY_ORGANIZER = replace(RECONFIRMED, organizer_outcome=Outcome.FULFILLED)
+MARKED_BY_SUPPLIER = replace(RECONFIRMED, supplier_outcome=Outcome.FAILED)
+
+
+@pytest.mark.parametrize(
+    ("deal", "now", "asked_by", "expected"),
+    [
+        (CHOSEN, EARLIER, Who.REPLIER, State.CHOSEN),
+        (
+            replace(CHOSEN, organizer_accepted_at=EARLIER),
+            EARLIER,
+            Who.REPLIER,
+            State.CHOSEN,
+        ),
+        (CHOSEN, DEADLINE, Who.REPLIER, State.EXPIRED),
+        (
+            replace(CHOSEN, withdrawn_at=EARLIER),
+            EARLIER,
+            Who.REPLIER,
+            State.CHOICE_WITHDRAWN,
+        ),
+        (
+            replace(CHOSEN, withdrawn_at=EARLIER),
+            DEADLINE,
+            Who.REPLIER,
+            State.CHOICE_WITHDRAWN,
+        ),
+        (CLOSED, DEADLINE, Who.SUPPLIER, State.CLOSED),
+        (
+            TIMES_SET,
+            datetime(2030, 1, 27, 23, 59, tzinfo=UTC),
+            Who.SUPPLIER,
+            State.TIMES_SET,
+        ),
+        (TIMES_SET, RECONFIRM_BY, Who.SUPPLIER, State.CANCELLED),
+        (RECONFIRMED, RECONFIRM_BY, Who.SUPPLIER, State.RECONFIRMED),
+        (
+            replace(RECONFIRMED, cancelled_at=EARLIER),
+            EARLIER,
+            Who.SUPPLIER,
+            State.CANCELLED,
+        ),
+        (
+            RECONFIRMED,
+            datetime(2030, 1, 31, 23, 59, tzinfo=UTC),
+            Who.SUPPLIER,
+            State.RECONFIRMED,
+        ),
+        (
+            RECONFIRMED,
+            datetime(2030, 2, 1, 0, 0, tzinfo=UTC),
+            Who.SUPPLIER,
+            State.GIG_DAY,
+        ),
+        (CLOSED, datetime(2030, 2, 1, 23, 59, tzinfo=UTC), Who.SUPPLIER, State.GIG_DAY),
+        (
+            RECONFIRMED,
+            datetime(2030, 2, 2, 0, 0, tzinfo=UTC),
+            Who.SUPPLIER,
+            State.AFTER_GIG,
+        ),
+        (
+            replace(RECONFIRMED, cancelled_at=EARLIER),
+            datetime(2030, 2, 2, tzinfo=UTC),
+            Who.SUPPLIER,
+            State.CANCELLED,
+        ),
+        (
+            MARKED_BY_ORGANIZER,
+            datetime(2030, 2, 2, tzinfo=UTC),
+            Who.ORGANIZER,
+            State.OUTCOME_MARKED,
+        ),
+        (
+            MARKED_BY_ORGANIZER,
+            datetime(2030, 2, 2, tzinfo=UTC),
+            Who.SUPPLIER,
+            State.AFTER_GIG,
+        ),
+        (
+            MARKED_BY_SUPPLIER,
+            datetime(2030, 2, 2, tzinfo=UTC),
+            Who.SUPPLIER,
+            State.OUTCOME_MARKED,
+        ),
+        (
+            MARKED_BY_SUPPLIER,
+            datetime(2030, 2, 2, tzinfo=UTC),
+            Who.ORGANIZER,
+            State.AFTER_GIG,
+        ),
+        (
+            MARKED_BY_SUPPLIER,
+            datetime(2030, 2, 2, tzinfo=UTC),
+            Who.ANYONE,
+            State.AFTER_GIG,
+        ),
+    ],
+)
+def test_a_deal_goes_from_chosen_to_closed_and_through_the_gig(
+    deal: Deal, now: datetime, asked_by: Who, expected: State
+) -> None:
+    assert (
+        deal_state(
+            deal, deadline=DEADLINE, gig_date=GIG_DATE, now=now, asked_by=asked_by
+        )
+        == expected
+    )
