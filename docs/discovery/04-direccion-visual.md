@@ -89,12 +89,14 @@ Son tipos de objeto, no piezas concretas. Fable pidió a David dos o tres piezas
 - **Mayúsculas solo en rótulos cortos.** Nunca en frases.
 - **Nada de letra manuscrita simulada.** Es disfraz y se lee peor.
 
-### Color: tres papeles, no una paleta
+### Color: tres papeles y uno reservado, no una paleta
 
 - **Fondo, tinta y tensión.** Son papeles, no valores: los valores se deciden con el sistema de diseño.
 - **La tensión es ámbar,** y solo aparece cuando hay algo en juego: un plazo, una pieza sin cubrir, un trato sin reconfirmar o un fallo. Si todo lleva color, nada avisa.
 - **El color nunca va solo.** Lo que dice el color lo dicen también una palabra y una forma.
 - **La tensión tiene dos valores, uno por tema,** porque el ámbar sobre un fondo claro no se lee.
+- **Hay un cuarto papel, reservado: el peligro.** Es un rojo, y solo lo lleva el botón que confirma algo que no se puede deshacer, en su propia pantalla de confirmar. Nunca una etiqueta, un aviso, un texto, un enlace ni un pictograma, ni el botón que lleva a esa pantalla. Uno por pantalla, y nunca en la misma pantalla que el ámbar. Tiene un valor por tema, como la tensión. Decidido el 13 de diciembre de 2026, en la pregunta 127 del plan.
+- **No hay verde.** Lo resuelto se dice con una frase, y con que no haya ámbar.
 
 ### Día y noche, con el mismo rango
 
