@@ -21,6 +21,8 @@ export interface Run {
   branch: string
   worktree: string
   startedAt: string
+  // Which round of review a resumed run is. A launch has none.
+  round?: number
   // The process that runs the session and writes the rest when it ends.
   pid?: number
   endedAt?: string
@@ -31,7 +33,8 @@ export interface Run {
   // How many times a hook stopped the session: refused a tool, or did not
   // let it stop.
   hookBlocks?: number | null
-  // Whether the CI of the PR passed as the agent left it. Null without a PR.
+  // Whether the CI of the PR passed as the agent left it, at the launch or at
+  // the end of a round. Null without a PR.
   ciGreenFirstTime?: boolean | null
   // Whether the ticket went back to David with `agent-stuck`.
   returned?: boolean

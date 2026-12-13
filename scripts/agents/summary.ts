@@ -1,6 +1,8 @@
 // The three numbers of the record, week by week (plan, «El registro de
 // ejecuciones»): how many PRs pass the CI at the first attempt, how many
-// tickets go back to David, and what a ticket of each type costs.
+// tickets go back to David, and what a ticket of each type costs, with the
+// rounds of review of each ticket. A round counts in the week its ticket was
+// first launched, so the cost of a ticket stays in one piece.
 // `pnpm agents:summary`.
 
 import { allRuns, mainRoot, type Run } from './lib/runs.ts'
@@ -28,19 +30,40 @@ function costByKind(runs: Run[]): string {
     .join('; ')
 }
 
+function roundsByTicket(runs: Run[]): string {
+  const tickets = [...new Set(runs.map(({ ticket }) => ticket))].sort(
+    (a, b) => a - b,
+  )
+  return tickets
+    .map((ticket) => {
+      const rounds = runs.filter((run) => run.ticket === ticket && run.round)
+      return `#${ticket}, ${rounds.length}`
+    })
+    .join('; ')
+}
+
 function summary(runs: Run[]): string {
   const finished = runs.filter((run) => run.endedAt)
   if (finished.length === 0)
     return 'El registro no tiene ninguna ejecución terminada.\n'
-  const weeks = [
-    ...new Set(finished.map((run) => weekOf(run.startedAt))),
-  ].sort()
+  const weekOfRun = (run: Run): string => {
+    const launches = run.round
+      ? runs.filter((other) => other.ticket === run.ticket && !other.round)
+      : [run]
+    const [first = run.startedAt] = launches
+      .map(({ startedAt }) => startedAt)
+      .sort()
+    return weekOf(first)
+  }
+  const weeks = [...new Set(finished.map(weekOfRun))].sort()
   return weeks
     .map((week) => {
-      const ofWeek = finished.filter((run) => weekOf(run.startedAt) === week)
+      const ofWeek = finished.filter((run) => weekOfRun(run) === week)
       const withPr = ofWeek.filter(
         (run) =>
-          run.ciGreenFirstTime !== null && run.ciGreenFirstTime !== undefined,
+          !run.round &&
+          run.ciGreenFirstTime !== null &&
+          run.ciGreenFirstTime !== undefined,
       )
       const green = withPr.filter((run) => run.ciGreenFirstTime).length
       const tickets = new Set(ofWeek.map(({ ticket }) => ticket)).size
@@ -52,6 +75,7 @@ function summary(runs: Run[]): string {
         `- PR verdes a la primera: ${green} de ${withPr.length}`,
         `- Tickets que vuelven a David: ${returned} de ${tickets}`,
         `- Coste por ticket de cada tipo: ${costByKind(ofWeek)}`,
+        `- Vueltas de revisión por ticket: ${roundsByTicket(ofWeek)}`,
       ].join('\n')
     })
     .join('\n\n')

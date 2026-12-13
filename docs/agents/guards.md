@@ -102,7 +102,18 @@ Son cuatro workflows, en `.github/workflows/`. Sus scripts están en `.github/sc
 - **Pasa el ticket a En curso** en el tablero.
 - **La sesión no pide permisos:** corre con `--permission-mode bypassPermissions`. La frenan los hooks, y lo que entra en `main` lo frenan la CI y la regla de `main`. Lo aprobó David el 10 de diciembre, al revisar la PR #107.
 
-Cada ejecución deja un fichero en `.claude/runs/` de la copia principal, fuera de git: el ticket, su tipo, el modelo, la duración y el coste que informa Claude Code, las veces que la frenó un hook, contadas en su transcripción, si la CI de la PR salió verde tal como la dejó el agente y si el ticket volvió a David con `agent-stuck`. `pnpm agents:summary` lo resume por semanas en los tres números del plan.
+### Reanudar un agente
+
+`pnpm agents:resume <número>`. Lo usa la sesión de primer plano cuando David pide cambios al revisar la PR de un ticket. Una sesión de fondo no se reanuda a mano: sin las variables del lanzador correría como una de primer plano.
+
+- **Se niega** si no existe la copia de trabajo del ticket, si el registro no guarda ningún `sessionId` suyo, si su rama no tiene una PR abierta, si la PR no tiene ningún comentario ni revisión posterior a su último commit o si ya hay en marcha tantas sesiones como el tope.
+- **Reanuda con `claude -p --resume`** la sesión de la última ejecución del ticket, con su modelo, su esfuerzo, su copia de trabajo y el mismo entorno y modo de permisos que al lanzarlo, que salen de `lib/session.ts` y `run.ts`.
+- **El encargo** le manda leer los comentarios y las revisiones de la PR posteriores a su último commit, hacer eso y nada más, y empujar a la misma rama sin abrir otra PR.
+- **El freno al terminar empieza de cero** en cada vuelta: vuelve a tener sus tres intentos, también si la sesión se atascó antes.
+
+### El registro
+
+Cada ejecución, y cada reanudación, deja un fichero en `.claude/runs/` de la copia principal, fuera de git: el ticket, su tipo, el modelo, la duración y el coste que informa Claude Code, las veces que la frenó un hook, contadas en su transcripción, si la CI de la PR salió verde tal como la dejó el agente y si el ticket volvió a David con `agent-stuck`. Una reanudación apunta además su vuelta de revisión, la primera es la 1, y guarda solo el coste y los frenos que añade: Claude Code informa los de la sesión entera. `pnpm agents:summary` lo resume por semanas en los tres números del plan y en las vueltas de revisión por ticket. El coste de un ticket suma todas sus vueltas, que cuentan en la semana en que se lanzó, y «PR verdes a la primera» mira solo el lanzamiento.
 
 ## Lo que estas capas no cubren
 
