@@ -1,0 +1,408 @@
+// @vitest-environment node
+
+import { ESLint } from 'eslint'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import tseslint from 'typescript-eslint'
+import { expect, it } from 'vitest'
+
+// The web's own lint configuration, without the rules that need the types:
+// the files below exist only in these tests.
+const eslint = new ESLint({
+  cwd: import.meta.dirname,
+  overrideConfig: tseslint.configs.disableTypeChecked,
+})
+
+async function rulesBroken(path: string, code: string): Promise<string[]> {
+  const [linted] = await eslint.lintText(code, { filePath: path })
+  return (linted?.messages ?? []).map(({ ruleId }) => ruleId ?? 'parsing')
+}
+
+it('rejects a view that imports the data role', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    "import { useGigSheet } from '../data/gig-sheet'\nexport { useGigSheet }\n",
+  )
+
+  expect(broken).toEqual(['backline/layers'])
+})
+
+it('rejects a view that queries the data cache', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    "import { useQuery } from '@tanstack/react-query'\nexport { useQuery }\n",
+  )
+
+  expect(broken).toEqual(['backline/layers'])
+})
+
+it('rejects a model that imports React', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/model/gig-sheet.ts',
+    "import { useState } from 'react'\nexport { useState }\n",
+  )
+
+  expect(broken).toEqual(['backline/layers'])
+})
+
+it('rejects a JavaScript file, which the rules of the web do not reach', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.jsx',
+    "import { useQuery } from '@tanstack/react-query'\nexport { useQuery }\n",
+  )
+
+  expect(broken).toEqual(['no-restricted-syntax'])
+})
+
+it('rejects a component that calls the network on its own', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    "export function GigSheetView() {\n  void fetch('/api/gig-sheets')\n  return null\n}\n",
+  )
+
+  expect(broken).toEqual(['no-restricted-globals'])
+})
+
+it('rejects a component that calls the network through window or globalThis', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    "export function GigSheetView() {\n  void globalThis.fetch('/api/gig-sheets')\n  void window.fetch('/api/gig-sheets')\n  return null\n}\n",
+  )
+
+  expect(broken).toEqual([
+    'no-restricted-properties',
+    'no-restricted-properties',
+  ])
+})
+
+it('rejects a comment that turns a rule off without saying why, and lets one that says why through', async () => {
+  const code = (comment: string) =>
+    `export function GigSheetView() {\n  ${comment}\n  void fetch('/api/gig-sheets')\n  return null\n}\n`
+
+  const withoutWhy = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    code('// eslint-disable-next-line no-restricted-globals'),
+  )
+  const withoutRule = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    code('// eslint-disable-next-line -- the probe of the health check'),
+  )
+  const withWhy = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    code(
+      '// eslint-disable-next-line no-restricted-globals -- the probe of the health check',
+    ),
+  )
+
+  expect(withoutWhy).toEqual([
+    '@eslint-community/eslint-comments/require-description',
+  ])
+  expect(withoutRule).toEqual([
+    '@eslint-community/eslint-comments/no-unlimited-disable',
+  ])
+  expect(withWhy).toEqual([])
+})
+
+it('lets the data role call the API', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/data/gig-sheet.ts',
+    "export const readGigSheet = () => fetch('/api/gig-sheets')\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
+it('rejects a journey that imports the insides of another', async () => {
+  const broken = await rulesBroken(
+    'src/features/deal/DealScreen.tsx',
+    "import { stateOf } from '@/features/gig-sheet/model/gig-sheet'\nimport { GigSheetView } from '../gig-sheet/views/GigSheetView'\nexport { stateOf, GigSheetView }\n",
+  )
+
+  expect(broken).toEqual(['backline/layers', 'backline/layers'])
+})
+
+it('lets a journey and a route import another journey through its index or its public entry', async () => {
+  const broken = await rulesBroken(
+    'app/hoja/page.tsx',
+    "import { GigSheetScreen } from '@/features/gig-sheet'\nimport { readGigSheetOnServer } from '@/features/gig-sheet/public'\nexport { GigSheetScreen, readGigSheetOnServer }\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
+it('rejects a model that imports a view, the screen or the data role', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/model/gig-sheet.ts',
+    "import { GigSheetView } from '../views/GigSheetView'\nimport { GigSheetScreen } from '..'\nimport { readGigSheet } from '../data/gig-sheet'\nexport { GigSheetView, GigSheetScreen, readGigSheet }\n",
+  )
+
+  expect(broken).toEqual([
+    'backline/layers',
+    'backline/layers',
+    'backline/layers',
+  ])
+})
+
+it('rejects a view that imports the screen, the data role or another journey, even through its index', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    "import { GigSheetScreen } from '../GigSheetScreen'\nimport { readGigSheet } from '../data/gig-sheet'\nimport { DealScreen } from '@/features/deal'\nexport { GigSheetScreen, readGigSheet, DealScreen }\n",
+  )
+
+  expect(broken).toEqual([
+    'backline/layers',
+    'backline/layers',
+    'backline/layers',
+  ])
+})
+
+it('rejects a shared file that imports a journey, unless it is a test', async () => {
+  const code =
+    "import { GigSheetScreen } from '@/features/gig-sheet'\nexport { GigSheetScreen }\n"
+
+  const inCode = await rulesBroken('src/shared/lib/dates.ts', code)
+  const inTest = await rulesBroken('src/shared/lib/dates.test.ts', code)
+
+  expect(inCode).toEqual(['backline/layers'])
+  expect(inTest).toEqual([])
+})
+
+it('lets the screen import the data role, the model and the views', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/GigSheetScreen.tsx',
+    "import { useGigSheet } from './data/gig-sheet'\nimport { gigSheetOf } from './model/gig-sheet'\nimport { GigSheetView } from './views/GigSheetView'\nexport { useGigSheet, gigSheetOf, GigSheetView }\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
+it('lets a view import the model, other views, the UI components and the texts', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    "import type { GigSheet } from '../model/gig-sheet'\nimport { PieceRow } from './PieceRow'\nimport { Button } from 'ui'\nimport { texts } from '@/shared/texts/es'\nexport type { GigSheet }\nexport { PieceRow, Button, texts }\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
+it('lets the model import only itself and the types of the API', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/model/gig-sheet.ts',
+    "import type { components } from '@/shared/api/schema'\nimport { daysLeft } from './deadline'\nexport type GigSheet = components['schemas']['GigSheet']\nexport { daysLeft }\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
+it('rejects a server action', async () => {
+  const broken = await rulesBroken(
+    'src/features/deal/data/deal.ts',
+    "'use server'\nexport async function cancelDeal() {}\n",
+  )
+
+  expect(broken).toEqual(['backline/presentation-only'])
+})
+
+it('rejects access to the database', async () => {
+  const broken = await rulesBroken(
+    'src/features/deal/data/deal.ts',
+    "import { Pool } from 'pg'\nexport const pool = new Pool({ connectionString: process.env.DATABASE_URL })\n",
+  )
+
+  expect(broken).toEqual([
+    'backline/presentation-only',
+    'backline/presentation-only',
+  ])
+})
+
+it('rejects a function that decides a permission', async () => {
+  const broken = await rulesBroken(
+    'src/features/deal/model/deal.ts',
+    'export function canCancel(state: string) {\n  return state !== "reconfirmed"\n}\n',
+  )
+
+  expect(broken).toEqual(['backline/presentation-only'])
+})
+
+it('rejects a method or a property that decides a permission', async () => {
+  const broken = await rulesBroken(
+    'src/features/deal/model/deal.ts',
+    'export class Deal {\n  canEdit() {\n    return true\n  }\n}\nexport const actions = { canDelete: () => true }\n',
+  )
+
+  expect(broken).toEqual([
+    'backline/presentation-only',
+    'backline/presentation-only',
+  ])
+})
+
+it('rejects the database address however it is read', async () => {
+  const broken = await rulesBroken(
+    'src/features/deal/data/deal.ts',
+    "const { DATABASE_URL } = process.env\nexport const address = [DATABASE_URL, process.env['DATABASE_URL']]\n",
+  )
+
+  expect(broken).toEqual([
+    'backline/presentation-only',
+    'backline/presentation-only',
+  ])
+})
+
+it('rejects a util or helper folder and a util file, whatever their case, and lets a helpers file through', async () => {
+  const code = 'export const half = (value: number) => value / 2\n'
+
+  const broken = await Promise.all(
+    [
+      'src/shared/util/dates.ts',
+      'src/shared/helper/dates.ts',
+      'src/shared/Utils/dates.ts',
+      'src/shared/lib/util.ts',
+      'src/shared/lib/helpers.ts',
+    ].map((path) => rulesBroken(path, code)),
+  )
+
+  expect(broken).toEqual([
+    ['no-restricted-syntax'],
+    ['no-restricted-syntax'],
+    ['no-restricted-syntax'],
+    ['no-restricted-syntax'],
+    [],
+  ])
+})
+
+it('rejects a utils file', async () => {
+  const broken = await rulesBroken(
+    'src/shared/lib/utils.ts',
+    'export const half = (value: number) => value / 2\n',
+  )
+
+  expect(broken).toEqual(['no-restricted-syntax'])
+})
+
+it('rejects a helpers folder', async () => {
+  const broken = await rulesBroken(
+    'src/shared/helpers/dates.ts',
+    'export const half = (value: number) => value / 2\n',
+  )
+
+  expect(broken).toEqual(['no-restricted-syntax'])
+})
+
+it('rejects a test that locates by a selector or by a test id', async () => {
+  const broken = await rulesBroken(
+    'src/features/deal/__tests__/Deal.test.tsx',
+    "import { render, screen } from '@testing-library/react'\nconst { container, getByTestId } = render(null)\nexport const found = [container.querySelector('button'), getByTestId('state'), screen.getByText('x').closest('li')]\n",
+  )
+
+  expect(broken).toEqual([
+    'no-restricted-properties',
+    'no-restricted-properties',
+    'no-restricted-properties',
+  ])
+})
+
+it('rejects a synonym that the glossary forbids, in any name or file name', async () => {
+  const broken = await rulesBroken(
+    'src/features/booking/model/booking.ts',
+    'export interface Gig {\n  showDate: string\n}\nexport const concerts: Gig[] = []\n',
+  )
+
+  expect(broken).toEqual([
+    'backline/vocabulary',
+    'backline/vocabulary',
+    'backline/vocabulary',
+    'backline/vocabulary',
+  ])
+})
+
+it('rejects a synonym that the glossary forbids in a configuration file of the root', async () => {
+  const broken = await rulesBroken(
+    'next.config.ts',
+    'export const concerts: string[] = []\n',
+  )
+
+  expect(broken).toEqual(['backline/vocabulary'])
+})
+
+it('lets a forbidden word keep its technical sense only where the code speaks that technology', async () => {
+  const code = 'export const response = await fetch("/api/health")\n'
+
+  const inData = await rulesBroken(
+    'src/features/api-status/data/health.ts',
+    code,
+  )
+  const inModel = await rulesBroken(
+    'src/features/api-status/model/health.ts',
+    code.replace('await fetch("/api/health")', 'null'),
+  )
+
+  expect(inData).toEqual([])
+  expect(inModel).toEqual(['backline/vocabulary'])
+})
+
+it('lets the event of the interface through in a view and in the helpers of a test', async () => {
+  const inView = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    'export function GigSheetView({ onSave }: { onSave: () => void }) {\n  return <button onClick={(event) => { event.preventDefault(); onSave() }} />\n}\n',
+  )
+  const inHelpers = await rulesBroken(
+    'src/features/gig-sheet/__tests__/helpers.ts',
+    "import userEvent from '@testing-library/user-event'\nexport const user = userEvent.setup()\n",
+  )
+
+  expect(inView).toEqual([])
+  expect(inHelpers).toEqual([])
+})
+
+it('rejects an event in the model, in the data role and in the API types', async () => {
+  const code = 'export function saved(event: Event) {\n  return event.type\n}\n'
+
+  const broken = await Promise.all(
+    [
+      'src/features/gig-sheet/model/gig-sheet.ts',
+      'src/features/gig-sheet/data/gig-sheet.ts',
+      'src/shared/api/client.ts',
+    ].map((path) => rulesBroken(path, code)),
+  )
+
+  expect(broken).toEqual([
+    ['backline/vocabulary'],
+    ['backline/vocabulary'],
+    ['backline/vocabulary'],
+  ])
+})
+
+it('lints with the web configuration in the check, even in a folder that brings its own', () => {
+  const folder = join(import.meta.dirname, 'src/features/lint-probe')
+  const file = join(folder, 'model/probe.ts')
+  const { scripts } = JSON.parse(
+    readFileSync(join(import.meta.dirname, 'package.json'), 'utf8'),
+  ) as { scripts: { check: string } }
+  const command = scripts.check
+    .split('&&')
+    .map((step) => step.trim().split(/\s+/))
+    .find(([tool]) => tool === 'eslint')
+  mkdirSync(join(folder, 'model'), { recursive: true })
+  try {
+    writeFileSync(
+      join(folder, 'eslint.config.mjs'),
+      "export default [{ files: ['**/*.ts'] }]\n",
+    )
+    writeFileSync(
+      file,
+      "import { useState } from 'react'\nexport { useState }\n",
+    )
+
+    const linted = spawnSync(
+      join(import.meta.dirname, 'node_modules/.bin/eslint'),
+      [...(command ?? []).slice(1).filter((arg) => arg !== '.'), file],
+      { cwd: import.meta.dirname, encoding: 'utf8' },
+    )
+
+    expect(linted.stdout).toContain('backline/layers')
+    expect(linted.status).toBe(1)
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+}, 60_000)

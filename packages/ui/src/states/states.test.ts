@@ -72,9 +72,9 @@ it('rejects a story of a component without a sheet', () => {
 it('lists the states without a story, and accepts the rest', () => {
   const stories = [{ component: 'Button', name: 'PrimaryRest' }]
 
-  const result = compareStates(sheets, stories)
+  const compared = compareStates(sheets, stories)
 
-  expect(result).toStrictEqual({
+  expect(compared).toStrictEqual({
     unknown: [],
     pending: [{ component: 'Button', states: ['Focus'] }],
   })

@@ -1,0 +1,175 @@
+import { ESLint } from 'eslint'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import tseslint from 'typescript-eslint'
+import { expect, it } from 'vitest'
+
+// The package's own lint configuration, without the rules that need the
+// types: the files below exist only in these tests.
+const eslint = new ESLint({
+  cwd: join(import.meta.dirname, '..'),
+  overrideConfig: tseslint.configs.disableTypeChecked,
+})
+
+async function rulesBroken(path: string, code: string): Promise<string[]> {
+  const [linted] = await eslint.lintText(code, { filePath: path })
+  return (linted?.messages ?? []).map(({ ruleId }) => ruleId ?? 'parsing')
+}
+
+it('rejects a component that calls the network on its own', async () => {
+  const broken = await rulesBroken(
+    'src/button/Button.tsx',
+    "export function Button() {\n  void fetch('/api/health')\n  return null\n}\n",
+  )
+
+  expect(broken).toEqual(['no-restricted-globals'])
+})
+
+it('rejects a component that calls the network through window or globalThis', async () => {
+  const broken = await rulesBroken(
+    'src/button/Button.tsx',
+    "export function Button() {\n  void globalThis.fetch('/api/health')\n  void window.fetch('/api/health')\n  return null\n}\n",
+  )
+
+  expect(broken).toEqual([
+    'no-restricted-properties',
+    'no-restricted-properties',
+  ])
+})
+
+it('rejects a comment that turns a rule off without saying why, and lets one that says why through', async () => {
+  const code = (comment: string) =>
+    `export function Button() {\n  ${comment}\n  void fetch('/api/health')\n  return null\n}\n`
+
+  const withoutWhy = await rulesBroken(
+    'src/button/Button.tsx',
+    code('// eslint-disable-next-line no-restricted-globals'),
+  )
+  const withoutRule = await rulesBroken(
+    'src/button/Button.tsx',
+    code('// eslint-disable-next-line -- the probe of the health check'),
+  )
+  const withWhy = await rulesBroken(
+    'src/button/Button.tsx',
+    code(
+      '// eslint-disable-next-line no-restricted-globals -- the probe of the health check',
+    ),
+  )
+
+  expect(withoutWhy).toEqual([
+    '@eslint-community/eslint-comments/require-description',
+  ])
+  expect(withoutRule).toEqual([
+    '@eslint-community/eslint-comments/no-unlimited-disable',
+  ])
+  expect(withWhy).toEqual([])
+})
+
+it('rejects a utils file and a helpers folder', async () => {
+  const code = 'export const half = (value: number) => value / 2\n'
+
+  const inUtils = await rulesBroken('src/button/utils.ts', code)
+  const inHelpers = await rulesBroken('src/helpers/size.ts', code)
+
+  expect(inUtils).toEqual(['no-restricted-syntax'])
+  expect(inHelpers).toEqual(['no-restricted-syntax'])
+})
+
+it('rejects a util or helper folder and a util file, whatever their case, and lets a helpers file through', async () => {
+  const code = 'export const half = (value: number) => value / 2\n'
+
+  const broken = await Promise.all(
+    [
+      'src/util/size.ts',
+      'src/helper/size.ts',
+      'src/Utils/size.ts',
+      'src/button/util.ts',
+      'src/button/helpers.ts',
+    ].map((path) => rulesBroken(path, code)),
+  )
+
+  expect(broken).toEqual([
+    ['no-restricted-syntax'],
+    ['no-restricted-syntax'],
+    ['no-restricted-syntax'],
+    ['no-restricted-syntax'],
+    [],
+  ])
+})
+
+it('rejects a test that locates by a selector or by a test id', async () => {
+  const broken = await rulesBroken(
+    'src/button/__tests__/Button.test.tsx',
+    "import { render, screen } from '@testing-library/react'\nconst { container } = render(null)\nexport const found = [container.querySelector('button'), screen.getByTestId('button')]\n",
+  )
+
+  expect(broken).toEqual([
+    'no-restricted-properties',
+    'no-restricted-properties',
+  ])
+})
+
+it('rejects a story whose play function locates by a test id', async () => {
+  const broken = await rulesBroken(
+    'src/button/Button.stories.tsx',
+    'export const Rest = {\n  play: ({ canvas }: { canvas: { getByTestId: (id: string) => unknown } }) => canvas.getByTestId("button"),\n}\n',
+  )
+
+  expect(broken).toEqual(['no-restricted-properties'])
+})
+
+it('rejects a synonym that the glossary forbids', async () => {
+  const broken = await rulesBroken(
+    'src/button/Button.tsx',
+    'export const items: string[] = []\n',
+  )
+
+  expect(broken).toEqual(['backline/vocabulary'])
+})
+
+it('lets the event of the interface through in a story and in the helpers of a test', async () => {
+  const inStory = await rulesBroken(
+    'src/button/Button.stories.tsx',
+    'export const Pressed = {\n  play: async ({ userEvent }: { userEvent: { tab: () => Promise<void> } }) => {\n    await userEvent.tab()\n  },\n}\n',
+  )
+  const inHelpers = await rulesBroken(
+    'src/button/__tests__/helpers.ts',
+    "import userEvent from '@testing-library/user-event'\nexport const user = userEvent.setup()\n",
+  )
+
+  expect(inStory).toEqual([])
+  expect(inHelpers).toEqual([])
+})
+
+it('lints with the package configuration in the check, even in a folder that brings its own', () => {
+  const root = join(import.meta.dirname, '..')
+  const folder = join(root, 'src/lint-probe')
+  const file = join(folder, 'probe.ts')
+  const { scripts } = JSON.parse(
+    readFileSync(join(root, 'package.json'), 'utf8'),
+  ) as { scripts: { check: string } }
+  const command = scripts.check
+    .split('&&')
+    .map((step) => step.trim().split(/\s+/))
+    .find(([tool]) => tool === 'eslint')
+  mkdirSync(folder, { recursive: true })
+  try {
+    writeFileSync(
+      join(folder, 'eslint.config.mjs'),
+      "export default [{ files: ['**/*.ts'] }]\n",
+    )
+    writeFileSync(file, "export const probe = () => fetch('/api/health')\n")
+
+    const linted = spawnSync(
+      join(root, 'node_modules/.bin/eslint'),
+      [...(command ?? []).slice(1).filter((arg) => arg !== '.'), file],
+      { cwd: root, encoding: 'utf8' },
+    )
+
+    expect(linted.stdout).toContain('no-restricted-globals')
+    expect(linted.status).toBe(1)
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+}, 60_000)

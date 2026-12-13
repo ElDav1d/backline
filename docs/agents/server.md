@@ -12,7 +12,7 @@ Cómo está ordenado el código de la API y qué puede importar cada parte. El r
 
 Cada zona es una carpeta de `apps/api/app/`: `domain/`, `application/` y `adapters/`. Los puertos están en `application/ports.py`, y `main.py` monta la aplicación. Las migraciones van en `apps/api/migrations/versions/`.
 
-La CI comprueba esta regla. Si necesitas saltártela, el código está en la zona equivocada.
+La CI comprueba esta regla, con los contratos de `apps/api/.importlinter`. Si necesitas saltártela, el código está en la zona equivocada.
 
 ## Las reglas
 
@@ -28,6 +28,7 @@ La CI comprueba esta regla. Si necesitas saltártela, el código está en la zon
 - **El correo sale por su puerto.** En las pruebas no se envía nada.
 - **La validación de lo que entra y sale por HTTP vive en el borde,** con los modelos del framework. El dominio usa tipos de la biblioteca estándar.
 - **Cada error lleva un código estable.** Quien llama a la API decide con el código, nunca con el mensaje. El cuerpo de un error es solo ese código, como `{"code": "deal_reconfirmed"}`, en `snake_case` y sin prefijos, y un código no se renombra. Un fallo de validación responde 422 con `{"code": "validation_failed"}`. Los errores que FastAPI genera solo salen con esta misma forma.
+- **Una negativa guarda lo escrito antes.** Cada operación es una transacción. Si el caso de uso lanza `Refused`, la transacción se confirma en vez de deshacerse: lo que escribió antes de negarse se queda, como el intento fallido de un código. Un caso de uso que no deba guardar nada al negarse se niega antes de escribir. Cualquier otra excepción lo deshace todo. Lo hace `get_connection`, en `adapters/http/dependencies.py`.
 - **El contrato OpenAPI guardado se regenera con su comando,** nunca a mano. Si dos ramas chocan en él, se rebasa y se regenera.
 - **Cada respuesta lleva las acciones permitidas** a quien la pide. La web enseña u oculta botones con ese dato y no repite ninguna regla.
 - **Los datos con dueño guardan de quién son.**
@@ -35,6 +36,17 @@ La CI comprueba esta regla. Si necesitas saltártela, el código está en la zon
 ## Los nombres
 
 El código va en inglés. Cada término del glosario tiene un solo nombre, que está en la sección «En el código» de `GLOSSARY.md`. No uses un sinónimo: la CI lo rechaza.
+
+La CI lo mira en todo nombre que declara el código, y en el de cada fichero y carpeta. `request` y `response` conservan su sentido de HTTP solo en el adaptador HTTP y en las pruebas, y `contract`, el del contrato de la API, solo en `tools/`.
+
+## Saltarse una regla
+
+Una regla del lint o de los tipos se salta solo en una línea, con un comentario que nombra la regla y dice por qué, en otro comentario detrás. La CI rechaza el que no nombra la regla o no dice por qué.
+
+```python
+import fastapi  # noqa: F401  # la prueba necesita el módulo cargado
+value: int = read()  # type: ignore[assignment]  # el tipo de la biblioteca está mal
+```
 
 ## Lo que no se hace
 
