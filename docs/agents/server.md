@@ -87,6 +87,8 @@ Ninguno está en el repositorio. Un agente no los lee ni los escribe: los pone D
 |---|---|---|
 | `DATABASE_URL` | Render, en el grupo de variables `backline-api` | La conexión directa a Neon, sin pooling |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` y `SMTP_PASSWORD` | Render, en el grupo `backline-api` | El correo que envía la API |
+| `EMAIL_FROM` | Render, en el grupo `backline-api` | El remitente del correo. Sin ella, el envío falla. Se pone con el #145 |
+| `WEB_URL` | Render, en el grupo `backline-api` | El dominio de la web, para los enlaces del correo. Sin ella apuntan a `http://localhost:3000`. No es secreta. Se pone con el #145 |
 | `API_URL` | Vercel, en las variables del entorno de producción | Dónde está la API. No es secreta |
 | `DATABASE_URL` | La CI, en los secretos del entorno `production` | Aplicar las migraciones. Es la misma que la de Render: si cambia, se cambia en los dos sitios |
 | `RENDER_API_KEY` | La CI, en los secretos del entorno `production` | Lanzar el despliegue de la API y esperarlo |
