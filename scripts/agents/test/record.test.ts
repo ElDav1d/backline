@@ -1,4 +1,13 @@
 import assert from 'node:assert/strict'
+import {
+  closeSync,
+  mkdirSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs'
+import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { READY, repository } from './helpers.ts'
 
@@ -60,5 +69,35 @@ describe('the record of a run', () => {
 
     assert.equal(stuck.finished(7).returned, true)
     assert.equal(done.finished(7).returned, false)
+  })
+
+  it('leaves the previous record whole to whoever is reading it while it is written again', () => {
+    const repo = repository()
+    repo.record({ ticket: 1 })
+    const directory = join(repo.root, '.claude/runs')
+    const [name = ''] = readdirSync(directory)
+    const [previous] = repo.runs()
+    const reader = openSync(join(directory, name), 'r')
+
+    repo.record({ ticket: 1, startedAt: previous?.startedAt, costUsd: 2 })
+
+    assert.deepEqual(JSON.parse(readFileSync(reader, 'utf8')), previous)
+    closeSync(reader)
+    assert.equal(repo.runs()[0]?.costUsd, 2)
+    assert.deepEqual(readdirSync(directory), [name])
+  })
+
+  it('does not count a temporary file left half written as a run', () => {
+    const repo = repository()
+    repo.ticket(7, READY)
+    const directory = join(repo.root, '.claude/runs')
+    mkdirSync(directory, { recursive: true })
+    writeFileSync(join(directory, '1-x.json.999.tmp'), '{\n  "ticket": 1,')
+
+    const launched = repo.launch('7')
+
+    assert.equal(launched.status, 0, launched.output)
+    repo.finished(7)
+    assert.match(repo.summary(), /Tickets que vuelven a David: 0 de 1\n/)
   })
 })

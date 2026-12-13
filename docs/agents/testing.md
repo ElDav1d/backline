@@ -16,6 +16,14 @@ Cómo se prueba en este repositorio. La estrategia se decidió en `docs/discover
 
 No hay pruebas por capa por sistema. Una capa tiene pruebas propias cuando la de fuera no alcanza a cubrir sus combinaciones.
 
+## De extremo a extremo
+
+- **Viven en `e2e/`,** fuera de las dos aplicaciones, y prueban el sistema entero con Playwright.
+- **Corren tras cada despliegue,** contra lo desplegado. En la PR solo se comprueban su formato y sus tipos. Cómo se despliega está en `docs/agents/server.md`.
+- **Antes de nada despiertan la API,** que en el plan gratuito tarda en torno a un minuto.
+- **Localizan igual que las de pantalla:** por rol y nombre accesible, con el valor esperado escrito a mano.
+- **En local,** con la API y la web levantadas: `WEB_URL=http://localhost:3000 pnpm --filter e2e test`, desde la raíz. La primera vez, `pnpm --filter e2e exec playwright install chromium`.
+
 ## En la web
 
 La guía completa está en `docs/agents/testing/web/index.md`. Es larga a propósito y no se lee entera: su índice te lleva a la página que toca lo que vas a hacer. Lee al menos la filosofía y las diez reglas de estilo antes de tu primera prueba de pantalla.

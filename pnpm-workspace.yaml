@@ -1,6 +1,7 @@
 packages:
   - apps/web
   - packages/ui
+  - e2e
 
 engineStrict: true
 

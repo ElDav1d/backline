@@ -2,7 +2,13 @@
 // `.claude/runs/` of the main working copy, which every worktree shares.
 
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join } from 'node:path'
 
 export interface Run {
@@ -15,6 +21,8 @@ export interface Run {
   branch: string
   worktree: string
   startedAt: string
+  // Which round of review a resumed run is. A launch has none.
+  round?: number
   // The process that runs the session and writes the rest when it ends.
   pid?: number
   endedAt?: string
@@ -25,7 +33,8 @@ export interface Run {
   // How many times a hook stopped the session: refused a tool, or did not
   // let it stop.
   hookBlocks?: number | null
-  // Whether the CI of the PR passed as the agent left it. Null without a PR.
+  // Whether the CI of the PR passed as the agent left it, at the launch or at
+  // the end of a round. Null without a PR.
   ciGreenFirstTime?: boolean | null
   // Whether the ticket went back to David with `agent-stuck`.
   returned?: boolean
@@ -59,7 +68,11 @@ export function readRun(file: string): Run {
 
 export function writeRun(file: string, run: Run): void {
   mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, `${JSON.stringify(run, null, 2)}\n`)
+  // Renaming is atomic, so a reader sees the old record or the new one. The
+  // temporary name does not end in `.json`: one left behind is not a run.
+  const temporary = `${file}.${process.pid}.tmp`
+  writeFileSync(temporary, `${JSON.stringify(run, null, 2)}\n`)
+  renameSync(temporary, file)
 }
 
 export function allRuns(root: string): Run[] {

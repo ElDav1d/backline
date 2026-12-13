@@ -2,29 +2,23 @@
 // [summary]`. Checks that the ticket is free and that there is room for one
 // more session, creates its worktree and its branch, starts the
 // session with the model of the ticket's type, writes the run down and moves
-// the ticket to En curso on the board. The session itself runs in `run.ts`,
-// detached, so this command returns at once.
+// the ticket to En curso on the board.
 
-import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, openSync, readFileSync } from 'node:fs'
-import { delimiter, dirname, join } from 'node:path'
+import { existsSync } from 'node:fs'
 import { BOARD, moveCard } from '../../.claude/hooks/lib/board.ts'
+import { mainRoot } from './lib/runs.ts'
 import {
-  mainRoot,
-  runningRuns,
-  runsDirectory,
-  writeRun,
-  type Run,
-} from './lib/runs.ts'
+  refuse,
+  refuseWithoutRoom,
+  run,
+  startSession,
+  worktreeOf,
+} from './lib/session.ts'
 
 interface Ticket {
   title: string
   body: string
   labels: { name: string }[]
-}
-
-interface Config {
-  maxSessions: number
 }
 
 // The model and effort for each starting model a ticket's notes can name
@@ -34,26 +28,6 @@ const MODELS: Record<string, { model: string; effort: string }> = {
   'El intermedio': { model: 'sonnet', effort: 'medium' },
 }
 const READY_LABEL = 'ready-for-agent'
-// Only these tickets may write the guard configuration (docs/agents/guards.md).
-const GRANTED = /^(Entorno|Esqueleto):/
-
-function refuse(reason: string): never {
-  process.stderr.write(`${reason}\n`)
-  process.exit(1)
-}
-
-function run(
-  command: string,
-  args: string[],
-  cwd: string,
-): { ok: boolean; stdout: string; output: string } {
-  const result = spawnSync(command, args, { cwd, encoding: 'utf8' })
-  return {
-    ok: result.status === 0,
-    stdout: result.stdout ?? '',
-    output: `${result.stdout ?? ''}${result.stderr ?? ''}${result.error?.message ?? ''}`,
-  }
-}
 
 function readTicket(number: number, cwd: string): Ticket {
   const view = run(
@@ -122,17 +96,10 @@ if (!kind || !choice)
     `El #${number} no dice un modelo de partida conocido (${Object.keys(MODELS).join(', ')}): no se lanza.`,
   )
 
-const config = JSON.parse(
-  readFileSync(join(import.meta.dirname, 'config.json'), 'utf8'),
-) as Config
-const running = runningRuns(root).length
-if (running >= config.maxSessions)
-  refuse(
-    `Ya hay ${running} sesiones de fondo en marcha, y el tope es ${config.maxSessions}: no se lanza.`,
-  )
+refuseWithoutRoom(root, 'lanza')
 
 const branch = `ticket/${number}-${summary ?? slug(ticket.title)}`
-const worktree = join(root, '.claude/worktrees', `ticket-${number}`)
+const worktree = worktreeOf(root, number)
 if (existsSync(worktree))
   refuse(`Ya hay una copia de trabajo para el #${number} en ${worktree}.`)
 const fetched = run('git', ['fetch', '--quiet', 'origin'], root)
@@ -144,38 +111,20 @@ const added = run(
 )
 if (!added.ok) refuse(`No se puede crear la copia de trabajo:\n${added.output}`)
 
-const startedAt = new Date().toISOString()
-const file = join(
-  runsDirectory(root),
-  `${number}-${startedAt.replace(/[:.]/g, '-')}.json`,
+const file = startSession(
+  root,
+  {
+    ticket: number,
+    title: ticket.title,
+    kind,
+    model: choice.model,
+    effort: choice.effort,
+    branch,
+    worktree,
+    startedAt: new Date().toISOString(),
+  },
+  prompt(number, ticket, branch),
 )
-const record: Run = {
-  ticket: number,
-  title: ticket.title,
-  kind,
-  model: choice.model,
-  effort: choice.effort,
-  branch,
-  worktree,
-  startedAt,
-}
-writeRun(file, record)
-
-// The session runs with Node 24 first in the PATH, marked as background and,
-// only for an environment or skeleton ticket, with the grant.
-const env: NodeJS.ProcessEnv = {
-  ...process.env,
-  PATH: `${dirname(process.execPath)}${delimiter}${process.env.PATH ?? ''}`,
-  BACKLINE_BACKGROUND: '1',
-}
-delete env.BACKLINE_GUARDS
-if (GRANTED.test(ticket.title)) env.BACKLINE_GUARDS = '1'
-const log = openSync(file.replace(/\.json$/, '.log'), 'a')
-spawn(
-  process.execPath,
-  [join(import.meta.dirname, 'run.ts'), file, prompt(number, ticket, branch)],
-  { cwd: worktree, detached: true, stdio: ['ignore', log, log], env },
-).unref()
 
 moveCard(root, String(number), BOARD.inProgress)
 process.stdout.write(
