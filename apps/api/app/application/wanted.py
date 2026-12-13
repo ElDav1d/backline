@@ -132,7 +132,12 @@ def close_wanted(
 ) -> WantedView:
     asked = _by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.CLOSE_WANTED, lambda _: asked.state)
-    wanted.close(wanted_id, clock.now())
+    now = clock.now()
+    # Closing withdraws the choice of a reply whose deal is not closed.
+    chosen = deals.chosen_of(wanted_id)
+    if chosen is not None and not chosen.closed:
+        deals.withdraw(chosen.id, now)
+    wanted.close(wanted_id, now)
     return _view(_by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock))
 
 
