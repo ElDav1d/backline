@@ -2,7 +2,13 @@
 // `.claude/runs/` of the main working copy, which every worktree shares.
 
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join } from 'node:path'
 
 export interface Run {
@@ -59,7 +65,11 @@ export function readRun(file: string): Run {
 
 export function writeRun(file: string, run: Run): void {
   mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, `${JSON.stringify(run, null, 2)}\n`)
+  // Renaming is atomic, so a reader sees the old record or the new one. The
+  // temporary name does not end in `.json`: one left behind is not a run.
+  const temporary = `${file}.${process.pid}.tmp`
+  writeFileSync(temporary, `${JSON.stringify(run, null, 2)}\n`)
+  renameSync(temporary, file)
 }
 
 export function allRuns(root: string): Run[] {
