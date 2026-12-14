@@ -14,6 +14,7 @@ Qué frena a un agente en su máquina, y qué le dice después la CI, que tiene 
 | Al fusionar | Cuando David fusiona una PR | Marca en el ticket los criterios que la PR trae marcados | `.github/workflows/criteria.yml` |
 
 - **Los hooks de Claude Code se cargan solos** desde `.claude/settings.json`, también en una sesión en la nube.
+- **Al abrir una sesión en la nube, `.claude/hooks/session-start.ts` arranca Docker,** que `pnpm check:api` necesita. No es una salvaguarda. En una máquina local no hace nada.
 - **El hook de git lo instala `pnpm install`** en un clon recién hecho. En un clon que ya estaba instalado, `pnpm run prepare`. Queda en la carpeta de git que comparten todas las copias de trabajo, y desde ahí llama al `.githooks/commit-msg` de la copia donde se hace el commit.
 - **Funcionan en cualquier copia de trabajo,** no solo en la carpeta principal.
 - **Están escritos en TypeScript,** y Node 24 los ejecuta tal cual, sin compilar. Por eso solo llevan sintaxis que se borra: ni `enum` ni `namespace`, y los `import` con su extensión `.ts`.
