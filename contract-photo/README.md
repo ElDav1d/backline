@@ -86,7 +86,7 @@ Los tres tokens `color.inverse.*` son los colores del otro tema. Los usa lo que 
 | Raya | `pictograms/dash.svg` | La etiqueta de estado y el aviso |
 | Flecha | `pictograms/chevron.svg` | La fila de lista |
 
-- **Son propios.** Trazos de 2 px en una rejilla de 20 px. En un trazo abierto, los extremos y las esquinas son redondos. En una forma cerrada, el trazo va por dentro y las esquinas son vivas. El visto y el aspa van a 2,5 px. El visto en círculo, la raya y las ruedas de la furgoneta son formas rellenas.
+- **Son propios.** Trazos de 2 px en una rejilla de 20 px. En un trazo abierto, los extremos y las esquinas son redondos. En una forma cerrada, el trazo va por dentro y las esquinas son vivas. El visto, el aspa y la raya van a 2,5 px. El visto en círculo y las ruedas de la furgoneta son formas rellenas.
 - **Cada fichero sale de su nodo:** lleva su misma geometría.
 - **Toman el color del texto que acompañan:** los ficheros pintan con `currentColor`.
 - **Miden `size.pictogram`,** que va en `rem` y crece con la letra.

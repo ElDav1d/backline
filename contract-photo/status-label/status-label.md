@@ -72,7 +72,7 @@ No tiene estados: no se pulsa ni recibe el foco. La historia de cada nivel lleva
 
 ## Los pictogramas
 
-Son trazos de 2 px en una rejilla de 20 px. El visto y el aspa van a 2,5 px. El visto en círculo y la raya son macizos, y las ruedas de la furgoneta también: son las únicas excepciones al trazo.
+Son trazos de 2 px en una rejilla de 20 px. El visto, el aspa y la raya van a 2,5 px. El visto en círculo es macizo, y las ruedas de la furgoneta también: son las únicas excepciones al trazo.
 
 | Pictograma | Fichero | Identificador del nodo |
 |---|---|---|
