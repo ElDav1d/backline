@@ -52,9 +52,9 @@ def alembic_config(url: str) -> Config:
     return config
 
 
-def upgrade(url: str) -> None:
-    command.upgrade(alembic_config(url), "head")
+def upgrade(url: str, to: str = "head") -> None:
+    command.upgrade(alembic_config(url), to)
 
 
-def downgrade(url: str) -> None:
-    command.downgrade(alembic_config(url), "base")
+def downgrade(url: str, to: str = "base") -> None:
+    command.downgrade(alembic_config(url), to)
