@@ -104,7 +104,7 @@ La historia de cada estado lleva este identificador:
 - **Es un campo nativo.** Llega el foco con el tabulador. El área de texto es un `textarea`.
 - **El rótulo es su nombre,** y está enlazado al campo. El texto de ejemplo no es el nombre.
 - **El anillo de foco solo sale con el foco del teclado,** no al tocar ni al pulsar con el ratón.
-- **El error se dice con texto,** junto al campo. El campo lleva `aria-invalid="true"` y `aria-describedby` apuntando al mensaje, y así el lector de pantalla lo dice cuando el campo tiene el foco. El mensaje no va en una región viva ni con `role="alert"`: varios campos con error a la vez serían varias interrupciones a un tiempo. Cuando el error aparece al enviar, el formulario, no el campo, lleva el foco al primer campo con error.
+- **El error se dice con texto,** junto al campo. El campo lleva `aria-invalid="true"` y `aria-describedby` apuntando al mensaje, y así el lector de pantalla lo dice cuando el campo tiene el foco. El mensaje no va en una región viva ni con `role="alert"`: varios campos con error a la vez serían varias interrupciones a un tiempo. El error aparece al enviar el formulario, no al salir del campo: entonces el formulario, no el campo, lleva el foco al primer campo con error.
 - **El importe** lleva el teclado de números. La moneda va junto al valor.
 - **El código** admite pegar y el autocompletado del sistema: lleva `autocomplete="one-time-code"` e `inputmode="numeric"`.
 
