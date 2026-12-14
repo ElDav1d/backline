@@ -5,7 +5,8 @@ uv run python -m tools.server_tests
 What it rejects, and where:
 
 - A test double outside the root conftest.py: `dependency_overrides`,
-  `monkeypatch`, `unittest.mock` and `freeze_time`.
+  `monkeypatch`, `unittest.mock` and `freeze_time`, also as a text in the tests,
+  and `getfixturevalue`, which asks for a fixture by its text.
 - A conftest.py outside the root of the tests.
 - A test that imports a repository or the database driver. Only the module of
   builders imports them.
@@ -39,6 +40,8 @@ DOMAIN = "tests/domain/"
 GUIDE = "docs/agents/testing/server"
 
 DOUBLES = {"dependency_overrides", "monkeypatch", "MonkeyPatch", "freeze_time"}
+# A test asks for any fixture by its text with it, a double too.
+ASKS_FOR_A_FIXTURE = "getfixturevalue"
 DOUBLE_MODULES = ("unittest.mock", "mock", "freezegun")
 DATABASE_MODULES = ("app.adapters.postgres", "psycopg")
 WRITES = {"post", "put", "patch", "delete"}
@@ -128,7 +131,13 @@ def doubles(path: str, tree: ast.AST) -> list[str]:
             name = node.arg
         elif isinstance(node, ast.alias):
             name = node.asname or node.name
-        if name in DOUBLES:
+        elif (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and path.startswith("tests/")
+        ):
+            name = node.value
+        if name in DOUBLES or name == ASKS_FOR_A_FIXTURE:
             found.append((getattr(node, "lineno", 1), name))
     for module, line in imported_modules(tree):
         if is_within(module, DOUBLE_MODULES):

@@ -38,6 +38,30 @@ def test_rejects_a_double_outside_the_root_conftest() -> None:
     ]
 
 
+def test_rejects_a_double_asked_for_by_its_text_outside_the_root_conftest() -> None:
+    source = (
+        "def test_a(request):\n"
+        '    patcher = request.getfixturevalue("monkeypatch")\n'
+        '    overrides = getattr(app, "dependency_overrides")\n'
+        "    fixture = request.getfixturevalue(name)\n"
+    )
+
+    found = offences("tests/routes/deal/helpers.py", source, ROUTES)
+
+    assert lines_of(found) == [
+        "tests/routes/deal/helpers.py:2",
+        "tests/routes/deal/helpers.py:2",
+        "tests/routes/deal/helpers.py:3",
+        "tests/routes/deal/helpers.py:4",
+    ]
+
+
+def test_lets_the_root_conftest_ask_for_a_fixture_by_its_text() -> None:
+    source = 'def clock(request):\n    return request.getfixturevalue("monkeypatch")\n'
+
+    assert offences("tests/conftest.py", source, ROUTES) == []
+
+
 def test_lets_the_root_conftest_use_doubles() -> None:
     source = "def outbox(monkeypatch):\n    app.dependency_overrides.clear()\n"
 
