@@ -17,7 +17,8 @@ What it rejects, and where:
 - A domain table that imports something that is not the domain, or that takes
   something from the common setup.
 - In the tests and the builders, an email that does not end in
-  `@example.test`, and a name that is not a role of the glossary and a letter.
+  `@example.test`, and a name, or the band of `with_band`, that is not a role
+  of the glossary and a letter.
 """
 
 import ast
@@ -346,23 +347,24 @@ def docstrings(tree: ast.AST) -> set[int]:
     }
 
 
-def named(tree: ast.AST) -> Iterator[ast.expr]:
-    """The values of a `name` field and of a `with_name` method."""
+def named(tree: ast.AST) -> Iterator[tuple[ast.expr, bool]]:
+    """The values of a `name` field and of a `with_name` method, which may
+    also be a piece, and of a `with_band` method, which is only a band."""
     for node in ast.walk(tree):
         if isinstance(node, ast.Dict):
             for key, value in zip(node.keys, node.values, strict=True):
                 if isinstance(key, ast.Constant) and key.value == "name":
-                    yield value
+                    yield value, True
         elif isinstance(node, ast.Call):
             for keyword in node.keywords:
                 if keyword.arg == "name":
-                    yield keyword.value
+                    yield keyword.value, True
             if (
                 isinstance(node.func, ast.Attribute)
-                and node.func.attr == "with_name"
+                and node.func.attr in ("with_name", "with_band")
                 and node.args
             ):
-                yield node.args[0]
+                yield node.args[0], node.func.attr == "with_name"
 
 
 def fake_data(path: str, tree: ast.AST) -> list[str]:
@@ -381,11 +383,11 @@ def fake_data(path: str, tree: ast.AST) -> list[str]:
                 for email in EMAIL.findall(node.value)
                 if not email.endswith(FAKE_EMAIL_DOMAIN)
             ]
-    for value in named(tree):
+    for value, may_be_a_piece in named(tree):
         if not (isinstance(value, ast.Constant) and isinstance(value.value, str)):
             continue
         name = value.value
-        if not FAKE_NAME.fullmatch(name) and name not in PIECES:
+        if not FAKE_NAME.fullmatch(name) and not (may_be_a_piece and name in PIECES):
             found.append(
                 f"{path}:{value.lineno}: el nombre `{name}` no es un papel del"
                 " glosario y una letra, como `Band A`, `Venue B` o `Supplier C`."

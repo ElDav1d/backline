@@ -276,6 +276,18 @@ def test_lets_a_role_and_a_letter_and_a_piece_through_as_a_name() -> None:
     assert offences(ROUTE_TEST, source, ROUTES) == []
 
 
+def test_rejects_a_band_that_is_not_a_role_and_a_letter() -> None:
+    source = (
+        'GigSheetBuilder().with_band("Somebody")\n'
+        'GigSheetBuilder().with_band("drum_kit")\n'
+        'GigSheetBuilder().with_band("Band A")\n'
+    )
+
+    found = offences(ROUTE_TEST, source, ROUTES)
+
+    assert lines_of(found) == [f"{ROUTE_TEST}:1", f"{ROUTE_TEST}:2"]
+
+
 def test_leaves_the_code_of_the_app_out_of_the_fake_data() -> None:
     source = f'SENDER = "backline{REAL_DOMAIN}"\nband = Band(name="Somebody")\n'
 
