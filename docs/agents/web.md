@@ -100,7 +100,7 @@ void fetch('/api/health')
 
 ## Arrancarla
 
-- **`API_URL=http://localhost:8000 pnpm dev`,** dentro de `apps/web/`, con la API escuchando en esa dirección. Sin `API_URL` la web no arranca.
+- **`API_URL=http://localhost:8000 pnpm dev`,** dentro de `apps/web/`, con la API escuchando en esa dirección. Sin `API_URL` la web arranca, pero falla cada llamada a `/api/…`.
 - **Next.js cambia mucho entre versiones.** La guía de la versión fijada está en `apps/web/node_modules/next/dist/docs/`. Léela antes de usar una API de Next.js.
 
 ## Si algo no encaja
