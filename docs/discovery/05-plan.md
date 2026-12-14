@@ -595,6 +595,8 @@ Cómo queda el orden:
 
 La primera fila dura poco: hasta el sábado 12 casi no habrá ni recorridos que probar de extremo a extremo ni módulo de permisos.
 
+Medido en el #56, el 14 de diciembre, en local: los 70 mutantes de los permisos tardan unos 50 segundos, y los 126 de todo el dominio, unos 90. Corren contra las pruebas del dominio, las de ruta y las especificaciones, de uno en uno porque comparten la base de datos. De noche corren todos los del dominio, permisos incluidos, que cuestan segundos. Cómo funciona, en `docs/agents/guards.md`, «Los mutantes».
+
 #### ¿Lo permiten los frameworks?
 
 - **FastAPI, sí, y sin pelearse con él.** No impone carpetas, ni modelos, ni forma de guardar. Su mecanismo de dependencias es el punto donde se montan los puertos. Pydantic se queda en el borde, validando lo que entra y lo que sale; el dominio usa tipos de la biblioteca estándar.
