@@ -3,7 +3,7 @@
 What it offers a test: `client`, `clock`, `outbox`, `web_proxy_secret` and
 `secure_cookies`. What it does on its own: applies the migrations once per
 session to a database of this working copy, empties its tables before each
-test, and starts each test without the configuration the deployment sets.
+test, and starts each test without `WEB_PROXY_SECRET` nor `SECURE_COOKIES`.
 """
 
 from collections.abc import Iterator
@@ -49,8 +49,9 @@ def empty_tables(database_url: str) -> None:
 
 
 @pytest.fixture(autouse=True)
-def no_deployment_configuration(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Whatever the terminal exports, a test starts as the API runs locally."""
+def no_proxy_secret_nor_secure_cookies(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Whatever the terminal exports, a test starts without the web's secret
+    and without secure cookies, as the API runs locally."""
     monkeypatch.delenv("WEB_PROXY_SECRET", raising=False)
     monkeypatch.delenv("SECURE_COOKIES", raising=False)
 
