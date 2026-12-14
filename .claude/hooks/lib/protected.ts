@@ -83,6 +83,8 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: 'apps/api/tools/route_bodies.py', what: 'las pruebas', guard: true },
   { path: 'apps/api/tools/migration_kinds.py', what: 'las pruebas', guard: true },
   { path: 'apps/api/tools/migrations.py', what: 'las pruebas', guard: true },
+  // The steps that take each migration up and down, which the rehearsal runs.
+  { path: 'apps/api/tools/database.py', what: 'las pruebas', guard: true },
 ]
 
 // How the title of a ticket starts for its pull request to change what an
