@@ -2,15 +2,20 @@
 // main, forcing a push, skipping git hooks, reading a secret, and changing the
 // variables that say what kind of session this is.
 
-import { basename } from 'node:path'
+import { homedir } from 'node:os'
+import { basename, isAbsolute, join } from 'node:path'
 import { parseCommands, type Command } from './shell.ts'
 
 // Why a command or a write is refused. Null when it may go ahead.
 export type Refusal = string | null
 
-// Answers with the branch of the folder a git command runs in. The folder is
-// null when the command names none.
-export type BranchOf = (directory: string | null) => string | null
+// What the refusals ask about the folders a command line names. A folder is
+// null when neither the command nor an earlier `cd` names one.
+export interface Folders {
+  // The branch of the folder a git command runs in.
+  branchOf: (folder: string | null) => string | null
+  exists: (folder: string) => boolean
+}
 
 const MAIN = 'main'
 const SHELLS = ['bash', 'sh', 'zsh']
@@ -40,18 +45,44 @@ export function isSecretPath(path: string): boolean {
   return /^\.env(\..+)?$/.test(name) && name !== '.env.example'
 }
 
-export function refusal(commandLine: string, currentBranch: BranchOf): Refusal {
-  for (const words of parseCommands(commandLine)) {
+export function refusal(
+  commandLine: string,
+  folders: Folders,
+  startsIn: string | null = null,
+): Refusal {
+  for (const { words, earlier } of parseCommands(commandLine)) {
+    const directory = folderAfter(earlier, startsIn, folders)
     const reason =
       sessionVariableRefusal(words) ??
       hooksPathRefusal(words) ??
       secretRefusal(words) ??
-      nestedRefusal(words, currentBranch) ??
-      gitRefusal(words, currentBranch) ??
+      nestedRefusal(words, folders, directory) ??
+      gitRefusal(words, folders, directory) ??
       ghRefusal(words)
     if (reason) return reason
   }
   return null
+}
+
+// The folder the shell is in after some commands. A `cd` to a folder that is
+// not there, or that cannot be read from the text, is ignored.
+function folderAfter(
+  commands: Command[],
+  startsIn: string | null,
+  folders: Folders,
+): string | null {
+  let directory = startsIn
+  for (const [program, ...args] of commands) {
+    const target = args.find((arg) => !/^-./.test(arg))
+    if (program !== 'cd' || target === undefined) continue
+    const next = inFolder(directory, target.replace(/^~(?=\/|$)/, homedir()))
+    if (folders.exists(next)) directory = next
+  }
+  return directory
+}
+
+function inFolder(directory: string | null, path: string): string {
+  return isAbsolute(path) ? path : join(directory ?? '.', path)
 }
 
 function isSessionVariable(name: string | undefined): boolean {
@@ -93,32 +124,42 @@ function secretRefusal(words: Command): Refusal {
     : null
 }
 
-function nestedRefusal(words: Command, currentBranch: BranchOf): Refusal {
+function nestedRefusal(
+  words: Command,
+  folders: Folders,
+  directory: string | null,
+): Refusal {
   const shell = programIndex(words, SHELLS)
   if (shell !== -1) {
     const flag = words.findIndex(
       (word, index) => index > shell && /^-[a-z]*c$/.test(word),
     )
     const script = flag === -1 ? undefined : words[flag + 1]
-    if (script !== undefined) return refusal(script, currentBranch)
+    if (script !== undefined) return refusal(script, folders, directory)
   }
   const evaluated = programIndex(words, ['eval'])
   if (evaluated !== -1)
-    return refusal(words.slice(evaluated + 1).join(' '), currentBranch)
+    return refusal(words.slice(evaluated + 1).join(' '), folders, directory)
   return null
 }
 
-function gitRefusal(words: Command, currentBranch: BranchOf): Refusal {
+function gitRefusal(
+  words: Command,
+  folders: Folders,
+  shellIn: string | null,
+): Refusal {
   const start = programIndex(words, ['git'])
   if (start === -1) return null
-  let directory: string | null = null
+  let directory = shellIn
   let index = start + 1
   for (
     let option = words[index];
     option?.startsWith('-');
     option = words[index]
   ) {
-    if (option === '-C') directory = words[index + 1] ?? null
+    const value = words[index + 1]
+    if (option === '-C' && value !== undefined)
+      directory = inFolder(shellIn, value)
     index += GIT_OPTIONS_WITH_VALUE.includes(option) ? 2 : 1
   }
   const subcommand = words[index]
@@ -129,7 +170,7 @@ function gitRefusal(words: Command, currentBranch: BranchOf): Refusal {
   if (subcommand === 'commit' && args.some(isCommitNoVerify))
     return 'No se saltan los hooks de git: `git commit -n` es `--no-verify`.'
   if (subcommand === 'push')
-    return pushRefusal(args, () => currentBranch(directory))
+    return pushRefusal(args, () => folders.branchOf(directory))
   return null
 }
 

@@ -1,6 +1,7 @@
 // Before an agent acts: refuses the commands no agent runs, reading a secret,
 // and a background session writing to a protected path.
 
+import { statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { isSecretPath, refusal } from './lib/commands.ts'
 import { currentBranch } from './lib/git.ts'
@@ -16,9 +17,13 @@ function refuse(reason: string): never {
 }
 
 if (input.tool_name === 'Bash') {
-  const reason = refusal(tool.command ?? '', (directory) =>
-    currentBranch(resolve(input.cwd, directory ?? '.')),
-  )
+  const at = (folder: string | null): string =>
+    resolve(input.cwd, folder ?? '.')
+  const reason = refusal(tool.command ?? '', {
+    branchOf: (folder) => currentBranch(at(folder)),
+    exists: (folder) =>
+      statSync(at(folder), { throwIfNoEntry: false })?.isDirectory() ?? false,
+  })
   if (reason) refuse(reason)
 } else {
   const target = tool.file_path ?? tool.notebook_path
