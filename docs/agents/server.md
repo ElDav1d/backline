@@ -80,10 +80,13 @@ La web va en Vercel, la API en Render y la base de datos en Neon, todo en planes
 - **Las migraciones se aplican antes de desplegar la API.** Mientras se despliega, la versión anterior sigue sirviendo con la base de datos ya migrada.
 - **La web se construye después de la API** porque, al construirla, Next.js pinta las páginas públicas pidiendo sus datos a la API.
 - **La CLI de Vercel es una dependencia de desarrollo de la raíz,** fijada en el lockfile. El workflow la lanza con `pnpm exec vercel`.
-- **El token de Vercel solo está en los pasos que hablan con Vercel:** el que baja su configuración y el que sube la web. El que la construye ejecuta las dependencias de la web y no lo necesita.
+- **La CLI lee el token de la variable `VERCEL_TOKEN`,** que solo tienen los pasos que hablan con Vercel. No va en la línea de órdenes.
+- **La web se construye en un trabajo aparte, sin ningún secreto.** Construirla ejecuta las dependencias de la web, que en el mismo trabajo que el token podrían cambiar la CLI, añadir variables a los pasos siguientes o dejar un proceso que lo lea. Un trabajo con el token baja la configuración de Vercel y se la pasa; el de construir pasa la web construida a otro con el token, que la sube y le da el dominio.
+- **Se construye con `vercel build --standalone`,** para que la salida lleve dentro todos los ficheros de sus funciones y se pueda subir desde otra máquina. Sin él, la salida apunta a ficheros de `node_modules` que el otro trabajo no tiene.
+- **Los trabajos se pasan los ficheros como artefactos, empaquetados con `tar`,** que conserva los enlaces entre funciones de la salida. Los artefactos de un repositorio público los descarga cualquiera con cuenta en GitHub: duran un día, y a la configuración de Vercel se le quita antes su token OIDC, que la construcción no usa.
 - **La web se sube sin el dominio de producción y después se le da con `vercel promote`.** Tras un Instant Rollback, Vercel deja de dárselo solo a los despliegues nuevos, y la prueba pasaría contra la versión anterior. El paso falla si `WEB_URL` no sirve lo que acaba de subir.
 - **El registro del paso de las migraciones dice cuáles ha aplicado,** una línea `Running upgrade` por cada una. Si no hay ninguna, no sale ninguna.
-- **Cada job tiene un tiempo máximo:** 30 minutos el que despliega y 15 el de la prueba. Sin él, uno colgado duraría hasta 6 horas y retendría el grupo `deploy`, que no deja empezar otro despliegue.
+- **Cada trabajo tiene un tiempo máximo:** 20 minutos el de la API, 10 cada uno de los tres de la web y 15 el de la prueba. Sin él, uno colgado duraría hasta 6 horas y retendría el grupo `deploy`, que no deja empezar otro despliegue.
 
 ### Los secretos
 

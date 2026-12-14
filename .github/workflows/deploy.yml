@@ -27,9 +27,9 @@ jobs:
   # group for the six hours GitHub allows. A deploy takes about two minutes,
   # and the wait for Render gives up after fifteen. The test takes one, and
   # up to six when the API wakes up.
-  deploy:
+  api:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     environment: production
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,25 +78,94 @@ jobs:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
           RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
 
+  # The web is built in a job of its own, with no secret, and the jobs that
+  # hold the Vercel token never run it: building runs the web's dependencies,
+  # which could otherwise change the CLI, add variables to the steps after or
+  # leave a process behind that reads the token. The CLI is a dependency of the
+  # root, pinned in the lockfile, and reads the token from VERCEL_TOKEN. It
+  # runs from the root: the project's root directory on Vercel is apps/web.
+  #
+  # The jobs hand over their files as tar archives, which keep the symlinks
+  # between functions in the build output. The artifacts of a public
+  # repository can be downloaded by anyone with a GitHub account, so they last
+  # one day and carry no secret.
+  web-settings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Built here, with the variables of Vercel's production environment, and
-      # uploaded already built. It runs from the root: the project's root
-      # directory on Vercel is apps/web. The CLI is a dependency of the root,
-      # pinned in the lockfile. The token is only in the steps that talk to
-      # Vercel: the build runs the web's dependencies, and does not need it.
+      # The settings and the variables of Vercel's production environment,
+      # for the build. Vercel's OIDC token is left out: the build does not
+      # need it, and the artifact is public.
       - name: Pull the settings of Vercel's production environment
-        run: pnpm exec vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+        run: |
+          pnpm exec vercel pull --yes --environment=production
+          sed --in-place '/^VERCEL_OIDC_TOKEN=/d' .vercel/.env.production.local
+          tar --create --file=vercel-settings.tar .vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vercel-settings
+          path: vercel-settings.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  # After the API, because building renders the public pages, which read from
+  # it. Standalone, so that the output carries every file its functions need
+  # and can be uploaded from another machine.
+  web-build:
+    needs: [api, web-settings]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vercel-settings
       - name: Build the web
-        run: pnpm exec vercel build --prod
+        run: |
+          tar --extract --file=vercel-settings.tar
+          pnpm exec vercel build --prod --standalone
+          tar --create --file=web.tar .vercel/output
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web
+          path: web.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  web-deploy:
+    needs: web-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web
       # Uploaded without the production domain, and then given it with
       # promote. After an Instant Rollback, Vercel stops giving the domain to
       # new deploys on its own, and the test would pass against the version
@@ -104,10 +173,11 @@ jobs:
       # the domain the test runs against, serves what was just uploaded.
       - name: Deploy the web and give it the production domain
         run: |
-          url=$(pnpm exec vercel deploy --prebuilt --prod --skip-domain --token="$VERCEL_TOKEN")
-          pnpm exec vercel promote "$url" --yes --token="$VERCEL_TOKEN"
-          live=$(pnpm exec vercel inspect "${WEB_URL#https://}" --json --token="$VERCEL_TOKEN" |
-            jq --raw-output .url)
+          pnpm exec vercel pull --yes --environment=production
+          tar --extract --file=web.tar
+          url=$(pnpm exec vercel deploy --prebuilt --prod --skip-domain)
+          pnpm exec vercel promote "$url" --yes
+          live=$(pnpm exec vercel inspect "${WEB_URL#https://}" --json | jq --raw-output .url)
           echo "$WEB_URL serves $live"
           if [ "$live" != "${url#https://}" ]; then
             echo "::error::$WEB_URL does not serve the web just deployed, $url"
@@ -120,7 +190,7 @@ jobs:
           WEB_URL: ${{ vars.WEB_URL }}
 
   e2e:
-    needs: deploy
+    needs: web-deploy
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
