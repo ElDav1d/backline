@@ -126,11 +126,12 @@ Componente `Notice` del archivo de Penpot que dice `contract-photo/README.md`, c
 | Muestra | Nombre del nodo | Identificador del nodo | De día | De noche |
 |---|---|---|---|---|
 | A 320 px de ancho | `A 320 px de ancho` | `2528b384-b0d2-8000-8009-17782d17e7c2` | ![](captures/sample-320.light.png) | ![](captures/sample-320.dark.png) |
-| Con el texto al 200 %, a 390 px de ancho | `Con el texto al 200 %, a 390 px` | `2528b384-b0d2-8000-8009-17788c6696f2` | ![](captures/sample-200.light.png) | ![](captures/sample-200.dark.png) |
+| Con el texto al 200 %, a 390 px de ancho | `Con el texto al 200 %, a 390 px` | `2528b384-b0d2-8000-8009-17788c6696f2` | ![](captures/sample-200.light.png) | Falta |
 
 - **Los nodos miden 358 px de ancho,** el de la columna en un móvil de 390 px. El ancho no es del componente.
 - **La muestra a 320 px es contrato:** lleva los tres componentes, con sus tokens.
 - **La muestra al 200 % es una ilustración.** El tamaño de la letra y el del pictograma están puestos a mano, al doble. No se mide nada en ella.
+- **Falta la captura de noche de la muestra al 200 %.** En ese nodo, los pictogramas de información y de tensión no llevan el token de su color, y de noche se ven con el de día. El 14 de diciembre de 2026 la herramienta de diseño no guardó el arreglo. No es una captura de estado: las de los tres tipos están en los dos temas.
 - **El marco de las dos muestras no es diseño:** dibuja el borde de la pantalla. El hueco entre un aviso y otro tampoco: en una página no hay dos juntos.
 - **En los nodos, el borde va por fuera de la caja y no cuenta en su medida.**
 - **En el nodo de información no hay borde.** El sitio que ocupa solo está en esta ficha.
