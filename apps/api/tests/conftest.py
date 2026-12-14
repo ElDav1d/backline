@@ -1,9 +1,10 @@
 """The only conftest.py of the server's tests. It is protected.
 
-What it offers a test: `client`, `clock`, `outbox`, `web_proxy_secret` and
-`secure_cookies`. What it does on its own: applies the migrations once per
-session to a database of this working copy, empties its tables before each
-test, and starts each test without `WEB_PROXY_SECRET` nor `SECURE_COOKIES`.
+What it offers a test: `client`, `clock`, `outbox`, `web_proxy_secret`,
+`empty_web_proxy_secret` and `secure_cookies`. What it does on its own:
+applies the migrations once per session to a database of this working
+copy, empties its tables before each test, and starts each test without
+`WEB_PROXY_SECRET` nor `SECURE_COOKIES`.
 """
 
 from collections.abc import Iterator
@@ -84,6 +85,12 @@ def web_proxy_secret(monkeypatch: pytest.MonkeyPatch) -> str:
     secret = "web-proxy-secret-of-the-tests"
     monkeypatch.setenv("WEB_PROXY_SECRET", secret)
     return secret
+
+
+@pytest.fixture
+def empty_web_proxy_secret(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The deployment has the variable of the web's secret, with no value."""
+    monkeypatch.setenv("WEB_PROXY_SECRET", "")
 
 
 @pytest.fixture

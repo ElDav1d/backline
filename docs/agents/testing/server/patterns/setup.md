@@ -10,6 +10,7 @@ Es `apps/api/tests/conftest.py`, la raíz de las pruebas del servidor. Está pro
 | `clock` | Un `FixedClock` de `app/adapters/clock.py`, que empieza en el 1 de enero de 2030 a las 12:00 UTC | Fijar y adelantar la hora: [dates.md](dates.md) |
 | `outbox` | Un `Outbox` de `app/adapters/email.py` | Ver qué correos salieron: [email.md](email.md) |
 | `web_proxy_secret` | El secreto que la API comparte con la web, ya puesto en la API. La prueba recibe su valor | Mandarlo en la cabecera `X-Web-Proxy-Secret`, o mandar otro, para probar el origen detrás del proxy |
+| `empty_web_proxy_secret` | La API con `WEB_PROXY_SECRET` puesta y vacía | Probar que un secreto vacío cuenta como «sin secreto» |
 | `secure_cookies` | La API marca la cookie de sesión `Secure`, como en el despliegue, y `client` va por https para devolverla. Se pide junto a `client` | Probar la cookie del despliegue |
 | El aislamiento | Sin nombre: se aplica solo | Tablas vacías antes de cada prueba, y la API sin `WEB_PROXY_SECRET` ni `SECURE_COOKIES` aunque el terminal las tenga |
 
