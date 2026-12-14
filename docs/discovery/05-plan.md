@@ -379,7 +379,9 @@ Una pantalla que nunca se abrió, pero a la que lleva un enlace de una abierta, 
 3. Tocar «Ver la página pública».
 4. Poner el modo avión y recargar. Tiene que verse «Estado de la API» y «La API responde.». Es el caso 1.
 5. Tocar «Ver la pantalla con sesión». Tiene que verse lo mismo. Es el caso 2.
-6. Quitar el modo avión. Tras el siguiente despliegue, abrir solo la página pública, poner el modo avión y escribir la dirección de la pantalla con sesión. Tiene que abrirse. Es el caso 3.
+6. Quitar el modo avión. Tras el siguiente despliegue, abrir solo la página pública, poner el modo avión y escribir la dirección de la pantalla con sesión. Tiene que abrirse. Es el caso 3. Dos condiciones, o el resultado no prueba nada:
+   - **El despliegue tiene que cambiar algo de la web.** Dos compilaciones del mismo código dan los mismos nombres de fichero, así que un despliegue que no la cambie no prueba nada.
+   - **Se hace antes de 24 horas desde el paso 2.** Pasado ese tiempo, lo guardado ya ha caducado.
 
 **La salida, si lo desplegado o el iPhone fallan.** Se queda Next.js. La consulta sin cobertura pasa a ser una sola página estática:
 
