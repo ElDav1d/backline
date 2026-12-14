@@ -166,8 +166,8 @@ Componente `ListRow` del archivo de Penpot que dice `contract-photo/README.md`, 
 | Muestra | Nombre del nodo | Identificador del nodo | De día | De noche |
 |---|---|---|---|---|
 | A 320 px de ancho | `A 320 px de ancho` | `2528b384-b0d2-8000-8009-177b72d7cb48` | ![](captures/sample-320.light.png) | ![](captures/sample-320.dark.png) |
-| Con el texto al 200 %, a 390 px de ancho | `Con el texto al 200 %, a 390 px` | `PENDIENTE` | ![](captures/sample-200.light.png) | ![](captures/sample-200.dark.png) |
-| Pulsada, con cada nivel de tensión | `Pulsada, con cada tensión` | `PENDIENTE` | ![](captures/sample-pressed.light.png) | ![](captures/sample-pressed.dark.png) |
+| Con el texto al 200 %, a 390 px de ancho | `Con el texto al 200 %, a 390 px` | `6551c97f-209c-8069-8009-182e0f9e0164` | ![](captures/sample-200.light.png) | ![](captures/sample-200.dark.png) |
+| Pulsada, con cada nivel de tensión | `Pulsada, con cada tensión` | `473e53d6-8986-808b-8009-181db673fe6c` | ![](captures/sample-pressed.light.png) | ![](captures/sample-pressed.dark.png) |
 
 - **Los nodos miden 358 px de ancho,** el de la lista en un móvil de 390 px. El ancho no es del componente.
 - **La muestra a 320 px y la de la fila pulsada son contrato:** sus filas llevan sus tokens. En la de 320 px, la segunda fila enseña la etiqueta en su línea propia.

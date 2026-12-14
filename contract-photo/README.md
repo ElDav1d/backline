@@ -17,7 +17,7 @@ Lo que queda en el repositorio de cada cosa diseñada. Qué es y cómo se constr
 | El dato con su rótulo | `datum/datum.md` y `datum/captures/` |
 | Los pictogramas | `pictograms/` |
 
-Cada captura se llama `<variante>-<estado>.<tema>.png`, o `<estado>.<tema>.png` si el componente no tiene variantes. Las del texto se llaman `<estilo>.<tema>.png`, y las de sus dos páginas de muestra, `page-320.<tema>.png` y `page-200.<tema>.png`. Las muestras de un componente a 320 px de ancho y con el texto al 200 % se llaman `sample-320.<tema>.png` y `sample-200.<tema>.png`. Los temas son `light`, el de día, y `dark`, el de noche.
+Cada captura se llama `<variante>-<estado>.<tema>.png`, o `<estado>.<tema>.png` si el componente no tiene variantes. Las del texto se llaman `<estilo>.<tema>.png`, y las de sus dos páginas de muestra, `page-320.<tema>.png` y `page-200.<tema>.png`. Las muestras de un componente a 320 px de ancho y con el texto al 200 % se llaman `sample-320.<tema>.png` y `sample-200.<tema>.png`. La de la fila de lista pulsada, `sample-pressed.<tema>.png`. Los temas son `light`, el de día, y `dark`, el de noche.
 
 ## De dónde sale
 
