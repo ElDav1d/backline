@@ -31,6 +31,7 @@ def test_keeps_the_session_in_a_cookie_that_scripts_cannot_read(
     )
 
     assert "httponly" in confirmed.headers["set-cookie"].lower()
+    assert client.get("/session").status_code == 200
 
 
 def test_marks_the_session_cookie_secure_in_the_deployment(
@@ -47,6 +48,7 @@ def test_marks_the_session_cookie_secure_in_the_deployment(
     )
 
     assert "secure" in confirmed.headers["set-cookie"].lower()
+    assert client.get("/session").status_code == 200
 
 
 def test_the_session_is_open_by_the_time_the_answer_arrives(
@@ -69,6 +71,7 @@ def test_the_session_is_open_by_the_time_the_answer_arrives(
 
     assert confirmed.status_code == 204
     assert read_with == [200]
+    assert client.get("/session").status_code == 200
 
 
 def test_returns_400_when_the_code_is_wrong(client: TestClient, outbox: Outbox) -> None:
