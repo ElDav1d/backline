@@ -6,7 +6,7 @@ El estado de una prueba se prepara con constructores y factorías. Decidido (56)
 
 ## Datos claramente falsos (73)
 
-Decidido (73). La CI comprueba los dos primeros.
+Decidido (73). La CI comprueba los dos primeros en las pruebas y en los constructores. Un nombre es el valor de un campo `name` o de un método `with_name`. Como las piezas también tienen `name`, la guarda deja pasar ahí las del glosario por su nombre en el código, como `amp_head`.
 
 | Dato | Regla |
 |---|---|

@@ -42,7 +42,7 @@ La lista está en `.claude/hooks/lib/protected.ts`.
 | Las especificaciones, su registro y su ejecutor | `specs/` y `apps/api/tests/specs/` | Nadie | La de un ticket «Especificación:», con un commit hecho fuera de una sesión de agente |
 | La foto del contrato | `contract-photo/` | Nadie | La de un ticket «Diseño:» |
 | El interruptor | `.claude/guard-switch.json` | Nadie | Una que no toca ningún otro fichero |
-| La configuración que vigila: los hooks, la CI, el formato, el lint y las pruebas | `.claude/settings.json`, `.claude/hooks/`, `.githooks/`, `.github/`, los ficheros de configuración de Prettier, ESLint, ruff, import-linter, Vitest, Playwright y pytest, las reglas propias del lint de la web, las guardas de vocabulario y de comentarios del servidor, el glosario, que leen las guardas, y el `package.json` de la raíz, que lanza las del servidor | Solo una sesión con permiso, y con el interruptor abierto | La de un ticket «Entorno:» o «Esqueleto:» |
+| La configuración que vigila: los hooks, la CI, el formato, el lint y las pruebas | `.claude/settings.json`, `.claude/hooks/`, `.githooks/`, `.github/`, los ficheros de configuración de Prettier, ESLint, ruff, import-linter, Vitest, Playwright y pytest, las reglas propias del lint de la web, las guardas de vocabulario y de comentarios del servidor, las de sus pruebas y el ensayo de sus migraciones, el glosario, que leen las guardas, y el `package.json` de la raíz, que lanza las del servidor | Solo una sesión con permiso, y con el interruptor abierto | La de un ticket «Entorno:» o «Esqueleto:» |
 
 - **Una ruta queda protegida desde que existe en `main`.** El ticket que la crea puede crearla.
 - **El permiso lo da quien lanza la sesión,** con `BACKLINE_GUARDS=1`, y solo a un ticket titulado «Entorno:» o «Esqueleto:». Un agente no puede dárselo: las variables de su sesión no se cambian desde dentro, y el hook niega la orden que lo intenta.
@@ -77,7 +77,7 @@ Son cuatro workflows, en `.github/workflows/`. Sus scripts están en `.github/sc
 | Workflow | Cuándo corre | Qué hace |
 |---|---|---|
 | `ci.yml` | En cada PR, con el código de la PR | Lanza `pnpm check:<parte>` de cada parte que la PR toca, y de ninguna otra |
-| `pr-rules.yml` | En cada PR, con la copia de `main` | Falla si la PR cambia una ruta protegida fuera de su tipo de ticket, si es de especificación y ninguno de sus commits que cambian `specs/` se hizo fuera de una sesión de agente, o si deja una prueba desactivada. Dice qué fichero y por qué |
+| `pr-rules.yml` | En cada PR, con la copia de `main` | Falla si la PR cambia una ruta protegida fuera de su tipo de ticket, si es de especificación y ninguno de sus commits que cambian `specs/` se hizo fuera de una sesión de agente, o si deja una prueba desactivada. Dice qué fichero y por qué. Aparte, pone la etiqueta `contract-changed` a la PR que cambia el contrato guardado de la API |
 | `deploy.yml` | Al fusionarse una PR, en cada push a `main` | Aplica las migraciones, despliega la API y la web, y lanza contra lo desplegado las pruebas de extremo a extremo. Si falla, `main` queda en rojo. Cómo funciona y cómo se vuelve atrás está en `docs/agents/server.md`, «El despliegue» |
 | `criteria.yml` | Al fusionarse una PR | Marca en el ticket cada criterio que la descripción trae como `- [x]` y que coincide letra por letra con uno sin marcar. Los que no coinciden con ninguno los lista en un comentario de la PR |
 
