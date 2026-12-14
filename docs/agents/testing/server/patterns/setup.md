@@ -9,7 +9,11 @@ Es `apps/api/tests/conftest.py`, la raíz de las pruebas del servidor. Está pro
 | `client` | Un `TestClient` de FastAPI | Llamar a la API |
 | `clock` | Un `FixedClock` de `app/adapters/clock.py`, que empieza en el 1 de enero de 2030 a las 12:00 UTC | Fijar y adelantar la hora: [dates.md](dates.md) |
 | `outbox` | Un `Outbox` de `app/adapters/email.py` | Ver qué correos salieron: [email.md](email.md) |
-| El aislamiento | Sin nombre: se aplica solo | Tablas vacías antes de cada prueba |
+| `web_proxy_secret` | El secreto que la API comparte con la web, ya puesto en la API. La prueba recibe su valor | Mandarlo en la cabecera `X-Web-Proxy-Secret`, o mandar otro, para probar el origen detrás del proxy |
+| `secure_cookies` | La API marca la cookie de sesión `Secure`, como en el despliegue, y `client` va por https para devolverla. Se pide junto a `client` | Probar la cookie del despliegue |
+| El aislamiento | Sin nombre: se aplica solo | Tablas vacías antes de cada prueba, y la API sin `WEB_PROXY_SECRET` ni `SECURE_COOKIES` aunque el terminal las tenga |
+
+**Para probar que la cookie es `Secure` por configuración,** la petición que la recibe va por http, con la dirección entera: `client.post("http://testserver/sign-in/code", …)`. Por https, `Secure` saldría también si la API lo dedujera de cómo llega la petición, y la prueba no vería esa regresión. Las demás peticiones de la prueba siguen por https, para que `client` devuelva la cookie.
 
 La API que recibe `client` usa ese reloj y esa bandeja, y una base de datos de esta copia de trabajo.
 

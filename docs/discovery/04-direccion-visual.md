@@ -50,6 +50,7 @@ De ahí sale la distinción que ordena el resto. La carretera regulada son las s
 - **Como una administración:** «recuerde», «es obligatorio», avisos en tono de advertencia.
 - **Como una tienda:** «oferta», «anuncio», «pedido», «reserva».
 - **Con jerga de escena impostada.** Quien lo lee sabe más de la escena que el producto.
+- **Como un informático:** «servidor», «API», «sincronizando», un código de error. Eso es lo que pasa detrás. Se dice lo que le pasa a quien lo usa: qué espera, cuánto y qué puede hacer. Si no hay frase, se busca: no se cae en la descripción técnica. Vale también para un texto de muestra, porque se copia.
 
 ## Referencias
 
@@ -88,12 +89,14 @@ Son tipos de objeto, no piezas concretas. Fable pidió a David dos o tres piezas
 - **Mayúsculas solo en rótulos cortos.** Nunca en frases.
 - **Nada de letra manuscrita simulada.** Es disfraz y se lee peor.
 
-### Color: tres papeles, no una paleta
+### Color: tres papeles y uno reservado, no una paleta
 
 - **Fondo, tinta y tensión.** Son papeles, no valores: los valores se deciden con el sistema de diseño.
 - **La tensión es ámbar,** y solo aparece cuando hay algo en juego: un plazo, una pieza sin cubrir, un trato sin reconfirmar o un fallo. Si todo lleva color, nada avisa.
 - **El color nunca va solo.** Lo que dice el color lo dicen también una palabra y una forma.
 - **La tensión tiene dos valores, uno por tema,** porque el ámbar sobre un fondo claro no se lee.
+- **Hay un cuarto papel, reservado: el peligro.** Es un rojo, y solo lo lleva el botón que confirma algo que no se puede deshacer, en su propia pantalla de confirmar. Nunca una etiqueta, un aviso, un texto, un enlace ni un pictograma, ni el botón que lleva a esa pantalla. Uno por pantalla, y nunca en la misma pantalla que el ámbar. Tiene un valor por tema, como la tensión. Decidido el 13 de diciembre de 2026, en la pregunta 127 del plan.
+- **No hay verde.** Lo resuelto se dice con una frase, y con que no haya ámbar.
 
 ### Día y noche, con el mismo rango
 
@@ -113,7 +116,7 @@ Cada estado de una pieza o de un trato tiene una palabra y una forma propias. El
 | Hay trato, a falta de reconfirmar | Sin reconfirmar | Sí |
 | Trato reconfirmado | Reconfirmado | No |
 | El trato se canceló | Cancelado | Sí |
-| Nadie respondió al «se busca» | Sin decidir. Hasta el 11 de diciembre compartía «Falló» con el trato | Sí |
+| Pasó la fecha límite y nadie respondió al «se busca» | Nadie respondió | Sí |
 
 ### Dos densidades
 
