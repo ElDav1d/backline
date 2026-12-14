@@ -33,6 +33,19 @@ def test_keeps_the_session_in_a_cookie_that_scripts_cannot_read(
     assert "httponly" in confirmed.headers["set-cookie"].lower()
 
 
+def test_marks_the_session_cookie_secure_in_the_deployment(
+    client: TestClient, outbox: Outbox, secure_cookies: None
+) -> None:
+    client.post("/sign-in", json={"email": "organizer@example.test"})
+    code = code_in(outbox.last_to("organizer@example.test").body)
+
+    confirmed = client.post(
+        "/sign-in/code", json={"email": "organizer@example.test", "code": code}
+    )
+
+    assert "secure" in confirmed.headers["set-cookie"].lower()
+
+
 def test_the_session_is_open_by_the_time_the_answer_arrives(
     client: TestClient, outbox: Outbox
 ) -> None:
