@@ -15,11 +15,18 @@ Lo que queda en el repositorio de cada cosa diseñada. Qué es y cómo se constr
 | El aviso | `notice/notice.md` y `notice/captures/` |
 | La fila de lista | `list-row/list-row.md` y `list-row/captures/` |
 | El dato con su rótulo | `datum/datum.md` y `datum/captures/` |
+| El campo de texto | `text-field/text-field.md` y `text-field/captures/` |
+| El selector | `select/select.md` y `select/captures/` |
+| La opción | `option/option.md` y `option/captures/` |
+| La fecha y la hora | `date-time/date-time.md` y `date-time/captures/` |
+| La barra de página | `page-bar/page-bar.md` y `page-bar/captures/` |
 | Los pictogramas | `pictograms/` |
 
 Cada captura se llama `<variante>-<estado>.<tema>.png`, o `<estado>.<tema>.png` si el componente no tiene variantes. Las del texto se llaman `<estilo>.<tema>.png`, y las de sus dos páginas de muestra, `page-320.<tema>.png` y `page-200.<tema>.png`. Las muestras de un componente a 320 px de ancho y con el texto al 200 % se llaman `sample-320.<tema>.png` y `sample-200.<tema>.png`. La de la fila de lista pulsada, `sample-pressed.<tema>.png`. Los temas son `light`, el de día, y `dark`, el de noche.
 
 Las capturas de la etiqueta de estado, el aviso, la fila de lista y el dato son cada nodo exportado desde Penpot, puesto sobre el color de fondo de su tema. Las de los componentes llevan 16 px de margen; las de las muestras, ninguno.
+
+Las capturas del campo de texto, el selector, la opción, la fecha y la hora y la barra de página son cada nodo dentro de un marco con el fondo de su tema y 16 px de margen.
 
 ## De dónde sale
 
@@ -29,8 +36,9 @@ Del archivo de Penpot «Sistema de diseño».
 |---|---|
 | El archivo | `91105550-651e-80c4-8009-144fe08d7589` |
 | La página | `91105550-651e-80c4-8009-144fe08d758a` |
+| La página de la sesión de diseño 3 | `19d0d958-8dfb-80ae-8009-186027a6d08c` |
 
-Cada ficha registra sus nodos de esa página. Solo esos nodos son contrato.
+Cada ficha registra sus nodos, y dice en qué página están. Los del campo de texto, el selector, la opción, la fecha y la hora, la barra de página y los seis pictogramas nuevos están en la página de la sesión de diseño 3; los demás, en la primera. Solo esos nodos son contrato.
 
 ## Los tokens
 
@@ -61,6 +69,7 @@ El mínimo es 7:1 en el texto y 3:1 en las formas. Medido con la fórmula de WCA
 | `color.tension` sobre `color.surface` | 7,26:1 | 8,93:1 |
 | `color.on-tension` sobre `color.tension-fill` | 8,93:1 | 8,93:1 |
 | `color.tension-fill` junto a `color.surface` | 1,83:1 | 8,93:1 |
+| `color.placeholder` sobre `color.surface` | 7,45:1 | 7,45:1 |
 | `color.disabled` sobre `color.surface` | 3,32:1 | 4,93:1 |
 | `color.disabled` junto a `color.ink` | 4,93:1 | 3,32:1 |
 | `color.inverse.ink` sobre `color.inverse.surface` | 16,38:1 | 16,38:1 |
@@ -68,6 +77,8 @@ El mínimo es 7:1 en el texto y 3:1 en las formas. Medido con la fórmula de WCA
 | `color.tension-fill` junto a `color.inverse.surface` | 8,93:1 | 1,83:1 |
 
 De día, el relleno de tensión no llega a 3:1 contra el fondo. Por eso una forma rellena de tensión lleva siempre un borde de `color.on-tension`, que contra el fondo está a 16,38:1. De noche ese borde no se ve, y no hace falta.
+
+`color.placeholder` es la tinta al 75 %. Lo usa el texto de ejemplo de un campo vacío, y cumple el mínimo de 7:1 de un texto en los dos temas.
 
 Los tres tokens `color.inverse.*` son los colores del otro tema. Los usa lo que se pinta invertido, como la fila de lista pulsada, y por eso sus contrastes son los del tema contrario. Los otros tres colores valen lo mismo en los dos temas y no tienen inverso. Una forma rellena de tensión sobre `color.inverse.surface` lleva el mismo borde de `color.on-tension`, que aquí es el que hace falta de noche.
 
@@ -84,7 +95,13 @@ Los tres tokens `color.inverse.*` son los colores del otro tema. Los usa lo que 
 | Visto en círculo | `pictograms/check-disc.svg` | La etiqueta de estado y el aviso |
 | Aspa | `pictograms/cross.svg` | La etiqueta de estado y el aviso |
 | Raya | `pictograms/dash.svg` | La etiqueta de estado y el aviso |
-| Flecha | `pictograms/chevron.svg` | La fila de lista |
+| Flecha | `pictograms/chevron.svg` | La fila de lista y el selector, girada 90° hacia abajo |
+| Volver | `pictograms/back.svg` | La barra de página |
+| Añadir | `pictograms/add.svg` | Todavía ninguno: lo pedirá una pantalla |
+| Compartir | `pictograms/share.svg` | Todavía ninguno |
+| Llamar | `pictograms/call.svg` | Todavía ninguno: el dato con su rótulo dejó sitio para él |
+| Dirección | `pictograms/address.svg` | Todavía ninguno: el dato con su rótulo dejó sitio para él |
+| Sin cobertura | `pictograms/offline.svg` | Todavía ninguno |
 
 - **Son propios.** Trazos de 2 px en una rejilla de 20 px. En un trazo abierto, los extremos y las esquinas son redondos. En una forma cerrada, el trazo va por dentro y las esquinas son vivas. El visto, el aspa y la raya van a 2,5 px. El visto en círculo y las ruedas de la furgoneta son formas rellenas.
 - **Cada fichero sale de su nodo:** lleva su misma geometría.
@@ -92,6 +109,9 @@ Los tres tokens `color.inverse.*` son los colores del otro tema. Los usa lo que 
 - **Miden `size.pictogram`,** que va en `rem` y crece con la letra.
 - **Van siempre con su texto,** y ocultos al lector de pantalla.
 - **Los nodos de cada uno** están en la ficha de la etiqueta de estado, y el de la flecha, en la de la fila de lista.
+- **Los seis nuevos** llevan trazo de 2 px. En «llamar», los dos extremos del auricular son trazos de 3,6 px. Los puntos de «compartir», el punto de «dirección» y las barras de «sin cobertura» son formas rellenas. «Compartir» son tres puntos unidos, y «sin cobertura», tres barras tachadas.
+- **Los nodos de los seis nuevos** están en la página de la sesión de diseño 3, en la lámina «7 · Pictogramas · nodos del contrato», con el token `color.ink`: volver, `19d0d958-8dfb-80ae-8009-1898d803f55f`; añadir, `19d0d958-8dfb-80ae-8009-1898d81bce0f`; compartir, `19d0d958-8dfb-80ae-8009-1898d82cd739`; llamar, `19d0d958-8dfb-80ae-8009-1898d85ccf62`; dirección, `19d0d958-8dfb-80ae-8009-1898d87be73b`; sin cobertura, `19d0d958-8dfb-80ae-8009-1898d8979c3e`.
+- **La flecha del selector** es `chevron.svg` girada 90°: no hay fichero nuevo.
 
 ## Las fuentes
 
