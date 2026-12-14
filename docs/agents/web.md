@@ -75,6 +75,7 @@ Los papeles aparecen cuando hacen falta: una pantalla sin datos no tiene papel d
 
 - **La web no decide permisos.** La API dice qué acciones tiene permitidas quien mira, y la web enseña u oculta botones con ese dato. Si una función del modelo decide si alguien puede hacer algo, está en el lado equivocado.
 - **Ningún texto se escribe dentro de un componente.** Los textos viven en un fichero por idioma.
+- **Un texto dice lo que le pasa a quien lo usa, nunca lo que pasa detrás.** Sin «servidor», «API», «sincronizar» ni códigos de error: «Abriendo la hoja. La primera vez puede tardar un minuto», y no «Despertando el servidor». El criterio está en `docs/discovery/04-direccion-visual.md`, «Cómo no habla».
 - **Las fechas, las horas y los plurales** salen de funciones que reciben el idioma.
 - **Las direcciones en castellano no llevan prefijo de idioma.**
 - **Un componente UI es una pieza del sistema de diseño, como el botón o el campo de texto. No sabe nada del dominio, ni de los datos, ni del framework.** Lo que junta componentes UI para enseñar un trato es una vista de su recorrido.
