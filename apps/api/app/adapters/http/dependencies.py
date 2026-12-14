@@ -74,7 +74,8 @@ def get_web_proxy_secret() -> str | None:
 
 def get_secure_cookies() -> bool:
     """Whether the session cookie only travels over https. The deployment's
-    image turns it on; locally, and in the tests, the web is on http."""
+    image turns it on, and so does a test that asks for `secure_cookies`;
+    locally the web is on http."""
     return os.environ.get("SECURE_COOKIES") == "true"
 
 

@@ -109,7 +109,7 @@ El navegador llega a la API a través de la web, así que la API ve siempre la d
 - **David lo genera,** por ejemplo con `openssl rand -hex 32`, y lo pone en los dos sitios. Para cambiarlo, en los dos a la vez.
 - **En local no hace falta.** Sin él, la API cuenta la dirección de la web.
 
-La cookie de sesión lleva `Secure` cuando `SECURE_COOKIES` vale `true`, y no según cómo le llega la petición: detrás del proxy, a la API nunca le llega el https del navegador. La pone `apps/api/Dockerfile`, así que vale en todo despliegue. No es secreta. En local y en las pruebas no está, porque la web va por http.
+La cookie de sesión lleva `Secure` cuando `SECURE_COOKIES` vale `true`, y no según cómo le llega la petición: detrás del proxy, a la API nunca le llega el https del navegador. La pone `apps/api/Dockerfile`, así que vale en todo despliegue. No es secreta. En local no está, porque la web va por http. Una prueba que la necesita la pide con `secure_cookies`, del `conftest.py`.
 
 ### Si falla
 
