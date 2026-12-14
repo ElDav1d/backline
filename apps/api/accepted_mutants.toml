@@ -1,0 +1,57 @@
+# Los mutantes vivos que se aceptan, cada uno con su porqué. Los lee
+# `tools/mutants.py`: uno vivo que no está aquí es nuevo, y uno de aquí que ya
+# no vive también falla, porque escondería a uno nuevo con la misma mutación.
+#
+# Cada uno es la función que cambia, la línea de antes y la de después sin su
+# sangría, como las imprime la herramienta, y por qué se acepta. Se cierra como
+# una especificación: lo propone Fable en primer plano, lo revisa David y lo
+# cambia la PR de un ticket «Especificación:».
+
+# Equivalentes: no cambian nada que se vea desde fuera.
+
+[[mutant]]
+function = "app.domain.refusal.Refused.__init__"
+original = 'super().__init__(code)'
+mutant = 'super().__init__(None)'
+why = "Cambia el mensaje de la excepción, y nadie lo lee: la API responde con `code`."
+
+[[mutant]]
+function = "app.domain.permissions.who_asks"
+original = 'deal_closed: bool = False,'
+mutant = 'deal_closed: bool = True,'
+why = "Solo usa el valor por defecto la hoja, que no pasa `reply_author`, y sin él nadie es `replier` ni `supplier`: `deal_closed` no se lee. Muere si se quita el valor por defecto."
+
+[[mutant]]
+function = "app.domain.permissions.who_asks"
+original = 'through_link: bool = False,'
+mutant = 'through_link: bool = True,'
+why = "Solo usa el valor por defecto el trato, y en un trato `sheet_link` puede lo mismo que `anyone`: nada. Muere si la matriz da algo a uno de los dos en un trato, o si se quita el valor por defecto."
+
+# Vivos hasta que el #116 conecte el ejecutor de la matriz con las rutas.
+# Ninguna prueba de ruta pide lo que la matriz niega en estos casos, y las
+# filas que lo piden aún no preguntan al código. Al conectarlo, mueren y la
+# herramienta pide quitarlos de aquí.
+
+[[mutant]]
+function = "app.domain.permissions.check_on_gig_sheet"
+original = 'raise Refused("not_allowed")'
+mutant = 'raise Refused(None)'
+why = "Ninguna prueba pide a la hoja algo que su enlace no puede hacer. Lo matan las filas de `sheet_link` con `edit_gig_sheet`, `copy_gig_sheet` y `publish_wanted` (líneas 8, 28 y 33 de `specs/permissions.csv`): sin el código, el rechazo responde 400 y no 403."
+
+[[mutant]]
+function = "app.domain.permissions.check_on_gig_sheet"
+original = 'raise Refused("not_allowed")'
+mutant = 'raise Refused("XXnot_allowedXX")'
+why = "El mismo hueco que el anterior, y lo matan las mismas filas."
+
+[[mutant]]
+function = "app.domain.permissions.check_on_gig_sheet"
+original = 'raise Refused("not_allowed")'
+mutant = 'raise Refused("NOT_ALLOWED")'
+why = "El mismo hueco que el anterior, y lo matan las mismas filas."
+
+[[mutant]]
+function = "app.domain.permissions.may"
+original = 'return any(is_allowed(who, action, state_for(who)) for who in whos)'
+mutant = 'return any(is_allowed(who, action, state_for(None)) for who in whos)'
+why = "Ninguna prueba marca dos veces el resultado de un trato. Lo matan las filas de `mark_outcome` en `outcome_marked` (líneas 170 y 177 de `specs/permissions.csv`): con el mutante, quien ya lo marcó puede volver a marcarlo."

@@ -13,6 +13,7 @@ dependencies = [
 dev = [
     "httpx2==2.18.1",
     "import-linter==2.17",
+    "mutmut==3.10.0",
     "mypy==2.4.1",
     "pytest==9.2.0",
     "ruff==0.17.6",
@@ -26,3 +27,15 @@ package = false
 strict = true
 files = ["."]
 exclude = ['^\.venv/']
+
+# The mutants of the domain, run by `tools.mutants`. They run against the tests
+# of the domain, of the routes and of the specifications: a rule with a single
+# case has no unit table, and only its route test kills its mutants. The
+# mutated copy sits two folders below the root, like this one, because the
+# runner of the specifications finds `specs/` from there.
+[tool.mutmut]
+source_paths = ["app"]
+only_mutate = ["app/domain/*"]
+also_copy = ["tools/", "migrations/", "alembic.ini", "pytest.ini"]
+mutants_dir = "../../.mutants/api"
+pytest_add_cli_args_test_selection = ["tests/domain", "tests/routes", "tests/specs"]
