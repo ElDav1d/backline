@@ -18,6 +18,7 @@ test('a screen already opened is read again without signal', async ({
   await page.goto('/ejemplo/con-sesion')
   await expect(page.getByRole('status')).toHaveText(/la api responde/i)
   await untilSaved(page)
+  await untilTheDataIsSaved(page)
   await loseTheSignal(context, page)
 
   // Act
@@ -35,6 +36,7 @@ test('goes from a screen already opened to another one without signal', async ({
   await page.goto('/ejemplo/con-sesion')
   await expect(page.getByRole('status')).toHaveText(/la api responde/i)
   await untilSaved(page)
+  await untilTheDataIsSaved(page)
   await page.getByRole('link', { name: /ver la página pública/i }).click()
   await expect(page).toHaveURL(/\/ejemplo$/)
   await untilSaved(page)
@@ -62,6 +64,26 @@ async function untilSaved(page: Page) {
           [location.href, ...files].map((url) => caches.match(url)),
         )
         return saved.every(Boolean)
+      }),
+    )
+    .toBe(true)
+}
+
+// The data cache saves what a screen read on the device up to a second after
+// it arrives. The test waits until every query of the screen is saved.
+async function untilTheDataIsSaved(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const saved = localStorage.getItem('REACT_QUERY_OFFLINE_CACHE')
+        if (!saved) return false
+        const { clientState } = JSON.parse(saved) as {
+          clientState: { queries: { state: { status: string } }[] }
+        }
+        return (
+          clientState.queries.length > 0 &&
+          clientState.queries.every((query) => query.state.status === 'success')
+        )
       }),
     )
     .toBe(true)
