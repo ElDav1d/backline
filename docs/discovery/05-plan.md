@@ -352,7 +352,7 @@ S5, #43, el 14 de diciembre. Serwist 9.6 sobre Next.js 16.5, con Turbopack y Cac
 |---|---|---|
 | 1. Recargar sin señal una pantalla ya abierta | Falla si la pantalla solo se abrió una vez. La primera visita llega antes de que el service worker esté instalado y no se guarda. A partir de la segunda, funciona | Funciona, también tras la primera visita |
 | 2. Pasar de una pantalla ya abierta a otra | Funciona entre pantallas abiertas con el service worker ya instalado, por el enlace y por la barra de direcciones. Falla hacia la pantalla de la primera visita | Funciona en los dos sentidos, por el enlace y por la barra de direcciones |
-| 3. Abrir lo guardado después de un despliegue nuevo | Si no hubo señal desde el despliegue, funciona: sigue mandando el service worker anterior. Si la hubo y se abrió otra pantalla, el service worker nuevo borra los ficheros del despliegue anterior, y la pantalla guardada antes ya no se pinta | Funciona en los dos casos, también en una pestaña abierta desde antes del despliegue |
+| 3. Abrir lo guardado después de un despliegue nuevo | Si no hubo señal desde el despliegue, funciona: sigue mandando el service worker anterior. Si la hubo y se abrió otra pantalla, el service worker nuevo borra los ficheros del despliegue anterior, y la pantalla guardada antes ya no se pinta | Funciona en los dos casos, también en una pestaña abierta desde antes del despliegue. Vale para las dos pantallas de ejemplo, no para el producto entero: ver los topes, en «Los dos ajustes» |
 | 4. El navegador de un iPhone | Sin probar | Sin probar. Preparado para David, abajo |
 
 Una pantalla que nunca se abrió, pero a la que lleva un enlace de una abierta, se pinta sin sus datos: Next.js la había pedido por adelantado, y la caché de datos no tiene nada suyo.
@@ -360,7 +360,8 @@ Una pantalla que nunca se abrió, pero a la que lleva un enlace de una abierta, 
 **Los dos ajustes.**
 
 - **Guardar la primera visita.** Si una página se cargó sin pasar por el service worker, le pide que guarde la página y los ficheros que cargó. Está en `apps/web/src/shared/offline/OfflineReading.tsx`.
-- **No guardar nada de antemano.** Serwist guarda de antemano todos los ficheros de cada despliegue y, al llegar el siguiente, borra los del anterior. Sin eso, cada fichero se guarda al usarse y se queda hasta que caduca, sea del despliegue que sea. Está en `apps/web/serwist.config.ts`.
+- **No guardar nada de antemano.** Serwist guarda de antemano todos los ficheros de cada despliegue y, al llegar el siguiente, borra los del anterior. Sin eso, cada fichero se guarda al usarse y se queda hasta que caduca o hasta que lo expulsa el tope, sea del despliegue que sea. Está en `apps/web/serwist.config.ts`.
+- **Los topes de lo guardado.** Serwist guarda como mucho 64 ficheros de código, 32 de estilos y 32 páginas, y al pasarse expulsa los más antiguos. Con el producto entero y un despliegue en cada fusión, los ficheros de una hoja abierta antes acaban expulsados por los de los despliegues nuevos, y esa hoja ya no se pinta sin señal. Por eso el resultado del caso 3 vale para las dos pantallas de ejemplo, no para el producto entero. Lo decide O1 (#76).
 
 **Otros hallazgos.**
 
