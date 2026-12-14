@@ -76,6 +76,11 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: 'e2e/playwright.config.ts', what: 'las pruebas', guard: true },
   { path: 'apps/api/pytest.ini', what: 'las pruebas', guard: true },
   { path: 'apps/api/tests/conftest.py', what: 'las pruebas', guard: true },
+  // They say how each side is deployed, and keep Render and Vercel from
+  // deploying on their own: the deploy workflow counts on it.
+  { path: 'render.yaml', what: 'el despliegue', guard: true },
+  { path: 'apps/web/vercel.json', what: 'el despliegue', guard: true },
+  { path: 'apps/api/Dockerfile', what: 'el despliegue', guard: true },
 ]
 
 // How the title of a ticket starts for its pull request to change what an

@@ -11,6 +11,11 @@ const PHOTO = 'contract-photo/tokens.json'
 const PAGE = 'apps/web/src/page.ts'
 const GLOSSARY = 'GLOSSARY.md'
 const ROOT_PACKAGE = 'package.json'
+const DEPLOYMENT = [
+  'render.yaml',
+  'apps/web/vercel.json',
+  'apps/api/Dockerfile',
+]
 const ON_MAIN = {
   [LINT_CONFIG]: '',
   [SPECIFICATION]: '',
@@ -19,6 +24,7 @@ const ON_MAIN = {
   [SWITCH]: '',
   [GLOSSARY]: '',
   [ROOT_PACKAGE]: '',
+  ...Object.fromEntries(DEPLOYMENT.map((path) => [path, ''])),
 }
 const TICKETS = {
   7: { title: 'Hoja: crear una hoja y abrirla por su enlace' },
@@ -62,6 +68,24 @@ describe('a pull request that changes a protected path', () => {
     assert.match(result.stdout, /`package\.json` está protegido/)
     assert.match(result.stdout, /«Entorno:» o «Esqueleto:»/)
   })
+
+  for (const path of DEPLOYMENT) {
+    it(`fails when it changes ${path} for a ticket that is not an environment or a skeleton one`, () => {
+      const result = pullRequest('Closes #7', [path])
+
+      assert.equal(result.status, 1)
+      assert.match(result.stdout, /está protegido \(el despliegue\)/)
+      assert.match(result.stdout, /«Entorno:» o «Esqueleto:»/)
+    })
+
+    for (const link of ['Closes #18', 'Closes #21']) {
+      it(`passes when it changes ${path} and ${link.toLowerCase()}`, () => {
+        const result = pullRequest(link, [path])
+
+        assert.equal(result.status, 0, result.stdout)
+      })
+    }
+  }
 
   it('fails when it links no ticket, and says so', () => {
     const result = pullRequest('A change with no ticket', [LINT_CONFIG])
