@@ -19,6 +19,8 @@ Lo que queda en el repositorio de cada cosa diseñada. Qué es y cómo se constr
 
 Cada captura se llama `<variante>-<estado>.<tema>.png`, o `<estado>.<tema>.png` si el componente no tiene variantes. Las del texto se llaman `<estilo>.<tema>.png`, y las de sus dos páginas de muestra, `page-320.<tema>.png` y `page-200.<tema>.png`. Las muestras de un componente a 320 px de ancho y con el texto al 200 % se llaman `sample-320.<tema>.png` y `sample-200.<tema>.png`. La de la fila de lista pulsada, `sample-pressed.<tema>.png`. Los temas son `light`, el de día, y `dark`, el de noche.
 
+Las capturas de la etiqueta de estado, el aviso, la fila de lista y el dato son cada nodo exportado desde Penpot, puesto sobre el color de fondo de su tema. Las de los componentes llevan 16 px de margen; las de las muestras, ninguno.
+
 ## De dónde sale
 
 Del archivo de Penpot «Sistema de diseño».
@@ -84,7 +86,8 @@ Los tres tokens `color.inverse.*` son los colores del otro tema. Los usa lo que 
 | Raya | `pictograms/dash.svg` | La etiqueta de estado y el aviso |
 | Flecha | `pictograms/chevron.svg` | La fila de lista |
 
-- **Son propios.** Trazos de 2 px, con los extremos y las esquinas redondos, en una rejilla de 20 px. El visto y el aspa van a 2,5 px. El visto en círculo y la raya son formas rellenas.
+- **Son propios.** Trazos de 2 px en una rejilla de 20 px. En un trazo abierto, los extremos y las esquinas son redondos. En una forma cerrada, el trazo va por dentro y las esquinas son vivas. El visto y el aspa van a 2,5 px. El visto en círculo, la raya y las ruedas de la furgoneta son formas rellenas.
+- **Cada fichero sale de su nodo:** lleva su misma geometría.
 - **Toman el color del texto que acompañan:** los ficheros pintan con `currentColor`.
 - **Miden `size.pictogram`,** que va en `rem` y crece con la letra.
 - **Van siempre con su texto,** y ocultos al lector de pantalla.
