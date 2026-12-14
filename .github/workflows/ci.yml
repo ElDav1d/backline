@@ -1,5 +1,6 @@
 # Runs the check of each part a pull request touches, and of no other: format,
-# lint, types and tests. The last job, `ci`, is the one `main` requires.
+# lint, types and tests. Then, if it touches the permissions, their mutants.
+# The last job, `ci`, is the one `main` requires.
 
 name: CI
 
@@ -14,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       touched: ${{ steps.touched.outputs.parts }}
+      permissions: ${{ steps.touched.outputs.permissions }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,6 +49,11 @@ jobs:
       - run: pnpm check:${{ matrix.part }}
         env:
           # uv fails when `uv.lock` is out of date, instead of writing it again.
+          UV_LOCKED: 1
+      # Only on tests in green, after the check of the API.
+      - if: matrix.part == 'api' && needs.parts.outputs.permissions == 'true'
+        run: pnpm mutants:permissions
+        env:
           UV_LOCKED: 1
 
   ci:
