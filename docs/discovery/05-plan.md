@@ -367,6 +367,7 @@ Una pantalla que nunca se abrió, pero a la que lleva un enlace de una abierta, 
 
 - **La integración de Serwist para Turbopack no sirve con Cache Components.** Sirve el service worker desde una ruta que exporta opciones que Cache Components rechaza, y sin ellas Next.js monta el service worker en cada petición. Se usa su modo configurador, que lo genera después de `next build`, en `public/sw.js`.
 - **Lo guardado caduca a las 24 horas.** Es lo que trae Serwist para las páginas y los ficheros, y la caché de datos de la web guarda lo mismo. Una hoja abierta dos días antes del concierto, y no vuelta a abrir, no se leería sin señal. Sin comprobar con el reloj: leído de la configuración. Lo decide O1 (#76).
+- **Solo se probó la red cortada en seco.** Con una red que conecta pero no contesta, como un sótano con una raya, la página guardada no aparece en 45 segundos: Serwist espera a la red sin límite antes de tirar de lo guardado. Medido en la revisión externa, en Chromium. Es un riesgo para O1 (#76), y la salida es un tiempo máximo de espera para las páginas, `networkTimeoutSeconds`, después del cual se tira de lo guardado.
 - **Lo que responde la API no lo guarda el service worker.** Los datos viven solo en la caché de datos, como dice `docs/agents/web.md`. Serwist, por defecto, los guardaba también.
 - **Sin comprobar en Vercel** que su compilación recoge el `public/sw.js` que se escribe después de `next build`, ni que el proyecto usa el script `build` del `package.json`. Si no, las pruebas de extremo a extremo fallan tras el despliegue.
 
