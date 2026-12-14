@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "types:api": "openapi-typescript ../api/openapi.json -o src/shared/api/schema.ts",
-    "check": "prettier --check . && eslint -c eslint.config.js --max-warnings 0 . && openapi-typescript ../api/openapi.json -o src/shared/api/schema.ts --check && tsc --noEmit && vitest run",
+    "check": "prettier --check . && eslint -c eslint.config.js --max-warnings 0 . && stylelint --config ../../packages/ui/stylelint.config.js \"**/*.css\" && openapi-typescript ../api/openapi.json -o src/shared/api/schema.ts --check && tsc --noEmit && vitest run",
     "test": "vitest"
   },
   "dependencies": {
@@ -34,6 +34,7 @@
     "msw": "3.0.10",
     "openapi-typescript": "7.13.0",
     "prettier": "3.10.2",
+    "stylelint": "18.2.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",
     "vitest": "5.1.2"
