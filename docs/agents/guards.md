@@ -14,7 +14,7 @@ Qué frena a un agente en su máquina, y qué le dice después la CI, que tiene 
 | Al fusionar | Cuando David fusiona una PR | Marca en el ticket los criterios que la PR trae marcados | `.github/workflows/criteria.yml` |
 
 - **Los hooks de Claude Code se cargan solos** desde `.claude/settings.json`, también en una sesión en la nube.
-- **Al abrir una sesión en la nube, `.claude/hooks/session-start.ts` arranca Docker,** que `pnpm check:api` necesita. No es una salvaguarda. En una máquina local no hace nada.
+- **Al abrir una sesión en la nube, `.claude/hooks/session-start.ts` recuerda cómo se llama la rama de un ticket y arranca Docker,** que `pnpm check:api` necesita. No es una salvaguarda. En una máquina local no hace nada.
 - **El hook de git lo instala `pnpm install`** en un clon recién hecho. En un clon que ya estaba instalado, `pnpm run prepare`. Queda en la carpeta de git que comparten todas las copias de trabajo, y desde ahí llama al `.githooks/commit-msg` de la copia donde se hace el commit.
 - **Funcionan en cualquier copia de trabajo,** no solo en la carpeta principal.
 - **Están escritos en TypeScript,** y Node 24 los ejecuta tal cual, sin compilar. Por eso solo llevan sintaxis que se borra: ni `enum` ni `namespace`, y los `import` con su extensión `.ts`.
@@ -67,6 +67,8 @@ Cada vez que intenta terminar en rojo recibe lo que falla y sigue trabajando. Al
 4. Deja terminar la sesión.
 
 El número del ticket sale del nombre de la rama, `ticket/<número>-…`.
+
+**En la nube la tarjeta no se mueve.** Una sesión solo alcanza las rutas REST de su repositorio, y el tablero es de la cuenta de David, así que el ticket queda con su comentario y `agent-stuck` en la columna donde estaba. Por eso el hook comenta y etiqueta por REST, con `gh api`: `gh issue` va por GraphQL, que en la nube no hay (#156).
 
 ## La CI
 

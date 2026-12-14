@@ -40,7 +40,7 @@ describe('when a session starts', () => {
     const { run, starts } = machine('starts')
     const result = run(CLOUD)
     assert.equal(result.status, 0)
-    assert.equal(result.stdout, '')
+    assert.doesNotMatch(result.stdout, /Docker/)
     assert.equal(starts(), 1)
   })
 
@@ -52,8 +52,17 @@ describe('when a session starts', () => {
 
   it('does nothing outside the cloud', () => {
     const { run, starts } = machine('starts')
-    assert.equal(run({}).status, 0)
+    const result = run({})
+    assert.equal(result.status, 0)
+    assert.equal(result.stdout, '')
     assert.equal(starts(), 0)
+  })
+
+  // The stop hook reads the ticket in the name of the branch, and a cloud
+  // session starts on a branch that does not say it.
+  it('tells a cloud session how the branch of a ticket is named', () => {
+    const { run } = machine('starts', true)
+    assert.match(run(CLOUD).stdout, /ticket\/<número>-<resumen>/)
   })
 
   it('tells the session when Docker does not start', () => {
