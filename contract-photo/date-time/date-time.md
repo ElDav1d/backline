@@ -33,7 +33,7 @@ El ancho no es del componente.
 
 ## Estados
 
-Propiedad `state`. Foco, error y deshabilitado son los del campo de texto, con sus reglas, y no tienen nodo propio.
+Propiedad `state`. Foco y error son los del campo de texto, con sus reglas, y no tienen nodo propio.
 
 | Estado | Identificador | Qué lo distingue |
 |---|---|---|
@@ -60,7 +60,6 @@ Son los del campo de texto. Se repiten aquí para que esta tabla se lea sola.
 | La caja | Grosor del borde, por dentro de la caja | `border.control` |
 | La caja | Color del borde | `color.ink` |
 | La caja | Color del borde, en error | `color.tension` |
-| La caja | Color del borde, en deshabilitado | `color.disabled` |
 | La caja | Radio de las esquinas | `radius.control` |
 | La caja | Relleno a los lados | `space.field.inline` |
 | La caja | Relleno arriba y abajo | `space.control.block` |
@@ -72,7 +71,6 @@ Son los del campo de texto. Se repiten aquí para que esta tabla se lea sola.
 | El rótulo, el valor, el formato, la ayuda y el texto del error | Espacio entre palabras | `font.word-spacing.regular` |
 | El rótulo, la ayuda y el texto del error | Color | `color.ink` |
 | El valor | Color | `color.ink` |
-| El valor, en deshabilitado | Color | `color.disabled` |
 | El formato | Color | `color.placeholder` |
 | El mensaje de error | Hueco entre la caja y el mensaje | `space.field.message` |
 | El mensaje de error | Hueco entre el aspa y el texto | `space.field.pictogram` |
@@ -82,7 +80,7 @@ Son los del campo de texto. Se repiten aquí para que esta tabla se lea sola.
 | El anillo de foco | Color | `color.ink` |
 | El anillo de foco | Hueco hasta la caja | `space.control.inset` |
 
-- **Las reglas de foco, de error y de deshabilitado son las del campo de texto.**
+- **Las reglas de foco y de error son las del campo de texto.**
 - **El día de la semana no se enseña aquí:** se decide al diseñar la hoja (#33).
 - **Muestras a 320 px y con el texto al 200 %:** no están dibujadas. Se comprueban al construir.
 - **No se ha probado en un móvil real.**
@@ -92,7 +90,7 @@ Son los del campo de texto. Se repiten aquí para que esta tabla se lea sola.
 - **Se rellena con teclado, sin depender de un calendario emergente.** En el ordenador, cifra a cifra: el campo viene partido en día, mes y año, y las barras no se teclean.
 - **En el móvil,** al tocarlos se abre el calendario o la rueda del sistema. No hay calendario propio. Tampoco hace falta usar el del sistema para rellenarlo: se puede teclear.
 - **El rótulo es su nombre,** enlazado al campo.
-- **El error** se dice como en el campo de texto: con texto, junto al campo, y el lector de pantalla lo anuncia.
+- **El error** se dice como en el campo de texto: con texto, junto al campo, con `aria-invalid` y `aria-describedby`, sin región viva.
 
 ## Textos
 
@@ -109,6 +107,7 @@ Son los del campo de texto. Se repiten aquí para que esta tabla se lea sola.
 - No es un solo campo de fecha y hora juntas.
 - No hay calendario propio.
 - No hay rangos.
+- No tiene estado deshabilitado, como el campo de texto: un dato que no se puede cambiar se enseña como texto, con quién puede cambiarlo, y no como un campo apagado.
 
 ## Registro de nodos
 

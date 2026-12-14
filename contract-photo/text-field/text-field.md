@@ -19,7 +19,7 @@ Escribir un dato corto, un texto largo, un importe o un código.
 | El mensaje de error | `message` | Una fila con el aspa y el texto del error. Va debajo de la caja, solo en error |
 | El aspa | `pictogram` | El pictograma `pictograms/cross.svg`, dentro del mensaje |
 | El texto del error | `error message` | Qué falla y cómo arreglarlo |
-| La ayuda | `help` | Un texto bajo la caja. Es el porqué de un campo deshabilitado |
+| La ayuda | `help` | Un texto bajo la caja |
 | El anillo de foco | `focus ring` | Un marco por fuera de la caja. Aparece con el foco del teclado |
 
 ## Variantes
@@ -35,7 +35,7 @@ Propiedad `variant`.
 
 ## Estados
 
-Propiedad `state`. Cada estado se distingue por una forma o una palabra, no por el color. La excepción es deshabilitado, que se distingue por el tono y por el texto que lo acompaña.
+Propiedad `state`. Cada estado se distingue por una forma o una palabra, no por el color.
 
 | Estado | Identificador | Qué lo distingue |
 |---|---|---|
@@ -44,8 +44,6 @@ Propiedad `state`. Cada estado se distingue por una forma o una palabra, no por 
 | Foco | `focus` | El de con texto más el anillo de foco, por fuera |
 | Error | `error` | El borde de la caja en el color de tensión y, debajo, el aspa y el texto del error |
 | Error con foco | `error-focus` | El de error más el anillo de foco |
-| Deshabilitado | `disabled` | El borde y el valor en el color de deshabilitado. Debajo, la ayuda dice el porqué, a contraste completo |
-| Deshabilitado con foco | `disabled-focus` | El de deshabilitado más el anillo de foco |
 
 **Los estados están dibujados en la variante `text`.** El área de texto, el importe y el código solo tienen el nodo con texto: sus demás estados son los de `text`, sin nodo propio.
 
@@ -60,8 +58,6 @@ La historia de cada estado lleva este identificador:
 | Foco | `TextFocus` | No tiene | No tiene | No tiene |
 | Error | `TextError` | No tiene | No tiene | No tiene |
 | Error con foco | `TextErrorFocus` | No tiene | No tiene | No tiene |
-| Deshabilitado | `TextDisabled` | No tiene | No tiene | No tiene |
-| Deshabilitado con foco | `TextDisabledFocus` | No tiene | No tiene | No tiene |
 
 ## A qué token va cada propiedad
 
@@ -72,7 +68,6 @@ La historia de cada estado lleva este identificador:
 | La caja | Grosor del borde, por dentro de la caja | `border.control` |
 | La caja | Color del borde | `color.ink` |
 | La caja | Color del borde, en error | `color.tension` |
-| La caja | Color del borde, en deshabilitado | `color.disabled` |
 | La caja | Radio de las esquinas | `radius.control` |
 | La caja | Relleno a los lados, y hueco entre el texto y lo que lleve a la derecha | `space.field.inline` |
 | La caja | Relleno arriba y abajo | `space.control.block` |
@@ -84,7 +79,6 @@ La historia de cada estado lleva este identificador:
 | El rótulo, el valor, el texto de ejemplo, la moneda, la ayuda y el texto del error | Espacio entre palabras | `font.word-spacing.regular` |
 | El rótulo, la ayuda y el texto del error | Color | `color.ink` |
 | El valor y la moneda | Color | `color.ink` |
-| El valor, en deshabilitado | Color | `color.disabled` |
 | El texto de ejemplo | Color | `color.placeholder` |
 | El mensaje de error | Hueco entre la caja y el mensaje | `space.field.message` |
 | El mensaje de error | Hueco entre el aspa y el texto | `space.field.pictogram` |
@@ -98,7 +92,6 @@ La historia de cada estado lleva este identificador:
 - **El texto de ejemplo no sustituye al rótulo.** El rótulo está siempre a la vista, también con el campo lleno.
 - **`color.placeholder` es la tinta al 75 %.** Sobre `color.surface` está a 7,45:1 en los dos temas, y por eso un texto de ejemplo cumple el mínimo de 7:1.
 - **En el nodo, `space.field.message` y `space.field.gap` valen lo mismo,** 8 px: el componente es una columna con un solo hueco, `space.field.gap`.
-- **El color de deshabilitado es una excepción al mínimo de 7:1 en el texto,** como en el botón: sus contrastes están en `contract-photo/README.md`. Por eso el porqué va en la ayuda, a contraste completo, y no en el valor.
 - **Las esquinas del anillo de foco** siguen a las de la caja.
 - **El anillo de foco no ocupa sitio:** no mueve lo que hay alrededor. Quien coloca el campo deja ese sitio y no lo recorta.
 - **El anillo y el borde se ven también en el modo de alto contraste del sistema.** Se hacen con un contorno o con un borde, no con una sombra, y en ese modo no se cambian sus colores.
@@ -111,9 +104,7 @@ La historia de cada estado lleva este identificador:
 - **Es un campo nativo.** Llega el foco con el tabulador. El área de texto es un `textarea`.
 - **El rótulo es su nombre,** y está enlazado al campo. El texto de ejemplo no es el nombre.
 - **El anillo de foco solo sale con el foco del teclado,** no al tocar ni al pulsar con el ratón.
-- **El error se dice con texto,** junto al campo. El campo lleva `aria-invalid="true"` y `aria-describedby` apuntando al mensaje, y el mensaje va en una región con `role="alert"`, que está en la página antes de que cambie el texto: si nace con el texto puesto, un lector de pantalla puede no decirlo. La región no se oculta con `hidden` ni con `display: none`, como en el aviso.
-- **Deshabilitado,** sigue recibiendo el foco, como el botón: por eso tiene su estado con foco. Lo escrito no se puede cambiar.
-- **El porqué de un campo deshabilitado** es la ayuda, enlazada con `aria-describedby`. No hay campo deshabilitado sin ella.
+- **El error se dice con texto,** junto al campo. El campo lleva `aria-invalid="true"` y `aria-describedby` apuntando al mensaje, y así el lector de pantalla lo dice cuando el campo tiene el foco. El mensaje no va en una región viva ni con `role="alert"`: varios campos con error a la vez serían varias interrupciones a un tiempo. Cuando el error aparece al enviar, el formulario, no el campo, lleva el foco al primer campo con error.
 - **El importe** lleva el teclado de números. La moneda va junto al valor.
 - **El código** admite pegar y el autocompletado del sistema: lleva `autocomplete="one-time-code"` e `inputmode="numeric"`.
 
@@ -122,7 +113,6 @@ La historia de cada estado lleva este identificador:
 - **El rótulo** dice qué se pide, en pocas palabras: «Qué pieza es».
 - **El texto de ejemplo** empieza por «Por ejemplo,».
 - **El error dice qué falla y cómo arreglarlo,** sin hablar de lo que pasa detrás.
-- **La ayuda de un campo deshabilitado dice quién lo puede cambiar.**
 - **Los textos de las capturas son de muestra.**
 
 ## Requisitos propios
@@ -137,6 +127,7 @@ La historia de cada estado lleva este identificador:
 - No valida por su cuenta: el error llega desde fuera.
 - No lleva contador de caracteres.
 - El código no son seis casillas.
+- No tiene estado deshabilitado. Un dato que no se puede cambiar se enseña como texto, con quién puede cambiarlo, y no como un campo apagado.
 
 ## Registro de nodos
 
@@ -149,8 +140,6 @@ Componente `TextField` de la página nueva de la sesión de diseño 3, `19d0d958
 | `text` | `focus` | «Qué pieza es», «Amplificador de bajo» | `19d0d958-8dfb-80ae-8009-1891fa455810` | ![](captures/text-focus.light.png) | ![](captures/text-focus.dark.png) |
 | `text` | `error` | «Qué pieza es», error «Escribe qué pieza es.» | `19d0d958-8dfb-80ae-8009-1891fcf36c42` | ![](captures/text-error.light.png) | ![](captures/text-error.dark.png) |
 | `text` | `error-focus` | «Qué pieza es», error «Escribe qué pieza es.» | `19d0d958-8dfb-80ae-8009-1892042db608` | ![](captures/text-error-focus.light.png) | ![](captures/text-error-focus.dark.png) |
-| `text` | `disabled` | «Qué pieza es», «Amplificador de bajo», ayuda «Solo lo cambia quien creó la hoja.» | `19d0d958-8dfb-80ae-8009-1892105c8bb5` | ![](captures/text-disabled.light.png) | ![](captures/text-disabled.dark.png) |
-| `text` | `disabled-focus` | «Qué pieza es», «Amplificador de bajo», ayuda «Solo lo cambia quien creó la hoja.» | `19d0d958-8dfb-80ae-8009-189218f83734` | ![](captures/text-disabled-focus.light.png) | ![](captures/text-disabled-focus.dark.png) |
 | `textarea` | `filled` | «Notas para las otras bandas» | `19d0d958-8dfb-80ae-8009-18921a8745a7` | ![](captures/textarea-filled.light.png) | ![](captures/textarea-filled.dark.png) |
 | `amount` | `filled` | «Importe», «40», «€» | `19d0d958-8dfb-80ae-8009-18921b46ab6d` | ![](captures/amount-filled.light.png) | ![](captures/amount-filled.dark.png) |
 | `code` | `filled` | «Código de 6 cifras», «482015», ayuda «Te lo hemos enviado por correo.» | `19d0d958-8dfb-80ae-8009-18921c485f14` | ![](captures/code-filled.light.png) | ![](captures/code-filled.dark.png) |

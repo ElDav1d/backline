@@ -19,7 +19,6 @@ Elegir una entre varias, o marcar una casilla. El componente es una sola opción
 **El grupo** lleva su pregunta encima, en `font.weight.strong`, para no confundirla con el rótulo de un campo. Un lector de pantalla la anuncia: el grupo es un `fieldset` con su `legend`.
 
 - **El error del grupo va debajo de las opciones,** con el aspa y el texto, como en el campo de texto. Entonces los controles pasan el borde al color de tensión.
-- **Un grupo deshabilitado lleva el porqué debajo,** a contraste completo.
 - **Las opciones de un grupo nunca son una lista cerrada de piezas:** el nombre de una pieza se escribe a mano.
 
 ## Variantes
@@ -41,7 +40,6 @@ Propiedad `state`. La marcada se distingue por la forma, el punto o el visto, no
 | Marcada | `checked` | El punto o el visto |
 | Foco | `focus` | La de sin marcar más el anillo de foco |
 | Marcada con foco | `checked-focus` | La de marcada más el anillo de foco |
-| Deshabilitada | `disabled` | Dibujada marcada: el control, la marca y el rótulo en el color de deshabilitado |
 | Error | `error` | Sin marcar, con el borde del control en el color de tensión |
 
 **El foco se suma a sin marcar y a marcada.** El anillo rodea la fila entera.
@@ -54,7 +52,6 @@ La historia de cada estado lleva este identificador:
 | Marcada | `RadioChecked` | `CheckboxChecked` |
 | Foco | `RadioFocus` | `CheckboxFocus` |
 | Marcada con foco | `RadioCheckedFocus` | `CheckboxCheckedFocus` |
-| Deshabilitada | `RadioDisabled` | `CheckboxDisabled` |
 | Error | `RadioError` | `CheckboxError` |
 
 ## A qué token va cada propiedad
@@ -67,23 +64,19 @@ La historia de cada estado lleva este identificador:
 | El control | Grosor del borde, por dentro | `border.control` |
 | El control | Color del borde | `color.ink` |
 | El control | Color del borde, en error | `color.tension` |
-| El control | Color del borde, en deshabilitada | `color.disabled` |
 | El control | Radio de las esquinas, en la casilla | `radius.control` |
 | El control | Radio de las esquinas, en la redonda | Redondo del todo |
 | El control | Fondo, en la casilla marcada | `color.ink` |
-| El control | Fondo, en la casilla marcada y deshabilitada | `color.disabled` |
 | El control | Fondo, en los demás casos | Ninguno |
 | La marca | Punto de la redonda: ancho y alto | `size.option-mark` |
 | La marca | Punto de la redonda: color | `color.ink` |
 | La marca | Visto de la casilla: color | `color.surface` |
-| La marca | Color, en deshabilitada | `color.disabled` |
 | El rótulo | Familia | `font.family.work` |
 | El rótulo | Tamaño | `font.size.body` |
 | El rótulo | Peso | `font.weight.regular` |
 | El rótulo | Interlineado | `font.leading.body` |
 | El rótulo | Espacio entre palabras | `font.word-spacing.regular` |
 | El rótulo | Color | `color.ink` |
-| El rótulo | Color, en deshabilitada | `color.disabled` |
 | El anillo de foco | Grosor | `border.focus` |
 | El anillo de foco | Color | `color.ink` |
 | El anillo de foco | Radio de las esquinas | 8 px, sin token |
@@ -104,7 +97,7 @@ La historia de cada estado lleva este identificador:
 - **El rótulo es su nombre,** y pulsarlo marca la opción.
 - **El grupo lleva su pregunta,** y el lector de pantalla la anuncia: `fieldset` con `legend`.
 - **El anillo de foco solo sale con el foco del teclado,** no al tocar ni al pulsar con el ratón.
-- **El error del grupo** se dice con texto, debajo de las opciones, y el lector de pantalla lo anuncia como el del campo de texto.
+- **El error del grupo** se dice con texto, debajo de las opciones. El grupo lleva `aria-describedby` apuntando al mensaje, y no va en una región viva.
 - **La marca está oculta al lector de pantalla:** el estado lo dice el control.
 
 ## Textos
@@ -123,6 +116,7 @@ La historia de cada estado lleva este identificador:
 - No hay estado intermedio en la casilla.
 - No es un interruptor.
 - Una opción no va fuera de un grupo con su pregunta.
+- No tiene estado deshabilitado, como el campo de texto: un dato que no se puede cambiar se enseña como texto, con quién puede cambiarlo, y no como un campo apagado.
 
 ## Registro de nodos
 
@@ -134,11 +128,9 @@ Componente `Option` de la página nueva de la sesión de diseño 3, `19d0d958-8d
 | `radio` | `checked` | `19d0d958-8dfb-80ae-8009-189464317a04` | ![](captures/radio-checked.light.png) | ![](captures/radio-checked.dark.png) |
 | `radio` | `focus` | `19d0d958-8dfb-80ae-8009-189464a574af` | ![](captures/radio-focus.light.png) | ![](captures/radio-focus.dark.png) |
 | `radio` | `checked-focus` | `19d0d958-8dfb-80ae-8009-1894651e0c7a` | ![](captures/radio-checked-focus.light.png) | ![](captures/radio-checked-focus.dark.png) |
-| `radio` | `disabled` | `19d0d958-8dfb-80ae-8009-189465b5eaf2` | ![](captures/radio-disabled.light.png) | ![](captures/radio-disabled.dark.png) |
 | `radio` | `error` | `19d0d958-8dfb-80ae-8009-1894663164f3` | ![](captures/radio-error.light.png) | ![](captures/radio-error.dark.png) |
 | `checkbox` | `unchecked` | `19d0d958-8dfb-80ae-8009-18948d94499d` | ![](captures/checkbox-unchecked.light.png) | ![](captures/checkbox-unchecked.dark.png) |
 | `checkbox` | `checked` | `19d0d958-8dfb-80ae-8009-18948e22f46a` | ![](captures/checkbox-checked.light.png) | ![](captures/checkbox-checked.dark.png) |
 | `checkbox` | `focus` | `19d0d958-8dfb-80ae-8009-18948ee65864` | ![](captures/checkbox-focus.light.png) | ![](captures/checkbox-focus.dark.png) |
 | `checkbox` | `checked-focus` | `19d0d958-8dfb-80ae-8009-18948f6940fd` | ![](captures/checkbox-checked-focus.light.png) | ![](captures/checkbox-checked-focus.dark.png) |
-| `checkbox` | `disabled` | `19d0d958-8dfb-80ae-8009-18949016c003` | ![](captures/checkbox-disabled.light.png) | ![](captures/checkbox-disabled.dark.png) |
 | `checkbox` | `error` | `19d0d958-8dfb-80ae-8009-189490b4ed4e` | ![](captures/checkbox-error.light.png) | ![](captures/checkbox-error.dark.png) |
