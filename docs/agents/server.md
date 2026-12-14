@@ -120,6 +120,7 @@ Si falla cualquier paso, o la prueba de después, `main` queda en rojo. No se fu
   - **La web:** en Vercel, Deployments, el despliegue de producción anterior, Instant Rollback. En el plan gratuito solo se vuelve al inmediatamente anterior. Desde ese momento Vercel no da el dominio de producción a los despliegues nuevos: cuando el arreglo esté desplegado, se promociona con Promote.
   - **La API:** en Render, Deploys, el despliegue anterior, Rollback. En el plan gratuito solo se vuelve a uno de los dos anteriores.
   - **Las migraciones no vuelven solas.** Si la versión rota traía una que la anterior no soporta, David la baja desde `apps/api/` en `main`, con la `DATABASE_URL` de Neon: `uv run alembic downgrade -1`.
+  - **El service worker no se va solo.** Volver al despliegue anterior, o revertir la PR, lo deja instalado en los dispositivos que ya lo tienen, y sigue sirviendo lo que guardó. Para quitarlo de verdad hay que publicar un `sw.js` que se dé de baja a sí mismo.
 - **Después, el arreglo:** una PR que lo corrige o que revierte la fusión con `git revert -m 1 <commit de la fusión>`. Al fusionarla se despliega de nuevo, y `main` vuelve a verde cuando pasa la prueba. Si la reversión quita una migración, se baja antes de fusionarla: si no, el paso de las migraciones falla, porque la base de datos está en una versión que el código ya no tiene.
 
 ## Si algo no encaja
