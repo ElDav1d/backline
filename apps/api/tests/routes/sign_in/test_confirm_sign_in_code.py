@@ -39,8 +39,11 @@ def test_marks_the_session_cookie_secure_in_the_deployment(
     client.post("/sign-in", json={"email": "organizer@example.test"})
     code = code_in(outbox.last_to("organizer@example.test").body)
 
+    # Over http: Secure has to come from the configuration, not from how the
+    # request arrived.
     confirmed = client.post(
-        "/sign-in/code", json={"email": "organizer@example.test", "code": code}
+        "http://testserver/sign-in/code",
+        json={"email": "organizer@example.test", "code": code},
     )
 
     assert "secure" in confirmed.headers["set-cookie"].lower()

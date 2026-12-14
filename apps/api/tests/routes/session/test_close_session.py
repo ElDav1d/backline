@@ -23,6 +23,8 @@ def test_forgets_the_cookie_as_secure_in_the_deployment(
 ) -> None:
     sign_in(client, outbox, "organizer@example.test")
 
-    closed = client.delete("/session")
+    # Over http: Secure has to come from the configuration, not from how the
+    # request arrived.
+    closed = client.delete("http://testserver/session")
 
     assert "secure" in closed.headers["set-cookie"].lower()
