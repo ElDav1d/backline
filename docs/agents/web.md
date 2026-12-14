@@ -18,7 +18,7 @@ Cómo está ordenado el código de la web y qué puede importar cada parte. El r
 - **Una página pública:** la ruta, asíncrona y fina, pide el dato en el servidor y se lo pasa a la pantalla, que no es asíncrona. La función que pide el dato está en el papel de datos y guarda en caché, con `'use cache'` y `cacheLife`.
 - **La ruta de una página pública importa de la entrada `public.ts` del recorrido,** no de su índice. Por el índice cargaría también la caché de datos de las pantallas con sesión, que no usa.
 - **Una pantalla con sesión vive bajo `app/(session)/`,** cuyo layout monta la caché de datos guardada en el dispositivo. Su ruta la envuelve en `BrowserOnly`: el servidor no sabe qué hay guardado en el dispositivo, y React no podría hidratarla.
-- **El navegador llama a la API en `/api/…`,** y Next.js lo reenvía a `API_URL`. El servidor de la web llama a `API_URL` directamente.
+- **El navegador llama a la API en `/api/…`,** y `proxy.ts` lo reenvía a `API_URL`, con la dirección de quien usa la web. El servidor de la web llama a `API_URL` directamente.
 - **Abrir cualquier página despierta la API:** el layout raíz lanza una llamada de fondo.
 
 ## Los tipos de la API
@@ -100,7 +100,7 @@ void fetch('/api/health')
 
 ## Arrancarla
 
-- **`API_URL=http://localhost:8000 pnpm dev`,** dentro de `apps/web/`, con la API escuchando en esa dirección. Sin `API_URL` la web no arranca.
+- **`API_URL=http://localhost:8000 pnpm dev`,** dentro de `apps/web/`, con la API escuchando en esa dirección. Sin `API_URL` la web arranca, pero falla cada llamada a `/api/…`.
 - **Next.js cambia mucho entre versiones.** La guía de la versión fijada está en `apps/web/node_modules/next/dist/docs/`. Léela antes de usar una API de Next.js.
 
 ## Si algo no encaja

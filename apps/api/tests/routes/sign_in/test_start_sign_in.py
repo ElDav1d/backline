@@ -90,6 +90,123 @@ def test_returns_429_when_an_origin_asks_for_a_21st_code_within_an_hour(
     assert outbox.sent_to("supplier@example.test") == []
 
 
+def test_counts_the_address_it_sees_when_a_request_names_another_without_the_secret(
+    client: TestClient, outbox: Outbox
+) -> None:
+    for n in range(20):
+        client.post(
+            "/sign-in",
+            json={"email": f"organizer{n}@example.test"},
+            headers={"X-Web-Client-Ip": f"198.51.100.{n}"},
+        )
+
+    asked = client.post(
+        "/sign-in",
+        json={"email": "supplier@example.test"},
+        headers={"X-Web-Client-Ip": "198.51.100.20"},
+    )
+
+    assert asked.status_code == 429
+    assert outbox.sent_to("supplier@example.test") == []
+
+
+def test_counts_each_address_the_web_names_with_the_secret(
+    client: TestClient, outbox: Outbox, web_proxy_secret: str
+) -> None:
+    asked = [
+        client.post(
+            "/sign-in",
+            json={"email": f"organizer{n}@example.test"},
+            headers={
+                "X-Web-Client-Ip": f"198.51.100.{n}",
+                "X-Web-Proxy-Secret": web_proxy_secret,
+            },
+        ).status_code
+        for n in range(21)
+    ]
+
+    assert asked == [204] * 21
+    assert len(outbox.sent_to("organizer20@example.test")) == 1
+
+
+def test_returns_429_when_the_web_names_the_same_address_for_a_21st_code_with_the_secret(
+    client: TestClient, outbox: Outbox, web_proxy_secret: str
+) -> None:
+    for n in range(20):
+        client.post(
+            "/sign-in",
+            json={"email": f"organizer{n}@example.test"},
+            headers={
+                "X-Web-Client-Ip": "198.51.100.7",
+                "X-Web-Proxy-Secret": web_proxy_secret,
+            },
+        )
+
+    asked = client.post(
+        "/sign-in",
+        json={"email": "supplier@example.test"},
+        headers={
+            "X-Web-Client-Ip": "198.51.100.7",
+            "X-Web-Proxy-Secret": web_proxy_secret,
+        },
+    )
+
+    assert asked.status_code == 429
+    assert outbox.sent_to("supplier@example.test") == []
+
+
+def test_counts_the_address_it_sees_when_a_request_names_another_with_a_made_up_secret(
+    client: TestClient, outbox: Outbox, web_proxy_secret: str
+) -> None:
+    for n in range(20):
+        client.post(
+            "/sign-in",
+            json={"email": f"organizer{n}@example.test"},
+            headers={
+                "X-Web-Client-Ip": f"198.51.100.{n}",
+                "X-Web-Proxy-Secret": "made-up",
+            },
+        )
+
+    asked = client.post(
+        "/sign-in",
+        json={"email": "supplier@example.test"},
+        headers={
+            "X-Web-Client-Ip": "198.51.100.20",
+            "X-Web-Proxy-Secret": "made-up",
+        },
+    )
+
+    assert asked.status_code == 429
+    assert outbox.sent_to("supplier@example.test") == []
+
+
+def test_counts_the_address_it_sees_when_the_secret_is_empty_on_both_sides(
+    client: TestClient, outbox: Outbox, empty_web_proxy_secret: None
+) -> None:
+    for n in range(20):
+        client.post(
+            "/sign-in",
+            json={"email": f"organizer{n}@example.test"},
+            headers={
+                "X-Web-Client-Ip": f"198.51.100.{n}",
+                "X-Web-Proxy-Secret": "",
+            },
+        )
+
+    asked = client.post(
+        "/sign-in",
+        json={"email": "supplier@example.test"},
+        headers={
+            "X-Web-Client-Ip": "198.51.100.20",
+            "X-Web-Proxy-Secret": "",
+        },
+    )
+
+    assert asked.status_code == 429
+    assert outbox.sent_to("supplier@example.test") == []
+
+
 def test_sends_twenty_codes_when_an_origin_asks_for_thirty_at_once(
     client: TestClient, outbox: Outbox
 ) -> None:

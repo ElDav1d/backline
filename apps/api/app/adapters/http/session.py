@@ -7,6 +7,7 @@ from app.adapters.http.dependencies import get_clock, get_session_repository
 from app.adapters.http.errors import errors
 from app.adapters.http.session_cookie import (
     SESSION_COOKIE,
+    SecureCookies,
     forget_session,
     keep_session,
 )
@@ -24,6 +25,7 @@ class SessionResponse(BaseModel):
 def read_session(
     request: Request,
     response: Response,
+    secure: SecureCookies,
     sessions: Annotated[SessionRepository, Depends(get_session_repository)],
     clock: Annotated[Clock, Depends(get_clock)],
 ) -> SessionResponse:
@@ -31,7 +33,7 @@ def read_session(
     found = session.read_session(token, sessions=sessions, clock=clock)
     assert token is not None
     # Using the session moves its end, and the cookie's with it.
-    keep_session(request, response, token)
+    keep_session(response, token, secure=secure)
     return SessionResponse(email=found.email)
 
 
@@ -39,7 +41,8 @@ def read_session(
 def close_session(
     request: Request,
     response: Response,
+    secure: SecureCookies,
     sessions: Annotated[SessionRepository, Depends(get_session_repository)],
 ) -> None:
     session.close_session(request.cookies.get(SESSION_COOKIE), sessions=sessions)
-    forget_session(request, response)
+    forget_session(response, secure=secure)
