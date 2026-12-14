@@ -12,6 +12,7 @@ once more.
 import difflib
 import subprocess
 import sys
+from pathlib import Path
 
 from alembic.script import ScriptDirectory
 
@@ -80,15 +81,17 @@ def difference(before: list[str], after: list[str]) -> str:
     )
 
 
-def main() -> None:
-    name = database_name("migrations")
+def rehearse(name: str, versions: Path | None = None) -> None:
+    """Rehearses the migrations of `versions`, or else the API's, on the
+    database `name`, and exits with the difference if one does not leave the
+    schema as it was."""
     url = recreate_database(name)
     try:
-        scripts = ScriptDirectory.from_config(alembic_config(url))
+        scripts = ScriptDirectory.from_config(alembic_config(url, versions))
         for migration in reversed(list(scripts.walk_revisions())):
             before = schema(name)
-            upgrade(url, migration.revision)
-            downgrade(url, str(migration.down_revision or "base"))
+            upgrade(url, migration.revision, versions)
+            downgrade(url, str(migration.down_revision or "base"), versions)
             changed = difference(before, schema(name))
             if changed:
                 sys.exit(
@@ -96,11 +99,15 @@ def main() -> None:
                     " estaba al volver atrás. docs/agents/testing/server/"
                     f"migrations-and-contract.md.\n{changed}"
                 )
-            upgrade(url, migration.revision)
-        downgrade(url)
-        upgrade(url)
+            upgrade(url, migration.revision, versions)
+        downgrade(url, versions=versions)
+        upgrade(url, versions=versions)
     finally:
         drop_database(name)
+
+
+def main() -> None:
+    rehearse(database_name("migrations"))
 
 
 if __name__ == "__main__":
