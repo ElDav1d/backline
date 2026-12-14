@@ -27,7 +27,8 @@ describe('the parts whose checks the CI runs for a pull request', () => {
     ['the web, the UI package and the end-to-end tests when it touches the format', '.prettierrc.json', ['web', 'ui', 'e2e']],
     ['every part when it touches the dependencies', 'pnpm-lock.yaml', EVERY_PART],
     ['every part when it touches the CI', '.github/workflows/ci.yml', EVERY_PART],
-    ['none when it touches only the documents', 'docs/notes.md', []],
+    ['only the guards, which read them, when it touches the documents', 'docs/notes.md', ['guards']],
+    ['none when no part reads what it touches', 'README.md', []],
   ]
   for (const [description, path, parts] of cases) {
     it(`are ${description}`, () => {
