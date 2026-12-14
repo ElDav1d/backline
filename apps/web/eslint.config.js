@@ -124,6 +124,26 @@ export default defineConfig(
     },
   },
   {
+    // The screen tests: the rules of docs/agents/testing/web/ that a program
+    // can see.
+    files: ['src/features/*/__tests__/**/*.{ts,tsx}'],
+    plugins: { backline },
+    rules: {
+      'backline/flat-tests': 'error',
+      'backline/text-does-not-locate': 'error',
+      'backline/perceived-state': 'error',
+      'backline/waits': 'error',
+      'backline/network-with-msw': 'error',
+      'backline/framework-mocks-only': 'error',
+      'backline/written-values': 'error',
+      'backline/no-debug': 'error',
+      'backline/named-elements': 'error',
+      'backline/interaction-in-helpers': 'error',
+      'backline/named-network-variants': 'error',
+      'backline/helpers-do-not-chain': 'error',
+    },
+  },
+  {
     // The rules of the web only look at TypeScript, and Next.js would compile
     // a JavaScript file too. The file is wrong whatever it holds.
     files: ['{app,src}/**/*.{js,jsx,mjs,cjs}'],
