@@ -27,8 +27,8 @@ export function forwardToApi(request: NextRequest): NextResponse {
 }
 
 // Vercel's proxy writes here the address it sees the browser at, as its own
-// `ipAddress()` of @vercel/functions reads it. Locally nobody writes it, and
-// the API counts the web's address.
+// `ipAddress()` of @vercel/functions reads it, over whatever the browser
+// sent. Only there can it be trusted: anywhere else, anyone can write it.
 function clientAddress(request: NextRequest): string | undefined {
   return request.headers.get('x-real-ip') ?? undefined
 }
