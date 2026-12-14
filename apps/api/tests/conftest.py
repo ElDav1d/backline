@@ -1,8 +1,9 @@
 """The only conftest.py of the server's tests. It is protected.
 
-What it offers a test: `client`, `clock` and `outbox`. What it does on its own:
-applies the migrations once per session to a database of this working copy,
-and empties its tables before each test.
+What it offers a test: `client`, `clock`, `outbox`, `web_proxy_secret` and
+`secure_cookies`. What it does on its own: applies the migrations once per
+session to a database of this working copy, empties its tables before each
+test, and starts each test without `WEB_PROXY_SECRET` nor `SECURE_COOKIES`.
 """
 
 from collections.abc import Iterator
@@ -47,6 +48,14 @@ def empty_tables(database_url: str) -> None:
             )
 
 
+@pytest.fixture(autouse=True)
+def no_proxy_secret_nor_secure_cookies(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Whatever the terminal exports, a test starts without the web's secret
+    and without secure cookies, as the API runs locally."""
+    monkeypatch.delenv("WEB_PROXY_SECRET", raising=False)
+    monkeypatch.delenv("SECURE_COOKIES", raising=False)
+
+
 @pytest.fixture
 def clock() -> FixedClock:
     return FixedClock(datetime(2030, 1, 1, 12, 0, tzinfo=UTC))
@@ -67,3 +76,19 @@ def client(
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def web_proxy_secret(monkeypatch: pytest.MonkeyPatch) -> str:
+    """The API shares this secret with the web. The test sends it, or not."""
+    secret = "web-proxy-secret-of-the-tests"
+    monkeypatch.setenv("WEB_PROXY_SECRET", secret)
+    return secret
+
+
+@pytest.fixture
+def secure_cookies(monkeypatch: pytest.MonkeyPatch, client: TestClient) -> None:
+    """The API marks the session cookie `Secure`, as in the deployment, and
+    `client` goes over https so that it sends the cookie back."""
+    monkeypatch.setenv("SECURE_COOKIES", "true")
+    client.base_url = client.base_url.copy_with(scheme="https")
