@@ -595,7 +595,7 @@ Cómo queda el orden:
 
 La primera fila dura poco: hasta el sábado 12 casi no habrá ni recorridos que probar de extremo a extremo ni módulo de permisos.
 
-Medido en el #56, el 14 de diciembre, en local: los 70 mutantes de los permisos tardan unos 50 segundos, y los 126 de todo el dominio, unos 90. Corren contra las pruebas del dominio, las de ruta y las especificaciones, de uno en uno porque comparten la base de datos. De noche corren todos los del dominio, permisos incluidos, que cuestan segundos. Cómo funciona, en `docs/agents/guards.md`, «Los mutantes».
+Medido en el #56, el 14 de diciembre: los 70 mutantes de los permisos tardan unos 50 segundos en local y 52 en la CI, y los 126 de todo el dominio, unos 90 en local. Corren contra las pruebas del dominio, las de ruta y las especificaciones, de uno en uno porque comparten la base de datos. De noche corren todos los del dominio, permisos incluidos, que cuestan segundos. Cómo funciona, en `docs/agents/guards.md`, «Los mutantes».
 
 #### ¿Lo permiten los frameworks?
 
