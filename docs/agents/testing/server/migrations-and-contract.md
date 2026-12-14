@@ -17,8 +17,8 @@ La ensaya la CI.
 | Que la vuelta atrás deja el esquema como estaba | Compara un volcado del esquema de antes de subir cada migración con uno de después de bajarla |
 | Si toca datos | Clasifica la migración por sus sentencias |
 
-- **Es estructura:** crear una tabla, un índice o una columna opcional, que admite nulos y no trae ninguna restricción. Cuenta solo lo que hace la migración al subir.
-- **Cualquier otra cosa cuenta como tocar datos:** modificar o borrar filas, quitar o renombrar una columna, cambiar un tipo, o añadir una restricción a una tabla que ya existe.
+- **Es estructura:** crear una tabla, un índice o una columna opcional, que admite nulos y no trae ninguna restricción ni valor por defecto. Cuenta solo lo que hace la migración al subir.
+- **Cualquier otra cosa cuenta como tocar datos:** modificar o borrar filas, quitar o renombrar una columna, cambiar un tipo, añadir una restricción a una tabla que ya existe, con `constraint` o sin él, o añadir una columna que pone un valor en las filas que ya están, con un valor por defecto, admita nulos o no, o con un tipo `serial` o `bigserial`.
 
 | Caso | Qué haces |
 |---|---|

@@ -3,10 +3,12 @@ data has no row in the specification of the migrations.
 
 uv run python -m tools.migration_kinds
 
-Creating a table, an index or an optional column is structure. Anything else
-touches data: changing or deleting rows, dropping or renaming a column,
-changing a type, or adding a constraint to a table that already exists. Only
-what a migration does on its way up counts.
+Creating a table, an index or an optional column, which may be null and has no
+constraint nor default, is structure. Anything else touches data: changing or
+deleting rows, dropping or renaming a column, changing a type, adding a
+constraint to a table that already exists, or adding a column that puts a
+value in the rows already there, with a default or a serial type. Only what a
+migration does on its way up counts.
 docs/agents/testing/server/migrations-and-contract.md.
 """
 
@@ -27,12 +29,17 @@ GUIDE = "docs/agents/testing/server/migrations-and-contract.md"
 CREATE_TABLE = re.compile(r"create table (?!.*\bas\s+(select|table|values)\b)")
 CREATE_INDEX = re.compile(r"create (unique )?index ")
 ADD_COLUMN = re.compile(
-    r"alter table \S+ add (column )?(if not exists )?\S+ (?P<rest>.+)"
+    r"alter table \S+ add (column )?(if not exists )?(?P<name>\S+) (?P<rest>.+)"
 )
-# What makes a new column more than optional: it is required, or it brings a
-# constraint onto a table that already exists.
+# A constraint added without `constraint`, like `add unique (b)`: what looks
+# like the name of a new column is the start of the constraint.
+ADD_CONSTRAINT = re.compile(r"(unique|check|primary|exclude|constraint|foreign)\b")
+# What makes a new column more than optional: it is required, it brings a
+# constraint onto a table that already exists, or it puts a value in the rows
+# that are already there, with a default or a serial type.
 NOT_OPTIONAL = re.compile(
     r"\b(not null|primary key|unique|references|check|exclude)\b|\bgenerated\b"
+    r"|\bdefault\b|\b(big)?serial\b"
 )
 STRUCTURE_OPERATIONS = {"create_table", "create_index"}
 
@@ -65,6 +72,7 @@ def is_structure(statement: str) -> bool:
     return bool(
         added
         and not has_two_actions(statement)
+        and not ADD_CONSTRAINT.match(added["name"])
         and not NOT_OPTIONAL.search(added["rest"])
     )
 
@@ -77,7 +85,8 @@ def called(call: ast.Call) -> str:
 
 
 def is_optional(column: ast.expr) -> bool:
-    """A `sa.Column(…)` that may be null and brings no constraint."""
+    """A `sa.Column(…)` that may be null and brings no constraint nor
+    default."""
     if not isinstance(column, ast.Call):
         return False
     for keyword in column.keywords:
@@ -87,6 +96,10 @@ def is_optional(column: ast.expr) -> bool:
             return False
         if keyword.arg in ("primary_key", "unique") and not (
             isinstance(keyword.value, ast.Constant) and keyword.value.value is False
+        ):
+            return False
+        if keyword.arg == "server_default" and not (
+            isinstance(keyword.value, ast.Constant) and keyword.value.value is None
         ):
             return False
     return not any(

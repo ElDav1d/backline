@@ -19,7 +19,14 @@ def migration(*statements: str) -> str:
         ("create unique index on a (b)", True),
         ("create index a_b on a (b) where c is null", True),
         ("alter table a add column b text", True),
-        ("alter table a add column b numeric(10, 2) default 0", True),
+        ("alter table a add column b numeric(10, 2) default 0", False),
+        ("alter table a add column b text default 'x'", False),
+        ("alter table a add column b serial", False),
+        ("alter table a add column b bigserial", False),
+        ("alter table a add unique (b)", False),
+        ("alter table a add check (b > 0)", False),
+        ("alter table a add primary key (b)", False),
+        ("alter table a add exclude using gist (b with &&)", False),
         ("alter table a add column b text not null", False),
         ("alter table a add column b bigint references c", False),
         ("alter table a add column b text, add column c text", False),
@@ -65,3 +72,21 @@ def test_counts_an_operation_of_alembic_that_does_not_create_as_touching_data() 
     )
 
     assert len(offences(PATH, source, specified=set())) == 1
+
+
+def test_counts_a_new_column_of_alembic_with_a_default_as_touching_data() -> None:
+    source = (
+        'revision = "0004"\n\n\ndef upgrade() -> None:\n'
+        '    op.add_column("a", sa.Column("b", sa.Text(), server_default="x"))\n'
+    )
+
+    assert len(offences(PATH, source, specified=set())) == 1
+
+
+def test_passes_a_new_column_of_alembic_that_may_be_null_and_has_no_default() -> None:
+    source = (
+        'revision = "0004"\n\n\ndef upgrade() -> None:\n'
+        '    op.add_column("a", sa.Column("b", sa.Text(), nullable=True))\n'
+    )
+
+    assert offences(PATH, source, specified=set()) == []
