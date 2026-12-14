@@ -42,19 +42,19 @@ function handOver(root: string, report: string): void {
     return
   }
   const body = `**Un agente de fondo se ha atascado en este ticket.**\n\nHa intentado terminar ${ATTEMPTS} veces con las comprobaciones en rojo, en la rama \`${branch}\`. Lo que falla en el último intento:\n\n${report}`
-  const gh = (...args: string[]): void => {
-    spawnSync('gh', args, { cwd: root, stdio: 'inherit' })
+  // By REST and not with `gh issue`, which goes through GraphQL: a cloud
+  // session only reaches the REST paths of the repository.
+  const gh = (method: string, path: string, ...fields: string[]): void => {
+    const url = `repos/${BOARD.owner}/${BOARD.repository}/issues/${ticket}/${path}`
+    spawnSync('gh', ['api', '-X', method, url, ...fields], {
+      cwd: root,
+      stdio: 'inherit',
+    })
   }
-  gh('issue', 'comment', ticket, '--body', body)
-  gh(
-    'issue',
-    'edit',
-    ticket,
-    '--add-label',
-    STUCK_LABEL,
-    '--remove-label',
-    READY_LABEL,
-  )
+  gh('POST', 'comments', '-f', `body=${body}`)
+  gh('POST', 'labels', '-f', `labels[]=${STUCK_LABEL}`)
+  gh('DELETE', `labels/${READY_LABEL}`)
+  // In the cloud the board is out of reach, and the card stays where it was.
   moveCard(root, ticket, BOARD.blocked)
 }
 

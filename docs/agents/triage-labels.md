@@ -21,7 +21,7 @@ Los tickets están en un tablero de GitHub Projects, [«backline»](https://gith
 | Por hacer | Solo, al abrirse o al reabrirse |
 | En curso | Solo, cuando el lanzador arranca su agente. A mano si lo empieza otro |
 | En revisión | Solo, cuando una PR lo enlaza con `Closes #<número>` |
-| Bloqueado | Solo, cuando el hook de «al terminar» le pone `agent-stuck`. A mano si la etiqueta la pone otro |
+| Bloqueado | Solo, cuando el hook de «al terminar» le pone `agent-stuck`. A mano si la etiqueta la pone otro. Un agente en la nube no llega al tablero: su ticket atascado no se mueve |
 | Hecho | Solo, al cerrarse |
 
 - **La prioridad la pone el campo Fecha:** la vista ordena cada columna por él, de la más cercana a la más lejana. Nadie arrastra tarjetas (pregunta 90 del plan).

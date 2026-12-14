@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process'
 // change; `gh project view` and `gh project field-list` show them.
 export const BOARD = {
   owner: 'ElDav1d',
+  repository: 'backline',
   number: '1',
   id: 'PVT_kwHOAKpFjM4BvYP5',
   // The Status field, and its En curso and Bloqueado options.

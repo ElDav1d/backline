@@ -158,18 +158,32 @@ describe('when a background agent says it has finished', () => {
     const answer = agent.stop(['check:web'])
 
     assert.equal(answer.decision, 'allow')
-    const [comment = [], label] = agent.ghCalls()
-    assert.deepEqual(comment.slice(0, 4), ['issue', 'comment', '7', '--body'])
-    assert.match(comment[4] ?? '', /atascado/)
-    assert.match(comment[4] ?? '', /1 test failed in check:web/)
-    assert.deepEqual(label, [
-      'issue',
-      'edit',
-      '7',
-      '--add-label',
-      'agent-stuck',
-      '--remove-label',
-      'ready-for-agent',
+    // By REST, under the paths of the repository: a cloud session has no
+    // GraphQL, which `gh issue` goes through.
+    const [comment = [], add, remove] = agent.ghCalls()
+    const ticket = 'repos/ElDav1d/backline/issues/7'
+    assert.deepEqual(comment.slice(0, 5), [
+      'api',
+      '-X',
+      'POST',
+      `${ticket}/comments`,
+      '-f',
+    ])
+    assert.match(comment[5] ?? '', /^body=.*atascado/)
+    assert.match(comment[5] ?? '', /1 test failed in check:web/)
+    assert.deepEqual(add, [
+      'api',
+      '-X',
+      'POST',
+      `${ticket}/labels`,
+      '-f',
+      'labels[]=agent-stuck',
+    ])
+    assert.deepEqual(remove, [
+      'api',
+      '-X',
+      'DELETE',
+      `${ticket}/labels/ready-for-agent`,
     ])
   })
 
@@ -181,7 +195,7 @@ describe('when a background agent says it has finished', () => {
 
     agent.stop(['check:web'])
 
-    const [, , add = [], move = []] = agent.ghCalls()
+    const [, , , add = [], move = []] = agent.ghCalls()
     assert.deepEqual(add.slice(0, 2), ['project', 'item-add'])
     assert.equal(add[add.indexOf('--url') + 1], `${BOARD.issues}7`)
     assert.deepEqual(move, [
@@ -207,7 +221,7 @@ describe('when a background agent says it has finished', () => {
 
     agent.stop(['check:web'])
 
-    assert.equal(agent.ghCalls().length, 4)
+    assert.equal(agent.ghCalls().length, 5)
   })
 
   it('starts counting again after the checks pass', () => {
