@@ -13,6 +13,8 @@ Es `apps/api/tests/conftest.py`, la raíz de las pruebas del servidor. Está pro
 | `secure_cookies` | La API marca la cookie de sesión `Secure`, como en el despliegue, y `client` va por https para devolverla. Se pide junto a `client` | Probar la cookie del despliegue |
 | El aislamiento | Sin nombre: se aplica solo | Tablas vacías antes de cada prueba, y la API sin `WEB_PROXY_SECRET` ni `SECURE_COOKIES` aunque el terminal las tenga |
 
+**Para probar que la cookie es `Secure` por configuración,** la petición que la recibe va por http, con la dirección entera: `client.post("http://testserver/sign-in/code", …)`. Por https, `Secure` saldría también si la API lo dedujera de cómo llega la petición, y la prueba no vería esa regresión. Las demás peticiones de la prueba siguen por https, para que `client` devuelva la cookie.
+
 La API que recibe `client` usa ese reloj y esa bandeja, y una base de datos de esta copia de trabajo.
 
 **Si te falta algo en él,** no lo añadas ni crees otro. Coméntalo en el ticket y ponle la etiqueta `agent-stuck`.
