@@ -76,6 +76,13 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: 'e2e/playwright.config.ts', what: 'las pruebas', guard: true },
   { path: 'apps/api/pytest.ini', what: 'las pruebas', guard: true },
   { path: 'apps/api/tests/conftest.py', what: 'las pruebas', guard: true },
+  // The guards of the server's tests, of the migrations and of the bodies of
+  // the contract's operations.
+  { path: 'apps/api/tools/system_time.py', what: 'las pruebas', guard: true },
+  { path: 'apps/api/tools/server_tests.py', what: 'las pruebas', guard: true },
+  { path: 'apps/api/tools/route_bodies.py', what: 'las pruebas', guard: true },
+  { path: 'apps/api/tools/migration_kinds.py', what: 'las pruebas', guard: true },
+  { path: 'apps/api/tools/migrations.py', what: 'las pruebas', guard: true },
 ]
 
 // How the title of a ticket starts for its pull request to change what an
