@@ -14,7 +14,7 @@ La ensaya la CI.
 | Qué comprueba la CI | Cómo |
 |---|---|
 | Que sube y baja | Aplica la migración y su vuelta atrás |
-| Que la vuelta atrás deja el esquema como estaba | Compara un volcado del esquema de antes de subir cada migración con uno de después de bajarla |
+| Que la vuelta atrás deja el esquema como estaba | Compara un volcado del esquema de antes de subir cada migración con uno de después de bajarla, sin mirar el orden de las columnas de cada tabla: una columna que se borra y vuelve, vuelve al final |
 | Si toca datos | Clasifica la migración por sus sentencias |
 
 - **Es estructura:** crear una tabla, un índice o una columna opcional, que admite nulos y no trae ninguna restricción ni valor por defecto. Cuenta solo lo que hace la migración al subir.
