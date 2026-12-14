@@ -23,8 +23,13 @@ concurrency:
 # The secrets live in the `production` environment, which only main may use: a
 # workflow that runs for a pull request cannot read them.
 jobs:
+  # Each job has a time limit, so that one that hangs does not hold the deploy
+  # group for the six hours GitHub allows. A deploy takes about two minutes,
+  # and the wait for Render gives up after fifteen. The test takes one, and
+  # up to six when the API wakes up.
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: production
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -81,20 +86,43 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Built here, with the variables of Vercel's production environment, and
       # uploaded already built. It runs from the root: the project's root
-      # directory on Vercel is apps/web.
-      - name: Deploy the web
-        run: |
-          pnpm dlx vercel@69.1.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
-          pnpm dlx vercel@69.1.0 build --prod --token="$VERCEL_TOKEN"
-          pnpm dlx vercel@69.1.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      # directory on Vercel is apps/web. The CLI is a dependency of the root,
+      # pinned in the lockfile. The token is only in the steps that talk to
+      # Vercel: the build runs the web's dependencies, and does not need it.
+      - name: Pull the settings of Vercel's production environment
+        run: pnpm exec vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Build the web
+        run: pnpm exec vercel build --prod
+      # Uploaded without the production domain, and then given it with
+      # promote. After an Instant Rollback, Vercel stops giving the domain to
+      # new deploys on its own, and the test would pass against the version
+      # before. Promote gives it anyway, and the step fails unless WEB_URL,
+      # the domain the test runs against, serves what was just uploaded.
+      - name: Deploy the web and give it the production domain
+        run: |
+          url=$(pnpm exec vercel deploy --prebuilt --prod --skip-domain --token="$VERCEL_TOKEN")
+          pnpm exec vercel promote "$url" --yes --token="$VERCEL_TOKEN"
+          live=$(pnpm exec vercel inspect "${WEB_URL#https://}" --json --token="$VERCEL_TOKEN" |
+            jq --raw-output .url)
+          echo "$WEB_URL serves $live"
+          if [ "$live" != "${url#https://}" ]; then
+            echo "::error::$WEB_URL does not serve the web just deployed, $url"
+            exit 1
+          fi
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          WEB_URL: ${{ vars.WEB_URL }}
 
   e2e:
     needs: deploy
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: production
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
