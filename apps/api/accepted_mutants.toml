@@ -1,0 +1,28 @@
+# Los mutantes vivos que se aceptan, cada uno con su porqué. Los lee
+# `tools/mutants.py`: uno vivo que no está aquí es nuevo, y uno de aquí que ya
+# no vive también falla, porque escondería a uno nuevo con la misma mutación.
+#
+# Cada uno es la función que cambia, la línea de antes y la de después sin su
+# sangría, como las imprime la herramienta, y por qué se acepta. Se cierra como
+# una especificación: lo propone Fable en primer plano, lo revisa David y lo
+# cambia la PR de un ticket «Especificación:».
+
+# Equivalentes: no cambian nada que se vea desde fuera.
+
+[[mutant]]
+function = "app.domain.refusal.Refused.__init__"
+original = 'super().__init__(code)'
+mutant = 'super().__init__(None)'
+why = "Cambia el mensaje de la excepción, y nadie lo lee: la API responde con `code`."
+
+[[mutant]]
+function = "app.domain.permissions.who_asks"
+original = 'deal_closed: bool = False,'
+mutant = 'deal_closed: bool = True,'
+why = "Solo usa el valor por defecto la hoja, que no pasa `reply_author`, y sin él nadie es `replier` ni `supplier`: `deal_closed` no se lee. Muere si se quita el valor por defecto."
+
+[[mutant]]
+function = "app.domain.permissions.who_asks"
+original = 'through_link: bool = False,'
+mutant = 'through_link: bool = True,'
+why = "Solo usa el valor por defecto el trato, y en un trato `sheet_link` puede lo mismo que `anyone`: nada. Muere si la matriz da algo a uno de los dos en un trato, o si se quita el valor por defecto."

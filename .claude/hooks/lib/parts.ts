@@ -52,9 +52,12 @@ export const PARTS: Part[] = [
   // The specifications are tables that the API's tests read, and its check
   // reads the names that the glossary forbids.
   { name: 'api', paths: ['apps/api/', 'specs/', GLOSSARY, ...SHARED] },
+  // Its check also reads the documents, for what they leave to close before
+  // someone else uses the product.
   {
     name: 'guards',
     paths: [
+      'docs/',
       '.claude/hooks/',
       'scripts/agents/',
       '.claude/settings.json',

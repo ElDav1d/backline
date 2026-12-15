@@ -30,15 +30,20 @@ export interface GitHub {
 
 const SCRIPTS = join(import.meta.dirname, '..')
 
-// A stand-in for gh. It writes down how it was called, and answers
-// `gh issue view` with the field asked of a ticket of `tickets.json`.
+// A stand-in for gh. It writes down how it was called, answers
+// `gh issue view` with the field asked of a ticket of `tickets.json`, and
+// `gh issue list` with every ticket, all of them open.
 const GH = `const fs = require('node:fs')
 const args = process.argv.slice(2)
 fs.appendFileSync(process.env.GH_CALLS, JSON.stringify(args) + '\\n')
+const tickets = JSON.parse(fs.readFileSync(process.env.TICKETS, 'utf8'))
 if (args[1] === 'view') {
-  const ticket = JSON.parse(fs.readFileSync(process.env.TICKETS, 'utf8'))[args[2]]
+  const ticket = tickets[args[2]]
   if (!ticket) process.exit(1)
   console.log(ticket[args[4]])
+}
+if (args[1] === 'list') {
+  console.log(JSON.stringify(Object.entries(tickets).map(([number, ticket]) => ({ number: Number(number), ...ticket }))))
 }`
 
 export function github(
