@@ -10,10 +10,10 @@ Cómo está ordenado el código de la web y qué puede importar cada parte. El r
 
 ## Dos formas de pedir datos
 
-| Dónde                                       | Cómo                                                                                |
-| ------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Páginas públicas: el «se busca» y el tablón | Se renderizan en el servidor, con caché                                             |
-| Pantallas con sesión                        | Leen de la API desde el navegador, con la caché de datos guardada en el dispositivo |
+| Dónde | Cómo |
+|---|---|
+| Páginas públicas: el «se busca» y el tablón | Se renderizan en el servidor, con caché |
+| Pantallas con sesión | Leen de la API desde el navegador, con la caché de datos guardada en el dispositivo |
 
 - **Una página pública:** la ruta, asíncrona y fina, pide el dato en el servidor y se lo pasa a la pantalla, que no es asíncrona. La función que pide el dato está en el papel de datos y guarda en caché, con `'use cache'` y `cacheLife`.
 - **La ruta de una página pública importa de la entrada `public.ts` del recorrido,** no de su índice. Por el índice cargaría también la caché de datos de las pantallas con sesión, que no usa.
@@ -29,48 +29,51 @@ Cómo está ordenado el código de la web y qué puede importar cada parte. El r
 
 ## Los cuatro papeles de un recorrido
 
-Cada recorrido es una carpeta, y dentro tiene cuatro papeles:
+Cada recorrido es una carpeta, y dentro tiene cuatro papeles y, cuando una vista extrae un componente, su `ui/`:
 
-| Papel    | Qué hace                                                                                                                      | Qué no puede hacer               |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Datos    | Es el único que conoce la API: las llamadas con sus tipos generados, las claves de la caché y qué se guarda en el dispositivo | Pintar nada                      |
-| Modelo   | TypeScript sin React: convierte el dato de la API en lo que enseña la pantalla, y valida los formularios                      | Importar React o llamar a la red |
-| Vistas   | Componentes que lo reciben todo por propiedades, con una historia por estado                                                  | Pedir datos                      |
-| Pantalla | Junta los otros tres. Es el único sitio con hooks de datos                                                                    | Tener lógica propia              |
+| Papel | Qué hace | Qué no puede hacer |
+|---|---|---|
+| Datos | Es el único que conoce la API: las llamadas con sus tipos generados, las claves de la caché y qué se guarda en el dispositivo | Pintar nada |
+| Modelo | TypeScript sin React: convierte el dato de la API en lo que enseña la pantalla, y valida los formularios | Importar React o llamar a la red |
+| Vistas | Componentes que lo reciben todo por propiedades, con una historia por estado | Pedir datos |
+| `ui/` | Los componentes de vista extraídos de una vista, en `features/<recorrido>/ui/`. Lo reciben todo por propiedades. Importan solo componentes de `packages/ui` y otros de su `ui/` | Importar modelo, datos, pantalla o vistas |
+| Pantalla | Junta los otros tres. Es el único sitio con hooks de datos | Tener lógica propia |
 
 La regla de importación, que comprueba la CI:
 
 - La ruta importa a la pantalla y, en una página pública, la función que pide su dato en el servidor.
 - La pantalla importa a datos, modelo y vistas.
-- Las vistas importan al modelo, al `ui/` de su recorrido y a los componentes UI.
-- El `ui/` de un recorrido es donde vive un componente UI hasta que lo usa una segunda pantalla. Importa solo componentes UI y otros ficheros de su `ui/`.
+- Las vistas importan al modelo, a los componentes UI del paquete y al `ui/` de su recorrido.
+- El `ui/` de un recorrido importa solo componentes de `packages/ui` y otros ficheros de su `ui/`.
 - El modelo no importa a nadie.
-- Un recorrido solo importa de otro a través de su índice.
+- Un recorrido solo importa de otro a través de su índice. Vale también para llegar al `ui/` de otro recorrido: una segunda pantalla lo usa así antes de que suba al paquete.
+
+La regla de importación del `ui/` todavía no la comprueba la CI: llega con el #186 (E17).
 
 Los papeles aparecen cuando hacen falta: una pantalla sin datos no tiene papel de datos. La regla de importación vale siempre.
 
 ## Dónde va cada cosa
 
-| Qué es                                             | Dónde va                                                                           |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Un hook que pide o cambia datos del servidor       | En el papel de datos del recorrido                                                 |
-| Un hook que coordina una pantalla                  | Junto a la pantalla                                                                |
-| Un hook de comportamiento de interfaz, sin datos   | Junto a su vista. Si es de un componente UI, en el paquete de componentes UI       |
-| Un hook que usan varios recorridos, como la sesión | En lo compartido                                                                   |
-| Una utilidad pura                                  | Junto a quien la usa. Sube a lo compartido cuando la necesita un segundo recorrido |
+| Qué es | Dónde va |
+|---|---|
+| Un hook que pide o cambia datos del servidor | En el papel de datos del recorrido |
+| Un hook que coordina una pantalla | Junto a la pantalla |
+| Un hook de comportamiento de interfaz, sin datos | Junto a su vista. Si es de un componente UI, en el paquete de componentes UI |
+| Un hook que usan varios recorridos, como la sesión | En lo compartido |
+| Una utilidad pura | Junto a quien la usa. Sube a lo compartido cuando la necesita un segundo recorrido |
 
 - **El modelo no tiene hooks.** Si una lógica necesita estado de React, el hook vive junto a la pantalla y llama a funciones puras del modelo.
 - **No hay ficheros `utils` ni carpetas `helpers`.** Cada fichero compartido se llama por su tema.
 
 ## Dónde vive cada estado
 
-| Estado                                | Dónde vive                                              |
-| ------------------------------------- | ------------------------------------------------------- |
-| Lo que viene del servidor             | En la caché de datos, y solo ahí. No hay almacén global |
-| Qué se está mirando y con qué filtros | En la dirección                                         |
-| Un formulario a medias                | En el formulario                                        |
-| Abierto o cerrado, pestaña activa     | En el componente                                        |
-| Quién soy                             | En una consulta más: la sesión                          |
+| Estado | Dónde vive |
+|---|---|
+| Lo que viene del servidor | En la caché de datos, y solo ahí. No hay almacén global |
+| Qué se está mirando y con qué filtros | En la dirección |
+| Un formulario a medias | En el formulario |
+| Abierto o cerrado, pestaña activa | En el componente |
+| Quién soy | En una consulta más: la sesión |
 
 ## Las reglas
 
@@ -80,7 +83,7 @@ Los papeles aparecen cuando hacen falta: una pantalla sin datos no tiene papel d
 - **Las fechas, las horas y los plurales** salen de funciones que reciben el idioma.
 - **Las direcciones en castellano no llevan prefijo de idioma.**
 - **Un componente UI es una pieza del sistema de diseño, como el botón o el campo de texto. No sabe nada del dominio, ni de los datos, ni del framework.** Lo que junta componentes UI para enseñar un trato es una vista de su recorrido.
-- **Un componente UI no se implementa por adelantado.** Nace en la vista de la primera pantalla que lo necesita y se extrae al paquete al reordenar, solo con lo que esa pantalla usa. El ciclo está en `docs/agents/testing/web/ui-component-unit-tests.md`.
+- **Un componente UI no se implementa por adelantado, y no llega al paquete antes de tiempo.** Nace en la vista de la primera pantalla que lo necesita, se extrae al `ui/` de su recorrido al reordenar y sube a `packages/ui` cuando lo usa una segunda pantalla. El ciclo está en `docs/agents/testing/web/ui-component-unit-tests.md`.
 - **Solo se usan tokens semánticos.** Ningún color, espacio ni tamaño se escribe a mano: solo en `packages/ui/src/tokens/tokens.css`. En el CSS lo comprueba Stylelint, en la web y en el paquete, con `packages/ui/stylelint.config.js`, que dice también qué pasa sin token.
 - **Navegar es un enlace, nunca un botón.** Ir a una dirección se hace con un enlace. Un botón es para una acción, aunque después de hacerla navegue.
 
@@ -92,7 +95,7 @@ Un sinónimo prohibido lo rechaza el lint, en todo nombre que declara el código
 
 ## Saltarse una regla
 
-Una regla del lint se salta solo en una línea, con un comentario que la nombra y dice por qué detrás de `--`. El lint rechaza el que no nombra la regla o no dice por qué. Vale igual en `packages/ui`.
+Una regla del lint se salta solo en una línea, con un comentario que la nombra y dice por qué detrás de ` -- `. El lint rechaza el que no nombra la regla o no dice por qué. Vale igual en `packages/ui`.
 
 ```ts
 // eslint-disable-next-line no-restricted-globals -- la sonda de salud no pasa por la caché de datos
