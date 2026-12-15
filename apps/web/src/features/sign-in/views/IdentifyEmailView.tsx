@@ -9,9 +9,6 @@ import { texts } from '@/shared/texts/es'
 import './sign-in-page.css'
 
 interface IdentifyEmailViewProps {
-  // Where the person was, when they come from a task that needs them to be
-  // identified.
-  back: { href: string; name: string } | null
   email: string
   onEmailChange: (email: string) => void
   onSend: () => void
@@ -26,7 +23,6 @@ interface IdentifyEmailViewProps {
 }
 
 export function IdentifyEmailView({
-  back,
   email,
   onEmailChange,
   onSend,
@@ -41,11 +37,7 @@ export function IdentifyEmailView({
   return (
     <div className="sign-in-screen">
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop
-        title={texts.signIn.title}
-        titleRef={titleRef}
-        back={back ?? undefined}
-      />
+      <PageBarTop title={texts.signIn.title} titleRef={titleRef} />
       <form
         noValidate
         onSubmit={(event) => {

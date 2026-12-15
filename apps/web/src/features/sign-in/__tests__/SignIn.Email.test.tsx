@@ -151,15 +151,19 @@ it('does not say it is slow before the wait has gone on', async () => {
   expect(slowNotice).not.toBeInTheDocument()
 })
 
-it('offers to go back to what the person was doing', async () => {
-  navigation.searchParams = new URLSearchParams(
-    'volver=/hojas/nueva&de=Crear la hoja',
-  )
-  render(<SignInScreen />)
+it.each([null, 'volver=/hojas/nueva&de=Crear la hoja'])(
+  'has no link back in the email step with %s',
+  async (query) => {
+    navigation.searchParams = new URLSearchParams(query ?? '')
+    render(<SignInScreen />)
 
-  const back = await screen.findByRole('link', { name: 'Volver' })
-  expect(back).toHaveAttribute('href', '/hojas/nueva')
-})
+    await screen.findByRole('heading', { level: 1, name: 'Identifícate' })
+    const links = screen.queryAllByRole('link', {
+      name: /volver|crear la hoja/i,
+    })
+    expect(links).toHaveLength(0)
+  },
+)
 
 it('does not write in the screen the name an address brings', async () => {
   navigation.searchParams = new URLSearchParams(
@@ -167,7 +171,7 @@ it('does not write in the screen the name an address brings', async () => {
   )
   render(<SignInScreen />)
 
-  await screen.findByRole('link', { name: 'Volver' })
+  await screen.findByRole('heading', { level: 1, name: 'Identifícate' })
   const invented = screen.queryByText(/pulsa aquí para cobrar/i)
   expect(invented).not.toBeInTheDocument()
 })

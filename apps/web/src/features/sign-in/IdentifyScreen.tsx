@@ -93,11 +93,6 @@ function EmailStep({
 
   return (
     <IdentifyEmailView
-      back={
-        from === null
-          ? null
-          : { href: from.path, name: texts.signIn.backToWhere }
-      }
       email={email}
       onEmailChange={setEmail}
       onSend={() => void send()}

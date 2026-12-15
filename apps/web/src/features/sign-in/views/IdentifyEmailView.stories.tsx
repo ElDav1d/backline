@@ -6,7 +6,6 @@ import { IdentifyEmailView } from './IdentifyEmailView'
 const meta = {
   component: IdentifyEmailView,
   args: {
-    back: { href: '/hojas/nueva', name: 'Crear la hoja' },
     email: '',
     onEmailChange: fn(),
     onSend: fn(),

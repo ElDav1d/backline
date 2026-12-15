@@ -23,7 +23,6 @@ export const texts = {
     slow: 'Está tardando más de lo normal. Puede llevar un minuto: no tienes que hacer nada.',
     sendFailed:
       'No hemos podido enviarte el correo. Lo escrito sigue aquí: vuelve a intentarlo.',
-    backToWhere: 'Volver',
     code: {
       title: 'Mira tu correo',
       sentTo: 'Te hemos enviado un enlace y un código a:',
