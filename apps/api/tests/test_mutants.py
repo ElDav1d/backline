@@ -66,6 +66,30 @@ def test_a_mutant_that_lives_and_is_not_accepted_is_new() -> None:
     assert (new, stale) == ([EXPIRED], [])
 
 
+def test_the_list_accepts_as_many_identical_mutants_as_it_has_entries() -> None:
+    new, stale = judge([MARKED, MARKED], [MARKED, MARKED], "permissions")
+
+    assert (new, stale) == ([], [])
+
+
+def test_one_identical_mutant_more_than_the_accepted_ones_is_new() -> None:
+    new, stale = judge([MARKED, MARKED], [MARKED], "permissions")
+
+    assert (new, stale) == ([MARKED], [])
+
+
+def test_reads_each_entry_of_the_list_even_if_another_is_identical() -> None:
+    entry = (
+        "[[mutant]]\n"
+        'function = "app.domain.permissions.may"\n'
+        "original = 'a'\n"
+        "mutant = 'b'\n"
+        'why = "Porque."\n'
+    )
+
+    assert len(accepted(entry * 2)) == 2
+
+
 def test_an_accepted_mutant_that_no_longer_lives_is_stale() -> None:
     new, stale = judge(set(), {MARKED}, "permissions")
 
@@ -79,6 +103,6 @@ def test_an_accepted_mutant_of_another_scope_is_not_stale() -> None:
 
 
 def test_every_accepted_mutant_says_why() -> None:
-    whys = accepted(ACCEPTED.read_text()).values()
+    whys = [why for _, why in accepted(ACCEPTED.read_text())]
 
     assert all(why.strip() for why in whys)

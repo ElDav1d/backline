@@ -8,7 +8,8 @@ uv run python -m tools.mutants domain [--report <file>]
 that touches it must kill. `domain` runs those of the whole domain, every
 night on main. A mutant that is not killed is alive, and is new unless
 `accepted_mutants.toml` accepts it with its why. An accepted one that is no
-longer alive fails too: it would hide a new one with the same mutation.
+longer alive fails too: it would hide a new one with the same mutation. Two
+identical mutants are two: the list accepts as many as it has entries.
 
 The mutants run one after another: every test of a mutant uses the same
 database, and two at once would kill each other's mutants. They run with the
@@ -25,6 +26,8 @@ import shutil
 import subprocess
 import sys
 import tomllib
+from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -87,22 +90,28 @@ def statuses(listing: str) -> dict[str, str]:
     return found
 
 
-def accepted(text: str) -> dict[Mutation, str]:
-    """Each accepted mutant of `accepted_mutants.toml`, and why."""
-    return {
-        Mutation(entry["function"], entry["original"], entry["mutant"]): entry["why"]
+def accepted(text: str) -> list[tuple[Mutation, str]]:
+    """Each accepted mutant of `accepted_mutants.toml`, and why, one for each
+    entry even if another is identical."""
+    return [
+        (Mutation(entry["function"], entry["original"], entry["mutant"]), entry["why"])
         for entry in tomllib.loads(text).get("mutant", [])
-    }
+    ]
 
 
 def judge(
-    alive: set[Mutation], accepted: set[Mutation], scope: str
+    alive: Iterable[Mutation], accepted: Iterable[Mutation], scope: str
 ) -> tuple[list[Mutation], list[Mutation]]:
     """The alive ones that are not accepted, and the accepted ones of the
-    scope that are no longer alive."""
-    new = sorted(alive - accepted, key=str)
+    scope that are no longer alive. Identical mutants count one by one."""
+    living, taken = Counter(alive), Counter(accepted)
+    new = sorted((living - taken).elements(), key=str)
     stale = sorted(
-        (m for m in accepted - alive if m.function.startswith(SCOPES[scope])),
+        (
+            m
+            for m in (taken - living).elements()
+            if m.function.startswith(SCOPES[scope])
+        ),
         key=str,
     )
     return new, stale
@@ -129,22 +138,23 @@ def mutmut(*args: str) -> str:
     return finished.stdout
 
 
-def run(scope: str) -> set[Mutation]:
+def run(scope: str) -> list[Mutation]:
     """Runs the mutants of `scope` from scratch, and answers the alive ones."""
     shutil.rmtree(MUTANTS, ignore_errors=True)
     prefix = SCOPES[scope]
     mutmut("run", "--max-children", "1", f"{prefix}*")
-    return {
+    return [
         mutation_of(name, mutmut("show", name))
         for name, status in statuses(mutmut("results", "--all", "true")).items()
         if name.startswith(prefix) and status not in KILLED
-    }
+    ]
 
 
 def main(arguments: list[str]) -> int:
     scope, *rest = arguments
     report = Path(rest[1]) if rest[:1] == ["--report"] else None
-    new, stale = judge(run(scope), set(accepted(ACCEPTED.read_text())), scope)
+    taken = [mutation for mutation, _ in accepted(ACCEPTED.read_text())]
+    new, stale = judge(run(scope), taken, scope)
     for mutation in new:
         print(f"Sobrevive un mutante nuevo:\n\n{block(mutation)}\n")
     for mutation in stale:

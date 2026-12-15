@@ -122,6 +122,7 @@ Miden si las pruebas del dominio del servidor detectan un cambio en su código. 
 Están en `apps/api/accepted_mutants.toml`, cada uno con la función que cambia, la línea de antes, la de después y su porqué. La herramienta imprime cada mutante nuevo en esa forma.
 
 - **Un mutante vivo que no está en la lista es nuevo,** y falla.
+- **Dos mutantes idénticos cuentan como dos.** La lista acepta tantos como entradas iguales tenga, y uno más que los aceptados es nuevo.
 - **Uno de la lista que ya no sobrevive también falla,** con el aviso de quitarlo: si se quedara, escondería a uno nuevo con la misma mutación.
 - **Se cierran como una especificación:** lo propone Fable en primer plano, lo revisa David, y lo cambia la PR de un ticket «Especificación:». Un agente de fondo que ve sobrevivir uno nuevo no lo acepta: o escribe la prueba que falta, o lo deja comentado en el ticket.
 - **El ticket de la noche** se titula «Mutantes vivos nuevos en el dominio del servidor». Mientras está abierto, la noche siguiente le añade solo los que no tiene. No lleva fecha en el tablero: la CI no tiene permiso sobre él.
