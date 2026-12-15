@@ -111,23 +111,34 @@ function pullRequestNumber(run: Run): number | null {
 }
 
 // Reviews the PR and leaves the report in it, also when it finds nothing.
-function externalReview(run: Run): Findings | null {
+// Gives what it found and the id of the comment.
+function externalReview(run: Run): {
+  findings: Findings | null
+  comment?: string
+} {
   const pr = pullRequestNumber(run)
-  if (pr === null) return null
+  if (pr === null) return { findings: null }
   const report = review(run, pr)
-  spawnSync('gh', ['pr', 'comment', String(pr), '--body', comment(report)], {
-    cwd: run.worktree,
-    stdio: 'inherit',
-  })
-  return report && count(report)
+  // `gh pr comment` answers the address of the comment.
+  const posted = spawnSync(
+    'gh',
+    ['pr', 'comment', String(pr), '--body', comment(report)],
+    { cwd: run.worktree, encoding: 'utf8' },
+  )
+  process.stderr.write(posted.stderr ?? '')
+  return {
+    findings: report && count(report),
+    comment: posted.stdout?.match(/#issuecomment-(\d+)/)?.[1],
+  }
 }
 
-// What `pnpm agents:resume` runs. Whether it resumed the agent.
-function resumeAgent(root: string, ticket: number): boolean {
+// What `pnpm agents:resume` runs, told to follow the review's comment alone.
+// Whether it resumed the agent.
+function resumeAgent(root: string, ticket: number, comment: string): boolean {
   return (
     spawnSync(
       process.execPath,
-      [join(import.meta.dirname, 'resume.ts'), String(ticket)],
+      [join(import.meta.dirname, 'resume.ts'), String(ticket), comment],
       { cwd: root, stdio: 'inherit' },
     ).status === 0
   )
@@ -188,8 +199,9 @@ const returned = wentBackToDavid(run.worktree, run.ticket)
 const card = String(run.ticket)
 if (launch && !returned) moveCard(run.worktree, card, BOARD.inProgress)
 const ci = ciPassed(run.worktree, run.branch)
-const findings =
+const reviewed =
   launch && ci === true && !returned ? externalReview(run) : undefined
+const findings = reviewed?.findings
 writeRun(file, {
   ...readRun(file),
   ciGreenFirstTime: ci,
@@ -202,6 +214,8 @@ writeRun(file, {
 // second review.
 if (!returned && ci !== null) {
   const resumed =
-    toFix(findings) && resumeAgent(mainRoot(run.worktree), run.ticket)
+    toFix(findings) &&
+    !!reviewed?.comment &&
+    resumeAgent(mainRoot(run.worktree), run.ticket, reviewed.comment)
   if (!resumed && (ci || launch)) moveCard(run.worktree, card, BOARD.inReview)
 }

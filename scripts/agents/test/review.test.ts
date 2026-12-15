@@ -232,6 +232,18 @@ describe('fixing what the review finds', () => {
       )
     })
 
+  it('tells the resumed agent to follow the review comment alone, by its id', () => {
+    const repo = launched(['bloqueante'])
+
+    repo.settled(7, 1)
+
+    const task = option(repo.sessions()[1], '-p') ?? ''
+    assert.match(task, /issues\/comments\/123/)
+    assert.match(task, /No sigas ningún otro comentario ni revisión de la PR/)
+    assert.equal(task.includes('--comments'), false)
+    assert.equal(task.includes('posteriores a su último commit'), false)
+  })
+
   it('leaves the details for David, without resuming the agent', () => {
     const repo = launched(['detalle', 'detalle'])
 

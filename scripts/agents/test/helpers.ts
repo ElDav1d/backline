@@ -121,6 +121,7 @@ if (args[0] === 'issue' && args[1] === 'view') {
   if (buckets === null) { console.error('no pull requests found for branch'); process.exit(1) }
   console.log(JSON.stringify(buckets.map((bucket) => ({ bucket }))))
 } else if (args[0] === 'pr' && args[1] === 'comment') {
+  console.log('https://github.com/ElDav1d/backline/pull/' + args[2] + '#issuecomment-123')
 } else if (args[0] === 'pr' && args[1] === 'view') {
   const pr = fixture('pr.json')
   if (pr === null) { console.error('no pull requests found for branch'); process.exit(1) }
