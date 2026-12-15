@@ -1,5 +1,5 @@
 """Rejects asking the system for the time outside the clock's adapter, and
-`now()` in a query or a migration.
+`now()` in a query or a migration, written in the SQL or as `func.now()`.
 
 uv run python -m tools.system_time
 
@@ -27,11 +27,24 @@ ASKS = {
     "date": {"today"},
     "time": {"time", "time_ns"},
 }
-# `now()` and the other ways PostgreSQL has of saying it.
+# `now()` and the other ways PostgreSQL has of saying it: the first ones are
+# called with parentheses, and the others are written bare.
+CALLED_NOW = (
+    "now",
+    "clock_timestamp",
+    "statement_timestamp",
+    "transaction_timestamp",
+    "timeofday",
+)
+BARE_NOW = (
+    "current_timestamp",
+    "current_date",
+    "current_time",
+    "localtimestamp",
+    "localtime",
+)
 SQL_NOW = re.compile(
-    r"\b(?:now|clock_timestamp|statement_timestamp|transaction_timestamp"
-    r"|timeofday)\s*\(|\b(?:current_timestamp|current_date|current_time"
-    r"|localtimestamp|localtime)\b",
+    rf"\b(?:{'|'.join(CALLED_NOW)})\s*\(|\b(?:{'|'.join(BARE_NOW)})\b",
     re.IGNORECASE,
 )
 
@@ -92,12 +105,44 @@ def now_in_sql(path: str, tree: ast.AST) -> list[str]:
     ]
 
 
+def is_func(node: ast.expr) -> bool:
+    """`func` in `func.now`, in `sa.func.now` and in `sqlalchemy.func.now`."""
+    if isinstance(node, ast.Name):
+        return node.id == "func"
+    return (
+        isinstance(node, ast.Attribute)
+        and node.attr == "func"
+        and isinstance(node.value, ast.Name)
+        and node.value.id in ("sa", "sqlalchemy")
+    )
+
+
+def func_now(path: str, tree: ast.AST) -> list[str]:
+    calls = sorted(
+        (
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and is_func(node.func.value)
+            and node.func.attr.lower() in CALLED_NOW + BARE_NOW
+        ),
+        key=lambda node: node.lineno,
+    )
+    return [
+        f"{path}:{node.lineno}: `{ast.unparse(node)}` pide la hora a la base de"
+        f" datos. La hora entra en cada consulta como parámetro, y ningún valor"
+        f" por defecto la pide. {GUIDE}."
+        for node in calls
+    ]
+
+
 def offences(path: str, source: str) -> list[str]:
     """What is wrong in the file at `path`, relative to the API's folder."""
     tree = ast.parse(source)
     found = [] if path == CLOCK else asks_the_system(path, tree)
     if path.startswith(SQL):
-        found += now_in_sql(path, tree)
+        found += now_in_sql(path, tree) + func_now(path, tree)
     return found
 
 
