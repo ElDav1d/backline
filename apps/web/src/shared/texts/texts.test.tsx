@@ -12,6 +12,11 @@ it('has no language prefix in the Spanish addresses', () => {
 })
 
 it('loads the Spanish texts in a screen test', () => {
-  render(<ApiStatusView status="up" />)
+  render(
+    <ApiStatusView
+      status="up"
+      link={{ href: '/ejemplo', label: texts.apiStatus.toPublicPage }}
+    />,
+  )
   expect(screen.getByRole('heading')).toHaveTextContent(texts.apiStatus.title)
 })

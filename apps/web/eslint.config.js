@@ -1,6 +1,6 @@
 import comments from '@eslint-community/eslint-plugin-eslint-comments'
 import js from '@eslint/js'
-import { defineConfig } from 'eslint/config'
+import { defineConfig, globalIgnores } from 'eslint/config'
 import tseslint from 'typescript-eslint'
 import { backline } from './eslint.rules.ts'
 
@@ -28,6 +28,9 @@ const CALLS_THE_NETWORK =
   'Solo el papel de datos llama a la API. docs/agents/web.md, «Los cuatro papeles de un recorrido».'
 
 export default defineConfig(
+  // The service worker that `serwist build` writes after `next build`. It is
+  // bundled code, and its source is src/shared/offline/service-worker.ts.
+  globalIgnores(['public/sw.js']),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   {

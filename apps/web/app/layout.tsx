@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { WakeApi } from '@/shared/api/WakeApi'
+import { OfflineReading } from '@/shared/offline/OfflineReading'
 import '@/styles/global.css'
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -7,7 +8,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="es">
       <body>
         <WakeApi />
-        {children}
+        <OfflineReading>{children}</OfflineReading>
       </body>
     </html>
   )
