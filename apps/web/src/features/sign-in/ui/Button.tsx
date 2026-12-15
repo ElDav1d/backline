@@ -1,30 +1,32 @@
 import './Button.css'
 
-type ButtonProps = {
-  type?: 'button' | 'submit'
-  onPress?: () => void
-  children: string
-} & (
-  | { variant: 'primary'; waiting: boolean; waitingLabel: string }
-  | { variant: 'secondary' }
+// The main action sends the form it is in; the secondary one does what it is
+// told when pressed.
+type ButtonProps = { children: string } & (
+  | {
+      variant: 'primary'
+      type: 'button' | 'submit'
+      waiting: boolean
+      waitingLabel: string
+    }
+  | { variant: 'secondary'; onPress: () => void }
 )
 
 export function Button(props: ButtonProps) {
-  const { type = 'button', onPress, children } = props
+  const { children } = props
   if (props.variant === 'secondary') {
+    const { onPress } = props
     return (
       <button
-        type={type}
+        type="button"
         className="button button--secondary"
-        onClick={() => {
-          onPress?.()
-        }}
+        onClick={onPress}
       >
         {children}
       </button>
     )
   }
-  const { waiting, waitingLabel } = props
+  const { type, waiting, waitingLabel } = props
   return (
     <>
       <button
@@ -34,11 +36,7 @@ export function Button(props: ButtonProps) {
         // click, so the handler does.
         aria-disabled={waiting ? 'true' : undefined}
         onClick={(event) => {
-          if (waiting) {
-            event.preventDefault()
-            return
-          }
-          onPress?.()
+          if (waiting) event.preventDefault()
         }}
       >
         {waiting ? waitingLabel : children}

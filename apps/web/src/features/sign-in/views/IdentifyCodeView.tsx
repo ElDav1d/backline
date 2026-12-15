@@ -1,11 +1,11 @@
 import type { Ref } from 'react'
 import { Button } from '../ui/Button'
+import { ClockPictogram } from '../ui/ClockPictogram'
 import { CheckPictogram } from '../ui/CheckPictogram'
 import { Notice } from '../ui/Notice'
 import { PageBarBottom, PageBarTop } from '../ui/PageBar'
 import { PageHeader } from '../ui/PageHeader'
 import { TextField } from '../ui/TextField'
-import { ClockPictogram } from '@/shared/pictograms/ClockPictogram'
 import { texts } from '@/shared/texts/es'
 import './sign-in-page.css'
 
