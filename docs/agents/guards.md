@@ -139,9 +139,22 @@ Están en `apps/api/accepted_mutants.toml`, cada uno con la función que cambia,
 - **Pasa el ticket a En curso** en el tablero.
 - **La sesión no pide permisos:** corre con `--permission-mode bypassPermissions`. La frenan los hooks, y lo que entra en `main` lo frenan la CI y la regla de `main`. Lo aprobó David el 10 de diciembre, al revisar la PR #107.
 
+### La revisión externa
+
+Cuando la sesión de un ticket termina con una PR abierta y la CI en verde, el lanzador la hace revisar antes de que llegue a David (pregunta 156 del plan). Lo hace `run.ts`, con `lib/review.ts`.
+
+- **Es una sesión nueva,** sin la conversación del agente, en su copia de trabajo, con Opus y esfuerzo alto. No es de fondo: el freno al terminar no vuelve a lanzar las comprobaciones.
+- **Es de solo lectura:** solo tiene los ficheros, `gh pr view`, `gh pr diff`, `gh issue view`, `git show`, `git log` y `git diff`. Corre con `--permission-mode dontAsk`, que niega todo lo demás, y solo con la configuración del proyecto, sin los permisos ni los servidores MCP de David.
+- **Su encargo son los pasos 1 y 2 de `.claude/skills/external-reviewer/SKILL.md`,** leídos de la skill al lanzarla: qué busca, en qué orden, y cada hallazgo comprobado en el código, con su `fichero:línea` y su gravedad. La skill no cambia: sigue siendo la que David invoca a mano.
+- **Deja su informe en la PR como un comentario,** también cuando no encuentra nada, y también cuando no da informe, para decirlo.
+- **Si hay hallazgos bloqueantes o que hay que arreglar,** el lanzador reanuda al agente con `pnpm agents:resume`, y el comentario le dice que arregle esos y nada más. Los detalles no se arreglan solos: quedan en el informe para David.
+- **Hay una sola revisión por PR.** La vuelta que arregla no se revisa otra vez.
+- **La tarjeta vuelve a En curso** en cuanto termina la sesión, porque el flujo de serie del tablero la pasa a En revisión al enlazarse la PR. Pasa a En revisión cuando la PR está lista para David: si la revisión no deja nada que arreglar, o cuando la vuelta que arregla termina con la CI en verde. Si esa vuelta termina en rojo, se queda en En curso.
+- **Lo que no pasa por la revisión va a David como antes:** una PR con la CI en rojo pasa a En revisión sin revisar, y un ticket con `agent-stuck` se queda en Bloqueado. Si el agente no se puede reanudar, por ejemplo porque no hay hueco, la PR pasa a En revisión con el informe.
+
 ### Reanudar un agente
 
-`pnpm agents:resume <número>`. Lo usa la sesión de primer plano cuando David pide cambios al revisar la PR de un ticket. Una sesión de fondo no se reanuda a mano: sin las variables del lanzador correría como una de primer plano.
+`pnpm agents:resume <número>`. Lo usa la sesión de primer plano cuando David pide cambios al revisar la PR de un ticket, y el lanzador cuando la revisión externa encuentra algo que arreglar. Una sesión de fondo no se reanuda a mano: sin las variables del lanzador correría como una de primer plano.
 
 - **Se niega** si no existe la copia de trabajo del ticket, si el registro no guarda ningún `sessionId` suyo, si su rama no tiene una PR abierta, si la PR no tiene ningún comentario ni revisión posterior a su último commit o si ya hay en marcha tantas sesiones como el tope.
 - **Reanuda con `claude -p --resume`** la sesión de la última ejecución del ticket, con su modelo, su esfuerzo, su copia de trabajo y el mismo entorno y modo de permisos que al lanzarlo, que salen de `lib/session.ts` y `run.ts`.
@@ -150,7 +163,7 @@ Están en `apps/api/accepted_mutants.toml`, cada uno con la función que cambia,
 
 ### El registro
 
-Cada ejecución, y cada reanudación, deja un fichero en `.claude/runs/` de la copia principal, fuera de git: el ticket, su tipo, el modelo, la duración y el coste que informa Claude Code, las veces que la frenó un hook, contadas en su transcripción, si la CI de la PR salió verde tal como la dejó el agente y si el ticket volvió a David con `agent-stuck`. Una reanudación apunta además su vuelta de revisión, la primera es la 1, y guarda solo el coste y los frenos que añade: Claude Code informa los de la sesión entera. `pnpm agents:summary` lo resume por semanas en los tres números del plan y en las vueltas de revisión por ticket. El coste de un ticket suma todas sus vueltas, que cuentan en la semana en que se lanzó, y «PR verdes a la primera» mira solo el lanzamiento.
+Cada ejecución, y cada reanudación, deja un fichero en `.claude/runs/` de la copia principal, fuera de git: el ticket, su tipo, el modelo, la duración y el coste que informa Claude Code, las veces que la frenó un hook, contadas en su transcripción, si la CI de la PR salió verde tal como la dejó el agente y si el ticket volvió a David con `agent-stuck`. Un lanzamiento revisado guarda además cuántos hallazgos de cada gravedad encontró la revisión externa, o nada si no dio informe. Una reanudación apunta además su vuelta de revisión, la primera es la 1, y guarda solo el coste y los frenos que añade: Claude Code informa los de la sesión entera. `pnpm agents:summary` lo resume por semanas en los tres números del plan y en los hallazgos de la revisión externa por ticket: bloqueantes, que hay que arreglar y detalles, o «sin revisión». El coste de un ticket suma todas sus vueltas, que cuentan en la semana en que se lanzó, y «PR verdes a la primera» mira solo el lanzamiento.
 
 ## Lo que estas capas no cubren
 

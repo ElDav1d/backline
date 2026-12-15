@@ -20,7 +20,7 @@ Los tickets están en un tablero de GitHub Projects, [«backline»](https://gith
 |---|---|
 | Por hacer | Solo, al abrirse o al reabrirse |
 | En curso | Solo, cuando el lanzador arranca su agente. A mano si lo empieza otro |
-| En revisión | Solo, cuando una PR lo enlaza con `Closes #<número>` |
+| En revisión | Solo, cuando una PR lo enlaza con `Closes #<número>`. Si la PR es de un agente lanzado con el lanzador, la devuelve a En curso mientras pasa la revisión externa (`docs/agents/guards.md`) |
 | Bloqueado | Solo, cuando el hook de «al terminar» le pone `agent-stuck`. A mano si la etiqueta la pone otro. Un agente en la nube no llega al tablero: su ticket atascado no se mueve |
 | Hecho | Solo, al cerrarse |
 
