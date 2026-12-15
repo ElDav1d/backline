@@ -59,6 +59,7 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: 'apps/web/eslint.config.js', what: 'el lint', guard: true },
   { path: 'apps/web/eslint.rules.ts', what: 'el lint', guard: true },
   { path: 'packages/ui/eslint.config.js', what: 'el lint', guard: true },
+  { path: 'packages/ui/stylelint.config.js', what: 'el lint', guard: true },
   { path: 'apps/api/ruff.toml', what: 'el lint', guard: true },
   { path: 'apps/api/.importlinter', what: 'el lint', guard: true },
   { path: 'apps/api/tools/vocabulary.py', what: 'el lint', guard: true },
