@@ -16,7 +16,7 @@ Es una cosa de una lista: su título, un dato, su estado y, si la tiene, una acc
 | La flecha | `chevron` | El pictograma `pictograms/chevron.svg`, a la derecha. Dice que la fila lleva a otro sitio |
 | La segunda línea | `line 2` | El dato, a la izquierda, y la etiqueta, a la derecha |
 | El dato | `datum` | Lo que más importa saber de la cosa. Llega desde fuera |
-| La etiqueta | `StatusLabel` | El componente de la etiqueta de estado. Llega desde fuera |
+| La etiqueta | `StatusLabel` | El componente de la etiqueta de estado. Llega desde fuera. En la fila con enlace es opcional |
 | La línea de la etiqueta | `line 3` | Solo cuando el dato y la etiqueta no caben juntos: la etiqueta baja aquí, a la derecha |
 | La línea de acción | `action` | El componente del botón, en su variante secundaria, a la derecha |
 | La línea de abajo | El borde inferior de la caja | Separa la fila de la siguiente |
@@ -26,7 +26,7 @@ Es una cosa de una lista: su título, un dato, su estado y, si la tiene, una acc
 
 | Variante | Identificador | Cuándo se usa | Qué lleva |
 |---|---|---|---|
-| Con enlace | `link` | La fila lleva a otra página | El título, la flecha, el dato y la etiqueta. Se pulsa entera |
+| Con enlace | `link` | La fila lleva a otra página | El título, la flecha, el dato y, si la cosa tiene estado, la etiqueta. Se pulsa entera |
 | Sin enlace | `plain` | La fila solo informa | El título, el dato y la etiqueta. No se pulsa |
 | Con acción | `action` | Hay algo que hacer con la cosa sin salir de la lista | El título, el dato y el botón. Solo se pulsa el botón |
 
@@ -51,6 +51,9 @@ La historia de cada estado lleva este identificador:
 | Foco | `LinkFocus` | No tiene | No tiene |
 | Pulsada | `LinkPressed` | No tiene | No tiene |
 | Pulsada con foco | `LinkPressedFocus` | No tiene | No tiene |
+| Reposo, sin etiqueta | `LinkNoLabelRest` | No tiene | No tiene |
+
+**Sin etiqueta, la fila con enlace es la misma:** el dato ocupa la segunda línea entera, y el foco y pulsada no cambian. Es para una cosa que no tiene estado, como una respuesta a un «se busca». Decidido en la pregunta 154 del plan.
 
 ## A qué token va cada propiedad
 
@@ -143,7 +146,7 @@ Es la fila con los colores del otro tema: de día se ve como de noche, y al rev�
 - No lleva más de una acción, ni un botón principal.
 - No lleva etiqueta cuando lleva acción: no está diseñada.
 - No va sin dato: no está diseñada.
-- No va sin etiqueta en las variantes con enlace y sin enlace: no está diseñada.
+- No va sin etiqueta en la variante sin enlace: no está diseñada.
 - No tiene estado al pasar el ratón, ni deshabilitado, ni seleccionado.
 - No se arrastra ni se desliza.
 - No lleva imagen.
@@ -153,7 +156,7 @@ Si una pantalla necesita algo de esto, falta en la foto y se dice en el ticket.
 
 ## Registro de nodos
 
-Componente `ListRow` del archivo de Penpot que dice `contract-photo/README.md`, con las propiedades `kind` y `state`. Todos los nodos se llaman `ListRow`: lo que distingue a cada uno son esas dos propiedades.
+Componente `ListRow` del archivo de Penpot que dice `contract-photo/README.md`, con las propiedades `kind` y `state`. Todos los nodos se llaman `ListRow`: lo que distingue a cada uno son esas dos propiedades. El de la fila sin etiqueta no está dentro del componente: es el tablero `ListRow / link / rest / sin etiqueta` de la página de la sesión de diseño 5, `03a46d67-49b0-8045-8009-19a89d5d1e3a`.
 
 | `kind` | `state` | Identificador del nodo | De día | De noche |
 |---|---|---|---|---|
@@ -161,6 +164,7 @@ Componente `ListRow` del archivo de Penpot que dice `contract-photo/README.md`, 
 | `link` | `focus` | `2528b384-b0d2-8000-8009-1771ff7cb64c` | ![](captures/link-focus.light.png) | ![](captures/link-focus.dark.png) |
 | `link` | `pressed` | `2528b384-b0d2-8000-8009-177263716d0b` | ![](captures/link-pressed.light.png) | ![](captures/link-pressed.dark.png) |
 | `link` | `pressed-focus` | `2528b384-b0d2-8000-8009-177266952a9b` | ![](captures/link-pressed-focus.light.png) | ![](captures/link-pressed-focus.dark.png) |
+| `link`, sin etiqueta | `rest` | `1a083b3a-2ed7-8051-8009-1a0274409028` | ![](captures/link-no-label-rest.light.png) | ![](captures/link-no-label-rest.dark.png) |
 | `plain` | `rest` | `2528b384-b0d2-8000-8009-1773ad9eca2b` | ![](captures/plain-rest.light.png) | ![](captures/plain-rest.dark.png) |
 | `action` | `rest` | `2528b384-b0d2-8000-8009-1773a90a76f0` | ![](captures/action-rest.light.png) | ![](captures/action-rest.dark.png) |
 

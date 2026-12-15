@@ -17,6 +17,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Qué pieza es | `TextField` |
 | Las especificaciones | `TextField`. Texto libre |
 | Quién la pone | `Select`: «Nadie todavía», cada banda del cartel o la sala |
+| Buscarla fuera | Una línea `body` y un `Button`, `secondary`, «Publicar un «se busca»». Solo si la pieza está guardada y nadie la pone |
 | La acción | `Button`, `primary`, «Guardar» |
 
 - **El hueco entre bloques es `space.page.gap`,** y entre un título de sección y lo suyo, `space.text.gap`, como dice la ficha del texto.
@@ -31,7 +32,12 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | `error` | Con error | Se pulsa «Guardar» sin decir qué pieza es | El campo en error, con su mensaje |
 | `waiting` | Esperando | Tras pulsar «Guardar» | El botón en `waiting`, con «Guardando…» |
 | `failed` | No se ha podido guardar | El guardado falla | El aviso de error, arriba |
+| `uncovered` | Guardada, sin cubrir | Se abre una pieza que nadie pone | Debajo de «Quién la pone», la línea y el botón «Publicar un «se busca»» |
+| `uncovered-unsaved` | Sin cubrir, con cambios sin guardar | Se cambia cualquier campo | El botón, en `disabled`. La línea dice que hay que guardar |
 
+- **«Publicar un «se busca»» no desaparece con cambios sin guardar:** se deshabilita y la línea de encima dice por qué. Nada se guarda sin pulsar «Guardar». Decidido en la pregunta 148 del plan.
+- **El botón lleva a `contract-photo/wanted-publish/wanted-publish.md`.**
+- **Si la pieza ya tiene un «se busca» abierto, al guardar quién la pone** sale antes `contract-photo/wanted-close/wanted-close.md`, en su estado `covered`. Solo quien organiza puede cambiarlo. Decidido en la pregunta 157 del plan.
 - **Se comprueba al pulsar la acción, no antes.** Decidido en la pregunta 137 del plan.
 - **Con errores, el foco va al primer campo con error,** y lo escrito sigue en su sitio.
 - **Mientras espera, el botón dice lo que pasa y no se puede volver a pulsar.** Es el estado `waiting` del botón.
@@ -57,6 +63,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 - **El título es el `h1` de la página,** y cada título de sección, un `h2`.
 - **Al llegar a la pantalla, el foco va al título.**
 - **El selector es un `select` nativo.**
+- **La línea de encima de «Publicar un «se busca»» se enlaza al botón** con `aria-describedby`. Es el porqué de que esté deshabilitado.
 
 ## Textos
 
@@ -68,6 +75,8 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Opciones | «Nadie todavía», cada banda y la sala |
 | Error | «Escribe qué pieza es.» |
 | Acción | «Guardar»; mientras espera, «Guardando…» |
+| Buscarla fuera | «Si nadie del cartel la tiene, búscala fuera.» y «Publicar un «se busca»» |
+| Con cambios sin guardar | «Guarda los cambios y podrás publicar el «se busca».» |
 | Aviso si falla | «No se ha podido guardar la pieza. Lo escrito sigue aquí: vuelve a intentarlo.» |
 
 - **Los nombres de personas, bandas y salas, el correo, el teléfono, la dirección y las fechas de las capturas son de muestra.**
@@ -98,7 +107,14 @@ Tableros de la página «Sesión 4 · #33 · la identidad y la hoja del conciert
 | `failed` | Móvil, 390 px | `c2792e51-39a5-80c6-8009-1981109034d7` | ![](captures/failed.light.png) | ![](captures/failed.dark.png) |
 | `filled` | Tablet, 768 px | `c2792e51-39a5-80c6-8009-1981660e2f13` | ![](captures/filled-tablet.light.png) | ![](captures/filled-tablet.dark.png) |
 | `filled` | Escritorio, 1280 px | `c2792e51-39a5-80c6-8009-198167285dff` | ![](captures/filled-desktop.light.png) | ![](captures/filled-desktop.dark.png) |
+| `uncovered` | Móvil, 390 px | `03a46d67-49b0-8045-8009-19ae414eedc8` | ![](captures/uncovered.light.png) | ![](captures/uncovered.dark.png) |
+| `uncovered-unsaved` | Móvil, 390 px | `03a46d67-49b0-8045-8009-19cf4c75b6e3` | ![](captures/uncovered-unsaved.light.png) | ![](captures/uncovered-unsaved.dark.png) |
+| `uncovered` | Tablet, 768 px | `03a46d67-49b0-8045-8009-19ae495c2df9` | ![](captures/uncovered-tablet.light.png) | ![](captures/uncovered-tablet.dark.png) |
+| `uncovered` | Escritorio, 1280 px | `03a46d67-49b0-8045-8009-19ae52248c7f` | ![](captures/uncovered-desktop.light.png) | ![](captures/uncovered-desktop.dark.png) |
+| `uncovered-unsaved` | Tablet, 768 px | `03a46d67-49b0-8045-8009-19cf77ea2bb1` | ![](captures/uncovered-unsaved-tablet.light.png) | ![](captures/uncovered-unsaved-tablet.dark.png) |
+| `uncovered-unsaved` | Escritorio, 1280 px | `03a46d67-49b0-8045-8009-19cfe8d7ac74` | ![](captures/uncovered-unsaved-desktop.light.png) | ![](captures/uncovered-unsaved-desktop.dark.png) |
 
+- **Los nodos de `uncovered` y de `uncovered-unsaved`** están en la página de la sesión de diseño 5, `03a46d67-49b0-8045-8009-19a89d5d1e3a`.
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
-- **Los tres anchos están dibujados en un solo estado.** Los demás estados se construyen igual en los tres.
+- **Los tres anchos están dibujados en `filled`, `uncovered` y `uncovered-unsaved`.** Los demás estados se construyen igual en los tres.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.

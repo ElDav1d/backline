@@ -18,6 +18,7 @@ No tienen variantes ni estados.
 | Estilo | Identificador | Para qué |
 |---|---|---|
 | Título de página | `heading` | El título de la página. Hay uno por página |
+| Título grande | `display` | Lo que da nombre a una página pública: la pieza que se busca. Forma parte del título de la página, no lo sustituye |
 | Título de sección | `subheading` | El título de un bloque dentro de la página |
 | Texto | `body` | Todo lo demás |
 | Texto fuerte | `strong` | Lo que importa más dentro de un texto, y un rótulo corto, como una fecha |
@@ -28,6 +29,7 @@ No tienen variantes ni estados.
 | Estilo | Familia | Tamaño | Peso | Interlineado | Espacio entre palabras |
 |---|---|---|---|---|---|
 | `heading` | `font.family.work` | `font.size.heading` | `font.weight.strong` | `font.leading.heading` | `font.word-spacing.strong` |
+| `display` | `font.family.work` | `font.size.display` | `font.weight.strong` | `font.leading.heading` | `font.word-spacing.strong` |
 | `subheading` | `font.family.work` | `font.size.subheading` | `font.weight.strong` | `font.leading.heading` | `font.word-spacing.strong` |
 | `body` | `font.family.work` | `font.size.body` | `font.weight.regular` | `font.leading.body` | `font.word-spacing.regular` |
 | `strong` | `font.family.work` | `font.size.body` | `font.weight.strong` | `font.leading.body` | `font.word-spacing.strong` |
@@ -36,6 +38,7 @@ No tienen variantes ni estados.
 - **El color es `color.ink` sobre `color.surface`** en todos.
 - **No hay un tamaño menor que el del texto.** Nada se escribe por debajo de `font.size.body`.
 - **La voz de las ciudades no se usa por debajo de `font.size.city`.**
+- **En `display`, una palabra que no cabe en una línea se parte con guion,** con `hyphens: auto`. A 320 px pasa con «Amplificador».
 - **Los tamaños van en `rem`:** crecen con el tamaño de letra que el usuario tenga puesto.
 - **El interlineado no lleva unidad:** crece con el tamaño de la letra.
 - **El espacio entre palabras** se aplica con `word-spacing`, y es lo que se le resta al espacio de la fuente. Sigue al peso: `font.word-spacing.strong` en la negrita y en los títulos, y `font.word-spacing.regular` en el peso normal.
@@ -92,11 +95,12 @@ Si una pantalla necesita algo de esto, falta en la foto y se dice en el ticket.
 
 ## Registro de nodos
 
-No son componentes: son nodos de texto y dos tableros de la lámina «3 · Texto y estructura de página (decidido)», en el archivo de Penpot que dice `contract-photo/README.md`. Cada nodo se reconoce por su texto de muestra.
+No son componentes: son nodos de texto y dos tableros de la lámina «3 · Texto y estructura de página (decidido)», en el archivo de Penpot que dice `contract-photo/README.md`. Cada nodo se reconoce por su texto de muestra. El de `display` está en la página de la sesión de diseño 5, `03a46d67-49b0-8045-8009-19a89d5d1e3a`.
 
 | Estilo | Texto de muestra | Identificador del nodo | De día | De noche |
 |---|---|---|---|---|
 | `heading` | «Hoja del concierto» | `ca632bcd-c996-8084-8009-147b46fa0b24` | ![](captures/heading.light.png) | ![](captures/heading.dark.png) |
+| `display` | «Pantalla de bajo» | `1a083b3a-2ed7-8051-8009-1a02740ae73f` | ![](captures/display.light.png) | ![](captures/display.dark.png) |
 | `subheading` | «Lo que falta» | `ca632bcd-c996-8084-8009-147b47e60ed4` | ![](captures/subheading.light.png) | ![](captures/subheading.dark.png) |
 | `body` | «Prueba de sonido a las 17:00.» | `ca632bcd-c996-8084-8009-147b48db7845` | ![](captures/body.light.png) | ![](captures/body.dark.png) |
 | `strong` | «Cabezal de 500 W a 4 Ω.» | `ca632bcd-c996-8084-8009-147b49b6fce2` | ![](captures/strong.light.png) | ![](captures/strong.dark.png) |

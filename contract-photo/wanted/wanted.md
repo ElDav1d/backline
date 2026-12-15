@@ -1,0 +1,113 @@
+# El «se busca», visto por quien organiza
+
+Identificador: `wanted`. Es una pantalla, no un componente UI.
+
+## Para qué sirve
+
+Es donde quien organiza sigue un «se busca» publicado: comparte el enlace, ve las respuestas, cambia la fecha límite o el plan B y lo cierra sin elegir a nadie. Se llega desde su pieza en la hoja. Decidido en la pregunta 147 del plan.
+
+## Anatomía
+
+De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un estilo de `contract-photo/text/text.md`.
+
+| Parte | Qué es |
+|---|---|
+| La barra de arriba | `PageBar`, `top` / `back`. La vuelta lleva a la hoja, con el nombre de la sala |
+| El aviso | `Notice`. De tipo `error` en `close-failed` y en `failed`; de tipo `tension` en `expired-with-replies`. Va lo primero |
+| La etiqueta | `StatusLabel`: «Se busca», `pending`, o «Nadie respondió», `urgent` y con la raya |
+| Hasta cuándo y el plan B | La fecha límite en `strong`, el plan B en `body` y un `Link` para cambiarlos |
+| «Que lo vea quien pueda tenerla» | Un título de sección, un párrafo `body` y un `Button`, «Compartir el enlace» |
+| Las respuestas | Un título de sección con cuántas hay y una `ListRow` de tipo `link`, sin etiqueta, por respuesta. Sin ninguna, un `Notice` de tipo `tension` |
+| Cerrar | Un `Link`, «Cerrar el «se busca» sin elegir» |
+
+- **El hueco entre bloques es `space.page.gap`,** y entre un título de sección y lo suyo, `space.text.gap`, como dice la ficha del texto.
+- **El contenido lleva `space.page.inline` a cada lado.**
+
+## Estados de la pantalla
+
+| Identificador | Estado | Cuándo | Cómo se ve |
+|---|---|---|---|
+| `no-replies` | Sin respuestas | Recién publicado | «Compartir el enlace» es `primary`: es lo único que hay que hacer. El aviso de tensión dice que nadie ha respondido |
+| `with-replies` | Con respuestas | Ha llegado alguna | «Compartir el enlace» pasa a `secondary`. Una fila por respuesta |
+| `expired-no-replies` | Vencido, sin respuestas | Pasó la fecha límite y nadie respondió | La etiqueta «Nadie respondió». El plan B que entra y «Publicar otro «se busca»» |
+| `expired-with-replies` | Vencido, con respuestas | Pasó la fecha límite sin trato | El aviso de tensión, en lugar de la etiqueta. Las respuestas se leen, y ya no se pueden elegir |
+| `close-failed` | No se ha podido cerrar | Falla el cierre confirmado en `contract-photo/wanted-close/wanted-close.md` | El aviso de error, arriba. Todo sigue abierto |
+| `failed` | No se ha podido cargar | El «se busca» no llega | El aviso de error y «Volver a intentarlo» |
+
+- **Las respuestas no llevan etiqueta de estado.** Decidido en la pregunta 154 del plan.
+- **Cada fila lleva al detalle de su respuesta,** que no está en esta foto: es de la sesión de diseño del trato, #57.
+- **Vencido no se puede cambiar, ni elegir, ni cerrar.** Si queda margen, se publica otro.
+- **Un vencido con respuestas no tiene palabra de estado.** Decidido «de momento» en la pregunta 159 del plan. Qué etiqueta lleva su pieza en la hoja está abierto.
+- **En `expired-no-replies`, la etiqueta es una copia desligada de `StatusLabel`:** el componente no deja cambiar el pictograma en una copia. Al construir es la misma etiqueta.
+
+## Los tres anchos
+
+| Ancho | Desde | Cómo se ve |
+|---|---|---|
+| Móvil | 0 | La columna ocupa todo el ancho, con `space.page.inline` a cada lado. No hay barra de abajo: solo se lee |
+| Tablet | 0, es el mismo diseño | Igual que en móvil: la columna no tiene tope. No hay barra de abajo: solo se lee |
+| Escritorio | `size.breakpoint.desktop`, 1024 px | La columna mide `size.column`, 576 px, y va centrada. Tampoco hay barra |
+
+- **Solo hay un punto de corte.** Los anchos de 390, 768 y 1280 px son los de las capturas, no puntos de corte.
+- **La columna no cambia de orden ni de estructura** de un ancho a otro.
+- **En móvil y en tablet no lleva la cabecera con la marca:** es una pantalla con tarea en curso. En escritorio sí. Ver `contract-photo/page-header/page-header.md`.
+
+## Con teclado y con lector de pantalla
+
+- **El orden del foco es el de lectura,** de arriba abajo.
+- **El título es el `h1` de la página,** y cada título de sección, un `h2`.
+- **Al llegar a la pantalla, el foco va al título.**
+- **Las respuestas son una lista,** con su título.
+- **El aviso de `close-failed` recibe el foco.**
+- **Compartir usa lo que ofrezca el dispositivo.** Si no ofrece nada, copia el enlace y lo dice con una región de estado.
+
+## Textos
+
+| Qué | Texto |
+|---|---|
+| Título | El nombre de la pieza |
+| Hasta cuándo | «Hasta el sábado 12 de diciembre.» Con su día |
+| Plan B | «Plan B: la pone» y la banda o la sala, o «Plan B: se toca» y con qué |
+| Enlaces | «Cambiar la fecha límite o el plan B» y «Cerrar el «se busca» sin elegir» |
+| Compartir | «Que lo vea quien pueda tenerla», «Envía el enlace a gente de la ciudad. Verán la pieza, el día y la sala, y nada más.» y «Compartir el enlace» |
+| Respuestas | «2 respuestas», con su número; con una, «1 respuesta»; sin ninguna, «Respuestas» y «Todavía no ha respondido nadie.» |
+| Dato de una respuesta | El precio: «40 €». Si le conocen, «40 €. Le conoce alguien del cartel» |
+| Vencido | «El plazo acabó el sábado 12 de diciembre.», «Entra el plan B: la pone» y quién, «Si todavía hay margen, puedes volver a buscarla.» y «Publicar otro «se busca»» |
+| Vencido, con respuestas | «Se acabó el plazo sin trato.» y «Ya no se puede elegir ninguna.» |
+| Aviso si no se cierra | «No se ha podido cerrar. Sigue abierto: vuelve a intentarlo.» |
+| Aviso si no carga | «No se ha podido cargar el «se busca». Comprueba la conexión y vuelve a intentarlo.» |
+| Acción si no carga | «Volver a intentarlo» |
+
+- **Los nombres de personas, bandas y salas, el correo, el teléfono, la dirección y las fechas de las capturas son de muestra.**
+
+## Requisitos propios
+
+- El correo de quien respondió no se enseña.
+
+## Lo que no hace
+
+- No deja elegir una respuesta: es de la sesión de diseño del trato, #57.
+- No deja corregir la pieza. Sin respuestas se puede, y cómo se llega no está dibujado: se pregunta en el ticket.
+- No dice cómo lo ve quien solo tiene el enlace de la hoja: no está dibujado.
+- No cambia de estructura en escritorio: no hay segunda columna.
+- No lleva animación.
+- No tiene más estados que los de esta ficha. Si hace falta otro, falta en la foto y se dice en el ticket.
+
+## Registro de nodos
+
+Tableros de la página «Sesión 5 · #41 · el «se busca», la respuesta y la tarjeta», `03a46d67-49b0-8045-8009-19a89d5d1e3a`, del archivo de Penpot que dice `contract-photo/README.md`. Cada tablero se llama `wanted / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`.
+
+| Estado | Ancho | Identificador del nodo | De día | De noche |
+|---|---|---|---|---|
+| `no-replies` | Móvil, 390 px | `03a46d67-49b0-8045-8009-19b177226ca9` | ![](captures/no-replies.light.png) | ![](captures/no-replies.dark.png) |
+| `with-replies` | Móvil, 390 px | `03a46d67-49b0-8045-8009-19b0f66453f3` | ![](captures/with-replies.light.png) | ![](captures/with-replies.dark.png) |
+| `expired-no-replies` | Móvil, 390 px | `03a46d67-49b0-8045-8009-19f411623934` | ![](captures/expired-no-replies.light.png) | ![](captures/expired-no-replies.dark.png) |
+| `expired-with-replies` | Móvil, 390 px | `03a46d67-49b0-8045-8009-19f46557a61f` | ![](captures/expired-with-replies.light.png) | ![](captures/expired-with-replies.dark.png) |
+| `close-failed` | Móvil, 390 px | `03a46d67-49b0-8045-8009-19f948d29d93` | ![](captures/close-failed.light.png) | ![](captures/close-failed.dark.png) |
+| `failed` | Móvil, 390 px | `03a46d67-49b0-8045-8009-19f970d76eb2` | ![](captures/failed.light.png) | ![](captures/failed.dark.png) |
+| `with-replies` | Tablet, 768 px | `03a46d67-49b0-8045-8009-19b17fe73ba2` | ![](captures/with-replies-tablet.light.png) | ![](captures/with-replies-tablet.dark.png) |
+| `with-replies` | Escritorio, 1280 px | `03a46d67-49b0-8045-8009-19b18c59e4c6` | ![](captures/with-replies-desktop.light.png) | ![](captures/with-replies-desktop.dark.png) |
+
+- **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
+- **Los tres anchos están dibujados en un solo estado.** Los demás estados se construyen igual en los tres.
+- **El texto al 200 % no está dibujado:** se comprueba al construir.
