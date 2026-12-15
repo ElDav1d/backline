@@ -4,6 +4,16 @@
 
 export type Command = string[]
 
+// A command and the ones before it whose effect on the shell reaches it, such
+// as a `cd`: not those of a subshell it is not in, of a pipe, of a background
+// job or on the right of `||`. The left of `||` counts for what follows the
+// whole `||` list, but not for the commands on its right, which run only when
+// the left failed.
+export interface Step {
+  words: Command
+  earlier: Command[]
+}
+
 interface HereDocument {
   delimiter: string
   stripTabs: boolean
@@ -11,10 +21,12 @@ interface HereDocument {
 
 type Closing = ')' | '`' | null
 
-const SEPARATORS = ';&|)'
+const SEPARATORS = ['&&', '||', ';', '&', '|', ')']
+// The separators after which the shell keeps what a command did to it.
+const KEEPING = ['&&', ';', '\n']
 
-export function parseCommands(source: string): Command[] {
-  const commands: Command[] = []
+export function parseCommands(source: string): Step[] {
+  const steps: Step[] = []
   let i = 0
   const at = (index: number): string => source.charAt(index)
 
@@ -43,7 +55,17 @@ export function parseCommands(source: string): Command[] {
     return { delimiter, stripTabs }
   }
 
-  function parseList(closing: Closing): void {
+  // The `&` of `2>&1`, `>&2` or `&>`: part of a redirection, not a background job.
+  function isRedirectionAmpersand(index: number): boolean {
+    if (at(index) !== '&' || at(index + 1) === '&') return false
+    return at(index + 1) === '>' || '<>'.includes(at(index - 1) || ' ')
+  }
+
+  function parseList(closing: Closing, inherited: Command[]): void {
+    const earlier = [...inherited]
+    let conditional = false
+    // The commands on the left of a `||` not yet followed by `&&`, `;` or a line.
+    const deferred: Command[] = []
     let words: Command = []
     let word: string | null = null
     const hereDocuments: HereDocument[] = []
@@ -51,11 +73,23 @@ export function parseCommands(source: string): Command[] {
       if (word !== null) words.push(word)
       word = null
     }
-    const endCommand = (): void => {
+    const endCommand = (separator: string): void => {
       endWord()
-      if (words.length > 0) commands.push(words)
+      if (words.length > 0) {
+        steps.push({ words, earlier: [...earlier] })
+        if (separator === '||') {
+          if (!conditional) deferred.push(words)
+        } else {
+          earlier.push(...deferred.splice(0))
+          if (!conditional && KEEPING.includes(separator)) earlier.push(words)
+        }
+      }
+      // A line broken after `||` or a pipe goes on with the same command.
+      if (words.length > 0 || separator !== '\n')
+        conditional = separator === '||' || separator === '|'
       words = []
     }
+    const nested = (end: Closing): void => parseList(end, earlier)
     const add = (text: string): void => {
       word = (word ?? '') + text
     }
@@ -83,10 +117,10 @@ export function parseCommands(source: string): Command[] {
             i += 2
           } else if (at(i) === '$' && at(i + 1) === '(') {
             i += 2
-            parseList(')')
+            nested(')')
           } else if (at(i) === '`' && closing !== '`') {
             i++
-            parseList('`')
+            nested('`')
           } else {
             add(at(i))
             i++
@@ -95,11 +129,11 @@ export function parseCommands(source: string): Command[] {
         i++
       } else if (char === '$' && at(i + 1) === '(') {
         i += 2
-        parseList(')')
+        nested(')')
         add('')
       } else if (char === '`') {
         i++
-        parseList('`')
+        nested('`')
         add('')
       } else if (char === '<' && source.startsWith('<<<', i)) {
         add('<<<')
@@ -110,26 +144,32 @@ export function parseCommands(source: string): Command[] {
         while (i < source.length && at(i) !== '\n') i++
       } else if (char === '\n') {
         i++
-        endCommand()
+        endCommand('\n')
         skipHereDocuments(hereDocuments)
       } else if (char === ' ' || char === '\t') {
         endWord()
         i++
       } else if (char === '(') {
         i++
-        endCommand()
-        parseList(')')
-      } else if (SEPARATORS.includes(char)) {
-        endCommand()
-        i++
-      } else {
+        endCommand('(')
+        nested(')')
+      } else if (isRedirectionAmpersand(i)) {
         add(char)
         i++
+      } else {
+        const separator = SEPARATORS.find((text) => source.startsWith(text, i))
+        if (separator) {
+          endCommand(separator)
+          i += separator.length
+        } else {
+          add(char)
+          i++
+        }
       }
     }
-    endCommand()
+    endCommand(';')
   }
 
-  parseList(null)
-  return commands
+  parseList(null, [])
+  return steps
 }
