@@ -12,7 +12,7 @@ Cómo tiene que verse y leerse backline (nombre provisional): el tono, las refer
 - **El concepto es la carretera.** El producto es la herramienta, la carretera es su hogar y el escenario es su clímax de tensión. Lo formuló David.
 - **Es la carretera vivida, no la regulada.** De la señalización se toma cómo consigue leerse, no su aspecto.
 - **La estética es universal.** Sirve al músico de sala pequeña de cualquier género. No se viste de punk.
-- **El romanticismo vive en tres sitios y en ninguno más:** en la luz, en los nombres de las ciudades y en una frase humana cuando algo queda resuelto.
+- **El romanticismo vive en tres sitios y en ninguno más:** en la luz, en los nombres de las ciudades y en una frase humana cuando algo queda resuelto. En la hoja del concierto, la frase humana acompaña también a lo que falta y a la hoja vacía: lo decidió David el 15 de diciembre de 2026, en la pregunta 144 del plan.
 - **El día y la noche tienen el mismo rango.** El trayecto se hace de día y es media jornada de trabajo.
 - **La accesibilidad es WCAG 2.2 AA en todo,** y va por encima donde la carretera lo pide: contraste, zonas de toque y tiempo.
 
