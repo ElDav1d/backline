@@ -69,7 +69,7 @@ uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 ```
 
-- **En local el correo no se envía si se pide:** con `export MAIL_TO_LOG=true` el código y el enlace salen por el registro de Uvicorn, en la terminal donde corre la API. Sin esa variable y sin `SMTP_HOST`, la API no arranca y dice qué falta. En el despliegue (`SECURE_COOKIES=true`) la variable no vale: un código en el registro lo lee quien lo vea.
+- **En local el correo no se envía si se pide:** con `export MAIL_TO_LOG=true` el código y el enlace salen por el registro de Uvicorn, en la terminal donde corre la API. Sin esa variable y sin `SMTP_HOST`, el primer envío falla y dice qué falta; en el despliegue (`SECURE_COOKIES=true`) la API ni arranca, y la variable no vale: un código en el registro lo lee quien lo vea.
 - **La API queda en `http://localhost:8000`.** La web la encuentra con `API_URL=http://localhost:8000 pnpm --filter web dev`, desde la raíz.
 - **El servidor HTTP es Uvicorn,** declarado entre las dependencias de la API. En Render arranca igual, dentro de la imagen de `apps/api/Dockerfile`.
 

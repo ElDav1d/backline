@@ -75,6 +75,10 @@ def test_the_log_is_not_a_mailer_in_the_deployment() -> None:
         get_mailer()
 
 
-def test_the_api_does_not_start_without_a_way_to_send_emails() -> None:
-    with mail_environment(), pytest.raises(MailNotConfigured), TestClient(app):
+def test_the_deployment_does_not_start_without_a_way_to_send_emails() -> None:
+    with (
+        mail_environment(secure_cookies="true"),
+        pytest.raises(MailNotConfigured),
+        TestClient(app),
+    ):
         pass
