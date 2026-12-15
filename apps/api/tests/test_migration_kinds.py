@@ -23,6 +23,10 @@ def migration(*statements: str) -> str:
         ("alter table a add column b text default 'x'", False),
         ("alter table a add column b serial", False),
         ("alter table a add column b bigserial", False),
+        ("alter table a add column b smallserial", False),
+        ("alter table a add column b serial2", False),
+        ("alter table a add column b serial4", False),
+        ("alter table a add column b serial8", False),
         ("alter table a add unique (b)", False),
         ("alter table a add check (b > 0)", False),
         ("alter table a add primary key (b)", False),
@@ -90,3 +94,12 @@ def test_passes_a_new_column_of_alembic_that_may_be_null_and_has_no_default() ->
     )
 
     assert offences(PATH, source, specified=set()) == []
+
+
+def test_counts_a_new_column_of_alembic_that_is_computed_as_touching_data() -> None:
+    source = (
+        'revision = "0004"\n\n\ndef upgrade() -> None:\n'
+        '    op.add_column("a", sa.Column("b", sa.Integer(), sa.Computed("c + 1")))\n'
+    )
+
+    assert len(offences(PATH, source, specified=set())) == 1

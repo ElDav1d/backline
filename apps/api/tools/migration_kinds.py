@@ -7,8 +7,8 @@ Creating a table, an index or an optional column, which may be null and has no
 constraint nor default, is structure. Anything else touches data: changing or
 deleting rows, dropping or renaming a column, changing a type, adding a
 constraint to a table that already exists, or adding a column that puts a
-value in the rows already there, with a default or a serial type. Only what a
-migration does on its way up counts.
+value in the rows already there, with a default, a serial type or a value
+computed from other columns. Only what a migration does on its way up counts.
 docs/agents/testing/server/migrations-and-contract.md.
 """
 
@@ -36,10 +36,11 @@ ADD_COLUMN = re.compile(
 ADD_CONSTRAINT = re.compile(r"(unique|check|primary|exclude|constraint|foreign)\b")
 # What makes a new column more than optional: it is required, it brings a
 # constraint onto a table that already exists, or it puts a value in the rows
-# that are already there, with a default or a serial type.
+# that are already there, with a default, a serial type or a value computed
+# from other columns.
 NOT_OPTIONAL = re.compile(
     r"\b(not null|primary key|unique|references|check|exclude)\b|\bgenerated\b"
-    r"|\bdefault\b|\b(big)?serial\b"
+    r"|\bdefault\b|\b(small|big)?serial[248]?\b"
 )
 STRUCTURE_OPERATIONS = {"create_table", "create_index"}
 
@@ -85,8 +86,8 @@ def called(call: ast.Call) -> str:
 
 
 def is_optional(column: ast.expr) -> bool:
-    """A `sa.Column(…)` that may be null and brings no constraint nor
-    default."""
+    """A `sa.Column(…)` that may be null and brings no constraint, default
+    nor computed value."""
     if not isinstance(column, ast.Call):
         return False
     for keyword in column.keywords:
@@ -104,7 +105,8 @@ def is_optional(column: ast.expr) -> bool:
             return False
     return not any(
         isinstance(argument, ast.Call)
-        and called(argument) in ("ForeignKey", "CheckConstraint", "Identity")
+        and called(argument)
+        in ("ForeignKey", "CheckConstraint", "Identity", "Computed")
         for argument in column.args
     )
 

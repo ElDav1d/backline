@@ -18,7 +18,7 @@ La ensaya la CI.
 | Si toca datos | Clasifica la migración por sus sentencias |
 
 - **Es estructura:** crear una tabla, un índice o una columna opcional, que admite nulos y no trae ninguna restricción ni valor por defecto. Cuenta solo lo que hace la migración al subir.
-- **Cualquier otra cosa cuenta como tocar datos:** modificar o borrar filas, quitar o renombrar una columna, cambiar un tipo, añadir una restricción a una tabla que ya existe, con `constraint` o sin él, o añadir una columna que pone un valor en las filas que ya están, con un valor por defecto, admita nulos o no, o con un tipo `serial` o `bigserial`.
+- **Cualquier otra cosa cuenta como tocar datos:** modificar o borrar filas, quitar o renombrar una columna, cambiar un tipo, añadir una restricción a una tabla que ya existe, con `constraint` o sin él, o añadir una columna que pone un valor en las filas que ya están, con un valor por defecto, admita nulos o no, con un tipo `serial` de cualquier tamaño (`smallserial`, `serial`, `bigserial`, `serial2`, `serial4` o `serial8`), o con un valor calculado de otras columnas (`generated` en SQL, `sa.Computed` en Alembic).
 
 | Caso | Qué haces |
 |---|---|
