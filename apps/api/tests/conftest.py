@@ -55,6 +55,7 @@ def no_proxy_secret_nor_secure_cookies(monkeypatch: pytest.MonkeyPatch) -> None:
     and without secure cookies, as the API runs locally."""
     monkeypatch.delenv("WEB_PROXY_SECRET", raising=False)
     monkeypatch.delenv("SECURE_COOKIES", raising=False)
+    monkeypatch.setenv("MAIL_TO_LOG", "true")
 
 
 @pytest.fixture

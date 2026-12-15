@@ -40,7 +40,7 @@ class LogMailer:
 
     def send(self, email: Email) -> None:
         logger.info(
-            "Email not sent (no SMTP_HOST). To: %s. Subject: %s.\n%s",
+            "Email not sent (MAIL_TO_LOG). To: %s. Subject: %s.\n%s",
             email.to,
             email.subject,
             email.body,

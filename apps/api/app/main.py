@@ -1,7 +1,11 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
 from app.adapters.http import deal, gig_sheet, health, session, sign_in, wanted
+from app.adapters.http.dependencies import get_mailer
 from app.adapters.http.errors import answer_errors_with_their_code
 
 
@@ -11,7 +15,16 @@ def operation_id(route: APIRoute) -> str:
     return route.name
 
 
-app = FastAPI(title="backline", generate_unique_id_function=operation_id)
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    # A missing mail configuration stops the start, not the first sign-in.
+    get_mailer()
+    yield
+
+
+app = FastAPI(
+    title="backline", generate_unique_id_function=operation_id, lifespan=lifespan
+)
 answer_errors_with_their_code(app)
 app.include_router(health.router)
 app.include_router(sign_in.router)
