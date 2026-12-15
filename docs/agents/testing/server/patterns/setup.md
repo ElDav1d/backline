@@ -20,7 +20,7 @@ La API que recibe `client` usa ese reloj y esa bandeja, y una base de datos de e
 
 **Si te falta algo en él,** no lo añadas ni crees otro. Coméntalo en el ticket y ponle la etiqueta `agent-stuck`.
 
-La CI rechaza un `conftest.py` fuera de la raíz, y `dependency_overrides`, `monkeypatch`, `unittest.mock` y `freeze_time` fuera de él.
+La CI rechaza un `conftest.py` fuera de la raíz, y `dependency_overrides`, `monkeypatch`, `unittest.mock` y `freeze_time` fuera de él, también escritos como texto, y `getfixturevalue`, que pide un fixture por su nombre.
 
 ## El aislamiento (59)
 
@@ -67,5 +67,5 @@ Una ayuda vive en un módulo de `apps/api/tests/` que se llama por lo que hace, 
 | Pedir la hora al sistema | Fuera del adaptador del reloj |
 | `now()` | En el SQL |
 | Importar un repositorio o el controlador de la base de datos | En una prueba de ruta (solo lo importa el módulo de constructores) |
-| `dependency_overrides`, `monkeypatch`, `unittest.mock`, `freeze_time` | Fuera del `conftest.py` raíz |
+| `dependency_overrides`, `monkeypatch`, `unittest.mock`, `freeze_time`, también como texto, y `getfixturevalue` | Fuera del `conftest.py` raíz |
 | Un `conftest.py` | Fuera de la raíz |

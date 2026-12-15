@@ -28,3 +28,4 @@ def test_forgets_the_cookie_as_secure_in_the_deployment(
     closed = client.delete("http://testserver/session")
 
     assert "secure" in closed.headers["set-cookie"].lower()
+    assert client.get("/session").status_code == 401

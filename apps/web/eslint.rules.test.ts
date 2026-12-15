@@ -406,3 +406,9 @@ it('lints with the web configuration in the check, even in a folder that brings 
     rmSync(folder, { recursive: true, force: true })
   }
 }, 60_000)
+
+it('leaves out the service worker that the build writes', async () => {
+  const ignored = await eslint.isPathIgnored('public/sw.js')
+
+  expect(ignored).toBe(true)
+})
