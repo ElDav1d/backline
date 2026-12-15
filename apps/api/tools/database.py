@@ -46,15 +46,20 @@ def drop_database(name: str) -> None:
         )
 
 
-def alembic_config(url: str) -> Config:
+def alembic_config(url: str, versions: Path | None = None) -> Config:
+    """With `versions`, the migrations of that folder instead of the API's, as
+    the tests of the rehearsal do."""
     config = Config(API_ROOT / "alembic.ini")
     config.attributes["database_url"] = url
+    if versions is not None:
+        config.set_main_option("path_separator", "os")
+        config.set_main_option("version_locations", str(versions))
     return config
 
 
-def upgrade(url: str) -> None:
-    command.upgrade(alembic_config(url), "head")
+def upgrade(url: str, to: str = "head", versions: Path | None = None) -> None:
+    command.upgrade(alembic_config(url, versions), to)
 
 
-def downgrade(url: str) -> None:
-    command.downgrade(alembic_config(url), "base")
+def downgrade(url: str, to: str = "base", versions: Path | None = None) -> None:
+    command.downgrade(alembic_config(url, versions), to)
