@@ -20,29 +20,27 @@ def test_returns_the_gig_sheet_with_what_its_organizer_may_do(
     read = client.get(f"/gig-sheets/{saved.gig_sheet.link}")
 
     assert read.status_code == 200
-    assert read.json() == {
-        "link": saved.gig_sheet.link,
-        "gig_date": "2030-02-01",
-        "bands": [{"id": saved.bands[0].id, "name": "Band A"}],
-        "pieces": [
-            {
-                "id": saved.pieces[0].id,
-                "name": "drum_kit",
-                "provided_by": None,
-                "band": None,
-                "decisions": [],
-            }
-        ],
-        "actions": [
-            "read_gig_sheet",
-            "edit_gig_sheet",
-            "edit_piece",
-            "set_who_provides",
-            "say_accepts_shared_or_brings_own",
-            "copy_gig_sheet",
-            "publish_wanted",
-        ],
-    }
+    assert read.json()["link"] == saved.gig_sheet.link
+    assert read.json()["gig_date"] == "2030-02-01"
+    assert read.json()["bands"] == [{"id": saved.bands[0].id, "name": "Band A"}]
+    assert read.json()["pieces"] == [
+        {
+            "id": saved.pieces[0].id,
+            "name": "drum_kit",
+            "provided_by": None,
+            "band": None,
+            "decisions": [],
+        }
+    ]
+    assert read.json()["actions"] == [
+        "read_gig_sheet",
+        "edit_gig_sheet",
+        "edit_piece",
+        "set_who_provides",
+        "say_accepts_shared_or_brings_own",
+        "copy_gig_sheet",
+        "publish_wanted",
+    ]
 
 
 def test_returns_what_whoever_has_only_the_link_may_do(client: TestClient) -> None:

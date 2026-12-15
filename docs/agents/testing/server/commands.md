@@ -6,14 +6,15 @@ Las pruebas necesitan el PostgreSQL de Docker. `pnpm check:api` lo levanta solo;
 
 | Qué | Comando | Desde |
 |---|---|---|
-| Todo: formato, lint, tipos, contrato, pruebas y ensayo de las migraciones | `pnpm check:api` | La raíz |
+| Todo: formato, lint, tipos, guardas, contrato, pruebas y ensayo de las migraciones | `pnpm check:api` | La raíz |
+| Las guardas de las pruebas y de las migraciones, una a una | `uv run python -m tools.system_time`, `tools.server_tests`, `tools.route_bodies` y `tools.migration_kinds` | `apps/api/` |
 | Todas las pruebas | `uv run pytest` | `apps/api/` |
 | Un solo fichero | `uv run pytest tests/routes/health/test_read_health.py` | `apps/api/` |
 | Las que coinciden con un nombre | `uv run pytest -k read_health` | `apps/api/` |
 | Las especificaciones ejecutables (`docs/agents/specs.md`) | `uv run pytest tests/specs` | `apps/api/` |
 | Regenerar el contrato guardado | `pnpm contract:api` | La raíz |
 | Comprobar que el contrato está al día | `uv run python -m tools.contract --check` | `apps/api/` |
-| Ensayar las migraciones de ida, de vuelta y otra vez de ida | `uv run python -m tools.migrations` | `apps/api/` |
+| Ensayar las migraciones: cada una de ida y de vuelta, comparando el esquema de antes con el de después, y luego la cadena entera | `uv run python -m tools.migrations` | `apps/api/` |
 | Crear una migración | `uv run alembic revision -m "create deal" --rev-id 0002`, con el número siguiente. Escribe a mano su ida y su vuelta | `apps/api/` |
 
 No inventes un comando ni una ruta de carpeta. Si hace falta uno y no está aquí, déjalo comentado en el ticket con `agent-stuck`.

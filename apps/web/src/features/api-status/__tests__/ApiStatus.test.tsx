@@ -42,3 +42,10 @@ it('shows the status saved on the device when the screen opens again without the
     expect(status).toHaveTextContent(/la api responde/i)
   })
 })
+
+it('links to the public page', () => {
+  render(<ApiStatusScreen />)
+
+  const link = screen.getByRole('link', { name: /ver la página pública/i })
+  expect(link).toHaveAttribute('href', '/ejemplo')
+})
