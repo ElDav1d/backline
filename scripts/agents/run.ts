@@ -13,6 +13,7 @@ import { join } from 'node:path'
 import { BOARD, moveCard } from '../../.claude/hooks/lib/board.ts'
 import { comment, count, review, toFix, type Findings } from './lib/review.ts'
 import { allRuns, mainRoot, readRun, writeRun, type Run } from './lib/runs.ts'
+import { config } from './lib/session.ts'
 import { sleep } from './lib/sleep.ts'
 
 // What `claude -p --output-format json` answers, as far as the record needs it.
@@ -30,7 +31,6 @@ interface Entry {
 
 const STUCK_LABEL = 'agent-stuck'
 const CI_POLLS = 120
-const CI_INTERVAL = 30_000
 
 function parse<T>(text: string): T | null {
   try {
@@ -62,16 +62,17 @@ function hookBlocks(sessionId: string): number | null {
     ).length
 }
 
-// Whether the checks of the branch's PR pass, waiting while they run. Null
-// when the session left no PR.
-function ciPassed(cwd: string, branch: string): boolean | null {
+// Whether the checks of the branch's PR pass, waiting while they run: «no
+// PR» when the session left none, and «unknown» when the checks do not end in
+// time or gh does not answer.
+function ciPassed(cwd: string, branch: string): boolean | 'no PR' | 'unknown' {
   for (let poll = 0; poll < CI_POLLS; poll++) {
     const result = spawnSync(
       'gh',
       ['pr', 'checks', branch, '--json', 'bucket'],
       { cwd, encoding: 'utf8' },
     )
-    if (/no pull requests? found/i.test(result.stderr ?? '')) return null
+    if (/no pull requests? found/i.test(result.stderr ?? '')) return 'no PR'
     const buckets = (
       parse<{ bucket: string }[]>(result.stdout ?? '') ?? []
     ).map(({ bucket }) => bucket)
@@ -79,9 +80,9 @@ function ciPassed(cwd: string, branch: string): boolean | null {
       return buckets.every(
         (bucket) => bucket === 'pass' || bucket === 'skipping',
       )
-    sleep(CI_INTERVAL)
+    sleep(config().pollSeconds * 1000)
   }
-  return null
+  return 'unknown'
 }
 
 function wentBackToDavid(cwd: string, ticket: number): boolean {
@@ -204,15 +205,32 @@ const reviewed =
 const findings = reviewed?.findings
 writeRun(file, {
   ...readRun(file),
-  ciGreenFirstTime: ci,
+  ciGreenFirstTime: typeof ci === 'boolean' ? ci : null,
   returned,
   ...(findings !== undefined && { review: findings }),
 })
 
+// A PR whose CI cannot be known goes to David, saying so, so that it does not
+// stay hidden in En curso.
+if (!returned && ci === 'unknown') {
+  spawnSync(
+    'gh',
+    [
+      'pr',
+      'comment',
+      run.branch,
+      '--body',
+      'No se sabe cómo acaba la CI de esta PR: no terminó a tiempo o `gh` no respondió. La PR pasa a David sin la revisión externa.',
+    ],
+    { cwd: run.worktree, stdio: 'inherit' },
+  )
+  moveCard(run.worktree, card, BOARD.inReview)
+}
+
 // A launch in red goes to David as it is, without a review, and so does one
 // whose agent cannot be resumed. A round only when it ends green: there is no
 // second review.
-if (!returned && ci !== null) {
+if (!returned && typeof ci === 'boolean') {
   const resumed =
     toFix(findings) &&
     !!reviewed?.comment &&

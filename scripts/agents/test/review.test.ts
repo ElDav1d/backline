@@ -297,6 +297,31 @@ describe('the card of the ticket on the board', () => {
     assert.deepEqual(repo.columns(), [BOARD.inProgress, BOARD.inProgress])
   })
 
+  it('moves a PR whose CI does not end in time to En revisión, saying so, without a review', () => {
+    const repo = repository({}, { pollSeconds: 0.001 })
+    repo.ticket(7, READY)
+    repo.checks(['pending'])
+
+    repo.launch('7')
+
+    assert.equal(repo.settled(7).ciGreenFirstTime, null)
+    assert.deepEqual(repo.reviews(), [])
+    assert.match(repo.comments()[0] ?? '', /No se sabe cómo acaba la CI/)
+    assert.equal(repo.columns().at(-1), BOARD.inReview)
+  })
+
+  it('leaves a launch that opened no PR in En curso, without a comment', () => {
+    const repo = repository()
+    repo.ticket(7, READY)
+    repo.checks(null)
+
+    repo.launch('7')
+
+    repo.settled(7)
+    assert.deepEqual(repo.comments(), [])
+    assert.equal(repo.columns().includes(BOARD.inReview), false)
+  })
+
   it('moves a launch whose CI failed to En revisión, as it is', () => {
     const repo = repository()
     repo.ticket(7, READY)

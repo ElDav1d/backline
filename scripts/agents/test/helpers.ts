@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import {
   environment,
@@ -174,7 +174,16 @@ function alive(pid: number | undefined): boolean {
   }
 }
 
-export function repository(variables: Record<string, string> = {}): Repository {
+// The launcher's settings, as `scripts/agents/config.json` has them unless a
+// test changes some.
+const CONFIG = JSON.parse(
+  readFileSync(join(SCRIPTS, 'config.json'), 'utf8'),
+) as Record<string, number>
+
+export function repository(
+  variables: Record<string, string> = {},
+  settings: Record<string, number> = {},
+): Repository {
   const root = workingCopy()
   const base = dirname(root)
   const fixtures = join(base, 'fixtures')
@@ -185,6 +194,7 @@ export function repository(variables: Record<string, string> = {}): Repository {
   write(fixtures, 'checks.json', JSON.stringify(['pass']))
   write(fixtures, 'pr.json', JSON.stringify(REVIEWED))
   write(fixtures, 'review.json', JSON.stringify(NOTHING_FOUND))
+  write(base, 'config.json', JSON.stringify({ ...CONFIG, ...settings }))
   const env = {
     ...environment(),
     PATH: `${join(base, 'bin')}:${process.env.PATH}`,
@@ -194,6 +204,7 @@ export function repository(variables: Record<string, string> = {}): Repository {
     CLAUDE_CALLS: calls('claude-calls'),
     REVIEW_CALLS: calls('review-calls'),
     REVIEW_GIT: calls('review-git'),
+    BACKLINE_AGENTS_CONFIG: join(base, 'config.json'),
     CLAUDE_CONFIG_DIR: join(base, 'claude-config'),
     ...variables,
   }
