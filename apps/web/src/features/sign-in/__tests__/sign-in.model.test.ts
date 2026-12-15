@@ -51,3 +51,14 @@ it.each(['/%09/example.test/', '/%0a/example.test/', '//example.test/'])(
     expect(target.origin).toBe(window.location.origin)
   },
 )
+
+it.each([
+  '/.//example.test/',
+  '/..//example.test/',
+  '/%2e%2e//example.test/',
+  'http://',
+])('does not leave this web nor break with %s', (requested) => {
+  const target = new URL(returnPathOf(requested), window.location.origin)
+  expect(target.origin).toBe(window.location.origin)
+  expect(returnPathOf(requested).startsWith('//')).toBe(false)
+})
