@@ -54,6 +54,8 @@ describe('the mutants of the permissions', () => {
     ['its matrix', 'specs/permissions.csv'],
     ['the tool that judges its mutants', 'apps/api/tools/mutants.py'],
     ['the accepted live mutants', 'apps/api/accepted_mutants.toml'],
+    ['a route test, which kills its mutants too', 'apps/api/tests/routes/deal/test_read_deal.py'],
+    ['another rule of the domain, which a route test of the permissions may call', 'apps/api/app/domain/deal.py'],
   ]
   for (const [description, path] of touching) {
     it(`run for a pull request that touches ${description}`, () => {
@@ -62,8 +64,7 @@ describe('the mutants of the permissions', () => {
   }
 
   const elsewhere: [description: string, path: string][] = [
-    ['another rule of the domain', 'apps/api/app/domain/deal.py'],
-    ['a route test', 'apps/api/tests/routes/deal/test_read_deal.py'],
+    ['a tool of the API that does not judge them', 'apps/api/tools/vocabulary.py'],
     ['another specification', 'specs/example.csv'],
     ['the web', 'apps/web/src/page.ts'],
   ]

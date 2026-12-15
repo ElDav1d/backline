@@ -103,10 +103,11 @@ Miden si las pruebas del dominio del servidor detectan un cambio en su código. 
 
 | Cuáles | Cuándo | Qué pasa si sobrevive uno nuevo | A mano |
 |---|---|---|---|
-| Los del módulo de permisos | En la PR que toca el módulo, sus pruebas, su matriz, la herramienta o la lista de aceptados, tras la comprobación de la API en verde | La PR falla | `pnpm mutants:permissions` |
+| Los del módulo de permisos | En la PR que toca el código de la API o sus pruebas, la matriz de los permisos, la herramienta o la lista de aceptados, tras la comprobación de la API en verde | La PR falla | `pnpm mutants:permissions` |
 | Los de todo el dominio, permisos incluidos | Cada noche, sobre `main` | Se abre un ticket con `ready-for-human`. No se deshace nada | `pnpm mutants:domain` |
 
-- **De noche corren también los de los permisos,** que cuestan segundos: así sale el que deja vivo una PR que no los tocaba, por ejemplo una que borra una prueba de ruta.
+- **De noche corren también los de los permisos,** que cuestan segundos: así sale el que deja vivo una PR que no los lanzaba.
+- **Una prueba de ruta también mata mutantes de los permisos.** Por eso los lanza la PR que toca cualquier prueba de la API, o su código, y no solo el módulo y sus pruebas.
 - **Qué rutas lanzan los de los permisos** lo dice `.github/scripts/parts.ts`.
 - **Corren contra las pruebas del dominio, las de ruta y las especificaciones,** no contra las de las herramientas. Una regla con un solo caso no tiene tabla unitaria, y a sus mutantes solo los matan sus pruebas de ruta (pregunta 67 del plan). Lo fija `[tool.mutmut]` en `apps/api/pyproject.toml`.
 - **Cómo elige mutmut 3.10 las pruebas de cada mutante:** primero lanza todas las pruebas una vez y apunta qué pruebas llaman a cada función. Después, a cada mutante le lanza solo las que llaman a su función. Un mutante de una función que ninguna prueba llama sale como «no tests», y cuenta como vivo.
