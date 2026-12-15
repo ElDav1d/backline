@@ -18,6 +18,9 @@ export interface Findings {
   details: number
 }
 
+// What the record keeps of a review: the findings, or why there are none.
+export type Outcome = Findings | 'no report' | 'no PR number'
+
 interface Report {
   report: string
   findings: { severity: string; where: string; what: string }[]
@@ -177,8 +180,8 @@ export function count(report: Report): Findings {
   }
 }
 
-export function toFix(findings: Findings | null | undefined): boolean {
-  return !!findings && findings.blocking + findings.mustFix > 0
+export function toFix(outcome: Outcome | undefined): boolean {
+  return typeof outcome === 'object' && outcome.blocking + outcome.mustFix > 0
 }
 
 // GitHub takes comments of up to this many characters.

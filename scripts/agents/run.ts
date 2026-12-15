@@ -11,7 +11,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { BOARD, moveCard } from '../../.claude/hooks/lib/board.ts'
-import { comment, count, review, toFix, type Findings } from './lib/review.ts'
+import { comment, count, review, toFix, type Outcome } from './lib/review.ts'
 import { allRuns, mainRoot, readRun, writeRun, type Run } from './lib/runs.ts'
 import { config } from './lib/session.ts'
 import { sleep } from './lib/sleep.ts'
@@ -115,12 +115,12 @@ function pullRequestNumber(run: Run): number | null {
 // Gives what it found and the id of the comment, or the comment itself when
 // GitHub did not take it.
 function externalReview(run: Run): {
-  findings: Findings | null
+  findings: Outcome
   comment?: string
   unposted?: string
 } {
   const pr = pullRequestNumber(run)
-  if (pr === null) return { findings: null }
+  if (pr === null) return { findings: 'no PR number' }
   const report = review(run, pr)
   // `gh pr comment` answers the address of the comment.
   const body = comment(report)
@@ -129,7 +129,7 @@ function externalReview(run: Run): {
     encoding: 'utf8',
   })
   process.stderr.write(posted.stderr ?? '')
-  const findings = report && count(report)
+  const findings = report ? count(report) : 'no report'
   if (posted.status !== 0) return { findings, unposted: body }
   return {
     findings,

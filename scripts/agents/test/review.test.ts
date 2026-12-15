@@ -236,9 +236,23 @@ describe('the report of the review', () => {
 
     repo.launch('7')
 
-    assert.equal(repo.settled(7).review, null)
+    assert.equal(repo.settled(7).review, 'no report')
     assert.match(repo.comments()[0] ?? '', /no ha dado informe/)
     assert.equal(existsSync(repo.reviews()[0]?.cwd ?? ''), false)
+    assert.equal(repo.columns().at(-1), BOARD.inReview)
+  })
+})
+
+describe('a PR whose number cannot be read', () => {
+  it('writes it down apart from a review without a report, and moves the card to En revisión', () => {
+    const repo = repository()
+    repo.ticket(7, READY)
+    repo.pullRequest(null)
+
+    repo.launch('7')
+
+    assert.equal(repo.settled(7).review, 'no PR number')
+    assert.deepEqual(repo.reviews(), [])
     assert.equal(repo.columns().at(-1), BOARD.inReview)
   })
 })
@@ -251,7 +265,7 @@ describe('the time of the review', () => {
 
     repo.launch('7')
 
-    assert.equal(repo.settled(7).review, null)
+    assert.equal(repo.settled(7).review, 'no report')
     assert.match(repo.comments()[0] ?? '', /no ha dado informe/)
     assert.equal(repo.sessions().length, 1)
   })

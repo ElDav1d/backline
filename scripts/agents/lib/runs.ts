@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { dirname, join } from 'node:path'
-import type { Findings } from './review.ts'
+import type { Outcome } from './review.ts'
 
 export interface Run {
   ticket: number
@@ -40,8 +40,9 @@ export interface Run {
   // Whether the ticket went back to David with `agent-stuck`.
   returned?: boolean
   // How many findings of each severity the external review of the launch
-  // found. Null when it gave no report; missing when there was none.
-  review?: Findings | null
+  // found, or why it found none: it gave no report, or the PR's number could
+  // not be read. Missing when there was no review.
+  review?: Outcome
   // The comment of the review, when GitHub did not take it.
   reviewReport?: string
 }

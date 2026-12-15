@@ -41,7 +41,7 @@ describe('the weekly summary of the record', () => {
       costUsd: 1.5,
       ciGreenFirstTime: true,
       returned: false,
-      review: null,
+      review: 'no report',
     })
     repo.record({
       ticket: 4,

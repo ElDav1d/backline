@@ -41,7 +41,9 @@ function findingsByTicket(runs: Run[]): string {
     .map((ticket) => {
       const reviews = runs
         .filter((run) => run.ticket === ticket)
-        .flatMap(({ review }) => (review ? [review] : []))
+        .flatMap(({ review }) =>
+          typeof review === 'object' ? [review] : [],
+        )
       if (reviews.length === 0) return `#${ticket}, sin revisión`
       const sum = (pick: (review: Findings) => number) =>
         reviews.reduce((total, review) => total + pick(review), 0)
