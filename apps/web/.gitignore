@@ -1,3 +1,6 @@
 .next/
 next-env.d.ts
 *.tsbuildinfo
+
+# The service worker, which `serwist build` writes after `next build`.
+public/sw.js
