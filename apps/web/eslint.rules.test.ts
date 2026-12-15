@@ -186,6 +186,47 @@ it('lets a view import the model, other views, the UI components and the texts',
   expect(broken).toEqual([])
 })
 
+it('lets a view import the files of the ui role of its journey', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/views/GigSheetView.tsx',
+    "import { PieceBadge } from '../ui/PieceBadge'\nexport { PieceBadge }\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
+it('lets a file of the ui role import the UI components and other files of its ui role', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/ui/PieceBadge.tsx',
+    "import { Button } from 'ui'\nimport { Dot } from './Dot'\nexport { Button, Dot }\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
+it('rejects a file of the ui role that imports the model, the data role, the screen or the views', async () => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/ui/PieceBadge.tsx',
+    "import { daysLeft } from '../model/deadline'\nimport { readGigSheet } from '../data/gig-sheet'\nimport { GigSheetScreen } from '..'\nimport { PieceRow } from '../views/PieceRow'\nexport { daysLeft, readGigSheet, GigSheetScreen, PieceRow }\n",
+  )
+
+  expect(broken).toEqual([
+    'backline/layers',
+    'backline/layers',
+    'backline/layers',
+    'backline/layers',
+  ])
+})
+
+it('rejects a journey that imports the ui role of another, unless through its index', async () => {
+  const broken = await rulesBroken(
+    'src/features/deal/DealScreen.tsx',
+    "import { PieceBadge } from '@/features/gig-sheet/ui/PieceBadge'\nimport { GigSheetScreen } from '@/features/gig-sheet'\nexport { PieceBadge, GigSheetScreen }\n",
+  )
+
+  expect(broken).toEqual(['backline/layers'])
+})
+
 it('lets the model import only itself and the types of the API', async () => {
   const broken = await rulesBroken(
     'src/features/gig-sheet/model/gig-sheet.ts',
