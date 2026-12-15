@@ -112,23 +112,27 @@ function pullRequestNumber(run: Run): number | null {
 }
 
 // Reviews the PR and leaves the report in it, also when it finds nothing.
-// Gives what it found and the id of the comment.
+// Gives what it found and the id of the comment, or the comment itself when
+// GitHub did not take it.
 function externalReview(run: Run): {
   findings: Findings | null
   comment?: string
+  unposted?: string
 } {
   const pr = pullRequestNumber(run)
   if (pr === null) return { findings: null }
   const report = review(run, pr)
   // `gh pr comment` answers the address of the comment.
-  const posted = spawnSync(
-    'gh',
-    ['pr', 'comment', String(pr), '--body', comment(report)],
-    { cwd: run.worktree, encoding: 'utf8' },
-  )
+  const body = comment(report)
+  const posted = spawnSync('gh', ['pr', 'comment', String(pr), '--body', body], {
+    cwd: run.worktree,
+    encoding: 'utf8',
+  })
   process.stderr.write(posted.stderr ?? '')
+  const findings = report && count(report)
+  if (posted.status !== 0) return { findings, unposted: body }
   return {
-    findings: report && count(report),
+    findings,
     comment: posted.stdout?.match(/#issuecomment-(\d+)/)?.[1],
   }
 }
@@ -208,6 +212,7 @@ writeRun(file, {
   ciGreenFirstTime: typeof ci === 'boolean' ? ci : null,
   returned,
   ...(findings !== undefined && { review: findings }),
+  ...(reviewed?.unposted && { reviewReport: reviewed.unposted }),
 })
 
 // A PR whose CI cannot be known goes to David, saying so, so that it does not
@@ -228,7 +233,7 @@ if (!returned && ci === 'unknown') {
 }
 
 // A launch in red goes to David as it is, without a review, and so does one
-// whose agent cannot be resumed. A round only when it ends green: there is no
+// whose agent cannot be resumed, or whose report is only in the record. A round only when it ends green: there is no
 // second review.
 if (!returned && typeof ci === 'boolean') {
   const resumed =

@@ -42,6 +42,8 @@ export interface Run {
   // How many findings of each severity the external review of the launch
   // found. Null when it gave no report; missing when there was none.
   review?: Findings | null
+  // The comment of the review, when GitHub did not take it.
+  reviewReport?: string
 }
 
 // The main working copy, seen from any of its worktrees.

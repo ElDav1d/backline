@@ -174,19 +174,25 @@ export function toFix(findings: Findings | null | undefined): boolean {
   return !!findings && findings.blocking + findings.mustFix > 0
 }
 
+// GitHub takes comments of up to this many characters.
+const COMMENT_LIMIT = 65_536
+const CUT = '\n\n*El informe pasa del límite de GitHub para un comentario y se ha recortado aquí.*'
+
 // The comment that leaves the report in the PR. It is also what a resumed
 // agent reads as its task, so it says what it fixes and what it leaves alone.
+// A report too long for GitHub is cut, saying so, and the rest stays whole.
 export function comment(report: Report | null): string {
   const title = '## Revisión externa'
   if (!report)
     return `${title}\n\nLa revisión externa no ha dado informe. La PR pasa a David sin ella.\n`
   const findings = count(report)
   const { blocking, mustFix, details } = findings
-  return `${title}
+  const head = `${title}
 
 Una sesión nueva, sin la conversación del agente, ha revisado esta PR antes de que llegue a David: ${blocking} bloqueantes, ${mustFix} que hay que arreglar y ${details} detalles.
 
-${report.report.trim()}
+`
+  const tail = `
 
 ---
 
@@ -196,4 +202,7 @@ ${
     : 'No hay nada que arreglar antes de David. Los detalles, si los hay, quedan para él.'
 }
 `
+  const body = report.report.trim()
+  const room = COMMENT_LIMIT - head.length - tail.length
+  return `${head}${body.length <= room ? body : `${body.slice(0, room - CUT.length)}${CUT}`}${tail}`
 }

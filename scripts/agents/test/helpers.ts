@@ -121,6 +121,7 @@ if (args[0] === 'issue' && args[1] === 'view') {
   if (buckets === null) { console.error('no pull requests found for branch'); process.exit(1) }
   console.log(JSON.stringify(buckets.map((bucket) => ({ bucket }))))
 } else if (args[0] === 'pr' && args[1] === 'comment') {
+  if (process.env.COMMENT_FAILS) { console.error('HTTP 502'); process.exit(1) }
   console.log('https://github.com/ElDav1d/backline/pull/' + args[2] + '#issuecomment-123')
 } else if (args[0] === 'pr' && args[1] === 'view') {
   const pr = fixture('pr.json')
@@ -136,7 +137,7 @@ if (reviewing) {
   const git = (...args) => require('node:child_process').execFileSync('git', args, { encoding: 'utf8' }).trim()
   fs.appendFileSync(process.env.REVIEW_GIT, JSON.stringify({ head: git('rev-parse', 'HEAD'), branch: git('branch', '--show-current') }) + '\\n')
   const review = JSON.parse(fs.readFileSync(process.env.FIXTURES + '/review.json', 'utf8'))
-  console.log(JSON.stringify({ type: 'result', session_id: 'review-1', total_cost_usd: 2, ...(review && { structured_output: review }) }))
+  fs.writeSync(1, JSON.stringify({ type: 'result', session_id: 'review-1', total_cost_usd: 2, ...(review && { structured_output: review }) }) + '\\n')
   process.exit(0)
 }
 const projects = process.env.CLAUDE_CONFIG_DIR + '/projects/some-project'

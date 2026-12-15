@@ -203,6 +203,32 @@ describe('the report of the review', () => {
     )
   })
 
+  it('cuts a report too long for GitHub, saying so, and keeps what the agent has to do', () => {
+    const repo = repository()
+    repo.ticket(7, READY)
+    repo.review({ report: 'a'.repeat(70_000), findings: [finding('detalle')] })
+
+    repo.launch('7')
+
+    repo.settled(7)
+    const [comment = ''] = repo.comments()
+    assert.equal(comment.length <= 65_536, true, String(comment.length))
+    assert.match(comment, /pasa del límite de GitHub/)
+    assert.match(comment, /No hay nada que arreglar antes de David/)
+  })
+
+  it('keeps the report in the record when the comment cannot be left, and hands the PR to David without resuming', () => {
+    const repo = repository({ COMMENT_FAILS: '1' })
+    repo.ticket(7, READY)
+    repo.review({ report: 'Un fallo serio.', findings: [finding('bloqueante')] })
+
+    repo.launch('7')
+
+    assert.match(repo.settled(7).reviewReport ?? '', /Un fallo serio\./)
+    assert.equal(repo.sessions().length, 1)
+    assert.equal(repo.columns().at(-1), BOARD.inReview)
+  })
+
   it('says so in the PR when the review gives no report', () => {
     const repo = repository()
     repo.ticket(7, READY)
