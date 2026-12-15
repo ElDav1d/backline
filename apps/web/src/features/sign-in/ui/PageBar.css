@@ -64,13 +64,9 @@
   background: var(--color-surface);
 }
 
-/* Two actions share the row in equal parts, the secondary on the left. When
-   one does not fit, the rows are stacked upside down so that the main action,
-   which comes second, ends up on top. */
+/* The action fills the bar. */
 .page-bar-bottom__actions {
   display: flex;
-  flex-flow: row wrap-reverse;
-  gap: var(--space-bar-gap);
 }
 
 .page-bar-bottom__actions > * {
@@ -91,10 +87,6 @@
   .page-bar-bottom {
     position: static;
     border-top: 0;
-  }
-
-  .page-bar-bottom__actions {
-    flex-wrap: wrap;
   }
 
   .page-bar-bottom__actions > * {

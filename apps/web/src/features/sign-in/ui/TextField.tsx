@@ -8,10 +8,9 @@ interface TextFieldProps {
   onChange: (value: string) => void
   error?: string
   placeholder?: string
-  type?: 'text' | 'email'
+  type?: 'email'
   autoComplete?: string
   ref?: Ref<HTMLInputElement>
-  name?: string
 }
 
 // The pictogram of contract-photo/pictograms/cross.svg. It takes the colour of
@@ -40,10 +39,9 @@ export function TextField({
   onChange,
   error,
   placeholder,
-  type = 'text',
+  type,
   autoComplete,
   ref,
-  name,
 }: TextFieldProps) {
   const id = useId()
   const messageId = `${id}-message`
@@ -57,9 +55,8 @@ export function TextField({
       <input
         ref={ref}
         id={id}
-        name={name}
         className="text-field__box"
-        type={isCode ? 'text' : type}
+        type={isCode ? 'text' : (type ?? 'text')}
         inputMode={isCode ? 'numeric' : undefined}
         autoComplete={isCode ? 'one-time-code' : autoComplete}
         placeholder={placeholder}

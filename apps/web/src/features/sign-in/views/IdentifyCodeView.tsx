@@ -91,12 +91,7 @@ export function IdentifyCodeView({
             </Button>
           </PageBarBottom>
           <div className="sign-in-secondary">
-            <Button
-              variant="secondary"
-              onPress={onSendAnother}
-              waiting={false}
-              waitingLabel={texts.signIn.code.sendAnother}
-            >
+            <Button variant="secondary" onPress={onSendAnother}>
               {texts.signIn.code.sendAnother}
             </Button>
           </div>

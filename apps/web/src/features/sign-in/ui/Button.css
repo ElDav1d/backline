@@ -19,10 +19,8 @@
   color: var(--color-surface);
 }
 
-/* `data-pressed` only exists for the stories, which cannot hold `:active`. */
-/* Pressed and waiting look the same in both variants. */
+/* Pressed, and the primary one waiting, look the same. */
 .button:active,
-.button[data-pressed],
 .button[aria-disabled='true'] {
   background: var(--color-ink);
   color: var(--color-surface);
@@ -31,7 +29,6 @@
 /* The pressed frame, inside the box, with a border so that it also shows in
    the high contrast mode of the system. */
 .button:active::after,
-.button[data-pressed]::after,
 .button[aria-disabled='true']::after {
   content: '';
   position: absolute;

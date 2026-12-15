@@ -1,27 +1,35 @@
 import './Button.css'
 
-interface ButtonProps {
-  variant: 'primary' | 'secondary'
+type ButtonProps = {
   type?: 'button' | 'submit'
   onPress?: () => void
-  waiting?: boolean
-  waitingLabel: string
   children: string
-}
+} & (
+  | { variant: 'primary'; waiting: boolean; waitingLabel: string }
+  | { variant: 'secondary' }
+)
 
-export function Button({
-  variant,
-  type = 'button',
-  onPress,
-  waiting = false,
-  waitingLabel,
-  children,
-}: ButtonProps) {
+export function Button(props: ButtonProps) {
+  const { type = 'button', onPress, children } = props
+  if (props.variant === 'secondary') {
+    return (
+      <button
+        type={type}
+        className="button button--secondary"
+        onClick={() => {
+          onPress?.()
+        }}
+      >
+        {children}
+      </button>
+    )
+  }
+  const { waiting, waitingLabel } = props
   return (
     <>
       <button
         type={type}
-        className={`button button--${variant}`}
+        className="button button--primary"
         // `aria-disabled` keeps the focus on the button; it does not stop the
         // click, so the handler does.
         aria-disabled={waiting ? 'true' : undefined}
