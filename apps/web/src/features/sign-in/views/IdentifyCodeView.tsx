@@ -49,7 +49,7 @@ export function IdentifyCodeView({
       ? texts.signIn.slow
       : undefined
   return (
-    <>
+    <div className="sign-in-screen">
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop
         title={texts.signIn.code.title}
@@ -109,6 +109,6 @@ export function IdentifyCodeView({
           </Button>
         </PageBarBottom>
       </form>
-    </>
+    </div>
   )
 }

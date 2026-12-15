@@ -31,7 +31,7 @@ export function IdentifyLinkView({
   failedRef,
 }: IdentifyLinkViewProps) {
   return (
-    <>
+    <div className="sign-in-screen">
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop
         title={
@@ -77,6 +77,6 @@ export function IdentifyLinkView({
           </PageBarBottom>
         </form>
       )}
-    </>
+    </div>
   )
 }

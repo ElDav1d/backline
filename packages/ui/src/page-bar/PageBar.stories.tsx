@@ -33,10 +33,9 @@ export const TopNoBack: Story = {
   },
 }
 
-// A `transform` makes the fixed bar anchor to this box instead of the window,
-// so that in the story it does not cover the rest of the page.
+// The bar sticks to the bottom of the box that holds it.
 const Frame = ({ children }: { children: React.ReactNode }) => (
-  <div style={{ transform: 'translate(0)', height: '8rem' }}>{children}</div>
+  <div style={{ height: '8rem' }}>{children}</div>
 )
 
 export const BottomOneAction: Story = {

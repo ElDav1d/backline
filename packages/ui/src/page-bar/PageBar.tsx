@@ -47,9 +47,9 @@ export function PageBarTop({ title, titleRef, back }: PageBarTopProps) {
   )
 }
 
-// Under 1024px it is fixed to the bottom of the window and covers what is
-// under it: the screen that uses it must set `scroll-padding-bottom` to its
-// height, so that it never hides the element that has the focus.
+// Under 1024px it sticks to the bottom of the window, after the whole content
+// of the screen, so it covers nothing at any width or text size. The screen
+// that uses it is a column at least as tall as the window.
 export function PageBarBottom({ children }: PageBarBottomProps) {
   return (
     <div className="page-bar-bottom">

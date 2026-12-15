@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn } from 'storybook/test'
+import { expect, fn } from 'storybook/test'
+import { page } from 'vitest/browser'
 import { texts } from '@/shared/texts/es'
 import { IdentifyCodeView } from './IdentifyCodeView'
 
@@ -43,3 +44,44 @@ export const Expired: Story = {
 export const Waiting: Story = { args: { code: '482015', waiting: true } }
 
 export const Resent: Story = { args: { resent: true } }
+
+// The sample of 320 px with the text at 200 %: the bar at the bottom
+// covers nothing, and everything can be reached with the keyboard.
+export const Sample320: Story = {
+  args: { code: '482015', error: texts.signIn.code.wrong },
+  play: async ({ canvas, userEvent }) => {
+    await page.viewport(320, 568)
+    document.documentElement.style.fontSize = '200%'
+    try {
+      const last = canvas.getByRole('button', {
+        name: texts.signIn.code.sendAnother,
+      })
+      const enter = canvas.getByRole('button', {
+        name: texts.signIn.code.enter,
+      })
+      window.scrollTo(0, document.documentElement.scrollHeight)
+
+      const barTop = enter
+        .closest('.page-bar-bottom')
+        ?.getBoundingClientRect().top
+      await expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        barTop ?? 0,
+      )
+
+      // Every stop of the keyboard is above the bar, but the bar's own.
+      const bar = barTop ?? 0
+      for (let stops = 0; stops < 10; stops++) {
+        await userEvent.tab()
+        const focused = document.activeElement
+        if (focused === enter) break
+        await expect(
+          focused?.getBoundingClientRect().bottom,
+        ).toBeLessThanOrEqual(bar)
+      }
+      await expect(enter).toHaveFocus()
+    } finally {
+      document.documentElement.style.fontSize = ''
+      await page.viewport(414, 896)
+    }
+  },
+}

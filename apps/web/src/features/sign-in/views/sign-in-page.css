@@ -1,10 +1,22 @@
 /* The column of the three identify screens. Under the desktop breakpoint it
    takes the whole width; from there it is size.column, centred. The breakpoint
    is written as a number: a media query cannot read a property. */
+.sign-in-screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* The form is only the owner of the submit: its body and its bar are laid out
+   by the screen, so that the bar, which sticks to the bottom of the window,
+   always comes after the whole body. */
+.sign-in-screen > form {
+  display: contents;
+}
+
 .sign-in-body {
+  flex: 1;
   padding: var(--space-page-gap) var(--space-page-inline) 0;
-  /* Room for the bar fixed at the bottom, so that it never covers the focus. */
-  scroll-padding-bottom: calc(var(--size-control) + 2 * var(--space-bar-block));
 }
 
 /* The space between blocks goes after each block that has something in it, not

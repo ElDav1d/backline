@@ -1,7 +1,16 @@
 @import 'ui/tokens.css';
 @import 'ui/fonts.css';
 
+/* The body is at least as tall as the window, as a column: a screen that stretches
+   (`flex: 1`) leaves its bottom bar at the bottom even with little content. */
+html {
+  block-size: 100%;
+}
+
 body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
   margin: 0;
   background: var(--color-surface);
   color: var(--color-ink);
