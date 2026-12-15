@@ -216,6 +216,11 @@ describe('before a push, the folder it runs in', () => {
       () => `cd ${onBranch} || exit 1; git push`,
     ],
     [
+      'after a cd on the left of 2>&1 into a copy on a branch',
+      () => onMain,
+      () => `cd ${onBranch} 2>&1 && git push`,
+    ],
+    [
       'with -C to a copy on a branch',
       () => onMain,
       () => `git -C ${onBranch} push`,
@@ -245,6 +250,16 @@ describe('before a push, the folder it runs in', () => {
       'after a cd on the left of || into a copy on main',
       () => onBranch,
       () => `cd ${onMain} || exit 1; git push`,
+    ],
+    [
+      'after a cd with 2>&1 into a copy on main',
+      () => onBranch,
+      () => `cd ${onMain} 2>&1 && git push`,
+    ],
+    [
+      'with a 2>&1 after the remote',
+      () => onMain,
+      () => 'git push origin 2>&1',
     ],
     ['with -C to a copy on main', () => onBranch, () => `git -C ${onMain} push`],
     ['with no cd', () => onMain, () => 'git push'],

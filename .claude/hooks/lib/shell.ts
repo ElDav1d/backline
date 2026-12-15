@@ -55,6 +55,12 @@ export function parseCommands(source: string): Step[] {
     return { delimiter, stripTabs }
   }
 
+  // The `&` of `2>&1`, `>&2` or `&>`: part of a redirection, not a background job.
+  function isRedirectionAmpersand(index: number): boolean {
+    if (at(index) !== '&' || at(index + 1) === '&') return false
+    return at(index + 1) === '>' || '<>'.includes(at(index - 1) || ' ')
+  }
+
   function parseList(closing: Closing, inherited: Command[]): void {
     const earlier = [...inherited]
     let conditional = false
@@ -147,6 +153,9 @@ export function parseCommands(source: string): Step[] {
         i++
         endCommand('(')
         nested(')')
+      } else if (isRedirectionAmpersand(i)) {
+        add(char)
+        i++
       } else {
         const separator = SEPARATORS.find((text) => source.startsWith(text, i))
         if (separator) {

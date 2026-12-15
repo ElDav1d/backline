@@ -38,6 +38,8 @@ const PUSH_OPTIONS_WITH_VALUE = [
   '--receive-pack',
   '--exec',
 ]
+// A word that is a redirection, such as `2>&1` or `&>`, not an argument.
+const REDIRECTION = /^(\d*|&)[<>]/
 const COMMIT_SHORT_OPTIONS_WITH_VALUE = 'mFCcuSt'
 
 export function isSecretPath(path: string): boolean {
@@ -199,6 +201,7 @@ function pushRefusal(
     if (/^--force/.test(arg) || arg === '--mirror') return forced
     if (/^-[A-Za-z]+$/.test(arg) && arg.includes('f')) return forced
     if (['--all', '--branches'].includes(arg)) return toMain
+    if (REDIRECTION.test(arg)) continue
     if (!arg.startsWith('-')) positional.push(arg)
   }
   const refspecs = positional.slice(1)
