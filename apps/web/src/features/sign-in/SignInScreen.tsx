@@ -1,7 +1,6 @@
 'use client'
 
 import { useSearchParams } from 'next/navigation'
-import { texts } from '@/shared/texts/es'
 import { IdentifyScreen } from './IdentifyScreen'
 import { LinkScreen } from './LinkScreen'
 import { returnPathOf } from './model/sign-in'
@@ -15,13 +14,6 @@ export function SignInScreen() {
   if (token !== null) return <LinkScreen token={token} />
   const requested = params.get('volver')
   const path = requested === null ? null : returnPathOf(requested)
-  const name = params.get('de')
-  const from =
-    path === null
-      ? null
-      : {
-          path,
-          name: name === null || name === '' ? texts.signIn.backToWhere : name,
-        }
+  const from = path === null ? null : { path }
   return <IdentifyScreen from={from} />
 }

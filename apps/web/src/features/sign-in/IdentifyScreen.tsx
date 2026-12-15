@@ -12,8 +12,8 @@ import { IdentifyCodeView } from './views/IdentifyCodeView'
 import { IdentifyEmailView } from './views/IdentifyEmailView'
 
 interface IdentifyScreenProps {
-  // Where the person was, if they come from a task: its address and its name.
-  from: { path: string; name: string } | null
+  // Where the person was, if they come from a task: its address.
+  from: { path: string } | null
 }
 
 export function IdentifyScreen({ from }: IdentifyScreenProps) {
@@ -69,7 +69,11 @@ function EmailStep({
 
   return (
     <IdentifyEmailView
-      back={from === null ? null : { href: from.path, name: from.name }}
+      back={
+        from === null
+          ? null
+          : { href: from.path, name: texts.signIn.backToWhere }
+      }
       email={email}
       onEmailChange={setEmail}
       onSend={() => void send()}
@@ -153,7 +157,6 @@ function CodeStep({
   const askAgain = new URLSearchParams()
   if (from !== null) {
     askAgain.set('volver', from.path)
-    askAgain.set('de', from.name)
   }
   const query = askAgain.toString()
   return (

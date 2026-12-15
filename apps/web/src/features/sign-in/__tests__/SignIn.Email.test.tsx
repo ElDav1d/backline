@@ -157,6 +157,17 @@ it('offers to go back to what the person was doing', async () => {
   )
   render(<SignInScreen />)
 
-  const back = await screen.findByRole('link', { name: 'Crear la hoja' })
+  const back = await screen.findByRole('link', { name: 'Volver' })
   expect(back).toHaveAttribute('href', '/hojas/nueva')
+})
+
+it('does not write in the screen the name an address brings', async () => {
+  navigation.searchParams = new URLSearchParams(
+    'volver=/hojas/nueva&de=Pulsa aquí para cobrar',
+  )
+  render(<SignInScreen />)
+
+  await screen.findByRole('link', { name: 'Volver' })
+  const invented = screen.queryByText(/pulsa aquí para cobrar/i)
+  expect(invented).not.toBeInTheDocument()
 })
