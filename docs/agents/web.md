@@ -48,8 +48,6 @@ La regla de importación, que comprueba la CI:
 - El modelo no importa a nadie.
 - Un recorrido solo importa de otro a través de su índice. Vale también para llegar al `ui/` de otro recorrido: una segunda pantalla lo usa así antes de que suba al paquete.
 
-La regla de importación del `ui/` todavía no la comprueba la CI: llega con el #186 (E17).
-
 Los papeles aparecen cuando hacen falta: una pantalla sin datos no tiene papel de datos. La regla de importación vale siempre.
 
 ## Dónde va cada cosa
