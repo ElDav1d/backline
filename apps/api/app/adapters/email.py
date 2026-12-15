@@ -35,16 +35,12 @@ class SmtpMailer:
 
 
 class LogMailer:
-    """Locally, without a provider: sends nothing and writes the whole email,
-    with its code and its link, in the log that uvicorn shows."""
+    """Locally, without a provider: sends nothing and writes the body, with its
+    code and its link, in the log that uvicorn shows. Not the address: a log
+    keeps no one's email (docs/agents/server.md)."""
 
     def send(self, email: Email) -> None:
-        logger.info(
-            "Email not sent (MAIL_TO_LOG). To: %s. Subject: %s.\n%s",
-            email.to,
-            email.subject,
-            email.body,
-        )
+        logger.info("Email not sent (MAIL_TO_LOG).\n%s", email.body)
 
 
 class Outbox:

@@ -35,7 +35,7 @@ def mail_environment(
                 os.environ[name] = value
 
 
-def test_log_mailer_writes_the_whole_email_in_the_log(
+def test_log_mailer_writes_the_code_and_the_link_but_not_the_address(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     email = Email(
@@ -47,8 +47,7 @@ def test_log_mailer_writes_the_whole_email_in_the_log(
     with caplog.at_level("INFO", logger="uvicorn.error"):
         LogMailer().send(email)
 
-    assert "a@example.test" in caplog.text
-    assert "Your code" in caplog.text
+    assert "a@example.test" not in caplog.text
     assert "Code 123456 or http://localhost:3000/link/abc" in caplog.text
 
 
