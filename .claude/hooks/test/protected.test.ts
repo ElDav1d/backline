@@ -19,6 +19,7 @@ const CLOSED = JSON.stringify({ open: false })
 const LINT_CONFIG = 'apps/web/eslint.config.js'
 const SPECIFICATION = 'specs/permissions.csv'
 const MIGRATION_STEPS = 'apps/api/tools/database.py'
+const MIGRATION_SETUP = ['apps/api/migrations/env.py', 'apps/api/alembic.ini']
 const ON_MAIN = { [LINT_CONFIG]: '', [SPECIFICATION]: '', [SWITCH]: OPEN }
 const GRANTED: SessionKind = { ...BACKGROUND, BACKLINE_GUARDS: '1' }
 
@@ -70,6 +71,17 @@ describe('before a session writes a file', () => {
     assert.equal(result.status, 2)
     assert.match(result.stderr, /las pruebas/)
   })
+
+  for (const setup of MIGRATION_SETUP) {
+    it(`refuses a background session that edits ${setup}, which the migrations rehearsal reads`, () => {
+      const copy = workingCopy({ ...ON_MAIN, [setup]: '' })
+
+      const result = attemptToWrite(copy, setup, BACKGROUND, 'Edit')
+
+      assert.equal(result.status, 2)
+      assert.match(result.stderr, /las pruebas/)
+    })
+  }
 
   it('lets a background session write everything else', () => {
     const result = attemptToWrite(root, 'apps/web/src/page.ts', BACKGROUND)
