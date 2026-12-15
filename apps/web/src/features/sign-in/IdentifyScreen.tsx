@@ -119,21 +119,16 @@ function CodeStep({
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [resent, setResent] = useState(false)
-  const [failed, setFailed] = useState(false)
   const [attempts, setAttempts] = useState(0)
-  const [failures, setFailures] = useState(0)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const codeRef = useRef<HTMLInputElement>(null)
-  const failedRef = useRef<HTMLDivElement>(null)
   useFocusOnMount(titleRef)
   useFocusWhen(codeRef, attempts)
-  useFocusWhen(failedRef, failures)
   const slow = useSlowWait(confirm.isPending || another.isPending)
 
   async function enter() {
     if (confirm.isPending) return
     setResent(false)
-    setFailed(false)
     setError(null)
     const outcome = await confirm.mutateAsync({ email, code })
     if (outcome.ok) {
@@ -150,23 +145,15 @@ function CodeStep({
     ) {
       setError(texts.signIn.code.expired)
       setAttempts((count) => count + 1)
-    } else {
-      setFailed(true)
-      setFailures((count) => count + 1)
     }
   }
 
   async function sendAnother() {
     if (another.isPending) return
     setResent(false)
-    setFailed(false)
     setError(null)
     const outcome = await another.mutateAsync(email)
-    if (!outcome.ok) {
-      setFailed(true)
-      setFailures((count) => count + 1)
-      return
-    }
+    if (!outcome.ok) return
     setCode('')
     setResent(true)
   }
@@ -193,10 +180,8 @@ function CodeStep({
       waiting={confirm.isPending}
       slow={slow}
       resent={resent}
-      failed={failed}
       titleRef={titleRef}
       codeRef={codeRef}
-      failedRef={failedRef}
     />
   )
 }

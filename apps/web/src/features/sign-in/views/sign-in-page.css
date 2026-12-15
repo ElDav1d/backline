@@ -65,3 +65,43 @@
     margin-inline: auto;
   }
 }
+
+/* The main action comes first in the page, and so for the keyboard; on a
+   narrow screen the secondary one is seen first, under the field, and the
+   main one in the bar at the bottom. */
+.sign-in-foot {
+  display: contents;
+}
+
+.sign-in-secondary {
+  order: 1;
+  padding: 0 var(--space-page-inline) var(--space-page-gap);
+}
+
+.sign-in-foot > .page-bar-bottom {
+  order: 2;
+}
+
+@media (width >= 1024px) {
+  .sign-in-foot {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--size-column);
+    margin-inline: auto;
+  }
+
+  .sign-in-secondary {
+    order: 0;
+    padding: var(--space-bar-block) 0;
+  }
+
+  .sign-in-foot > .page-bar-bottom {
+    order: 0;
+    flex: none;
+    width: auto;
+    max-width: none;
+    margin-inline: 0;
+  }
+}

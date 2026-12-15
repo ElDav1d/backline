@@ -15,9 +15,7 @@ interface IdentifyLinkViewProps {
   waiting: boolean
   slow: boolean
   expired: boolean
-  failed: boolean
   titleRef: Ref<HTMLHeadingElement>
-  failedRef: Ref<HTMLDivElement>
 }
 
 export function IdentifyLinkView({
@@ -26,9 +24,7 @@ export function IdentifyLinkView({
   waiting,
   slow,
   expired,
-  failed,
   titleRef,
-  failedRef,
 }: IdentifyLinkViewProps) {
   return (
     <div className="sign-in-screen">
@@ -43,11 +39,6 @@ export function IdentifyLinkView({
         <Notice kind="info" pictogram={<ClockPictogram />}>
           {slow ? texts.signIn.slow : undefined}
         </Notice>
-        <div className="sign-in-notice" ref={failedRef} tabIndex={-1}>
-          <Notice kind="error">
-            {failed ? texts.signIn.link.couldNotCheck : undefined}
-          </Notice>
-        </div>
         <Notice kind="tension" pictogram={<ClockPictogram />}>
           {expired ? texts.signIn.link.expired : undefined}
         </Notice>

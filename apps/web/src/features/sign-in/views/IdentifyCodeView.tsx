@@ -21,10 +21,8 @@ interface IdentifyCodeViewProps {
   waiting: boolean
   slow: boolean
   resent: boolean
-  failed: boolean
   titleRef: Ref<HTMLHeadingElement>
   codeRef: Ref<HTMLInputElement>
-  failedRef: Ref<HTMLDivElement>
 }
 
 export function IdentifyCodeView({
@@ -38,10 +36,8 @@ export function IdentifyCodeView({
   waiting,
   slow,
   resent,
-  failed,
   titleRef,
   codeRef,
-  failedRef,
 }: IdentifyCodeViewProps) {
   const note = resent
     ? texts.signIn.code.resent
@@ -67,11 +63,6 @@ export function IdentifyCodeView({
           <Notice kind="info" pictogram={<ClockPictogram />}>
             {note}
           </Notice>
-          <div className="sign-in-notice" ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">
-              {failed ? texts.signIn.code.couldNotCheck : undefined}
-            </Notice>
-          </div>
           <div className="sign-in-text">
             <p>{texts.signIn.code.sentTo}</p>
             <p>
@@ -87,7 +78,19 @@ export function IdentifyCodeView({
             error={error ?? undefined}
             ref={codeRef}
           />
-          <div className="sign-in-actions">
+        </div>
+        <div className="sign-in-foot">
+          <PageBarBottom>
+            <Button
+              variant="primary"
+              type="submit"
+              waiting={waiting}
+              waitingLabel={texts.signIn.code.entering}
+            >
+              {texts.signIn.code.enter}
+            </Button>
+          </PageBarBottom>
+          <div className="sign-in-secondary">
             <Button
               variant="secondary"
               onPress={onSendAnother}
@@ -98,16 +101,6 @@ export function IdentifyCodeView({
             </Button>
           </div>
         </div>
-        <PageBarBottom>
-          <Button
-            variant="primary"
-            type="submit"
-            waiting={waiting}
-            waitingLabel={texts.signIn.code.entering}
-          >
-            {texts.signIn.code.enter}
-          </Button>
-        </PageBarBottom>
       </form>
     </div>
   )

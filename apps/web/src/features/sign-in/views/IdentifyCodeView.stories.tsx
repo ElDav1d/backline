@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn } from 'storybook/test'
-import { page } from 'vitest/browser'
 import { texts } from '@/shared/texts/es'
 import { IdentifyCodeView } from './IdentifyCodeView'
 
@@ -17,10 +16,8 @@ const meta = {
     waiting: false,
     slow: false,
     resent: false,
-    failed: false,
     titleRef: { current: null },
     codeRef: { current: null },
-    failedRef: { current: null },
   },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof IdentifyCodeView>
@@ -49,8 +46,19 @@ export const Resent: Story = { args: { resent: true } }
 // covers nothing, and everything can be reached with the keyboard.
 export const Sample320: Story = {
   args: { code: '482015', error: texts.signIn.code.wrong },
+  parameters: {
+    viewport: {
+      options: {
+        narrow: {
+          name: '320 px',
+          styles: { width: '320px', height: '568px' },
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: 'narrow' } },
   play: async ({ canvas, userEvent }) => {
-    await page.viewport(320, 568)
+    await expect(window.innerWidth).toBe(320)
     document.documentElement.style.fontSize = '200%'
     try {
       const last = canvas.getByRole('button', {
@@ -81,7 +89,6 @@ export const Sample320: Story = {
       await expect(enter).toHaveFocus()
     } finally {
       document.documentElement.style.fontSize = ''
-      await page.viewport(414, 896)
     }
   },
 }

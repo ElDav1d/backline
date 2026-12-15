@@ -10,9 +10,7 @@ const meta = {
     waiting: false,
     slow: false,
     expired: false,
-    failed: false,
     titleRef: { current: null },
-    failedRef: { current: null },
   },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof IdentifyLinkView>

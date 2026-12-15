@@ -29,15 +29,12 @@ export const texts = {
       sentTo: 'Te hemos enviado un enlace y un código a:',
       useIt: 'Abre el enlace o escribe aquí el código. Valen 10 minutos.',
       label: 'Código de 6 cifras',
-      wrong:
-        'Ese código no es. Míralo otra vez en el correo y vuelve a escribirlo.',
+      wrong: 'Ese código no es. Míralo otra vez en el correo.',
       expired: 'Ese código ya no vale. Pide otro con «Enviar otro».',
       sendAnother: 'Enviar otro',
       enter: 'Entrar',
       entering: 'Entrando…',
       resent: 'Te hemos enviado otro código. El anterior ya no vale.',
-      couldNotCheck:
-        'No hemos podido comprobarlo. Lo escrito sigue aquí: vuelve a intentarlo.',
     },
     link: {
       title: 'Entrar',
@@ -46,7 +43,6 @@ export const texts = {
       entering: 'Entrando…',
       expired: 'Han pasado más de 10 minutos o ya se usó. Pide otro.',
       askAnother: 'Pedir otro enlace',
-      couldNotCheck: 'No hemos podido entrar. Vuelve a intentarlo.',
     },
   },
 }

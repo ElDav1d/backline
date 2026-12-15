@@ -31,15 +31,6 @@ function withExpiredCode() {
   )
 }
 
-function withCodeFailing() {
-  server.use(
-    http.post(
-      `${API_BASE}/sign-in/code`,
-      () => new HttpResponse(null, { status: 503 }),
-    ),
-  )
-}
-
 function withTooManyAttempts() {
   server.use(
     http.post(`${API_BASE}/sign-in/code`, () =>
@@ -128,7 +119,7 @@ it('says next to the field that the code is not right and keeps it', async () =>
     expect(codeField).toBeInvalid()
   })
   expect(codeField).toHaveAccessibleDescription(
-    'Ese código no es. Míralo otra vez en el correo y vuelve a escribirlo.',
+    'Ese código no es. Míralo otra vez en el correo.',
   )
   expect(codeField).toHaveValue(codeMock)
   expect(codeField).toHaveFocus()
@@ -183,23 +174,13 @@ it('says another code was sent and empties the field', async () => {
   expect(codeField).toHaveValue('')
 })
 
-it('says the code could not be checked and keeps what was written', async () => {
-  withCodeFailing()
+it('puts the main action before the secondary one', async () => {
   await openCodeStep()
 
-  await typeCode(codeMock)
-  await clickEnter()
-
-  await waitFor(() => {
-    const messages = screen
-      .getAllByRole('alert')
-      .map((alert) => alert.textContent)
-    expect(messages).toContain(
-      'No hemos podido comprobarlo. Lo escrito sigue aquí: vuelve a intentarlo.',
-    )
-  })
-  const codeField = screen.getByRole('textbox', { name: /código de 6 cifras/i })
-  expect(codeField).toHaveValue(codeMock)
+  const names = screen
+    .getAllByRole('button')
+    .map((button) => button.textContent)
+  expect(names).toEqual(['Entrar', 'Enviar otro'])
 })
 
 it('goes back to ask for the email with a link', async () => {
