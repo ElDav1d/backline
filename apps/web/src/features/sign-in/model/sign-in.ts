@@ -11,13 +11,13 @@ export function onlyDigits(value: string): string {
 
 export const CODE_LENGTH = 6
 
-// Where to go once signed in. Only an address of this web: anything that
-// could take the person to another site is ignored.
+// Where to go once signed in. Only an address of this web: the browser reads
+// the address as it will, so it is resolved the same way and kept only if it
+// stays in this origin. Anything else goes to the start.
 export function returnPathOf(requested: string | null): string {
   if (requested === null) return '/'
-  const isOwnPath =
-    requested.startsWith('/') &&
-    !requested.startsWith('//') &&
-    !requested.includes('\\')
-  return isOwnPath ? requested : '/'
+  const { origin } = window.location
+  const target = new URL(requested, origin)
+  if (target.origin !== origin) return '/'
+  return target.pathname + target.search + target.hash
 }

@@ -36,3 +36,18 @@ it('does not go to another site', () => {
 it('does not go to another site written without a scheme', () => {
   expect(returnPathOf('//example.test/')).toBe('/')
 })
+
+it.each(['/\t/example.test/', '/\n/example.test/', '/\r/example.test/'])(
+  'does not go to another site hidden behind a control character',
+  (requested) => {
+    expect(returnPathOf(requested)).toBe('/')
+  },
+)
+
+it.each(['/%09/example.test/', '/%0a/example.test/', '//example.test/'])(
+  'stays in this web with %s',
+  (requested) => {
+    const target = new URL(returnPathOf(requested), window.location.origin)
+    expect(target.origin).toBe(window.location.origin)
+  },
+)
