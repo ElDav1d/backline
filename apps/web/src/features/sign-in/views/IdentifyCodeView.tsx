@@ -10,7 +10,7 @@ import './sign-in-page.css'
 
 interface IdentifyCodeViewProps {
   // Where the person asks for the email again.
-  back: { href: string; name: string }
+  back: { href: string; name: string; onGo?: () => void }
   email: string
   code: string
   onCodeChange: (code: string) => void

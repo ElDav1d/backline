@@ -38,7 +38,15 @@ export function IdentifyScreen({ from }: IdentifyScreenProps) {
       }}
     />
   ) : (
-    <CodeStep from={from} email={sentTo} returnTo={returnPathOf(returnTo)} />
+    <CodeStep
+      from={from}
+      email={sentTo}
+      returnTo={returnPathOf(returnTo)}
+      onBackToEmail={() => {
+        forgetCodeStep()
+        setSentTo(null)
+      }}
+    />
   )
 }
 
@@ -108,10 +116,12 @@ function CodeStep({
   from,
   email,
   returnTo,
+  onBackToEmail,
 }: {
   from: IdentifyScreenProps['from']
   email: string
   returnTo: string
+  onBackToEmail: () => void
 }) {
   const router = useRouter()
   const confirm = useConfirmCode()
@@ -168,6 +178,7 @@ function CodeStep({
       back={{
         href: query === '' ? '/sign-in' : `/sign-in?${query}`,
         name: texts.signIn.title,
+        onGo: onBackToEmail,
       }}
       email={email}
       code={code}

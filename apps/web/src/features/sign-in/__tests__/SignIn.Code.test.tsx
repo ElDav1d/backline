@@ -5,6 +5,7 @@ import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
 import { SignInScreen } from '../SignInScreen'
 import {
+  clickBackToEmail,
   clickEnter,
   clickSend,
   clickSendAnother,
@@ -206,4 +207,32 @@ it('comes back to the code step, with the email, after leaving to the mail app',
   const sentTo = screen.getByText(emailMock)
   expect(title).toBeInTheDocument()
   expect(sentTo).toBeInTheDocument()
+})
+
+it('goes back to the email step from the code step and lets the person write another', async () => {
+  await openCodeStep()
+
+  await clickBackToEmail()
+
+  await screen.findByRole('heading', { level: 1, name: 'Identifícate' })
+  await typeEmail('otra@correo.es')
+  const emailField = screen.getByRole('textbox', { name: /tu correo/i })
+  expect(emailField).toHaveValue('otra@correo.es')
+})
+
+it('forgets the saved code step when it goes back to the email step', async () => {
+  const { unmount } = render(<SignInScreen />)
+  await typeEmail(emailMock)
+  await clickSend()
+  await screen.findByRole('heading', { level: 1, name: 'Mira tu correo' })
+  await clickBackToEmail()
+  unmount()
+
+  render(<SignInScreen />)
+
+  const emailTitle = await screen.findByRole('heading', {
+    level: 1,
+    name: 'Identifícate',
+  })
+  expect(emailTitle).toBeInTheDocument()
 })

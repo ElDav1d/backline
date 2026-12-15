@@ -4,7 +4,7 @@ import './PageBar.css'
 interface PageBarTopProps {
   title: string
   titleRef?: Ref<HTMLHeadingElement>
-  back?: { href: string; name: string }
+  back?: { href: string; name: string; onGo?: () => void }
 }
 
 interface PageBarBottomProps {
@@ -34,7 +34,18 @@ export function PageBarTop({ title, titleRef, back }: PageBarTopProps) {
   return (
     <div className="page-bar-top">
       {back ? (
-        <a className="page-bar-top__back" href={back.href}>
+        <a
+          className="page-bar-top__back"
+          href={back.href}
+          onClick={
+            back.onGo === undefined
+              ? undefined
+              : (event) => {
+                  event.preventDefault()
+                  back.onGo?.()
+                }
+          }
+        >
           <Back />
           <span className="page-bar-top__name">{back.name}</span>
         </a>
