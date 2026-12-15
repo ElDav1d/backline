@@ -39,7 +39,7 @@ Las rutinas para verificar un nodo y para barrer un componente UI contra sus nod
 
 ## Cómo se construye desde una foto
 
-Un componente UI no se construye por adelantado: nace en la vista de la primera pantalla que lo necesita y se extrae al paquete solo con lo que esa pantalla usa. El ciclo está en `docs/agents/testing/web/ui-component-unit-tests.md`.
+Un componente UI no se construye por adelantado: nace en la vista de la primera pantalla que lo necesita y se extrae al `ui/` de su recorrido solo con lo que esa pantalla usa. Llega a `packages/ui` cuando lo usa una segunda pantalla. El ciclo está en `docs/agents/testing/web/ui-component-unit-tests.md`.
 
 1. **Lee la ficha entera** antes de escribir nada.
 2. **Recupera los nodos del registro por su identificador** y comprueba su variante y su estado.
@@ -50,7 +50,7 @@ Un componente UI no se construye por adelantado: nace en la vista de la primera 
 
 ## Una historia por estado
 
-Vale para los componentes UI. Hay un ejemplo en `packages/ui/src/example/`, que se borra cuando el paquete tenga su primer componente.
+Vale para los componentes UI que están en `packages/ui`: la historia se escribe al llegar al paquete, no antes. Hay un ejemplo en `packages/ui/src/example/`, que se borra cuando el paquete tenga su primer componente.
 
 - **El fichero se llama como el identificador de la ficha:** `Button.stories.tsx` para la ficha que dice `` Identificador: `Button`. `` Va junto al componente.
 - **Cada historia se exporta con el nombre que la ficha da a su estado,** en «Estados»: `PrimaryRest`, `PressedFocus`. Cuenta el nombre exportado, no el que se enseña.

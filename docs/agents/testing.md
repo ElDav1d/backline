@@ -36,7 +36,7 @@ Lo que no se rompe:
 - **Antes de afirmar una convención de pruebas, se lee la guía.** No se deduce de las pruebas que ya existen.
 - **El modelo tiene pruebas unitarias solo en tres casos:** fechas y plazos, validaciones de un formulario y la tabla de estados. Lo demás lo cubre la prueba de pantalla. Está a prueba: se revisa al terminar el primer recorrido.
 - **Las vistas se prueban por propiedades,** con una historia por estado. No tienen pruebas unitarias: las cubre la prueba de pantalla.
-- **Un componente UI nace en una vista y se extrae al paquete,** con sus pruebas unitarias primero y la prueba de pantalla en verde. Sube solo con lo que esa pantalla usa.
+- **Un componente UI nace en una vista y se extrae al `ui/` de su recorrido,** con la prueba de pantalla en verde. Llega al paquete cuando lo usa una segunda pantalla, y entonces recibe sus pruebas unitarias.
 - **Cada componente UI** tiene sus pruebas unitarias y, además, una historia por cada estado que tiene, con su prueba de interacción y su comprobación de accesibilidad.
 
 ## En el servidor
