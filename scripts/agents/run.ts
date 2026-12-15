@@ -161,8 +161,25 @@ function resumeAgent(root: string, ticket: number, comment: string): boolean {
   )
 }
 
+// A run without a round, on a branch that already had runs of its ticket, is
+// a relaunch by hand after David's review, as the external reviewer skill
+// does it: it counts as one more round, and gets no review.
+function roundOf(record: Run): number | undefined {
+  if (record.round) return record.round
+  const earlier = allRuns(mainRoot(record.worktree)).filter(
+    (other) =>
+      other.ticket === record.ticket &&
+      other.branch === record.branch &&
+      other.startedAt < record.startedAt,
+  )
+  if (earlier.length === 0) return undefined
+  return earlier.filter((other) => other.round).length + 1
+}
+
 const [file = '', prompt = ''] = process.argv.slice(2)
-const run = { ...readRun(file), pid: process.pid }
+const recorded = readRun(file)
+const round = roundOf(recorded)
+const run = { ...recorded, pid: process.pid, ...(round && { round }) }
 writeRun(file, run)
 
 // Claude Code reports the cost of the whole session and keeps one transcript,

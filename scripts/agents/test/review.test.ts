@@ -183,6 +183,19 @@ describe('the external review of a PR before it reaches David', () => {
   })
 })
 
+describe('a relaunch by hand after David reviews the PR', () => {
+  it('counts as a round, with a new session and without another review', () => {
+    const repo = launched()
+
+    repo.relaunch(7)
+
+    const relaunched = repo.settled(7, 1)
+    assert.equal(relaunched.round, 1)
+    assert.equal(repo.reviews().length, 1)
+    assert.equal(option(repo.sessions()[1], '--resume'), undefined)
+  })
+})
+
 describe('the report of the review', () => {
   it('goes to the PR as a comment, also when the review finds nothing', () => {
     const repo = launched()

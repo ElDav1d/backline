@@ -71,6 +71,9 @@ export interface Repository {
   // What the external review answers from now on, or no report at all.
   review(review: Review | null): void
   launch(...args: string[]): { status: number | null; output: string }
+  // Relaunches the agent of a ticket by hand on its branch, as the external
+  // reviewer skill does: a new record without a round, and run.ts.
+  relaunch(number: number): void
   resume(...args: string[]): { status: number | null; output: string }
   summary(): string
   // The sessions of the agent, and those of the external review.
@@ -249,6 +252,29 @@ export function repository(
       write(fixtures, 'review.json', JSON.stringify(review)),
     launch: (...args) => command('launch.ts', args),
     resume: (...args) => command('resume.ts', args),
+    relaunch(number) {
+      const launched = runs().find(
+        (run) => run.ticket === number && !run.round,
+      )
+      if (!launched) throw new Error(`El #${number} no se ha lanzado.`)
+      const startedAt = new Date().toISOString()
+      const file = join(
+        runsDirectory,
+        `${number}-${startedAt.replace(/[:.]/g, '-')}.json`,
+      )
+      const { title, kind, model, effort, branch, worktree } = launched
+      writeRun(file, {
+        ticket: number,
+        title,
+        kind,
+        model,
+        effort,
+        branch,
+        worktree,
+        startedAt,
+      })
+      node('run.ts', [file, 'Corrige la PR existente.'])
+    },
     summary: () => node('summary.ts', []).stdout,
     sessions: () => json(calls('claude-calls')) as Session[],
     reviews: () => {
