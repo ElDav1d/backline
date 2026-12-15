@@ -11,6 +11,8 @@ interface Config {
   maxSessions: number
   // How long the launcher waits between two looks at the CI.
   pollSeconds: number
+  // How long the external review may last.
+  reviewMinutes: number
 }
 
 // `scripts/agents/config.json`, or the file BACKLINE_AGENTS_CONFIG names,

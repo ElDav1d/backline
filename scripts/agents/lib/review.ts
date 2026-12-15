@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { BOARD } from '../../../.claude/hooks/lib/board.ts'
 import { mainRoot, type Run } from './runs.ts'
-import { MOST_CAPABLE } from './session.ts'
+import { config, MOST_CAPABLE } from './session.ts'
 
 // How many findings of each severity the review found.
 export interface Findings {
@@ -147,7 +147,14 @@ function reviewIn(folder: string, run: Run, pr: number): Report | null {
       '--disallowedTools',
       ...DENIED,
     ],
-    { cwd: folder, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+    {
+      cwd: folder,
+      env,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+      // Past its time it is stopped, and gives no report.
+      timeout: config().reviewMinutes * 60_000,
+    },
   )
   process.stderr.write(session.stderr ?? '')
   try {

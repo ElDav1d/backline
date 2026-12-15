@@ -103,7 +103,8 @@ const SESSION_ID = 'session-1'
 // the cost of the whole session. A session with a JSON schema is the external
 // review, which answers what the test gives it.
 // With HAND_OVER, the session ends as the stop hook leaves a stuck ticket.
-// With ROUND_RED, a resumed session leaves the CI of its PR in red.
+// With ROUND_RED, a resumed session leaves the CI of its PR in red. With
+// REVIEW_MS, the review takes that long.
 const GH = `const fs = require('node:fs')
 const args = process.argv.slice(2)
 fs.appendFileSync(process.env.GH_CALLS, JSON.stringify(args) + '\\n')
@@ -136,6 +137,7 @@ fs.appendFileSync(reviewing ? process.env.REVIEW_CALLS : process.env.CLAUDE_CALL
 if (reviewing) {
   const git = (...args) => require('node:child_process').execFileSync('git', args, { encoding: 'utf8' }).trim()
   fs.appendFileSync(process.env.REVIEW_GIT, JSON.stringify({ head: git('rev-parse', 'HEAD'), branch: git('branch', '--show-current') }) + '\\n')
+  if (process.env.REVIEW_MS) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Number(process.env.REVIEW_MS))
   const review = JSON.parse(fs.readFileSync(process.env.FIXTURES + '/review.json', 'utf8'))
   fs.writeSync(1, JSON.stringify({ type: 'result', session_id: 'review-1', total_cost_usd: 2, ...(review && { structured_output: review }) }) + '\\n')
   process.exit(0)

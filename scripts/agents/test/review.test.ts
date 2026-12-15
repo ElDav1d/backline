@@ -243,6 +243,20 @@ describe('the report of the review', () => {
   })
 })
 
+describe('the time of the review', () => {
+  it('stops a review that goes past its time, as one without a report', () => {
+    const repo = repository({ REVIEW_MS: '3000' }, { reviewMinutes: 0.005 })
+    repo.ticket(7, READY)
+    repo.review({ ...NOTHING_FOUND, findings: [finding('bloqueante')] })
+
+    repo.launch('7')
+
+    assert.equal(repo.settled(7).review, null)
+    assert.match(repo.comments()[0] ?? '', /no ha dado informe/)
+    assert.equal(repo.sessions().length, 1)
+  })
+})
+
 describe('fixing what the review finds', () => {
   for (const severity of ['bloqueante', 'hay que arreglarlo'])
     it(`resumes the agent when a finding is «${severity}»`, () => {
