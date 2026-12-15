@@ -37,10 +37,10 @@ def test_withdraws_the_choice_of_the_chosen_reply(
     client.post(f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/closure")
 
     assert client.get(f"/deals/{saved.deal.id}").json()["state"] == "choice_withdrawn"
-    # Whoever was chosen can no longer read the deal (specs/permissions.csv,
-    # replier and read_deal in choice_withdrawn), nor accept it.
+    # Whoever was chosen can no longer accept the deal, nor read it
+    # (specs/permissions.csv, replier and read_deal in choice_withdrawn).
     sign_in(client, outbox, "replier@example.test")
-    assert client.get(f"/deals/{saved.deal.id}").status_code == 403
     accepted = client.post(f"/deals/{saved.deal.id}/acceptance")
     assert accepted.status_code == 403
+    assert client.get(f"/deals/{saved.deal.id}").status_code == 403
     assert accepted.json() == {"code": "not_allowed"}

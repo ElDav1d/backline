@@ -59,6 +59,7 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: 'apps/web/eslint.config.js', what: 'el lint', guard: true },
   { path: 'apps/web/eslint.rules.ts', what: 'el lint', guard: true },
   { path: 'packages/ui/eslint.config.js', what: 'el lint', guard: true },
+  { path: 'packages/ui/stylelint.config.js', what: 'el lint', guard: true },
   { path: 'apps/api/ruff.toml', what: 'el lint', guard: true },
   { path: 'apps/api/.importlinter', what: 'el lint', guard: true },
   { path: 'apps/api/tools/vocabulary.py', what: 'el lint', guard: true },
@@ -76,6 +77,18 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: 'e2e/playwright.config.ts', what: 'las pruebas', guard: true },
   { path: 'apps/api/pytest.ini', what: 'las pruebas', guard: true },
   { path: 'apps/api/tests/conftest.py', what: 'las pruebas', guard: true },
+  // The guards of the server's tests, of the migrations and of the bodies of
+  // the contract's operations.
+  { path: 'apps/api/tools/system_time.py', what: 'las pruebas', guard: true },
+  { path: 'apps/api/tools/server_tests.py', what: 'las pruebas', guard: true },
+  { path: 'apps/api/tools/route_bodies.py', what: 'las pruebas', guard: true },
+  { path: 'apps/api/tools/migration_kinds.py', what: 'las pruebas', guard: true },
+  { path: 'apps/api/tools/migrations.py', what: 'las pruebas', guard: true },
+  // The steps that take each migration up and down, which the rehearsal runs.
+  { path: 'apps/api/tools/database.py', what: 'las pruebas', guard: true },
+  // How Alembic runs each migration, which the rehearsal reads.
+  { path: 'apps/api/migrations/env.py', what: 'las pruebas', guard: true },
+  { path: 'apps/api/alembic.ini', what: 'las pruebas', guard: true },
   // They say how each side is deployed, and keep Render and Vercel from
   // deploying on their own: the deploy workflow counts on it.
   { path: 'render.yaml', what: 'el despliegue', guard: true },

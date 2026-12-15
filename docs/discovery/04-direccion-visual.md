@@ -12,7 +12,7 @@ Cómo tiene que verse y leerse backline (nombre provisional): el tono, las refer
 - **El concepto es la carretera.** El producto es la herramienta, la carretera es su hogar y el escenario es su clímax de tensión. Lo formuló David.
 - **Es la carretera vivida, no la regulada.** De la señalización se toma cómo consigue leerse, no su aspecto.
 - **La estética es universal.** Sirve al músico de sala pequeña de cualquier género. No se viste de punk.
-- **El romanticismo vive en tres sitios y en ninguno más:** en la luz, en los nombres de las ciudades y en una frase humana cuando algo queda resuelto.
+- **El romanticismo vive en tres sitios y en ninguno más:** en la luz, en los nombres de las ciudades y en una frase humana cuando algo queda resuelto. En la hoja del concierto, la frase humana acompaña también a lo que falta y a la hoja vacía: lo decidió David el 15 de diciembre de 2026, en la pregunta 144 del plan.
 - **El día y la noche tienen el mismo rango.** El trayecto se hace de día y es media jornada de trabajo.
 - **La accesibilidad es WCAG 2.2 AA en todo,** y va por encima donde la carretera lo pide: contraste, zonas de toque y tiempo.
 
@@ -84,19 +84,21 @@ Son tipos de objeto, no piezas concretas. Fable pidió a David dos o tres piezas
 
 - **La voz de trabajo** es para todo. Una familia sin remates, de formas abiertas, que distinga bien 1, l e I, y 0 y O. Lleva cifras de ancho fijo para horas, medidas e importes, porque aquí se leen ohmios y horas en un vehículo que vibra.
 - **La voz de las ciudades y las fechas** solo aparece en la lista de una gira y en la tarjeta del «se busca», y solo en tamaños grandes. Es el único sitio con carácter tipográfico propio.
+- **El nombre del producto usa esa misma familia, en otro peso.** Es la única excepción a la regla anterior. Decidido el 15 de diciembre de 2026, en la pregunta 143 del plan.
 - **Dos familias como mucho.** Cada familia de más es peso con mala cobertura.
 - **La jerarquía se hace con tamaño y peso,** no con color.
 - **Mayúsculas solo en rótulos cortos.** Nunca en frases.
 - **Nada de letra manuscrita simulada.** Es disfraz y se lee peor.
 
-### Color: tres papeles y uno reservado, no una paleta
+### Color: cuatro papeles y uno reservado, no una paleta
 
 - **Fondo, tinta y tensión.** Son papeles, no valores: los valores se deciden con el sistema de diseño.
 - **La tensión es ámbar,** y solo aparece cuando hay algo en juego: un plazo, una pieza sin cubrir, un trato sin reconfirmar o un fallo. Si todo lleva color, nada avisa.
 - **El color nunca va solo.** Lo que dice el color lo dicen también una palabra y una forma.
 - **La tensión tiene dos valores, uno por tema,** porque el ámbar sobre un fondo claro no se lee.
 - **Hay un cuarto papel, reservado: el peligro.** Es un rojo, y solo lo lleva el botón que confirma algo que no se puede deshacer, en su propia pantalla de confirmar. Nunca una etiqueta, un aviso, un texto, un enlace ni un pictograma, ni el botón que lleva a esa pantalla. Uno por pantalla, y nunca en la misma pantalla que el ámbar. Tiene un valor por tema, como la tensión. Decidido el 13 de diciembre de 2026, en la pregunta 127 del plan.
-- **No hay verde.** Lo resuelto se dice con una frase, y con que no haya ámbar.
+- **La calma es el cuarto papel.** La lleva lo resuelto, en su forma y su palabra, y es también el color de la marca. Nació porque una hoja con muchas piezas se hace larga, y hacía falta ver de un vistazo qué está resuelto. Tiene un valor por tema, como la tensión. Para el MVP es un azul de cartel de autovía, como solución de compromiso: se revisa con la marca. Decidido el 15 de diciembre de 2026, en la pregunta 142 del plan.
+- **No hay verde.** Lo resuelto se dice con una frase, con su palabra y su forma en el color de calma, y con que no haya ámbar.
 
 ### Día y noche, con el mismo rango
 

@@ -18,6 +18,8 @@ const OPEN = JSON.stringify({ open: true })
 const CLOSED = JSON.stringify({ open: false })
 const LINT_CONFIG = 'apps/web/eslint.config.js'
 const SPECIFICATION = 'specs/permissions.csv'
+const MIGRATION_STEPS = 'apps/api/tools/database.py'
+const MIGRATION_SETUP = ['apps/api/migrations/env.py', 'apps/api/alembic.ini']
 const DEPLOYMENT = [
   'render.yaml',
   'apps/web/vercel.json',
@@ -83,6 +85,26 @@ describe('before a session writes a file', () => {
       const result = attemptToWrite(root, path, GRANTED)
 
       assert.equal(result.status, 0, result.stderr)
+    })
+  }
+
+  it('refuses a background session that edits the steps of the migrations rehearsal', () => {
+    const steps = workingCopy({ ...ON_MAIN, [MIGRATION_STEPS]: '' })
+
+    const result = attemptToWrite(steps, MIGRATION_STEPS, BACKGROUND, 'Edit')
+
+    assert.equal(result.status, 2)
+    assert.match(result.stderr, /las pruebas/)
+  })
+
+  for (const setup of MIGRATION_SETUP) {
+    it(`refuses a background session that edits ${setup}, which the migrations rehearsal reads`, () => {
+      const copy = workingCopy({ ...ON_MAIN, [setup]: '' })
+
+      const result = attemptToWrite(copy, setup, BACKGROUND, 'Edit')
+
+      assert.equal(result.status, 2)
+      assert.match(result.stderr, /las pruebas/)
     })
   }
 
