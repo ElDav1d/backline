@@ -114,7 +114,7 @@ function pullRequestNumber(run: Run): number | null {
 function externalReview(run: Run): Findings | null {
   const pr = pullRequestNumber(run)
   if (pr === null) return null
-  const report = review(run, pr)
+  const report = review(run, pr, run.worktree)
   spawnSync('gh', ['pr', 'comment', String(pr), '--body', comment(report)], {
     cwd: run.worktree,
     stdio: 'inherit',

@@ -70,8 +70,26 @@ describe('the external review of a PR before it reaches David', () => {
 
     const [review] = repo.reviews()
 
-    assert.deepEqual(values(review, '--disallowedTools'), ['Bash(*--out*)'])
-    assert.match(option(review, '-p') ?? '', /No tienes ninguna orden que escriba/)
+    const denied = values(review, '--disallowedTools')
+    assert.equal(denied.includes('Bash(*--out*)'), true)
+    assert.match(
+      option(review, '-p') ?? '',
+      /No tienes ninguna orden que escriba/,
+    )
+  })
+
+  it('reads only the folder it runs in, and nothing of the home folder', () => {
+    const repo = launched()
+
+    const [review] = repo.reviews()
+
+    const allowed = values(review, '--allowedTools')
+    assert.equal(allowed.includes(`Read(/${review?.cwd}/**)`), true)
+    for (const tool of ['Read', 'Grep', 'Glob'])
+      assert.equal(allowed.includes(tool), false, tool)
+    const denied = values(review, '--disallowedTools')
+    assert.equal(denied.includes('Read(~/**)'), true)
+    assert.equal(denied.includes('Bash(*--no-index*)'), true)
   })
 
   it('does not run the review as a background session, nor with the grant', () => {
