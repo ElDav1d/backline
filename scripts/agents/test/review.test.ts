@@ -20,6 +20,16 @@ function option(
   return index < 0 ? undefined : args[index + 1]
 }
 
+// The values of an option that takes several, up to the next option.
+function values(session: Session | undefined, name: string): string[] {
+  const args = session?.args ?? []
+  const start = args.indexOf(name)
+  if (start < 0) return []
+  const rest = args.slice(start + 1)
+  const end = rest.findIndex((arg) => arg.startsWith('--'))
+  return end < 0 ? rest : rest.slice(0, end)
+}
+
 // A repository where ticket 7 has been launched, with the review answering
 // these findings, and everything after it has ended.
 function launched(
@@ -50,9 +60,18 @@ describe('the external review of a PR before it reaches David', () => {
     assert.equal(option(review, '--setting-sources'), 'project')
     assert.equal(review?.args.includes('--strict-mcp-config'), true)
     assert.equal(option(review, '--tools'), 'Read,Grep,Glob,Bash')
-    const allowed = review?.args.slice(review.args.indexOf('--allowedTools'))
+    const allowed = values(review, '--allowedTools')
     for (const tool of ['Edit', 'Write', 'Bash', 'Bash(gh pr comment:*)'])
-      assert.equal(allowed?.includes(tool), false, tool)
+      assert.equal(allowed.includes(tool), false, tool)
+  })
+
+  it('denies every command that writes its output into a file', () => {
+    const repo = launched()
+
+    const [review] = repo.reviews()
+
+    assert.deepEqual(values(review, '--disallowedTools'), ['Bash(*--out*)'])
+    assert.match(option(review, '-p') ?? '', /No tienes ninguna orden que escriba/)
   })
 
   it('does not run the review as a background session, nor with the grant', () => {

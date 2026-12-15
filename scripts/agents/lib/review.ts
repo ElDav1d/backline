@@ -64,6 +64,10 @@ const READ_ONLY = [
   'Bash(git log:*)',
   'Bash(git diff:*)',
 ]
+// No command that writes: git writes what it shows into a file with
+// `--output`, which it also takes shortened. A deny rule wins over the
+// allowed ones.
+const DENIED = ['Bash(*--out*)']
 
 // Steps 1 and 2 of the skill: whom the reviewer is, what it reads, what it
 // looks for and in what order, how it reports, and that each finding is
@@ -78,7 +82,7 @@ export function reviewPrompt(run: Run, pr: number): string {
 
 Tu encargo son los pasos 1 y 2 de la skill de revisión externa del repositorio, que van abajo. El paso 1 está escrito para quien lanza al revisor, y ese revisor eres tú: haz lo que dice «El encargo dice», y elige tú el lado del que eres experto según lo que toque la PR. El paso 2 también es tuyo: comprueba en el código cada hallazgo antes de contarlo, y el que no se sostenga, dilo como descartado.
 
-Estás en la copia de trabajo del ticket, en el último commit de la PR, y solo puedes leer: los ficheros, \`gh pr view\`, \`gh pr diff\`, \`gh issue view\`, \`git show\`, \`git log\` y \`git diff\`. Lo demás se te niega.
+Estás en la copia de trabajo del ticket, en el último commit de la PR, y solo puedes leer: los ficheros, \`gh pr view\`, \`gh pr diff\`, \`gh issue view\`, \`git show\`, \`git log\` y \`git diff\`. No tienes ninguna orden que escriba: se te niega \`--output\`, y todo lo demás.
 
 Responde con dos cosas:
 
@@ -118,6 +122,8 @@ export function review(run: Run, pr: number): Report | null {
       'dontAsk',
       '--allowedTools',
       ...READ_ONLY,
+      '--disallowedTools',
+      ...DENIED,
     ],
     { cwd: run.worktree, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   )
