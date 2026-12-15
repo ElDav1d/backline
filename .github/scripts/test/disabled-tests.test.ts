@@ -57,6 +57,15 @@ describe('a pull request with a disabled test', () => {
     ['a suite to fix', `${dotted('test', 'describe', 'fixme')}('the deal', () => {})`],
     ['a test expected to fail', `${dotted('test', 'fail')}('opens the deal', async () => {})`],
     ['a test that marks itself to fix', `  ${dotted('test', 'fixme')}()`],
+    ['a test that marks itself to fix through its info', `  ${dotted('testInfo', 'fixme')}()`],
+    ['a test that expects to fail through its info', `  ${dotted('testInfo', 'fail')}()`],
+    ['a test that skips itself through its info', `  ${dotted('testInfo', 'skip')}()`],
+    ['a test to fix on a condition, through its info', `  ${dotted('testInfo', 'fixme')}(isMobile, 'slow')`],
+    ['a test expected to fail on a condition, through its info', `  ${dotted('testInfo', 'fail')}(isMobile, 'slow')`],
+    ['a test skipped on a condition, through its info', `  ${dotted('testInfo', 'skip')}(isMobile, 'slow')`],
+    ['a test that marks itself to fix by asking for its info', `  ${dotted('test', 'info()', 'fixme')}()`],
+    ['a test that expects to fail by asking for its info', `  ${dotted('test', 'info()', 'fail')}()`],
+    ['a test that skips itself by asking for its info', `  ${dotted('test', 'info()', 'skip')}()`],
   ]
   for (const [description, line] of inTheEndToEndTests) {
     it(`fails with ${description} in the end-to-end tests`, () => {

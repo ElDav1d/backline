@@ -13,7 +13,7 @@
     "check:web": "pnpm --filter web check",
     "check:ui": "pnpm --filter ui check",
     "check:api": "cd apps/api && uv run ruff format --check && uv run ruff check && uv run mypy && uv run lint-imports --no-cache --no-logo .importlinter && uv run python -m tools.vocabulary && uv run python -m tools.lint_comments && uv run python -m tools.system_time && uv run python -m tools.server_tests && uv run python -m tools.contract --check && uv run python -m tools.route_bodies && uv run python -m tools.migration_kinds && docker compose up -d --wait && uv run pytest && uv run python -m tools.migrations",
-    "check:guards": "tsc --noEmit && node --test \".claude/hooks/test/*.test.ts\" \".github/scripts/test/*.test.ts\" \"scripts/agents/test/*.test.ts\"",
+    "check:guards": "tsc --noEmit && node --test \".claude/hooks/test/*.test.ts\" \".github/scripts/test/*.test.ts\" \"scripts/agents/test/*.test.ts\" && node .github/scripts/open-decisions.ts",
     "check:e2e": "pnpm --filter e2e check",
     "contract:api": "cd apps/api && uv run python -m tools.contract && pnpm --filter web types:api",
     "agents:launch": "node scripts/agents/launch.ts",

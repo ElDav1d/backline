@@ -437,7 +437,7 @@ Lo que no se propone: un programa externo que llame a la API cada pocos minutos 
 La salida si no basta: el primer plan de pago de Render para el servicio de la API, 7 dólares al mes. Compra una sola cosa: que la API no se duerma. La web y la base de datos seguirían gratis.
 
 - **Decisión abierta:** pagar o no esos 7 dólares.
-- **Fecha tope:** el ensayo de la demo, el lunes 28, o antes de que use el producto alguien que no sea David.
+- **Fecha tope:** el ensayo de la demo, el lunes 28, o antes de que use el producto alguien que no sea David. Está en el #137.
 - **Sin comprobar:** si Render cobra el mes entero o el tiempo de uso, y cómo se cancela. Se comprueba antes del 28.
 
 ### La arquitectura por dentro
@@ -612,7 +612,7 @@ Dónde corren las pruebas de extremo a extremo. Lo decidió David:
 - **Lo que sigue corriendo en cada PR:** formato, lint, tipos, unitarias, integración de los dos lados, contrato, ensayo de migraciones y las pruebas de Storybook.
 - **Lo que se gana:** menos minutos de CI, y se prueba lo que de verdad está desplegado, con el despertar de la API incluido.
 - **Lo que cuesta:** un recorrido roto se ve después de desplegar, no antes de fusionar. Es aceptable mientras David sea el único que usa el producto.
-- **Decisión abierta:** volver a correrlas antes de fusionar. **Fecha tope:** antes de que use el producto alguien que no sea David.
+- **Decisión abierta:** volver a correrlas antes de fusionar. **Fecha tope:** antes de que use el producto alguien que no sea David. Está en el #137.
 
 Lo que hace falta para que funcione, a concretar en el bloque 7:
 
@@ -852,7 +852,7 @@ Lo preguntó David: si el trato vive también en un correo. No: vive en el produ
 Decidido en la pregunta 36: por SMTP, desde una cuenta de Gmail nueva. David: «exacto, nueva cuenta, Last Responsible Moment».
 
 - **Decisión abierta:** comprar un dominio y enviar desde él.
-- **Fecha tope:** antes de que use el producto alguien que no sea David, o cuando el nombre deje de ser provisional.
+- **Fecha tope:** antes de que use el producto alguien que no sea David, o cuando el nombre deje de ser provisional. Está en el #137.
 - **Lo que le toca a David:** crear la cuenta, con la verificación en dos pasos y su contraseña de aplicación. Va en el mismo ticket que las cuentas de alojamiento, para el jueves 10.
 
 El problema: sin un dominio propio, el servicio de correo previsto solo entrega a la dirección de su cuenta. Un trato necesita dos identidades distintas, así que eso no basta ni para la demo.
@@ -898,7 +898,7 @@ Los que salen de una fecha siguen fuera. Nadie los dispara: hace falta un progra
 | La fecha límite ha vencido, o nadie ha reconfirmado | El estado se calcula al abrir, con la fecha del momento, y la pantalla dice que entra el plan B. Y hay un mensaje con enlace para enviarlo a mano |
 
 - **Lo que cuesta.** No es un ticket aparte: cada aviso va dentro del ticket del paso que lo dispara, que crece un poco. Los textos los revisa David con el resto de la voz. Estimación de Fable.
-- **Decisión abierta:** los avisos por fecha. **Fecha tope:** antes de que haya un trato con alguien que no sea David, porque sin recordatorio la reconfirmación depende de que alguien se acuerde. El camino está visto: una llamada programada una vez al día, uno o dos tickets.
+- **Decisión abierta:** los avisos por fecha. **Fecha tope:** antes de que haya un trato con alguien que no sea David, porque sin recordatorio la reconfirmación depende de que alguien se acuerde. El camino está visto: una llamada programada una vez al día, uno o dos tickets. Está en el #137.
 
 ### Cuando una parte no puede cumplir
 
@@ -971,7 +971,7 @@ Decidido en la pregunta 25. David: «me parece ok».
 
 - **Lo implementan los agentes,** desde la foto del contrato y las historias de Storybook.
 - **David dirige y revisa.** Dirige el diseño, aprueba cada foto del contrato, revisa cada PR de interfaz y hace la revisión de accesibilidad con teclado y lector de pantalla.
-- **El patrón de los componentes UI es su ciclo,** escrito en `docs/agents/testing/web/ui-component-unit-tests.md`. La primera pantalla, #59, es el ejemplo de referencia. Ya no hay un componente de referencia hecho en primer plano: lo sustituyó la pregunta 52. Está en «Los componentes UI del sistema de diseño».
+- **El patrón de los componentes UI es su ciclo,** escrito en `docs/agents/testing/web/ui-component-unit-tests.md`. La primera pantalla, #59, es el ejemplo de referencia. Ya no hay un componente de referencia hecho en primer plano: lo sustituyó la pregunta 52, corregida por la 146. Está en «Los componentes UI del sistema de diseño».
 - **Por qué la asimetría con Python.** En el front David juzga en minutos lo que entrega un agente. En Python todavía no, y revisar lo que no sabría escribir ni se lo enseña ni le deja defenderlo.
 
 ### El servidor
@@ -1218,19 +1218,22 @@ Antes de los componentes UI van los cimientos: los tokens, en dos capas y dos te
 
 #### El ciclo de un componente UI
 
-Decidido en la pregunta 52. El ciclo completo, con sus pruebas, está en [`docs/agents/testing/web/ui-component-unit-tests.md`](../agents/testing/web/ui-component-unit-tests.md). En corto:
+Decidido en la pregunta 52 y corregido en la 146 (15 de diciembre): un componente UI no llega a `packages/ui` hasta que lo usa una segunda pantalla. Mientras solo lo usa una, vive en `apps/web/src/features/<recorrido>/ui/`. El ciclo completo, con sus pruebas, está en [`docs/agents/testing/web/ui-component-unit-tests.md`](../agents/testing/web/ui-component-unit-tests.md). En corto, con un commit atómico por paso y las comprobaciones en verde en cada uno:
 
-1. **Se diseña,** y su ficha queda en la foto del contrato.
-2. **Nace en la vista de la primera pantalla que lo necesita,** con la prueba de pantalla primero.
-3. **Se extrae a `packages/ui`,** con pruebas unitarias primero, solo con lo que esa pantalla usa y con la prueba de pantalla en verde.
-4. **En la pantalla siguiente,** si se comporta igual se usa desde el paquete. Si necesita un comportamiento más, se copia a la vista la versión del paquete, se amplía ahí y después se unen las dos versiones en el paquete, con las pruebas de pantalla afectadas en verde.
+1. **Primera pantalla.** Se diseña y su ficha queda en la foto del contrato. Se implementa dentro de la vista, con la prueba de pantalla primero. Con la prueba en verde, al reordenar, se extrae a `ui/` de su recorrido y la misma prueba vuelve a pasar. No se toca `packages/ui`.
+2. **Segunda pantalla.**
+   - **Ya está en `packages/ui`:** se usa desde el paquete. Si necesita ampliarse, se copia dentro de `ui/` del recorrido nuevo y se amplía hasta que su prueba de pantalla pase; después la variante se lleva al paquete.
+   - **Vive en `ui/` de otro recorrido (caso 2a):** nunca se importa desde fuera de ese recorrido, tampoco por su índice. Se copia al `ui/` del recorrido nuevo y se usa ahí, con el ciclo de la prueba de pantalla, hasta verde. Se amplía en la copia si hace falta. Después se hace el DRY en `packages/ui`: una sola versión sube al paquete con sus pruebas unitarias y sus historias, los dos recorridos la importan del paquete, se borran las dos copias y pasan todas las pruebas.
+3. **Las pruebas unitarias y las historias se escriben al llegar a `packages/ui`,** no antes. En `ui/` lo cubre la prueba de pantalla.
 
-Cuatro precisiones que David aceptó:
+Lo que sigue valiendo de la 52:
 
-- **La extracción va en el mismo ticket que la pantalla,** como paso de reordenar.
-- **La copia no sale del ticket.** Al terminar hay una sola versión, en el paquete.
+- **La extracción a `ui/` va en el mismo ticket que la pantalla,** como paso de reordenar.
+- **La copia no sale del ticket.**
 - **Un estado diseñado que ninguna pantalla usa todavía no está en el componente.**
-- **Las historias se escriben al extraer,** junto con las pruebas unitarias.
+- **Nada que la ficha no diga.**
+
+Lo que la 146 cambia de la 52: la 52 subía el componente al paquete en el ticket de su primera pantalla, con pruebas unitarias e historias. Ahora sube en el ticket de la segunda.
 
 Qué cambia en los tickets:
 
@@ -1598,6 +1601,8 @@ El entorno:
 | E11 | Guardas de las pruebas de la web | La CI rechaza una prueba de la web que se salta una regla de su guía que un programa puede ver | E8 |
 | E12 | Guarda de solo tokens en el CSS | La CI rechaza un color, un espacio o un tamaño escrito a mano en el CSS de la web y del paquete de componentes UI | E8 |
 | E13 | El registro de una ejecución se escribe de una sola vez | Nadie lee el registro de una ejecución a medio escribir: ni el lanzador, ni el resumen, ni sus pruebas | E4 |
+| E17 | El papel `ui/` de un recorrido en la regla de importación | Una vista importa el `ui/` de su recorrido, y `ui/` importa solo componentes de `packages/ui` y otros ficheros de su `ui/` | E8 |
+| E18 | Frenar las abstracciones adelantadas en el paquete de componentes UI | La CI rechaza un componente del paquete que usa un solo recorrido, un estado que ninguna prueba de pantalla recorre y una historia sin pantalla que la use | E6, E8 |
 
 El esqueleto desplegado:
 
@@ -1609,7 +1614,7 @@ El esqueleto desplegado:
 | S4 | Despliegue continuo con prueba de humo | Al fusionar, la CI despliega la web y la API, y una prueba comprueba lo desplegado | S2, E3, D4 |
 | S5 | Prueba temprana de la consulta sin cobertura | Los cuatro casos probados sobre lo desplegado, con el resultado escrito: recargar, navegar, tras un despliegue y en un iPhone | S4 |
 
-Los doce tickets de componentes UI del sistema de diseño (B1 a B12: #39 y #44 a #54) se cerraron el 8 de diciembre. Un componente UI nace en la pantalla que lo usa y sube al paquete en el mismo ticket (pregunta 52).
+Los doce tickets de componentes UI del sistema de diseño (B1 a B12: #39 y #44 a #54) se cerraron el 8 de diciembre. Un componente UI nace en la pantalla que lo usa y vive en el `ui/` de su recorrido hasta que lo usa una segunda pantalla, y entonces sube al paquete (preguntas 52 y 146).
 
 La identidad y los permisos:
 
@@ -1722,7 +1727,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 
 | Grupo | Identificador del plan y número de issue |
 |---|---|
-| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56, E10 #94, E11 #139, E12 #140, E13 #142, E14 #146, E15 #149, E16 #152 |
+| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56, E10 #94, E11 #139, E12 #140, E13 #142, E14 #146, E15 #149, E16 #152, E17 #186, E18 #187 |
 | Esqueleto | S1 #21, S2 #28, S3 #22, S4 #38, S5 #43, S6 #148 |
 | Componentes UI | Sin tickets: se cerraron el 8 de diciembre. B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
 | Identidad y permisos | I1 #29, I2 #59, I3 #55 |
@@ -1805,7 +1810,7 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 49 | ¿Los tres primeros tickets del entorno se hacen en primer plano, con David, y el resto ya los hacen agentes de fondo? | Sí. Son la estructura con `AGENTS.md`, los hooks con las reglas de rama, y la CI mínima con sus guardas. Son las reglas que vigilan todo lo demás, y todavía no hay nada que vigile a quien las escribe | «Sí, lo compro» |
 | 50 | ¿Se aprueba el desglose para publicarlo en GitHub Issues? Son 51 tickets de agente y 31 de David, con la doble vía por semanas | Sí. Antes avisó de tres cosas: la prueba sin cobertura pasa al domingo 13, un ticket se parte en dos si su foto no está aprobada, y la semana del 14 es la más cargada para David | «Sí; si más adelante nos parecen grandes, los romperemos». Publicado el 8 de diciembre: la especificación es el issue 5, y los tickets van del 6 al 87 |
 | 51 | ¿Penpot pasa la evaluación y es la herramienta con la que se diseña? | Sí. Pasan las seis pruebas, y las dos que deciden sin reservas: Fable ve lo dibujado y aguantó 42 llamadas. Los cuatro tropiezos tienen arreglo conocido | «Sí, apúntalo y abre el PR» |
-| 52 | ¿Un componente UI se implementa por adelantado, con un ticket propio, o nace en la pantalla que lo usa y sube después al paquete? Salió al revisar la PR #89 | Nace en la pantalla. Se diseña antes, se implementa en su vista con la prueba de pantalla y se extrae a `packages/ui` con pruebas unitarias, en el mismo ticket, solo con lo que esa pantalla usa. Se cierran los doce tickets de componente (#39 y #44 a #54), las cinco pantallas dejan de esperarlos (once bloqueos menos) y el hito «Componentes UI» del lunes 14 desaparece sin otra fecha. Lo que le falta a cada componente lo dice la comprobación de Storybook (#25). La #59 es el ejemplo de referencia y puede no caber en una sesión: si no cabe, se parte entonces. Sustituye a la 46 en lo de los tickets | «Ciclo del componente UI: se diseña => se implementa en la vista correspondiente con TDD outside in => se extrae a packages/ui con TDD de unitarios vigilando que el outside in siga verde, solo con lo que necesita en esa implementación => en la siguiente implementación a) si no necesita extensión porque se comporta igual => se instancia en la vista correspondiente con TDD outside in b) si necesita extensión porque añade otro comportamiento => se implementa a partir de una copia de la versión que haya en packages/ui en la vista correspondiente con TDD outside in => se hace el DRY en packages/ui con TDD de unitarios, vigilando que los outside ins afectados sigan en verde». Y antes: «hay que diferenciar entre diseñarlo e implementarlo y extraerlo». Aceptó cuatro precisiones: la extracción va en el mismo ticket, la copia no sale del ticket, un estado que ninguna pantalla usa no está en el componente y las historias se escriben al extraer. Primero dijo que los tickets se irían completando a medida que las pantallas usaran sus estados; el 8 de diciembre aceptó la propuesta de cerrarlos: «sí, paremos los parches» y, vista la propuesta entera, «ok, lánzalos» |
+| 52 | ¿Un componente UI se implementa por adelantado, con un ticket propio, o nace en la pantalla que lo usa y sube después al paquete? Salió al revisar la PR #89 | Nace en la pantalla. Se diseña antes, se implementa en su vista con la prueba de pantalla y se extrae a `packages/ui` con pruebas unitarias, en el mismo ticket, solo con lo que esa pantalla usa. Se cierran los doce tickets de componente (#39 y #44 a #54), las cinco pantallas dejan de esperarlos (once bloqueos menos) y el hito «Componentes UI» del lunes 14 desaparece sin otra fecha. Lo que le falta a cada componente lo dice la comprobación de Storybook (#25). La #59 es el ejemplo de referencia y puede no caber en una sesión: si no cabe, se parte entonces. Sustituye a la 46 en lo de los tickets. **Corregida por la 146** en dónde vive el componente y cuándo sube al paquete | «Ciclo del componente UI: se diseña => se implementa en la vista correspondiente con TDD outside in => se extrae a packages/ui con TDD de unitarios vigilando que el outside in siga verde, solo con lo que necesita en esa implementación => en la siguiente implementación a) si no necesita extensión porque se comporta igual => se instancia en la vista correspondiente con TDD outside in b) si necesita extensión porque añade otro comportamiento => se implementa a partir de una copia de la versión que haya en packages/ui en la vista correspondiente con TDD outside in => se hace el DRY en packages/ui con TDD de unitarios, vigilando que los outside ins afectados sigan en verde». Y antes: «hay que diferenciar entre diseñarlo e implementarlo y extraerlo». Aceptó cuatro precisiones: la extracción va en el mismo ticket, la copia no sale del ticket, un estado que ninguna pantalla usa no está en el componente y las historias se escriben al extraer. Primero dijo que los tickets se irían completando a medida que las pantallas usaran sus estados; el 8 de diciembre aceptó la propuesta de cerrarlos: «sí, paremos los parches» y, vista la propuesta entera, «ok, lánzalos» |
 | 53 | ¿Qué tickets de agente corren en la nube y cuáles en la máquina de David? Abierta: la decide el ticket #40, D6 | La prueba de la nube ya no se hace con un ticket de componente, sino con el primer ticket de agente que esté listo. Qué tiene que tener una sesión en la nube (PostgreSQL, navegador, la herramienta de diseño conectada, cómo escribirse con otra sesión) es una propuesta sin decidir ni comprobar | «Todos los tickets que no necesiten de mi toma de decisiones activamente deberían ser susceptibles de hacerse en la nube». Decidida en la pregunta 130 |
 | 54 | ¿Quien implementa lee también la herramienta de diseño, o solo la foto del contrato? Salió al revisar la PR #89 | Lee también la herramienta. Solo los nodos que registra la ficha, por su identificador, uno por variante y estado. La foto sigue siendo el contrato. El cómo está en `docs/agents/contract-photo.md` | «Quien implementa lee también la herramienta de diseño» |
 | 55 | ¿Qué comprueba una prueba de ruta del servidor: solo lo que ve quien llama a la API, o también las filas de la base de datos? Salió al revisar la PR #89 | Lo visible desde fuera: la respuesta, una lectura posterior por HTTP y el correo que salió. Una prueba de ruta nunca mira una tabla: lo que no sale por HTTP se comprueba con la consulta del producto que lo lee, y lo que no debe guardarse lo vigila una especificación. Es un compromiso asumido: en la referencia de David para estas pruebas sí se miran las filas. Pendiente, para la sesión de especificaciones: que el señuelo se busque también en la tabla de eventos. Anotado en el #36 | «OK a mirar filas, a "lo visible desde fuera", porque me suena a user oriented y a no testear implementación sino output». Y sobre no mirar nunca una tabla: «OK, me lo voy a tomar como un tradeoff» |
@@ -1899,3 +1904,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 143 | ¿Necesita el producto una identidad a la vista: nombre, logotipo, símbolo y una cabecera? La abrió David en la sesión de diseño 4 (#33), al ver las pantallas: «no sé qué producto es, no sé dentro de lo que estoy, no sé quién me habla». Dudaba de si era el momento | Partirlo: la cabecera con el nombre provisional, ahora y dentro del #33, porque es estructura de todas las pantallas; el símbolo, el nombre definitivo y el color de marca, en una decisión aparte, D41, que no bloquea el MVP. Fable propuso el nombre escrito en la voz de trabajo y sin símbolo, y desaconsejó usar para la marca el color de calma de la pregunta 142 | «Sí» a partirlo, el 15 de diciembre, con cuatro cambios. No se diseña logotipo ni símbolo, pero se diseña contando con los dos. La marca es un símbolo cuadrado a la izquierda, que aguante como icono de pestaña y como pantalla de arranque, y el nombre a la derecha. El nombre va en la voz de las ciudades, con una modificación ligera que lo haga memorable. Y el nombre provisional es «bookliner». Dónde aparece la cabecera y el color de la marca siguen abiertos. El 15 de diciembre, sobre la lámina 8: en móvil y en tablet, una pantalla con tarea en curso no lleva marca. Para distinguir el nombre de los nombres de ciudad, va en el peso 500 de la misma familia, y David propone redondear sus bordes «para que hable el idioma de la iconografía»: el redondeo es dibujo del logotipo y queda en D41. La marca lleva color, y es el de calma de la pregunta 142 |
 | 144 | ¿Qué frases lleva la hoja arriba, según cómo esté? Salió en la sesión de diseño 4 (#33), al aprobar las láminas | Fable dibujó «Faltan 2 piezas de 5.», «Todo resuelto. Nos vemos en la sala.» y, sin piezas, «Todavía no hay ninguna. Añade la primera: una pantalla de bajo, la batería, lo que vaya a compartirse.» | David, el 15 de diciembre: «Todo resuelto. Mucha mierda.», «Faltan x piezas de y. Queda faena.» y «Todavía no hay ninguna. Añade la primera: una pantalla de bajo, la batería, lo que vaya a compartirse. Comencemos ya.». Con eso aprobó las láminas 7 y 9 a 14 del #33: crear la hoja, la pieza, la lista de carga, la vista del día, «¿Quién eres?», la hoja y «Qué nos vale». Amplía una regla de `04-direccion-visual.md`, que reservaba la frase humana a cuando algo queda resuelto: en la hoja la lleva también lo que falta y la hoja vacía. Con la aprobación queda cerrado que la hoja no cambia de estructura en escritorio. El enlace de la hoja a la vista del día, que Fable había llamado «Ver el día», se llama «Lo que te toca»: David no entendía adónde llevaba |
 | 145 | ¿Cómo se titula la vista del día, y llevan el criterio de los tres anchos los tickets de pantalla que no citan foto? Salió al entregar la foto del #33 | Fable avisó de dos cosas. El enlace «Lo que te toca» llevaba a una pantalla titulada con la fecha sola, «Sábado 19 de diciembre»: el enlace y el título no se llamaban igual. Y cinco tickets con pantalla, #64, #74, #75, #78 y #84, no tenían el criterio de los tres anchos, porque no citan ninguna foto | David, el 15 de diciembre. El título es «Lo que toca el» y el día entero: «Lo que toca el sábado 19 de diciembre». El día de la semana va en minúscula por ortografía; David lo escribió con mayúscula y Fable se lo dijo. Ocupa dos líneas en móvil y tres a 320 px. Los cinco tickets llevan el criterio: «La pantalla se defiende en los tres anchos: móvil, tablet y escritorio, como dice «Los tres anchos» del plan». No dice «como su foto» porque no la citan |
+| 146 | ¿Cuándo sube un componente UI al paquete, y dónde vive antes? Salió al revisar la PR #183 | Corrige la 52. Un componente UI no llega a `packages/ui` hasta que lo usa una segunda pantalla. Mientras solo lo usa una, vive en `apps/web/src/features/<recorrido>/ui/`. Primera pantalla: se diseña, se implementa en su vista con la prueba de pantalla y, con la prueba en verde, se extrae a `ui/` de su recorrido y la prueba vuelve a pasar, sin tocar `packages/ui`. Segunda pantalla: si el componente ya está en `packages/ui`, lo usa desde el paquete; si necesita ampliarse, se copia a su `ui/` y se amplía hasta que su prueba de pantalla pase, y la variante se lleva al paquete. Si vive en el `ui/` de otro recorrido, nunca se importa desde fuera: se copia a su `ui/` y se usa ahí hasta verde (ampliado si hace falta), y después una sola versión sube al paquete con sus unitarias e historias, los dos recorridos la importan de allí y se borran las dos copias. Esto último se corrigió el 15 de diciembre al revisar la PR #190. Las pruebas unitarias y las historias se escriben al llegar al paquete. Siguen valiendo: un estado que ninguna pantalla usa no está en el componente, la copia no sale del ticket y nada que la ficha no diga. Un commit atómico por paso, con las comprobaciones en verde. Dos tickets lo hacen cumplir: el #186 (E17) pone el papel `ui/` en la regla de importación y el #187 (E18) pone la CI en rojo si el paquete guarda un componente que usa un solo recorrido o un estado que ninguna pantalla usa | David, el 15 de diciembre: «después de que funcione en la vista, con tests verdes, en el mismo ticket se extrae el componente PERO dentro del slice de la feature y se corre el test otra vez, no a los paquetes de UI»; «units y stories al llegar al paquete»; «la carpeta se llamará ui/». Sobre la PR #183: «sólo construimos lo que necesitamos, con lo que necesitamos y cuando lo necesitamos: las abstracciones vienen después, deben ser emergentes aunque se tenga todo clarísimo». El caso 2a se corrigió el 15 de diciembre al revisar la PR #190: «duplicar, y luego DRY en paquetes» |
