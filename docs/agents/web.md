@@ -46,7 +46,7 @@ La regla de importación, que comprueba la CI:
 - Las vistas importan al modelo, a los componentes UI del paquete y al `ui/` de su recorrido.
 - El `ui/` de un recorrido importa solo componentes de `packages/ui` y otros ficheros de su `ui/`.
 - El modelo no importa a nadie.
-- Un recorrido solo importa de otro a través de su índice. Vale también para llegar al `ui/` de otro recorrido: una segunda pantalla lo usa así antes de que suba al paquete.
+- Un recorrido solo importa de otro a través de su índice. El `ui/` de un recorrido no cuenta: un componente que vive allí no se importa desde fuera, tampoco por el índice. Una segunda pantalla lo copia a su `ui/` hasta que sube al paquete.
 
 La regla de importación del `ui/` todavía no la comprueba la CI: llega con el #186 (E17).
 

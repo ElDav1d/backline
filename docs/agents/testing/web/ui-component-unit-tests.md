@@ -14,8 +14,8 @@ Un commit atómico por paso, con las comprobaciones en verde en cada uno.
 
 | Caso | Qué se hace |
 |---|---|
-| Se comporta igual | La segunda pantalla lo usa desde donde está, desde otro recorrido y a través de su índice, con su prueba de pantalla en verde. Después se mueve a `packages/ui` y pasan todas las pruebas |
-| Necesita ampliarse | Se copia dentro de `ui/` del recorrido nuevo y se amplía hasta que su prueba de pantalla pase. Después, si el componente ya estaba en `packages/ui`, la variante se lleva allí. Si estaba en `ui/` de otro recorrido, las dos versiones se unen en `packages/ui` con el reordenado que deje todas las pruebas en verde, y se borran las copias. Pasan todas las pruebas |
+| Ya está en `packages/ui` | Se usa desde el paquete. Si necesita ampliarse, se copia dentro de `ui/` del recorrido nuevo y se amplía hasta que su prueba de pantalla pase. Después la variante se lleva al paquete y pasan todas las pruebas |
+| Vive en `ui/` de otro recorrido | Nunca se importa desde fuera de ese recorrido, tampoco por su índice. Se copia al `ui/` del recorrido nuevo y se usa ahí, con el ciclo de la prueba de pantalla, hasta verde; se amplía en la copia si hace falta. Después, el DRY en `packages/ui`: una sola versión sube con sus pruebas unitarias y sus historias, los dos recorridos la importan del paquete, se borran las dos copias y pasan todas las pruebas |
 
 3. **Las pruebas unitarias y las historias se escriben al llegar a `packages/ui`,** no antes. En `ui/` no hay ni unas ni otras: lo cubre la prueba de pantalla.
 
