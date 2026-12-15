@@ -5,3 +5,17 @@ body {
   color: var(--color-ink);
   font-family: var(--font-family-work), sans-serif;
 }
+
+/* The page of the web: the screen is at least as tall as the window, as a
+   column, so that a screen that stretches leaves its bottom bar at the bottom
+   of the window, as it does in the app (apps/web/src/styles/global.css). */
+html,
+body {
+  block-size: 100%;
+}
+
+#storybook-root {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+}
