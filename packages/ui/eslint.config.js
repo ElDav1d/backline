@@ -34,7 +34,7 @@ export default defineConfig(
   {
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ['eslint.config.js'] },
+        projectService: { allowDefaultProject: ['*.config.js'] },
       },
     },
   },
@@ -104,6 +104,16 @@ export default defineConfig(
             'Una prueba localiza por rol y nombre accesible, nunca por selector ni por identificador de prueba. docs/agents/testing/web/style-rules/queries.md.',
         })),
       ],
+    },
+  },
+  {
+    // The unit tests of a UI component: every element in a named constant,
+    // and every action in a helper. docs/agents/testing/web/ui-component-unit-tests.md.
+    files: ['src/**/__tests__/**/*.{ts,tsx}'],
+    plugins: { backline },
+    rules: {
+      'backline/named-elements': 'error',
+      'backline/interaction-in-helpers': 'error',
     },
   },
   {

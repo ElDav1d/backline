@@ -375,6 +375,428 @@ const vocabulary: Rule.RuleModule = {
   },
 }
 
+// The rules of the web's testing guide that a program can see. Each message
+// names the page of the guide where the rule lives.
+
+const GUIDE = 'docs/agents/testing/web'
+const STRUCTURE = `${GUIDE}/style-rules/structure.md`
+const QUERIES = `${GUIDE}/style-rules/queries.md`
+const ASSERTIONS = `${GUIDE}/style-rules/assertion-syntax.md`
+const WAITS = `${GUIDE}/style-rules/async-waitfor.md`
+const MOCKS = `${GUIDE}/style-rules/mock-restore.md`
+const WRITTEN = `${GUIDE}/style-rules/hardcoded-values.md`
+const HELPERS = `${GUIDE}/patterns/interaction-helpers.md`
+const NETWORK_VARIANTS = `${GUIDE}/patterns/api-mocks.md`
+
+// The modules of the framework that a test may replace: the ones that touch
+// the navigation or the environment. docs/agents/testing/web/patterns/next-mocks.md.
+const FRAMEWORK_MODULES = ['next/navigation']
+
+const QUERY = /^(get|query|find)(All)?By[A-Z]\w*$/
+const TEXT_QUERY = /^(get|query|find)(All)?ByText$/
+const TEXT_WAIT = /^find(All)?ByText$/
+const PERCEIVED_BY_HOW_IT_IS_MADE = new Set([
+  'toHaveClass',
+  'toHaveStyle',
+  'toMatchSnapshot',
+  'toMatchInlineSnapshot',
+  'toMatchFileSnapshot',
+])
+const HELPERS_MODULE = /(^|\/)helpers(\.tsx?)?$/
+
+type Node = Rule.Node
+type Call = Extract<Node, { type: 'CallExpression' }>
+type Expression = Call['callee']
+type CallNode = Extract<Expression, { type: 'CallExpression' }>
+type Variable = ReturnType<
+  Rule.RuleContext['sourceCode']['getDeclaredVariables']
+>[number]
+type Scope = ReturnType<Rule.RuleContext['sourceCode']['getScope']>
+
+function isCall(node: { type: string } | null | undefined): node is CallNode {
+  return node?.type === 'CallExpression'
+}
+
+// The name a function is called by: `waitFor()` gives `waitFor`, and
+// `screen.getByRole()` gives `getByRole`.
+function calledName(call: CallNode): string | null {
+  const { callee } = call
+  if (callee.type === 'Identifier') return callee.name
+  if (
+    callee.type === 'MemberExpression' &&
+    !callee.computed &&
+    callee.property.type === 'Identifier'
+  )
+    return callee.property.name
+  return null
+}
+
+// The name a method is called on: `screen.debug()` gives `screen`.
+function calledOn(call: CallNode): string | null {
+  const { callee } = call
+  if (callee.type === 'MemberExpression' && callee.object.type === 'Identifier')
+    return callee.object.name
+  return null
+}
+
+// The name under a chain of members and calls: `describe.each(table)(…)`
+// gives `describe`.
+function baseName(call: CallNode): string | null {
+  let callee: Expression = call.callee
+  while (callee.type === 'MemberExpression' || callee.type === 'CallExpression')
+    callee = callee.type === 'MemberExpression' ? callee.object : callee.callee
+  return callee.type === 'Identifier' ? callee.name : null
+}
+
+// A query of Testing Library, awaited or not.
+function isQuery(node: { type: string }, names: RegExp = QUERY): boolean {
+  const call =
+    node.type === 'AwaitExpression'
+      ? (node as Extract<Node, { type: 'AwaitExpression' }>).argument
+      : node
+  return isCall(call) && names.test(calledName(call) ?? '')
+}
+
+function variableOf(scope: Scope | null, name: string): Variable | null {
+  for (let current = scope; current; current = current.upper) {
+    const variable = current.set.get(name)
+    if (variable) return variable
+  }
+  return null
+}
+
+function isHelpersFile(file: string): boolean {
+  return /(^|[/\\])helpers\.tsx?$/.test(file)
+}
+
+// A helper: a function imported from a `helpers` file or, inside one, a
+// function declared at its top level.
+function isHelper(variable: Variable | null, file: string): boolean {
+  const definition = variable?.defs[0]
+  if (!variable || !definition) return false
+  if (definition.type === 'ImportBinding')
+    return HELPERS_MODULE.test(String(definition.parent.source.value))
+  if (!isHelpersFile(file) || variable.scope.type !== 'module') return false
+  if (definition.type === 'FunctionName') return true
+  return definition.type === 'Variable' && isFunction(definition.node.init)
+}
+
+// Something the person does: a method of `userEvent`, of `fireEvent`, of the
+// `user` that `userEvent.setup()` gives, or a helper.
+function isAction(context: Rule.RuleContext, call: CallNode): boolean {
+  const scope = context.sourceCode.getScope(call)
+  if (call.callee.type === 'Identifier')
+    return (
+      call.callee.name === 'fireEvent' ||
+      isHelper(variableOf(scope, call.callee.name), context.filename)
+    )
+  const on = calledOn(call)
+  if (!on) return false
+  if (on === 'userEvent' || on === 'fireEvent') return true
+  const declared = variableOf(scope, on)?.defs[0]?.node as
+    { init?: { type: string } | null } | undefined
+  const setup = declared?.init
+  return Boolean(
+    setup &&
+    isCall(setup) &&
+    calledOn(setup) === 'userEvent' &&
+    calledName(setup) === 'setup',
+  )
+}
+
+// Whether `node` is inside the callback of a `waitFor`.
+function insideWaitFor(context: Rule.RuleContext, node: Node): boolean {
+  const ancestors = context.sourceCode.getAncestors(node)
+  return ancestors.some((ancestor, index) => {
+    const next = ancestors[index + 1] ?? node
+    return (
+      isCall(ancestor) &&
+      calledName(ancestor) === 'waitFor' &&
+      ancestor.arguments[0] === next
+    )
+  })
+}
+
+// Whether a node holds, anywhere inside, a node that passes `test`.
+function holds(
+  context: Rule.RuleContext,
+  root: { type: string },
+  test: (node: { type: string }) => boolean,
+): boolean {
+  if (test(root)) return true
+  const keys = context.sourceCode.visitorKeys[root.type] ?? []
+  return keys.some((key) => {
+    const child = (root as unknown as Record<string, unknown>)[key]
+    const children = Array.isArray(child) ? child : [child]
+    return children.some(
+      (node) =>
+        typeof node === 'object' &&
+        node !== null &&
+        'type' in node &&
+        holds(context, node as { type: string }, test),
+    )
+  })
+}
+
+// One rule of the guide: what it rejects, and the page that explains it.
+function guard(
+  page: string,
+  create: (
+    report: (node: Node, message: string) => void,
+    context: Rule.RuleContext,
+  ) => Rule.RuleListener,
+): Rule.RuleModule {
+  return {
+    meta: { type: 'problem', schema: [] },
+    create(context) {
+      return create((node, message) => {
+        context.report({ node, message: `${message} ${page}.` })
+      }, context)
+    },
+  }
+}
+
+const flatTests = guard(STRUCTURE, (report) => ({
+  CallExpression(node) {
+    const name = baseName(node)
+    if (
+      (name === 'describe' || name === 'suite') &&
+      node.callee.type !== 'CallExpression'
+    )
+      report(
+        node,
+        'Las pruebas no se agrupan con `describe()`: todas van en el primer nivel, con `it()`. Si el fichero crece, se parte en ficheros.',
+      )
+  },
+}))
+
+const textDoesNotLocate = guard(QUERIES, (report, context) => {
+  // Whether what the text found is used to locate: to narrow with `within()`
+  // or to act on.
+  const locates = (node: Node) => {
+    const parent = node.parent
+    return (
+      isCall(parent) &&
+      parent.arguments.includes(node as never) &&
+      (calledName(parent) === 'within' || isAction(context, parent))
+    )
+  }
+  const LOCATES =
+    'El texto comprueba contenido, nunca localiza: lo que se acota con `within()` o sobre lo que se actúa se localiza por rol y nombre accesible.'
+  return {
+    CallExpression(node) {
+      if (!isQuery(node, TEXT_QUERY)) return
+      const found: Node =
+        node.parent.type === 'AwaitExpression' ? node.parent : node
+      if (
+        found.parent.type === 'ExpressionStatement' &&
+        TEXT_WAIT.test(calledName(node) ?? '')
+      )
+        report(
+          node,
+          'Una espera por texto se cuelga cuando cambia el rótulo: para saber que la pantalla ya ha pintado se espera por rol y nombre accesible.',
+        )
+      if (locates(found)) report(node, LOCATES)
+      if (found.parent.type !== 'VariableDeclarator') return
+      for (const variable of context.sourceCode.getDeclaredVariables(
+        found.parent,
+      ))
+        for (const reference of variable.references)
+          if (!reference.init && locates(reference.identifier as Node))
+            report(reference.identifier as Node, LOCATES)
+    },
+  }
+})
+
+const perceivedState = guard(ASSERTIONS, (report) => {
+  const MESSAGE =
+    'El estado se comprueba por lo que la persona percibe, con su atributo ARIA: no con una clase, un estilo, un `data-state` ni una instantánea.'
+  return {
+    CallExpression(node) {
+      if (PERCEIVED_BY_HOW_IT_IS_MADE.has(calledName(node) ?? ''))
+        report(node, MESSAGE)
+    },
+    Literal(node) {
+      if (node.value === 'data-state') report(node, MESSAGE)
+    },
+    MemberExpression(node) {
+      if (
+        node.object.type === 'MemberExpression' &&
+        keyName(node.object.property, node.object.computed) === 'dataset' &&
+        keyName(node.property, node.computed) === 'state'
+      )
+        report(node, MESSAGE)
+    },
+  }
+})
+
+const waits = guard(WAITS, (report, context) => ({
+  CallExpression(node) {
+    const name = calledName(node)
+    if (name === 'setTimeout')
+      report(
+        node,
+        'Lo que llega después se espera con `findBy` o `waitFor`, nunca con un temporizador. Lo que depende del tiempo, con el reloj simulado de Vitest.',
+      )
+    if (name === 'waitFor') {
+      if (node.parent.type !== 'AwaitExpression')
+        report(
+          node,
+          'Un `waitFor` va siempre con `await`: sin él, la prueba sigue sin esperar.',
+        )
+      const [callback] = node.arguments
+      const expects = (inner: { type: string }) =>
+        isCall(inner) && baseName(inner) === 'expect'
+      if (!callback || !holds(context, callback, expects))
+        report(
+          node,
+          'Dentro de un `waitFor` siempre hay un `expect`: sin él, no comprueba nada.',
+        )
+      if (insideWaitFor(context, node))
+        report(node, 'Los `waitFor` no se anidan: van uno detrás de otro.')
+    } else if (isAction(context, node) && insideWaitFor(context, node))
+      report(
+        node,
+        'Dentro de un `waitFor` no se actúa, solo se comprueba: la acción va antes, y una sola vez.',
+      )
+  },
+}))
+
+const networkWithMsw = guard(MOCKS, (report) => ({
+  CallExpression(node) {
+    if (calledOn(node) !== 'vi') return
+    const [first, second] = node.arguments
+    const replaces =
+      (calledName(node) === 'spyOn' &&
+        second?.type === 'Literal' &&
+        second.value === 'fetch') ||
+      (calledName(node) === 'stubGlobal' &&
+        first?.type === 'Literal' &&
+        first.value === 'fetch')
+    if (replaces)
+      report(
+        node,
+        'La red se simula con MSW, nunca con un espía sobre `fetch`.',
+      )
+  },
+}))
+
+const frameworkMocksOnly = guard(MOCKS, (report) => ({
+  CallExpression(node) {
+    const name = calledName(node)
+    if (calledOn(node) !== 'vi' || (name !== 'mock' && name !== 'doMock'))
+      return
+    const [first] = node.arguments
+    const module =
+      first?.type === 'ImportExpression' ? first.source : (first ?? null)
+    const path =
+      module?.type === 'Literal' && typeof module.value === 'string'
+        ? module.value
+        : null
+    if (!path || !FRAMEWORK_MODULES.includes(path))
+      report(
+        node,
+        `Lo nuestro no se sustituye: \`vi.mock()\` solo vale para un módulo del framework de la lista, que es ${FRAMEWORK_MODULES.map((name) => `\`${name}\``).join(', ')}. Los dobles del framework, en ${GUIDE}/patterns/next-mocks.md.`,
+      )
+  },
+}))
+
+const writtenValues = guard(WRITTEN, (report, context) =>
+  onImport((node, source) => {
+    const target = targetOf(context.filename, source)
+    if ('path' in target && target.path.startsWith('src/shared/texts/'))
+      report(
+        node,
+        'Una prueba de pantalla no lee el fichero de textos: el texto esperado se escribe a mano.',
+      )
+  }),
+)
+
+const noDebug = guard(QUERIES, (report) => ({
+  CallExpression(node) {
+    if (calledOn(node) === 'screen' && calledName(node) === 'debug')
+      report(node, '`screen.debug()` no se deja en la prueba.')
+  },
+}))
+
+const namedElements = guard(QUERIES, (report) => ({
+  CallExpression(node) {
+    for (const argument of node.arguments)
+      if (isQuery(argument))
+        report(
+          argument as Node,
+          'Una consulta no se pasa directamente a `expect()`, a `within()` ni a una acción: el elemento se guarda antes en una constante con un nombre que dice qué es.',
+        )
+  },
+}))
+
+const interactionInHelpers = guard(HELPERS, (report, context) => ({
+  ImportDeclaration(node) {
+    if (
+      node.source.value === '@testing-library/user-event' &&
+      !isHelpersFile(context.filename)
+    )
+      report(
+        node,
+        'Una prueba no llama a `userEvent`: toda acción de la persona va en un helper de `helpers.ts`.',
+      )
+  },
+  CallExpression(node) {
+    if (calledOn(node) === 'userEvent' && calledName(node) !== 'setup')
+      report(
+        node,
+        'Cada helper crea su `user` con `userEvent.setup()`: no se llama a `userEvent` directamente.',
+      )
+  },
+}))
+
+const namedNetworkVariants = guard(NETWORK_VARIANTS, (report, context) => ({
+  CallExpression(node) {
+    if (calledOn(node) !== 'server' || calledName(node) !== 'use') return
+    const inTest = context.sourceCode.getAncestors(node).some((ancestor) => {
+      if (!isCall(ancestor)) return false
+      const name = baseName(ancestor)
+      return name === 'it' || name === 'test'
+    })
+    if (inTest)
+      report(
+        node,
+        'Una variante de red no se escribe dentro de un `it()`: va en una función `with…()` con nombre, al principio del fichero.',
+      )
+  },
+}))
+
+const helpersDoNotChain = guard(HELPERS, (report, context) => {
+  if (!isHelpersFile(context.filename)) return {}
+  return {
+    CallExpression(node) {
+      if (node.callee.type !== 'Identifier') return
+      const scope = context.sourceCode.getScope(node)
+      if (isHelper(variableOf(scope, node.callee.name), context.filename))
+        report(
+          node,
+          'Un helper no llama a otro helper: los pasos van a la vista en cada prueba.',
+        )
+    },
+  }
+})
+
 export const backline = {
-  rules: { layers, 'presentation-only': presentationOnly, vocabulary },
+  rules: {
+    layers,
+    'presentation-only': presentationOnly,
+    vocabulary,
+    'flat-tests': flatTests,
+    'text-does-not-locate': textDoesNotLocate,
+    'perceived-state': perceivedState,
+    waits,
+    'network-with-msw': networkWithMsw,
+    'framework-mocks-only': frameworkMocksOnly,
+    'written-values': writtenValues,
+    'no-debug': noDebug,
+    'named-elements': namedElements,
+    'interaction-in-helpers': interactionInHelpers,
+    'named-network-variants': namedNetworkVariants,
+    'helpers-do-not-chain': helpersDoNotChain,
+  },
 }

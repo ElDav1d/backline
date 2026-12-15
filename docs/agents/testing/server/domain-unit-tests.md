@@ -27,7 +27,7 @@ Al reordenar hacia el dominio, cuando aparece la regla con sus bordes. La prueba
 
 Decidido (67). La CI lo comprueba, salvo el nombre.
 
-- Solo importan del dominio: ni casos de uso ni adaptadores.
+- Solo importan del dominio: ni casos de uso ni adaptadores. Hay dos excepciones: `pytest`, para la tabla, y la biblioteca estándar de Python, para los valores de las filas, como fechas y decimales. Aceptado por David el 15 de diciembre.
 - No reciben nada de la preparación común: ni cliente, ni reloj, ni bandeja.
 - Funciones puras, sin preparación: ni base de datos, ni constructores que guarden, ni cliente.
 - Una tabla con `pytest.mark.parametrize`, un borde por fila.

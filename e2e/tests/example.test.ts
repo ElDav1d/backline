@@ -1,13 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { wakeTheApi } from './wake-api.js'
 
-// On the free plan the API sleeps after a while without traffic and takes
-// about a minute to wake up. Every test waits for it, through the web, first.
 test.beforeAll(async ({ request }) => {
   test.setTimeout(180_000)
-  await expect(async () => {
-    const response = await request.get('/api/health')
-    expect(response.ok()).toBe(true)
-  }).toPass({ timeout: 170_000 })
+  await wakeTheApi(request)
 })
 
 test('the public example page shows that the API answers', async ({ page }) => {

@@ -80,7 +80,7 @@ Los papeles aparecen cuando hacen falta: una pantalla sin datos no tiene papel d
 - **Las direcciones en castellano no llevan prefijo de idioma.**
 - **Un componente UI es una pieza del sistema de diseño, como el botón o el campo de texto. No sabe nada del dominio, ni de los datos, ni del framework.** Lo que junta componentes UI para enseñar un trato es una vista de su recorrido.
 - **Un componente UI no se implementa por adelantado.** Nace en la vista de la primera pantalla que lo necesita y se extrae al paquete al reordenar, solo con lo que esa pantalla usa. El ciclo está en `docs/agents/testing/web/ui-component-unit-tests.md`.
-- **Solo se usan tokens semánticos.** Ningún color, espacio ni tamaño se escribe a mano.
+- **Solo se usan tokens semánticos.** Ningún color, espacio ni tamaño se escribe a mano: solo en `packages/ui/src/tokens/tokens.css`. En el CSS lo comprueba Stylelint, en la web y en el paquete, con `packages/ui/stylelint.config.js`, que dice también qué pasa sin token.
 - **Navegar es un enlace, nunca un botón.** Ir a una dirección se hace con un enlace. Un botón es para una acción, aunque después de hacerla navegue.
 
 ## Los nombres
@@ -96,6 +96,13 @@ Una regla del lint se salta solo en una línea, con un comentario que la nombra 
 ```ts
 // eslint-disable-next-line no-restricted-globals -- la sonda de salud no pasa por la caché de datos
 void fetch('/api/health')
+```
+
+En el CSS es igual, con el comentario de Stylelint:
+
+```css
+/* stylelint-disable-next-line unit-disallowed-list -- oculto a la vista, pero lo lee un lector de pantalla */
+width: 1px;
 ```
 
 ## Arrancarla

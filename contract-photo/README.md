@@ -20,13 +20,40 @@ Lo que queda en el repositorio de cada cosa diseñada. Qué es y cómo se constr
 | La opción | `option/option.md` y `option/captures/` |
 | La fecha y la hora | `date-time/date-time.md` y `date-time/captures/` |
 | La barra de página | `page-bar/page-bar.md` y `page-bar/captures/` |
+| La cabecera de producto | `page-header/page-header.md` y `page-header/captures/` |
 | Los pictogramas | `pictograms/` |
+
+Y las pantallas, cada una con su ficha y sus capturas:
+
+| Pantalla | Dónde |
+|---|---|
+| Identificarse: pedir el correo | `identify-email/` |
+| Identificarse: escribir el código | `identify-code/` |
+| Identificarse: entrar con el enlace | `identify-link/` |
+| Crear la hoja | `gig-sheet-create/` |
+| ¿Quién eres? | `gig-sheet-who/` |
+| La hoja del concierto | `gig-sheet/` |
+| La pieza | `gig-sheet-piece/` |
+| Qué nos vale | `gig-sheet-choices/` |
+| La lista de carga | `gig-sheet-load-list/` |
+| La vista del día | `gig-sheet-day/` |
 
 Cada captura se llama `<variante>-<estado>.<tema>.png`, o `<estado>.<tema>.png` si el componente no tiene variantes. Las del texto se llaman `<estilo>.<tema>.png`, y las de sus dos páginas de muestra, `page-320.<tema>.png` y `page-200.<tema>.png`. Las muestras de un componente a 320 px de ancho y con el texto al 200 % se llaman `sample-320.<tema>.png` y `sample-200.<tema>.png`. La de la fila de lista pulsada, `sample-pressed.<tema>.png`. Los temas son `light`, el de día, y `dark`, el de noche.
 
 Las capturas de la etiqueta de estado, el aviso, la fila de lista y el dato son cada nodo exportado desde Penpot, puesto sobre el color de fondo de su tema. Las de los componentes llevan 16 px de margen; las de las muestras, ninguno.
 
 Las capturas del campo de texto, el selector, la opción, la fecha y la hora y la barra de página son cada nodo dentro de un marco con el fondo de su tema y 16 px de margen.
+
+Las capturas de una pantalla se llaman `<estado>.<tema>.png`. Son del ancho de móvil, 390 px. Las de los otros dos anchos añaden `-tablet`, de 768 px, o `-desktop`, de 1280 px, al estado. Las muestras a 320 px se llaman `sample-320.<tema>.png`. Cada una es el tablero de la pantalla exportado desde Penpot, sin margen.
+
+**En las capturas de noche de una pantalla no sale la línea que separa una fila de lista de la siguiente.** Es un fallo del exportador de Penpot con ese borde, no del diseño: el nodo la lleva, en `color.ink`, y la captura de noche de `list-row/` sí la enseña. La línea es contrato en los dos temas.
+
+## Una pantalla en tres anchos
+
+- **Hay un solo punto de corte:** `size.breakpoint.desktop`, 1024 px. Por debajo, la columna ocupa todo el ancho y las acciones van en la barra de abajo, fija. Desde ahí, la columna mide `size.column`, 576 px, va centrada, no hay barra de abajo y las acciones van bajo el contenido, a la izquierda, la principal primero.
+- **Ninguna pantalla cambia de estructura** de un ancho a otro.
+- **Un punto de corte no se puede leer de una propiedad de CSS dentro de una consulta de medios:** `size.breakpoint.desktop` está en el fichero para que el valor tenga un solo sitio, y se escribe en la consulta como número.
+- **Cada ficha de pantalla** dice qué lleva en cada ancho. Está decidido en «Los tres anchos», en `docs/discovery/05-plan.md`.
 
 ## De dónde sale
 
@@ -37,8 +64,9 @@ Del archivo de Penpot «Sistema de diseño».
 | El archivo | `91105550-651e-80c4-8009-144fe08d7589` |
 | La página | `91105550-651e-80c4-8009-144fe08d758a` |
 | La página de la sesión de diseño 3 | `19d0d958-8dfb-80ae-8009-186027a6d08c` |
+| La página de la sesión de diseño 4, la de las pantallas | `19d0d958-8dfb-80ae-8009-18a79594153e` |
 
-Cada ficha registra sus nodos, y dice en qué página están. Los del campo de texto, el selector, la opción, la fecha y la hora, la barra de página y los seis pictogramas nuevos están en la página de la sesión de diseño 3; los demás, en la primera. Solo esos nodos son contrato.
+Cada ficha registra sus nodos, y dice en qué página están. Los del campo de texto, el selector, la opción, la fecha y la hora, la barra de página y los seis pictogramas nuevos están en la página de la sesión de diseño 3; los demás, en la primera. Los de las pantallas y los de la cabecera de producto, en la página de la sesión de diseño 4. Solo esos nodos son contrato.
 
 ## Los tokens
 
@@ -70,6 +98,8 @@ El mínimo es 7:1 en el texto y 3:1 en las formas. Medido con la fórmula de WCA
 | `color.on-tension` sobre `color.tension-fill` | 8,93:1 | 8,93:1 |
 | `color.tension-fill` junto a `color.surface` | 1,83:1 | 8,93:1 |
 | `color.placeholder` sobre `color.surface` | 7,45:1 | 7,45:1 |
+| `color.calm` sobre `color.surface` | 7,64:1 | 8,06:1 |
+| `color.inverse.calm` sobre `color.inverse.surface` | 8,06:1 | 7,64:1 |
 | `color.disabled` sobre `color.surface` | 3,32:1 | 4,93:1 |
 | `color.disabled` junto a `color.ink` | 4,93:1 | 3,32:1 |
 | `color.inverse.ink` sobre `color.inverse.surface` | 16,38:1 | 16,38:1 |
@@ -78,9 +108,11 @@ El mínimo es 7:1 en el texto y 3:1 en las formas. Medido con la fórmula de WCA
 
 De día, el relleno de tensión no llega a 3:1 contra el fondo. Por eso una forma rellena de tensión lleva siempre un borde de `color.on-tension`, que contra el fondo está a 16,38:1. De noche ese borde no se ve, y no hace falta.
 
+`color.calm` es el color de calma: dice «resuelto», en oposición al de tensión, y es también el de la marca. Lo llevan la palabra y el pictograma de «Cubierta» y de «Viaja», y la marca de la cabecera de producto. Tiene un valor por tema, porque el azul de día sobre el fondo de noche se queda en 2,14:1. Para el MVP es un azul de cartel de autovía, como solución de compromiso: se revisa con la marca, en el ticket #179.
+
 `color.placeholder` es la tinta al 75 %. Lo usa el texto de ejemplo de un campo vacío, y cumple el mínimo de 7:1 de un texto en los dos temas.
 
-Los tres tokens `color.inverse.*` son los colores del otro tema. Los usa lo que se pinta invertido, como la fila de lista pulsada, y por eso sus contrastes son los del tema contrario. Los otros tres colores valen lo mismo en los dos temas y no tienen inverso. Una forma rellena de tensión sobre `color.inverse.surface` lleva el mismo borde de `color.on-tension`, que aquí es el que hace falta de noche.
+Los cuatro tokens `color.inverse.*` son los colores del otro tema. Los usa lo que se pinta invertido, como la fila de lista pulsada, y por eso sus contrastes son los del tema contrario. Los otros tres colores valen lo mismo en los dos temas y no tienen inverso. Una forma rellena de tensión sobre `color.inverse.surface` lleva el mismo borde de `color.on-tension`, que aquí es el que hace falta de noche.
 
 `color.disabled` es la tinta al 50 %, que da el mismo valor en los dos temas. Como texto no llega a 7:1: es la única excepción, y solo la usa un control deshabilitado, al que WCAG no le pide contraste. Como forma pasa de 3:1 contra el fondo y contra la tinta, y esa mezcla es la única que lo consigue en los dos temas a la vez.
 
@@ -119,8 +151,9 @@ Los tres tokens `color.inverse.*` son los colores del otro tema. Los usa lo que 
 |---|---|---|---|---|
 | Atkinson Hyperlegible Next, versión 2.001 | La voz de trabajo: todo | `fonts/atkinson-hyperlegible-next.woff2` | De 200 a 800, en un solo fichero | 32 KB |
 | Barlow Condensed, versión 1.408 | La voz de las ciudades: solo en tamaños grandes | `fonts/barlow-condensed-700.woff2` | 700 | 20 KB |
+| Barlow Condensed, versión 1.408 | El nombre del producto, en la cabecera | `fonts/barlow-condensed-500.woff2` | 500 | 19 KB |
 
-- **Son libres.** Las dos llevan la licencia SIL Open Font License 1.1, que está junto a cada fichero.
+- **Son libres.** Las dos familias llevan la licencia SIL Open Font License 1.1, que está junto a cada fichero.
 - **Salen de los ficheros originales** del repositorio de Google Fonts, recortados a los caracteres que escriben el castellano, el catalán, el gallego y el euskera, más el euro y el ohmio.
 - **Penpot pinta las mismas familias** desde su catálogo de Google Fonts. No se ha comprobado que sean los mismos ficheros byte a byte.
 - **Atkinson es una fuente variable.** Se declara con su rango de pesos, de 200 a 800. Sin el rango, el navegador imita la negrita en vez de usar la del fichero.

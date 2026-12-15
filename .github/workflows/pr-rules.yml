@@ -1,7 +1,8 @@
 # Judges a pull request with main's copy of the rules, so that the pull request
 # cannot loosen the rule that judges it: `pull_request_target` takes this
 # workflow and its scripts from `main`. The code of the pull request is read
-# through git and never run. Its only job, `pr-rules`, is one `main` requires.
+# through git and never run. Its job `pr-rules` is one `main` requires. The
+# job `contract-label` labels the pull request that changes the stored contract.
 
 name: PR rules
 
@@ -42,3 +43,25 @@ jobs:
       - name: No disabled test
         if: ${{ !cancelled() }}
         run: node .github/scripts/disabled-tests.ts "$HEAD"
+
+  contract-label:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    env:
+      HEAD: ${{ github.event.pull_request.head.sha }}
+      NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: git fetch --quiet origin "refs/pull/$NUMBER/head"
+      - name: Label the pull request that changes the stored contract
+        run: node .github/scripts/contract-label.ts "$NUMBER" "$HEAD"
+        env:
+          GH_TOKEN: ${{ github.token }}

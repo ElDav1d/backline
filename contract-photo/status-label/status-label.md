@@ -16,15 +16,18 @@ Dice en qué estado está una cosa, con una forma y una palabra. No se pulsa: no
 
 ## Variantes
 
-Son los tres niveles de tensión. La tensión también llega desde fuera.
+Son los tres niveles de tensión y uno más, resuelto. El nivel también llega desde fuera.
 
 | Nivel | Identificador | Cuándo se usa | Cómo se ve |
 |---|---|---|---|
 | Calma | `none` | No hay nada que hacer | Sin caja a la vista: el pictograma y la palabra, en tinta |
+| Resuelto | `solved` | Algo que había que resolver ya lo está | Como calma, con el pictograma y la palabra en el color de calma |
 | Pendiente | `pending` | Hay algo por hacer, y todavía hay tiempo | La caja con borde. El borde, el pictograma y la palabra van en el color de tensión |
 | Urgente | `urgent` | Hay algo que hacer ya | La caja rellena del color de tensión, con el pictograma y la palabra en oscuro |
 
-**La escala no depende del color:** sin caja, con borde y rellena.
+**La escala no depende del color:** sin caja, con borde y rellena. Resuelto y calma se distinguen por la palabra y el pictograma que llevan, no solo por el color.
+
+**Resuelto se añadió el 15 de diciembre de 2026,** en la pregunta 142 del plan. No tiene nodo en el componente del fichero de diseño, que no deja cambiar el color en una copia: sus nodos son las etiquetas «Cubierta» y «Viaja» de las pantallas de `contract-photo/gig-sheet/gig-sheet.md`.
 
 ## Estados
 
@@ -33,6 +36,7 @@ No tiene estados: no se pulsa ni recibe el foco. La historia de cada nivel lleva
 | Nivel | Identificador de su historia |
 |---|---|
 | Calma | `None` |
+| Resuelto | `Solved` |
 | Pendiente | `Pending` |
 | Urgente | `Urgent` |
 
@@ -58,6 +62,7 @@ No tiene estados: no se pulsa ni recibe el foco. La historia de cada nivel lleva
 | La palabra | Interlineado | `font.leading.body` |
 | La palabra | Espacio entre palabras | `font.word-spacing.regular` |
 | La palabra | Color, en calma | `color.ink` |
+| La palabra | Color, en resuelto | `color.calm` |
 | La palabra | Color, en pendiente | `color.tension` |
 | La palabra | Color, en urgente | `color.on-tension` |
 
