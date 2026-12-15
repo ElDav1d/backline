@@ -53,6 +53,8 @@ jobs:
       # Only on tests in green, after the check of the API.
       - if: matrix.part == 'api' && needs.parts.outputs.permissions == 'true'
         run: pnpm mutants:permissions
+        # They take about a minute: a run that hangs stops here.
+        timeout-minutes: 15
         env:
           UV_LOCKED: 1
 
