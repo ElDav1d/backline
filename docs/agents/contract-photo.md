@@ -32,6 +32,7 @@ Decidido por David el 8 de diciembre de 2026.
 - **Si un nodo del registro no existe, o no es el estado que dice el registro,** no se busca otro parecido: se dice en el ticket.
 - **Quien implementa solo lee.** No cambia nada en la herramienta.
 - **En el fichero de diseño no queda nada descartado.** Lo que se compara en una sesión de diseño y no se elige se borra en cuanto David decide: no se archiva. Decidido por David el 11 de diciembre de 2026.
+- **Una pantalla se diseña y se construye en tres anchos:** móvil, tablet y escritorio. «Móvil primero» es el orden de trabajo, no un límite. La ficha de cada pantalla dice qué cambia en cada ancho y registra un nodo por ancho. Qué anchos son lo fija la foto de la primera pantalla. Decidido por David el 14 de diciembre de 2026.
 - **Cada ticket de diseño dibuja en su propia página del fichero.** Los tokens y los componentes son del fichero y se comparten entre páginas. Un nodo del registro se recupera igual por su identificador aunque esté en otra página. Lo ya aprobado no se cambia de página. Decidido por David el 14 de diciembre de 2026.
 
 Las rutinas para verificar un nodo y para barrer un componente UI contra sus nodos están por escribir.

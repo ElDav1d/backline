@@ -1,6 +1,6 @@
 import comments from '@eslint-community/eslint-plugin-eslint-comments'
 import js from '@eslint/js'
-import { defineConfig } from 'eslint/config'
+import { defineConfig, globalIgnores } from 'eslint/config'
 import tseslint from 'typescript-eslint'
 import { backline } from './eslint.rules.ts'
 
@@ -28,6 +28,9 @@ const CALLS_THE_NETWORK =
   'Solo el papel de datos llama a la API. docs/agents/web.md, «Los cuatro papeles de un recorrido».'
 
 export default defineConfig(
+  // The service worker that `serwist build` writes after `next build`. It is
+  // bundled code, and its source is src/shared/offline/service-worker.ts.
+  globalIgnores(['public/sw.js']),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   {
@@ -121,6 +124,26 @@ export default defineConfig(
             'Una prueba localiza por rol y nombre accesible, nunca por selector ni por identificador de prueba. docs/agents/testing/web/style-rules/queries.md.',
         })),
       ],
+    },
+  },
+  {
+    // The screen tests: the rules of docs/agents/testing/web/ that a program
+    // can see.
+    files: ['src/features/*/__tests__/**/*.{ts,tsx}'],
+    plugins: { backline },
+    rules: {
+      'backline/flat-tests': 'error',
+      'backline/text-does-not-locate': 'error',
+      'backline/perceived-state': 'error',
+      'backline/waits': 'error',
+      'backline/network-with-msw': 'error',
+      'backline/framework-mocks-only': 'error',
+      'backline/written-values': 'error',
+      'backline/no-debug': 'error',
+      'backline/named-elements': 'error',
+      'backline/interaction-in-helpers': 'error',
+      'backline/named-network-variants': 'error',
+      'backline/helpers-do-not-chain': 'error',
     },
   },
   {

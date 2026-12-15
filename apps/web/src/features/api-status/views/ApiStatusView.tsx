@@ -1,11 +1,20 @@
+import Link from 'next/link'
 import { texts } from '@/shared/texts/es'
 import type { ApiStatus } from '../model/api-status'
 
-export function ApiStatusView({ status }: { status: ApiStatus }) {
+interface ApiStatusViewProps {
+  status: ApiStatus
+  // The other example screen: going from one to the other is what has to be
+  // read without a network too.
+  link: { href: string; label: string }
+}
+
+export function ApiStatusView({ status, link }: ApiStatusViewProps) {
   return (
     <main>
       <h1>{texts.apiStatus.title}</h1>
       <p role="status">{texts.apiStatus[status]}</p>
+      <Link href={link.href}>{link.label}</Link>
     </main>
   )
 }
