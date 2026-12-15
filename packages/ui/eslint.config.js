@@ -107,6 +107,16 @@ export default defineConfig(
     },
   },
   {
+    // The unit tests of a UI component: every element in a named constant,
+    // and every action in a helper. docs/agents/testing/web/ui-component-unit-tests.md.
+    files: ['src/**/__tests__/**/*.{ts,tsx}'],
+    plugins: { backline },
+    rules: {
+      'backline/named-elements': 'error',
+      'backline/interaction-in-helpers': 'error',
+    },
+  },
+  {
     // The file is wrong whatever it holds.
     // A `helpers` file is let through on purpose.
     files: ['**/{u,U}til{,s}.*', '**/{u,U}til{,s}/**', '**/{h,H}elper{,s}/**'],

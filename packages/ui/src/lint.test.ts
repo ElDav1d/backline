@@ -142,6 +142,67 @@ it('lets the event of the interface through in a story and in the helpers of a t
   expect(inHelpers).toEqual([])
 })
 
+async function messagesOf(path: string, code: string): Promise<string[]> {
+  const [linted] = await eslint.lintText(code, { filePath: path })
+  return (linted?.messages ?? []).map(({ message }) => message)
+}
+
+const HELPERS = 'src/button/__tests__/helpers.ts'
+const UNIT_TEST = 'src/button/__tests__/Button.test.tsx'
+
+it('rejects a query passed directly to expect() or to an action in a unit test, naming the page of the guide', async () => {
+  const inTest = `import { render, screen } from '@testing-library/react'\nimport { expect, it } from 'vitest'\nimport { Button } from '../Button.tsx'\n\nit('shows its label', () => {\n  render(<Button label="Guardar" />)\n  expect(screen.getByRole('button', { name: /guardar/i })).toBeEnabled()\n})\n`
+  const inHelpers = `import { screen } from '@testing-library/react'\nimport userEvent from '@testing-library/user-event'\n\nexport const clickSave = async () => {\n  const user = userEvent.setup()\n  await user.click(screen.getByRole('button', { name: /guardar/i }))\n}\n`
+
+  const broken = [
+    ...(await rulesBroken(UNIT_TEST, inTest)),
+    ...(await rulesBroken(HELPERS, inHelpers)),
+  ]
+  const messages = [
+    ...(await messagesOf(UNIT_TEST, inTest)),
+    ...(await messagesOf(HELPERS, inHelpers)),
+  ]
+
+  expect(broken).toEqual(['backline/named-elements', 'backline/named-elements'])
+  for (const message of messages)
+    expect(message).toContain('docs/agents/testing/web/style-rules/queries.md')
+})
+
+it('rejects userEvent in a unit test file and a userEvent.click() without userEvent.setup(), naming the page of the guide', async () => {
+  const inTest = `import { render, screen } from '@testing-library/react'\nimport userEvent from '@testing-library/user-event'\nimport { it } from 'vitest'\nimport { Button } from '../Button.tsx'\n\nit('tells its owner when the person clicks it', async () => {\n  render(<Button label="Guardar" />)\n  const user = userEvent.setup()\n  const saveButton = screen.getByRole('button', { name: /guardar/i })\n  await user.click(saveButton)\n})\n`
+  const inHelpers = `import { screen } from '@testing-library/react'\nimport userEvent from '@testing-library/user-event'\n\nexport const clickSave = async () => {\n  const saveButton = screen.getByRole('button', { name: /guardar/i })\n  await userEvent.click(saveButton)\n}\n`
+
+  const broken = [
+    ...(await rulesBroken(UNIT_TEST, inTest)),
+    ...(await rulesBroken(HELPERS, inHelpers)),
+  ]
+  const messages = [
+    ...(await messagesOf(UNIT_TEST, inTest)),
+    ...(await messagesOf(HELPERS, inHelpers)),
+  ]
+
+  expect(broken).toEqual([
+    'backline/interaction-in-helpers',
+    'backline/interaction-in-helpers',
+  ])
+  for (const message of messages)
+    expect(message).toContain(
+      'docs/agents/testing/web/patterns/interaction-helpers.md',
+    )
+})
+
+it('lets through a unit test whose elements are in named constants and whose actions are in helpers', async () => {
+  const inTest = `import { render, screen } from '@testing-library/react'\nimport { expect, it } from 'vitest'\nimport { Button } from '../Button.tsx'\nimport { clickSave } from './helpers.ts'\n\nit('shows its label', async () => {\n  render(<Button label="Guardar" />)\n  await clickSave()\n  const saveButton = screen.getByRole('button', { name: /guardar/i })\n  expect(saveButton).toBeEnabled()\n})\n`
+  const inHelpers = `import { screen } from '@testing-library/react'\nimport userEvent from '@testing-library/user-event'\n\nexport const clickSave = async () => {\n  const user = userEvent.setup()\n  const saveButton = screen.getByRole('button', { name: /guardar/i })\n  await user.click(saveButton)\n}\n`
+
+  const broken = [
+    ...(await rulesBroken(UNIT_TEST, inTest)),
+    ...(await rulesBroken(HELPERS, inHelpers)),
+  ]
+
+  expect(broken).toEqual([])
+})
+
 it('lints with the package configuration in the check, even in a folder that brings its own', () => {
   const root = join(import.meta.dirname, '..')
   const folder = join(root, 'src/lint-probe')
