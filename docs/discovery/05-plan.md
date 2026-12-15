@@ -437,7 +437,7 @@ Lo que no se propone: un programa externo que llame a la API cada pocos minutos 
 La salida si no basta: el primer plan de pago de Render para el servicio de la API, 7 dólares al mes. Compra una sola cosa: que la API no se duerma. La web y la base de datos seguirían gratis.
 
 - **Decisión abierta:** pagar o no esos 7 dólares.
-- **Fecha tope:** el ensayo de la demo, el lunes 28, o antes de que use el producto alguien que no sea David.
+- **Fecha tope:** el ensayo de la demo, el lunes 28, o antes de que use el producto alguien que no sea David. Está en el #137.
 - **Sin comprobar:** si Render cobra el mes entero o el tiempo de uso, y cómo se cancela. Se comprueba antes del 28.
 
 ### La arquitectura por dentro
@@ -612,7 +612,7 @@ Dónde corren las pruebas de extremo a extremo. Lo decidió David:
 - **Lo que sigue corriendo en cada PR:** formato, lint, tipos, unitarias, integración de los dos lados, contrato, ensayo de migraciones y las pruebas de Storybook.
 - **Lo que se gana:** menos minutos de CI, y se prueba lo que de verdad está desplegado, con el despertar de la API incluido.
 - **Lo que cuesta:** un recorrido roto se ve después de desplegar, no antes de fusionar. Es aceptable mientras David sea el único que usa el producto.
-- **Decisión abierta:** volver a correrlas antes de fusionar. **Fecha tope:** antes de que use el producto alguien que no sea David.
+- **Decisión abierta:** volver a correrlas antes de fusionar. **Fecha tope:** antes de que use el producto alguien que no sea David. Está en el #137.
 
 Lo que hace falta para que funcione, a concretar en el bloque 7:
 
@@ -852,7 +852,7 @@ Lo preguntó David: si el trato vive también en un correo. No: vive en el produ
 Decidido en la pregunta 36: por SMTP, desde una cuenta de Gmail nueva. David: «exacto, nueva cuenta, Last Responsible Moment».
 
 - **Decisión abierta:** comprar un dominio y enviar desde él.
-- **Fecha tope:** antes de que use el producto alguien que no sea David, o cuando el nombre deje de ser provisional.
+- **Fecha tope:** antes de que use el producto alguien que no sea David, o cuando el nombre deje de ser provisional. Está en el #137.
 - **Lo que le toca a David:** crear la cuenta, con la verificación en dos pasos y su contraseña de aplicación. Va en el mismo ticket que las cuentas de alojamiento, para el jueves 10.
 
 El problema: sin un dominio propio, el servicio de correo previsto solo entrega a la dirección de su cuenta. Un trato necesita dos identidades distintas, así que eso no basta ni para la demo.
@@ -898,7 +898,7 @@ Los que salen de una fecha siguen fuera. Nadie los dispara: hace falta un progra
 | La fecha límite ha vencido, o nadie ha reconfirmado | El estado se calcula al abrir, con la fecha del momento, y la pantalla dice que entra el plan B. Y hay un mensaje con enlace para enviarlo a mano |
 
 - **Lo que cuesta.** No es un ticket aparte: cada aviso va dentro del ticket del paso que lo dispara, que crece un poco. Los textos los revisa David con el resto de la voz. Estimación de Fable.
-- **Decisión abierta:** los avisos por fecha. **Fecha tope:** antes de que haya un trato con alguien que no sea David, porque sin recordatorio la reconfirmación depende de que alguien se acuerde. El camino está visto: una llamada programada una vez al día, uno o dos tickets.
+- **Decisión abierta:** los avisos por fecha. **Fecha tope:** antes de que haya un trato con alguien que no sea David, porque sin recordatorio la reconfirmación depende de que alguien se acuerde. El camino está visto: una llamada programada una vez al día, uno o dos tickets. Está en el #137.
 
 ### Cuando una parte no puede cumplir
 

@@ -349,7 +349,7 @@ David pidió que las decisiones se tomen en el último momento responsable. Lo a
 | La frase del concepto | Provisional, sin validar | Antes de preparar la demo |
 | «Poner», «alquilar» y «trato» como palabras del producto | Aceptadas por David «de momento» | Antes de escribir los textos de las pantallas |
 | Los valores visuales: tipografías, colores y formas | Solo hay principios, en `04-direccion-visual.md` | Al construir el sistema de diseño |
-| Condiciones de uso y política de datos | No existen. Se guardan nombres y teléfonos | Antes de que lo use alguien que no sea David |
+| Condiciones de uso y política de datos | No existen. Se guardan nombres y teléfonos | Antes de que lo use alguien que no sea David. En el #137 |
 | El nombre del producto | Provisional | Antes de hacerlo público |
 
 ## Lo que esta sesión no sabe

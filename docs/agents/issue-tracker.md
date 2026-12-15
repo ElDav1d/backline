@@ -24,6 +24,7 @@ Los issues se crean solo en este repositorio. Antes del primer `gh issue create`
 El ticket #137 es la lista única de lo que hay que resolver antes de que use el producto alguien que no sea David.
 
 - **Si dejas una decisión abierta o una brecha conocida con esa fecha tope,** añade su línea al #137 en el mismo cambio, con el sitio donde está razonada.
+- **La CI lo exige en `docs/`:** una línea que dice «alguien que no sea David» o «un cartel que no sea el de David» cita el #137, ella o su sección. Ver `docs/agents/guards.md`.
 - **Si resuelves una,** márcala allí.
 
 ## Las PR no son una vía de entrada de peticiones
