@@ -92,6 +92,17 @@ def test_lets_the_builders_import_the_repositories() -> None:
     assert offences("tests/builders.py", source, ROUTES) == []
 
 
+def test_rejects_an_async_route_test_that_writes_and_then_does_not_read() -> None:
+    source = (
+        "async def test_returns_200_when_cancelled(client):\n"
+        '    cancelled = await client.post(f"/deals/{deal.id}/cancellation")\n'
+        "\n"
+        "    assert cancelled.status_code == 200\n"
+    )
+
+    assert lines_of(offences(ROUTE_TEST, source, ROUTES)) == [f"{ROUTE_TEST}:1"]
+
+
 def test_rejects_a_route_test_that_writes_and_then_does_not_read() -> None:
     source = (
         "def test_returns_200_when_cancelled(client):\n"
@@ -172,6 +183,23 @@ def test_rejects_two_route_tests_that_are_the_same_but_for_their_values() -> Non
     assert "`test_returns_open_before_the_deadline`" in found[0]
 
 
+def test_rejects_two_async_route_tests_that_are_the_same_but_for_their_values() -> None:
+    source = (
+        "async def test_returns_open_before_the_deadline(client):\n"
+        '    read = await client.get("/deals/1")\n'
+        "\n"
+        '    assert read.json()["state"] == "open"\n'
+        "\n"
+        "\n"
+        "async def test_returns_expired_after_the_deadline(client):\n"
+        '    read = await client.get("/deals/2")\n'
+        "\n"
+        '    assert read.json()["state"] == "expired"\n'
+    )
+
+    assert lines_of(offences(ROUTE_TEST, source, ROUTES)) == [f"{ROUTE_TEST}:7"]
+
+
 def test_lets_route_tests_that_differ_in_more_than_values_through() -> None:
     source = (
         "def test_returns_open_before_the_deadline(client):\n"
@@ -232,6 +260,17 @@ def test_rejects_a_domain_table_that_takes_from_the_common_setup() -> None:
 
     assert lines_of(found) == [f"{DOMAIN_TABLE}:3"]
     assert "`clock`" in found[0]
+
+
+def test_rejects_an_async_domain_table_that_takes_from_the_common_setup() -> None:
+    source = (
+        "import pytest\n"
+        '@pytest.mark.parametrize(("now", "expected"), [(1, "open")])\n'
+        "async def test_deal_expires_at_its_deadline(now, expected, clock):\n"
+        "    assert deal_state(now) == expected\n"
+    )
+
+    assert lines_of(offences(DOMAIN_TABLE, source, ROUTES)) == [f"{DOMAIN_TABLE}:3"]
 
 
 def test_lets_a_domain_table_with_only_its_columns_through() -> None:

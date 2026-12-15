@@ -62,6 +62,10 @@ FAKE_NAME = re.compile(r"(Band|Venue|Supplier|Organizer) [A-Z]")
 PIECES = {"drum_kit", "cabinet", "amp_head", "combo"}
 
 
+# A test function, written with `def` or with `async def`.
+type Test = ast.FunctionDef | ast.AsyncFunctionDef
+
+
 # A route of the contract: its method and its path, like `("post",
 # "/deals/{deal_id}/cancellation")`.
 type Route = tuple[str, str]
@@ -94,11 +98,12 @@ def is_test_module(path: str) -> bool:
     return path.rsplit("/", 1)[-1].startswith("test_")
 
 
-def tests_of(tree: ast.AST) -> list[ast.FunctionDef]:
+def tests_of(tree: ast.AST) -> list[Test]:
     return [
         node
         for node in ast.walk(tree)
-        if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+        and node.name.startswith("test_")
     ]
 
 
@@ -207,7 +212,7 @@ def is_route(method: str, path: str, routes: set[Route]) -> bool:
     )
 
 
-def http_calls(test: ast.FunctionDef, methods: set[str]) -> list[ast.Call]:
+def http_calls(test: Test, methods: set[str]) -> list[ast.Call]:
     """The calls of a test to the API: a client's method with a path."""
     return [
         node
@@ -259,7 +264,7 @@ class _ValuesGone(ast.NodeTransformer):
         return ast.Constant(value=None)
 
 
-def without_values(test: ast.FunctionDef) -> str:
+def without_values(test: Test) -> str:
     shape = _ValuesGone().visit(ast.parse(ast.unparse(test)).body[0])
     shape.name = ""
     return ast.dump(shape)
@@ -267,7 +272,7 @@ def without_values(test: ast.FunctionDef) -> str:
 
 def same_but_values(path: str, tree: ast.AST) -> list[str]:
     found: list[str] = []
-    seen: dict[str, ast.FunctionDef] = {}
+    seen: dict[str, Test] = {}
     for test in tests_of(tree):
         shape = without_values(test)
         if shape in seen:
@@ -291,7 +296,7 @@ def parametrized(path: str, tree: ast.AST) -> list[str]:
     ]
 
 
-def table_columns(test: ast.FunctionDef) -> set[str]:
+def table_columns(test: Test) -> set[str]:
     """The names its `parametrize` gives a test."""
     columns: set[str] = set()
     for decorator in test.decorator_list:
