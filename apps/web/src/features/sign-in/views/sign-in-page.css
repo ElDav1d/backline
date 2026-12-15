@@ -58,7 +58,9 @@
 }
 
 @media (width >= 1024px) {
+  /* No bar at the foot of the window: the action goes under the content. */
   .sign-in-body {
+    flex: none;
     box-sizing: border-box;
     inline-size: 100%;
     max-inline-size: var(--size-column);
