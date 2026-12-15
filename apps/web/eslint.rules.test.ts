@@ -218,6 +218,32 @@ it('rejects a file of the ui role that imports the model, the data role, the scr
   ])
 })
 
+it.each([
+  [
+    '@tanstack/react-query',
+    "import { useQuery } from '@tanstack/react-query'\nexport { useQuery }\n",
+  ],
+  [
+    '@/shared/api',
+    "import { client } from '@/shared/api/client'\nexport { client }\n",
+  ],
+  [
+    'next/navigation',
+    "import { useRouter } from 'next/navigation'\nexport { useRouter }\n",
+  ],
+  [
+    'a file of app/',
+    "import { page } from '../../../../app/page'\nexport { page }\n",
+  ],
+])('rejects a file of the ui role that imports %s', async (_name, code) => {
+  const broken = await rulesBroken(
+    'src/features/gig-sheet/ui/PieceBadge.tsx',
+    code,
+  )
+
+  expect(broken).toEqual(['backline/layers'])
+})
+
 it('rejects a journey that imports the ui role of another, unless through its index', async () => {
   const broken = await rulesBroken(
     'src/features/deal/DealScreen.tsx',

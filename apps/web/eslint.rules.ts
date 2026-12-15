@@ -102,6 +102,8 @@ function onImport(
 }
 
 const REACT = /^(react|react-dom|next|ui|@tanstack\/react-[^/]+)(\/.*)?$/
+// What a file of `ui/` may import besides the files of its own `ui/`.
+const UI_ALLOWED = /^(react|ui)(\/.*)?$/
 const DATA_CACHE = /^@tanstack\/react-query(\/.*)?$/
 
 // Why a file in `place` may not import `source`, if it may not. The import
@@ -138,12 +140,11 @@ function refusalOf(
     )
       return `Una vista importa solo el modelo, su \`ui/\` y los componentes UI, no la pantalla ni otro papel. ${ROLES}.`
   }
-  if (
-    place.role === 'ui' &&
-    into &&
-    (into.feature !== place.feature || into.role !== 'ui')
-  )
-    return `Un fichero de \`ui/\` importa solo componentes UI y otros ficheros de su \`ui/\`: ni modelo, ni datos, ni pantalla, ni vistas. ${ROLES}.`
+  if (place.role === 'ui') {
+    const own = into?.feature === place.feature && into.role === 'ui'
+    if (!own && !isPackage(target, UI_ALLOWED))
+      return `Un fichero de \`ui/\` importa solo React, los componentes UI y otros ficheros de su \`ui/\`, CSS incluido: no importa \`${source}\`. ${ROLES}.`
+  }
   if (
     into &&
     (place.feature !== null || place.route) &&
