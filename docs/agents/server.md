@@ -75,10 +75,18 @@ uv run uvicorn app.main:app --reload
 
 La web va en Vercel, la API en Render y la base de datos en Neon, todo en planes gratuitos. Lo decidió el plan, en «Dónde se despliega».
 
-- **Cada fusión en `main` despliega,** con `.github/workflows/deploy.yml`, en este orden: aplica las migraciones, despliega la API y espera a que esté viva, construye la web y la sube. Después, las pruebas de extremo a extremo de `e2e/` despiertan la API a través de la web y abren la página pública y la pantalla de ejemplo sobre lo desplegado.
+- **Cada fusión en `main` despliega,** con `.github/workflows/deploy.yml`, en este orden: aplica las migraciones, despliega la API y espera a que esté viva, construye la web, la sube y le da el dominio de producción. Después, las pruebas de extremo a extremo de `e2e/` despiertan la API a través de la web y abren la página pública y la pantalla de ejemplo sobre lo desplegado.
 - **Ni Render ni Vercel despliegan por su cuenta al ver un push.** Lo apagan `render.yaml` y `apps/web/vercel.json`. Así la CI sabe qué versión está viva.
 - **Las migraciones se aplican antes de desplegar la API.** Mientras se despliega, la versión anterior sigue sirviendo con la base de datos ya migrada.
 - **La web se construye después de la API** porque, al construirla, Next.js pinta las páginas públicas pidiendo sus datos a la API.
+- **La CLI de Vercel es una dependencia de desarrollo de la raíz,** fijada en el lockfile. El workflow la lanza con `pnpm exec vercel`.
+- **La CLI lee el token de la variable `VERCEL_TOKEN`,** que solo tienen los pasos que hablan con Vercel. No va en la línea de órdenes.
+- **La web se construye en un trabajo aparte, sin ningún secreto.** Construirla ejecuta las dependencias de la web, que en el mismo trabajo que el token podrían cambiar la CLI, añadir variables a los pasos siguientes o dejar un proceso que lo lea. Un trabajo con el token baja la configuración de Vercel y se la pasa; el de construir pasa la web construida a otro con el token, que la sube y le da el dominio.
+- **Se construye con `vercel build --standalone`,** para que la salida lleve dentro todos los ficheros de sus funciones y se pueda subir desde otra máquina. Sin él, la salida apunta a ficheros de `node_modules` que el otro trabajo no tiene.
+- **Los trabajos se pasan los ficheros como artefactos, empaquetados con `tar`,** que conserva los enlaces entre funciones de la salida. Los artefactos de un repositorio público los descarga cualquiera con cuenta en GitHub: duran un día, y a la configuración de Vercel se le quita antes su token OIDC, que la construcción no usa.
+- **La web se sube sin el dominio de producción y después se le da con `vercel promote`.** Tras un Instant Rollback, Vercel deja de dárselo solo a los despliegues nuevos, y la prueba pasaría contra la versión anterior. El paso falla si `WEB_URL` no sirve lo que acaba de subir.
+- **El registro del paso de las migraciones dice cuáles ha aplicado,** una línea `Running upgrade` por cada una. Si no hay ninguna, no sale ninguna.
+- **Cada trabajo tiene un tiempo máximo:** 20 minutos el de la API, 10 cada uno de los tres de la web y 15 el de la prueba. Sin él, uno colgado duraría hasta 6 horas y retendría el grupo `deploy`, que no deja empezar otro despliegue.
 
 ### Los secretos
 
@@ -91,13 +99,25 @@ Ninguno está en el repositorio. Un agente no los lee ni los escribe: los pone D
 | `EMAIL_FROM` | Render, en el grupo `backline-api` | El remitente del correo. Sin ella, el envío falla. Se pone con el #145 |
 | `WEB_URL` | Render, en el grupo `backline-api` | El dominio de la web, para los enlaces del correo. Sin ella apuntan a `http://localhost:3000`. No es secreta. Se pone con el #145 |
 | `WEB_PROXY_SECRET` | Render, en el grupo `backline-api`, y Vercel, en las variables del entorno de producción, con el mismo valor en los dos | Que la API se fíe de la dirección de quien usa la web. Ver «El origen detrás del proxy» |
-| `API_URL` | Vercel, en las variables del entorno de producción | Dónde está la API. No es secreta |
+| `API_URL` | Vercel, en las variables del entorno de producción, de tipo Config y no Secret | Dónde está la API. No es secreta. Ver «Las variables de Vercel» |
 | `DATABASE_URL` | La CI, en los secretos del entorno `production` | Aplicar las migraciones. Es la misma que la de Render: si cambia, se cambia en los dos sitios |
 | `RENDER_API_KEY` | La CI, en los secretos del entorno `production` | Lanzar el despliegue de la API y esperarlo |
 | `RENDER_SERVICE_ID` | La CI, en los secretos del entorno `production` | Qué servicio de Render se despliega. Empieza por `srv-` |
-| `VERCEL_TOKEN` | La CI, en los secretos del entorno `production` | Desplegar la web |
+| `VERCEL_TOKEN` | La CI, en los secretos del entorno `production` | Desplegar la web. Caduca el 13 de marzo de 2027: ver «Cuando caduca el token de Vercel» |
 | `VERCEL_ORG_ID` y `VERCEL_PROJECT_ID` | La CI, en los secretos del entorno `production` | Qué proyecto de Vercel se despliega |
-| `WEB_URL` | La CI, en las variables del entorno `production` | El dominio de producción de la web, contra el que corren las pruebas de extremo a extremo. No es secreta |
+| `WEB_URL` | La CI, en las variables del entorno `production` | El dominio de producción de la web, contra el que corren las pruebas de extremo a extremo. El despliegue comprueba que sirve la web recién subida. No es secreta |
+
+#### Las variables de Vercel
+
+**`API_URL` es de tipo Config, no Secret,** porque la web la necesita al construirse, y se construye en la CI con lo que baja `vercel pull`. La CLI no puede leer una variable Secret: escribe `[SENSITIVE]` en lugar de su valor, y la construcción falla. Pasó en el primer despliegue (run 49088907221). `API_URL` no es secreta, así que no pierde nada.
+
+#### Cuando caduca el token de Vercel
+
+`VERCEL_TOKEN` se creó el 13 de diciembre de 2026 con 90 días de vida, y **caduca el 13 de marzo de 2027.** La clave de Render no caduca.
+
+- **Qué falla:** el paso que baja la configuración de Vercel, con un error de autenticación. La API ya está desplegada y la web se queda en la versión anterior. `main` queda en rojo.
+- **Cómo se renueva:** David crea un token nuevo en Vercel, en Account Settings, Tokens, con el alcance del equipo del proyecto y una caducidad. Lo pega en GitHub, en Settings, Environments, `production`, como valor de `VERCEL_TOKEN`, y borra el viejo en Vercel. Después vuelve a lanzar el workflow, si había fallado.
+- **Al renovarlo,** esta guía se actualiza con la fecha nueva.
 
 ### El origen detrás del proxy
 
@@ -117,7 +137,7 @@ Si falla cualquier paso, o la prueba de después, `main` queda en rojo. No se fu
 
 - **Si el fallo fue pasajero,** como un despertar de la API más lento de lo normal, basta con volver a lanzar el workflow desde Actions.
 - **Para volver a la versión anterior,** David lo hace en los paneles, sin esperar a la CI:
-  - **La web:** en Vercel, Deployments, el despliegue de producción anterior, Instant Rollback. En el plan gratuito solo se vuelve al inmediatamente anterior. Desde ese momento Vercel no da el dominio de producción a los despliegues nuevos: cuando el arreglo esté desplegado, se promociona con Promote.
+  - **La web:** en Vercel, Deployments, el despliegue de producción anterior, Instant Rollback. En el plan gratuito solo se vuelve al inmediatamente anterior. Desde ese momento Vercel no da solo el dominio de producción a los despliegues nuevos. No hace falta promocionar el arreglo a mano: el workflow se lo da con `vercel promote`, y falla si no lo consigue. **Por eso la vuelta atrás no aguanta un despliegue:** hasta que se fusione el arreglo, no se relanza el workflow del despliegue roto ni se fusiona otra PR. Los dos despliegan `main`, que todavía trae la versión rota, y le dan el dominio de producción.
   - **La API:** en Render, Deploys, el despliegue anterior, Rollback. En el plan gratuito solo se vuelve a uno de los dos anteriores.
   - **Las migraciones no vuelven solas.** Si la versión rota traía una que la anterior no soporta, David la baja desde `apps/api/` en `main`, con la `DATABASE_URL` de Neon: `uv run alembic downgrade -1`.
 - **Después, el arreglo:** una PR que lo corrige o que revierte la fusión con `git revert -m 1 <commit de la fusión>`. Al fusionarla se despliega de nuevo, y `main` vuelve a verde cuando pasa la prueba. Si la reversión quita una migración, se baja antes de fusionarla: si no, el paso de las migraciones falla, porque la base de datos está en una versión que el código ya no tiene.
