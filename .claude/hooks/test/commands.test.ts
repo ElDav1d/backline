@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
+import { dirname } from 'node:path'
 import { before, describe, it } from 'node:test'
-import { git, runHook, workingCopy, type HookResult } from './helpers.ts'
+import {
+  environment,
+  git,
+  runHook,
+  secondWorkingCopy,
+  workingCopy,
+  type HookResult,
+} from './helpers.ts'
 
 type Refused = [action: string, command: string, reason: RegExp]
 type Allowed = [action: string, command: string]
@@ -157,5 +165,156 @@ describe('before a shell command runs', () => {
     const result = attempt('/', `git -C ${onMain} push origin HEAD`)
 
     assert.equal(result.status, 2)
+  })
+})
+
+describe('before a push, the folder it runs in', () => {
+  let onMain: string
+  let onBranch: string
+  before(() => {
+    onMain = workingCopy()
+    git(onMain, 'switch', '--quiet', 'main')
+    onBranch = secondWorkingCopy(onMain)
+  })
+
+  type Push = [action: string, session: () => string, command: () => string]
+
+  const allowed: Push[] = [
+    [
+      'after a cd into a copy on a branch',
+      () => onMain,
+      () => `cd ${onBranch} && git push`,
+    ],
+    [
+      'after a cd by a relative path',
+      () => onMain,
+      () => 'cd ../tree && git push',
+    ],
+    [
+      'after a cd and other commands',
+      () => onMain,
+      () => `cd ${onBranch}\ngit status; git push origin HEAD`,
+    ],
+    [
+      'after a cd in the same subshell',
+      () => onMain,
+      () => `(cd ${onBranch} && git push)`,
+    ],
+    [
+      'after a cd that follows a subshell and a background job',
+      () => onMain,
+      () => `(git status)\nsleep 1 &\ncd ${onBranch} && git push`,
+    ],
+    [
+      'in a nested shell after a cd',
+      () => onMain,
+      () => `cd ${onBranch} && bash -c 'git push'`,
+    ],
+    [
+      'after a cd on the left of ||',
+      () => onMain,
+      () => `cd ${onBranch} || exit 1; git push`,
+    ],
+    [
+      'after a cd on the left of 2>&1 into a copy on a branch',
+      () => onMain,
+      () => `cd ${onBranch} 2>&1 && git push`,
+    ],
+    [
+      'with -C to a copy on a branch',
+      () => onMain,
+      () => `git -C ${onBranch} push`,
+    ],
+    ['with no cd', () => onBranch, () => 'git push'],
+  ]
+  for (const [action, session, command] of allowed) {
+    it(`lets an agent push ${action}`, () => {
+      const result = attempt(session(), command())
+
+      assert.equal(result.status, 0, result.stderr)
+    })
+  }
+
+  const refused: Push[] = [
+    [
+      'after a cd into a copy on main',
+      () => onBranch,
+      () => `cd ${onMain} && git push`,
+    ],
+    [
+      'with -C relative to the folder of a cd',
+      () => onBranch,
+      () => `cd ${dirname(onMain)} && git -C work push`,
+    ],
+    [
+      'after a cd on the left of || into a copy on main',
+      () => onBranch,
+      () => `cd ${onMain} || exit 1; git push`,
+    ],
+    [
+      'after a cd with 2>&1 into a copy on main',
+      () => onBranch,
+      () => `cd ${onMain} 2>&1 && git push`,
+    ],
+    [
+      'with a 2>&1 after the remote',
+      () => onMain,
+      () => 'git push origin 2>&1',
+    ],
+    ['with -C to a copy on main', () => onBranch, () => `git -C ${onMain} push`],
+    ['with no cd', () => onMain, () => 'git push'],
+    [
+      'after a cd that stays in a subshell',
+      () => onMain,
+      () => `(cd ${onBranch}) && git push`,
+    ],
+    [
+      'after a cd that stays in a substitution',
+      () => onMain,
+      () => `echo "$(cd ${onBranch} && pwd)"; git push`,
+    ],
+    [
+      'after a cd that stays in a pipe',
+      () => onMain,
+      () => `cd ${onBranch} | cat; git push`,
+    ],
+    [
+      'after a cd that may not run',
+      () => onMain,
+      () => `true || cd ${onBranch} && git push`,
+    ],
+    [
+      'after a cd on the other side of a broken line',
+      () => onMain,
+      () => `true ||\ncd ${onBranch} && git push`,
+    ],
+    [
+      'after a cd that fails',
+      () => onMain,
+      () => 'cd /no/such/folder; git push',
+    ],
+  ]
+  for (const [action, session, command] of refused) {
+    it(`refuses to push ${action}`, () => {
+      const result = attempt(session(), command())
+
+      assert.equal(result.status, 2)
+      assert.match(result.stderr, /main/)
+    })
+  }
+
+  it('refuses to push after a cd into a copy on main under the home folder', () => {
+    const result = runHook(
+      'pre-tool-use.ts',
+      {
+        cwd: onBranch,
+        tool_name: 'Bash',
+        tool_input: { command: 'cd ~/work && git push' },
+      },
+      { ...environment(), HOME: dirname(onMain) },
+    )
+
+    assert.equal(result.status, 2)
+    assert.match(result.stderr, /main/)
   })
 })
