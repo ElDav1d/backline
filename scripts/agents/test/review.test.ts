@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { BOARD } from '../../../.claude/hooks/lib/board.ts'
+import { git } from '../../../.claude/hooks/test/helpers.ts'
 import {
   finding,
   NOTHING_FOUND,
@@ -52,7 +54,6 @@ describe('the external review of a PR before it reaches David', () => {
     const [review] = repo.reviews()
 
     assert.equal(repo.reviews().length, 1)
-    assert.equal(review?.cwd, join(repo.root, '.claude/worktrees/ticket-7'))
     assert.equal(option(review, '--resume'), undefined)
     assert.equal(option(review, '--model'), 'opus')
     assert.equal(option(review, '--effort'), 'high')
@@ -90,6 +91,26 @@ describe('the external review of a PR before it reaches David', () => {
     const denied = values(review, '--disallowedTools')
     assert.equal(denied.includes('Read(~/**)'), true)
     assert.equal(denied.includes('Bash(*--no-index*)'), true)
+  })
+
+  it('runs in a clean copy of main without a branch, not in the copy of the agent, and removes it at the end', () => {
+    const repo = launched()
+
+    const [review] = repo.reviews()
+
+    assert.notEqual(review?.cwd, join(repo.root, '.claude/worktrees/ticket-7'))
+    assert.equal(review?.git?.head, git(repo.root, 'rev-parse', 'origin/main'))
+    assert.equal(review?.git?.branch, '')
+    assert.equal(existsSync(review?.cwd ?? ''), false)
+    assert.equal(
+      git(repo.root, 'worktree', 'list').includes(review?.cwd ?? ''),
+      false,
+    )
+    assert.match(option(review, '-p') ?? '', /copia limpia de `main`, sin rama/)
+    assert.match(
+      option(review, '-p') ?? '',
+      /`git show origin\/ticket\/7-crear-una-hoja:<ruta>`/,
+    )
   })
 
   it('does not run the review as a background session, nor with the grant', () => {
@@ -191,6 +212,7 @@ describe('the report of the review', () => {
 
     assert.equal(repo.settled(7).review, null)
     assert.match(repo.comments()[0] ?? '', /no ha dado informe/)
+    assert.equal(existsSync(repo.reviews()[0]?.cwd ?? ''), false)
     assert.equal(repo.columns().at(-1), BOARD.inReview)
   })
 })

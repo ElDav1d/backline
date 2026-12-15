@@ -4,10 +4,11 @@
 // the PR as a comment.
 
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { BOARD } from '../../../.claude/hooks/lib/board.ts'
-import type { Run } from './runs.ts'
+import { mainRoot, type Run } from './runs.ts'
 import { MOST_CAPABLE } from './session.ts'
 
 // How many findings of each severity the review found.
@@ -82,7 +83,7 @@ export function reviewPrompt(run: Run, pr: number): string {
 
 Tu encargo son los pasos 1 y 2 de la skill de revisión externa del repositorio, que van abajo. El paso 1 está escrito para quien lanza al revisor, y ese revisor eres tú: haz lo que dice «El encargo dice», y elige tú el lado del que eres experto según lo que toque la PR. El paso 2 también es tuyo: comprueba en el código cada hallazgo antes de contarlo, y el que no se sostenga, dilo como descartado.
 
-Estás en la copia de trabajo del ticket, en el último commit de la PR, y solo puedes leer: los ficheros de esta carpeta, \`gh pr view\`, \`gh pr diff\`, \`gh issue view\`, \`git show\`, \`git log\` y \`git diff\`. No tienes ninguna orden que escriba: se te niega \`--output\`, y todo lo demás.
+Estás en una copia limpia de \`main\`, sin rama, que se borra al terminar. La PR no está en ella: la lees con \`gh pr view ${pr}\`, \`gh pr diff ${pr}\` y \`git show origin/${run.branch}:<ruta>\`. Solo puedes leer: los ficheros de esta carpeta, \`gh pr view\`, \`gh pr diff\`, \`gh issue view\`, \`git show\`, \`git log\` y \`git diff\`. No tienes ninguna orden que escriba: se te niega \`--output\`, y todo lo demás.
 
 Responde con dos cosas:
 
@@ -93,9 +94,29 @@ ${skillSteps()}
 `
 }
 
-// Runs the review in a folder, which is all it may read. Null when it gives
-// no report.
-export function review(run: Run, pr: number, folder: string): Report | null {
+// Runs the review in a clean copy of `main` without a branch, out of the home
+// folder, which is all it may read. Its instructions and settings are those
+// of `main`, not those of the branch it reviews. The copy is removed at the
+// end, also when the review fails. Null when it gives no report.
+export function review(run: Run, pr: number): Report | null {
+  const root = mainRoot(run.worktree)
+  spawnSync('git', ['fetch', '--quiet', 'origin'], { cwd: root })
+  const folder = realpathSync(mkdtempSync(join(tmpdir(), 'backline-review-')))
+  try {
+    const added = spawnSync(
+      'git',
+      ['worktree', 'add', '--quiet', '--detach', folder, 'origin/main'],
+      { cwd: root, encoding: 'utf8' },
+    )
+    process.stderr.write(added.stderr ?? '')
+    return added.status === 0 ? reviewIn(folder, run, pr) : null
+  } finally {
+    spawnSync('git', ['worktree', 'remove', '--force', folder], { cwd: root })
+    rmSync(folder, { recursive: true, force: true })
+  }
+}
+
+function reviewIn(folder: string, run: Run, pr: number): Report | null {
   const { model, effort } = MOST_CAPABLE
   // Not a background session: the stop hook would run the checks again.
   const env = { ...process.env }

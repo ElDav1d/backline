@@ -26,6 +26,8 @@ export interface Session {
   args: string[]
   cwd: string
   env: Record<string, string | undefined>
+  // For the external review, the commit and the branch of its folder.
+  git?: { head: string; branch: string }
 }
 
 export interface PullRequest {
@@ -130,6 +132,8 @@ const { BACKLINE_BACKGROUND, BACKLINE_GUARDS, DATABASE_URL, PATH } = process.env
 const reviewing = process.argv.includes('--json-schema')
 fs.appendFileSync(reviewing ? process.env.REVIEW_CALLS : process.env.CLAUDE_CALLS, JSON.stringify({ args: process.argv.slice(2), cwd: process.cwd(), env: { BACKLINE_BACKGROUND, BACKLINE_GUARDS, DATABASE_URL, PATH } }) + '\\n')
 if (reviewing) {
+  const git = (...args) => require('node:child_process').execFileSync('git', args, { encoding: 'utf8' }).trim()
+  fs.appendFileSync(process.env.REVIEW_GIT, JSON.stringify({ head: git('rev-parse', 'HEAD'), branch: git('branch', '--show-current') }) + '\\n')
   const review = JSON.parse(fs.readFileSync(process.env.FIXTURES + '/review.json', 'utf8'))
   console.log(JSON.stringify({ type: 'result', session_id: 'review-1', total_cost_usd: 2, ...(review && { structured_output: review }) }))
   process.exit(0)
@@ -188,6 +192,7 @@ export function repository(variables: Record<string, string> = {}): Repository {
     DOCKER_CALLS: calls('docker-calls'),
     CLAUDE_CALLS: calls('claude-calls'),
     REVIEW_CALLS: calls('review-calls'),
+    REVIEW_GIT: calls('review-git'),
     CLAUDE_CONFIG_DIR: join(base, 'claude-config'),
     ...variables,
   }
@@ -231,7 +236,13 @@ export function repository(variables: Record<string, string> = {}): Repository {
     resume: (...args) => command('resume.ts', args),
     summary: () => node('summary.ts', []).stdout,
     sessions: () => json(calls('claude-calls')) as Session[],
-    reviews: () => json(calls('review-calls')) as Session[],
+    reviews: () => {
+      const folders = json(calls('review-git')) as Session['git'][]
+      return (json(calls('review-calls')) as Session[]).map((review, at) => ({
+        ...review,
+        git: folders[at],
+      }))
+    },
     ghCalls: () => json(calls('gh-calls')) as string[][],
     comments: () =>
       (json(calls('gh-calls')) as string[][])
