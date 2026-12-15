@@ -112,7 +112,7 @@ describe('when a background agent says it has finished', () => {
   })
 
   it('runs no check when it touched no part', () => {
-    const root = workingCopyThatTouched('docs/notes.md')
+    const root = workingCopyThatTouched('README.md')
     const agent = session(root)
 
     const answer = agent.stop()

@@ -10,8 +10,9 @@ Qué frena a un agente en su máquina, y qué le dice después la CI, que tiene 
 | Al editar | Después de cada fichero editado | Formato y lint de ese fichero. Avisa solo de los problemas que no estaban tras la edición anterior del mismo fichero | `.claude/hooks/post-tool-use.ts` |
 | Al terminar | Cuando una sesión de fondo da su turno por terminado | Lanza `pnpm check:<parte>` de cada parte tocada y mira que no haya cambiado ninguna ruta protegida. En rojo, no deja parar | `.claude/hooks/stop.ts` |
 | Al hacer commit | En cada commit | Exige la línea de coautoría si el commit sale de una sesión de agente | `.githooks/commit-msg` |
-| En la CI | En cada PR | Lanza la comprobación de cada parte que la PR toca. Con la copia de `main`, mira que la PR no cambie una ruta protegida fuera de su tipo de ticket, que una PR de especificación traiga el commit de David y que no deje ninguna prueba desactivada | `.github/workflows/` y `.github/scripts/` |
+| En la CI | En cada PR | Lanza la comprobación de cada parte que la PR toca, y los mutantes de los permisos si los toca. Con la copia de `main`, mira que la PR no cambie una ruta protegida fuera de su tipo de ticket, que una PR de especificación traiga el commit de David y que no deje ninguna prueba desactivada | `.github/workflows/` y `.github/scripts/` |
 | Al fusionar | Cuando David fusiona una PR | Marca en el ticket los criterios que la PR trae marcados | `.github/workflows/criteria.yml` |
+| De noche | Cada noche, sobre `main` | Lanza los mutantes de todo el dominio del servidor y abre un ticket si sobrevive uno nuevo | `.github/workflows/mutants.yml` |
 
 - **Los hooks de Claude Code se cargan solos** desde `.claude/settings.json`, también en una sesión en la nube.
 - **Al abrir una sesión en la nube, `.claude/hooks/session-start.ts` recuerda cómo se llama la rama de un ticket y arranca Docker,** que `pnpm check:api` necesita. No es una salvaguarda. En una máquina local no hace nada.
@@ -40,9 +41,10 @@ La lista está en `.claude/hooks/lib/protected.ts`.
 | Qué | Rutas | Quién las escribe de fondo | Qué PR las cambia |
 |---|---|---|---|
 | Las especificaciones, su registro y su ejecutor | `specs/` y `apps/api/tests/specs/` | Nadie | La de un ticket «Especificación:», con un commit hecho fuera de una sesión de agente |
+| Los mutantes vivos aceptados | `apps/api/accepted_mutants.toml` | Nadie | La de un ticket «Especificación:», como las especificaciones |
 | La foto del contrato | `contract-photo/` | Nadie | La de un ticket «Diseño:» |
 | El interruptor | `.claude/guard-switch.json` | Nadie | Una que no toca ningún otro fichero |
-| La configuración que vigila: los hooks, la CI, el formato, el lint, las pruebas y el despliegue | `.claude/settings.json`, `.claude/hooks/`, `.githooks/`, `.github/`, los ficheros de configuración de Prettier, ESLint, ruff, import-linter, Vitest, Playwright y pytest, las reglas propias del lint de la web, las guardas de vocabulario y de comentarios del servidor, las de sus pruebas, el ensayo de sus migraciones los pasos con que sube y baja cada una (`apps/api/tools/database.py`) y la configuración de Alembic con que se ejecutan (`apps/api/migrations/env.py` y `apps/api/alembic.ini`), el glosario, que leen las guardas, el `package.json` de la raíz, que lanza las del servidor, y lo que decide cómo se despliega: `render.yaml`, `apps/web/vercel.json` y `apps/api/Dockerfile` | Solo una sesión con permiso, y con el interruptor abierto | La de un ticket «Entorno:» o «Esqueleto:» |
+| La configuración que vigila: los hooks, la CI, el formato, el lint, las pruebas y el despliegue | `.claude/settings.json`, `.claude/hooks/`, `.githooks/`, `.github/`, los ficheros de configuración de Prettier, ESLint, ruff, import-linter, Vitest, Playwright y pytest, las reglas propias del lint de la web, las guardas de vocabulario y de comentarios del servidor, las de sus pruebas, el ensayo de sus migraciones los pasos con que sube y baja cada una (`apps/api/tools/database.py`) y la configuración de Alembic con que se ejecutan (`apps/api/migrations/env.py` y `apps/api/alembic.ini`), la herramienta de los mutantes, el glosario, que leen las guardas, el `package.json` de la raíz, que lanza las del servidor, y lo que decide cómo se despliega: `render.yaml`, `apps/web/vercel.json` y `apps/api/Dockerfile` | Solo una sesión con permiso, y con el interruptor abierto | La de un ticket «Entorno:» o «Esqueleto:» |
 
 - **Una ruta queda protegida desde que existe en `main`.** El ticket que la crea puede crearla.
 - **El permiso lo da quien lanza la sesión,** con `BACKLINE_GUARDS=1`, y solo a un ticket titulado «Entorno:» o «Esqueleto:». Un agente no puede dárselo: las variables de su sesión no se cambian desde dentro, y el hook niega la orden que lo intenta.
@@ -72,18 +74,20 @@ El número del ticket sale del nombre de la rama, `ticket/<número>-…`.
 
 ## La CI
 
-Son cuatro workflows, en `.github/workflows/`. Sus scripts están en `.github/scripts/`, escritos como los hooks y probados con ellos.
+Son cinco workflows, en `.github/workflows/`. Sus scripts están en `.github/scripts/`, escritos como los hooks y probados con ellos.
 
 | Workflow | Cuándo corre | Qué hace |
 |---|---|---|
-| `ci.yml` | En cada PR, con el código de la PR | Lanza `pnpm check:<parte>` de cada parte que la PR toca, y de ninguna otra |
+| `ci.yml` | En cada PR, con el código de la PR | Lanza `pnpm check:<parte>` de cada parte que la PR toca, y de ninguna otra. Después, si toca los permisos, sus mutantes |
 | `pr-rules.yml` | En cada PR, con la copia de `main` | Falla si la PR cambia una ruta protegida fuera de su tipo de ticket, si es de especificación y ninguno de sus commits que cambian `specs/` se hizo fuera de una sesión de agente, o si deja una prueba desactivada. Dice qué fichero y por qué. Aparte, pone la etiqueta `contract-changed` a la PR que cambia el contrato guardado de la API |
 | `deploy.yml` | Al fusionarse una PR, en cada push a `main` | Aplica las migraciones, despliega la API y la web, y lanza contra lo desplegado las pruebas de extremo a extremo. Si falla, `main` queda en rojo. Cómo funciona y cómo se vuelve atrás está en `docs/agents/server.md`, «El despliegue» |
+| `mutants.yml` | Cada noche sobre `main`, y a mano desde la pestaña Actions | Lanza los mutantes de todo el dominio del servidor. Si sobrevive uno nuevo, o uno aceptado ya no sobrevive, abre un ticket para David |
 | `criteria.yml` | Al fusionarse una PR | Marca en el ticket cada criterio que la descripción trae como `- [x]` y que coincide letra por letra con uno sin marcar. Los que no coinciden con ninguno los lista en un comentario de la PR |
 
 - **`main` exige dos comprobaciones en verde:** `ci` y `pr-rules`. Sin las dos, una PR no se fusiona, tampoco la de David. No exige que la rama esté al día con `main`.
 - **Si la propia CI se rompe, bloquea todas las PR.** La salida es de David: quita las dos comprobaciones de la regla de `main`, en Settings → Rules, y las vuelve a poner cuando esté arreglada.
-- **Qué rutas tocan cada parte** lo dice `.claude/hooks/lib/parts.ts`. Es la misma tabla que lee el freno al terminar. La CI, las versiones fijadas y las dependencias tocan todas las partes, el paquete de componentes UI toca también la web, que lo usa, la foto del contrato toca el paquete, que se comprueba contra ella, las especificaciones tocan la API, cuyas pruebas las leen, `render.yaml`, que dice cómo se despliega la API, la toca también, el glosario toca la web, el paquete y la API, cuyo lint lee los sinónimos prohibidos, las reglas propias del lint de la web tocan el paquete, que nombra las cosas con su regla de vocabulario, y el formato toca también las pruebas de extremo a extremo.
+- **Qué rutas tocan cada parte** lo dice `.claude/hooks/lib/parts.ts`. Es la misma tabla que lee el freno al terminar. La CI, las versiones fijadas y las dependencias tocan todas las partes, el paquete de componentes UI toca también la web, que lo usa, la foto del contrato toca el paquete, que se comprueba contra ella, las especificaciones tocan la API, cuyas pruebas las leen, `render.yaml`, que dice cómo se despliega la API, la toca también, el glosario toca la web, el paquete y la API, cuyo lint lee los sinónimos prohibidos, las reglas propias del lint de la web tocan el paquete, que nombra las cosas con su regla de vocabulario, y el formato toca también las pruebas de extremo a extremo, y `docs/` toca las salvaguardas, que lo leen.
+- **Lo que queda por resolver antes de abrir el producto se apunta en el #137.** `pnpm check:guards` falla si una línea de `docs/` dice «alguien que no sea David» o «un cartel que no sea el de David» y ni ella ni su sección, de un título al siguiente, citan el #137. El fallo dice el fichero y la línea: se añade la decisión al #137 y se cita. No mira si el #137 la tiene de verdad, ni reconoce la fecha tope escrita con otras palabras.
 - **La API se comprueba con su `uv.lock` tal cual.** Si no está al día con el `pyproject.toml`, la CI falla en vez de rehacerlo: se arregla con `uv lock`.
 - **El tipo de una PR lo dice el ticket que enlaza,** con `Closes #<número>` o `Part of #<número>`, por cómo empieza su título (pregunta 91 del plan). El nombre de la rama no cuenta: lo pone el propio agente. Una PR que no enlaza ningún ticket no cambia ninguna ruta protegida.
 - **El interruptor no tiene ticket.** Lo cambia una PR que no toca ningún otro fichero, para que no vaya escondido en otra.
@@ -93,6 +97,36 @@ Son cuatro workflows, en `.github/workflows/`. Sus scripts están en `.github/sc
 - **Una regla se salta solo con un comentario que la nombra y dice por qué.** En la web y en el paquete, `// eslint-disable-next-line <regla> -- <por qué>`: lo exige `@eslint-community/eslint-plugin-eslint-comments`, que rechaza también un `eslint-disable` sin regla. En su CSS, `/* stylelint-disable-next-line <regla> -- <por qué> */`, que exige Stylelint. En la API, `# noqa: <código>  # <por qué>` y `# type: ignore[<código>]  # <por qué>`: el código lo exige ruff, y el motivo, `apps/api/tools/lint_comments.py`. Los ejemplos están en `web.md` y `server.md`, «Saltarse una regla».
 - **Un aviso del lint hace fallar la comprobación de su parte.** ESLint corre con `--max-warnings 0`, y ni ruff ni mypy distinguen un aviso de un error.
 - **Las acciones de GitHub van fijadas por su commit,** con la versión en un comentario.
+
+## Los mutantes
+
+Miden si las pruebas del dominio del servidor detectan un cambio en su código. Los lanza `apps/api/tools/mutants.py` con mutmut, y su razonamiento está en `docs/discovery/05-plan.md`, «El orden de la CI y dónde corren los mutantes».
+
+| Cuáles | Cuándo | Qué pasa si sobrevive uno nuevo | A mano |
+|---|---|---|---|
+| Los del módulo de permisos | En la PR que toca el código de la API o sus pruebas, la matriz de los permisos, la herramienta o la lista de aceptados, tras la comprobación de la API en verde | La PR falla | `pnpm mutants:permissions` |
+| Los de todo el dominio, permisos incluidos | Cada noche, sobre `main` | Se abre un ticket con `ready-for-human`. No se deshace nada | `pnpm mutants:domain` |
+
+- **De noche corren también los de los permisos,** que cuestan segundos: así sale el que deja vivo una PR que no los lanzaba.
+- **Una prueba de ruta también mata mutantes de los permisos.** Por eso los lanza la PR que toca cualquier prueba de la API, o su código, y no solo el módulo y sus pruebas.
+- **Qué rutas lanzan los de los permisos** lo dice `.github/scripts/parts.ts`.
+- **Corren contra las pruebas del dominio, las de ruta y las especificaciones,** no contra las de las herramientas. Una regla con un solo caso no tiene tabla unitaria, y a sus mutantes solo los matan sus pruebas de ruta (pregunta 67 del plan). Lo fija `[tool.mutmut]` en `apps/api/pyproject.toml`.
+- **Cómo elige mutmut 3.10 las pruebas de cada mutante:** primero lanza todas las pruebas una vez y apunta qué pruebas llaman a cada función. Después, a cada mutante le lanza solo las que llaman a su función. Un mutante de una función que ninguna prueba llama sale como «no tests», y cuenta como vivo.
+- **Corren de uno en uno.** Todas las pruebas de un mutante usan la misma base de datos, y dos mutantes a la vez se rompen las pruebas el uno al otro: medido, en paralelo morían los 126 mutantes del dominio y en serie sobrevivían 8.
+- **Corren con la máquina en UTC,** como la CI. Con la hora de Madrid sobrevivía un mutante que en UTC muere.
+- **Lo que tardan, medido el 14 de diciembre:** los 70 de los permisos, unos 50 segundos en local y 52 en la CI de la PR #178; los 126 de todo el dominio, unos 90 segundos en local. Crecen con el dominio y con sus pruebas de ruta.
+- **Vivo es todo lo que no muere:** uno que sobrevive, uno sin pruebas, uno sospechoso o uno sin comprobar. Muerto es el que mata una prueba, el que agota el tiempo y el que rechazan los tipos.
+- **mutmut no muta lo que está fuera de una función,** como la tabla `ALLOWED` de los permisos. Y hasta el #116 nada comprueba esa tabla: el ejecutor de la matriz aún no está conectado al código, y una fila cambiada en ella pasa toda la CI.
+
+### Los vivos que se aceptan
+
+Están en `apps/api/accepted_mutants.toml`, cada uno con la función que cambia, la línea de antes, la de después y su porqué. La herramienta imprime cada mutante nuevo en esa forma.
+
+- **Un mutante vivo que no está en la lista es nuevo,** y falla.
+- **Dos mutantes idénticos cuentan como dos.** La lista acepta tantos como entradas iguales tenga, y uno más que los aceptados es nuevo.
+- **Uno de la lista que ya no sobrevive también falla,** con el aviso de quitarlo: si se quedara, escondería a uno nuevo con la misma mutación.
+- **Se cierran como una especificación:** lo propone Fable en primer plano, lo revisa David, y lo cambia la PR de un ticket «Especificación:». Un agente de fondo que ve sobrevivir uno nuevo no lo acepta: o escribe la prueba que falta, o lo deja comentado en el ticket.
+- **El ticket de la noche** se titula «Mutantes vivos nuevos en el dominio del servidor». Mientras está abierto, la noche siguiente le añade solo los que no tiene. No lleva fecha en el tablero: la CI no tiene permiso sobre él.
 
 ## El lanzador de agentes
 
@@ -121,6 +155,7 @@ Cada ejecución, y cada reanudación, deja un fichero en `.claude/runs/` de la c
 ## Lo que estas capas no cubren
 
 - **La configuración de los tipos no está en la lista:** el plan protege la de las pruebas, el lint, los hooks y la CI.
+- **La configuración de mutmut tampoco:** vive en `apps/api/pyproject.toml`, donde un agente tiene que poder añadir dependencias. Y un comentario `# pragma: no mutate` deja una línea sin mutantes. Las dos cosas las ve David al revisar.
 - **Los scripts `check` de la web y del paquete tampoco:** viven en sus `package.json`, donde un agente tiene que poder añadir dependencias. El `package.json` de la raíz sí está, porque lanza las guardas del servidor.
 - **Una PR que enlaza un ticket que no es el suyo:** la CI se fía del enlace. Lo ve David al revisar.
 - **Un agente que quiera hacer trampa a propósito** tiene la misma cuenta de GitHub que David. Estas capas frenan el atajo de un agente atascado, no un ataque. Lo que manda es la CI, que corre con la copia de `main`, y la revisión de David al fusionar.

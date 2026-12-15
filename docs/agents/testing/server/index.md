@@ -65,6 +65,6 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 ## Sin decidir
 
 - En qué operaciones no se aplica la guarda de pruebas iguales salvo en los valores, ahora que una consulta se prueba por su ruta. Fecha tope: antes del #71. Está anotado en ese ticket.
-- Detectar los cambios de contrato que rompen a una web antigua. Fecha tope: antes de que use el producto alguien que no sea David. Es el #96.
+- Detectar los cambios de contrato que rompen a una web antigua. Fecha tope: antes de que use el producto alguien que no sea David. Es el #96, y está en la lista única, #137.
 
 Una página pendiente no es libertad para improvisar. Si tu ticket necesita lo que diría una de ellas, déjalo comentado en el ticket y ponle la etiqueta `agent-stuck`.

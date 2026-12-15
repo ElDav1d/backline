@@ -106,7 +106,7 @@ Después se reordena:
 - Lo que convierte el dato en lo que se enseña sale al modelo.
 - Las llamadas a la API salen al papel de datos.
 - Lo que se pinta sale a las vistas.
-- Lo que es un componente UI sale al paquete, con sus pruebas unitarias primero. El ciclo está en [ui-component-unit-tests.md](ui-component-unit-tests.md).
+- Lo que es un componente UI sale al `ui/` de su recorrido, y al paquete cuando lo usa una segunda pantalla. El ciclo está en [ui-component-unit-tests.md](ui-component-unit-tests.md).
 
 Las pruebas de pantalla siguen pasando sin tocarlas. Si al reordenar sale al modelo uno de los tres casos de [model-unit-tests.md](model-unit-tests.md), recibe su prueba unitaria en este paso.
 

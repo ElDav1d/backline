@@ -1,0 +1,40 @@
+# Every night, on main: runs the mutants of the whole domain of the server and,
+# if one survives that is not accepted, or an accepted one no longer survives,
+# opens a ticket for David. It undoes nothing and blocks nothing: a mutant
+# that survives does not mean production is broken.
+
+name: Mutants
+
+on:
+  schedule:
+    # 02:30 UTC is 03:30 in Madrid in winter and 04:30 in summer.
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  domain:
+    runs-on: ubuntu-latest
+    # The whole domain takes about 90 seconds: a run that hangs stops here.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          working-directory: apps/api
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm mutants:domain --report "$RUNNER_TEMP/mutants.json"
+        env:
+          UV_LOCKED: 1
+      - if: failure()
+        run: node .github/scripts/mutants-ticket.ts "$RUNNER_TEMP/mutants.json"
+        env:
+          GH_TOKEN: ${{ github.token }}

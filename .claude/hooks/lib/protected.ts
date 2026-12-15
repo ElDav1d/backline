@@ -47,6 +47,13 @@ export const PROTECTED: ProtectedEntry[] = [
     what: 'el ejecutor de las especificaciones',
     ticket: SPECIFICATION_TICKET,
   },
+  // The live mutants that are accepted are closed like a specification:
+  // Fable proposes them in the foreground and David reviews them.
+  {
+    path: 'apps/api/accepted_mutants.toml',
+    what: 'los mutantes vivos aceptados',
+    ticket: SPECIFICATION_TICKET,
+  },
   { path: 'contract-photo/', what: 'la foto del contrato', ticket: 'Diseño:' },
   { path: SWITCH_PATH, what: 'el interruptor de las salvaguardas' },
   { path: '.claude/settings.json', what: 'los hooks', guard: true },
@@ -64,6 +71,7 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: 'apps/api/.importlinter', what: 'el lint', guard: true },
   { path: 'apps/api/tools/vocabulary.py', what: 'el lint', guard: true },
   { path: 'apps/api/tools/lint_comments.py', what: 'el lint', guard: true },
+  { path: 'apps/api/tools/mutants.py', what: 'los mutantes', guard: true },
   // The lint of the web and the API reads the forbidden synonyms from the
   // glossary, and the root package.json runs the API's guards in check:api.
   { path: 'GLOSSARY.md', what: 'el glosario, que leen las guardas', guard: true },

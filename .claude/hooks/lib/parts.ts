@@ -56,9 +56,12 @@ export const PARTS: Part[] = [
     name: 'api',
     paths: ['apps/api/', 'specs/', 'render.yaml', GLOSSARY, ...SHARED],
   },
+  // Its check also reads the documents, for what they leave to close before
+  // someone else uses the product.
   {
     name: 'guards',
     paths: [
+      'docs/',
       '.claude/hooks/',
       'scripts/agents/',
       '.claude/settings.json',
