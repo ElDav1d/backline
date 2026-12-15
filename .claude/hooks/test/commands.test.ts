@@ -211,6 +211,11 @@ describe('before a push, the folder it runs in', () => {
       () => `cd ${onBranch} && bash -c 'git push'`,
     ],
     [
+      'after a cd on the left of ||',
+      () => onMain,
+      () => `cd ${onBranch} || exit 1; git push`,
+    ],
+    [
       'with -C to a copy on a branch',
       () => onMain,
       () => `git -C ${onBranch} push`,
@@ -235,6 +240,11 @@ describe('before a push, the folder it runs in', () => {
       'with -C relative to the folder of a cd',
       () => onBranch,
       () => `cd ${dirname(onMain)} && git -C work push`,
+    ],
+    [
+      'after a cd on the left of || into a copy on main',
+      () => onBranch,
+      () => `cd ${onMain} || exit 1; git push`,
     ],
     ['with -C to a copy on main', () => onBranch, () => `git -C ${onMain} push`],
     ['with no cd', () => onMain, () => 'git push'],

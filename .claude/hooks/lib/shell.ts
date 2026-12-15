@@ -6,7 +6,9 @@ export type Command = string[]
 
 // A command and the ones before it whose effect on the shell reaches it, such
 // as a `cd`: not those of a subshell it is not in, of a pipe, of a background
-// job or on either side of `||`.
+// job or on the right of `||`. The left of `||` counts for what follows the
+// whole `||` list, but not for the commands on its right, which run only when
+// the left failed.
 export interface Step {
   words: Command
   earlier: Command[]
@@ -56,6 +58,8 @@ export function parseCommands(source: string): Step[] {
   function parseList(closing: Closing, inherited: Command[]): void {
     const earlier = [...inherited]
     let conditional = false
+    // The commands on the left of a `||` not yet followed by `&&`, `;` or a line.
+    const deferred: Command[] = []
     let words: Command = []
     let word: string | null = null
     const hereDocuments: HereDocument[] = []
@@ -67,7 +71,12 @@ export function parseCommands(source: string): Step[] {
       endWord()
       if (words.length > 0) {
         steps.push({ words, earlier: [...earlier] })
-        if (!conditional && KEEPING.includes(separator)) earlier.push(words)
+        if (separator === '||') {
+          if (!conditional) deferred.push(words)
+        } else {
+          earlier.push(...deferred.splice(0))
+          if (!conditional && KEEPING.includes(separator)) earlier.push(words)
+        }
       }
       // A line broken after `||` or a pipe goes on with the same command.
       if (words.length > 0 || separator !== '\n')
