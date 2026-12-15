@@ -154,6 +154,21 @@ describe('a pull request that changes a protected path', () => {
     assert.equal(result.status, 0, result.stdout)
   })
 
+  it('fails when it renames a protected path', () => {
+    const root = workingCopy({ ...ON_MAIN, [LINT_CONFIG]: 'content\n' })
+    git(root, 'mv', LINT_CONFIG, 'apps/web/eslint.off.js')
+    git(root, 'commit', '--quiet', '-m', 'rename')
+    const head = git(root, 'rev-parse', 'HEAD')
+
+    const result = runScript('protected-paths.ts', root, [head], {
+      ...github(root, TICKETS).env,
+      PR_BODY: 'Closes #7',
+    })
+
+    assert.equal(result.status, 1)
+    assert.match(result.stdout, /eslint\.config\.js/)
+  })
+
   it('answers only for what it changed, not for what main changed meanwhile', () => {
     const root = workingCopy(ON_MAIN)
     git(root, 'switch', '--quiet', 'main')

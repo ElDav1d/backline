@@ -83,7 +83,7 @@ export function filesIn(root: string, commit: string): string[] {
 // Every file a commit has changed since it left main.
 export function changedIn(root: string, commit: string): string[] {
   const base = git(root, 'merge-base', MAIN_REF, commit) ?? MAIN_REF
-  return paths(raw(root, 'diff', '-z', '--name-only', base, commit))
+  return paths(raw(root, 'diff', '-z', '--no-renames', '--name-only', base, commit))
 }
 
 // A commit with its message and the files it changed.
@@ -113,7 +113,7 @@ export function commitsIn(root: string, commit: string): Commit[] {
 // staged, unstaged and untracked.
 export function changedFiles(root: string): string[] {
   const base = git(root, 'merge-base', MAIN_REF, 'HEAD') ?? MAIN_REF
-  const tracked = raw(root, 'diff', '-z', '--name-only', base)
+  const tracked = raw(root, 'diff', '-z', '--no-renames', '--name-only', base)
   const untracked = raw(
     root,
     'ls-files',

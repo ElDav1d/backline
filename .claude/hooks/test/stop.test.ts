@@ -139,6 +139,17 @@ describe('when a background agent says it has finished', () => {
     assert.match(reason, /eslint\.config\.js.+protegido/)
   })
 
+  it('sees a protected path that was renamed', () => {
+    const root = workingCopy({ [LINT_CONFIG]: 'content\n' })
+    executable(root, '../bin/pnpm', PNPM)
+    executable(root, '../bin/gh', GH)
+    git(root, 'mv', LINT_CONFIG, 'apps/web/eslint.off.js')
+
+    const reason = reasonOf(session(root).stop())
+
+    assert.match(reason, /eslint\.config\.js.+protegido/)
+  })
+
   it('sees a protected path whose name has a letter outside ASCII', () => {
     const specification = 'specs/permisos-por-año.csv'
     const root = workingCopy({ [specification]: '' })
