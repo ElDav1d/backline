@@ -218,6 +218,7 @@ David los aceptó «como punto de partida» en la pregunta 24. Si caben lo dice 
 
 - **El margen son tres días.** Del 28 al 30 se arregla, no se construye.
 - **El 24 y el 25 no cuentan.** Si un hito anterior se retrasa, no se recupera en esos dos días.
+- **El camino de Alicante va primero (pregunta 156, 15 de diciembre).** Lo que hace falta para reconstruir Alicante de la hoja al resultado, el criterio 2 de `03-solucion.md`, va antes que el resto: la identidad (#59), la hoja (#61, #62, #63 y #66), el «se busca» (#65, #67 y #70), el trato (#72, #73, #74 y #75) y la consulta sin cobertura (#76). Quedan detrás copiar una hoja (#64), la lista de conciertos y la gira (#68), el tablón (#71), cancelar un trato (#78), no perder lo escrito (#79), el mensaje a mano (#84) y el concierto de ejemplo (#80). Si algo más tiene que caer, cae antes la gira, el criterio 4, que el trato. Aceptado «de momento»: se revisa el martes 22, con el hito «Del «se busca» al trato».
 
 ### Doble vía, primer reparto
 
@@ -1603,6 +1604,7 @@ El entorno:
 | E13 | El registro de una ejecución se escribe de una sola vez | Nadie lee el registro de una ejecución a medio escribir: ni el lanzador, ni el resumen, ni sus pruebas | E4 |
 | E17 | El papel `ui/` de un recorrido en la regla de importación | Una vista importa el `ui/` de su recorrido, y `ui/` importa solo componentes de `packages/ui` y otros ficheros de su `ui/` | E8 |
 | E18 | Frenar las abstracciones adelantadas en el paquete de componentes UI | La CI rechaza un componente del paquete que usa un solo recorrido, un estado que ninguna prueba de pantalla recorre y una historia sin pantalla que la use | E6, E8 |
+| E19 | La revisión externa antes de que la PR llegue a David | El lanzador pasa la revisión externa a cada PR de agente en verde, reanuda al agente para arreglar lo que hay que arreglar, y el resumen semanal cuenta los hallazgos. Pregunta 156 | E4 |
 
 El esqueleto desplegado:
 
@@ -1641,7 +1643,7 @@ El «se busca»:
 | Q1 | Publicar un «se busca» | Sale de una pieza sin cubrir, con su fecha límite y su plan B, que son obligatorios | H2, D12 |
 | Q2 | La página pública y su tarjeta | Se lee sin sesión, enseña la tarjeta al compartir el enlace y construye la puerta que fija la especificación de lo que es público. La conecta D37 | Q1, D11 |
 | Q3 | Responder sin identificarse | Alguien responde con su pieza, su precio y un correo. Quien organiza recibe el aviso | Q2 |
-| Q4 | El tablón de una ciudad. ∥ | Una lista pública de los «se busca» abiertos de una ciudad. Cae si el martes 22 no se ha cumplido su hito | Q2, D16 |
+| Q4 | El tablón de una ciudad. ∥ | Una lista pública de los «se busca» abiertos de una ciudad. Cae si el martes 22 no se ha cumplido su hito | Q2, D42 |
 
 El trato:
 
@@ -1658,7 +1660,7 @@ Lo demás:
 
 | Id | Ticket | Qué entrega | Bloqueado por |
 |---|---|---|---|
-| L1 | La lista de tus conciertos, con su gira. ∥ | Quien organiza ve sus conciertos con lo cubierto y lo abierto en cada uno, agrupados por gira | Q1, D16 |
+| L1 | La lista de tus conciertos, con su gira. ∥ | Quien organiza ve sus conciertos con lo cubierto y lo abierto en cada uno, agrupados por gira | Q1, D42 |
 | O1 | Leer sin cobertura lo ya abierto | Sin señal se leen la hoja, la lista de carga y el trato, con la hora de la última actualización | S5, H4, T2, D16 |
 | O2 | No perder lo escrito sin cobertura | Un formulario a medias sobrevive a un corte, y la pantalla dice que hace falta cobertura para guardar | O1 |
 | X1 | El concierto de ejemplo y el guion de la demo | Los datos de la demo se cargan con un comando, con bandas, sala y personas inventadas. El guion corre como prueba de extremo a extremo | T3, T5 |
@@ -1687,7 +1689,7 @@ Llevan la etiqueta `ready-for-human`. La fecha es la de terminarlos.
 | D13 | El diseño del trato. Aprobar sus fotos | Miércoles 16 |
 | D14 | La especificación de las migraciones con datos | Con la primera que mueva datos |
 | D15 | Defensa sin agente: los permisos | Jueves 17 |
-| D16 | El diseño del tablón, la lista de conciertos y la consulta sin cobertura. Aprobar sus fotos | Viernes 18 |
+| D16 | El diseño de la consulta sin cobertura. Aprobar sus fotos. El tablón y la lista de conciertos pasaron a D42 en la pregunta 156 | Viernes 18 |
 | D17 | La especificación de las tres consultas de eventos | Sábado 19 |
 | D18 | Defensa sin agente: la página pública | Lunes 21 |
 | D19 | Decidir si cae el tablón y si entran los mutantes de la web | Martes 22 |
@@ -1718,6 +1720,7 @@ Las decisiones abiertas que no tienen fecha en diciembre van también como ticke
 | D35 | Que el tablero ordene solo los tickets por fecha | Antes de lanzar agentes de fondo en serie con el lanzador |
 | D40 | Cómo se mide el uso de la interfaz, y con qué herramienta | Antes de que lo use otra persona |
 | D41 | El nombre y la marca: el nombre definitivo, el símbolo, el logotipo y su color. Hoy el nombre provisional es «bookliner» y las pantallas llevan el hueco de la marca | Antes de hacerlo público |
+| D42 | El diseño del tablón, si no ha caído, y de la lista de conciertos con su gira. Aprobar sus fotos. Sale de D16 en la pregunta 156 | Miércoles 23 |
 
 Además de sus tickets, David revisa y fusiona cada PR de agente. No es un ticket: es continuo.
 
@@ -1727,7 +1730,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 
 | Grupo | Identificador del plan y número de issue |
 |---|---|
-| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56, E10 #94, E11 #139, E12 #140, E13 #142, E14 #146, E15 #149, E16 #152, E17 #186, E18 #187 |
+| Entorno | E1 #6, E2 #18, E3 #19, E4 #23, E5 #24, E6 #25, E7 #30, E8 #31, E9 #56, E10 #94, E11 #139, E12 #140, E13 #142, E14 #146, E15 #149, E16 #152, E17 #186, E18 #187, E19 #192 |
 | Esqueleto | S1 #21, S2 #28, S3 #22, S4 #38, S5 #43, S6 #148 |
 | Componentes UI | Sin tickets: se cerraron el 8 de diciembre. B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
 | Identidad y permisos | I1 #29, I2 #59, I3 #55 |
@@ -1735,7 +1738,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 | «Se busca» | Q1 #65, Q2 #67, Q3 #70, Q4 #71 |
 | Trato | T1 #72, T2 #73, T3 #74, T4 #78, T5 #75, T6 #84 |
 | Lo demás | L1 #68, O1 #76, O2 #79, X1 #80, V1 #81, A1 #85, A2 #86 |
-| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17, D32 #95, D33 #96, D34 #99, D35 #102, D36 #116, D37 #117, D38 #118, D39 #145, D40 #151 |
+| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17, D32 #95, D33 #96, D34 #99, D35 #102, D36 #116, D37 #117, D38 #118, D39 #145, D40 #151, D42 #193 |
 
 Lo primero, el martes 8:
 
@@ -1755,6 +1758,7 @@ Ordenados por lo que pueden costar.
 | El camino crítico no tiene más holgura que los tres días de congelación | La estimación del bloque 2 | El orden de recorte: primero cae el tablón, el martes 22 |
 | Leer sin cobertura con Next.js está sin comprobar sobre lo desplegado | Depende de una librería de terceros con esta combinación de versiones. En local, sobre una compilación de producción, funcionan los tres primeros casos con dos ajustes a Serwist (#43, el 14 de diciembre) | Las pruebas de extremo a extremo de los casos 1 y 2 tras cada despliegue, el caso 3 y el iPhone en manos de David, y la salida de la página estática. Ver «Lo que dio la prueba temprana» |
 | Las pantallas se diseñan y se construyen en tres anchos, y el alcance se midió con uno | La pregunta 138, del 14 de diciembre | Sin medir. Lo primero que se sabrá es cuánto crece la sesión de diseño del #33 |
+| La sesión de diseño pide más criterio de David del previsto, y la revisión externa encuentra arreglos en cada PR de agente | El checkpoint del 15 de diciembre: los agentes fusionan de 7 a 12 PR al día, las horas de David que quedan hasta el 27 son unas 50 y lo que tiene con fecha suma unas 53 | El camino de Alicante primero, D16 partido en dos y la revisión externa antes de David, E19. Pregunta 156 |
 | La semana del 14 es la más cargada para David | Diseño casi a diario, tres especificaciones y una defensa | Las defensas no bloquean la demo, y las consultas de eventos son lo primero que se aplaza |
 | La API gratuita tarda en torno a un minuto en despertar | El plan gratuito del proveedor | Las tres medidas que lo tapan, y el plan de pago como decisión del lunes 28 |
 | El correo sale de una cuenta de Gmail | No hay dominio propio | Basta para la demo. Puede acabar en correo no deseado, y Google no recomienda las contraseñas de aplicación |
@@ -1905,3 +1909,4 @@ Continúa la numeración de `04-direccion-visual.md`.
 | 144 | ¿Qué frases lleva la hoja arriba, según cómo esté? Salió en la sesión de diseño 4 (#33), al aprobar las láminas | Fable dibujó «Faltan 2 piezas de 5.», «Todo resuelto. Nos vemos en la sala.» y, sin piezas, «Todavía no hay ninguna. Añade la primera: una pantalla de bajo, la batería, lo que vaya a compartirse.» | David, el 15 de diciembre: «Todo resuelto. Mucha mierda.», «Faltan x piezas de y. Queda faena.» y «Todavía no hay ninguna. Añade la primera: una pantalla de bajo, la batería, lo que vaya a compartirse. Comencemos ya.». Con eso aprobó las láminas 7 y 9 a 14 del #33: crear la hoja, la pieza, la lista de carga, la vista del día, «¿Quién eres?», la hoja y «Qué nos vale». Amplía una regla de `04-direccion-visual.md`, que reservaba la frase humana a cuando algo queda resuelto: en la hoja la lleva también lo que falta y la hoja vacía. Con la aprobación queda cerrado que la hoja no cambia de estructura en escritorio. El enlace de la hoja a la vista del día, que Fable había llamado «Ver el día», se llama «Lo que te toca»: David no entendía adónde llevaba |
 | 145 | ¿Cómo se titula la vista del día, y llevan el criterio de los tres anchos los tickets de pantalla que no citan foto? Salió al entregar la foto del #33 | Fable avisó de dos cosas. El enlace «Lo que te toca» llevaba a una pantalla titulada con la fecha sola, «Sábado 19 de diciembre»: el enlace y el título no se llamaban igual. Y cinco tickets con pantalla, #64, #74, #75, #78 y #84, no tenían el criterio de los tres anchos, porque no citan ninguna foto | David, el 15 de diciembre. El título es «Lo que toca el» y el día entero: «Lo que toca el sábado 19 de diciembre». El día de la semana va en minúscula por ortografía; David lo escribió con mayúscula y Fable se lo dijo. Ocupa dos líneas en móvil y tres a 320 px. Los cinco tickets llevan el criterio: «La pantalla se defiende en los tres anchos: móvil, tablet y escritorio, como dice «Los tres anchos» del plan». No dice «como su foto» porque no la citan |
 | 146 | ¿Cuándo sube un componente UI al paquete, y dónde vive antes? Salió al revisar la PR #183 | Corrige la 52. Un componente UI no llega a `packages/ui` hasta que lo usa una segunda pantalla. Mientras solo lo usa una, vive en `apps/web/src/features/<recorrido>/ui/`. Primera pantalla: se diseña, se implementa en su vista con la prueba de pantalla y, con la prueba en verde, se extrae a `ui/` de su recorrido y la prueba vuelve a pasar, sin tocar `packages/ui`. Segunda pantalla: si se comporta igual, la usa desde donde está, a través del índice de su recorrido, y después se mueve a `packages/ui`. Si necesita ampliarse, se copia a su `ui/` y se amplía hasta que su prueba de pantalla pase; después la variante se lleva al paquete si ya estaba allí, o las dos versiones se unen en el paquete y se borran las copias. Las pruebas unitarias y las historias se escriben al llegar al paquete. Siguen valiendo: un estado que ninguna pantalla usa no está en el componente, la copia no sale del ticket y nada que la ficha no diga. Un commit atómico por paso, con las comprobaciones en verde. Dos tickets lo hacen cumplir: el #186 (E17) pone el papel `ui/` en la regla de importación y el #187 (E18) pone la CI en rojo si el paquete guarda un componente que usa un solo recorrido o un estado que ninguna pantalla usa | David, el 15 de diciembre: «después de que funcione en la vista, con tests verdes, en el mismo ticket se extrae el componente PERO dentro del slice de la feature y se corre el test otra vez, no a los paquetes de UI»; «units y stories al llegar al paquete»; «la carpeta se llamará ui/». Sobre la PR #183: «sólo construimos lo que necesitamos, con lo que necesitamos y cuando lo necesitamos: las abstracciones vienen después, deben ser emergentes aunque se tenga todo clarísimo» |
+| 156 | ¿Qué va primero, si al ritmo de hoy no llega todo al 31? Salió en el checkpoint del 15 de diciembre | Fable estimó que llegan con seguridad la hoja, la identidad y el «se busca» público con su respuesta; que el trato de principio a fin está en el filo; y que la gira, el tablón y la demo de dos minutos, probablemente no. Los agentes tienen capacidad de sobra: el freno son las horas de David, sobre todo el diseño. Propuso proteger el camino de Alicante, el criterio 2, por encima de la gira; partir D16 para dibujar ahora solo la consulta sin cobertura; y, porque la revisión externa encontró arreglos en todas las PR a las que se pidió (40 commits en unas 10 PR, casi todos fallos reales), pasarla antes de que la PR llegue a David | «De momento priorizamos el camino de Alicante». Sobre las PR: «siempre que les mando revisión externa se encuentran cosas que cambiar»; y también fallan detalles de diseño, sin ejemplos todavía. Aceptó la propuesta entera con un «sí». Es el D42, el #193, y el E19, el #192. Se revisa el martes 22 |
