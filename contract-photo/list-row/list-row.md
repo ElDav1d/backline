@@ -107,6 +107,7 @@ Es la fila con los colores del otro tema: de d√≠a se ve como de noche, y al rev√
 | `color.surface` | El de `color.inverse.surface` |
 | `color.ink` | El de `color.inverse.ink` |
 | `color.tension` | El de `color.inverse.tension` |
+| `color.calm` | El de `color.inverse.calm` |
 
 - **La etiqueta no se entera.** Sigue usando sus tokens de siempre, y toma los valores nuevos.
 - **Los otros tres colores no cambian:** `color.tension-fill`, `color.on-tension` y `color.disabled` valen lo mismo en los dos temas.
