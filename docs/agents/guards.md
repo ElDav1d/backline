@@ -115,7 +115,7 @@ Miden si las pruebas del dominio del servidor detectan un cambio en su código. 
 - **Corren con la máquina en UTC,** como la CI. Con la hora de Madrid sobrevivía un mutante que en UTC muere.
 - **Lo que tardan, medido el 14 de diciembre:** los 70 de los permisos, unos 50 segundos en local y 52 en la CI de la PR #178; los 126 de todo el dominio, unos 90 segundos en local. Crecen con el dominio y con sus pruebas de ruta.
 - **Vivo es todo lo que no muere:** uno que sobrevive, uno sin pruebas, uno sospechoso o uno sin comprobar. Muerto es el que mata una prueba, el que agota el tiempo y el que rechazan los tipos.
-- **mutmut no muta lo que está fuera de una función,** como la tabla `ALLOWED` de los permisos. A esa la comprueba el ejecutor de la matriz.
+- **mutmut no muta lo que está fuera de una función,** como la tabla `ALLOWED` de los permisos. Y hasta el #116 nada comprueba esa tabla: el ejecutor de la matriz aún no está conectado al código, y una fila cambiada en ella pasa toda la CI.
 
 ### Los vivos que se aceptan
 
