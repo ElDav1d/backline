@@ -2,12 +2,17 @@
 // starts it detached, in the worktree and with the session's environment, with
 // the file of the run and the prompt. A round of review resumes the session
 // the record names.
+// A launch that leaves its PR green gets an external review before the PR
+// reaches David, and, when the review finds something to fix, one round to
+// fix it. The card goes to En revisión when the PR is ready for David.
 
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { allRuns, mainRoot, readRun, writeRun } from './lib/runs.ts'
+import { BOARD, moveCard } from '../../.claude/hooks/lib/board.ts'
+import { comment, count, review, toFix, type Findings } from './lib/review.ts'
+import { allRuns, mainRoot, readRun, writeRun, type Run } from './lib/runs.ts'
 import { sleep } from './lib/sleep.ts'
 
 // What `claude -p --output-format json` answers, as far as the record needs it.
@@ -96,6 +101,38 @@ function wentBackToDavid(cwd: string, ticket: number): boolean {
   return (view.stdout ?? '').split('\n').includes(STUCK_LABEL)
 }
 
+function pullRequestNumber(run: Run): number | null {
+  const view = spawnSync(
+    'gh',
+    ['pr', 'view', run.branch, '--json', 'number'],
+    { cwd: run.worktree, encoding: 'utf8' },
+  )
+  return parse<{ number: number }>(view.stdout ?? '')?.number ?? null
+}
+
+// Reviews the PR and leaves the report in it, also when it finds nothing.
+function externalReview(run: Run): Findings | null {
+  const pr = pullRequestNumber(run)
+  if (pr === null) return null
+  const report = review(run, pr)
+  spawnSync('gh', ['pr', 'comment', String(pr), '--body', comment(report)], {
+    cwd: run.worktree,
+    stdio: 'inherit',
+  })
+  return report && count(report)
+}
+
+// What `pnpm agents:resume` runs. Whether it resumed the agent.
+function resumeAgent(root: string, ticket: number): boolean {
+  return (
+    spawnSync(
+      process.execPath,
+      [join(import.meta.dirname, 'resume.ts'), String(ticket)],
+      { cwd: root, stdio: 'inherit' },
+    ).status === 0
+  )
+}
+
 const [file = '', prompt = ''] = process.argv.slice(2)
 const run = { ...readRun(file), pid: process.pid }
 writeRun(file, run)
@@ -131,7 +168,7 @@ const sessionId = result?.session_id ?? resumed
 const blocks = sessionId ? hookBlocks(sessionId) : null
 
 // The session no longer counts against the limit once it ends, while the CI
-// still runs.
+// still runs and the review is made.
 writeRun(file, {
   ...readRun(file),
   endedAt: new Date().toISOString(),
@@ -143,8 +180,28 @@ writeRun(file, {
       : result.total_cost_usd - spentBefore,
   hookBlocks: blocks === null ? null : blocks - blocksBefore,
 })
+
+// The board's own flow puts the card in En revisión as soon as the PR links
+// the ticket. A launch takes it back until the PR is ready for David.
+const launch = !run.round
+const returned = wentBackToDavid(run.worktree, run.ticket)
+const card = String(run.ticket)
+if (launch && !returned) moveCard(run.worktree, card, BOARD.inProgress)
+const ci = ciPassed(run.worktree, run.branch)
+const findings =
+  launch && ci === true && !returned ? externalReview(run) : undefined
 writeRun(file, {
   ...readRun(file),
-  ciGreenFirstTime: ciPassed(run.worktree, run.branch),
-  returned: wentBackToDavid(run.worktree, run.ticket),
+  ciGreenFirstTime: ci,
+  returned,
+  ...(findings !== undefined && { review: findings }),
 })
+
+// A launch in red goes to David as it is, without a review, and so does one
+// whose agent cannot be resumed. A round only when it ends green: there is no
+// second review.
+if (!returned && ci !== null) {
+  const resumed =
+    toFix(findings) && resumeAgent(mainRoot(run.worktree), run.ticket)
+  if (!resumed && (ci || launch)) moveCard(run.worktree, card, BOARD.inReview)
+}

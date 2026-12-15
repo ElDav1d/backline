@@ -15,6 +15,7 @@ describe('the weekly summary of the record', () => {
       costUsd: 4,
       ciGreenFirstTime: true,
       returned: false,
+      review: { blocking: 0, mustFix: 2, details: 1 },
     })
     repo.record({
       ...week,
@@ -40,6 +41,7 @@ describe('the weekly summary of the record', () => {
       costUsd: 1.5,
       ciGreenFirstTime: true,
       returned: false,
+      review: null,
     })
     repo.record({
       ticket: 4,
@@ -49,6 +51,7 @@ describe('the weekly summary of the record', () => {
       costUsd: 1,
       ciGreenFirstTime: true,
       returned: false,
+      review: { blocking: 1, mustFix: 0, details: 0 },
     })
 
     const summary = repo.summary()
@@ -60,13 +63,13 @@ describe('the weekly summary of the record', () => {
         '- PR verdes a la primera: 2 de 3',
         '- Tickets que vuelven a David: 1 de 3',
         '- Coste por ticket de cada tipo: El intermedio, 1.50 $ (1 tickets); El más capaz, 3.50 $ (2 tickets)',
-        '- Vueltas de revisión por ticket: #1, 0; #2, 0; #3, 0',
+        '- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: #1, 0/2/1; #2, sin revisión; #3, sin revisión',
         '',
         'Semana del 2026-12-14',
         '- PR verdes a la primera: 1 de 1',
         '- Tickets que vuelven a David: 0 de 1',
         '- Coste por ticket de cada tipo: El intermedio, 1.00 $ (1 tickets)',
-        '- Vueltas de revisión por ticket: #4, 0',
+        '- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: #4, 1/0/0',
         '',
       ].join('\n'),
     )
@@ -80,7 +83,12 @@ describe('the weekly summary of the record', () => {
       endedAt: ENDED,
       returned: false,
     }
-    repo.record({ ...launch, costUsd: 4, ciGreenFirstTime: false })
+    repo.record({
+      ...launch,
+      costUsd: 4,
+      ciGreenFirstTime: true,
+      review: { blocking: 1, mustFix: 1, details: 0 },
+    })
     for (const [round, startedAt] of [
       [1, '2026-12-09T10:00:00.000Z'],
       [2, '2026-12-15T10:00:00.000Z'],
@@ -90,17 +98,17 @@ describe('the weekly summary of the record', () => {
         round,
         startedAt,
         costUsd: 1,
-        ciGreenFirstTime: true,
+        ciGreenFirstTime: false,
       })
 
     assert.equal(
       repo.summary(),
       [
         'Semana del 2026-12-07',
-        '- PR verdes a la primera: 0 de 1',
+        '- PR verdes a la primera: 1 de 1',
         '- Tickets que vuelven a David: 0 de 1',
         '- Coste por ticket de cada tipo: El más capaz, 6.00 $ (1 tickets)',
-        '- Vueltas de revisión por ticket: #1, 2',
+        '- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: #1, 1/1/0',
         '',
       ].join('\n'),
     )

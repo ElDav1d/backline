@@ -1,7 +1,7 @@
-// Resumes the background agent of a ticket with the review of its PR:
-// `pnpm agents:resume <ticket>`. It goes back to the session of the last run,
-// with the same model, effort, worktree and environment, and writes the run
-// down as one more round of review.
+// Resumes the background agent of a ticket with the review of its PR, David's
+// or the external one: `pnpm agents:resume <ticket>`. It goes back to the
+// session of the last run, with the same model, effort, worktree and
+// environment, and writes the run down as one more round of review.
 
 import { existsSync } from 'node:fs'
 import { sessionState } from '../../.claude/hooks/lib/input.ts'
@@ -38,7 +38,7 @@ function openPullRequest(branch: string, cwd: string): PullRequest {
 }
 
 function prompt(previous: Run, pr: number, lastCommit: string): string {
-  return `David ha revisado la PR #${pr} del ticket #${previous.ticket}, «${previous.title}». Sigues siendo un agente de fondo, en la misma copia de trabajo y en la rama \`${previous.branch}\`.
+  return `La PR #${pr} del ticket #${previous.ticket}, «${previous.title}», tiene una revisión nueva, de David o la revisión externa. Sigues siendo un agente de fondo, en la misma copia de trabajo y en la rama \`${previous.branch}\`.
 
 Lee los comentarios y las revisiones de la PR posteriores a su último commit, del ${lastCommit}: \`gh pr view ${pr} --comments\`, \`gh api repos/{owner}/{repo}/pulls/${pr}/reviews\` y, para los comentarios en una línea, \`gh api repos/{owner}/{repo}/pulls/${pr}/comments\`. Haz lo que piden y nada más.
 

@@ -1,0 +1,276 @@
+import assert from 'node:assert/strict'
+import { join } from 'node:path'
+import { describe, it } from 'node:test'
+import { BOARD } from '../../../.claude/hooks/lib/board.ts'
+import {
+  finding,
+  NOTHING_FOUND,
+  READY,
+  repository,
+  type Repository,
+  type Session,
+} from './helpers.ts'
+
+function option(
+  session: Session | undefined,
+  name: string,
+): string | undefined {
+  const args = session?.args ?? []
+  const index = args.indexOf(name)
+  return index < 0 ? undefined : args[index + 1]
+}
+
+// A repository where ticket 7 has been launched, with the review answering
+// these findings, and everything after it has ended.
+function launched(
+  severities: string[] = [],
+  variables: Record<string, string> = {},
+  title = READY.title,
+): Repository {
+  const repo = repository(variables)
+  repo.ticket(7, { ...READY, title })
+  repo.review({ ...NOTHING_FOUND, findings: severities.map(finding) })
+  repo.launch('7')
+  repo.settled(7)
+  return repo
+}
+
+describe('the external review of a PR before it reaches David', () => {
+  it('starts a new session in the worktree, with the most capable model and read only, when the launch leaves its PR green', () => {
+    const repo = launched([], {}, 'Entorno: algo')
+
+    const [review] = repo.reviews()
+
+    assert.equal(repo.reviews().length, 1)
+    assert.equal(review?.cwd, join(repo.root, '.claude/worktrees/ticket-7'))
+    assert.equal(option(review, '--resume'), undefined)
+    assert.equal(option(review, '--model'), 'opus')
+    assert.equal(option(review, '--effort'), 'high')
+    assert.equal(option(review, '--permission-mode'), 'dontAsk')
+    assert.equal(option(review, '--setting-sources'), 'project')
+    assert.equal(review?.args.includes('--strict-mcp-config'), true)
+    assert.equal(option(review, '--tools'), 'Read,Grep,Glob,Bash')
+    const allowed = review?.args.slice(review.args.indexOf('--allowedTools'))
+    for (const tool of ['Edit', 'Write', 'Bash', 'Bash(gh pr comment:*)'])
+      assert.equal(allowed?.includes(tool), false, tool)
+  })
+
+  it('does not run the review as a background session, nor with the grant', () => {
+    const repo = launched([], {}, 'Entorno: algo')
+
+    const [review] = repo.reviews()
+
+    assert.equal(review?.env.BACKLINE_BACKGROUND, undefined)
+    assert.equal(review?.env.BACKLINE_GUARDS, undefined)
+  })
+
+  it('gives the reviewer the PR, the ticket and steps 1 and 2 of the skill, and nothing of step 3', () => {
+    const repo = launched()
+
+    const task = option(repo.reviews()[0], '-p') ?? ''
+
+    for (const part of [
+      'PR #70',
+      'ticket #7, «Hoja: crear una hoja»',
+      '## 1. Lanzar al revisor',
+      '1. Fallos de seguridad.',
+      'bloqueante, hay que arreglarlo o detalle',
+      '## 2. Comprobar antes de contarlo',
+    ])
+      assert.equal(task.includes(part), true, part)
+    assert.equal(task.includes('## 3.'), false)
+  })
+
+  it('does not review a PR whose CI failed', () => {
+    const repo = repository()
+    repo.ticket(7, READY)
+    repo.checks(['fail'])
+
+    repo.launch('7')
+
+    assert.equal(repo.settled(7).review, undefined)
+    assert.deepEqual(repo.reviews(), [])
+    assert.deepEqual(repo.comments(), [])
+  })
+
+  it('does not review a launch that opened no PR', () => {
+    const repo = repository()
+    repo.ticket(7, READY)
+    repo.checks(null)
+
+    repo.launch('7')
+
+    repo.settled(7)
+    assert.deepEqual(repo.reviews(), [])
+  })
+
+  it('does not review a ticket that went back to David', () => {
+    const repo = repository({ HAND_OVER: '7' })
+    repo.ticket(7, READY)
+
+    repo.launch('7')
+
+    repo.settled(7)
+    assert.deepEqual(repo.reviews(), [])
+  })
+
+  it('reviews a PR once: the round that fixes it gets no second review', () => {
+    const repo = launched(['bloqueante'])
+
+    repo.settled(7, 1)
+
+    assert.equal(repo.sessions().length, 2)
+    assert.equal(repo.reviews().length, 1)
+  })
+})
+
+describe('the report of the review', () => {
+  it('goes to the PR as a comment, also when the review finds nothing', () => {
+    const repo = launched()
+
+    const [comment = ''] = repo.comments()
+
+    assert.equal(repo.comments().length, 1)
+    assert.match(comment, /Revisión externa/)
+    assert.match(comment, /Todo en orden\./)
+    assert.match(comment, /No hay nada que arreglar antes de David/)
+  })
+
+  it('says how many findings of each severity there are', () => {
+    const repo = launched(['bloqueante', 'hay que arreglarlo', 'detalle'])
+
+    assert.match(
+      repo.comments()[0] ?? '',
+      /1 bloqueantes, 1 que hay que arreglar y 1 detalles/,
+    )
+  })
+
+  it('says so in the PR when the review gives no report', () => {
+    const repo = repository()
+    repo.ticket(7, READY)
+    repo.review(null)
+
+    repo.launch('7')
+
+    assert.equal(repo.settled(7).review, null)
+    assert.match(repo.comments()[0] ?? '', /no ha dado informe/)
+    assert.equal(repo.columns().at(-1), BOARD.inReview)
+  })
+})
+
+describe('fixing what the review finds', () => {
+  for (const severity of ['bloqueante', 'hay que arreglarlo'])
+    it(`resumes the agent when a finding is «${severity}»`, () => {
+      const repo = launched([severity])
+
+      repo.settled(7, 1)
+
+      const [, round] = repo.sessions()
+      assert.equal(option(round, '--resume'), 'session-1')
+      assert.match(
+        repo.comments()[0] ?? '',
+        /arregla los hallazgos bloqueantes y los que hay que arreglar, y nada más/,
+      )
+    })
+
+  it('leaves the details for David, without resuming the agent', () => {
+    const repo = launched(['detalle', 'detalle'])
+
+    assert.equal(repo.sessions().length, 1)
+    assert.match(repo.comments()[0] ?? '', /quedan para él/)
+    assert.equal(repo.columns().at(-1), BOARD.inReview)
+  })
+
+  it('hands the PR to David with the report when the agent cannot be resumed', () => {
+    const repo = repository()
+    repo.ticket(7, READY)
+    repo.review({ ...NOTHING_FOUND, findings: [finding('bloqueante')] })
+    repo.pullRequest({ comments: [] })
+
+    repo.launch('7')
+
+    repo.settled(7)
+    assert.equal(repo.sessions().length, 1)
+    assert.equal(repo.columns().at(-1), BOARD.inReview)
+  })
+})
+
+describe('the card of the ticket on the board', () => {
+  it('takes the card back to En curso while the PR is reviewed, and moves it to En revisión when there is nothing to fix', () => {
+    const repo = launched()
+
+    assert.deepEqual(repo.columns(), [
+      BOARD.inProgress,
+      BOARD.inProgress,
+      BOARD.inReview,
+    ])
+  })
+
+  it('moves the card to En revisión only when the round of fixes ends green', () => {
+    const repo = launched(['hay que arreglarlo'])
+
+    repo.settled(7, 1)
+
+    assert.deepEqual(repo.columns(), [
+      BOARD.inProgress,
+      BOARD.inProgress,
+      BOARD.inReview,
+    ])
+  })
+
+  it('leaves the card in En curso when the round of fixes ends red', () => {
+    const repo = launched(['hay que arreglarlo'], { ROUND_RED: '1' })
+
+    repo.settled(7, 1)
+
+    assert.deepEqual(repo.columns(), [BOARD.inProgress, BOARD.inProgress])
+  })
+
+  it('moves a launch whose CI failed to En revisión, as it is', () => {
+    const repo = repository()
+    repo.ticket(7, READY)
+    repo.checks(['fail'])
+
+    repo.launch('7')
+
+    repo.settled(7)
+    assert.equal(repo.columns().at(-1), BOARD.inReview)
+  })
+
+  it('does not take a ticket that went back to David out of Bloqueado', () => {
+    const repo = repository({ HAND_OVER: '7' })
+    repo.ticket(7, READY)
+
+    repo.launch('7')
+
+    repo.settled(7)
+    assert.deepEqual(repo.columns(), [BOARD.inProgress])
+  })
+})
+
+describe('the record of the review', () => {
+  it('writes down how many findings of each severity the review found', () => {
+    const repo = launched([
+      'bloqueante',
+      'hay que arreglarlo',
+      'hay que arreglarlo',
+      'detalle',
+    ])
+
+    assert.deepEqual(repo.settled(7).review, {
+      blocking: 1,
+      mustFix: 2,
+      details: 1,
+    })
+  })
+
+  it('writes down a review that found nothing as zeros', () => {
+    const repo = launched()
+
+    assert.deepEqual(repo.settled(7).review, {
+      blocking: 0,
+      mustFix: 0,
+      details: 0,
+    })
+  })
+})

@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { dirname, join } from 'node:path'
+import type { Findings } from './review.ts'
 
 export interface Run {
   ticket: number
@@ -38,6 +39,9 @@ export interface Run {
   ciGreenFirstTime?: boolean | null
   // Whether the ticket went back to David with `agent-stuck`.
   returned?: boolean
+  // How many findings of each severity the external review of the launch
+  // found. Null when it gave no report; missing when there was none.
+  review?: Findings | null
 }
 
 // The main working copy, seen from any of its worktrees.

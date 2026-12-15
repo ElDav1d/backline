@@ -11,6 +11,14 @@ interface Config {
   maxSessions: number
 }
 
+// The model and effort for each starting model a ticket's notes can name
+// (plan, «Cómo trabajan los agentes de fondo»).
+export const MOST_CAPABLE = { model: 'opus', effort: 'high' }
+export const MODELS: Record<string, { model: string; effort: string }> = {
+  'El más capaz': MOST_CAPABLE,
+  'El intermedio': { model: 'sonnet', effort: 'medium' },
+}
+
 // Only these tickets may write the guard configuration (docs/agents/guards.md).
 const GRANTED = /^(Entorno|Esqueleto):/
 
