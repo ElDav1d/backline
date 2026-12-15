@@ -1,0 +1,201 @@
+import { navigation, server } from './setupTests'
+import { http, HttpResponse } from 'msw'
+import { expect, it } from 'vitest'
+import { API_BASE } from '@/shared/api/api-base'
+import { render, screen, waitFor } from '@/testing/render'
+import { SignInScreen } from '../SignInScreen'
+import {
+  clickEnter,
+  clickSend,
+  clickSendAnother,
+  pasteCode,
+  pressEnterInCode,
+  typeCode,
+  typeEmail,
+} from './helpers'
+import { codeExpiredMock, codeMock, emailMock, wrongCodeMock } from './mocks'
+
+function withWrongCode() {
+  server.use(
+    http.post(`${API_BASE}/sign-in/code`, () =>
+      HttpResponse.json(wrongCodeMock, { status: 400 }),
+    ),
+  )
+}
+
+function withExpiredCode() {
+  server.use(
+    http.post(`${API_BASE}/sign-in/code`, () =>
+      HttpResponse.json(codeExpiredMock, { status: 400 }),
+    ),
+  )
+}
+
+function withCodeFailing() {
+  server.use(
+    http.post(
+      `${API_BASE}/sign-in/code`,
+      () => new HttpResponse(null, { status: 503 }),
+    ),
+  )
+}
+
+function withTooManyAttempts() {
+  server.use(
+    http.post(`${API_BASE}/sign-in/code`, () =>
+      HttpResponse.json({ code: 'too_many_requests' }, { status: 429 }),
+    ),
+  )
+}
+
+async function openCodeStep() {
+  render(<SignInScreen />)
+  await typeEmail(emailMock)
+  await clickSend()
+  await screen.findByRole('heading', { level: 1, name: 'Mira tu correo' })
+}
+
+it('moves the focus to the title of the code step', async () => {
+  await openCodeStep()
+
+  const title = screen.getByRole('heading', { level: 1 })
+  await waitFor(() => {
+    expect(title).toHaveFocus()
+  })
+})
+
+it('goes to the start once the code is right', async () => {
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/')
+  })
+})
+
+it('enters with the Enter key', async () => {
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await pressEnterInCode()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/')
+  })
+})
+
+it('accepts a pasted code', async () => {
+  await openCodeStep()
+
+  await pasteCode(codeMock)
+
+  const codeField = screen.getByRole('textbox', { name: /código de 6 cifras/i })
+  expect(codeField).toHaveValue(codeMock)
+})
+
+it('goes back to what the person was doing once it is signed in', async () => {
+  navigation.searchParams = new URLSearchParams('volver=/hojas/nueva')
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/hojas/nueva')
+  })
+})
+
+it('says next to the field that the code is not right and keeps it', async () => {
+  withWrongCode()
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  const codeField = screen.getByRole('textbox', { name: /código de 6 cifras/i })
+  await waitFor(() => {
+    expect(codeField).toBeInvalid()
+  })
+  expect(codeField).toHaveAccessibleDescription(
+    'Ese código no es. Míralo otra vez en el correo y vuelve a escribirlo.',
+  )
+  expect(codeField).toHaveValue(codeMock)
+  expect(codeField).toHaveFocus()
+})
+
+it('says next to the field how to ask for another code when it has expired', async () => {
+  withExpiredCode()
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  const codeField = screen.getByRole('textbox', { name: /código de 6 cifras/i })
+  await waitFor(() => {
+    expect(codeField).toBeInvalid()
+  })
+  expect(codeField).toHaveAccessibleDescription(
+    'Ese código ya no vale. Pide otro con «Enviar otro».',
+  )
+})
+
+it('says the same when the attempts are used up', async () => {
+  withTooManyAttempts()
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  const codeField = screen.getByRole('textbox', { name: /código de 6 cifras/i })
+  await waitFor(() => {
+    expect(codeField).toHaveAccessibleDescription(
+      'Ese código ya no vale. Pide otro con «Enviar otro».',
+    )
+  })
+})
+
+it('says another code was sent and empties the field', async () => {
+  await openCodeStep()
+  await typeCode(codeMock)
+
+  await clickSendAnother()
+
+  await waitFor(() => {
+    const messages = screen
+      .getAllByRole('status')
+      .map((status) => status.textContent)
+    expect(messages).toContain(
+      'Te hemos enviado otro código. El anterior ya no vale.',
+    )
+  })
+  const codeField = screen.getByRole('textbox', { name: /código de 6 cifras/i })
+  expect(codeField).toHaveValue('')
+})
+
+it('says the code could not be checked and keeps what was written', async () => {
+  withCodeFailing()
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    const messages = screen
+      .getAllByRole('alert')
+      .map((alert) => alert.textContent)
+    expect(messages).toContain(
+      'No hemos podido comprobarlo. Lo escrito sigue aquí: vuelve a intentarlo.',
+    )
+  })
+  const codeField = screen.getByRole('textbox', { name: /código de 6 cifras/i })
+  expect(codeField).toHaveValue(codeMock)
+})
+
+it('goes back to ask for the email with a link', async () => {
+  await openCodeStep()
+
+  const back = screen.getByRole('link', { name: 'Identifícate' })
+  expect(back).toHaveAttribute('href', '/sign-in')
+})

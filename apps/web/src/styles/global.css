@@ -1,5 +1,12 @@
 @import 'ui/tokens.css';
+@import 'ui/fonts.css';
 
 body {
+  margin: 0;
   background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-body);
+  line-height: var(--font-leading-body);
+  word-spacing: var(--font-word-spacing-regular);
 }

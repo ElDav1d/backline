@@ -1,0 +1,114 @@
+import type { Ref } from 'react'
+import { Button } from 'ui/Button'
+import { Notice } from 'ui/Notice'
+import { PageBarBottom, PageBarTop } from 'ui/PageBar'
+import { PageHeader } from 'ui/PageHeader'
+import { TextField } from 'ui/TextField'
+import { ClockPictogram } from '@/shared/pictograms/ClockPictogram'
+import { texts } from '@/shared/texts/es'
+import './sign-in-page.css'
+
+interface IdentifyCodeViewProps {
+  // Where the person asks for the email again.
+  back: { href: string; name: string }
+  email: string
+  code: string
+  onCodeChange: (code: string) => void
+  onEnter: () => void
+  onSendAnother: () => void
+  // The text of the error of the field, when the code does not work.
+  error: string | null
+  waiting: boolean
+  slow: boolean
+  resent: boolean
+  failed: boolean
+  titleRef: Ref<HTMLHeadingElement>
+  codeRef: Ref<HTMLInputElement>
+  failedRef: Ref<HTMLDivElement>
+}
+
+export function IdentifyCodeView({
+  back,
+  email,
+  code,
+  onCodeChange,
+  onEnter,
+  onSendAnother,
+  error,
+  waiting,
+  slow,
+  resent,
+  failed,
+  titleRef,
+  codeRef,
+  failedRef,
+}: IdentifyCodeViewProps) {
+  const note = resent
+    ? texts.signIn.code.resent
+    : slow
+      ? texts.signIn.slow
+      : undefined
+  return (
+    <>
+      <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
+      <PageBarTop
+        title={texts.signIn.code.title}
+        titleRef={titleRef}
+        back={back}
+      />
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          onEnter()
+        }}
+      >
+        <div className="sign-in-body">
+          <Notice kind="info" pictogram={<ClockPictogram />}>
+            {note}
+          </Notice>
+          <div className="sign-in-notice" ref={failedRef} tabIndex={-1}>
+            <Notice kind="error">
+              {failed ? texts.signIn.code.couldNotCheck : undefined}
+            </Notice>
+          </div>
+          <div className="sign-in-text">
+            <p>{texts.signIn.code.sentTo}</p>
+            <p>
+              <strong>{email}</strong>
+            </p>
+            <p>{texts.signIn.code.useIt}</p>
+          </div>
+          <TextField
+            label={texts.signIn.code.label}
+            variant="code"
+            value={code}
+            onChange={onCodeChange}
+            error={error ?? undefined}
+            ref={codeRef}
+          />
+          <div className="sign-in-actions">
+            <Button
+              variant="secondary"
+              onPress={onSendAnother}
+              waiting={false}
+              waitingLabel={texts.signIn.code.sendAnother}
+            >
+              {texts.signIn.code.sendAnother}
+            </Button>
+          </div>
+        </div>
+        <PageBarBottom>
+          <Button
+            variant="primary"
+            type="submit"
+            waiting={waiting}
+            waitingLabel={texts.signIn.code.entering}
+          >
+            {texts.signIn.code.enter}
+          </Button>
+        </PageBarBottom>
+      </form>
+    </>
+  )
+}

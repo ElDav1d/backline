@@ -7,6 +7,7 @@ import { defaultCache } from '@serwist/next/worker'
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist'
 import { NetworkOnly, Serwist } from 'serwist'
 import { API_BASE } from '@/shared/api/api-base'
+import { carriesASecret } from './secret-addresses'
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -24,6 +25,12 @@ const serwist = new Serwist({
   clientsClaim: true,
   navigationPreload: true,
   runtimeCaching: [
+    // An address with a secret is never saved: not the link of an email, nor
+    // anything with a code in it.
+    {
+      matcher: ({ sameOrigin, url }) => sameOrigin && carriesASecret(url),
+      handler: new NetworkOnly(),
+    },
     {
       matcher: ({ sameOrigin, url }) =>
         sameOrigin && url.pathname.startsWith(`${API_BASE}/`),

@@ -68,6 +68,7 @@ uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 ```
 
+- **Sin `SMTP_HOST` el correo no se envía:** el código y el enlace salen por el registro de Uvicorn, en la terminal donde corre la API.
 - **La API queda en `http://localhost:8000`.** La web la encuentra con `API_URL=http://localhost:8000 pnpm --filter web dev`, desde la raíz.
 - **El servidor HTTP es Uvicorn,** declarado entre las dependencias de la API. En Render arranca igual, dentro de la imagen de `apps/api/Dockerfile`.
 

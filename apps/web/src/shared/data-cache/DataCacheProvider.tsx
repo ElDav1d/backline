@@ -1,10 +1,11 @@
 'use client'
 
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
-import { QueryClient } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { Persister } from '@tanstack/react-query-persist-client'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { useState, type ReactNode } from 'react'
+import { DATA_CACHE_KEY } from './data-cache-key'
 
 // How long what a screen read stays saved on the device. A query has to stay
 // in memory as long, or it is dropped before it is saved.
@@ -41,6 +42,7 @@ export function SessionDataCache({ children }: { children: ReactNode }) {
   const [persister] = useState(() =>
     createAsyncStoragePersister({
       storage: typeof window === 'undefined' ? undefined : window.localStorage,
+      key: DATA_CACHE_KEY,
     }),
   )
   return (
@@ -48,4 +50,11 @@ export function SessionDataCache({ children }: { children: ReactNode }) {
       {children}
     </DataCacheProvider>
   )
+}
+
+// For the screens that change data but have nothing to read back, like
+// identifying: nothing of theirs is saved on the device.
+export function UnsavedDataCache({ children }: { children: ReactNode }) {
+  const [client] = useState(() => new QueryClient())
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>
 }

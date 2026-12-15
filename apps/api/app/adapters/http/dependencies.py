@@ -12,7 +12,7 @@ import psycopg
 from fastapi import Depends
 
 from app.adapters.clock import SystemClock
-from app.adapters.email import SmtpMailer
+from app.adapters.email import LogMailer, SmtpMailer
 from app.adapters.postgres.deal_repository import PostgresDealRepository
 from app.adapters.postgres.gig_sheet_repository import PostgresGigSheetRepository
 from app.adapters.postgres.health_repository import PostgresHealthRepository
@@ -57,7 +57,8 @@ def get_clock() -> Clock:
 
 
 def get_mailer() -> Mailer:
-    return SmtpMailer()
+    # Without a provider chosen, as locally, the email goes to the log.
+    return SmtpMailer() if "SMTP_HOST" in os.environ else LogMailer()
 
 
 def get_web_url() -> str:

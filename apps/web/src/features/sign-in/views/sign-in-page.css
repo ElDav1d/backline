@@ -1,0 +1,55 @@
+/* The column of the three identify screens. Under the desktop breakpoint it
+   takes the whole width; from there it is size.column, centred. The breakpoint
+   is written as a number: a media query cannot read a property. */
+.sign-in-body {
+  padding: var(--space-page-gap) var(--space-page-inline) 0;
+  /* Room for the bar fixed at the bottom, so that it never covers the focus. */
+  scroll-padding-bottom: calc(var(--size-control) + 2 * var(--space-bar-block));
+}
+
+/* The space between blocks goes after each block that has something in it, not
+   as a gap: the regions of the notices are always in the page, empty, and an
+   empty one must not leave a hole. */
+.sign-in-body > :is(p, .sign-in-text, .sign-in-actions, .text-field),
+.sign-in-body > :has(.notice) {
+  margin-block-end: var(--space-page-gap);
+}
+
+.sign-in-body p {
+  margin: 0;
+  font: inherit;
+  font-size: var(--font-size-body);
+  line-height: var(--font-leading-body);
+  word-spacing: var(--font-word-spacing-regular);
+}
+
+.sign-in-body strong {
+  font-weight: var(--font-weight-strong);
+  word-spacing: var(--font-word-spacing-strong);
+}
+
+.sign-in-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-text-gap);
+}
+
+.sign-in-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-bar-gap);
+}
+
+.sign-in-notice:focus {
+  outline: none;
+}
+
+@media (width >= 1024px) {
+  .sign-in-body {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--size-column);
+    margin-inline: auto;
+  }
+}

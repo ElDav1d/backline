@@ -3,7 +3,14 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./tokens.css": "./src/tokens/tokens.css"
+    "./tokens.css": "./src/tokens/tokens.css",
+    "./Button": "./src/button/Button.tsx",
+    "./Link": "./src/link/Link.tsx",
+    "./Notice": "./src/notice/Notice.tsx",
+    "./TextField": "./src/text-field/TextField.tsx",
+    "./PageHeader": "./src/page-header/PageHeader.tsx",
+    "./PageBar": "./src/page-bar/PageBar.tsx",
+    "./fonts.css": "./src/fonts/fonts.css"
   },
   "scripts": {
     "build:tokens": "node src/tokens/write-css.ts",
