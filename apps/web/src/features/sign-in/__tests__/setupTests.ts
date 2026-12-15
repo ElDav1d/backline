@@ -33,6 +33,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   localStorage.clear()
+  sessionStorage.clear()
   vi.clearAllMocks()
   navigation.pathname = '/sign-in'
   navigation.params = {}

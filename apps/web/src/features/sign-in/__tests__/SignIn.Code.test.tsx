@@ -208,3 +208,21 @@ it('goes back to ask for the email with a link', async () => {
   const back = screen.getByRole('link', { name: 'Identifícate' })
   expect(back).toHaveAttribute('href', '/sign-in')
 })
+
+it('comes back to the code step, with the email, after leaving to the mail app', async () => {
+  const { unmount } = render(<SignInScreen />)
+  await typeEmail(emailMock)
+  await clickSend()
+  await screen.findByRole('heading', { level: 1, name: 'Mira tu correo' })
+  unmount()
+
+  render(<SignInScreen />)
+
+  const title = await screen.findByRole('heading', {
+    level: 1,
+    name: 'Mira tu correo',
+  })
+  const sentTo = screen.getByText(emailMock)
+  expect(title).toBeInTheDocument()
+  expect(sentTo).toBeInTheDocument()
+})

@@ -3,6 +3,11 @@
 import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { texts } from '@/shared/texts/es'
+import {
+  forgetCodeStep,
+  recallCodeStep,
+  rememberCodeStep,
+} from './data/code-step'
 import { useConfirmCode, useStartSignIn } from './data/sign-in'
 import { rememberWhereToReturn } from './data/where-to-return'
 import {
@@ -22,10 +27,16 @@ interface IdentifyScreenProps {
 }
 
 export function IdentifyScreen({ from }: IdentifyScreenProps) {
-  const [sentTo, setSentTo] = useState<string | null>(null)
+  const [sentTo, setSentTo] = useState<string | null>(recallCodeStep)
   const returnTo = from?.path ?? null
   return sentTo === null ? (
-    <EmailStep from={from} onSent={setSentTo} />
+    <EmailStep
+      from={from}
+      onSent={(email) => {
+        rememberCodeStep(email)
+        setSentTo(email)
+      }}
+    />
   ) : (
     <CodeStep from={from} email={sentTo} returnTo={returnPathOf(returnTo)} />
   )
@@ -126,6 +137,7 @@ function CodeStep({
     setError(null)
     const outcome = await confirm.mutateAsync({ email, code })
     if (outcome.ok) {
+      forgetCodeStep()
       router.replace(returnTo)
       return
     }
