@@ -155,21 +155,6 @@ it('asks for the numeric keyboard and the system code when it is a code', () => 
   expect(field.getAttribute('autocomplete')).toBe('one-time-code')
 })
 
-it('takes no more than six characters when it is a code', () => {
-  render(
-    <TextField
-      label="Código de 6 cifras"
-      variant="code"
-      value=""
-      onChange={vi.fn()}
-    />,
-  )
-
-  const field = screen.getByRole('textbox', { name: 'Código de 6 cifras' })
-
-  expect(field.getAttribute('maxlength')).toBe('6')
-})
-
 it('tells its owner the code the person pastes', async () => {
   const onChange = vi.fn()
   render(

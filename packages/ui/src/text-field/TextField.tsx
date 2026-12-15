@@ -62,7 +62,6 @@ export function TextField({
         type={isCode ? 'text' : type}
         inputMode={isCode ? 'numeric' : undefined}
         autoComplete={isCode ? 'one-time-code' : autoComplete}
-        maxLength={isCode ? 6 : undefined}
         placeholder={placeholder}
         value={value}
         onChange={(event) => {

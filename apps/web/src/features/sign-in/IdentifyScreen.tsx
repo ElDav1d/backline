@@ -5,7 +5,12 @@ import { useRef, useState } from 'react'
 import { texts } from '@/shared/texts/es'
 import { useConfirmCode, useStartSignIn } from './data/sign-in'
 import { rememberWhereToReturn } from './data/where-to-return'
-import { looksLikeEmail, onlyDigits, returnPathOf } from './model/sign-in'
+import {
+  CODE_LENGTH,
+  looksLikeEmail,
+  onlyDigits,
+  returnPathOf,
+} from './model/sign-in'
 import { useFocusOnMount, useFocusWhen } from './useFocusWhen'
 import { useSlowWait } from './useSlowWait'
 import { IdentifyCodeView } from './views/IdentifyCodeView'
@@ -168,7 +173,7 @@ function CodeStep({
       email={email}
       code={code}
       onCodeChange={(typed) => {
-        setCode(onlyDigits(typed))
+        setCode(onlyDigits(typed).slice(0, CODE_LENGTH))
       }}
       onEnter={() => void enter()}
       onSendAnother={() => void sendAnother()}

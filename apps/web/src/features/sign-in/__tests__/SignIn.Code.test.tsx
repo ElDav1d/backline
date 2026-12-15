@@ -95,6 +95,15 @@ it('accepts a pasted code', async () => {
   expect(codeField).toHaveValue(codeMock)
 })
 
+it('accepts a pasted code with spaces inside', async () => {
+  await openCodeStep()
+
+  await pasteCode('123 456')
+
+  const codeField = screen.getByRole('textbox', { name: /código de 6 cifras/i })
+  expect(codeField).toHaveValue('123456')
+})
+
 it('goes back to what the person was doing once it is signed in', async () => {
   navigation.searchParams = new URLSearchParams('volver=/hojas/nueva')
   await openCodeStep()
