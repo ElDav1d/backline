@@ -118,11 +118,14 @@ export function protectedEntry(
   root: string,
   path: string,
 ): ProtectedEntry | null {
-  const entry = PROTECTED.find((entry) =>
-    entry.path.endsWith('/')
-      ? path.startsWith(entry.path)
-      : path === entry.path,
-  )
+  // The disk of a Mac does not tell capitals apart, so neither does this.
+  const lower = path.toLowerCase()
+  const entry = PROTECTED.find((entry) => {
+    const protectedPath = entry.path.toLowerCase()
+    return protectedPath.endsWith('/')
+      ? lower.startsWith(protectedPath)
+      : lower === protectedPath
+  })
   if (!entry) return null
   if (hasMainRef(root) && !existsOnMain(root, entry.path.replace(/\/$/, '')))
     return null

@@ -73,6 +73,15 @@ describe('before a session writes a file', () => {
     assert.match(result.stderr, /el lint/)
   })
 
+  for (const path of ['RENDER.yaml', 'apps/web/Vercel.json', 'apps/api/dockerfile']) {
+    it(`refuses ${path}, written with other capitals, to a background session`, () => {
+      const result = attemptToWrite(root, path, BACKGROUND, 'Edit')
+
+      assert.equal(result.status, 2)
+      assert.match(result.stderr, /el despliegue/)
+    })
+  }
+
   for (const path of DEPLOYMENT) {
     it(`refuses ${path} to a background session without the grant`, () => {
       const result = attemptToWrite(root, path, BACKGROUND, 'Edit')
