@@ -16,7 +16,7 @@
 
 .sign-in-body {
   flex: 1;
-  padding: var(--space-page-gap) var(--space-page-inline) 0;
+  padding: var(--space-text-gap) var(--space-page-inline) 0;
 }
 
 /* The space between blocks goes after each block that has something in it, not

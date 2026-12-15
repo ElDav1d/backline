@@ -29,7 +29,7 @@ export const Empty: Story = {}
 export const Filled: Story = { args: { email: 'ana@correo.es' } }
 
 export const Error: Story = {
-  args: { email: 'ana', error: texts.signIn.emailError },
+  args: { email: 'ana@correo', error: texts.signIn.emailError },
 }
 
 export const Waiting: Story = {

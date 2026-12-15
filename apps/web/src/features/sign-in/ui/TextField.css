@@ -53,19 +53,15 @@
   color: var(--color-tension);
 }
 
-/* The code: one box of six digits that does not grow. The spacing between the
-   digits is 6px in the design and has no token, and no token gives a width in
-   digits. */
+/* The code: one box for six digits that does not grow with the width. The
+   photo measures it 160px, and the spacing between the digits 6px; neither
+   has a token. */
 .text-field--code .text-field__box {
   /* stylelint-disable-next-line unit-disallowed-list -- the design gives 6px between the digits and there is no token for it */
   --text-field-digit-gap: 6px;
-  /* stylelint-disable-next-line unit-disallowed-list -- the box is as wide as six digits and there is no token for a width in digits */
-  --text-field-digit-width: 1ch;
-  box-sizing: content-box;
-  width: calc(
-    6 * (var(--text-field-digit-width) + var(--text-field-digit-gap))
-  );
-  max-width: 100%;
+  /* stylelint-disable-next-line unit-disallowed-list -- the photo gives the box 160px and there is no token for it */
+  inline-size: 160px;
+  max-inline-size: 100%;
   letter-spacing: var(--text-field-digit-gap);
   font-variant-numeric: tabular-nums;
 }
