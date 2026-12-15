@@ -5,11 +5,21 @@ import { commit, runScript } from './helpers.ts'
 
 const EVERY_PART = ['web', 'ui', 'api', 'guards', 'e2e']
 
-function partsTouchedBy(path: string): string[] {
+// The outputs the script writes for a pull request that changes `path`.
+function outputsFor(path: string): Record<string, string> {
   const root = workingCopy()
   commit(root, { [path]: 'changed\n' })
   const { stdout } = runScript('parts.ts', root)
-  return JSON.parse(stdout.replace(/^parts=/, '')) as string[]
+  return Object.fromEntries(
+    stdout
+      .trim()
+      .split('\n')
+      .map((line) => line.split(/=(.*)/s).slice(0, 2)),
+  ) as Record<string, string>
+}
+
+function partsTouchedBy(path: string): string[] {
+  return JSON.parse(outputsFor(path).parts ?? '') as string[]
 }
 
 describe('the parts whose checks the CI runs for a pull request', () => {
@@ -33,6 +43,35 @@ describe('the parts whose checks the CI runs for a pull request', () => {
   for (const [description, path, parts] of cases) {
     it(`are ${description}`, () => {
       assert.deepEqual(partsTouchedBy(path), parts)
+    })
+  }
+})
+
+describe('the mutants of the permissions', () => {
+  const touching: [description: string, path: string][] = [
+    ['the module', 'apps/api/app/domain/permissions.py'],
+    ['its unit tests', 'apps/api/tests/domain/test_permissions.py'],
+    ['the runner of its matrix', 'apps/api/tests/specs/test_permissions.py'],
+    ['its matrix', 'specs/permissions.csv'],
+    ['the tool that judges its mutants', 'apps/api/tools/mutants.py'],
+    ['the accepted live mutants', 'apps/api/accepted_mutants.toml'],
+    ['a route test, which kills its mutants too', 'apps/api/tests/routes/deal/test_read_deal.py'],
+    ['another rule of the domain, which a route test of the permissions may call', 'apps/api/app/domain/deal.py'],
+  ]
+  for (const [description, path] of touching) {
+    it(`run for a pull request that touches ${description}`, () => {
+      assert.equal(outputsFor(path).permissions, 'true')
+    })
+  }
+
+  const elsewhere: [description: string, path: string][] = [
+    ['a tool of the API that does not judge them', 'apps/api/tools/vocabulary.py'],
+    ['another specification', 'specs/example.csv'],
+    ['the web', 'apps/web/src/page.ts'],
+  ]
+  for (const [description, path] of elsewhere) {
+    it(`do not run for a pull request that touches only ${description}`, () => {
+      assert.equal(outputsFor(path).permissions, 'false')
     })
   }
 })

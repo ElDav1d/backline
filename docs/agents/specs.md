@@ -77,6 +77,9 @@ Si un caso no está en la tabla, no decidas tú qué debería pasar. La matriz d
 
 Las pruebas del módulo de permisos se miden con tests de mutación en cada PR que lo toca. Si sobrevive un mutante nuevo, hay código que ninguna fila comprueba: o sobra ese código, o falta una fila. Lo segundo no lo resuelves tú: va al ticket.
 
+- **Los que se aceptan están en `apps/api/accepted_mutants.toml`,** cada uno con su porqué, y se cierran como una especificación: lo propone Fable en primer plano y lo revisa David. Un agente de fondo no escribe en esa lista.
+- **Cómo y cuándo corren,** en `docs/agents/guards.md`, «Los mutantes». A mano: `pnpm mutants:permissions`.
+
 ## Lo que nunca sale en una página pública
 
 Un nombre de persona, un teléfono o un correo. La especificación de la página pública lo comprueba con datos señuelo. Vale también para los registros y para la tabla de eventos.
