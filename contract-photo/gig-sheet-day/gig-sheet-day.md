@@ -12,7 +12,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 | Parte | Qué es |
 |---|---|
-| La barra de arriba | `PageBar`, `top` / `back`. El título es el día. La vuelta lleva a la hoja |
+| La barra de arriba | `PageBar`, `top` / `back`. El título dice lo que toca y el día. La vuelta lleva a la hoja |
 | El aviso | `Notice`. Dice de cuándo son los datos: `info` si están al día, `tension` si no hay conexión, `error` si no hay nada que enseñar |
 | Qué cargo | `Datum` de tipo `link`: las piezas, una por línea, y el enlace a la lista de carga |
 | Las horas | Dos `Datum` de tipo `plain` en una fila, a partes iguales: «Pruebo a las» y «Toco a las» |
@@ -33,6 +33,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 - **El orden es el de la urgencia** y no cambia: qué cargo, las horas, adónde voy y a quién llamo. Decidido en la pregunta 141 del plan.
 - **Las dos horas van en una fila.** Si no caben, con el texto al 200 % o a 320 px con un texto largo, se apilan.
+- **El título ocupa dos líneas en móvil** y tres a 320 px. No se recorta.
 - **Las cifras de las horas y del teléfono son de ancho fijo.**
 - **«Llamar» es un enlace `tel:`,** y «Abrir en el mapa», un enlace al mapa del sistema. En escritorio siguen siendo enlaces.
 
@@ -60,7 +61,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 | Qué | Texto |
 |---|---|
-| Título | El día entero: «Sábado 19 de diciembre» |
+| Título | «Lo que toca el» y el día entero, con el día de la semana en minúscula: «Lo que toca el sábado 19 de diciembre» |
 | Rótulos | «Qué cargo», «Pruebo a las», «Toco a las», «Adónde voy» y «A quién llamo» |
 | Enlaces | «Ver la lista de carga», «Abrir en el mapa» y «Llamar» |
 | Sin horario | «Sin hora todavía» |
