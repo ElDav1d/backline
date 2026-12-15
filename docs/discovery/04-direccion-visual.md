@@ -97,7 +97,7 @@ Son tipos de objeto, no piezas concretas. Fable pidió a David dos o tres piezas
 - **El color nunca va solo.** Lo que dice el color lo dicen también una palabra y una forma.
 - **La tensión tiene dos valores, uno por tema,** porque el ámbar sobre un fondo claro no se lee.
 - **Hay un cuarto papel, reservado: el peligro.** Es un rojo, y solo lo lleva el botón que confirma algo que no se puede deshacer, en su propia pantalla de confirmar. Nunca una etiqueta, un aviso, un texto, un enlace ni un pictograma, ni el botón que lleva a esa pantalla. Uno por pantalla, y nunca en la misma pantalla que el ámbar. Tiene un valor por tema, como la tensión. Decidido el 13 de diciembre de 2026, en la pregunta 127 del plan.
-- **La calma es el cuarto papel.** La lleva lo resuelto, en su forma y su palabra, y es también el color de la marca. Nació porque una hoja con muchas piezas se hace larga, y hacía falta ver de un vistazo qué está resuelto. Tiene un valor por tema, como la tensión. El valor está por decidir: se prueba un azul de cartel de autovía. Decidido el 15 de diciembre de 2026, en la pregunta 142 del plan.
+- **La calma es el cuarto papel.** La lleva lo resuelto, en su forma y su palabra, y es también el color de la marca. Nació porque una hoja con muchas piezas se hace larga, y hacía falta ver de un vistazo qué está resuelto. Tiene un valor por tema, como la tensión. Para el MVP es un azul de cartel de autovía, como solución de compromiso: se revisa con la marca. Decidido el 15 de diciembre de 2026, en la pregunta 142 del plan.
 - **No hay verde.** Lo resuelto se dice con una frase, con su palabra y su forma en el color de calma, y con que no haya ámbar.
 
 ### Día y noche, con el mismo rango
