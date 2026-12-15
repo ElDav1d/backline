@@ -18,7 +18,7 @@ function fromRoot(file: string): string {
   return relative(ROOT, file).split(sep).join('/')
 }
 
-type Role = 'data' | 'model' | 'views' | 'screen' | 'test' | 'other'
+type Role = 'data' | 'model' | 'views' | 'ui' | 'screen' | 'test' | 'other'
 
 interface Place {
   // The journey the file belongs to, if any.
@@ -35,7 +35,12 @@ function placeOf(path: string): Place {
   const [, feature = '', inside = ''] = match
   if (test) return { feature, role: 'test', route }
   const folder = inside.includes('/') ? inside.split('/')[0] : null
-  if (folder === 'data' || folder === 'model' || folder === 'views')
+  if (
+    folder === 'data' ||
+    folder === 'model' ||
+    folder === 'views' ||
+    folder === 'ui'
+  )
     return { feature, role: folder, route }
   return { feature, role: folder === null ? 'screen' : 'other', route }
 }
@@ -97,6 +102,8 @@ function onImport(
 }
 
 const REACT = /^(react|react-dom|next|ui|@tanstack\/react-[^/]+)(\/.*)?$/
+// What a file of `ui/` may import besides the files of its own `ui/`.
+const UI_ALLOWED = /^(react|ui)(\/.*)?$/
 const DATA_CACHE = /^@tanstack\/react-query(\/.*)?$/
 
 // Why a file in `place` may not import `source`, if it may not. The import
@@ -125,8 +132,18 @@ function refusalOf(
       return `Una vista no pide datos: lo recibe todo por propiedades desde la pantalla. ${ROLES}.`
     if (into && into.feature !== place.feature)
       return `Una vista no importa otro recorrido, tampoco por su índice: lo recibe todo por propiedades desde la pantalla. ${ROLES}.`
-    if (into && into.role !== 'model' && into.role !== 'views')
-      return `Una vista importa solo el modelo y los componentes UI, no la pantalla ni otro papel. ${ROLES}.`
+    if (
+      into &&
+      into.role !== 'model' &&
+      into.role !== 'views' &&
+      into.role !== 'ui'
+    )
+      return `Una vista importa solo el modelo, su \`ui/\` y los componentes UI, no la pantalla ni otro papel. ${ROLES}.`
+  }
+  if (place.role === 'ui') {
+    const own = into?.feature === place.feature && into.role === 'ui'
+    if (!own && !isPackage(target, UI_ALLOWED))
+      return `Un fichero de \`ui/\` importa solo React, los componentes UI y otros ficheros de su \`ui/\`, CSS incluido: no importa \`${source}\`. ${ROLES}.`
   }
   if (
     into &&
