@@ -5,7 +5,7 @@ only from the root conftest.py.
 """
 
 import os
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from typing import Annotated
 
 import psycopg
@@ -60,20 +60,24 @@ class MailNotConfigured(Exception):
     """The API has no way to send its emails."""
 
 
-def get_mailer() -> Mailer:
+def mailer_for(environment: Mapping[str, str]) -> Mailer:
     """The provider's SMTP, or the log, which has to be asked for: every code
     written there can be read by whoever sees the log, so it is only valid
     locally and in the tests, never in the deployment. Without either, the API
-    does not start."""
-    if "SMTP_HOST" in os.environ:
+    does not start. It reads the variables it is given, not the process's."""
+    if "SMTP_HOST" in environment:
         return SmtpMailer()
-    if os.environ.get("MAIL_TO_LOG") == "true" and not get_secure_cookies():
+    if environment.get("MAIL_TO_LOG") == "true" and not secure_cookies_in(environment):
         return LogMailer()
     raise MailNotConfigured(
         "The API cannot send emails: SMTP_HOST (and SMTP_PORT, SMTP_USER,"
         " SMTP_PASSWORD and EMAIL_FROM) are missing. Locally, MAIL_TO_LOG=true"
         " writes them in the log."
     )
+
+
+def get_mailer() -> Mailer:
+    return mailer_for(os.environ)
 
 
 def get_web_url() -> str:
@@ -92,7 +96,11 @@ def get_secure_cookies() -> bool:
     """Whether the session cookie only travels over https. The deployment's
     image turns it on, and so does a test that asks for `secure_cookies`;
     locally the web is on http."""
-    return os.environ.get("SECURE_COOKIES") == "true"
+    return secure_cookies_in(os.environ)
+
+
+def secure_cookies_in(environment: Mapping[str, str]) -> bool:
+    return environment.get("SECURE_COOKIES") == "true"
 
 
 # Each operation's transaction ends before its answer leaves, not after: by
