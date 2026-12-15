@@ -84,19 +84,21 @@ Son tipos de objeto, no piezas concretas. Fable pidió a David dos o tres piezas
 
 - **La voz de trabajo** es para todo. Una familia sin remates, de formas abiertas, que distinga bien 1, l e I, y 0 y O. Lleva cifras de ancho fijo para horas, medidas e importes, porque aquí se leen ohmios y horas en un vehículo que vibra.
 - **La voz de las ciudades y las fechas** solo aparece en la lista de una gira y en la tarjeta del «se busca», y solo en tamaños grandes. Es el único sitio con carácter tipográfico propio.
+- **El nombre del producto usa esa misma familia, en otro peso.** Es la única excepción a la regla anterior. Decidido el 15 de diciembre de 2026, en la pregunta 143 del plan.
 - **Dos familias como mucho.** Cada familia de más es peso con mala cobertura.
 - **La jerarquía se hace con tamaño y peso,** no con color.
 - **Mayúsculas solo en rótulos cortos.** Nunca en frases.
 - **Nada de letra manuscrita simulada.** Es disfraz y se lee peor.
 
-### Color: tres papeles y uno reservado, no una paleta
+### Color: cuatro papeles y uno reservado, no una paleta
 
 - **Fondo, tinta y tensión.** Son papeles, no valores: los valores se deciden con el sistema de diseño.
 - **La tensión es ámbar,** y solo aparece cuando hay algo en juego: un plazo, una pieza sin cubrir, un trato sin reconfirmar o un fallo. Si todo lleva color, nada avisa.
 - **El color nunca va solo.** Lo que dice el color lo dicen también una palabra y una forma.
 - **La tensión tiene dos valores, uno por tema,** porque el ámbar sobre un fondo claro no se lee.
 - **Hay un cuarto papel, reservado: el peligro.** Es un rojo, y solo lo lleva el botón que confirma algo que no se puede deshacer, en su propia pantalla de confirmar. Nunca una etiqueta, un aviso, un texto, un enlace ni un pictograma, ni el botón que lleva a esa pantalla. Uno por pantalla, y nunca en la misma pantalla que el ámbar. Tiene un valor por tema, como la tensión. Decidido el 13 de diciembre de 2026, en la pregunta 127 del plan.
-- **No hay verde.** Lo resuelto se dice con una frase, y con que no haya ámbar.
+- **La calma es el cuarto papel.** La lleva lo resuelto, en su forma y su palabra, y es también el color de la marca. Nació porque una hoja con muchas piezas se hace larga, y hacía falta ver de un vistazo qué está resuelto. Tiene un valor por tema, como la tensión. El valor está por decidir: se prueba un azul de cartel de autovía. Decidido el 15 de diciembre de 2026, en la pregunta 142 del plan.
+- **No hay verde.** Lo resuelto se dice con una frase, con su palabra y su forma en el color de calma, y con que no haya ámbar.
 
 ### Día y noche, con el mismo rango
 
