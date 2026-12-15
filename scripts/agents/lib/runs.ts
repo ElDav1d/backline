@@ -45,6 +45,8 @@ export interface Run {
   review?: Outcome
   // The comment of the review, when GitHub did not take it.
   reviewReport?: string
+  // While the external review lasts, the run holds a place under the limit.
+  reviewing?: boolean
 }
 
 // The main working copy, seen from any of its worktrees.
@@ -104,9 +106,13 @@ function isAlive(pid: number): boolean {
   }
 }
 
-// A run is going on while it has no end and its process lives.
+// A run is going on while it has no end, or its review lasts, and its
+// process lives.
 export function runningRuns(root: string): Run[] {
   return allRuns(root).filter(
-    (run) => !run.endedAt && run.pid !== undefined && isAlive(run.pid),
+    (run) =>
+      (!run.endedAt || run.reviewing) &&
+      run.pid !== undefined &&
+      isAlive(run.pid),
   )
 }

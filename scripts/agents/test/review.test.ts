@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { BOARD } from '../../../.claude/hooks/lib/board.ts'
 import { git } from '../../../.claude/hooks/test/helpers.ts'
+import { sleep } from '../lib/sleep.ts'
 import {
   finding,
   NOTHING_FOUND,
@@ -254,6 +255,42 @@ describe('a PR whose number cannot be read', () => {
     assert.equal(repo.settled(7).review, 'no PR number')
     assert.deepEqual(repo.reviews(), [])
     assert.equal(repo.columns().at(-1), BOARD.inReview)
+  })
+})
+
+describe('the review under the limit of sessions', () => {
+  it('holds a place under the limit while it lasts', () => {
+    const repo = repository({ REVIEW_MS: '2000' }, { maxSessions: 1 })
+    repo.ticket(7, READY)
+    repo.ticket(8, READY)
+    repo.launch('7')
+    for (let wait = 0; wait < 150 && repo.reviews().length === 0; wait++)
+      sleep(100)
+
+    const result = repo.launch('8')
+
+    assert.equal(result.status, 1, result.output)
+    assert.match(result.output, /el tope es 1/)
+    repo.settled(7)
+  })
+
+  it('waits for a place before it starts', () => {
+    const repo = repository({}, { maxSessions: 1, pollSeconds: 0.05 })
+    repo.ticket(7, READY)
+    repo.checks(['pending'])
+    repo.launch('7')
+    for (let wait = 0; wait < 150 && !repo.runs()[0]?.endedAt; wait++)
+      sleep(100)
+    const other = { ticket: 1, startedAt: '2026-12-15T09:00:00.000Z' }
+    repo.record({ ...other, pid: process.pid })
+    repo.checks(['pass'])
+
+    sleep(1500)
+
+    assert.deepEqual(repo.reviews(), [])
+    repo.record({ ...other, endedAt: '2026-12-15T10:00:00.000Z' })
+    repo.settled(7)
+    assert.equal(repo.reviews().length, 1)
   })
 })
 

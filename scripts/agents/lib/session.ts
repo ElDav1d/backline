@@ -57,6 +57,11 @@ export function worktreeOf(root: string, ticket: number): string {
   return join(root, '.claude/worktrees', `ticket-${ticket}`)
 }
 
+// Whether one more session fits under the limit.
+export function hasRoom(root: string): boolean {
+  return runningRuns(root).length < config().maxSessions
+}
+
 // Refuses when as many sessions as the limit are already running.
 export function refuseWithoutRoom(root: string, action: string): void {
   const { maxSessions } = config()

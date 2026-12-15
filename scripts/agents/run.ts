@@ -13,7 +13,7 @@ import { join } from 'node:path'
 import { BOARD, moveCard } from '../../.claude/hooks/lib/board.ts'
 import { comment, count, review, toFix, type Outcome } from './lib/review.ts'
 import { allRuns, mainRoot, readRun, writeRun, type Run } from './lib/runs.ts'
-import { config } from './lib/session.ts'
+import { config, hasRoom } from './lib/session.ts'
 import { sleep } from './lib/sleep.ts'
 
 // What `claude -p --output-format json` answers, as far as the record needs it.
@@ -114,14 +114,26 @@ function pullRequestNumber(run: Run): number | null {
 // Reviews the PR and leaves the report in it, also when it finds nothing.
 // Gives what it found and the id of the comment, or the comment itself when
 // GitHub did not take it.
-function externalReview(run: Run): {
+function externalReview(
+  run: Run,
+  file: string,
+): {
   findings: Outcome
   comment?: string
   unposted?: string
 } {
   const pr = pullRequestNumber(run)
   if (pr === null) return { findings: 'no PR number' }
-  const report = review(run, pr)
+  // The review holds a place under the limit while it lasts, and waits for
+  // one.
+  while (!hasRoom(mainRoot(run.worktree))) sleep(config().pollSeconds * 1000)
+  writeRun(file, { ...readRun(file), reviewing: true })
+  let report: ReturnType<typeof review>
+  try {
+    report = review(run, pr)
+  } finally {
+    writeRun(file, { ...readRun(file), reviewing: false })
+  }
   // `gh pr comment` answers the address of the comment.
   const body = comment(report)
   const posted = spawnSync('gh', ['pr', 'comment', String(pr), '--body', body], {
@@ -205,7 +217,7 @@ const card = String(run.ticket)
 if (launch && !returned) moveCard(run.worktree, card, BOARD.inProgress)
 const ci = ciPassed(run.worktree, run.branch)
 const reviewed =
-  launch && ci === true && !returned ? externalReview(run) : undefined
+  launch && ci === true && !returned ? externalReview(run, file) : undefined
 const findings = reviewed?.findings
 writeRun(file, {
   ...readRun(file),
