@@ -50,8 +50,12 @@ export const PARTS: Part[] = [
     ],
   },
   // The specifications are tables that the API's tests read, and its check
-  // reads the names that the glossary forbids.
-  { name: 'api', paths: ['apps/api/', 'specs/', GLOSSARY, ...SHARED] },
+  // reads the names that the glossary forbids. render.yaml says how it is
+  // deployed, and lives at the root.
+  {
+    name: 'api',
+    paths: ['apps/api/', 'specs/', 'render.yaml', GLOSSARY, ...SHARED],
+  },
   // Its check also reads the documents, for what they leave to close before
   // someone else uses the product.
   {

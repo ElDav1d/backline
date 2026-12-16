@@ -11,6 +11,11 @@ const PHOTO = 'contract-photo/tokens.json'
 const PAGE = 'apps/web/src/page.ts'
 const GLOSSARY = 'GLOSSARY.md'
 const ROOT_PACKAGE = 'package.json'
+const DEPLOYMENT = [
+  'render.yaml',
+  'apps/web/vercel.json',
+  'apps/api/Dockerfile',
+]
 const ON_MAIN = {
   [LINT_CONFIG]: '',
   [SPECIFICATION]: '',
@@ -19,6 +24,7 @@ const ON_MAIN = {
   [SWITCH]: '',
   [GLOSSARY]: '',
   [ROOT_PACKAGE]: '',
+  ...Object.fromEntries(DEPLOYMENT.map((path) => [path, ''])),
 }
 const TICKETS = {
   7: { title: 'Hoja: crear una hoja y abrirla por su enlace' },
@@ -62,6 +68,24 @@ describe('a pull request that changes a protected path', () => {
     assert.match(result.stdout, /`package\.json` está protegido/)
     assert.match(result.stdout, /«Entorno:» o «Esqueleto:»/)
   })
+
+  for (const path of DEPLOYMENT) {
+    it(`fails when it changes ${path} for a ticket that is not an environment or a skeleton one`, () => {
+      const result = pullRequest('Closes #7', [path])
+
+      assert.equal(result.status, 1)
+      assert.match(result.stdout, /está protegido \(el despliegue\)/)
+      assert.match(result.stdout, /«Entorno:» o «Esqueleto:»/)
+    })
+
+    for (const link of ['Closes #18', 'Closes #21']) {
+      it(`passes when it changes ${path} and ${link.toLowerCase()}`, () => {
+        const result = pullRequest(link, [path])
+
+        assert.equal(result.status, 0, result.stdout)
+      })
+    }
+  }
 
   it('fails when it links no ticket, and says so', () => {
     const result = pullRequest('A change with no ticket', [LINT_CONFIG])
@@ -128,6 +152,21 @@ describe('a pull request that changes a protected path', () => {
     const result = pullRequest('Closes #7', [PHOTO], root)
 
     assert.equal(result.status, 0, result.stdout)
+  })
+
+  it('fails when it renames a protected path', () => {
+    const root = workingCopy({ ...ON_MAIN, [LINT_CONFIG]: 'content\n' })
+    git(root, 'mv', LINT_CONFIG, 'apps/web/eslint.off.js')
+    git(root, 'commit', '--quiet', '-m', 'rename')
+    const head = git(root, 'rev-parse', 'HEAD')
+
+    const result = runScript('protected-paths.ts', root, [head], {
+      ...github(root, TICKETS).env,
+      PR_BODY: 'Closes #7',
+    })
+
+    assert.equal(result.status, 1)
+    assert.match(result.stdout, /eslint\.config\.js/)
   })
 
   it('answers only for what it changed, not for what main changed meanwhile', () => {

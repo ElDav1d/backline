@@ -15,7 +15,7 @@ Cómo se trabaja con ramas, commits y PR en este repositorio.
 - Empujar a `main`.
 - Forzar un push.
 - Saltarse los hooks de git.
-- Escribir, desde una sesión de fondo, en una ruta protegida: las especificaciones, la foto del contrato y lo que las vigila, que es la configuración de las pruebas, del lint, de los hooks y de la CI. La lista, y el permiso que tiene un ticket de entorno, están en `docs/agents/guards.md`.
+- Escribir, desde una sesión de fondo, en una ruta protegida: las especificaciones, la foto del contrato y lo que las vigila, que es la configuración de las pruebas, del lint, de los hooks y de la CI, y lo que decide cómo se despliega: `render.yaml`, `apps/web/vercel.json` y `apps/api/Dockerfile`. La lista, y el permiso que tiene un ticket de entorno, están en `docs/agents/guards.md`.
 - Leer o escribir un secreto.
 
 Los hooks y la CI impiden todo esto. Si uno te frena, no busques otro camino: es que el cambio no te corresponde.

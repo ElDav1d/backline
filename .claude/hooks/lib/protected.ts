@@ -97,6 +97,11 @@ export const PROTECTED: ProtectedEntry[] = [
   // How Alembic runs each migration, which the rehearsal reads.
   { path: 'apps/api/migrations/env.py', what: 'las pruebas', guard: true },
   { path: 'apps/api/alembic.ini', what: 'las pruebas', guard: true },
+  // They say how each side is deployed, and keep Render and Vercel from
+  // deploying on their own: the deploy workflow counts on it.
+  { path: 'render.yaml', what: 'el despliegue', guard: true },
+  { path: 'apps/web/vercel.json', what: 'el despliegue', guard: true },
+  { path: 'apps/api/Dockerfile', what: 'el despliegue', guard: true },
 ]
 
 // How the title of a ticket starts for its pull request to change what an
@@ -121,11 +126,14 @@ export function protectedEntry(
   root: string,
   path: string,
 ): ProtectedEntry | null {
-  const entry = PROTECTED.find((entry) =>
-    entry.path.endsWith('/')
-      ? path.startsWith(entry.path)
-      : path === entry.path,
-  )
+  // The disk of a Mac does not tell capitals apart, so neither does this.
+  const lower = path.toLowerCase()
+  const entry = PROTECTED.find((entry) => {
+    const protectedPath = entry.path.toLowerCase()
+    return protectedPath.endsWith('/')
+      ? lower.startsWith(protectedPath)
+      : lower === protectedPath
+  })
   if (!entry) return null
   if (hasMainRef(root) && !existsOnMain(root, entry.path.replace(/\/$/, '')))
     return null

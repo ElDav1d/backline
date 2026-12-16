@@ -20,7 +20,17 @@ const LINT_CONFIG = 'apps/web/eslint.config.js'
 const SPECIFICATION = 'specs/permissions.csv'
 const MIGRATION_STEPS = 'apps/api/tools/database.py'
 const MIGRATION_SETUP = ['apps/api/migrations/env.py', 'apps/api/alembic.ini']
-const ON_MAIN = { [LINT_CONFIG]: '', [SPECIFICATION]: '', [SWITCH]: OPEN }
+const DEPLOYMENT = [
+  'render.yaml',
+  'apps/web/vercel.json',
+  'apps/api/Dockerfile',
+]
+const ON_MAIN = {
+  [LINT_CONFIG]: '',
+  [SPECIFICATION]: '',
+  [SWITCH]: OPEN,
+  ...Object.fromEntries(DEPLOYMENT.map((path) => [path, ''])),
+}
 const GRANTED: SessionKind = { ...BACKGROUND, BACKLINE_GUARDS: '1' }
 
 function attemptToWrite(
@@ -62,6 +72,30 @@ describe('before a session writes a file', () => {
     assert.equal(result.status, 2)
     assert.match(result.stderr, /el lint/)
   })
+
+  for (const path of ['RENDER.yaml', 'apps/web/Vercel.json', 'apps/api/dockerfile']) {
+    it(`refuses ${path}, written with other capitals, to a background session`, () => {
+      const result = attemptToWrite(root, path, BACKGROUND, 'Edit')
+
+      assert.equal(result.status, 2)
+      assert.match(result.stderr, /el despliegue/)
+    })
+  }
+
+  for (const path of DEPLOYMENT) {
+    it(`refuses ${path} to a background session without the grant`, () => {
+      const result = attemptToWrite(root, path, BACKGROUND, 'Edit')
+
+      assert.equal(result.status, 2)
+      assert.match(result.stderr, /el despliegue/)
+    })
+
+    it(`lets a granted session write ${path}`, () => {
+      const result = attemptToWrite(root, path, GRANTED)
+
+      assert.equal(result.status, 0, result.stderr)
+    })
+  }
 
   it('refuses a background session that edits the steps of the migrations rehearsal', () => {
     const steps = workingCopy({ ...ON_MAIN, [MIGRATION_STEPS]: '' })
