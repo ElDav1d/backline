@@ -67,6 +67,17 @@ describe('the external review of a PR before it reaches David', () => {
       assert.equal(allowed.includes(tool), false, tool)
   })
 
+  it('tells the reviewer not to launch a subagent, as this session already is the reviewer', () => {
+    const repo = launched()
+
+    const [review] = repo.reviews()
+
+    assert.match(
+      option(review, '-p') ?? '',
+      /no lances un subagente, porque esta sesión ya es el revisor/,
+    )
+  })
+
   it('denies every command that writes its output into a file', () => {
     const repo = launched()
 
