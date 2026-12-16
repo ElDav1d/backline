@@ -142,7 +142,11 @@ function CodeStep({
       return
     }
     if (outcome.reason === 'wrong_code' && outcome.attemptsLeft !== null) {
-      setError(texts.signIn.code.wrong(outcome.attemptsLeft))
+      setError(
+        outcome.attemptsLeft === 0
+          ? texts.signIn.code.expired
+          : texts.signIn.code.wrong(outcome.attemptsLeft),
+      )
       setAttempts((count) => count + 1)
     } else if (
       outcome.reason === 'code_expired' ||

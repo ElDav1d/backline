@@ -1,5 +1,6 @@
-"""Every error of the API answers with one body, `{"code": "…"}`: ours, and the
-ones FastAPI raises on its own."""
+"""Every error of the API answers with one body, `{"code": "…"}`, to which a
+refusal may add an optional field: ours, and the ones FastAPI raises on its
+own."""
 
 from http import HTTPStatus
 from typing import Any
@@ -29,12 +30,7 @@ STATUS = {
 
 class ErrorResponse(BaseModel):
     code: str
-
-
-class WrongCodeResponse(ErrorResponse):
-    """The answer to a wrong code: how many tries the code has left. Only
-    `wrong_code` carries it."""
-
+    # Only `wrong_code` carries it: the tries the code has left.
     attempts_left: int | None = None
 
 

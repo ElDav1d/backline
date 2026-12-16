@@ -10,7 +10,7 @@ from app.adapters.http.dependencies import (
     get_sign_in_code_repository,
     get_web_url,
 )
-from app.adapters.http.errors import WrongCodeResponse, errors
+from app.adapters.http.errors import errors
 from app.adapters.http.origin import Origin
 from app.adapters.http.session_cookie import SecureCookies, keep_session
 from app.application import sign_in
@@ -58,11 +58,7 @@ def start_sign_in(
     )
 
 
-@router.post(
-    "/sign-in/code",
-    status_code=204,
-    responses={**errors(422), 400: {"model": WrongCodeResponse}},
-)
+@router.post("/sign-in/code", status_code=204, responses=errors(400, 422))
 def confirm_sign_in_code(
     body: CodeConfirmation,
     response: Response,

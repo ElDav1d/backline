@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
 
-type WrongCodeBody = components['schemas']['WrongCodeResponse']
+type ErrorBody = components['schemas']['ErrorResponse']
 
 export type Outcome<Reason extends string> =
   | { ok: true }
@@ -20,9 +20,9 @@ async function post(path: string, body: object): Promise<Response | null> {
   }
 }
 
-async function bodyOf(response: Response): Promise<WrongCodeBody | null> {
+async function bodyOf(response: Response): Promise<ErrorBody | null> {
   try {
-    return (await response.json()) as WrongCodeBody
+    return (await response.json()) as ErrorBody
   } catch {
     return null
   }

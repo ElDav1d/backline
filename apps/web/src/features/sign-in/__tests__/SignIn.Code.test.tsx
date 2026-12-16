@@ -16,10 +16,13 @@ import {
 } from './helpers'
 import { codeExpiredMock, codeMock, emailMock, wrongCodeMock } from './mocks'
 
-function withWrongCode() {
+function withWrongCode(attemptsLeft: number = wrongCodeMock.attempts_left) {
   server.use(
     http.post(`${API_BASE}/sign-in/code`, () =>
-      HttpResponse.json(wrongCodeMock, { status: 400 }),
+      HttpResponse.json(
+        { ...wrongCodeMock, attempts_left: attemptsLeft },
+        { status: 400 },
+      ),
     ),
   )
 }
@@ -124,6 +127,36 @@ it('says next to the field that the code is not right and keeps it', async () =>
   )
   expect(codeField).toHaveValue(codeMock)
   expect(codeField).toHaveFocus()
+})
+
+it('says «te queda 1 intento» in the singular when one attempt is left', async () => {
+  withWrongCode(1)
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  const codeField = screen.getByRole('textbox', { name: /código de 6 cifras/i })
+  await waitFor(() => {
+    expect(codeField).toHaveAccessibleDescription(
+      'Ese código no es. Míralo otra vez en el correo: te queda 1 intento.',
+    )
+  })
+})
+
+it('says how to ask for another code when the last attempt is spent', async () => {
+  withWrongCode(0)
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  const codeField = screen.getByRole('textbox', { name: /código de 6 cifras/i })
+  await waitFor(() => {
+    expect(codeField).toHaveAccessibleDescription(
+      'Ese código ya no vale. Pide otro con «Enviar otro».',
+    )
+  })
 })
 
 it('says next to the field how to ask for another code when it has expired', async () => {
