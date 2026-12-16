@@ -664,6 +664,31 @@
         ],
         "title": "WantedResponse",
         "type": "object"
+      },
+      "WrongCodeResponse": {
+        "description": "The answer to a wrong code: how many tries the code has left. Only\n`wrong_code` carries it.",
+        "properties": {
+          "attempts_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempts Left"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "WrongCodeResponse",
+        "type": "object"
       }
     }
   },
@@ -2209,7 +2234,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/WrongCodeResponse"
                 }
               }
             },

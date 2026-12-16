@@ -120,7 +120,7 @@ it('says next to the field that the code is not right and keeps it', async () =>
     expect(codeField).toBeInvalid()
   })
   expect(codeField).toHaveAccessibleDescription(
-    'Ese código no es. Míralo otra vez en el correo.',
+    'Ese código no es. Míralo otra vez en el correo: te quedan 4 intentos.',
   )
   expect(codeField).toHaveValue(codeMock)
   expect(codeField).toHaveFocus()

@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
 from app.application.ports import ChoiceConflict, EmailNotSent
-from app.domain.refusal import Refused
+from app.domain.refusal import Refused, WrongCode
 
 # The status of each refusal that is not a plain 400.
 STATUS = {
@@ -31,6 +31,13 @@ class ErrorResponse(BaseModel):
     code: str
 
 
+class WrongCodeResponse(ErrorResponse):
+    """The answer to a wrong code: how many tries the code has left. Only
+    `wrong_code` carries it."""
+
+    attempts_left: int | None = None
+
+
 def errors(*statuses: int) -> dict[int | str, dict[str, Any]]:
     """The errors a route answers, for the contract."""
     return {status: {"model": ErrorResponse} for status in statuses}
@@ -42,6 +49,11 @@ def _answer(status: int, code: str) -> JSONResponse:
 
 def _refused(_: Request, refusal: Exception) -> JSONResponse:
     assert isinstance(refusal, Refused)
+    if isinstance(refusal, WrongCode):
+        return JSONResponse(
+            status_code=400,
+            content={"code": refusal.code, "attempts_left": refusal.attempts_left},
+        )
     return _answer(STATUS.get(refusal.code, 400), refusal.code)
 
 

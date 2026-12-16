@@ -656,6 +656,17 @@ export interface components {
             name: string;
             state: components["schemas"]["State"];
         };
+        /**
+         * WrongCodeResponse
+         * @description The answer to a wrong code: how many tries the code has left. Only
+         *     `wrong_code` carries it.
+         */
+        WrongCodeResponse: {
+            /** Attempts Left */
+            attempts_left?: number | null;
+            /** Code */
+            code: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -1801,7 +1812,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["WrongCodeResponse"];
                 };
             };
             /** @description Unprocessable Content */

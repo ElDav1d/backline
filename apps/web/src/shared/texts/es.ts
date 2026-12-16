@@ -28,7 +28,8 @@ export const texts = {
       sentTo: 'Te hemos enviado un enlace y un código a:',
       useIt: 'Abre el enlace o escribe aquí el código. Valen 10 minutos.',
       label: 'Código de 6 cifras',
-      wrong: 'Ese código no es. Míralo otra vez en el correo.',
+      wrong: (attemptsLeft: number) =>
+        `Ese código no es. Míralo otra vez en el correo: te quedan ${String(attemptsLeft)} intentos.`,
       expired: 'Ese código ya no vale. Pide otro con «Enviar otro».',
       sendAnother: 'Enviar otro',
       enter: 'Entrar',

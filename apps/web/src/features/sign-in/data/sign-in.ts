@@ -2,10 +2,11 @@ import { useMutation } from '@tanstack/react-query'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
 
-type ErrorBody = components['schemas']['ErrorResponse']
+type WrongCodeBody = components['schemas']['WrongCodeResponse']
 
 export type Outcome<Reason extends string> =
-  { ok: true } | { ok: false; reason: Reason | 'unreachable' }
+  | { ok: true }
+  | { ok: false; reason: Reason | 'unreachable'; attemptsLeft: number | null }
 
 async function post(path: string, body: object): Promise<Response | null> {
   try {
@@ -19,9 +20,9 @@ async function post(path: string, body: object): Promise<Response | null> {
   }
 }
 
-async function codeOf(response: Response): Promise<string | null> {
+async function bodyOf(response: Response): Promise<WrongCodeBody | null> {
   try {
-    return ((await response.json()) as ErrorBody).code
+    return (await response.json()) as WrongCodeBody
   } catch {
     return null
   }
@@ -33,11 +34,17 @@ async function ask(
   reasons: readonly string[],
 ): Promise<Outcome<string>> {
   const response = await post(path, body)
-  if (response === null) return { ok: false, reason: 'unreachable' }
+  if (response === null) {
+    return { ok: false, reason: 'unreachable', attemptsLeft: null }
+  }
   if (response.ok) return { ok: true }
-  const code = await codeOf(response)
-  const reason = reasons.find((known) => known === code)
-  return { ok: false, reason: reason ?? 'unreachable' }
+  const answer = await bodyOf(response)
+  const reason = reasons.find((known) => known === answer?.code)
+  return {
+    ok: false,
+    reason: reason ?? 'unreachable',
+    attemptsLeft: answer?.attempts_left ?? null,
+  }
 }
 
 export function useStartSignIn() {
