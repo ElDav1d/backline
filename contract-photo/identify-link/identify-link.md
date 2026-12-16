@@ -14,7 +14,6 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 |---|---|
 | La cabecera | `contract-photo/page-header/page-header.md` |
 | La barra de arriba | `PageBar`, `top` / `no-back` |
-| El texto | En `ready` y `waiting`: un párrafo `body` y el correo en `strong` |
 | El aviso | `Notice`, tipo `tension`. Solo en `expired` |
 | El enlace | `Link`. Solo en `expired`. Lleva a pedir el correo |
 | La acción | `Button`, `primary`, «Entrar». No está en `expired` |
@@ -26,7 +25,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 | Identificador | Estado | Cuándo | Cómo se ve |
 |---|---|---|---|
-| `ready` | Listo para entrar | Se abre un enlace que vale | Con qué correo se va a entrar, y un solo botón |
+| `ready` | Listo para entrar | Se abre un enlace que vale | El título y un solo botón |
 | `waiting` | Esperando | Tras pulsar «Entrar» | El botón en `waiting`, con «Entrando…» |
 | `expired` | El enlace ya no vale | El enlace caducó o ya se usó | El título lo dice. El aviso de tensión dice por qué. No hay botón: solo el enlace para pedir otro |
 
@@ -59,12 +58,9 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Qué | Texto |
 |---|---|
 | Título | «Entrar»; si el enlace ya no vale, «El enlace ya no vale» |
-| Texto | «Vas a entrar con este correo:» y el correo |
 | Acción | «Entrar»; mientras espera, «Entrando…» |
 | Aviso | «Han pasado más de 10 minutos o ya se usó. Pide otro.» |
 | Enlace | «Pedir otro enlace» |
-
-- **Los nombres de personas, bandas y salas, el correo, el teléfono, la dirección y las fechas de las capturas son de muestra.**
 
 ## Requisitos propios
 
@@ -73,6 +69,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 ## Lo que no hace
 
 - No tiene vuelta atrás.
+- No dice con qué correo se entra. Lo leería cualquiera que tuviera el enlace, por ejemplo si se reenvía el correo. Pregunta 165 del plan.
 - No entra sola al abrirse.
 - No cambia de estructura en escritorio: no hay segunda columna.
 - No lleva animación.
