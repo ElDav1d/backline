@@ -84,7 +84,7 @@ function skillSteps(): string {
 export function reviewPrompt(run: Run, pr: number): string {
   return `Eres un revisor externo. Revisas la PR #${pr} de \`${BOARD.owner}/${BOARD.repository}\`, de la rama \`${run.branch}\`, que cierra el ticket #${run.ticket}, «${run.title}». No conoces la conversación del agente que la escribió.
 
-Tu encargo son los pasos 1 y 2 de la skill de revisión externa del repositorio, que van abajo. El paso 1 está escrito para quien lanza al revisor, y ese revisor eres tú: haz lo que dice «El encargo dice», y elige tú el lado del que eres experto según lo que toque la PR. El paso 2 también es tuyo: comprueba en el código cada hallazgo antes de contarlo, y el que no se sostenga, dilo como descartado.
+Tu encargo son los pasos 1 y 2 de la skill de revisión externa del repositorio, que van abajo. El paso 1 está escrito para quien lanza al revisor, y ese revisor eres tú: no lances un subagente, porque esta sesión ya es el revisor, y es independiente porque no conoce la conversación del agente. haz lo que dice «El encargo dice», y elige tú el lado del que eres experto según lo que toque la PR. El paso 2 también es tuyo: comprueba en el código cada hallazgo antes de contarlo, y el que no se sostenga, dilo como descartado.
 
 Estás en una copia limpia de \`main\`, sin rama, que se borra al terminar. La PR no está en ella: la lees con \`gh pr view ${pr}\`, \`gh pr diff ${pr}\` y \`git show origin/${run.branch}:<ruta>\`. Solo puedes leer: los ficheros de esta carpeta, \`gh pr view\`, \`gh pr diff\`, \`gh issue view\`, \`git show\`, \`git log\` y \`git diff\`. No tienes ninguna orden que escriba: se te niega \`--output\`, y todo lo demás.
 
