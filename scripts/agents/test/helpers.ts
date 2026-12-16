@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import {
   environment,
@@ -26,6 +26,8 @@ export interface Session {
   args: string[]
   cwd: string
   env: Record<string, string | undefined>
+  // For the external review, the commit and the branch of its folder.
+  git?: { head: string; branch: string }
 }
 
 export interface PullRequest {
@@ -45,6 +47,18 @@ export const REVIEWED: PullRequest = {
   reviews: [],
 }
 
+// What the external review answers: its report and its findings.
+export interface Review {
+  report: string
+  findings: { severity: string; where: string; what: string }[]
+}
+
+export const NOTHING_FOUND: Review = { report: 'Todo en orden.', findings: [] }
+
+export function finding(severity: string): Review['findings'][number] {
+  return { severity, where: 'apps/api/x.py:1', what: 'Algo pasa.' }
+}
+
 export interface Repository {
   root: string
   // Gives the stand-in for gh a ticket to answer.
@@ -54,16 +68,30 @@ export interface Repository {
   checks(buckets: string[] | null): void
   // What `gh pr view` answers from now on, or no PR at all.
   pullRequest(pr: Partial<PullRequest> | null): void
+  // What the external review answers from now on, or no report at all.
+  review(review: Review | null): void
   launch(...args: string[]): { status: number | null; output: string }
+  // Relaunches the agent of a ticket by hand on its branch, as the external
+  // reviewer skill does: a new record without a round, and run.ts.
+  relaunch(number: number): void
   resume(...args: string[]): { status: number | null; output: string }
   summary(): string
+  // The sessions of the agent, and those of the external review.
   sessions(): Session[]
+  reviews(): Session[]
   ghCalls(): string[][]
+  // The bodies of the comments left in the PR.
+  comments(): string[]
+  // The columns the ticket's card was put in, in order.
+  columns(): string[]
   dockerCalls(): string[][]
   runs(): Run[]
   // Waits until the launch of a ticket, or one of its rounds, has written
   // everything down.
   finished(number: number, round?: number): Run
+  // Waits until the process of that run has ended too, with all it does after
+  // writing the record down.
+  settled(number: number, round?: number): Run
   // Writes a run straight into the record.
   record(run: Partial<Run>): void
 }
@@ -75,8 +103,11 @@ const SESSION_ID = 'session-1'
 // gh answers from the tickets, checks and PR the test gives it, and claude
 // leaves a transcript where a hook refused a tool once and did not let it stop
 // once. A resumed session is stopped once more and, like the real one, reports
-// the cost of the whole session.
+// the cost of the whole session. A session with a JSON schema is the external
+// review, which answers what the test gives it.
 // With HAND_OVER, the session ends as the stop hook leaves a stuck ticket.
+// With ROUND_RED, a resumed session leaves the CI of its PR in red. With
+// REVIEW_MS, the review takes that long.
 const GH = `const fs = require('node:fs')
 const args = process.argv.slice(2)
 fs.appendFileSync(process.env.GH_CALLS, JSON.stringify(args) + '\\n')
@@ -93,6 +124,9 @@ if (args[0] === 'issue' && args[1] === 'view') {
   const buckets = fixture('checks.json')
   if (buckets === null) { console.error('no pull requests found for branch'); process.exit(1) }
   console.log(JSON.stringify(buckets.map((bucket) => ({ bucket }))))
+} else if (args[0] === 'pr' && args[1] === 'comment') {
+  if (process.env.COMMENT_FAILS) { console.error('HTTP 502'); process.exit(1) }
+  console.log('https://github.com/ElDav1d/backline/pull/' + args[2] + '#issuecomment-123')
 } else if (args[0] === 'pr' && args[1] === 'view') {
   const pr = fixture('pr.json')
   if (pr === null) { console.error('no pull requests found for branch'); process.exit(1) }
@@ -101,7 +135,16 @@ if (args[0] === 'issue' && args[1] === 'view') {
 const DOCKER = `require('node:fs').appendFileSync(process.env.DOCKER_CALLS, JSON.stringify(process.argv.slice(2)) + '\\n')`
 const CLAUDE = `const fs = require('node:fs')
 const { BACKLINE_BACKGROUND, BACKLINE_GUARDS, DATABASE_URL, PATH } = process.env
-fs.appendFileSync(process.env.CLAUDE_CALLS, JSON.stringify({ args: process.argv.slice(2), cwd: process.cwd(), env: { BACKLINE_BACKGROUND, BACKLINE_GUARDS, DATABASE_URL, PATH } }) + '\\n')
+const reviewing = process.argv.includes('--json-schema')
+fs.appendFileSync(reviewing ? process.env.REVIEW_CALLS : process.env.CLAUDE_CALLS, JSON.stringify({ args: process.argv.slice(2), cwd: process.cwd(), env: { BACKLINE_BACKGROUND, BACKLINE_GUARDS, DATABASE_URL, PATH } }) + '\\n')
+if (reviewing) {
+  const git = (...args) => require('node:child_process').execFileSync('git', args, { encoding: 'utf8' }).trim()
+  fs.appendFileSync(process.env.REVIEW_GIT, JSON.stringify({ head: git('rev-parse', 'HEAD'), branch: git('branch', '--show-current') }) + '\\n')
+  if (process.env.REVIEW_MS) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Number(process.env.REVIEW_MS))
+  const review = JSON.parse(fs.readFileSync(process.env.FIXTURES + '/review.json', 'utf8'))
+  fs.writeSync(1, JSON.stringify({ type: 'result', session_id: 'review-1', total_cost_usd: 2, ...(review && { structured_output: review }) }) + '\\n')
+  process.exit(0)
+}
 const projects = process.env.CLAUDE_CONFIG_DIR + '/projects/some-project'
 fs.mkdirSync(projects, { recursive: true })
 const resumed = process.argv.includes('--resume')
@@ -113,6 +156,7 @@ else fs.writeFileSync(transcript, [
   { type: 'attachment', attachment: { type: 'hook_success', hookName: 'PostToolUse:Edit' } },
   { type: 'attachment', attachment: { type: 'hook_blocking_error', hookName: 'Stop' } },
 ].map((entry) => JSON.stringify(entry)).join('\\n') + '\\n')
+if (resumed && process.env.ROUND_RED) fs.writeFileSync(process.env.FIXTURES + '/checks.json', JSON.stringify(['fail']))
 if (process.env.HAND_OVER) {
   const file = process.env.FIXTURES + '/ticket-' + process.env.HAND_OVER + '.json'
   fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), labels: ['agent-stuck'] }))
@@ -126,7 +170,26 @@ export const READY: Partial<Ticket> = {
   blockedBy: 0,
 }
 
-export function repository(variables: Record<string, string> = {}): Repository {
+function alive(pid: number | undefined): boolean {
+  if (pid === undefined) return false
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch {
+    return false
+  }
+}
+
+// The launcher's settings, as `scripts/agents/config.json` has them unless a
+// test changes some.
+const CONFIG = JSON.parse(
+  readFileSync(join(SCRIPTS, 'config.json'), 'utf8'),
+) as Record<string, number>
+
+export function repository(
+  variables: Record<string, string> = {},
+  settings: Record<string, number> = {},
+): Repository {
   const root = workingCopy()
   const base = dirname(root)
   const fixtures = join(base, 'fixtures')
@@ -136,6 +199,8 @@ export function repository(variables: Record<string, string> = {}): Repository {
   executable(root, '../bin/claude', CLAUDE)
   write(fixtures, 'checks.json', JSON.stringify(['pass']))
   write(fixtures, 'pr.json', JSON.stringify(REVIEWED))
+  write(fixtures, 'review.json', JSON.stringify(NOTHING_FOUND))
+  write(base, 'config.json', JSON.stringify({ ...CONFIG, ...settings }))
   const env = {
     ...environment(),
     PATH: `${join(base, 'bin')}:${process.env.PATH}`,
@@ -143,6 +208,9 @@ export function repository(variables: Record<string, string> = {}): Repository {
     GH_CALLS: calls('gh-calls'),
     DOCKER_CALLS: calls('docker-calls'),
     CLAUDE_CALLS: calls('claude-calls'),
+    REVIEW_CALLS: calls('review-calls'),
+    REVIEW_GIT: calls('review-git'),
+    BACKLINE_AGENTS_CONFIG: join(base, 'config.json'),
     CLAUDE_CONFIG_DIR: join(base, 'claude-config'),
     ...variables,
   }
@@ -180,11 +248,51 @@ export function repository(variables: Record<string, string> = {}): Repository {
         'pr.json',
         JSON.stringify(pr && { ...REVIEWED, ...pr }),
       ),
+    review: (review) =>
+      write(fixtures, 'review.json', JSON.stringify(review)),
     launch: (...args) => command('launch.ts', args),
     resume: (...args) => command('resume.ts', args),
+    relaunch(number) {
+      const launched = runs().find(
+        (run) => run.ticket === number && !run.round,
+      )
+      if (!launched) throw new Error(`El #${number} no se ha lanzado.`)
+      const startedAt = new Date().toISOString()
+      const file = join(
+        runsDirectory,
+        `${number}-${startedAt.replace(/[:.]/g, '-')}.json`,
+      )
+      const { title, kind, model, effort, branch, worktree } = launched
+      writeRun(file, {
+        ticket: number,
+        title,
+        kind,
+        model,
+        effort,
+        branch,
+        worktree,
+        startedAt,
+      })
+      node('run.ts', [file, 'Corrige la PR existente.'])
+    },
     summary: () => node('summary.ts', []).stdout,
     sessions: () => json(calls('claude-calls')) as Session[],
+    reviews: () => {
+      const folders = json(calls('review-git')) as Session['git'][]
+      return (json(calls('review-calls')) as Session[]).map((review, at) => ({
+        ...review,
+        git: folders[at],
+      }))
+    },
     ghCalls: () => json(calls('gh-calls')) as string[][],
+    comments: () =>
+      (json(calls('gh-calls')) as string[][])
+        .filter(([command, action]) => command === 'pr' && action === 'comment')
+        .map((call) => call[call.indexOf('--body') + 1] ?? ''),
+    columns: () =>
+      (json(calls('gh-calls')) as string[][])
+        .filter((call) => call[1] === 'item-edit')
+        .map((call) => call.at(-1) ?? ''),
     dockerCalls: () => json(calls('docker-calls')) as string[][],
     runs,
     finished(number, round) {
@@ -196,6 +304,14 @@ export function repository(variables: Record<string, string> = {}): Repository {
         sleep(100)
       }
       throw new Error(`La ejecución del #${number} no ha terminado.`)
+    },
+    settled(number, round) {
+      const run = this.finished(number, round)
+      for (let wait = 0; wait < 150; wait++) {
+        if (!alive(run.pid)) return run
+        sleep(100)
+      }
+      throw new Error(`El proceso de la ejecución del #${number} sigue vivo.`)
     },
     record(run) {
       mkdirSync(runsDirectory, { recursive: true })

@@ -1,10 +1,11 @@
 // The three numbers of the record, week by week (plan, «El registro de
 // ejecuciones»): how many PRs pass the CI at the first attempt, how many
-// tickets go back to David, and what a ticket of each type costs, with the
-// rounds of review of each ticket. A round counts in the week its ticket was
-// first launched, so the cost of a ticket stays in one piece.
+// tickets go back to David, and what a ticket of each type costs, with what
+// the external review found in each ticket. A round counts in the week its
+// ticket was first launched, so the cost of a ticket stays in one piece.
 // `pnpm agents:summary`.
 
+import type { Findings } from './lib/review.ts'
 import { allRuns, mainRoot, type Run } from './lib/runs.ts'
 
 // The Monday that starts the week of a moment, as a date.
@@ -30,14 +31,23 @@ function costByKind(runs: Run[]): string {
     .join('; ')
 }
 
-function roundsByTicket(runs: Run[]): string {
+// What the external review found in each ticket: blocking, must fix and
+// details.
+function findingsByTicket(runs: Run[]): string {
   const tickets = [...new Set(runs.map(({ ticket }) => ticket))].sort(
     (a, b) => a - b,
   )
   return tickets
     .map((ticket) => {
-      const rounds = runs.filter((run) => run.ticket === ticket && run.round)
-      return `#${ticket}, ${rounds.length}`
+      const reviews = runs
+        .filter((run) => run.ticket === ticket)
+        .flatMap(({ review }) =>
+          typeof review === 'object' ? [review] : [],
+        )
+      if (reviews.length === 0) return `#${ticket}, sin revisión`
+      const sum = (pick: (review: Findings) => number) =>
+        reviews.reduce((total, review) => total + pick(review), 0)
+      return `#${ticket}, ${sum((r) => r.blocking)}/${sum((r) => r.mustFix)}/${sum((r) => r.details)}`
     })
     .join('; ')
 }
@@ -75,7 +85,7 @@ function summary(runs: Run[]): string {
         `- PR verdes a la primera: ${green} de ${withPr.length}`,
         `- Tickets que vuelven a David: ${returned} de ${tickets}`,
         `- Coste por ticket de cada tipo: ${costByKind(ofWeek)}`,
-        `- Vueltas de revisión por ticket: ${roundsByTicket(ofWeek)}`,
+        `- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: ${findingsByTicket(ofWeek)}`,
       ].join('\n')
     })
     .join('\n\n')

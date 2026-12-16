@@ -8,6 +8,7 @@ import { existsSync } from 'node:fs'
 import { BOARD, moveCard } from '../../.claude/hooks/lib/board.ts'
 import { mainRoot } from './lib/runs.ts'
 import {
+  MODELS,
   refuse,
   refuseWithoutRoom,
   run,
@@ -21,12 +22,6 @@ interface Ticket {
   labels: { name: string }[]
 }
 
-// The model and effort for each starting model a ticket's notes can name
-// (plan, «Cómo trabajan los agentes de fondo»).
-const MODELS: Record<string, { model: string; effort: string }> = {
-  'El más capaz': { model: 'opus', effort: 'high' },
-  'El intermedio': { model: 'sonnet', effort: 'medium' },
-}
 const READY_LABEL = 'ready-for-agent'
 
 function readTicket(number: number, cwd: string): Ticket {

@@ -9,6 +9,27 @@ import { runningRuns, runsDirectory, writeRun, type Run } from './runs.ts'
 
 interface Config {
   maxSessions: number
+  // How long the launcher waits between two looks at the CI.
+  pollSeconds: number
+  // How long the external review may last.
+  reviewMinutes: number
+}
+
+// `scripts/agents/config.json`, or the file BACKLINE_AGENTS_CONFIG names,
+// which is how the tests make the waits short.
+export function config(): Config {
+  const file =
+    process.env.BACKLINE_AGENTS_CONFIG ??
+    join(import.meta.dirname, '../config.json')
+  return JSON.parse(readFileSync(file, 'utf8')) as Config
+}
+
+// The model and effort for each starting model a ticket's notes can name
+// (plan, «Cómo trabajan los agentes de fondo»).
+export const MOST_CAPABLE = { model: 'opus', effort: 'high' }
+export const MODELS: Record<string, { model: string; effort: string }> = {
+  'El más capaz': MOST_CAPABLE,
+  'El intermedio': { model: 'sonnet', effort: 'medium' },
 }
 
 // Only these tickets may write the guard configuration (docs/agents/guards.md).
@@ -36,15 +57,18 @@ export function worktreeOf(root: string, ticket: number): string {
   return join(root, '.claude/worktrees', `ticket-${ticket}`)
 }
 
+// Whether one more session fits under the limit.
+export function hasRoom(root: string): boolean {
+  return runningRuns(root).length < config().maxSessions
+}
+
 // Refuses when as many sessions as the limit are already running.
 export function refuseWithoutRoom(root: string, action: string): void {
-  const config = JSON.parse(
-    readFileSync(join(import.meta.dirname, '../config.json'), 'utf8'),
-  ) as Config
+  const { maxSessions } = config()
   const running = runningRuns(root).length
-  if (running >= config.maxSessions)
+  if (running >= maxSessions)
     refuse(
-      `Ya hay ${running} sesiones de fondo en marcha, y el tope es ${config.maxSessions}: no se ${action}.`,
+      `Ya hay ${running} sesiones de fondo en marcha, y el tope es ${maxSessions}: no se ${action}.`,
     )
 }
 

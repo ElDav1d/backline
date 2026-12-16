@@ -7,9 +7,10 @@ export const BOARD = {
   repository: 'backline',
   number: '1',
   id: 'PVT_kwHOAKpFjM4BvYP5',
-  // The Status field, and its En curso and Bloqueado options.
+  // The Status field, and its En curso, En revisión and Bloqueado options.
   status: 'PVTSSF_lAHOAKpFjM4BvYP5zhtYr1Q',
   inProgress: 'e326e696',
+  inReview: 'fafbd7c9',
   blocked: 'b81e0385',
   issues: 'https://github.com/ElDav1d/backline/issues/',
 }
