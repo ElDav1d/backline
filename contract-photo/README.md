@@ -37,6 +37,15 @@ Y las pantallas, cada una con su ficha y sus capturas:
 | Qué nos vale | `gig-sheet-choices/` |
 | La lista de carga | `gig-sheet-load-list/` |
 | La vista del día | `gig-sheet-day/` |
+| Publicar un «se busca» | `wanted-publish/` |
+| El «se busca», visto por quien organiza | `wanted/` |
+| Cambiar la fecha límite o el plan B | `wanted-edit/` |
+| Confirmar el cierre de un «se busca» | `wanted-close/` |
+| La página pública del «se busca» | `wanted-public/` |
+| Responder | `reply/` |
+| Respuesta enviada | `reply-sent/` |
+
+Y una imagen, la tarjeta que se ve al compartir el enlace de un «se busca»: `wanted-card/`. Tiene una sola captura, `default.png`, porque no tiene temas.
 
 Cada captura se llama `<variante>-<estado>.<tema>.png`, o `<estado>.<tema>.png` si el componente no tiene variantes. Las del texto se llaman `<estilo>.<tema>.png`, y las de sus dos páginas de muestra, `page-320.<tema>.png` y `page-200.<tema>.png`. Las muestras de un componente a 320 px de ancho y con el texto al 200 % se llaman `sample-320.<tema>.png` y `sample-200.<tema>.png`. La de la fila de lista pulsada, `sample-pressed.<tema>.png`. Los temas son `light`, el de día, y `dark`, el de noche.
 
@@ -46,7 +55,7 @@ Las capturas del campo de texto, el selector, la opción, la fecha y la hora y l
 
 Las capturas de una pantalla se llaman `<estado>.<tema>.png`. Son del ancho de móvil, 390 px. Las de los otros dos anchos añaden `-tablet`, de 768 px, o `-desktop`, de 1280 px, al estado. Las muestras a 320 px se llaman `sample-320.<tema>.png`. Cada una es el tablero de la pantalla exportado desde Penpot, sin margen.
 
-**En las capturas de noche de una pantalla no sale la línea que separa una fila de lista de la siguiente.** Es un fallo del exportador de Penpot con ese borde, no del diseño: el nodo la lleva, en `color.ink`, y la captura de noche de `list-row/` sí la enseña. La línea es contrato en los dos temas.
+**En las capturas de una pantalla no sale la línea que separa una fila de lista de la siguiente,** ni de día ni de noche. Es un fallo del exportador de Penpot con ese borde, no del diseño: el nodo la lleva, en `color.ink`, y las capturas de `list-row/` la enseñan, menos la de la fila sin etiqueta. La línea es contrato en los dos temas.
 
 ## Una pantalla en tres anchos
 
@@ -65,8 +74,9 @@ Del archivo de Penpot «Sistema de diseño».
 | La página | `91105550-651e-80c4-8009-144fe08d758a` |
 | La página de la sesión de diseño 3 | `19d0d958-8dfb-80ae-8009-186027a6d08c` |
 | La página de la sesión de diseño 4, la de las pantallas | `19d0d958-8dfb-80ae-8009-18a79594153e` |
+| La página de la sesión de diseño 5, la del «se busca» | `03a46d67-49b0-8045-8009-19a89d5d1e3a` |
 
-Cada ficha registra sus nodos, y dice en qué página están. Los del campo de texto, el selector, la opción, la fecha y la hora, la barra de página y los seis pictogramas nuevos están en la página de la sesión de diseño 3; los demás, en la primera. Los de las pantallas y los de la cabecera de producto, en la página de la sesión de diseño 4. Solo esos nodos son contrato.
+Cada ficha registra sus nodos, y dice en qué página están. Los del campo de texto, el selector, la opción, la fecha y la hora, la barra de página y los seis pictogramas nuevos están en la página de la sesión de diseño 3; los demás, en la primera. Los de las pantallas y los de la cabecera de producto, en la página de la sesión de diseño 4. Los del «se busca», los dos estados nuevos de la pieza, el botón de peligro, el título grande y la fila sin etiqueta, en la de la sesión de diseño 5. Solo esos nodos son contrato.
 
 ## Los tokens
 
@@ -100,6 +110,8 @@ El mínimo es 7:1 en el texto y 3:1 en las formas. Medido con la fórmula de WCA
 | `color.placeholder` sobre `color.surface` | 7,45:1 | 7,45:1 |
 | `color.calm` sobre `color.surface` | 7,64:1 | 8,06:1 |
 | `color.inverse.calm` sobre `color.inverse.surface` | 8,06:1 | 7,64:1 |
+| `color.on-danger` sobre `color.danger-fill` | 7,53:1 | 7,28:1 |
+| `color.danger-fill` junto a `color.surface` | 7,53:1 | 7,28:1 |
 | `color.disabled` sobre `color.surface` | 3,32:1 | 4,93:1 |
 | `color.disabled` junto a `color.ink` | 4,93:1 | 3,32:1 |
 | `color.inverse.ink` sobre `color.inverse.surface` | 16,38:1 | 16,38:1 |
@@ -109,6 +121,8 @@ El mínimo es 7:1 en el texto y 3:1 en las formas. Medido con la fórmula de WCA
 De día, el relleno de tensión no llega a 3:1 contra el fondo. Por eso una forma rellena de tensión lleva siempre un borde de `color.on-tension`, que contra el fondo está a 16,38:1. De noche ese borde no se ve, y no hace falta.
 
 `color.calm` es el color de calma: dice «resuelto», en oposición al de tensión, y es también el de la marca. Lo llevan la palabra y el pictograma de «Cubierta» y de «Viaja», y la marca de la cabecera de producto. Tiene un valor por tema, porque el azul de día sobre el fondo de noche se queda en 2,14:1. Para el MVP es un azul de cartel de autovía, como solución de compromiso: se revisa con la marca, en el ticket #179.
+
+`color.danger-fill` es el color de peligro, un rojo con un valor por tema, y `color.on-danger`, el del texto que va encima. Solo los lleva el botón que confirma algo que no se puede deshacer: sus reglas están en `button/button.md`.
 
 `color.placeholder` es la tinta al 75 %. Lo usa el texto de ejemplo de un campo vacío, y cumple el mínimo de 7:1 de un texto en los dos temas.
 

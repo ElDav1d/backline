@@ -21,6 +21,14 @@ Lanza una acción en la pantalla donde está: guardar, enviar, confirmar. Para i
 |---|---|---|---|
 | Principal | `primary` | La acción principal de la pantalla | Rellena de tinta, con el rótulo del color del fondo |
 | Secundaria | `secondary` | Cualquier otra acción | En reposo, sin relleno, con el borde y el rótulo de tinta |
+| De peligro | `danger` | Confirmar algo que no se puede deshacer, en su propia pantalla | Rellena del color de peligro |
+
+Las reglas de la variante de peligro, decididas en las preguntas 127 y 155 del plan:
+
+- **Solo la lleva el botón que confirma, en su pantalla de confirmar.** El que lleva a esa pantalla es un enlace o un botón secundario.
+- **Uno por pantalla, y nunca junto al color de tensión.**
+- **La pantalla lleva la pregunta como título y la consecuencia escrita,** y el rótulo es un verbo con su objeto.
+- **El color no informa:** lo que pasa lo dicen el título, el texto y el rótulo.
 
 ## Estados
 
@@ -30,8 +38,8 @@ Cada estado se distingue por una forma o una palabra, no por el color. La excepc
 |---|---|---|
 | Reposo | `rest` | Nada: es la forma de partida |
 | Foco | `focus` | El anillo de foco, por fuera |
-| Pulsado | `pressed` | La caja se rellena de tinta, el rótulo pasa al color del fondo y aparece el marco de pulsado, por dentro. Las dos variantes se ven igual |
-| Deshabilitado | `disabled` | No hay relleno, y el borde y el rótulo van en el color de deshabilitado, que es la tinta al 50 %. Las dos variantes se ven igual |
+| Pulsado | `pressed` | La caja se rellena de tinta, el rótulo pasa al color del fondo y aparece el marco de pulsado, por dentro. La principal y la secundaria se ven igual. La de peligro sigue en su color, con el marco |
+| Deshabilitado | `disabled` | No hay relleno, y el borde y el rótulo van en el color de deshabilitado, que es la tinta al 50 %. La principal y la secundaria se ven igual. La de peligro no lo tiene |
 | Esperando | `waiting` | Sigue como en pulsado, y el rótulo pasa a ser el texto de espera |
 | Pulsado con foco | `pressed-focus` | El de pulsado más el anillo de foco |
 | Deshabilitado con foco | `disabled-focus` | El de deshabilitado más el anillo de foco |
@@ -43,16 +51,16 @@ Cada estado se distingue por una forma o una palabra, no por el color. La excepc
 
 La historia de cada estado lleva este identificador:
 
-| Estado | Principal | Secundaria |
-|---|---|---|
-| Reposo | `PrimaryRest` | `SecondaryRest` |
-| Foco | `PrimaryFocus` | `SecondaryFocus` |
-| Pulsado | `PrimaryPressed` | `SecondaryPressed` |
-| Deshabilitado | `PrimaryDisabled` | `SecondaryDisabled` |
-| Esperando | `PrimaryWaiting` | `SecondaryWaiting` |
-| Pulsado con foco | `PrimaryPressedFocus` | `SecondaryPressedFocus` |
-| Deshabilitado con foco | `PrimaryDisabledFocus` | `SecondaryDisabledFocus` |
-| Esperando con foco | `PrimaryWaitingFocus` | `SecondaryWaitingFocus` |
+| Estado | Principal | Secundaria | De peligro |
+|---|---|---|---|
+| Reposo | `PrimaryRest` | `SecondaryRest` | `DangerRest` |
+| Foco | `PrimaryFocus` | `SecondaryFocus` | `DangerFocus` |
+| Pulsado | `PrimaryPressed` | `SecondaryPressed` | `DangerPressed` |
+| Deshabilitado | `PrimaryDisabled` | `SecondaryDisabled` | |
+| Esperando | `PrimaryWaiting` | `SecondaryWaiting` | `DangerWaiting` |
+| Pulsado con foco | `PrimaryPressedFocus` | `SecondaryPressedFocus` | `DangerPressedFocus` |
+| Deshabilitado con foco | `PrimaryDisabledFocus` | `SecondaryDisabledFocus` | |
+| Esperando con foco | `PrimaryWaitingFocus` | `SecondaryWaitingFocus` | `DangerWaitingFocus` |
 
 ## A qué token va cada propiedad
 
@@ -66,7 +74,8 @@ La historia de cada estado lleva este identificador:
 | La caja | Grosor del borde | `border.control` |
 | La caja | Color del borde | `color.ink` |
 | La caja | Color del borde, en deshabilitado | `color.disabled` |
-| La caja | Fondo, en la principal en reposo y en foco, y en pulsado y en esperando en las dos variantes | `color.ink` |
+| La caja | Fondo, en la principal en reposo y en foco, y en pulsado y en esperando en la principal y en la secundaria | `color.ink` |
+| La caja | Fondo y color del borde, en la de peligro, en todos sus estados | `color.danger-fill` |
 | La caja | Fondo, en la secundaria en reposo y en foco, y en deshabilitado en las dos variantes | Ninguno |
 | El rótulo | Familia | `font.family.work` |
 | El rótulo | Tamaño | `font.size.body` |
@@ -76,6 +85,7 @@ La historia de cada estado lleva este identificador:
 | El rótulo | Color, sobre el fondo de tinta | `color.surface` |
 | El rótulo | Color, sin fondo | `color.ink` |
 | El rótulo | Color, en deshabilitado | `color.disabled` |
+| El rótulo | Color, en la de peligro | `color.on-danger` |
 | El anillo de foco | Grosor | `border.focus` |
 | El anillo de foco | Color | `color.ink` |
 | El anillo de foco | Hueco hasta la caja | `space.control.inset` |
@@ -115,6 +125,7 @@ La historia de cada estado lleva este identificador:
 - El botón tiene sus estados: reposo, foco, pulsado, deshabilitado y esperando.
 - Un botón secundario en espera no se confunde con uno principal en reposo: el primero lleva el marco de pulsado.
 - Ningún estado usa el color de tensión.
+- El rótulo del botón de peligro llega a 7:1 sobre su relleno: 7,53:1 de día y 7,28:1 de noche.
 
 ## Lo que no hace
 
@@ -123,7 +134,8 @@ La historia de cada estado lleva este identificador:
 - No tiene tamaños: hay uno.
 - No se anima ni hace transiciones: los cambios de estado son inmediatos. Esperando no gira ni parpadea.
 - No lleva a otra página: eso es el enlace.
-- No tiene una variante de tensión ni una destructiva.
+- No tiene una variante de tensión.
+- La de peligro no se deshabilita: ninguna pantalla lo pide, y no está dibujada.
 
 ## Registro de nodos
 
@@ -147,3 +159,11 @@ Componente `Button` del archivo de Penpot que dice `contract-photo/README.md`, c
 | `secondary` | `pressed-focus` | `ca632bcd-c996-8084-8009-14799fabc057` | ![](captures/secondary-pressed-focus.light.png) | ![](captures/secondary-pressed-focus.dark.png) |
 | `secondary` | `disabled-focus` | `ca632bcd-c996-8084-8009-1479a0ff9119` | ![](captures/secondary-disabled-focus.light.png) | ![](captures/secondary-disabled-focus.dark.png) |
 | `secondary` | `waiting-focus` | `ca632bcd-c996-8084-8009-1479a1f6938e` | ![](captures/secondary-waiting-focus.light.png) | ![](captures/secondary-waiting-focus.dark.png) |
+| `danger` | `rest` | `1a083b3a-2ed7-8051-8009-1a026c5b72bd` | ![](captures/danger-rest.light.png) | ![](captures/danger-rest.dark.png) |
+| `danger` | `focus` | `1a083b3a-2ed7-8051-8009-1a026c996c32` | ![](captures/danger-focus.light.png) | ![](captures/danger-focus.dark.png) |
+| `danger` | `pressed` | `1a083b3a-2ed7-8051-8009-1a026cd22ce4` | ![](captures/danger-pressed.light.png) | ![](captures/danger-pressed.dark.png) |
+| `danger` | `waiting` | `1a083b3a-2ed7-8051-8009-1a026d07abc9` | ![](captures/danger-waiting.light.png) | ![](captures/danger-waiting.dark.png) |
+| `danger` | `pressed-focus` | `1a083b3a-2ed7-8051-8009-1a026d3f731a` | ![](captures/danger-pressed-focus.light.png) | ![](captures/danger-pressed-focus.dark.png) |
+| `danger` | `waiting-focus` | `1a083b3a-2ed7-8051-8009-1a026d7192f7` | ![](captures/danger-waiting-focus.light.png) | ![](captures/danger-waiting-focus.dark.png) |
+
+- **Los nodos de `danger` no están dentro del componente,** sino en la página de la sesión de diseño 5, `03a46d67-49b0-8045-8009-19a89d5d1e3a`. Cada uno es un tablero, `Button / danger / <estado>`, con el botón dentro.
