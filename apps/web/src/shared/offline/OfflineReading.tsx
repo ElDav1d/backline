@@ -3,6 +3,7 @@
 import { SerwistProvider } from '@serwist/next/react'
 import { useEffect, type ReactNode } from 'react'
 import { carriesASecret } from './secret-addresses'
+import { watchStaticFiles } from './watch-files'
 
 // Registers the service worker, so that what was opened can be read without a
 // network. It does not reload the page when the network comes back: a form
@@ -26,18 +27,20 @@ export function OfflineReading({ children }: { children: ReactNode }) {
 // network.
 function saveThisPageIfTheWorkerMissedIt() {
   if (!('serviceWorker' in navigator) || navigator.serviceWorker.controller)
-    return
+    return undefined
   // Saved, the address would keep its secret for a day.
   const here = new URL(location.href)
-  if (carriesASecret(here)) return
-  const files = performance
-    .getEntriesByType('resource')
-    .map((entry) => entry.name)
-    .filter((url) => new URL(url).pathname.startsWith('/_next/static/'))
-  void navigator.serviceWorker.ready.then((registration) => {
-    registration.active?.postMessage({
-      type: 'CACHE_URLS',
-      payload: { urlsToCache: [location.href, ...files] },
+  if (carriesASecret(here)) return undefined
+  const ready = navigator.serviceWorker.ready
+  const save = (urls: string[]) =>
+    void ready.then((registration) => {
+      registration.active?.postMessage({
+        type: 'CACHE_URLS',
+        payload: { urlsToCache: urls },
+      })
     })
-  })
+  save([location.href])
+  // Files such as the font arrive after the page mounted: a list taken now
+  // would miss them, and the page read again without signal would lack them.
+  return watchStaticFiles(save)
 }
