@@ -59,7 +59,7 @@ Las capturas de una pantalla se llaman `<estado>.<tema>.png`. Son del ancho de m
 
 ## Una pantalla en tres anchos
 
-- **Hay un solo punto de corte:** `size.breakpoint.desktop`, 1024 px. Por debajo, la columna ocupa todo el ancho y las acciones van en la barra de abajo, fija. Desde ahí, la columna mide `size.column`, 576 px, va centrada, no hay barra de abajo y las acciones van bajo el contenido, a la izquierda, la principal primero.
+- **Hay un solo punto de corte:** `size.breakpoint.desktop`, 1024 px. Por debajo, la columna ocupa todo el ancho y las acciones van en la barra de abajo, fija, apiladas si son dos, con la principal arriba. Desde ahí, la columna mide `size.column`, 576 px, va centrada, no hay barra de abajo y las acciones van bajo el contenido, a la izquierda, la principal primero.
 - **Ninguna pantalla cambia de estructura** de un ancho a otro.
 - **Un punto de corte no se puede leer de una propiedad de CSS dentro de una consulta de medios:** `size.breakpoint.desktop` está en el fichero para que el valor tenga un solo sitio, y se escribe en la consulta como número.
 - **Cada ficha de pantalla** dice qué lleva en cada ancho. Está decidido en «Los tres anchos», en `docs/discovery/05-plan.md`.
@@ -77,6 +77,8 @@ Del archivo de Penpot «Sistema de diseño».
 | La página de la sesión de diseño 5, la del «se busca» | `03a46d67-49b0-8045-8009-19a89d5d1e3a` |
 
 Cada ficha registra sus nodos, y dice en qué página están. Los del campo de texto, el selector, la opción, la fecha y la hora, la barra de página y los seis pictogramas nuevos están en la página de la sesión de diseño 3; los demás, en la primera. Los de las pantallas y los de la cabecera de producto, en la página de la sesión de diseño 4. Los del «se busca», los dos estados nuevos de la pieza, el botón de peligro, el título grande y la fila sin etiqueta, en la de la sesión de diseño 5. Solo esos nodos son contrato.
+
+Los de `identify-code/`, menos uno, están en la página de la sesión de diseño 5, `03a46d67-49b0-8045-8009-19a89d5d1e3a`: se volvieron a dibujar allí.
 
 ## Los tokens
 

@@ -15,7 +15,7 @@ Arriba lleva el título y la vuelta atrás. Abajo, una o dos acciones al alcance
 | El título | `title` | El título de la página. Es el encabezado principal de la página |
 | La barra de abajo | `PageBar` | Una línea encima y una fila de acciones |
 | La línea | `rule` | Separa la barra del contenido |
-| Las acciones | `actions` | Una fila con uno o dos botones. Son el componente de `contract-photo/button/button.md` |
+| Las acciones | `actions` | Una columna con uno o dos botones, a todo el ancho. Son el componente de `contract-photo/button/button.md` |
 
 ## Variantes
 
@@ -26,7 +26,7 @@ Propiedad `part`, para la barra, y `variant`, para cada una.
 | Arriba | Con vuelta | `top` / `back` | La página tiene un sitio al que volver | La vuelta atrás y debajo el título |
 | Arriba | Sin vuelta | `top` / `no-back` | La portada | Solo el título |
 | Abajo | Una acción | `bottom` / `one-action` | Hay una sola acción | El botón principal a todo el ancho |
-| Abajo | Dos acciones | `bottom` / `two-actions` | Hay dos acciones | El secundario a la izquierda y el principal a la derecha, a partes iguales |
+| Abajo | Dos acciones | `bottom` / `two-actions` | Hay dos acciones | Apiladas, cada una a todo el ancho: la principal arriba y la secundaria debajo |
 
 **Nunca hay más de dos acciones.**
 
@@ -67,7 +67,7 @@ No tiene estados propios: no se pulsa. La vuelta atrás es un enlace y los boton
 - **La barra de arriba no se queda fija:** se va al bajar.
 - **La barra de abajo se queda fija abajo,** y respeta el margen seguro de abajo del móvil.
 - **El nombre de la vuelta atrás es el del sitio al que vuelve,** no la palabra «Volver». Si no cabe en una línea, se corta con puntos suspensivos y no parte en dos. El nombre entero sigue siendo el nombre accesible.
-- **Con dos acciones que no caben una junto a la otra,** con el texto al 200 % o a 320 px, se apilan con la principal arriba.
+- **Dos acciones van siempre apiladas,** con la principal arriba, también cuando caben una junto a la otra. Así el orden en que se ven es el mismo en que llega el foco.
 - **La barra fija no tapa nunca el elemento que tiene el foco:** la página reserva al final el alto de la barra, por ejemplo con `scroll-padding-bottom`.
 - **Muestras a 320 px y con el texto al 200 %:** no están dibujadas. Se comprueban al construir.
 
@@ -76,6 +76,7 @@ No tiene estados propios: no se pulsa. La vuelta atrás es un enlace y los boton
 - **La vuelta atrás es un enlace.** Llega el foco con el tabulador y se activa con Intro. Su foco es el del enlace: `contract-photo/link/link.md`.
 - **El nombre de la vuelta atrás es el del sitio al que vuelve,** entero, aunque se vea cortado.
 - **El título es el `h1` de la página.**
+- **Con dos acciones, el foco llega primero a la principal.** El orden en el documento es el que se ve.
 - **Las acciones** son botones nativos, con lo que dice la ficha del botón.
 - **El pictograma está oculto al lector de pantalla:** la vuelta atrás la dice su texto.
 
@@ -96,6 +97,7 @@ No tiene estados propios: no se pulsa. La vuelta atrás es un enlace y los boton
 - No lleva menú ni pestañas.
 - La de arriba no lleva acciones.
 - No hay tres acciones.
+- No pone dos acciones una al lado de la otra. En escritorio no hay barra de abajo, y allí sí van en fila: lo dice la ficha de cada pantalla.
 - El pictograma de vuelta no va sin su texto.
 
 ## Registro de nodos
