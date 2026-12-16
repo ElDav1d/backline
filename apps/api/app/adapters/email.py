@@ -1,8 +1,11 @@
+import logging
 import os
 import smtplib
 from email.message import EmailMessage
 
 from app.application.ports import Email, EmailNotSent
+
+logger = logging.getLogger("uvicorn.error")
 
 # How long the provider may take to answer, so that a provider that hangs does
 # not hang the request, and its connection to the database, with it.
@@ -29,6 +32,15 @@ class SmtpMailer:
                 smtp.send_message(message)
         except TimeoutError as error:
             raise EmailNotSent from error
+
+
+class LogMailer:
+    """Locally, without a provider: sends nothing and writes the body, with its
+    code and its link, in the log that uvicorn shows. Not the address: a log
+    keeps no one's email (docs/agents/server.md)."""
+
+    def send(self, email: Email) -> None:
+        logger.info("Email not sent (MAIL_TO_LOG).\n%s", email.body)
 
 
 class Outbox:

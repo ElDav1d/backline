@@ -1,0 +1,70 @@
+import { useMutation } from '@tanstack/react-query'
+import { API_BASE } from '@/shared/api/api-base'
+import type { components } from '@/shared/api/schema'
+
+type ErrorBody = components['schemas']['ErrorResponse']
+
+export type Outcome<Reason extends string> =
+  { ok: true } | { ok: false; reason: Reason | 'unreachable' }
+
+async function post(path: string, body: object): Promise<Response | null> {
+  try {
+    return await fetch(`${API_BASE}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  } catch {
+    return null
+  }
+}
+
+async function codeOf(response: Response): Promise<string | null> {
+  try {
+    return ((await response.json()) as ErrorBody).code
+  } catch {
+    return null
+  }
+}
+
+async function ask(
+  path: string,
+  body: object,
+  reasons: readonly string[],
+): Promise<Outcome<string>> {
+  const response = await post(path, body)
+  if (response === null) return { ok: false, reason: 'unreachable' }
+  if (response.ok) return { ok: true }
+  const code = await codeOf(response)
+  const reason = reasons.find((known) => known === code)
+  return { ok: false, reason: reason ?? 'unreachable' }
+}
+
+export function useStartSignIn() {
+  return useMutation({
+    mutationFn: (email: string) =>
+      ask('/sign-in', { email }, []) as Promise<Outcome<never>>,
+  })
+}
+
+type CodeReason = 'wrong_code' | 'code_expired' | 'too_many_requests'
+
+export function useConfirmCode() {
+  return useMutation({
+    mutationFn: ({ email, code }: { email: string; code: string }) =>
+      ask('/sign-in/code', { email, code }, [
+        'wrong_code',
+        'code_expired',
+        'too_many_requests',
+      ]) as Promise<Outcome<CodeReason>>,
+  })
+}
+
+export function useConfirmLink() {
+  return useMutation({
+    mutationFn: (token: string) =>
+      ask('/sign-in/link', { token }, ['link_expired']) as Promise<
+        Outcome<'link_expired'>
+      >,
+  })
+}

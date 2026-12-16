@@ -2,6 +2,7 @@
 
 import { SerwistProvider } from '@serwist/next/react'
 import { useEffect, type ReactNode } from 'react'
+import { carriesASecret } from './secret-addresses'
 
 // Registers the service worker, so that what was opened can be read without a
 // network. It does not reload the page when the network comes back: a form
@@ -26,6 +27,9 @@ export function OfflineReading({ children }: { children: ReactNode }) {
 function saveThisPageIfTheWorkerMissedIt() {
   if (!('serviceWorker' in navigator) || navigator.serviceWorker.controller)
     return
+  // Saved, the address would keep its secret for a day.
+  const here = new URL(location.href)
+  if (carriesASecret(here)) return
   const files = performance
     .getEntriesByType('resource')
     .map((entry) => entry.name)

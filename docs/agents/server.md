@@ -64,10 +64,12 @@ Con Docker en marcha, desde `apps/api/`:
 docker compose up -d --wait
 docker compose exec postgres createdb -U postgres backline   # solo la primera vez
 export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/backline
+export MAIL_TO_LOG=true
 uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 ```
 
+- **En local el correo no se envía si se pide:** con `export MAIL_TO_LOG=true` el código y el enlace salen por el registro de Uvicorn, en la terminal donde corre la API. Sin esa variable y sin `SMTP_HOST`, el primer envío falla y dice qué falta; en el despliegue (`SECURE_COOKIES=true`) la API ni arranca, y la variable no vale: un código en el registro lo lee quien lo vea.
 - **La API queda en `http://localhost:8000`.** La web la encuentra con `API_URL=http://localhost:8000 pnpm --filter web dev`, desde la raíz.
 - **El servidor HTTP es Uvicorn,** declarado entre las dependencias de la API. En Render arranca igual, dentro de la imagen de `apps/api/Dockerfile`.
 
@@ -95,7 +97,7 @@ Ninguno está en el repositorio. Un agente no los lee ni los escribe: los pone D
 | Nombre | Dónde vive | Para qué |
 |---|---|---|
 | `DATABASE_URL` | Render, en el grupo de variables `backline-api` | La conexión directa a Neon, sin pooling |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` y `SMTP_PASSWORD` | Render, en el grupo `backline-api` | El correo que envía la API |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` y `SMTP_PASSWORD` | Render, en el grupo `backline-api` | El correo que envía la API. Sin `SMTP_HOST` la API no arranca |
 | `EMAIL_FROM` | Render, en el grupo `backline-api` | El remitente del correo. Sin ella, el envío falla. Se pone con el #145 |
 | `WEB_URL` | Render, en el grupo `backline-api` | El dominio de la web, para los enlaces del correo. Sin ella apuntan a `http://localhost:3000`. No es secreta. Se pone con el #145 |
 | `WEB_PROXY_SECRET` | Render, en el grupo `backline-api`, y Vercel, en las variables del entorno de producción, con el mismo valor en los dos | Que la API se fíe de la dirección de quien usa la web. Ver «El origen detrás del proxy» |

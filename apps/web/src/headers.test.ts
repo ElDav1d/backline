@@ -1,0 +1,20 @@
+import { expect, it } from 'vitest'
+import nextConfig from '../next.config'
+
+async function headersOf(path: string): Promise<Record<string, string>> {
+  const rules = (await nextConfig.headers?.()) ?? []
+  const matching = rules.filter((rule) => rule.source === path)
+  return Object.fromEntries(
+    matching.flatMap((rule) => rule.headers.map((h) => [h.key, h.value])),
+  )
+}
+
+it('does not send the sign-in address to any other site', async () => {
+  const headers = await headersOf('/sign-in')
+  expect(headers['Referrer-Policy']).toBe('no-referrer')
+})
+
+it('does not let another site frame the sign-in screen', async () => {
+  const headers = await headersOf('/sign-in')
+  expect(headers['Content-Security-Policy']).toBe("frame-ancestors 'none'")
+})

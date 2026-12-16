@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./tokens.css": "./src/tokens/tokens.css"
+    "./tokens.css": "./src/tokens/tokens.css",
+    "./fonts.css": "./src/fonts/fonts.css"
   },
   "scripts": {
     "build:tokens": "node src/tokens/write-css.ts",
