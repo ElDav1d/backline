@@ -50,7 +50,7 @@ Un componente UI no se construye por adelantado: nace en la vista de la primera 
 
 ## Una historia por estado
 
-Vale para los componentes UI que están en `packages/ui`: la historia se escribe al llegar al paquete, no antes. Hay un ejemplo en `packages/ui/src/example/`, que se borra cuando el paquete tenga su primer componente.
+Vale para los componentes UI que están en `packages/ui`: la historia se escribe al llegar al paquete, no antes.
 
 - **El fichero se llama como el identificador de la ficha:** `Button.stories.tsx` para la ficha que dice `` Identificador: `Button`. `` Va junto al componente.
 - **Cada historia se exporta con el nombre que la ficha da a su estado,** en «Estados»: `PrimaryRest`, `PressedFocus`. Cuenta el nombre exportado, no el que se enseña.
