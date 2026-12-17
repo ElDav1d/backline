@@ -1,0 +1,247 @@
+import { navigation, server } from './setupTests'
+import { delay, http, HttpResponse } from 'msw'
+import { expect, it } from 'vitest'
+import { API_BASE } from '@/shared/api/api-base'
+import { render, screen, waitFor } from '@/testing/render'
+import { CreateGigSheetScreen } from '../CreateGigSheetScreen'
+import {
+  clickAddBand,
+  clickCreate,
+  pressEnterIn,
+  typeDay,
+  typeIn,
+  typeTime,
+} from './helpers'
+import { gigSheetMock, linkMock } from './mocks'
+
+function withTheBodySentTo(sent: unknown[]) {
+  server.use(
+    http.post(`${API_BASE}/gig-sheets`, async ({ request }) => {
+      sent.push(await request.json())
+      return HttpResponse.json(gigSheetMock, { status: 201 })
+    }),
+  )
+}
+
+function withCreateFailing() {
+  server.use(
+    http.post(
+      `${API_BASE}/gig-sheets`,
+      () => new HttpResponse(null, { status: 503 }),
+    ),
+  )
+}
+
+function withCreatePending() {
+  server.use(
+    http.post(`${API_BASE}/gig-sheets`, async () => {
+      await delay('infinite')
+      return HttpResponse.json(gigSheetMock, { status: 201 })
+    }),
+  )
+}
+
+it('opens under a title that has the focus', async () => {
+  render(<CreateGigSheetScreen />)
+
+  const title = await screen.findByRole('heading', {
+    level: 1,
+    name: 'Crear la hoja',
+  })
+  await waitFor(() => {
+    expect(title).toHaveFocus()
+  })
+})
+
+it('arrives with two bands to write', async () => {
+  render(<CreateGigSheetScreen />)
+
+  const firstBand = await screen.findByRole('textbox', { name: 'Banda 1' })
+  const secondBand = screen.getByRole('textbox', { name: 'Banda 2' })
+  const thirdBand = screen.queryByRole('textbox', { name: 'Banda 3' })
+  expect(firstBand).toBeInTheDocument()
+  expect(secondBand).toBeInTheDocument()
+  expect(thirdBand).not.toBeInTheDocument()
+})
+
+it.each([
+  'El concierto',
+  'A quién llamar',
+  'Horarios',
+  'Las bandas del cartel',
+])('has the section %s as a group under its title', async (name) => {
+  render(<CreateGigSheetScreen />)
+
+  const section = await screen.findByRole('group', { name })
+  expect(section).toBeInTheDocument()
+})
+
+it('sends what was written and opens the gig sheet by its link', async () => {
+  const sent: unknown[] = []
+  withTheBodySentTo(sent)
+  render(<CreateGigSheetScreen />)
+
+  await typeDay('2026-12-19')
+  await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^dirección$/i, 'Calle Mayor, 12')
+  await typeIn(/^nombre$/i, 'Contact A')
+  await typeIn(/^teléfono$/i, '600000000')
+  await typeTime(/prueba de sonido/i, '17:00')
+  await typeTime(/^concierto$/i, '21:30')
+  await typeIn(/^banda 1$/i, 'Band A')
+  await typeIn(/^banda 2$/i, 'Band B')
+  await clickCreate()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith(`/hojas/${linkMock}`)
+  })
+  expect(sent).toEqual([
+    {
+      gig_date: '2026-12-19',
+      venue: 'Venue A',
+      address: 'Calle Mayor, 12',
+      contact_name: 'Contact A',
+      contact_phone: '600000000',
+      soundcheck_time: '17:00',
+      gig_time: '21:30',
+      end_time: null,
+      bands: ['Band A', 'Band B'],
+    },
+  ])
+})
+
+it('does not send what was left empty', async () => {
+  const sent: unknown[] = []
+  withTheBodySentTo(sent)
+  render(<CreateGigSheetScreen />)
+
+  await typeDay('2026-12-19')
+  await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^banda 1$/i, 'Band A')
+  await clickCreate()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalled()
+  })
+  expect(sent).toMatchObject([{ bands: ['Band A'], address: null }])
+})
+
+it('creates it with the Enter key', async () => {
+  render(<CreateGigSheetScreen />)
+
+  await typeDay('2026-12-19')
+  await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^banda 1$/i, 'Band A')
+  await pressEnterIn(/^sala$/i)
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith(`/hojas/${linkMock}`)
+  })
+})
+
+it('says next to each field what is missing and how to fix it', async () => {
+  render(<CreateGigSheetScreen />)
+
+  await clickCreate()
+
+  const dayField = await screen.findByLabelText(/día del concierto/i)
+  const venueField = screen.getByRole('textbox', { name: /^sala$/i })
+  const bandField = screen.getByRole('textbox', { name: 'Banda 1' })
+  expect(dayField).toBeInvalid()
+  expect(dayField).toHaveAccessibleDescription('Elige el día del concierto.')
+  expect(venueField).toBeInvalid()
+  expect(venueField).toHaveAccessibleDescription(
+    'Escribe el nombre de la sala.',
+  )
+  expect(bandField).toBeInvalid()
+  expect(bandField).toHaveAccessibleDescription('Escribe al menos una banda.')
+})
+
+it('sends nothing while something required is missing', async () => {
+  const sent: unknown[] = []
+  withTheBodySentTo(sent)
+  render(<CreateGigSheetScreen />)
+
+  await typeIn(/^sala$/i, 'Venue A')
+  await clickCreate()
+
+  const dayField = await screen.findByLabelText(/día del concierto/i)
+  await waitFor(() => {
+    expect(dayField).toBeInvalid()
+  })
+  expect(sent).toEqual([])
+  expect(navigation.replace).not.toHaveBeenCalled()
+})
+
+it('moves the focus to the first field with an error and keeps what was written', async () => {
+  render(<CreateGigSheetScreen />)
+
+  await typeIn(/^dirección$/i, 'Calle Mayor, 12')
+  await clickCreate()
+
+  const dayField = await screen.findByLabelText(/día del concierto/i)
+  const addressField = screen.getByRole('textbox', { name: /^dirección$/i })
+  await waitFor(() => {
+    expect(dayField).toHaveFocus()
+  })
+  expect(addressField).toHaveValue('Calle Mayor, 12')
+})
+
+it('does not check anything while it is being written', async () => {
+  render(<CreateGigSheetScreen />)
+
+  await typeIn(/^sala$/i, 'V')
+
+  const venueField = screen.getByRole('textbox', { name: /^sala$/i })
+  expect(venueField).toBeValid()
+})
+
+it('adds a band and moves the focus to it', async () => {
+  render(<CreateGigSheetScreen />)
+
+  await clickAddBand()
+
+  const thirdBand = await screen.findByRole('textbox', { name: 'Banda 3' })
+  await waitFor(() => {
+    expect(thirdBand).toHaveFocus()
+  })
+})
+
+it('says it is creating, and does not let it be pressed again', async () => {
+  withCreatePending()
+  render(<CreateGigSheetScreen />)
+
+  await typeDay('2026-12-19')
+  await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^banda 1$/i, 'Band A')
+  await clickCreate()
+
+  const creatingButton = await screen.findByRole('button', {
+    name: 'Creando…',
+  })
+  expect(creatingButton).toHaveAttribute('aria-disabled', 'true')
+})
+
+it('says it could not create it, with the focus on the notice and what was written still there', async () => {
+  withCreateFailing()
+  render(<CreateGigSheetScreen />)
+
+  await typeDay('2026-12-19')
+  await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^banda 1$/i, 'Band A')
+  await clickCreate()
+
+  const notice = await screen.findByRole('alert')
+  const venueField = screen.getByRole('textbox', { name: /^sala$/i })
+  const createButton = screen.getByRole('button', { name: 'Crear la hoja' })
+  await waitFor(() => {
+    expect(notice).toHaveTextContent(
+      'No se ha podido crear la hoja. Lo escrito sigue aquí: vuelve a intentarlo.',
+    )
+  })
+  await waitFor(() => {
+    expect(notice.parentElement).toHaveFocus()
+  })
+  expect(venueField).toHaveValue('Venue A')
+  expect(createButton).not.toHaveAttribute('aria-disabled', 'true')
+})

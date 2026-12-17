@@ -151,8 +151,26 @@ it('does not say it is slow before the wait has gone on', async () => {
   expect(slowNotice).not.toBeInTheDocument()
 })
 
-it.each([null, 'volver=/hojas/nueva&de=Crear la hoja'])(
-  'has no link back in the email step with %s',
+it('offers to go back to creating the gig sheet when that is what the person was doing', async () => {
+  navigation.searchParams = new URLSearchParams('volver=/hojas/nueva')
+  render(<SignInScreen />)
+
+  const back = await screen.findByRole('link', { name: 'Crear la hoja' })
+  expect(back).toHaveAttribute('href', '/hojas/nueva')
+})
+
+it('goes back to creating the gig sheet without the mark that says the person identified themselves', async () => {
+  navigation.searchParams = new URLSearchParams(
+    'volver=/hojas/nueva?identificado=1',
+  )
+  render(<SignInScreen />)
+
+  const back = await screen.findByRole('link', { name: 'Crear la hoja' })
+  expect(back).toHaveAttribute('href', '/hojas/nueva')
+})
+
+it.each([null, 'volver=/otra/pantalla', 'volver=/hojas/nueva/otra'])(
+  'has no link back in the email step when it does not know what was being done: %s',
   async (query) => {
     navigation.searchParams = new URLSearchParams(query ?? '')
     render(<SignInScreen />)

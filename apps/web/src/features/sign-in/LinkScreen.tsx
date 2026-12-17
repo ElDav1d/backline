@@ -5,7 +5,7 @@ import { useRef, useState } from 'react'
 import { useConfirmLink } from './data/sign-in'
 import { takeWhereToReturn } from './data/where-to-return'
 import { returnPathOf } from './model/sign-in'
-import { useFocusOnMount, useFocusWhen } from './useFocusWhen'
+import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { useSlowWait } from './useSlowWait'
 import { IdentifyLinkView } from './views/IdentifyLinkView'
 

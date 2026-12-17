@@ -1,0 +1,210 @@
+import { useId, type Ref, type RefObject } from 'react'
+import { texts } from '@/shared/texts/es'
+import { Button } from 'ui/button'
+import { DateTime } from '../ui/DateTime'
+import { Notice } from 'ui/notice'
+import { PageBarBottom, PageBarTop } from 'ui/page-bar'
+import { PageHeader } from 'ui/page-header'
+import { TextField } from 'ui/text-field'
+import type { FormProblems, GigSheetForm } from '../model/gig-sheet-form'
+import './gig-sheet-page.css'
+
+// What a field of the form can change.
+type TextFieldName = 'venue' | 'address' | 'contactName' | 'contactPhone'
+type TimeFieldName = 'soundcheckTime' | 'gigTime' | 'endTime'
+
+interface CreateGigSheetViewProps {
+  form: GigSheetForm
+  onFieldChange: (
+    field: TextFieldName | TimeFieldName | 'gigDate',
+    value: string,
+  ) => void
+  onBandChange: (position: number, name: string) => void
+  onAddBand: () => void
+  onCreate: () => void
+  // Which of the required fields is missing, once the person has tried to
+  // create the gig sheet.
+  problems: FormProblems
+  waiting: boolean
+  failed: boolean
+  titleRef: Ref<HTMLHeadingElement>
+  failedRef: Ref<HTMLDivElement>
+  dateRef: Ref<HTMLInputElement>
+  venueRef: Ref<HTMLInputElement>
+  // The field of each band, by position, so that the screen can move the focus
+  // to the first one or to the last one added.
+  bandRefs: RefObject<(HTMLInputElement | null)[]>
+}
+
+interface SectionProps {
+  title: string
+  children: React.ReactNode
+}
+
+// A group of fields under its title.
+function Section({ title, children }: SectionProps) {
+  const titleId = useId()
+  return (
+    <section
+      role="group"
+      aria-labelledby={titleId}
+      className="gig-sheet-section"
+    >
+      <h2 id={titleId} className="gig-sheet-section__title">
+        {title}
+      </h2>
+      {children}
+    </section>
+  )
+}
+
+export function CreateGigSheetView({
+  form,
+  onFieldChange,
+  onBandChange,
+  onAddBand,
+  onCreate,
+  problems,
+  waiting,
+  failed,
+  titleRef,
+  failedRef,
+  dateRef,
+  venueRef,
+  bandRefs,
+}: CreateGigSheetViewProps) {
+  const t = texts.gigSheet.create
+  return (
+    <div className="gig-sheet-screen">
+      <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
+      <PageBarTop title={t.title} titleRef={titleRef} />
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          onCreate()
+        }}
+      >
+        <div className="gig-sheet-body">
+          <div className="gig-sheet-notice" ref={failedRef} tabIndex={-1}>
+            <Notice kind="error">{failed ? t.failed : undefined}</Notice>
+          </div>
+          <Section title={t.gigSection}>
+            <DateTime
+              kind="date"
+              label={t.date}
+              value={form.gigDate}
+              onChange={(value) => {
+                onFieldChange('gigDate', value)
+              }}
+              error={problems.gigDate ? t.dateError : undefined}
+              ref={dateRef}
+            />
+            <TextField
+              label={t.venue}
+              placeholder={t.venueExample}
+              value={form.venue}
+              onChange={(value) => {
+                onFieldChange('venue', value)
+              }}
+              error={problems.venue ? t.venueError : undefined}
+              ref={venueRef}
+            />
+            <TextField
+              label={t.address}
+              autoComplete="street-address"
+              placeholder={t.addressExample}
+              value={form.address}
+              onChange={(value) => {
+                onFieldChange('address', value)
+              }}
+            />
+          </Section>
+          <Section title={t.contactSection}>
+            <TextField
+              label={t.contactName}
+              autoComplete="name"
+              placeholder={t.contactNameExample}
+              value={form.contactName}
+              onChange={(value) => {
+                onFieldChange('contactName', value)
+              }}
+            />
+            <TextField
+              label={t.contactPhone}
+              type="tel"
+              autoComplete="tel"
+              placeholder={t.contactPhoneExample}
+              value={form.contactPhone}
+              onChange={(value) => {
+                onFieldChange('contactPhone', value)
+              }}
+            />
+          </Section>
+          <Section title={t.timesSection}>
+            <p className="gig-sheet-text">{t.timesHelp}</p>
+            <DateTime
+              kind="time"
+              label={t.soundcheck}
+              value={form.soundcheckTime}
+              onChange={(value) => {
+                onFieldChange('soundcheckTime', value)
+              }}
+            />
+            <DateTime
+              kind="time"
+              label={t.gigTime}
+              value={form.gigTime}
+              onChange={(value) => {
+                onFieldChange('gigTime', value)
+              }}
+            />
+            <DateTime
+              kind="time"
+              label={t.end}
+              value={form.endTime}
+              onChange={(value) => {
+                onFieldChange('endTime', value)
+              }}
+            />
+          </Section>
+          <Section title={t.bandsSection}>
+            {form.bands.map((name, position) => (
+              <TextField
+                // A band has no identity but its place in the list.
+                key={position}
+                label={t.band(position + 1)}
+                placeholder={t.bandExamples[position]}
+                value={name}
+                onChange={(value) => {
+                  onBandChange(position, value)
+                }}
+                error={
+                  position === 0 && problems.firstBand ? t.bandError : undefined
+                }
+                ref={(field) => {
+                  bandRefs.current[position] = field
+                }}
+              />
+            ))}
+            <div className="gig-sheet-actions">
+              <Button variant="secondary" onPress={onAddBand}>
+                {t.addBand}
+              </Button>
+            </div>
+          </Section>
+        </div>
+        <PageBarBottom>
+          <Button
+            variant="primary"
+            type="submit"
+            waiting={waiting}
+            waitingLabel={t.creating}
+          >
+            {t.create}
+          </Button>
+        </PageBarBottom>
+      </form>
+    </div>
+  )
+}

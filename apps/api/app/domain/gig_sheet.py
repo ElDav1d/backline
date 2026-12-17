@@ -2,7 +2,7 @@
 each one."""
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, time
 from enum import StrEnum
 
 
@@ -14,6 +14,16 @@ class GigSheet:
     # Whose it is: the address of the one who created it.
     organizer: str
     gig_date: date
+    # The data of the concert. The times are those of the venue's clock. A gig
+    # sheet from before they were asked has none of them, and the rest are
+    # optional.
+    venue: str | None = None
+    address: str | None = None
+    contact_name: str | None = None
+    contact_phone: str | None = None
+    soundcheck_time: time | None = None
+    gig_time: time | None = None
+    end_time: time | None = None
 
 
 @dataclass(frozen=True)
