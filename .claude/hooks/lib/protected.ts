@@ -65,6 +65,11 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: 'apps/web/.prettierignore', what: 'el formato', guard: true },
   { path: 'apps/web/eslint.config.js', what: 'el lint', guard: true },
   { path: 'apps/web/eslint.rules.ts', what: 'el lint', guard: true },
+  // The checks that keep the UI package to what the screens use, and what
+  // writes down how the tests of the web render its components.
+  { path: 'apps/web/ui-package.ts', what: 'las pruebas', guard: true },
+  { path: 'apps/web/check-ui-package.ts', what: 'las pruebas', guard: true },
+  { path: 'apps/web/src/testing/ui-renders.ts', what: 'las pruebas', guard: true },
   { path: 'packages/ui/eslint.config.js', what: 'el lint', guard: true },
   { path: 'packages/ui/stylelint.config.js', what: 'el lint', guard: true },
   { path: 'apps/api/ruff.toml', what: 'el lint', guard: true },

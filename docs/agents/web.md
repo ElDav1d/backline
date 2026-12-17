@@ -85,6 +85,22 @@ Los papeles aparecen cuando hacen falta: una pantalla sin datos no tiene papel d
 - **Solo se usan tokens semánticos.** Ningún color, espacio ni tamaño se escribe a mano: solo en `packages/ui/src/tokens/tokens.css`. En el CSS lo comprueba Stylelint, en la web y en el paquete, con `packages/ui/stylelint.config.js`, que dice también qué pasa sin token.
 - **Navegar es un enlace, nunca un botón.** Ir a una dirección se hace con un enlace. Un botón es para una acción, aunque después de hacerla navegue.
 
+## Lo que vigila la CI en el paquete de componentes UI
+
+`pnpm check:web` lanza las pruebas de la web con su cobertura y, después, `apps/web/check-ui-package.ts`, que mira que `packages/ui` guarde solo lo que usan las pantallas (pregunta 146 del plan). Falla en tres casos, y dice el componente, la línea o la historia:
+
+| Qué falla | Qué mira | Cómo se arregla |
+|---|---|---|
+| Un componente del paquete que no importan dos recorridos | Los `import` del código de `src/features/`, sin sus pruebas ni sus historias. Un componente es cada función con mayúscula que exporta una entrada de `exports` de `packages/ui/package.json` | Si lo usa un solo recorrido, baja al `ui/` de ese recorrido, sin sus pruebas unitarias ni sus historias. Si no lo usa ninguno, se borra |
+| Una rama o una función del paquete que no recorre ninguna prueba de la web | La cobertura del código de `packages/ui/src`, medida con las pruebas de la web. Las del paquete no cuentan | Si una pantalla usa ese estado, falta su prueba de pantalla: se escribe. Si no lo usa ninguna, sobra: se quita del componente, con su historia |
+| Una historia del paquete que ninguna prueba de la web pinta igual | Las propiedades con que las pruebas de la web pintan cada componente, frente a los `args` de la historia y los de su fichero | Igual que la anterior: falta la prueba de pantalla, o la historia y su estado sobran |
+
+- **Una prueba pinta un componente como su historia** si, para cada `arg` de la historia, una propiedad de valores cerrados, como una variante o un sí o no, tiene el mismo valor, y cualquier otra, como un texto o una función, está en las dos o falta en las dos. `null`, `false` y el texto vacío cuentan como que falta. Los textos no tienen que coincidir.
+- **Un estado que no es una propiedad, como el foco o el pulsado,** pasa si alguna prueba pinta el componente con los mismos `args` que su historia.
+- **Los `args` de una historia se escriben como literales.** La comprobación los lee sin ejecutar el fichero, y un valor que no es literal cuenta solo por estar.
+- **Lo que pintan las pruebas lo apunta `src/testing/ui-renders.ts`,** en `coverage/ui-renders/`, y la cobertura queda en `coverage/coverage-final.json`. Para repetir solo esta parte, dentro de `apps/web/`: `pnpm vitest run --coverage && node check-ui-package.ts`.
+- **Las herramientas del paquete quedan fuera de la cobertura:** sus tokens, la comparación de estados y la medida del toque. Lo dice `apps/web/vitest.config.ts`.
+
 ## Los nombres
 
 El código va en inglés, con los nombres de la sección «En el código» de `GLOSSARY.md`. Los textos de la interfaz y las direcciones públicas van en castellano, con las palabras del glosario.
