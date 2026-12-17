@@ -2,7 +2,7 @@
 
 Cómo se escribe una prueba de la API en este repositorio. No hace falta leerla entera: abre la página que toca lo que vas a hacer.
 
-Cada regla lleva su origen. «Decidido» viene del plan (`docs/discovery/05-plan.md`, «Rastro de la entrevista»). «Propuesta» la hizo la sesión que encargó esta guía y David aún no la ha aceptado: se puede quitar.
+Cada regla lleva su origen. «Decidido» viene del plan (`docs/discovery/05-plan-rastro.md`). «Propuesta» la hizo la sesión que encargó esta guía y David aún no la ha aceptado: se puede quitar.
 
 ## Qué cubre
 

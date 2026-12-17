@@ -44,6 +44,7 @@ Lee la que toca tu ticket antes de empezar. Son cortas.
 | Una rama, un commit o una PR | `docs/agents/git.md` |
 | Un hook, la CI, la lista de rutas protegidas o el interruptor | `docs/agents/guards.md` |
 | Un componente UI o una pantalla | `docs/agents/contract-photo.md` |
+| Leer sin cobertura: el service worker, lo guardado o una pantalla que se lee sin señal | `docs/agents/offline.md` |
 | Los permisos, una migración con datos, una página pública o los eventos | `docs/agents/specs.md` |
 
 ## Las reglas que no se rompen

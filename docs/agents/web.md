@@ -107,6 +107,10 @@ En el CSS es igual, con el comentario de Stylelint:
 width: 1px;
 ```
 
+## Leer sin cobertura
+
+Cómo se guarda lo ya abierto para leerlo sin señal, qué está comprobado y qué no, en `docs/agents/offline.md`.
+
 ## Arrancarla
 
 - **`API_URL=http://localhost:8000 pnpm dev`,** dentro de `apps/web/`, con la API escuchando en esa dirección. Sin `API_URL` la web arranca, pero falla cada llamada a `/api/…`.
