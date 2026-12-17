@@ -101,6 +101,8 @@ describe('resuming an agent with the review of its PR', () => {
     assert.equal(session?.env.PATH?.split(':')[0], dirname(process.execPath))
     assert.equal(session?.env.BACKLINE_BACKGROUND, '1')
     assert.equal(option(session, '--permission-mode'), 'bypassPermissions')
+    assert.equal(option(session, '--setting-sources'), 'project')
+    assert.equal(session?.args.includes('--strict-mcp-config'), true)
   })
 
   it('grants the guard configuration only to an environment or skeleton ticket', () => {

@@ -204,6 +204,13 @@ const session = spawnSync(
     'json',
     '--permission-mode',
     'bypassPermissions',
+    // Only the project's configuration and the one MCP server the agents use,
+    // not David's own: they doubled the context before the first turn.
+    '--setting-sources',
+    'project',
+    '--strict-mcp-config',
+    '--mcp-config',
+    join(import.meta.dirname, 'mcp.json'),
   ],
   { cwd: run.worktree, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
 )

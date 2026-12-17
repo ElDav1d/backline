@@ -4,9 +4,18 @@
 // the PR as a comment.
 
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { BOARD } from '../../../.claude/hooks/lib/board.ts'
 import { mainRoot, type Run } from './runs.ts'
 import { config, MOST_CAPABLE } from './session.ts'
@@ -73,6 +82,50 @@ const readOnly = (folder: string) => [
 // rule wins over the allowed ones.
 const DENIED = ['Bash(*--out*)', 'Bash(*--no-index*)', 'Read(~/**)']
 
+// David's expert skills the review may consult, loaded only when it needs
+// them: the folders that BACKLINE_REVIEW_SKILLS lists, separated by `:`. The
+// repository is public, so it names none of them. Without the variable the
+// review runs without experts.
+export function expertSkills(): string[] {
+  return (process.env.BACKLINE_REVIEW_SKILLS ?? '')
+    .split(':')
+    .filter((folder) => folder && existsSync(join(folder, 'SKILL.md')))
+}
+
+// A plugin for this review alone, with a copy of each expert skill. A copy,
+// and out of the home folder, so the review reads it without reading
+// anything else of David's.
+function expertsPlugin(skills: string[]): string {
+  const plugin = realpathSync(mkdtempSync(join(tmpdir(), 'backline-experts-')))
+  mkdirSync(join(plugin, '.claude-plugin'))
+  writeFileSync(
+    join(plugin, '.claude-plugin/plugin.json'),
+    JSON.stringify({ name: 'experts', version: '0.0.0' }),
+  )
+  for (const skill of skills)
+    cpSync(skill, join(plugin, 'skills', basename(skill)), {
+      recursive: true,
+      dereference: true,
+    })
+  return plugin
+}
+
+// The name an expert goes by is the first word of its skill's folder. The
+// comment is public, so it never says it.
+function withoutNames(text: string, skills: string[]): string {
+  const plain = (word: string) =>
+    word
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+  const names = new Set(
+    skills.map((skill) => plain(basename(skill).split('-')[0] ?? '')),
+  )
+  return text.replace(/\p{L}+/gu, (word) =>
+    names.has(plain(word)) ? 'un experto' : word,
+  )
+}
+
 // Steps 1 and 2 of the skill: whom the reviewer is, what it reads, what it
 // looks for and in what order, how it reports, and that each finding is
 // checked in the code.
@@ -81,7 +134,7 @@ function skillSteps(): string {
   return skill.slice(skill.indexOf('## 1.'), skill.indexOf('## 3.')).trim()
 }
 
-export function reviewPrompt(run: Run, pr: number): string {
+export function reviewPrompt(run: Run, pr: number, experts = false): string {
   return `Eres un revisor externo. Revisas la PR #${pr} de \`${BOARD.owner}/${BOARD.repository}\`, de la rama \`${run.branch}\`, que cierra el ticket #${run.ticket}, «${run.title}». No conoces la conversación del agente que la escribió.
 
 Tu encargo son los pasos 1 y 2 de la skill de revisión externa del repositorio, que van abajo. El paso 1 está escrito para quien lanza al revisor, y ese revisor eres tú: no lances un subagente, porque esta sesión ya es el revisor, y es independiente porque no conoce la conversación del agente. haz lo que dice «El encargo dice», y elige tú el lado del que eres experto según lo que toque la PR. El paso 2 también es tuyo: comprueba en el código cada hallazgo antes de contarlo, y el que no se sostenga, dilo como descartado.
@@ -92,7 +145,13 @@ Responde con dos cosas:
 
 - \`report\`: el informe, en Markdown y en castellano, en este orden: el veredicto en una frase, los criterios que están bien, uno a uno, los hallazgos de mayor a menor gravedad, los descartados y las preguntas.
 - \`findings\`: los mismos hallazgos, sin los descartados ni las preguntas, cada uno con su gravedad (${Object.values(SEVERITIES).join(', ')}), su \`fichero:línea\` y lo que pasaría.
-
+${
+  experts
+    ? `
+Tienes skills de expertos, las de \`experts:\`. Invoca la del lado que toca la PR cuando te haga falta su criterio, y sigue solo lo que sirve para revisar: no escribes nada ni lanzas subagentes. En el informe no nombres a ningún experto ni a su skill: el comentario es público.
+`
+    : ''
+}
 ${skillSteps()}
 `
 }
@@ -105,6 +164,8 @@ export function review(run: Run, pr: number): Report | null {
   const root = mainRoot(run.worktree)
   spawnSync('git', ['fetch', '--quiet', 'origin'], { cwd: root })
   const folder = realpathSync(mkdtempSync(join(tmpdir(), 'backline-review-')))
+  const skills = expertSkills()
+  const plugin = skills.length > 0 ? expertsPlugin(skills) : null
   try {
     const added = spawnSync(
       'git',
@@ -112,14 +173,30 @@ export function review(run: Run, pr: number): Report | null {
       { cwd: root, encoding: 'utf8' },
     )
     process.stderr.write(added.stderr ?? '')
-    return added.status === 0 ? reviewIn(folder, run, pr) : null
+    if (added.status !== 0) return null
+    const report = reviewIn(folder, run, pr, plugin)
+    return (
+      report && {
+        report: withoutNames(report.report, skills),
+        findings: report.findings.map((finding) => ({
+          ...finding,
+          what: withoutNames(finding.what, skills),
+        })),
+      }
+    )
   } finally {
     spawnSync('git', ['worktree', 'remove', '--force', folder], { cwd: root })
     rmSync(folder, { recursive: true, force: true })
+    if (plugin) rmSync(plugin, { recursive: true, force: true })
   }
 }
 
-function reviewIn(folder: string, run: Run, pr: number): Report | null {
+function reviewIn(
+  folder: string,
+  run: Run,
+  pr: number,
+  plugin: string | null,
+): Report | null {
   const { model, effort } = MOST_CAPABLE
   // Not a background session: the stop hook would run the checks again.
   const env = { ...process.env }
@@ -129,7 +206,7 @@ function reviewIn(folder: string, run: Run, pr: number): Report | null {
     'claude',
     [
       '-p',
-      reviewPrompt(run, pr),
+      reviewPrompt(run, pr, plugin !== null),
       '--model',
       model,
       '--effort',
@@ -141,12 +218,14 @@ function reviewIn(folder: string, run: Run, pr: number): Report | null {
       '--setting-sources',
       'project',
       '--strict-mcp-config',
+      ...(plugin ? ['--plugin-dir', plugin] : []),
       '--tools',
-      'Read,Grep,Glob,Bash',
+      plugin ? 'Read,Grep,Glob,Bash,Skill' : 'Read,Grep,Glob,Bash',
       '--permission-mode',
       'dontAsk',
       '--allowedTools',
       ...readOnly(folder),
+      ...(plugin ? ['Skill', `Read(/${plugin}/**)`] : []),
       '--disallowedTools',
       ...DENIED,
     ],
@@ -186,7 +265,8 @@ export function toFix(outcome: Outcome | undefined): boolean {
 
 // GitHub takes comments of up to this many characters.
 const COMMENT_LIMIT = 65_536
-const CUT = '\n\n*El informe pasa del límite de GitHub para un comentario y se ha recortado aquí.*'
+const CUT =
+  '\n\n*El informe pasa del límite de GitHub para un comentario y se ha recortado aquí.*'
 
 // The comment that leaves the report in the PR. It is also what a resumed
 // agent reads as its task, so it says what it fixes and what it leaves alone.
