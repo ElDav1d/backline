@@ -1,0 +1,103 @@
+import { navigation, server } from './setupTests'
+import { http, HttpResponse } from 'msw'
+import { expect, it } from 'vitest'
+import { API_BASE } from '@/shared/api/api-base'
+import { cleanup, render, screen, waitFor } from '@/testing/render'
+import { CreateGigSheetScreen } from '../CreateGigSheetScreen'
+import { clickCreate, typeDay, typeIn } from './helpers'
+import { gigSheetMock, linkMock, notSignedInMock } from './mocks'
+
+function withNobodySignedIn() {
+  server.use(
+    http.post(`${API_BASE}/gig-sheets`, () =>
+      HttpResponse.json(notSignedInMock, { status: 401 }),
+    ),
+  )
+}
+
+function withTheBodySentTo(sent: unknown[]) {
+  server.use(
+    http.post(`${API_BASE}/gig-sheets`, async ({ request }) => {
+      sent.push(await request.json())
+      return HttpResponse.json(gigSheetMock, { status: 201 })
+    }),
+  )
+}
+
+// What the person does before being sent to identify themselves.
+async function writeAndCreateWithNobodySignedIn() {
+  withNobodySignedIn()
+  const written = render(<CreateGigSheetScreen />)
+  await typeDay('2026-12-19')
+  await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^dirección$/i, 'Calle Mayor, 12')
+  await typeIn(/^banda 1$/i, 'Band A')
+  await clickCreate()
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalled()
+  })
+  written.unmount()
+  cleanup()
+}
+
+it('sends the person to identify themselves when nobody is signed in, and brings them back here', async () => {
+  withNobodySignedIn()
+  render(<CreateGigSheetScreen />)
+
+  await typeDay('2026-12-19')
+  await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^banda 1$/i, 'Band A')
+  await clickCreate()
+
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledWith(
+      '/sign-in?volver=%2Fhojas%2Fnueva',
+    )
+  })
+})
+
+it('creates the gig sheet with what was written when the person comes back identified', async () => {
+  await writeAndCreateWithNobodySignedIn()
+  const sent: unknown[] = []
+  withTheBodySentTo(sent)
+
+  render(<CreateGigSheetScreen />)
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith(`/hojas/${linkMock}`)
+  })
+  expect(sent).toMatchObject([
+    { venue: 'Venue A', address: 'Calle Mayor, 12', bands: ['Band A'] },
+  ])
+})
+
+it('shows what was written, and sends no more trips to identify, when it still could not be created', async () => {
+  await writeAndCreateWithNobodySignedIn()
+  navigation.push.mockClear()
+
+  render(<CreateGigSheetScreen />)
+
+  const notice = await screen.findByRole('alert')
+  const venueField = screen.getByRole('textbox', { name: /^sala$/i })
+  await waitFor(() => {
+    expect(notice).toHaveTextContent(/no se ha podido crear la hoja/i)
+  })
+  expect(venueField).toHaveValue('Venue A')
+  expect(navigation.push).not.toHaveBeenCalled()
+})
+
+it('does not keep what was written once it has been used', async () => {
+  await writeAndCreateWithNobodySignedIn()
+  const comeBack = render(<CreateGigSheetScreen />)
+  const notice = await screen.findByRole('alert')
+  await waitFor(() => {
+    expect(notice).toHaveTextContent(/no se ha podido crear la hoja/i)
+  })
+  comeBack.unmount()
+  cleanup()
+
+  render(<CreateGigSheetScreen />)
+
+  const venueField = await screen.findByRole('textbox', { name: /^sala$/i })
+  expect(venueField).toHaveValue('')
+})

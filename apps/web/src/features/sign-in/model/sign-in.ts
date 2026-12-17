@@ -29,3 +29,10 @@ export function returnPathOf(requested: string | null): string {
   const path = target.pathname + target.search + target.hash
   return path.startsWith('//') ? '/' : path
 }
+
+// What the person was doing when they had to identify themselves, if the screen
+// knows it by its address. The name is never read from the address: an address
+// that carried it would let any link write in the screen.
+export function whatWasBeingDone(path: string): 'create-sheet' | null {
+  return path === '/hojas/nueva' ? 'create-sheet' : null
+}

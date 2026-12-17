@@ -1,0 +1,101 @@
+/* The column of the gig sheet screens. Under the desktop breakpoint it takes
+   the whole width; from there it is size.column, centred. The breakpoint is
+   written as a number: a media query cannot read a property. */
+.gig-sheet-screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* The form is only the owner of the submit: its body and its bar are laid out
+   by the screen, so that the bar, which sticks to the bottom of the window,
+   always comes after the whole body. */
+.gig-sheet-screen > form {
+  display: contents;
+}
+
+/* The brand goes only on the desktop: under it, the person has a task in
+   hand. */
+.gig-sheet-screen > .page-header {
+  display: none;
+}
+
+.gig-sheet-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-page-gap);
+  padding: var(--space-text-gap) var(--space-page-inline) var(--space-page-gap);
+}
+
+/* The region of the notice is always in the page, empty, and an empty one
+   must not leave a hole. */
+.gig-sheet-body > .gig-sheet-notice:not(:has(.notice)) {
+  display: none;
+}
+
+.gig-sheet-notice:focus {
+  outline: none;
+}
+
+.gig-sheet-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-text-gap);
+}
+
+.gig-sheet-section__title {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-subheading);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--font-leading-heading);
+  word-spacing: var(--font-word-spacing-strong);
+}
+
+.gig-sheet-text {
+  margin: 0;
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-leading-body);
+  word-spacing: var(--font-word-spacing-regular);
+}
+
+.gig-sheet-actions {
+  display: flex;
+  align-items: flex-start;
+}
+
+@media (width >= 1024px) {
+  .gig-sheet-screen > .page-header {
+    display: flex;
+  }
+
+  .gig-sheet-body {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--size-column);
+    margin-inline: auto;
+  }
+}
+
+.gig-sheet-text--strong {
+  font-weight: var(--font-weight-strong);
+  word-spacing: var(--font-word-spacing-strong);
+}
+
+.gig-sheet-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-text-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gig-sheet-body section > .gig-sheet-section__title {
+  margin-block-end: var(--space-text-gap);
+}

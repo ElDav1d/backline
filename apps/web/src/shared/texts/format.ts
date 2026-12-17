@@ -19,3 +19,16 @@ export function pluralCategory(
 ): Intl.LDMLPluralRule {
   return new Intl.PluralRules(locale).select(count)
 }
+
+// «Sábado 19 de diciembre»: the day of the week and the day, in the language.
+export function formatDayOfWeek(date: Date, locale: Locale): string {
+  // Spanish puts a comma after the day of the week, and the photo does not.
+  const written = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
+    .format(date)
+    .replace(',', '')
+  return written.charAt(0).toLocaleUpperCase(locale) + written.slice(1)
+}

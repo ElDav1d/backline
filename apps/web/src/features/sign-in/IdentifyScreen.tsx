@@ -15,8 +15,9 @@ import {
   looksLikeEmail,
   onlyDigits,
   returnPathOf,
+  whatWasBeingDone,
 } from './model/sign-in'
-import { useFocusOnMount, useFocusWhen } from './useFocusWhen'
+import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { useSlowWait } from './useSlowWait'
 import { IdentifyCodeView } from './views/IdentifyCodeView'
 import { IdentifyEmailView } from './views/IdentifyEmailView'
@@ -91,8 +92,14 @@ function EmailStep({
     onSent(address)
   }
 
+  const doing = from === null ? null : whatWasBeingDone(from.path)
   return (
     <IdentifyEmailView
+      back={
+        from === null || doing === null
+          ? null
+          : { href: from.path, name: texts.signIn.backTo.createSheet }
+      }
       email={email}
       onEmailChange={setEmail}
       onSend={() => void send()}
