@@ -165,6 +165,26 @@ Cuando la sesión de un ticket termina con una PR abierta y la CI en verde, el l
 - **Lo que no pasa por la revisión va a David como antes:** una PR con la CI en rojo pasa a En revisión sin revisar, y un ticket con `agent-stuck` se queda en Bloqueado. Pasa también a En revisión, con el informe, la PR cuyo agente no se puede reanudar, por ejemplo porque no hay hueco, y la PR cuyo número no se puede leer. Si no se sabe cómo acaba la CI, porque no termina en una hora o `gh` no responde, la PR lleva un comentario que lo dice y pasa a En revisión sin revisar.
 - **Las esperas se configuran** en `scripts/agents/config.json`: `pollSeconds` entre dos miradas a la CI o al tope, y `reviewMinutes` para la revisión. Las pruebas usan otro fichero, que nombra `BACKLINE_AGENTS_CONFIG`, con esperas cortas.
 
+### La revisión externa en la nube
+
+La misma revisión para toda PR de una rama `ticket/*`, la abra un agente local, uno en la nube o una sesión de primer plano (preguntas 174 a 177 del plan). Es una tarea programada de claude.ai que salta cuando se abre la PR. Lo que hay que dar de alta para crearla está en `scripts/agents/cloud-tasks.md`.
+
+- **Solo revisa y comenta.** Lo que pide lo arregla quien escribió la PR, que tiene su conversación: el agente de fondo, reanudado por el lanzador, o la sesión de primer plano.
+- **Sustituye a la revisión del lanzador local,** que pasará a esperar la de la nube y reanudar al agente con ella cuando la tarea funcione sobre una PR de verdad. Hasta entonces, con la tarea encendida no se lanza ningún agente local: su PR tendría dos revisiones.
+- **Solo la arranca una PR de la cuenta de David** contra `main`, desde una rama `ticket/`. Lo filtra la tarea.
+- **La sesión de la tarea solo lanza una orden,** desde una copia de `main`: `node scripts/agents/cloud.ts <PR>`. Del contexto de GitHub solo toma el número de la PR. La revisión la hace una sesión anidada con solo la configuración del proyecto, porque toda sesión en la nube de la cuenta de David lleva cargadas sus skills, y la anidada no las ve.
+- **`cloud.ts` vuelve a comprobar la PR** y no revisa:
+  - una PR que no va contra `main`;
+  - la de una rama de otro repositorio;
+  - una PR que ya tiene su revisión externa;
+  - una PR con la CI en rojo.
+- **Espera a la CI** hasta que termina el check `ci`, el que pide la regla de `main`. Revisa el commit cuya CI ha pasado: si la PR cambia mientras espera, vuelve a esperar. Si no se sabe cómo acaba la CI, lo comenta en la PR.
+- **Revisa como la revisión local:** los mismos pasos, permisos de solo lectura, gravedades y expertos. En la nube `gh` solo llega a la API REST, y `gh pr view` no va por ella. Por eso `cloud.ts` lee antes la PR y su ticket, los deja en la copia de `main` de la revisión, y la revisión no tiene `gh`.
+- **Deja el informe como una review de la PR,** de tipo comentario, sobre el commit que revisó. Al final lleva una marca, que GitHub no enseña, con cuántos hallazgos hay de cada gravedad. Con ella se reconoce que la PR ya está revisada, si la marca es de la cuenta de David: cualquiera puede publicar una review en un repositorio público.
+- **Las variables de los expertos van solo en esta tarea,** nunca en el entorno que comparten los agentes en la nube: llevan las palabras que no pueden salir en público.
+- **Qué cuesta cada PR de ticket:** la sesión de la tarea, con Haiku, que espera, y una revisión con Opus y esfuerzo alto. Se mide con la primera PR de verdad.
+- **Se apaga desactivando la tarea** en https://claude.ai/code/routines. Se vuelve a crear con `scripts/agents/cloud-tasks.md`.
+
 ### Reanudar un agente
 
 `pnpm agents:resume <número>`. Lo usa la sesión de primer plano cuando David pide cambios al revisar la PR de un ticket, y el lanzador cuando la revisión externa encuentra algo que arreglar. Una sesión de fondo no se reanuda a mano: sin las variables del lanzador correría como una de primer plano.
