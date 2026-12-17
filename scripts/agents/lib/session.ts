@@ -13,6 +13,8 @@ interface Config {
   pollSeconds: number
   // How long the external review may last.
   reviewMinutes: number
+  // How long the round of fixes in the cloud may last.
+  fixMinutes: number
 }
 
 // `scripts/agents/config.json`, or the file BACKLINE_AGENTS_CONFIG names,

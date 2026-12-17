@@ -1,5 +1,6 @@
 {
   "maxSessions": 2,
   "pollSeconds": 30,
-  "reviewMinutes": 30
+  "reviewMinutes": 30,
+  "fixMinutes": 60
 }

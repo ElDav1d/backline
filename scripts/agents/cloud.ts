@@ -1,12 +1,14 @@
 // The external review in the cloud, and its round of fixes (questions 174 and
-// 175 of the plan). Each of the two cloud tasks runs one of these from a copy
-// of `main`, with the number of the PR that fired it:
+// 175 of the plan). A cloud task runs it from a copy of `main` when a PR of a
+// ticket is opened, with the PR's number:
 //
-//   node scripts/agents/cloud.ts review <pr>   when a PR is opened
-//   node scripts/agents/cloud.ts fix <pr>      when a review is submitted
+//   node scripts/agents/cloud.ts <pr>
 //
-// In the cloud gh only reaches GitHub's REST API, so everything here goes
-// through `gh api`, and the board is out of reach.
+// It waits for the CI, reviews, leaves the report as a review of the PR and,
+// when the review finds something to fix, starts one round of fixes. All in
+// the one task: a task fired by reviews would fire with anyone's, and that
+// event takes no filter. In the cloud gh only reaches GitHub's REST API, so
+// everything here goes through `gh api`, and the board is out of reach.
 
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
@@ -38,14 +40,12 @@ interface Issue {
 }
 
 interface Review {
-  id: number
   body: string
   user: { login: string } | null
-  commit_id: string
-  submitted_at?: string | null
 }
 
 interface CheckRun {
+  name: string
   status: string
   conclusion: string | null
 }
@@ -53,28 +53,21 @@ interface CheckRun {
 const REPOSITORY = `${BOARD.owner}/${BOARD.repository}`
 const CI_POLLS = 120
 const PASSED = ['success', 'skipped', 'neutral']
+// The check the rule of `main` asks for. The others may not exist yet when
+// the first ones end, so the CI is not over until this one is.
+const REQUIRED_CHECK = 'ci'
+// How often the review starts again when the PR moves while it waits.
+const ATTEMPTS = 3
 
-// What marks the review as the external one, with what it found. GitHub does
-// not show it. The round of fixes trusts only a review with this mark, from
-// David's account: anyone can review a PR of a public repository.
+// What marks the review as the external one, with what it found, at the end
+// of its text. GitHub does not show it.
 const MARK = 'backline:external-review'
 const MARKED = new RegExp(
-  `<!-- ${MARK} blocking=(\\d+) must-fix=(\\d+) details=(\\d+) -->`,
+  `<!-- ${MARK} blocking=(\\d+) must-fix=(\\d+) details=(\\d+) -->\\s*$`,
 )
 
 function mark({ blocking, mustFix, details }: Findings): string {
   return `\n<!-- ${MARK} blocking=${blocking} must-fix=${mustFix} details=${details} -->\n`
-}
-
-function marked(body: string): Findings | null {
-  const found = body.match(MARKED)
-  return (
-    found && {
-      blocking: Number(found[1]),
-      mustFix: Number(found[2]),
-      details: Number(found[3]),
-    }
-  )
 }
 
 function say(text: string): void {
@@ -95,10 +88,14 @@ function api<T>(path: string, ...options: string[]): T | null {
   }
 }
 
-function git(...args: string[]): boolean {
+function commentOn(pr: number, text: string): void {
+  api(`repos/${REPOSITORY}/issues/${pr}/comments`, '-f', `body=${text}`)
+}
+
+function git(...args: string[]): { ok: boolean; stdout: string } {
   const result = spawnSync('git', args, { encoding: 'utf8' })
   process.stderr.write(result.stderr ?? '')
-  return result.status === 0
+  return { ok: result.status === 0, stdout: (result.stdout ?? '').trim() }
 }
 
 // The PR and its ticket, when it is one this flow looks after: open, against
@@ -118,14 +115,15 @@ function ticketPullRequest(
   return ours ? { pr, ticket } : null
 }
 
-function reviewsOf(pr: number): Review[] {
-  return (
+// Whether the PR already has its external review: a marked one from David's
+// account. Anyone can review a PR of a public repository.
+function reviewed(pr: number): boolean {
+  const reviews =
     api<Review[]>(`repos/${REPOSITORY}/pulls/${pr}/reviews?per_page=100`) ?? []
+  return reviews.some(
+    (earlier) =>
+      earlier.user?.login === BOARD.owner && MARKED.test(earlier.body),
   )
-}
-
-function external(review: Review): Findings | null {
-  return review.user?.login === BOARD.owner ? marked(review.body) : null
 }
 
 // Whether the checks of the commit pass, waiting while they run: «unknown»
@@ -136,8 +134,7 @@ function ciPassed(sha: string): boolean | 'unknown' {
       `repos/${REPOSITORY}/commits/${sha}/check-runs?per_page=100`,
     )?.check_runs
     if (
-      runs &&
-      runs.length > 0 &&
+      runs?.some((run) => run.name === REQUIRED_CHECK) &&
       runs.every((run) => run.status === 'completed')
     )
       return runs.every((run) => PASSED.includes(run.conclusion ?? ''))
@@ -146,78 +143,108 @@ function ciPassed(sha: string): boolean | 'unknown' {
   return 'unknown'
 }
 
-// Brings `main` and the branch, which the review reads as `origin/…`.
-function fetch(branch: string): boolean {
-  return git(
+// Brings `main` and the branch, which the review reads as `origin/…`, with
+// all their history: `git diff main...branch` needs the commit they share.
+// Gives the commit the branch is at.
+function fetch(branch: string): string | null {
+  const shallow = git('rev-parse', '--is-shallow-repository').stdout === 'true'
+  const fetched = git(
     'fetch',
     '--quiet',
+    ...(shallow ? ['--unshallow'] : []),
     'origin',
     '+refs/heads/main:refs/remotes/origin/main',
     `+refs/heads/${branch}:refs/remotes/origin/${branch}`,
   )
+  return fetched.ok ? git('rev-parse', `origin/${branch}`).stdout : null
 }
 
-function reviewPullRequest(number: number): void {
-  const found = ticketPullRequest(number)
-  if (!found)
-    return say(
-      `La PR #${number} no es de una rama de ticket abierta contra main: no se revisa.`,
+interface Reviewed {
+  pr: PullRequest
+  ticket: number
+  issue: Issue
+  body: string
+  findings: Findings
+}
+
+// Reviews the commit whose CI passed. If the PR moves while the review waits
+// for the CI, it waits for the new commit's.
+function reviewPullRequest(number: number): Reviewed | null {
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    const found = ticketPullRequest(number)
+    if (!found) {
+      say(
+        `La PR #${number} no es de una rama de ticket abierta contra main: no se revisa.`,
+      )
+      return null
+    }
+    const { pr, ticket } = found
+    if (reviewed(number)) {
+      say(
+        `La PR #${number} ya tiene su revisión externa: no se revisa otra vez.`,
+      )
+      return null
+    }
+    const ci = ciPassed(pr.head.sha)
+    if (ci === false) {
+      say(`La CI de la PR #${number} está en rojo: pasa a David sin revisión.`)
+      return null
+    }
+    if (ci === 'unknown') {
+      commentOn(
+        number,
+        'No se sabe cómo acaba la CI de esta PR: no terminó a tiempo o `gh` no respondió. La PR pasa a David sin la revisión externa.',
+      )
+      say(`No se sabe cómo acaba la CI de la PR #${number}: no se revisa.`)
+      return null
+    }
+    const issue = api<Issue>(`repos/${REPOSITORY}/issues/${ticket}`)
+    const head = fetch(pr.head.ref)
+    if (!issue || !head) {
+      say(
+        `No se ha podido leer la rama o el ticket de la PR #${number}: no se revisa.`,
+      )
+      return null
+    }
+    if (head !== pr.head.sha) continue
+    const report = review(
+      {
+        ticket,
+        title: issue.title,
+        branch: pr.head.ref,
+        worktree: process.cwd(),
+      },
+      number,
+      { pr, ticket: issue },
     )
-  const { pr, ticket } = found
-  if (reviewsOf(number).some((earlier) => external(earlier)))
-    return say(
-      `La PR #${number} ya tiene su revisión externa: no se revisa otra vez.`,
-    )
-  const ci = ciPassed(pr.head.sha)
-  if (ci === false)
-    return say(
-      `La CI de la PR #${number} está en rojo: pasa a David sin revisión.`,
-    )
-  if (ci === 'unknown') {
-    api(
-      `repos/${REPOSITORY}/issues/${number}/comments`,
+    const findings = report
+      ? count(report)
+      : { blocking: 0, mustFix: 0, details: 0 }
+    const body = comment(report, mark(findings))
+    const posted = api<{ id: number }>(
+      `repos/${REPOSITORY}/pulls/${number}/reviews`,
+      '-X',
+      'POST',
       '-f',
-      'body=No se sabe cómo acaba la CI de esta PR: no terminó a tiempo o `gh` no respondió. La PR pasa a David sin la revisión externa.',
+      'event=COMMENT',
+      '-f',
+      `commit_id=${pr.head.sha}`,
+      '-f',
+      `body=${body}`,
     )
-    return say(`No se sabe cómo acaba la CI de la PR #${number}: no se revisa.`)
+    if (!posted) {
+      process.stderr.write(
+        `GitHub no ha aceptado la review. El informe:\n${body}\n`,
+      )
+      process.exit(1)
+    }
+    say(`Review ${posted.id} publicada en la PR #${number}.`)
+    return { pr, ticket, issue, body, findings }
   }
-  const issue = api<Issue>(`repos/${REPOSITORY}/issues/${ticket}`)
-  if (!fetch(pr.head.ref) || !issue)
-    return say(
-      `No se ha podido leer la rama o el ticket de la PR #${number}: no se revisa.`,
-    )
-  const report = review(
-    {
-      ticket,
-      title: issue.title,
-      branch: pr.head.ref,
-      worktree: process.cwd(),
-    },
-    number,
-    { pr, ticket: issue },
+  say(
+    `La PR #${number} ha cambiado ${ATTEMPTS} veces mientras se esperaba a su CI: no se revisa.`,
   )
-  const findings = report
-    ? count(report)
-    : { blocking: 0, mustFix: 0, details: 0 }
-  const body = comment(report, mark(findings))
-  const posted = api<{ id: number }>(
-    `repos/${REPOSITORY}/pulls/${number}/reviews`,
-    '-X',
-    'POST',
-    '-f',
-    'event=COMMENT',
-    '-f',
-    `commit_id=${pr.head.sha}`,
-    '-f',
-    `body=${body}`,
-  )
-  if (!posted) {
-    process.stderr.write(
-      `GitHub no ha aceptado la review. El informe:\n${body}\n`,
-    )
-    process.exit(1)
-  }
-  say(`Review ${posted.id} publicada en la PR #${number}.`)
+  return null
 }
 
 function fixTask(
@@ -237,63 +264,45 @@ ${report}
 ${CLOSING}`
 }
 
-// One round, and only for the external review: the PR's last review is it,
-// from David's account, on the commit the PR still has, and with something to
-// fix. A review by anyone else, or after a push, starts nothing.
-function fixPullRequest(number: number): void {
-  const found = ticketPullRequest(number)
-  if (!found)
-    return say(
-      `La PR #${number} no es de una rama de ticket abierta contra main: no se arregla.`,
-    )
-  const { pr, ticket } = found
-  const last = reviewsOf(number)
-    .filter((review) => review.submitted_at)
-    .sort((a, b) => (a.submitted_at ?? '').localeCompare(b.submitted_at ?? ''))
-    .at(-1)
-  const findings = last && external(last)
-  if (!last || !findings)
-    return say(
-      `La última review de la PR #${number} no es la revisión externa: no se arregla.`,
-    )
-  if (last.commit_id !== pr.head.sha)
-    return say(
-      `La PR #${number} ha cambiado desde su revisión externa: ya tuvo su vuelta.`,
-    )
-  if (!toFix(findings))
-    return say(
-      `La revisión externa de la PR #${number} no deja nada que arreglar.`,
-    )
-  const issue = api<Issue>(`repos/${REPOSITORY}/issues/${ticket}`)
-  if (!fetch(pr.head.ref) || !issue)
-    return say(
-      `No se ha podido leer la rama o el ticket de la PR #${number}: no se arregla.`,
-    )
+// One round of fixes, by a new background agent on the PR's branch, only if
+// nobody has pushed since the review. A round that pushes nothing says so in
+// the PR: in the cloud there is no board to show it.
+function fix({ pr, ticket, issue, body }: Reviewed): void {
+  const now = api<PullRequest>(`repos/${REPOSITORY}/pulls/${pr.number}`)
+  if (now?.head.sha !== pr.head.sha) {
+    say(`La PR #${pr.number} ha cambiado desde su revisión: no se arregla.`)
+    return
+  }
   const kind = issue.body
     ?.match(/\*\*Modelo de partida:\*\*\s*(.+)/)?.[1]
     ?.trim()
   const { model, effort } = MODELS[kind ?? ''] ?? MOST_CAPABLE
+  // Never with the grant to write the guard configuration: an environment or
+  // skeleton ticket stays on David's machine (question 130 of the plan).
+  const env = environmentFor(issue.title)
+  delete env.BACKLINE_GUARDS
   const folder = realpathSync(mkdtempSync(join(tmpdir(), 'backline-fix-')))
   try {
-    if (
-      !git(
-        'worktree',
-        'add',
-        '--quiet',
-        '-B',
-        pr.head.ref,
-        folder,
-        `origin/${pr.head.ref}`,
-      )
+    const added = git(
+      'worktree',
+      'add',
+      '--quiet',
+      '-B',
+      pr.head.ref,
+      folder,
+      `origin/${pr.head.ref}`,
     )
-      return say(
-        `No se ha podido sacar la rama de la PR #${number}: no se arregla.`,
+    if (!added.ok) {
+      say(
+        `No se ha podido sacar la rama de la PR #${pr.number}: no se arregla.`,
       )
+      return
+    }
     const session = spawnSync(
       'claude',
       [
         '-p',
-        fixTask(pr, ticket, issue.title, last.body.replace(MARKED, '').trim()),
+        fixTask(pr, ticket, issue.title, body.replace(MARKED, '').trim()),
         '--model',
         model,
         '--effort',
@@ -308,9 +317,11 @@ function fixPullRequest(number: number): void {
       ],
       {
         cwd: folder,
-        env: environmentFor(issue.title),
+        env,
         encoding: 'utf8',
         maxBuffer: 64 * 1024 * 1024,
+        // Past its time it is stopped, as the review is.
+        timeout: config().fixMinutes * 60_000,
       },
     )
     process.stderr.write(session.stderr ?? '')
@@ -319,19 +330,20 @@ function fixPullRequest(number: number): void {
     git('worktree', 'remove', '--force', folder)
     rmSync(folder, { recursive: true, force: true })
   }
+  const after = api<PullRequest>(`repos/${REPOSITORY}/pulls/${pr.number}`)
+  if (after?.head.sha === pr.head.sha) {
+    commentOn(
+      pr.number,
+      'La vuelta de arreglos de la revisión externa no ha empujado nada: lo que pide la revisión sigue sin arreglar. La PR pasa a David.',
+    )
+    say(`La vuelta de arreglos de la PR #${pr.number} no ha empujado nada.`)
+  }
 }
 
-const [action = '', argument = ''] = process.argv.slice(2)
-const number = Number(argument)
-if (
-  !['review', 'fix'].includes(action) ||
-  !Number.isInteger(number) ||
-  number <= 0
-) {
-  process.stderr.write(
-    'Uso: node scripts/agents/cloud.ts review|fix <número de la PR>\n',
-  )
+const number = Number(process.argv[2])
+if (!Number.isInteger(number) || number <= 0) {
+  process.stderr.write('Uso: node scripts/agents/cloud.ts <número de la PR>\n')
   process.exit(1)
 }
-if (action === 'review') reviewPullRequest(number)
-else fixPullRequest(number)
+const done = reviewPullRequest(number)
+if (done && toFix(done.findings)) fix(done)
