@@ -72,9 +72,15 @@ export function refuseWithoutRoom(root: string, action: string): void {
     )
 }
 
+// How the task of every round of fixes ends.
+export const CLOSING = `Con las comprobaciones en verde, haz commit y empuja a la misma rama. No abras otra PR.
+
+Si lo pedido contradice un ADR, una guía o una especificación, no eliges tú: lo comentas en el ticket y le pones la etiqueta \`agent-stuck\`.
+`
+
 // The session runs with Node 24 first in the PATH, marked as background and,
 // only for an environment or skeleton ticket, with the grant.
-function environmentFor(title: string): NodeJS.ProcessEnv {
+export function environmentFor(title: string): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     PATH: `${dirname(process.execPath)}${delimiter}${process.env.PATH ?? ''}`,

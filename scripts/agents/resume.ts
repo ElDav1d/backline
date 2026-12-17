@@ -8,6 +8,7 @@ import { existsSync } from 'node:fs'
 import { sessionState } from '../../.claude/hooks/lib/input.ts'
 import { allRuns, mainRoot, type Run } from './lib/runs.ts'
 import {
+  CLOSING,
   refuse,
   refuseWithoutRoom,
   run,
@@ -37,11 +38,6 @@ function openPullRequest(branch: string, cwd: string): PullRequest {
     refuse(`La rama \`${branch}\` no tiene una PR abierta: no se reanuda.`)
   return pr
 }
-
-const CLOSING = `Con las comprobaciones en verde, haz commit y empuja a la misma rama. No abras otra PR.
-
-Si lo pedido contradice un ADR, una guía o una especificación, no eliges tú: lo comentas en el ticket y le pones la etiqueta \`agent-stuck\`.
-`
 
 function prompt(previous: Run, pr: number, lastCommit: string): string {
   return `David ha revisado la PR #${pr} del ticket #${previous.ticket}, «${previous.title}». Sigues siendo un agente de fondo, en la misma copia de trabajo y en la rama \`${previous.branch}\`.
