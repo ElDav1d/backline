@@ -167,40 +167,22 @@ Cuando la sesión de un ticket termina con una PR abierta y la CI en verde, el l
 
 ### La revisión externa en la nube
 
-La misma revisión, con su vuelta de arreglos, para toda PR de una rama `ticket/*`, la abra un agente local, uno en la nube o una sesión de primer plano (preguntas 174, 175 y 176 del plan). Es una tarea programada de claude.ai que salta cuando se abre la PR. Lo que hay que dar de alta para crearla está en `scripts/agents/cloud-tasks.md`.
+La misma revisión para toda PR de una rama `ticket/*`, la abra un agente local, uno en la nube o una sesión de primer plano (preguntas 174 a 177 del plan). Es una tarea programada de claude.ai que salta cuando se abre la PR. Lo que hay que dar de alta para crearla está en `scripts/agents/cloud-tasks.md`.
 
-- **Sustituye a la revisión del lanzador local,** que se apaga en un solo cambio el mismo día que la tarea funciona sobre una PR de verdad. Hasta entonces, con la tarea encendida no se lanza ningún agente local: su PR tendría dos revisiones.
-- **Solo la arranca una PR de la cuenta de David** contra `main`, desde una rama `ticket/`. Lo filtra la tarea, así que una PR de otra persona no la despierta.
-- **La sesión de la tarea solo lanza una orden,** desde una copia de `main`: `node scripts/agents/cloud.ts <PR>`. Del contexto de GitHub solo toma el número de la PR. El trabajo lo hacen sesiones anidadas con solo la configuración del proyecto, porque toda sesión en la nube de la cuenta de David lleva cargadas sus skills, y la anidada no las ve.
-- **`cloud.ts` vuelve a comprobar la PR** antes de nada. No revisa:
+- **Solo revisa y comenta.** Lo que pide lo arregla quien escribió la PR, que tiene su conversación: el agente de fondo, reanudado por el lanzador, o la sesión de primer plano.
+- **Sustituye a la revisión del lanzador local,** que pasará a esperar la de la nube y reanudar al agente con ella cuando la tarea funcione sobre una PR de verdad. Hasta entonces, con la tarea encendida no se lanza ningún agente local: su PR tendría dos revisiones.
+- **Solo la arranca una PR de la cuenta de David** contra `main`, desde una rama `ticket/`. Lo filtra la tarea.
+- **La sesión de la tarea solo lanza una orden,** desde una copia de `main`: `node scripts/agents/cloud.ts <PR>`. Del contexto de GitHub solo toma el número de la PR. La revisión la hace una sesión anidada con solo la configuración del proyecto, porque toda sesión en la nube de la cuenta de David lleva cargadas sus skills, y la anidada no las ve.
+- **`cloud.ts` vuelve a comprobar la PR** y no revisa:
   - una PR que no va contra `main`;
-  - la de una rama de otro repositorio, aunque se llame `ticket/…`;
+  - la de una rama de otro repositorio;
   - una PR que ya tiene su revisión externa;
   - una PR con la CI en rojo.
-
-  Si no se sabe cómo acaba la CI, lo comenta en la PR.
-- **Espera a la CI** hasta que termina el check `ci`, el que pide la regla de `main`, y todos los demás.
-- **Revisa el commit cuya CI ha pasado.** Si la PR cambia mientras espera, espera a la CI del commit nuevo, hasta tres veces.
-- **Revisa como la revisión local:** los mismos pasos, permisos de solo lectura, gravedades y expertos. En la nube `gh` solo llega a la API REST, y `gh pr view` no va por ella. Por eso `cloud.ts` lee antes el título y la descripción de la PR y su ticket, los deja en la copia de `main` de la revisión, y la revisión no tiene `gh`.
-- **Deja el informe como una review de la PR,** de tipo comentario, sobre el commit que revisó. Al final lleva una marca, que GitHub no enseña, con cuántos hallazgos hay de cada gravedad. Con ella `cloud.ts` reconoce una PR ya revisada, si la marca es de la cuenta de David: cualquiera puede publicar una review en un repositorio público.
-- **Si hay hallazgos bloqueantes o que hay que arreglar, arranca una vuelta de arreglos** en la misma tarea, si nadie ha empujado desde la revisión. No la dispara la review: ese evento salta con la de cualquiera y no admite filtros. Por eso hay una sola vuelta.
-- **El arreglo es un agente de fondo nuevo,** no el que hizo la PR, y no tiene su conversación. Corre en una copia de trabajo de la rama, con:
-  - el modelo del tipo del ticket;
-  - `bypassPermissions`;
-  - solo la configuración del proyecto y sin servidores MCP;
-  - el tiempo máximo `fixMinutes` de `scripts/agents/config.json`.
-
-  Su encargo es la review, sin la marca, y nada más.
-- **El arreglo nunca lleva el permiso de las salvaguardas,** tampoco en un ticket «Entorno:» o «Esqueleto:»: esos se quedan en la máquina de David (pregunta 130 del plan).
-- **Si la vuelta no empuja nada, lo comenta en la PR.**
-- **No mueve la tarjeta del tablero,** que en la nube no se alcanza.
-- **No escribe en el registro de `.claude/runs/`,** que está en el Mac de David, así que `pnpm agents:summary` no ve sus hallazgos.
-- **Qué cuesta cada PR de ticket:** la sesión de la tarea, con Haiku, que espera, y una revisión con Opus y esfuerzo alto. Si hay algo que arreglar, una sesión más, con el modelo del ticket. El coste de una PR se mide con la primera de verdad.
-- **Sin comprobar hasta la primera PR de verdad:**
-  - que el arreglo pueda empujar desde la nube;
-  - que el freno al terminar lo pare en una sesión anidada;
-  - que la sesión de la tarea espere a una orden de horas;
-  - que las PR que abre un agente en la nube salgan de la cuenta de David.
+- **Espera a la CI** hasta que termina el check `ci`, el que pide la regla de `main`. Revisa el commit cuya CI ha pasado: si la PR cambia mientras espera, vuelve a esperar. Si no se sabe cómo acaba la CI, lo comenta en la PR.
+- **Revisa como la revisión local:** los mismos pasos, permisos de solo lectura, gravedades y expertos. En la nube `gh` solo llega a la API REST, y `gh pr view` no va por ella. Por eso `cloud.ts` lee antes la PR y su ticket, los deja en la copia de `main` de la revisión, y la revisión no tiene `gh`.
+- **Deja el informe como una review de la PR,** de tipo comentario, sobre el commit que revisó. Al final lleva una marca, que GitHub no enseña, con cuántos hallazgos hay de cada gravedad. Con ella se reconoce que la PR ya está revisada, si la marca es de la cuenta de David: cualquiera puede publicar una review en un repositorio público.
+- **Las variables de los expertos van solo en esta tarea,** nunca en el entorno que comparten los agentes en la nube: llevan las palabras que no pueden salir en público.
+- **Qué cuesta cada PR de ticket:** la sesión de la tarea, con Haiku, que espera, y una revisión con Opus y esfuerzo alto. Se mide con la primera PR de verdad.
 - **Se apaga desactivando la tarea** en https://claude.ai/code/routines. Se vuelve a crear con `scripts/agents/cloud-tasks.md`.
 
 ### Reanudar un agente

@@ -23,9 +23,7 @@ const TO_FIX: Review = {
 
 // Stand-ins for gh and claude. gh answers the REST paths the cloud uses from
 // the fixtures and writes down every call; a POST answers an id. claude writes
-// down how it was called, what the review found in its folder and the branch
-// it ran on. The review answers what the test gives it; with FIX_PUSHES, the
-// round of fixes moves the PR to another commit.
+// down how it was called and what the review found in its folder. The review answers what the test gives it.
 const GH = `const fs = require('node:fs')
 const args = process.argv.slice(2)
 fs.appendFileSync(process.env.GH_CALLS, JSON.stringify(args) + '\\n')
@@ -37,46 +35,30 @@ else if (/\\/reviews$/.test(path)) console.log(fixture('reviews.json'))
 else if (/\\/check-runs$/.test(path)) console.log(fixture('checks.json'))
 else if (/\\/issues\\/\\d+$/.test(path)) console.log(fixture('ticket.json'))`
 const CLAUDE = `const fs = require('node:fs')
-const { execFileSync } = require('node:child_process')
 const reviewing = process.argv.includes('--json-schema')
 const read = (file) => { try { return fs.readFileSync(file, 'utf8') } catch { return null } }
 fs.appendFileSync(process.env.CLAUDE_CALLS, JSON.stringify({
   args: process.argv.slice(2),
   cwd: process.cwd(),
-  background: process.env.BACKLINE_BACKGROUND,
-  guards: process.env.BACKLINE_GUARDS,
-  branch: execFileSync('git', ['branch', '--show-current'], { encoding: 'utf8' }).trim(),
   fetchedPr: read('.review/pr.md'),
   fetchedTicket: read('.review/ticket.md'),
 }) + '\\n')
-if (!reviewing && process.env.FIX_PUSHES) {
-  const file = process.env.FIXTURES + '/pr.json'
-  const pr = JSON.parse(fs.readFileSync(file, 'utf8'))
-  fs.writeFileSync(file, JSON.stringify({ ...pr, head: { ...pr.head, sha: 'pushed' } }))
-}
 const review = JSON.parse(fs.readFileSync(process.env.FIXTURES + '/review.json', 'utf8'))
 console.log(JSON.stringify({ type: 'result', ...(reviewing && review && { structured_output: review }) }))`
 
 interface Call {
   args: string[]
   cwd: string
-  background?: string
-  guards?: string
-  branch: string
   fetchedPr: string | null
   fetchedTicket: string | null
 }
 
-function setup(
-  fixtures: {
-    pr?: object
-    reviews?: object[]
-    checks?: string[]
-    review?: Review | null
-    ticket?: object
-  },
-  variables: Record<string, string> = {},
-) {
+function setup(fixtures: {
+  pr?: object
+  reviews?: object[]
+  checks?: string[]
+  review?: Review | null
+}) {
   const root = workingCopy()
   git(root, 'push', '--quiet', 'origin', BRANCH)
   const head = git(root, 'rev-parse', BRANCH)
@@ -112,11 +94,7 @@ function setup(
   write(
     files,
     'ticket.json',
-    JSON.stringify({
-      title: READY.title,
-      body: READY.body,
-      ...fixtures.ticket,
-    }),
+    JSON.stringify({ title: READY.title, body: READY.body }),
   )
   write(
     files,
@@ -132,7 +110,6 @@ function setup(
       maxSessions: 2,
       pollSeconds: 0,
       reviewMinutes: 1,
-      fixMinutes: 1,
     }),
   )
   const env = {
@@ -142,7 +119,6 @@ function setup(
     GH_CALLS: join(base, 'gh-calls'),
     CLAUDE_CALLS: join(base, 'claude-calls'),
     BACKLINE_AGENTS_CONFIG: join(base, 'config.json'),
-    ...variables,
   }
   const json = (file: string) => readLines(file).map((line) => JSON.parse(line))
   const calls = () => json(join(base, 'gh-calls')) as string[][]
@@ -161,10 +137,9 @@ function setup(
         output: `${result.stdout}${result.stderr}`,
       }
     },
+    sessions,
     reviews: () =>
       sessions().filter((session) => session.args.includes('--json-schema')),
-    fixes: () =>
-      sessions().filter((session) => !session.args.includes('--json-schema')),
     posted: () => calls().filter((call) => call.includes('POST')),
     comments: () =>
       calls()
@@ -211,13 +186,20 @@ describe('the external review in the cloud', () => {
     assert.ok(body.trimEnd().endsWith(MARK(0, 1, 1)))
   })
 
+  it('only reads and comments: it starts no session that fixes', () => {
+    const cloud = setup({ review: TO_FIX })
+    cloud.run('70')
+    assert.equal(cloud.sessions().length, 1)
+    assert.ok(cloud.sessions()[0]?.args.includes('--json-schema'))
+    assert.equal(cloud.posted().length, 1)
+  })
+
   it('marks a review without report as having nothing to fix', () => {
     const cloud = setup({ review: null })
     cloud.run('70')
     const body = field(cloud.posted()[0] ?? [], 'body') ?? ''
     assert.match(body, /no ha dado informe/)
     assert.ok(body.includes(MARK(0, 0, 0)))
-    assert.equal(cloud.fixes().length, 0)
   })
 
   it('does not review a PR whose CI is red', () => {
@@ -303,57 +285,5 @@ describe('the external review in the cloud', () => {
     const cloud = setup({})
     assert.equal(cloud.run().status, 1)
     assert.equal(cloud.run('review', '70').status, 1)
-  })
-})
-
-describe('the round of fixes in the cloud', () => {
-  it('fixes what the review asks, on the PR branch, as a background agent', () => {
-    const cloud = setup({ review: TO_FIX }, { FIX_PUSHES: '1' })
-    const result = cloud.run('70')
-    assert.equal(result.status, 0, result.output)
-    const [session] = cloud.fixes()
-    assert.equal(cloud.fixes().length, 1)
-    assert.equal(session?.branch, BRANCH)
-    assert.notEqual(session?.cwd, cloud.root)
-    assert.equal(session?.background, '1')
-    const args = session?.args ?? []
-    assert.equal(
-      args[args.indexOf('--permission-mode') + 1],
-      'bypassPermissions',
-    )
-    assert.equal(args[args.indexOf('--model') + 1], 'opus')
-    assert.ok(args.includes('--strict-mcp-config'))
-    const prompt = promptOf(session)
-    assert.match(prompt, /Arregla la línea 3\./)
-    assert.ok(!prompt.includes('backline:external-review'))
-    assert.match(prompt, /pnpm install/)
-    assert.match(prompt, /empuja a la misma rama/)
-    assert.equal(cloud.comments().length, 0)
-  })
-
-  it('never gives the fix the grant to write the guard configuration', () => {
-    const cloud = setup(
-      { review: TO_FIX, ticket: { title: 'Entorno: algo' } },
-      { FIX_PUSHES: '1' },
-    )
-    cloud.run('70')
-    assert.equal(cloud.fixes().length, 1)
-    assert.equal(cloud.fixes()[0]?.guards, undefined)
-  })
-
-  it('says so in the PR when the round pushes nothing', () => {
-    const cloud = setup({ review: TO_FIX })
-    cloud.run('70')
-    assert.equal(cloud.fixes().length, 1)
-    assert.match(cloud.comments()[0] ?? '', /no ha empujado nada/)
-  })
-
-  it('does nothing when the review leaves only details', () => {
-    const cloud = setup({
-      review: { report: 'Bien.', findings: [finding('detalle')] },
-    })
-    cloud.run('70')
-    assert.equal(cloud.posted().length, 1)
-    assert.equal(cloud.fixes().length, 0)
   })
 })
