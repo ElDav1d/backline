@@ -40,6 +40,11 @@ async function writeAndCreateWithNobodySignedIn() {
   cleanup()
 }
 
+// The person comes back from identifying, as the address says.
+function comingBackIdentified() {
+  navigation.searchParams = new URLSearchParams('identificado=1')
+}
+
 it('sends the person to identify themselves when nobody is signed in, and brings them back here', async () => {
   withNobodySignedIn()
   render(<CreateGigSheetScreen />)
@@ -51,7 +56,7 @@ it('sends the person to identify themselves when nobody is signed in, and brings
 
   await waitFor(() => {
     expect(navigation.push).toHaveBeenCalledWith(
-      '/sign-in?volver=%2Fhojas%2Fnueva',
+      '/sign-in?volver=%2Fhojas%2Fnueva%3Fidentificado%3D1',
     )
   })
 })
@@ -60,6 +65,7 @@ it('creates the gig sheet with what was written when the person comes back ident
   await writeAndCreateWithNobodySignedIn()
   const sent: unknown[] = []
   withTheBodySentTo(sent)
+  comingBackIdentified()
 
   render(<CreateGigSheetScreen />)
 
@@ -74,6 +80,7 @@ it('creates the gig sheet with what was written when the person comes back ident
 it('shows what was written, and sends no more trips to identify, when it still could not be created', async () => {
   await writeAndCreateWithNobodySignedIn()
   navigation.push.mockClear()
+  comingBackIdentified()
 
   render(<CreateGigSheetScreen />)
 
@@ -88,6 +95,7 @@ it('shows what was written, and sends no more trips to identify, when it still c
 
 it('does not keep what was written once it has been used', async () => {
   await writeAndCreateWithNobodySignedIn()
+  comingBackIdentified()
   const comeBack = render(<CreateGigSheetScreen />)
   const notice = await screen.findByRole('alert')
   await waitFor(() => {
@@ -95,9 +103,31 @@ it('does not keep what was written once it has been used', async () => {
   })
   comeBack.unmount()
   cleanup()
+  navigation.searchParams = new URLSearchParams()
 
   render(<CreateGigSheetScreen />)
 
   const venueField = await screen.findByRole('textbox', { name: /^sala$/i })
   expect(venueField).toHaveValue('')
+})
+
+it('does not send what was written when the person opens the screen without coming back from identifying, and does not keep it', async () => {
+  await writeAndCreateWithNobodySignedIn()
+  const sent: unknown[] = []
+  withTheBodySentTo(sent)
+
+  const opened = render(<CreateGigSheetScreen />)
+
+  const venueField = await screen.findByRole('textbox', { name: /^sala$/i })
+  expect(venueField).toHaveValue('')
+  expect(sent).toEqual([])
+  opened.unmount()
+  cleanup()
+  comingBackIdentified()
+  render(<CreateGigSheetScreen />)
+  const againVenueField = await screen.findByRole('textbox', {
+    name: /^sala$/i,
+  })
+  expect(againVenueField).toHaveValue('')
+  expect(sent).toEqual([])
 })

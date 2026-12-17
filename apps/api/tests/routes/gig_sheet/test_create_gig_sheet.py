@@ -145,3 +145,17 @@ def test_returns_422_when_a_band_has_no_name(
     assert created.status_code == 422
     assert created.json() == {"code": "validation_failed"}
     assert client.get("/session").status_code == 200
+
+
+def test_returns_422_when_the_lineup_has_more_bands_than_a_gig_holds(
+    client: TestClient, outbox: Outbox
+) -> None:
+    sign_in(client, outbox, "organizer@example.test")
+
+    created = client.post(
+        "/gig-sheets", json={**GIG, "bands": [f"Band {n}" for n in range(21)]}
+    )
+
+    assert created.status_code == 422
+    assert created.json() == {"code": "validation_failed"}
+    assert client.get("/session").status_code == 200

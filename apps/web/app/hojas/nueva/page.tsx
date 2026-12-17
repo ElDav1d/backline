@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { CreateGigSheetScreen } from '@/features/gig-sheet'
 import { BrowserOnly } from '@/shared/data-cache/BrowserOnly'
 import { UnsavedDataCache } from '@/shared/data-cache/DataCacheProvider'
@@ -9,7 +10,9 @@ export default function CreateGigSheetPage() {
   return (
     <UnsavedDataCache>
       <BrowserOnly>
-        <CreateGigSheetScreen />
+        <Suspense>
+          <CreateGigSheetScreen />
+        </Suspense>
       </BrowserOnly>
     </UnsavedDataCache>
   )

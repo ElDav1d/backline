@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { forgetDraft, recallDraft, rememberDraft } from './data/draft'
@@ -21,11 +21,13 @@ const NO_PROBLEMS: FormProblems = {
 }
 
 // Where the person is sent to identify themselves, and where they come back
-// to: here, with what they wrote.
-const HERE = '/hojas/nueva'
+// to: here, with a mark that says they come back identified. Only with the mark
+// is what they wrote used.
+const COMING_BACK = '/hojas/nueva?identificado=1'
 
 export function CreateGigSheetScreen() {
   const router = useRouter()
+  const identified = useSearchParams().get('identificado') === '1'
   const create = useCreateGigSheet()
   const [form, setForm] = useState<GigSheetForm>(emptyForm)
   const [problems, setProblems] = useState(NO_PROBLEMS)
@@ -68,7 +70,7 @@ export function CreateGigSheetScreen() {
     // Asked to identify once, and it did not take: no more trips.
     if (outcome.kind === 'not-signed-in' && !afterIdentifying) {
       rememberDraft(written)
-      router.push(`/sign-in?volver=${encodeURIComponent(HERE)}`)
+      router.push(`/sign-in?volver=${encodeURIComponent(COMING_BACK)}`)
       return
     }
     setFailed(true)
@@ -79,13 +81,16 @@ export function CreateGigSheetScreen() {
   // with what they had written. The screen may be one the browser kept while
   // the person identified themselves, which does not mount again: this runs
   // every time it comes to the front, and the saved form is used only once.
+  // Without the mark, what was saved belongs to an identification that was
+  // never finished, and it is deleted instead of sent.
   useEffect(() => {
     const saved = recallDraft()
     if (saved === null) return
     forgetDraft()
+    if (!identified) return
     setForm(saved)
     void send(saved, true)
-  }, [])
+  }, [identified])
 
   function createSheet() {
     const found = problemsOf(form)

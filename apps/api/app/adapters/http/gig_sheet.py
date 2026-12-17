@@ -70,7 +70,8 @@ class GigSheetCreation(BaseModel):
     soundcheck_time: time | None = None
     gig_time: time | None = None
     end_time: time | None = None
-    bands: Annotated[list[Written], Field(min_length=1)]
+    # No gig has more bands than this, and each one is a write.
+    bands: Annotated[list[Written], Field(min_length=1, max_length=20)]
 
 
 class GigSheetEdit(BaseModel):

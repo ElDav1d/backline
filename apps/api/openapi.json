@@ -253,6 +253,7 @@
               "minLength": 1,
               "type": "string"
             },
+            "maxItems": 20,
             "minItems": 1,
             "title": "Bands",
             "type": "array"

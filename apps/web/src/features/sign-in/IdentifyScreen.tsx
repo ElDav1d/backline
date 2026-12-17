@@ -98,7 +98,7 @@ function EmailStep({
       back={
         from === null || doing === null
           ? null
-          : { href: from.path, name: texts.signIn.backTo.createSheet }
+          : { href: '/hojas/nueva', name: texts.signIn.backTo.createSheet }
       }
       email={email}
       onEmailChange={setEmail}
