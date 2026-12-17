@@ -7,7 +7,7 @@ export const codeMock = '482015'
 
 export const wrongCodeMock = {
   code: 'wrong_code',
-  attempts_left: 4,
+  attempts_left: 2,
 } satisfies ErrorResponse
 
 export const codeExpiredMock = {
