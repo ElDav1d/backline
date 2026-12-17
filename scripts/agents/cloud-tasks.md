@@ -7,14 +7,14 @@ Es una tarea programada de claude.ai, de la cuenta de David, que salta cuando se
   - `pr.base_branch` igual a `main`;
   - `pr.head_branch` que empiece por `ticket/`;
   - `pr.author` igual a `ElDav1d`. Las PR de los agentes salen de la cuenta de David, y así una PR de otra persona no arranca la tarea.
-- **Entorno:** «Backline Cloud Agents», el de los agentes en la nube, con Docker, Node 24, pnpm y `uv`.
+- **Entorno:** «Backline Revisión», propio de esta tarea. Tiene el mismo guion de preparación y la misma red que «Backline Cloud Agents», el de los agentes en la nube, y además las dos variables de abajo. Un entorno se crea y se edita desde el selector de entorno, bajo el cuadro de mensaje de una sesión nueva en claude.ai/code.
 - **Modelo:** Haiku. La sesión de la tarea solo lanza una orden y espera. El trabajo lo hace la sesión anidada que lanza `scripts/agents/cloud.ts`, con su propio modelo.
 - **Herramientas:** solo `Bash`.
 - **Conectores:** ninguno.
 - **Repositorios:**
   - `ElDav1d/backline`, entero.
   - El repositorio de skills de David, solo con las carpetas `reviewers/ui`, `reviewers/architecture` y `reviewers/agent-environment`.
-- **Variables de entorno,** fuera de git, puestas en la tarea. Si claude.ai solo las admite en el entorno, van en un entorno propio de esta tarea, nunca en «Backline Cloud Agents», que comparten los agentes:
+- **Variables de entorno,** fuera de git y en el entorno «Backline Revisión»: claude.ai no las admite en una tarea. Nunca en «Backline Cloud Agents», que comparten los agentes:
   - `BACKLINE_REVIEW_SKILLS`: las rutas de esas tres carpetas en el clon, separadas por `:`.
   - `BACKLINE_REVIEW_HIDE`: las mismas palabras que en `.claude/settings.local.json` de David.
 - **Encargo:**
