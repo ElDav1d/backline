@@ -167,7 +167,7 @@ Cuando la sesión de un ticket termina con una PR abierta y la CI en verde, el l
 
 ### La revisión externa en la nube
 
-La misma revisión, con su vuelta de arreglos, para toda PR de una rama `ticket/*`, la abra un agente local, uno en la nube o una sesión de primer plano (preguntas 174 y 175 del plan). Es una tarea programada de claude.ai que salta cuando se abre la PR. Lo que hay que dar de alta para crearla está en `scripts/agents/cloud-tasks.md`.
+La misma revisión, con su vuelta de arreglos, para toda PR de una rama `ticket/*`, la abra un agente local, uno en la nube o una sesión de primer plano (preguntas 174, 175 y 176 del plan). Es una tarea programada de claude.ai que salta cuando se abre la PR. Lo que hay que dar de alta para crearla está en `scripts/agents/cloud-tasks.md`.
 
 - **Sustituye a la revisión del lanzador local,** que se apaga en un solo cambio el mismo día que la tarea funciona sobre una PR de verdad. Hasta entonces, con la tarea encendida no se lanza ningún agente local: su PR tendría dos revisiones.
 - **Solo la arranca una PR de la cuenta de David** contra `main`, desde una rama `ticket/`. Lo filtra la tarea, así que una PR de otra persona no la despierta.
