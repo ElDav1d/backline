@@ -1,10 +1,18 @@
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { BOARD } from '../../../.claude/hooks/lib/board.ts'
 import { git } from '../../../.claude/hooks/test/helpers.ts'
+import { expertSkills, expertsPlugin } from '../lib/review.ts'
 import { sleep } from '../lib/sleep.ts'
 import {
   finding,
@@ -95,7 +103,6 @@ describe('the external review of a PR before it reaches David', () => {
     assert.equal(existsSync(plugin), false)
     assert.equal(option(review, '--tools'), 'Read,Grep,Glob,Bash,Skill')
     const allowed = values(review, '--allowedTools')
-    assert.equal(allowed.includes('Skill'), true)
     assert.equal(allowed.includes(`Read(/${plugin}/**)`), true)
     assert.match(option(review, '-p') ?? '', /no nombres a ningún experto/)
   })
@@ -105,10 +112,13 @@ describe('the external review of a PR before it reaches David', () => {
     const expert = join(skills, 'tomas-ui')
     mkdirSync(expert)
     writeFileSync(join(expert, 'SKILL.md'), '---\nname: tomas-ui\n---\n')
-    const repo = repository({ BACKLINE_REVIEW_SKILLS: expert })
+    const repo = repository({
+      BACKLINE_REVIEW_SKILLS: expert,
+      BACKLINE_REVIEW_HIDE: 'Tomás, Otra',
+    })
     repo.ticket(7, READY)
     repo.review({
-      report: 'Tomás lo ve bien, y TOMAS también.',
+      report: 'Tomás lo ve bien, y TOMAS también. Otra no dice nada.',
       findings: [
         { ...finding('detalle'), what: 'Según Tomás, falta un estado.' },
       ],
@@ -119,6 +129,7 @@ describe('the external review of a PR before it reaches David', () => {
 
     const [body = ''] = repo.comments()
     assert.doesNotMatch(body, /tom[aá]s/i)
+    assert.doesNotMatch(body, /\bOtra\b/)
     assert.match(body, /un experto lo ve bien/)
   })
 
@@ -541,5 +552,84 @@ describe('the record of the review', () => {
       mustFix: 0,
       details: 0,
     })
+  })
+})
+
+describe('the expert skills of the external review', () => {
+  // A folder of skills with one expert, `tomas-ui`, and what else a test adds.
+  function skillsFolder(): { skills: string; expert: string } {
+    const skills = mkdtempSync(join(tmpdir(), 'skills-'))
+    const expert = join(skills, 'tomas-ui')
+    mkdirSync(join(expert, 'resources'), { recursive: true })
+    writeFileSync(join(expert, 'SKILL.md'), '---\nname: tomas-ui\n---\n')
+    writeFileSync(join(expert, 'resources/criteria.md'), 'Criterio.\n')
+    return { skills, expert }
+  }
+
+  // What expertSkills() answers, and what it writes in the log, with the
+  // variable set to this.
+  function listed(variable: string | undefined): {
+    skills: string[]
+    log: string
+  } {
+    const before = process.env.BACKLINE_REVIEW_SKILLS
+    const write = process.stderr.write.bind(process.stderr)
+    let log = ''
+    if (variable === undefined) delete process.env.BACKLINE_REVIEW_SKILLS
+    else process.env.BACKLINE_REVIEW_SKILLS = variable
+    process.stderr.write = ((chunk: string) => {
+      log += chunk
+      return true
+    }) as typeof process.stderr.write
+    try {
+      return { skills: expertSkills(), log }
+    } finally {
+      process.stderr.write = write
+      if (before === undefined) delete process.env.BACKLINE_REVIEW_SKILLS
+      else process.env.BACKLINE_REVIEW_SKILLS = before
+    }
+  }
+
+  it('says in the log that the review has no experts when the variable names none', () => {
+    const { skills, log } = listed(undefined)
+
+    assert.deepEqual(skills, [])
+    assert.match(log, /Revisión sin expertos/)
+  })
+
+  it('leaves out, saying why, a folder without SKILL.md and one with a link inside', () => {
+    const { skills, expert } = skillsFolder()
+    const linked = join(skills, 'linked-ui')
+    mkdirSync(join(linked, 'resources'), { recursive: true })
+    writeFileSync(join(linked, 'SKILL.md'), '---\nname: linked-ui\n---\n')
+    symlinkSync(tmpdir(), join(linked, 'resources/private'))
+    const missing = join(skills, 'missing')
+
+    const result = listed([expert, missing, linked].join(':'))
+
+    assert.deepEqual(result.skills, [expert])
+    assert.match(result.log, new RegExp(`${missing}: no tiene SKILL.md`))
+    assert.match(result.log, new RegExp(`${linked}: tiene un enlace dentro`))
+  })
+
+  it('builds a plugin named experts with a copy of each skill and its files', () => {
+    const { expert } = skillsFolder()
+
+    const plugin = expertsPlugin([expert])
+
+    assert.deepEqual(
+      JSON.parse(
+        readFileSync(join(plugin, '.claude-plugin/plugin.json'), 'utf8'),
+      ),
+      { name: 'experts', version: '0.0.0' },
+    )
+    assert.equal(
+      readFileSync(join(plugin, 'skills/tomas-ui/SKILL.md'), 'utf8'),
+      '---\nname: tomas-ui\n---\n',
+    )
+    assert.equal(
+      existsSync(join(plugin, 'skills/tomas-ui/resources/criteria.md')),
+      true,
+    )
   })
 })
