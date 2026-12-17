@@ -1,7 +1,8 @@
 // The external review of a PR before it reaches David: a new session, without
 // the agent's conversation, with the most capable model and read only. It
-// follows steps 1 and 2 of the external reviewer skill, and its report goes to
-// the PR: as a comment from the launcher, as a review from the cloud.
+// follows steps 1 and 2 of the external reviewer skill. It runs in the cloud
+// (`cloud.ts`), and its report goes to the PR as a review, marked with what it
+// found, which the launcher waits for.
 
 import { spawnSync } from 'node:child_process'
 import {
@@ -77,14 +78,11 @@ const SCHEMA = {
   required: ['report', 'findings'],
 }
 // Reading the folder the review runs in, which the rule for Read also gives
-// Grep and Glob, and the commands the skill reads the PR with. Nothing else
-// runs: `dontAsk` refuses every tool that is not here, and only the project's
-// settings count, so no allowance of David's reaches the session.
-const readOnly = (folder: string, gh: boolean) => [
+// Grep and Glob, and the git commands it reads the PR's code with. Nothing
+// else runs: `dontAsk` refuses every tool that is not here, and only the
+// project's settings count, so no allowance of David's reaches the session.
+const readOnly = (folder: string) => [
   `Read(/${folder}/**)`,
-  ...(gh
-    ? ['Bash(gh pr view:*)', 'Bash(gh pr diff:*)', 'Bash(gh issue view:*)']
-    : []),
   'Bash(git show:*)',
   'Bash(git log:*)',
   'Bash(git diff:*)',
@@ -173,24 +171,16 @@ function skillSteps(): string {
   return skill.slice(skill.indexOf('## 1.'), skill.indexOf('## 3.')).trim()
 }
 
-// How the review reads the PR: with gh, or from what was read beforehand.
-function reading(run: Target, pr: number, fetched: boolean): string {
-  return fetched
-    ? `Estás en una copia limpia de \`main\`, sin rama, que se borra al terminar. La PR no está en ella: su título y su descripción están en \`${FETCHED}/pr.md\`, el ticket en \`${FETCHED}/ticket.md\`, y el código lo lees con \`git diff origin/main...origin/${run.branch}\` y \`git show origin/${run.branch}:<ruta>\`. Donde la skill dice \`gh pr view\`, \`gh pr diff\` o \`gh issue view\`, usa esto: aquí no hay \`gh\`. Solo puedes leer: los ficheros de esta carpeta, \`git show\`, \`git log\` y \`git diff\`. No tienes ninguna orden que escriba: se te niega \`--output\`, y todo lo demás.`
-    : `Estás en una copia limpia de \`main\`, sin rama, que se borra al terminar. La PR no está en ella: la lees con \`gh pr view ${pr}\`, \`gh pr diff ${pr}\` y \`git show origin/${run.branch}:<ruta>\`. Solo puedes leer: los ficheros de esta carpeta, \`gh pr view\`, \`gh pr diff\`, \`gh issue view\`, \`git show\`, \`git log\` y \`git diff\`. No tienes ninguna orden que escriba: se te niega \`--output\`, y todo lo demás.`
-}
-
 export function reviewPrompt(
   run: Target,
   pr: number,
   experts = false,
-  fetched = false,
 ): string {
   return `Eres un revisor externo. Revisas la PR #${pr} de \`${BOARD.owner}/${BOARD.repository}\`, de la rama \`${run.branch}\`, que cierra el ticket #${run.ticket}, «${run.title}». No conoces la conversación del agente que la escribió.
 
 Tu encargo son los pasos 1 y 2 de la skill de revisión externa del repositorio, que van abajo. El paso 1 está escrito para quien lanza al revisor, y ese revisor eres tú: no lances un subagente, porque esta sesión ya es el revisor, y es independiente porque no conoce la conversación del agente. haz lo que dice «El encargo dice», y elige tú el lado del que eres experto según lo que toque la PR. El paso 2 también es tuyo: comprueba en el código cada hallazgo antes de contarlo, y el que no se sostenga, dilo como descartado.
 
-${reading(run, pr, fetched)}
+Estás en una copia limpia de \`main\`, sin rama, que se borra al terminar. La PR no está en ella: su título y su descripción están en \`${FETCHED}/pr.md\`, el ticket en \`${FETCHED}/ticket.md\`, y el código lo lees con \`git diff origin/main...origin/${run.branch}\` y \`git show origin/${run.branch}:<ruta>\`. Donde la skill dice \`gh pr view\`, \`gh pr diff\` o \`gh issue view\`, usa esto: aquí no hay \`gh\`. Solo puedes leer: los ficheros de esta carpeta, \`git show\`, \`git log\` y \`git diff\`. No tienes ninguna orden que escriba: se te niega \`--output\`, y todo lo demás.
 
 Responde con dos cosas:
 
@@ -214,7 +204,7 @@ ${skillSteps()}
 export function review(
   run: Target,
   pr: number,
-  fetched?: Fetched,
+  fetched: Fetched,
 ): Report | null {
   const root = mainRoot(run.worktree)
   spawnSync('git', ['fetch', '--quiet', 'origin'], { cwd: root })
@@ -236,8 +226,8 @@ export function review(
     )
     process.stderr.write(added.stderr ?? '')
     if (added.status !== 0) return null
-    if (fetched) leave(folder, fetched)
-    const report = reviewIn(folder, run, pr, plugin, fetched !== undefined)
+    leave(folder, fetched)
+    const report = reviewIn(folder, run, pr, plugin)
     return (
       report && {
         report: withoutNames(report.report),
@@ -267,7 +257,6 @@ function reviewIn(
   run: Target,
   pr: number,
   plugin: string | null,
-  fetched: boolean,
 ): Report | null {
   const { model, effort } = MOST_CAPABLE
   // Not a background session: the stop hook would run the checks again.
@@ -278,7 +267,7 @@ function reviewIn(
     'claude',
     [
       '-p',
-      reviewPrompt(run, pr, plugin !== null, fetched),
+      reviewPrompt(run, pr, plugin !== null),
       '--model',
       model,
       '--effort',
@@ -296,7 +285,7 @@ function reviewIn(
       '--permission-mode',
       'dontAsk',
       '--allowedTools',
-      ...readOnly(folder, !fetched),
+      ...readOnly(folder),
       // An allow rule does not limit Skill: with `dontAsk` it runs any skill
       // the session loads. With the project's settings alone those are the
       // project's, Claude Code's and the plugin's, none of David's. Checked
@@ -332,6 +321,31 @@ export function count(report: Report): Findings {
     blocking: of(SEVERITIES.blocking),
     mustFix: of(SEVERITIES.mustFix),
     details: of(SEVERITIES.details),
+  }
+}
+
+// What marks the review as the external one, with what it found, at the end
+// of the report. GitHub does not show it. It is not the last line: a session
+// in the cloud signs what it publishes below it.
+const MARK = 'backline:external-review'
+const MARKED = new RegExp(
+  `<!-- ${MARK} blocking=(\\d+) must-fix=(\\d+) details=(\\d+) -->`,
+  'g',
+)
+
+export function mark({ blocking, mustFix, details }: Findings): string {
+  return `\n<!-- ${MARK} blocking=${blocking} must-fix=${mustFix} details=${details} -->\n`
+}
+
+// What the mark of a review says, or null without one. A report may quote a
+// mark: the review's own is the last.
+export function marked(body: string): Findings | null {
+  const found = [...body.matchAll(MARKED)].at(-1)
+  if (!found) return null
+  return {
+    blocking: Number(found[1]),
+    mustFix: Number(found[2]),
+    details: Number(found[3]),
   }
 }
 

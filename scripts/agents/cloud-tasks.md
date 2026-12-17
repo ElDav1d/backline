@@ -1,13 +1,13 @@
 # La tarea de la revisión externa en la nube
 
-Es una tarea programada de claude.ai, de la cuenta de David, que salta cuando se abre la PR de un ticket. Aquí está todo lo que hay que dar de alta para volver a crearla. Cómo funciona, qué cuesta y cómo se apaga está en `docs/agents/guards.md`, «La revisión externa en la nube».
+Es una tarea programada de claude.ai, de la cuenta de David, que salta cuando se abre la PR de un ticket. Aquí está todo lo que hay que dar de alta para volver a crearla. Cómo funciona, qué cuesta y cómo se apaga está en `docs/agents/guards.md`, «La revisión externa».
 
 - **Nombre:** «backline: revisión externa».
 - **Evento:** `pull_request.opened`, con tres filtros:
   - `pr.base_branch` igual a `main`;
   - `pr.head_branch` que empiece por `ticket/`;
   - `pr.author` igual a `ElDav1d`. Las PR de los agentes salen de la cuenta de David, y así una PR de otra persona no arranca la tarea.
-- **Entorno:** «Backline Revisión», propio de esta tarea. Tiene el mismo guion de preparación y la misma red que «Backline Cloud Agents», el de los agentes en la nube, y además las dos variables de abajo. Un entorno se crea y se edita desde el selector de entorno, bajo el cuadro de mensaje de una sesión nueva en claude.ai/code.
+- **Entorno:** «Backline Revisión», propio de esta tarea. Tiene el mismo guion de preparación que «Backline Cloud Agents», el de los agentes en la nube, copiado en `scripts/agents/cloud-setup.sh`, y su misma red, que deja descargar de `cdn.playwright.dev`. Además lleva las dos variables de abajo. Un entorno se crea y se edita desde el selector de entorno, bajo el cuadro de mensaje de una sesión nueva en claude.ai/code.
 - **Modelo:** Haiku. La sesión de la tarea solo lanza una orden y espera. El trabajo lo hace la sesión anidada que lanza `scripts/agents/cloud.ts`, con su propio modelo.
 - **Herramientas:** solo `Bash`.
 - **Conectores:** ninguno.
