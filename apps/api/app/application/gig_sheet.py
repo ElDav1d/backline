@@ -2,7 +2,7 @@
 permissions who may do what, and only then does it."""
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, time
 
 from app.application.ports import (
     Clock,
@@ -38,6 +38,43 @@ class GigSheetView:
     decisions: list[BandDecision]
     # What whoever asks may do with it.
     actions: list[Action]
+
+
+def create_gig_sheet(
+    email: str | None,
+    gig_date: date,
+    venue: str,
+    address: str | None,
+    contact_name: str | None,
+    contact_phone: str | None,
+    soundcheck_time: time | None,
+    gig_time: time | None,
+    end_time: time | None,
+    bands: list[str],
+    *,
+    gig_sheets: GigSheetRepository,
+) -> GigSheetView:
+    """A new gig sheet of whoever is signed in, who becomes its organizer. It
+    is not an action of the matrix: there is no gig sheet yet to ask about, and
+    all it takes is to be identified (ADR 0001)."""
+    if email is None:
+        raise Refused("not_signed_in")
+    gig_sheet = gig_sheets.add(
+        link=new_token(),
+        organizer=email,
+        gig_date=gig_date,
+        venue=venue,
+        address=address,
+        contact_name=contact_name,
+        contact_phone=contact_phone,
+        soundcheck_time=soundcheck_time,
+        gig_time=gig_time,
+        end_time=end_time,
+    )
+    for name in bands:
+        gig_sheets.add_band(gig_sheet.id, name)
+    whos = who_asks(email=email, organizer=gig_sheet.organizer, through_link=True)
+    return _view(gig_sheet, whos, gig_sheets)
 
 
 def read_gig_sheet(

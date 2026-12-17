@@ -1,8 +1,8 @@
-from datetime import date
+from datetime import date, time
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from app.adapters.http.asker import Email
 from app.adapters.http.dependencies import get_gig_sheet_repository
@@ -17,6 +17,11 @@ router = APIRouter(tags=["gig_sheet"])
 
 Link = Annotated[str, Path(max_length=128)]
 Name = Annotated[str, Field(min_length=1, max_length=200)]
+# What is written in a field, without the blanks around it: a field with only
+# blanks is empty.
+Written = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+]
 GigSheets = Annotated[GigSheetRepository, Depends(get_gig_sheet_repository)]
 
 
@@ -42,9 +47,30 @@ class PieceResponse(BaseModel):
 class GigSheetResponse(BaseModel):
     link: str
     gig_date: date
+    # `None` when it was not written: the venue only in a gig sheet from before
+    # it was asked.
+    venue: str | None
+    address: str | None
+    contact_name: str | None
+    contact_phone: str | None
+    soundcheck_time: time | None
+    gig_time: time | None
+    end_time: time | None
     bands: list[BandResponse]
     pieces: list[PieceResponse]
     actions: list[Action]
+
+
+class GigSheetCreation(BaseModel):
+    gig_date: date
+    venue: Written
+    address: Written | None = None
+    contact_name: Written | None = None
+    contact_phone: Written | None = None
+    soundcheck_time: time | None = None
+    gig_time: time | None = None
+    end_time: time | None = None
+    bands: Annotated[list[Written], Field(min_length=1)]
 
 
 class GigSheetEdit(BaseModel):
@@ -74,6 +100,13 @@ def answer(view: GigSheetView) -> GigSheetResponse:
     return GigSheetResponse(
         link=view.gig_sheet.link,
         gig_date=view.gig_sheet.gig_date,
+        venue=view.gig_sheet.venue,
+        address=view.gig_sheet.address,
+        contact_name=view.gig_sheet.contact_name,
+        contact_phone=view.gig_sheet.contact_phone,
+        soundcheck_time=view.gig_sheet.soundcheck_time,
+        gig_time=view.gig_sheet.gig_time,
+        end_time=view.gig_sheet.end_time,
         bands=[BandResponse(id=band.id, name=band.name) for band in view.bands],
         pieces=[
             PieceResponse(
@@ -94,6 +127,27 @@ def answer(view: GigSheetView) -> GigSheetResponse:
             for piece in view.pieces
         ],
         actions=view.actions,
+    )
+
+
+@router.post("/gig-sheets", status_code=201, responses=errors(401, 422))
+def create_gig_sheet(
+    body: GigSheetCreation, email: Email, gig_sheets: GigSheets
+) -> GigSheetResponse:
+    return answer(
+        gig_sheet.create_gig_sheet(
+            email,
+            body.gig_date,
+            body.venue,
+            body.address,
+            body.contact_name,
+            body.contact_phone,
+            body.soundcheck_time,
+            body.gig_time,
+            body.end_time,
+            body.bands,
+            gig_sheets=gig_sheets,
+        )
     )
 
 

@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/gig-sheets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Gig Sheet */
+        post: operations["create_gig_sheet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/gig-sheets/{link}": {
         parameters: {
             query?: never;
@@ -494,6 +511,30 @@ export interface components {
              */
             gig_date: string;
         };
+        /** GigSheetCreation */
+        GigSheetCreation: {
+            /** Address */
+            address?: string | null;
+            /** Bands */
+            bands: string[];
+            /** Contact Name */
+            contact_name?: string | null;
+            /** Contact Phone */
+            contact_phone?: string | null;
+            /** End Time */
+            end_time?: string | null;
+            /**
+             * Gig Date
+             * Format: date
+             */
+            gig_date: string;
+            /** Gig Time */
+            gig_time?: string | null;
+            /** Soundcheck Time */
+            soundcheck_time?: string | null;
+            /** Venue */
+            venue: string;
+        };
         /** GigSheetEdit */
         GigSheetEdit: {
             /**
@@ -506,17 +547,31 @@ export interface components {
         GigSheetResponse: {
             /** Actions */
             actions: components["schemas"]["Action"][];
+            /** Address */
+            address: string | null;
             /** Bands */
             bands: components["schemas"]["BandResponse"][];
+            /** Contact Name */
+            contact_name: string | null;
+            /** Contact Phone */
+            contact_phone: string | null;
+            /** End Time */
+            end_time: string | null;
             /**
              * Gig Date
              * Format: date
              */
             gig_date: string;
+            /** Gig Time */
+            gig_time: string | null;
             /** Link */
             link: string;
             /** Pieces */
             pieces: components["schemas"]["PieceResponse"][];
+            /** Soundcheck Time */
+            soundcheck_time: string | null;
+            /** Venue */
+            venue: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -951,6 +1006,48 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_gig_sheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GigSheetCreation"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GigSheetResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
