@@ -122,6 +122,13 @@ const file = startSession(
 )
 
 moveCard(root, String(number), BOARD.inProgress)
+
+// The plan holds the reasons; what an agent needs to build is in the guides.
+const reading = ticket.body.split(/^## Qué leer antes$/m)[1]?.split(/^## /m)[0]
+if (reading?.includes('05-plan.md'))
+  process.stderr.write(
+    `Aviso: «Qué leer antes» del #${number} cita \`docs/discovery/05-plan.md\`. Lo que un agente necesita para construir va en las guías de \`docs/agents/\`.\n`,
+  )
 process.stdout.write(
   `Lanzado el #${number} con ${choice.model}, en ${worktree}, rama \`${branch}\`. La ejecución se apunta en ${file}.\n`,
 )
