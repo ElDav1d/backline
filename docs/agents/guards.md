@@ -181,7 +181,7 @@ La misma revisión para toda PR de una rama `ticket/*`, la abra un agente local,
 - **Espera a la CI** hasta que termina el check `ci`, el que pide la regla de `main`. Revisa el commit cuya CI ha pasado: si la PR cambia mientras espera, vuelve a esperar. Si no se sabe cómo acaba la CI, lo comenta en la PR.
 - **Revisa como la revisión local:** los mismos pasos, permisos de solo lectura, gravedades y expertos. En la nube `gh` solo llega a la API REST, y `gh pr view` no va por ella. Por eso `cloud.ts` lee antes la PR y su ticket, los deja en la copia de `main` de la revisión, y la revisión no tiene `gh`.
 - **Deja el informe como una review de la PR,** de tipo comentario, sobre el commit que revisó. Al final lleva una marca, que GitHub no enseña, con cuántos hallazgos hay de cada gravedad. Con ella se reconoce que la PR ya está revisada, si la marca es de la cuenta de David: cualquiera puede publicar una review en un repositorio público.
-- **Las variables de los expertos van solo en esta tarea,** nunca en el entorno que comparten los agentes en la nube: llevan las palabras que no pueden salir en público.
+- **Las variables de los expertos van en un entorno de claude.ai propio de la tarea,** «Backline Revisión», porque una tarea no admite variables. Nunca van en el que comparten los agentes en la nube: llevan las palabras que no pueden salir en público.
 - **Qué cuesta cada PR de ticket:** la sesión de la tarea, con Haiku, que espera, y una revisión con Opus y esfuerzo alto. Se mide con la primera PR de verdad.
 - **Se apaga desactivando la tarea** en https://claude.ai/code/routines. Se vuelve a crear con `scripts/agents/cloud-tasks.md`.
 
