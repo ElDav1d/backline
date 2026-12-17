@@ -10,17 +10,22 @@ import type { ReactNode } from 'react'
 import { afterAll, vi } from 'vitest'
 import { entriesOf, propsOf, type Render } from '../../ui-package.ts'
 
-type Component = (props: Record<string, unknown>) => ReactNode
+export type Component = (props: Record<string, unknown>) => ReactNode
 
 const WEB = join(import.meta.dirname, '..', '..')
 const FOLDER = join(WEB, 'coverage', 'ui-renders')
 
 const renders = new Set<string>()
 
-function writingDown(component: Component): Component {
+// The component, rendering as it did, and adding to `written` how it is
+// rendered each time.
+export function writingDown(
+  component: Component,
+  written: Set<string>,
+): Component {
   return (props) => {
     const render: Render = { component: component.name, props: propsOf(props) }
-    renders.add(JSON.stringify(render))
+    written.add(JSON.stringify(render))
     return component(props)
   }
 }
@@ -32,7 +37,7 @@ for (const { specifier } of entriesOf(join(WEB, '..', '..', 'packages', 'ui')))
       Object.entries(actual).map(([name, exported]) => [
         name,
         typeof exported === 'function' && /^[A-Z]/.test(name)
-          ? writingDown(exported as Component)
+          ? writingDown(exported as Component, renders)
           : exported,
       ]),
     )

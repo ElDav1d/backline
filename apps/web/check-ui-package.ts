@@ -1,6 +1,6 @@
 // Runs the checks of `ui-package.ts` over the repository. It reads what
 // `vitest run --coverage` leaves in `coverage/`, so it runs after it, in
-// `pnpm check:web`.
+// `pnpm check:web`, from the web's folder: the repository is read from there.
 
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,7 +15,7 @@ import {
   withoutScreen,
 } from './ui-package.ts'
 
-const WEB = import.meta.dirname
+const WEB = process.cwd()
 const REPOSITORY = join(WEB, '..', '..')
 const UI = join(REPOSITORY, 'packages', 'ui')
 const FEATURES = join(WEB, 'src', 'features')
