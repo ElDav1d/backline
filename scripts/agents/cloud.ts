@@ -50,10 +50,11 @@ const REQUIRED_CHECK = 'ci'
 const ATTEMPTS = 3
 
 // What marks the review as the external one, with what it found, at the end
-// of its text. GitHub does not show it.
+// of the report. GitHub does not show it. It is not the last line: a session
+// in the cloud signs what it publishes below it.
 const MARK = 'backline:external-review'
 const MARKED = new RegExp(
-  `<!-- ${MARK} blocking=(\\d+) must-fix=(\\d+) details=(\\d+) -->\\s*$`,
+  `<!-- ${MARK} blocking=(\\d+) must-fix=(\\d+) details=(\\d+) -->`,
 )
 
 function mark({ blocking, mustFix, details }: Findings): string {
