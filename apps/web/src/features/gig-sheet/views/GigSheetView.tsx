@@ -1,9 +1,9 @@
 import type { Ref } from 'react'
 import { texts } from '@/shared/texts/es'
-import { Button } from '../ui/Button'
-import { Notice } from '../ui/Notice'
-import { PageBarTop } from '../ui/PageBar'
-import { PageHeader } from '../ui/PageHeader'
+import { Button } from 'ui/button'
+import { Notice } from 'ui/notice'
+import { PageBarTop } from 'ui/page-bar'
+import { PageHeader } from 'ui/page-header'
 import './gig-sheet-page.css'
 
 // What the sheet shows, already written for the screen.
@@ -41,7 +41,7 @@ export function GigSheetView({
       <PageBarTop title={sheet?.venue ?? t.open.title} titleRef={titleRef} />
       <div className="gig-sheet-body">
         <div className="gig-sheet-notice" ref={failedRef} tabIndex={-1}>
-          <Notice>{failed ? t.open.failed : undefined}</Notice>
+          <Notice kind="error">{failed ? t.open.failed : undefined}</Notice>
         </div>
         {loading ? <p className="gig-sheet-text">{t.open.loading}</p> : null}
         {failed ? (

@@ -1,11 +1,11 @@
 import { useId, type Ref, type RefObject } from 'react'
 import { texts } from '@/shared/texts/es'
-import { Button } from '../ui/Button'
+import { Button } from 'ui/button'
 import { DateTime } from '../ui/DateTime'
-import { Notice } from '../ui/Notice'
-import { PageBarBottom, PageBarTop } from '../ui/PageBar'
-import { PageHeader } from '../ui/PageHeader'
-import { TextField } from '../ui/TextField'
+import { Notice } from 'ui/notice'
+import { PageBarBottom, PageBarTop } from 'ui/page-bar'
+import { PageHeader } from 'ui/page-header'
+import { TextField } from 'ui/text-field'
 import type { FormProblems, GigSheetForm } from '../model/gig-sheet-form'
 import './gig-sheet-page.css'
 
@@ -87,7 +87,7 @@ export function CreateGigSheetView({
       >
         <div className="gig-sheet-body">
           <div className="gig-sheet-notice" ref={failedRef} tabIndex={-1}>
-            <Notice>{failed ? t.failed : undefined}</Notice>
+            <Notice kind="error">{failed ? t.failed : undefined}</Notice>
           </div>
           <Section title={t.gigSection}>
             <DateTime

@@ -8,7 +8,7 @@ interface TextFieldProps {
   onChange: (value: string) => void
   error?: string
   placeholder?: string
-  type?: 'email'
+  type?: 'email' | 'tel'
   autoComplete?: string
   ref?: Ref<HTMLInputElement>
 }
