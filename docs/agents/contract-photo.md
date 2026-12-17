@@ -37,6 +37,21 @@ Decidido por David el 8 de diciembre de 2026.
 
 Las rutinas para verificar un nodo y para barrer un componente UI contra sus nodos están por escribir.
 
+## Los tres anchos
+
+Decidido por David entre el 14 y el 15 de diciembre de 2026, en las preguntas 138 a 140 del plan.
+
+- **«Móvil primero» es una forma de trabajar, no un límite.** Se diseña y se construye empezando por el móvil. No significa que el producto solo salga en móvil.
+- **En el MVP, el producto se defiende en tres anchos:** móvil, tablet y escritorio.
+- **Los componentes UI no cambian por ahora:** ocupan el ancho de la columna donde se ponen. Si un ancho pide algo que un componente no tiene, sale en la sesión que lo encuentre.
+- **Una sola columna en los tres anchos.** Aceptado «de momento» en la pregunta 139, el mismo día.
+- **En móvil y en tablet la columna ocupa todo el ancho,** con el margen de página, y la barra de abajo se queda fija. En tablet la columna no tiene tope: confirmado por David en la pregunta 140.
+- **El escritorio empieza en 1024 px.** Desde ahí la columna mide 576 px fijos, que son 36 rem, y va centrada. Los dos valores son de Fable, aceptados en la pregunta 140.
+- **En escritorio no hay barra de abajo.** El botón va debajo del formulario, alineado a la izquierda, y mide lo que su texto más su relleno.
+- **Los anchos de muestra son 390, 768 y 1280 px,** «de momento».
+- **En escritorio, las dos acciones de una barra van juntas bajo el formulario,** a la izquierda y la principal primero. Decidido el 15 de diciembre, sobre la lámina 4 del #33.
+- **Ninguna pantalla cambia de estructura en escritorio.** La hoja lleva «Decir qué nos vale» al final de la lista, y a su lado «Añadir una pieza». Aprobado el 15 de diciembre, con las láminas del #33.
+
 ## Cómo se construye desde una foto
 
 Un componente UI no se construye por adelantado: nace en la vista de la primera pantalla que lo necesita y se extrae al `ui/` de su recorrido solo con lo que esa pantalla usa. Llega a `packages/ui` cuando lo usa una segunda pantalla. El ciclo está en `docs/agents/testing/web/ui-component-unit-tests.md`.
