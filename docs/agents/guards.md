@@ -176,7 +176,7 @@ Toda PR de una rama `ticket/*` se revisa antes de que llegue a David, la abra un
 
 **Quién arregla.**
 
-- **El agente de fondo de un lanzamiento.** Cuando su sesión termina con la PR abierta y la CI en verde, el lanzador espera la review de la nube, hasta `reviewMinutes`, mirándola cada `pollSeconds`. Mientras espera no ocupa hueco del tope. Si la review tiene hallazgos bloqueantes o que hay que arreglar, reanuda al agente con `pnpm agents:resume`, pasándole el id de la review. Los detalles no se arreglan solos: quedan para David.
+- **El agente de fondo de un lanzamiento.** Cuando su sesión termina con la PR abierta y la CI en verde, el lanzador espera la review de la nube, hasta `reviewWaitMinutes`, más que lo que puede durar la revisión, mirándola cada `pollSeconds`. Mientras espera no ocupa hueco del tope. Si la review tiene hallazgos bloqueantes o que hay que arreglar, reanuda al agente con `pnpm agents:resume`, pasándole el id de la review. Los detalles no se arreglan solos: quedan para David.
 - **La sesión de primer plano,** en la PR que hace con David.
 - **Hay una sola revisión por PR.** Ni la vuelta que arregla ni un relanzamiento a mano tras la revisión de David, como el del paso 5 de la skill, esperan otra: una ejecución sin vuelta en una rama que ya tuvo ejecuciones de su ticket cuenta como la vuelta siguiente.
 
@@ -191,7 +191,7 @@ Toda PR de una rama `ticket/*` se revisa antes de que llegue a David, la abra un
 
 **Se apaga desactivando la tarea** en https://claude.ai/code/routines. Se vuelve a crear con `scripts/agents/cloud-tasks.md`. Con la tarea apagada, el lanzador no recibe review y pasa la PR a David cuando se le acaba la espera.
 
-**Las esperas se configuran** en `scripts/agents/config.json`: `pollSeconds` entre dos miradas a la CI o a las reviews, y `reviewMinutes` para la revisión y para esperarla. Las pruebas usan otro fichero, que nombra `BACKLINE_AGENTS_CONFIG`, con esperas cortas.
+**Las esperas se configuran** en `scripts/agents/config.json`: `pollSeconds` entre dos miradas a la CI o a las reviews, `reviewMinutes` para la revisión y `reviewWaitMinutes` para esperarla, que deja margen a la nube antes y después de revisar. Las pruebas usan otro fichero, que nombra `BACKLINE_AGENTS_CONFIG`, con esperas cortas.
 
 ### Reanudar un agente
 

@@ -125,7 +125,9 @@ interface Review {
 function cloudReview(run: Run): { findings: Outcome; review?: number } {
   const pr = pullRequestNumber(run)
   if (pr === null) return { findings: 'no PR number' }
-  const polls = Math.ceil((config().reviewMinutes * 60) / config().pollSeconds)
+  const polls = Math.ceil(
+    (config().reviewWaitMinutes * 60) / config().pollSeconds,
+  )
   for (let poll = 0; poll <= polls; poll++) {
     const reviews =
       parse<Review[]>(

@@ -33,7 +33,7 @@ function option(
 }
 
 // A short wait for the review, for the tests where it does not come.
-const SHORT = { reviewMinutes: 0.001, pollSeconds: 0.02 }
+const SHORT = { reviewWaitMinutes: 0.001, pollSeconds: 0.02 }
 
 // A repository where ticket 7 has been launched, with the cloud's review
 // finding these, and everything after it has ended.
@@ -142,10 +142,46 @@ describe('waiting for the external review the cloud makes', () => {
     assert.equal(repo.columns().at(-1), BOARD.inReview)
   })
 
+  it('waits longer than the review may last, with room for the cloud before and after it', () => {
+    const { reviewMinutes, reviewWaitMinutes } = JSON.parse(
+      readFileSync(join(import.meta.dirname, '../config.json'), 'utf8'),
+    ) as { reviewMinutes: number; reviewWaitMinutes: number }
+
+    assert.ok(reviewWaitMinutes >= reviewMinutes + 10)
+  })
+
+  it('reads the findings from the last mark, not from one the report quotes', () => {
+    const repo = repository()
+    repo.ticket(7, READY)
+    repo.review({ ...NOTHING_FOUND, findings: [finding('bloqueante')] })
+    const file = join(repo.root, '../fixtures/reviews.json')
+    const [cloud] = JSON.parse(readFileSync(file, 'utf8')) as {
+      body: string
+    }[]
+    writeFileSync(
+      file,
+      JSON.stringify([
+        {
+          ...cloud,
+          body: `La marca es <!-- backline:external-review blocking=0 must-fix=0 details=0 -->.\n${cloud?.body}`,
+        },
+      ]),
+    )
+
+    repo.launch('7')
+
+    assert.deepEqual(repo.settled(7).review, {
+      blocking: 1,
+      mustFix: 0,
+      details: 0,
+    })
+    repo.settled(7, 1)
+  })
+
   it('holds no place under the limit while it waits', () => {
     const repo = repository(
       {},
-      { maxSessions: 1, reviewMinutes: 0.05, pollSeconds: 0.05 },
+      { maxSessions: 1, reviewWaitMinutes: 0.05, pollSeconds: 0.05 },
     )
     repo.ticket(7, READY)
     repo.ticket(8, READY)

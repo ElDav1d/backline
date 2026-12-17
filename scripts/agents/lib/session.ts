@@ -13,6 +13,9 @@ interface Config {
   pollSeconds: number
   // How long the external review may last.
   reviewMinutes: number
+  // How long the launcher waits for it once the CI is green: the review's
+  // time, and what the cloud needs before and after it.
+  reviewWaitMinutes: number
 }
 
 // `scripts/agents/config.json`, or the file BACKLINE_AGENTS_CONFIG names,
