@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { BOARD } from '../../../.claude/hooks/lib/board.ts'
@@ -65,6 +66,60 @@ describe('the external review of a PR before it reaches David', () => {
     const allowed = values(review, '--allowedTools')
     for (const tool of ['Edit', 'Write', 'Bash', 'Bash(gh pr comment:*)'])
       assert.equal(allowed.includes(tool), false, tool)
+  })
+
+  it('loads no expert skill when BACKLINE_REVIEW_SKILLS does not name one', () => {
+    const repo = launched()
+
+    const [review] = repo.reviews()
+
+    assert.equal(option(review, '--plugin-dir'), undefined)
+    assert.equal(values(review, '--allowedTools').includes('Skill'), false)
+    assert.doesNotMatch(option(review, '-p') ?? '', /skills de expertos/)
+  })
+
+  it('lets the reviewer consult the expert skills that BACKLINE_REVIEW_SKILLS names, from a copy it removes at the end', () => {
+    const skills = mkdtempSync(join(tmpdir(), 'skills-'))
+    const expert = join(skills, 'tomas-ui')
+    mkdirSync(expert)
+    writeFileSync(join(expert, 'SKILL.md'), '---\nname: tomas-ui\n---\n')
+
+    const repo = launched([], {
+      BACKLINE_REVIEW_SKILLS: `${expert}:${join(skills, 'missing')}`,
+    })
+
+    const [review] = repo.reviews()
+    const plugin = option(review, '--plugin-dir') ?? ''
+    assert.notEqual(plugin, '')
+    assert.equal(plugin.startsWith(skills), false)
+    assert.equal(existsSync(plugin), false)
+    assert.equal(option(review, '--tools'), 'Read,Grep,Glob,Bash,Skill')
+    const allowed = values(review, '--allowedTools')
+    assert.equal(allowed.includes('Skill'), true)
+    assert.equal(allowed.includes(`Read(/${plugin}/**)`), true)
+    assert.match(option(review, '-p') ?? '', /no nombres a ningún experto/)
+  })
+
+  it('never names an expert in the public comment', () => {
+    const skills = mkdtempSync(join(tmpdir(), 'skills-'))
+    const expert = join(skills, 'tomas-ui')
+    mkdirSync(expert)
+    writeFileSync(join(expert, 'SKILL.md'), '---\nname: tomas-ui\n---\n')
+    const repo = repository({ BACKLINE_REVIEW_SKILLS: expert })
+    repo.ticket(7, READY)
+    repo.review({
+      report: 'Tomás lo ve bien, y TOMAS también.',
+      findings: [
+        { ...finding('detalle'), what: 'Según Tomás, falta un estado.' },
+      ],
+    })
+
+    repo.launch('7')
+    repo.settled(7)
+
+    const [body = ''] = repo.comments()
+    assert.doesNotMatch(body, /tom[aá]s/i)
+    assert.match(body, /un experto lo ve bien/)
   })
 
   it('tells the reviewer not to launch a subagent, as this session already is the reviewer', () => {
@@ -245,7 +300,10 @@ describe('the report of the review', () => {
   it('keeps the report in the record when the comment cannot be left, and hands the PR to David without resuming', () => {
     const repo = repository({ COMMENT_FAILS: '1' })
     repo.ticket(7, READY)
-    repo.review({ report: 'Un fallo serio.', findings: [finding('bloqueante')] })
+    repo.review({
+      report: 'Un fallo serio.',
+      findings: [finding('bloqueante')],
+    })
 
     repo.launch('7')
 
