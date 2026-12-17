@@ -57,7 +57,7 @@ describe('launching an agent on a ticket', () => {
     assert.equal(session?.env.PATH?.split(':')[0], dirname(process.execPath))
   })
 
-  it('starts the session with the project configuration and only the MCP server of the repository', () => {
+  it('starts the session with the project configuration and only the MCP servers of the repository', () => {
     const repo = repository()
     repo.ticket(7, READY)
 
@@ -70,7 +70,10 @@ describe('launching an agent on a ticket', () => {
     const servers = JSON.parse(
       readFileSync(option(session, '--mcp-config') ?? '', 'utf8'),
     ) as { mcpServers: Record<string, unknown> }
-    assert.deepEqual(Object.keys(servers.mcpServers), ['chrome-devtools'])
+    assert.deepEqual(Object.keys(servers.mcpServers), [
+      'chrome-devtools',
+      'penpot',
+    ])
   })
 
   it('warns, and still launches, when the ticket sends the agent to read the plan', () => {

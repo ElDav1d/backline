@@ -8,6 +8,10 @@
         "--browserUrl",
         "http://127.0.0.1:9222"
       ]
+    },
+    "penpot": {
+      "type": "http",
+      "url": "https://design.penpot.app/mcp/stream"
     }
   }
 }
