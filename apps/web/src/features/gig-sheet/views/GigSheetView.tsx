@@ -38,7 +38,7 @@ export function GigSheetView({
   return (
     <div className="gig-sheet-screen">
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={sheet?.venue ?? ''} titleRef={titleRef} />
+      <PageBarTop title={sheet?.venue ?? t.open.title} titleRef={titleRef} />
       <div className="gig-sheet-body">
         <div className="gig-sheet-notice" ref={failedRef} tabIndex={-1}>
           <Notice>{failed ? t.open.failed : undefined}</Notice>

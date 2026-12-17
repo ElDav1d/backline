@@ -85,6 +85,8 @@ export const texts = {
         'No se ha podido crear la hoja. Lo escrito sigue aquí: vuelve a intentarlo.',
     },
     open: {
+      // The title while the venue is not known: the one of the photo.
+      title: 'La hoja del concierto',
       loading: 'Abriendo la hoja. La primera vez puede tardar un minuto.',
       failed:
         'No se ha podido cargar la hoja. Comprueba la conexión y vuelve a intentarlo.',

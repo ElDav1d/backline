@@ -21,7 +21,7 @@ function shownOf(sheet: GigSheet): GigSheetShown {
     (part) => part !== null,
   )
   return {
-    venue: sheet.venue ?? '',
+    venue: sheet.venue ?? texts.gigSheet.open.title,
     day: formatDayOfWeek(dayOf(sheet.gig_date), defaultLocale),
     address: sheet.address,
     contact: contact.length === 0 ? null : contact.join(', '),
