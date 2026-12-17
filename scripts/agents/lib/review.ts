@@ -9,6 +9,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -84,18 +85,42 @@ const DENIED = ['Bash(*--out*)', 'Bash(*--no-index*)', 'Read(~/**)']
 
 // David's expert skills the review may consult, loaded only when it needs
 // them: the folders that BACKLINE_REVIEW_SKILLS lists, separated by `:`. The
-// repository is public, so it names none of them. Without the variable the
-// review runs without experts.
+// repository is public, so it names none of them. A folder without
+// `SKILL.md`, or with a link inside, is left out: a link could lead to
+// anything of David's. Each one left out, and a review without experts, is
+// said in the run's log.
 export function expertSkills(): string[] {
-  return (process.env.BACKLINE_REVIEW_SKILLS ?? '')
+  const listed = (process.env.BACKLINE_REVIEW_SKILLS ?? '')
     .split(':')
-    .filter((folder) => folder && existsSync(join(folder, 'SKILL.md')))
+    .filter(Boolean)
+  if (listed.length === 0)
+    process.stderr.write(
+      'Revisión sin expertos: BACKLINE_REVIEW_SKILLS no nombra ninguna skill.\n',
+    )
+  return listed.filter((folder) => {
+    const problem = !existsSync(join(folder, 'SKILL.md'))
+      ? 'no tiene SKILL.md'
+      : hasLink(folder)
+        ? 'tiene un enlace dentro'
+        : null
+    if (problem)
+      process.stderr.write(`Revisión sin la skill de ${folder}: ${problem}.\n`)
+    return problem === null
+  })
+}
+
+function hasLink(folder: string): boolean {
+  return readdirSync(folder, { withFileTypes: true }).some(
+    (entry) =>
+      entry.isSymbolicLink() ||
+      (entry.isDirectory() && hasLink(join(folder, entry.name))),
+  )
 }
 
 // A plugin for this review alone, with a copy of each expert skill. A copy,
 // and out of the home folder, so the review reads it without reading
 // anything else of David's.
-function expertsPlugin(skills: string[]): string {
+export function expertsPlugin(skills: string[]): string {
   const plugin = realpathSync(mkdtempSync(join(tmpdir(), 'backline-experts-')))
   mkdirSync(join(plugin, '.claude-plugin'))
   writeFileSync(
@@ -103,26 +128,28 @@ function expertsPlugin(skills: string[]): string {
     JSON.stringify({ name: 'experts', version: '0.0.0' }),
   )
   for (const skill of skills)
-    cpSync(skill, join(plugin, 'skills', basename(skill)), {
-      recursive: true,
-      dereference: true,
-    })
+    cpSync(skill, join(plugin, 'skills', basename(skill)), { recursive: true })
   return plugin
 }
 
-// The name an expert goes by is the first word of its skill's folder. The
-// comment is public, so it never says it.
-function withoutNames(text: string, skills: string[]): string {
+// The comment is public. The skills the review consults are written without
+// names, and BACKLINE_REVIEW_HIDE, out of git like the skills, lists the
+// words that still must never reach it, separated by `,`. Each becomes «un
+// experto», whatever its case and accents.
+export function withoutNames(text: string): string {
   const plain = (word: string) =>
     word
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
-  const names = new Set(
-    skills.map((skill) => plain(basename(skill).split('-')[0] ?? '')),
+  const hidden = new Set(
+    (process.env.BACKLINE_REVIEW_HIDE ?? '')
+      .split(',')
+      .map((word) => plain(word.trim()))
+      .filter(Boolean),
   )
   return text.replace(/\p{L}+/gu, (word) =>
-    names.has(plain(word)) ? 'un experto' : word,
+    hidden.has(plain(word)) ? 'un experto' : word,
   )
 }
 
@@ -164,8 +191,15 @@ export function review(run: Run, pr: number): Report | null {
   const root = mainRoot(run.worktree)
   spawnSync('git', ['fetch', '--quiet', 'origin'], { cwd: root })
   const folder = realpathSync(mkdtempSync(join(tmpdir(), 'backline-review-')))
-  const skills = expertSkills()
-  const plugin = skills.length > 0 ? expertsPlugin(skills) : null
+  let plugin: string | null = null
+  try {
+    const skills = expertSkills()
+    if (skills.length > 0) plugin = expertsPlugin(skills)
+  } catch (error) {
+    process.stderr.write(
+      `Revisión sin expertos: no se han podido copiar. ${String(error)}\n`,
+    )
+  }
   try {
     const added = spawnSync(
       'git',
@@ -177,10 +211,10 @@ export function review(run: Run, pr: number): Report | null {
     const report = reviewIn(folder, run, pr, plugin)
     return (
       report && {
-        report: withoutNames(report.report, skills),
+        report: withoutNames(report.report),
         findings: report.findings.map((finding) => ({
           ...finding,
-          what: withoutNames(finding.what, skills),
+          what: withoutNames(finding.what),
         })),
       }
     )
@@ -225,7 +259,11 @@ function reviewIn(
       'dontAsk',
       '--allowedTools',
       ...readOnly(folder),
-      ...(plugin ? ['Skill', `Read(/${plugin}/**)`] : []),
+      // An allow rule does not limit Skill: with `dontAsk` it runs any skill
+      // the session loads. With the project's settings alone those are the
+      // project's, Claude Code's and the plugin's, none of David's. Checked
+      // on 17 December 2026.
+      ...(plugin ? [`Read(/${plugin}/**)`] : []),
       '--disallowedTools',
       ...DENIED,
     ],
