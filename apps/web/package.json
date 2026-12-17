@@ -7,7 +7,7 @@
     "build": "next build && serwist build serwist.config.ts",
     "start": "next start",
     "types:api": "openapi-typescript ../api/openapi.json -o src/shared/api/schema.ts",
-    "check": "prettier --check . && eslint -c eslint.config.js --max-warnings 0 . && stylelint --config ../../packages/ui/stylelint.config.js \"**/*.css\" && openapi-typescript ../api/openapi.json -o src/shared/api/schema.ts --check && tsc --noEmit && vitest run",
+    "check": "prettier --check . && eslint -c eslint.config.js --max-warnings 0 . && stylelint --config ../../packages/ui/stylelint.config.js \"**/*.css\" && openapi-typescript ../api/openapi.json -o src/shared/api/schema.ts --check && tsc --noEmit && vitest run --coverage && node check-ui-package.ts",
     "test": "vitest"
   },
   "dependencies": {
@@ -34,6 +34,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "@vitest/coverage-v8": "5.1.2",
     "esbuild": "0.28.2",
     "eslint": "10.16.0",
     "jsdom": "31.0.1",
