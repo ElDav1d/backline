@@ -27,9 +27,7 @@ const HERE = '/hojas/nueva'
 export function CreateGigSheetScreen() {
   const router = useRouter()
   const create = useCreateGigSheet()
-  // What was written before identifying, if the person comes back from it.
-  const [saved] = useState(recallDraft)
-  const [form, setForm] = useState<GigSheetForm>(saved ?? emptyForm())
+  const [form, setForm] = useState<GigSheetForm>(emptyForm)
   const [problems, setProblems] = useState(NO_PROBLEMS)
   const [failed, setFailed] = useState(false)
   const [attempts, setAttempts] = useState(0)
@@ -40,7 +38,6 @@ export function CreateGigSheetScreen() {
   const dateRef = useRef<HTMLInputElement>(null)
   const venueRef = useRef<HTMLInputElement>(null)
   const bandRefs = useRef<(HTMLInputElement | null)[]>([])
-  const repeated = useRef(false)
   useFocusOnMount(titleRef)
   useFocusWhen(failedRef, failures)
 
@@ -79,13 +76,15 @@ export function CreateGigSheetScreen() {
   }
 
   // Back from identifying, the action the person had asked for is repeated
-  // with what they had written.
+  // with what they had written. The screen may be one the browser kept while
+  // the person identified themselves, which does not mount again: this runs
+  // every time it comes to the front, and the saved form is used only once.
   useEffect(() => {
-    if (saved === null || repeated.current) return
-    repeated.current = true
+    const saved = recallDraft()
+    if (saved === null) return
     forgetDraft()
+    setForm(saved)
     void send(saved, true)
-    // Once, when the screen opens.
   }, [])
 
   function createSheet() {
