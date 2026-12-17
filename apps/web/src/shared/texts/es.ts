@@ -1,3 +1,5 @@
+import { pluralCategory } from './format'
+
 export const texts = {
   apiStatus: {
     title: 'Estado de la API',
@@ -28,7 +30,12 @@ export const texts = {
       sentTo: 'Te hemos enviado un enlace y un código a:',
       useIt: 'Abre el enlace o escribe aquí el código. Valen 10 minutos.',
       label: 'Código de 6 cifras',
-      wrong: 'Ese código no es. Míralo otra vez en el correo.',
+      wrong: (attemptsLeft: number) =>
+        `Ese código no es. Míralo otra vez en el correo: ${
+          pluralCategory(attemptsLeft, 'es') === 'one'
+            ? `te queda ${String(attemptsLeft)} intento`
+            : `te quedan ${String(attemptsLeft)} intentos`
+        }.`,
       expired: 'Ese código ya no vale. Pide otro con «Enviar otro».',
       sendAnother: 'Enviar otro',
       enter: 'Entrar',

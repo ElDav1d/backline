@@ -1,5 +1,6 @@
-"""Every error of the API answers with one body, `{"code": "…"}`: ours, and the
-ones FastAPI raises on its own."""
+"""Every error of the API answers with one body, `{"code": "…"}`, to which a
+refusal may add an optional field: ours, and the ones FastAPI raises on its
+own."""
 
 from http import HTTPStatus
 from typing import Any
@@ -11,7 +12,7 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
 from app.application.ports import ChoiceConflict, EmailNotSent
-from app.domain.refusal import Refused
+from app.domain.refusal import Refused, WrongCode
 
 # The status of each refusal that is not a plain 400.
 STATUS = {
@@ -29,6 +30,8 @@ STATUS = {
 
 class ErrorResponse(BaseModel):
     code: str
+    # Only `wrong_code` carries it: the tries the code has left.
+    attempts_left: int | None = None
 
 
 def errors(*statuses: int) -> dict[int | str, dict[str, Any]]:
@@ -42,6 +45,11 @@ def _answer(status: int, code: str) -> JSONResponse:
 
 def _refused(_: Request, refusal: Exception) -> JSONResponse:
     assert isinstance(refusal, Refused)
+    if isinstance(refusal, WrongCode):
+        return JSONResponse(
+            status_code=400,
+            content={"code": refusal.code, "attempts_left": refusal.attempts_left},
+        )
     return _answer(STATUS.get(refusal.code, 400), refusal.code)
 
 

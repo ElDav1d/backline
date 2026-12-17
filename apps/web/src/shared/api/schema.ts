@@ -473,6 +473,8 @@ export interface components {
         };
         /** ErrorResponse */
         ErrorResponse: {
+            /** Attempts Left */
+            attempts_left?: number | null;
             /** Code */
             code: string;
         };

@@ -8,11 +8,12 @@ from app.application.ports import (
     SignInCodeRepository,
 )
 from app.application.tokens import digest, new_code, new_token
-from app.domain.refusal import Refused
+from app.domain.refusal import Refused, WrongCode
 from app.domain.session import Session
 from app.domain.sign_in import (
     SignInCode,
     attempts_counted_since,
+    attempts_left,
     code_usable,
     codes_counted_since,
     may_ask_for_code,
@@ -90,7 +91,7 @@ def confirm_sign_in_code(
         raise Refused("code_expired")
     if not hmac.compare_digest(latest.code_digest, digest(code)):
         codes.record_attempt(latest.id)
-        raise Refused("wrong_code")
+        raise WrongCode(attempts_left(latest))
     return _open_session(latest, codes=codes, sessions=sessions, clock=clock)
 
 

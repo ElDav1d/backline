@@ -84,7 +84,25 @@ def test_returns_400_when_the_code_is_wrong(client: TestClient, outbox: Outbox) 
     )
 
     assert confirmed.status_code == 400
-    assert confirmed.json() == {"code": "wrong_code"}
+    assert confirmed.json() == {"code": "wrong_code", "attempts_left": 4}
+    assert client.get("/session").status_code == 401
+
+
+def test_counts_down_the_attempts_left_with_each_wrong_code(
+    client: TestClient, outbox: Outbox
+) -> None:
+    client.post("/sign-in", json={"email": "organizer@example.test"})
+    code = code_in(outbox.last_to("organizer@example.test").body)
+    wrong = "000000" if code != "000000" else "111111"
+
+    left = [
+        client.post(
+            "/sign-in/code", json={"email": "organizer@example.test", "code": wrong}
+        ).json()["attempts_left"]
+        for _ in range(5)
+    ]
+
+    assert left == [4, 3, 2, 1, 0]
     assert client.get("/session").status_code == 401
 
 

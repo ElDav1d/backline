@@ -182,6 +182,17 @@
       },
       "ErrorResponse": {
         "properties": {
+          "attempts_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempts Left"
+          },
           "code": {
             "title": "Code",
             "type": "string"

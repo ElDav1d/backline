@@ -53,6 +53,11 @@ def may_try_code(*, failed_for_address: int) -> bool:
     return failed_for_address < FAILED_ATTEMPTS_PER_ADDRESS
 
 
+def attempts_left(code: SignInCode) -> int:
+    """The tries a code has left once the current one has failed."""
+    return CODE_ATTEMPTS - code.attempts - 1
+
+
 def code_usable(code: SignInCode, now: datetime) -> bool:
     """A code, and the link sent with it, are worth one use, within their
     lifetime and while attempts are left."""

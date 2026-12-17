@@ -31,7 +31,7 @@ export const Empty: Story = {}
 export const Filled: Story = { args: { code: '482015' } }
 
 export const Wrong: Story = {
-  args: { code: '482051', error: texts.signIn.code.wrong },
+  args: { code: '482051', error: texts.signIn.code.wrong(4) },
 }
 
 export const Expired: Story = {
@@ -45,7 +45,7 @@ export const Resent: Story = { args: { resent: true } }
 // The sample of 320 px with the text at 200 %: the bar at the bottom
 // covers nothing, and everything can be reached with the keyboard.
 export const Sample320: Story = {
-  args: { code: '482051', error: texts.signIn.code.wrong },
+  args: { code: '482051', error: texts.signIn.code.wrong(4) },
   parameters: {
     viewport: {
       options: {

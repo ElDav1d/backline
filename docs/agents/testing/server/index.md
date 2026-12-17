@@ -44,7 +44,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas del servido
 | 57 | El reloj es un puerto; sin `freeze_time`; sin `now()` | Decidido |
 | 58 | Rutas síncronas, `TestClient`, sin `async def` | Decidido |
 | 59 | Migraciones una vez por sesión, tablas vacías antes de cada prueba, sin transacción, sin paralelo | Decidido |
-| 60 | Estado HTTP y código estable, nunca el mensaje; el cuerpo es solo `{"code": …}` | Decidido (60 y 77) |
+| 60 | Estado HTTP y código estable, nunca el mensaje; el cuerpo es `{"code": …}` y, a veces, un campo opcional | Decidido (60 y 77) |
 | 61 | Un solo `conftest.py`, protegido; la CI rechaza dobles fuera de él | Decidido |
 | P1 | Funciones sueltas, sin clases, con un fichero por operación | Decidido (62) |
 | P2 | El nombre dice lo que ve quien llama y cuándo: el estado HTTP o el efecto | Decidido (63) |
