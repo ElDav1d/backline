@@ -112,4 +112,20 @@ describe('the pairing of stories and captures', () => {
 
     assert.deepEqual(pairs.map(({ folder }) => folder), ['gig-sheet-create'])
   })
+
+  it('finds the sheet of a story whose file is not named after it, by the feature folder', () => {
+    const root = photo()
+    const captures = join(root, 'contract-photo', 'gig-sheet-piece', 'captures')
+    mkdirSync(captures, { recursive: true })
+    writeFileSync(join(captures, 'filled.light.png'), '')
+    const view = {
+      file: 'apps/web/src/features/gig-sheet/views/PieceView.stories.tsx',
+      code: 'export const Filled = {}',
+    }
+
+    const { pairs, without } = pairStories([view], readFolders(root))
+
+    assert.deepEqual(pairs.map(({ folder }) => folder), ['gig-sheet-piece'])
+    assert.deepEqual(without, [])
+  })
 })

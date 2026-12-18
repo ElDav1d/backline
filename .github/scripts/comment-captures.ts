@@ -1,20 +1,28 @@
 // Comments on the pull request the images that `render-captures.ts` made: it
-// links the artifact and lists the states it has, and, apart, the stories
-// without a capture. If the pull request already has this comment, it updates
+// shows them in a table, one row per state and width with the photo and the
+// story in columns, and, apart, lists the stories without a capture. If the pull request already has this comment, it updates
 // it instead of adding another.
 //
 // Usage, from the root of a clone, after `render-captures.ts`:
-//   OUT=<folder> ARTIFACT_URL=<url> PR=<number> REPO=<owner/name> \
+//   OUT=<folder> IMAGES_URL=<url of the folder of the images> PR=<number> \
+//     REPO=<owner/name> \
 //     node comment-captures.ts
 
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { gh } from './lib/github.ts'
+import type { Rendered, Width } from './lib/story-captures.ts'
+
+const WIDTH_NAMES: Record<Width, string> = {
+  '': 'móvil',
+  tablet: 'tablet',
+  desktop: 'escritorio',
+}
 
 const MARKER = '<!-- story-captures -->'
 
 const out = process.env.OUT ?? ''
-const artifact = process.env.ARTIFACT_URL ?? ''
+const images = process.env.IMAGES_URL ?? ''
 const pullRequest = process.env.PR ?? ''
 const repo = process.env.REPO ?? ''
 const listFile = resolve(out, 'captures.json')
@@ -22,16 +30,21 @@ const listFile = resolve(out, 'captures.json')
 if (!existsSync(listFile)) process.exit(0)
 
 const { rendered, without } = JSON.parse(readFileSync(listFile, 'utf8')) as {
-  rendered: string[]
+  rendered: Rendered[]
   without: { component: string; state: string }[]
 }
 
 const lines = [MARKER, '## Capturas de las historias, junto a la foto', '']
 if (rendered.length > 0)
   lines.push(
-    `La foto a la izquierda y la historia a la derecha, en el tema claro. Están en el [artefacto de la ejecución](${artifact}):`,
+    'En el tema claro. La foto a la izquierda y la historia a la derecha:',
     '',
-    ...rendered.map((name) => `- \`${name}\``),
+    '| Estado | Ancho | Foto | Historia |',
+    '|---|---|---|---|',
+    ...rendered.map(
+      ({ component, state, width, photo, story }) =>
+        `| \`${component}/${state}\` | ${WIDTH_NAMES[width]} | ![foto](${images}/${photo}) | ![historia](${images}/${story}) |`,
+    ),
   )
 if (without.length > 0)
   lines.push(

@@ -17,6 +17,15 @@ export interface Folder {
   captures: string[]
 }
 
+// A story painted next to the capture of its state: the names of the two images.
+export interface Rendered {
+  component: string
+  state: string
+  width: Width
+  photo: string
+  story: string
+}
+
 export interface Source {
   file: string
   code: string
@@ -84,9 +93,15 @@ export function readFolders(root: string): Folder[] {
 }
 
 // A sheet is the one of a component when it names the same words, in any
-// order: `gig-sheet-create` is the sheet of `CreateGigSheetView`.
+// order: `gig-sheet-create` is the sheet of `CreateGigSheetView`. Or when it
+// names those of the feature folder plus the component: `gig-sheet-piece` is
+// the sheet of `features/gig-sheet/views/PieceView`.
 function words(name: string): string {
   return kebab(name).split('-').sort().join('-')
+}
+
+function featureOf(file: string): string {
+  return file.match(/\/features\/([^/]+)\//)?.[1] ?? ''
 }
 
 export function pairStories(sources: Source[], folders: Folder[]): Pairing {
@@ -94,7 +109,13 @@ export function pairStories(sources: Source[], folders: Folder[]): Pairing {
   const without: Pairing['without'] = []
   for (const { file, code } of sources) {
     const component = componentOf(file)
-    const folder = folders.find(({ name }) => words(name) === words(component))
+    const feature = featureOf(file)
+    const folder =
+      folders.find(({ name }) => words(name) === words(component)) ??
+      folders.find(
+        ({ name }) =>
+          feature !== '' && words(name) === words(`${feature}-${component}`),
+      )
     for (const state of storyNames(code)) {
       const captures = WIDTHS.flatMap((width) => {
         const name = `${[kebab(state), width].filter(Boolean).join('-')}.light.png`

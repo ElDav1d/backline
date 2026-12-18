@@ -61,23 +61,30 @@ jobs:
 
   # Paints each story the pull request touches next to the capture of its state
   # in the contract photo, and leaves them in the pull request for David to
-  # compare. It is not part of `ci`: it does not stop a merge.
+  # compare: `captures` paints, `publish-captures` pushes the images to the
+  # branch `story-captures` and `comment-captures` shows them in a table. None
+  # is part of `ci`: they do not stop a merge. They run only on a pull request
+  # whose branch is of this repository, never on a fork's.
   captures:
     needs: parts
-    if: needs.parts.outputs.stories == 'true'
+    if: >-
+      needs.parts.outputs.stories == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     # A push cancels the run of the one before, so that its captures are not
     # the ones left in the comment.
     concurrency:
       group: captures-${{ github.event.pull_request.number }}
       cancel-in-progress: true
     runs-on: ubuntu-latest
+    outputs:
+      found: ${{ steps.found.outputs.found }}
     permissions:
       contents: read
-      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -91,16 +98,61 @@ jobs:
         env:
           STORYBOOK_URL: http://localhost:6006
           OUT: ${{ runner.temp }}/captures
-      - id: upload
+      - id: found
+        run: |
+          if [ -f "$RUNNER_TEMP/captures/captures.json" ]; then echo "found=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.found.outputs.found == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: story-captures
           path: ${{ runner.temp }}/captures
-          if-no-files-found: ignore
+
+  # The only job with permission to write, and only `contents`: it pushes to
+  # the branch `story-captures` and to no other. It runs the script of `main`,
+  # not the one of the pull request, which it never executes.
+  publish-captures:
+    needs: captures
+    if: needs.captures.outputs.found == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: story-captures
+          path: ${{ runner.temp }}/captures
+      - run: node .github/scripts/captures-branch.ts publish
+        env:
+          OUT: ${{ runner.temp }}/captures
+          PR: ${{ github.event.pull_request.number }}
+
+  comment-captures:
+    needs: [captures, publish-captures]
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: story-captures
+          path: ${{ runner.temp }}/captures
       - run: node .github/scripts/comment-captures.ts
         env:
           OUT: ${{ runner.temp }}/captures
-          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          IMAGES_URL: https://raw.githubusercontent.com/${{ github.repository }}/story-captures/pr-${{ github.event.pull_request.number }}
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
