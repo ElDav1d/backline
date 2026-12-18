@@ -99,6 +99,12 @@ class PostgresGigSheetRepository:
         assert added is not None
         return added
 
+    def change_piece(self, piece_id: int, name: str, specs: str | None) -> None:
+        self._connection.execute(
+            "update piece set name = %s, specs = %s where id = %s",
+            (name, specs, piece_id),
+        )
+
     def pieces_of(self, gig_sheet_id: int) -> list[Piece]:
         with self._connection.cursor(row_factory=class_row(Piece)) as cursor:
             return cursor.execute(
@@ -107,7 +113,7 @@ class PostgresGigSheetRepository:
             ).fetchall()
 
     def set_provider(
-        self, piece_id: int, provided_by: Provider, band_id: int | None
+        self, piece_id: int, provided_by: Provider | None, band_id: int | None
     ) -> None:
         self._connection.execute(
             "update piece set provided_by = %s, band_id = %s where id = %s",

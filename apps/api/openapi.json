@@ -573,6 +573,34 @@
         "title": "PieceAddition",
         "type": "object"
       },
+      "PieceChange": {
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "specs": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specs"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "PieceChange",
+        "type": "object"
+      },
       "PieceResponse": {
         "properties": {
           "band": {
@@ -656,7 +684,14 @@
             "title": "Band"
           },
           "provided_by": {
-            "$ref": "#/components/schemas/Provider"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Provider"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1630,6 +1665,88 @@
           }
         },
         "summary": "Edit Piece",
+        "tags": [
+          "gig_sheet"
+        ]
+      }
+    },
+    "/gig-sheets/{link}/pieces/{piece}": {
+      "patch": {
+        "operationId": "change_piece",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Link",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "piece",
+            "required": true,
+            "schema": {
+              "title": "Piece",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PieceChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GigSheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Change Piece",
         "tags": [
           "gig_sheet"
         ]

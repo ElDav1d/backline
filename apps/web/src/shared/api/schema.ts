@@ -175,6 +175,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/gig-sheets/{link}/pieces/{piece}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Piece */
+        patch: operations["change_piece"];
+        trace?: never;
+    };
     "/gig-sheets/{link}/pieces/{piece}/decisions/{band}": {
         parameters: {
             query?: never;
@@ -604,6 +621,13 @@ export interface components {
             /** Specs */
             specs?: string | null;
         };
+        /** PieceChange */
+        PieceChange: {
+            /** Name */
+            name: string;
+            /** Specs */
+            specs?: string | null;
+        };
         /** PieceResponse */
         PieceResponse: {
             /** Band */
@@ -627,7 +651,7 @@ export interface components {
         ProviderChoice: {
             /** Band */
             band?: number | null;
-            provided_by: components["schemas"]["Provider"];
+            provided_by: components["schemas"]["Provider"] | null;
         };
         /** RepliesResponse */
         RepliesResponse: {
@@ -1245,6 +1269,60 @@ export interface operations {
                 headers: {
                     /** @description The address of the piece that was added. */
                     Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GigSheetResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    change_piece: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link: string;
+                piece: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PieceChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {

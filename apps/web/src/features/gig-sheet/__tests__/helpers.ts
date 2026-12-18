@@ -7,6 +7,14 @@ export const typeIn = async (label: RegExp, text: string) => {
   await user.type(field, text)
 }
 
+// Writes over what the field already had.
+export const replaceIn = async (label: RegExp, text: string) => {
+  const user = userEvent.setup()
+  const field = await screen.findByRole('textbox', { name: label })
+  await user.clear(field)
+  if (text !== '') await user.type(field, text)
+}
+
 export const typeDay = async (day: string) => {
   const user = userEvent.setup()
   const dayField = await screen.findByLabelText(/día del concierto/i)

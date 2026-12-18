@@ -7,27 +7,28 @@ import { texts } from '@/shared/texts/es'
 import {
   useGigSheet,
   useSaveNewPiece,
-  useSaveWhoProvides,
+  useSaveChangedPiece,
 } from './data/gig-sheet'
 import {
   NOBODY,
   VENUE,
-  emptyPieceForm,
   nameIsMissing,
+  type PieceForm,
   selectedWho,
   whoOf,
   whoOfBand,
 } from './model/piece-form'
 import { PieceView } from './views/PieceView'
 
-// Adds a piece to the gig sheet, or says who provides one the sheet has.
+// Adds a piece to the gig sheet, or changes one the sheet has.
 export function PieceScreen() {
   const { link, piece } = useParams<{ link: string; piece?: string }>()
   const router = useRouter()
   const read = useGigSheet(link)
   const saveNew = useSaveNewPiece(link)
-  const saveWho = useSaveWhoProvides(link)
-  const [form, setForm] = useState(emptyPieceForm)
+  const saveChanged = useSaveChangedPiece(link)
+  // What the person wrote: until then it is what the sheet says.
+  const [written, setWritten] = useState<Partial<PieceForm>>({})
   // What the person chose, once they have chosen: until then it is what the
   // sheet says.
   const [chosen, setChosen] = useState<string | null>(null)
@@ -60,9 +61,11 @@ export function PieceScreen() {
     value: whoOfBand(band.id),
     label: band.name,
   }))
-  const nobody =
-    existing?.provided_by == null ? [{ value: NOBODY, label: t.nobody }] : []
-  const waiting = saveNew.isPending || saveWho.isPending || read.isPending
+  const form: PieceForm = {
+    name: written.name ?? existing?.name ?? '',
+    specs: written.specs ?? existing?.specs ?? '',
+  }
+  const waiting = saveNew.isPending || saveChanged.isPending || read.isPending
   const back = `/hojas/${link}`
 
   async function save() {
@@ -73,12 +76,7 @@ export function PieceScreen() {
       setFailures((count) => count + 1)
       return
     }
-    // A piece nobody provides, left as it was: nothing to say.
-    if (!isNew && whoOf(who).kind === 'nobody') {
-      router.push(back)
-      return
-    }
-    if (isNew && nameIsMissing(form)) {
+    if (nameIsMissing(form)) {
       setNameMissing(true)
       setAttempts((count) => count + 1)
       return
@@ -90,9 +88,9 @@ export function PieceScreen() {
           piece: { name: form.name, specs: form.specs, who: whoOf(who) },
           added: added.current,
         })
-      : await saveWho.mutateAsync({
+      : await saveChanged.mutateAsync({
           piece: existing?.id ?? 0,
-          who: whoOf(who),
+          change: { name: form.name, specs: form.specs, who: whoOf(who) },
         })
     if (outcome.kind === 'saved') {
       router.push(back)
@@ -107,10 +105,13 @@ export function PieceScreen() {
     <PieceView
       title={existing?.name ?? t.newTitle}
       name={form.name}
-      specs={isNew ? form.specs : (existing?.specs ?? '')}
-      isNew={isNew}
+      specs={form.specs}
       who={who}
-      whoOptions={[...nobody, ...bands, { value: VENUE, label: t.venue }]}
+      whoOptions={[
+        { value: NOBODY, label: t.nobody },
+        ...bands,
+        { value: VENUE, label: t.venue },
+      ]}
       back={{
         href: back,
         name: sheet?.venue ?? texts.gigSheet.open.title,
@@ -129,10 +130,10 @@ export function PieceScreen() {
       waiting={waiting}
       failed={failed}
       onNameChange={(name) => {
-        setForm((current) => ({ ...current, name }))
+        setWritten((current) => ({ ...current, name }))
       }}
       onSpecsChange={(specs) => {
-        setForm((current) => ({ ...current, specs }))
+        setWritten((current) => ({ ...current, specs }))
       }}
       onWhoChange={setChosen}
       onSave={() => void save()}

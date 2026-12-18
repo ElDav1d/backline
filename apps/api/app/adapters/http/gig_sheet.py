@@ -87,8 +87,14 @@ class PieceAddition(BaseModel):
     specs: Specs | None = None
 
 
+class PieceChange(BaseModel):
+    name: Name
+    specs: Specs | None = None
+
+
 class ProviderChoice(BaseModel):
-    provided_by: Provider
+    # `None` when nobody provides it yet.
+    provided_by: Provider | None
     # The band that provides it, when a band does.
     band: int | None = None
 
@@ -198,6 +204,17 @@ def edit_piece(
     )
     response.headers["Location"] = f"/gig-sheets/{link}/pieces/{piece.id}"
     return answer(view)
+
+
+@router.patch("/gig-sheets/{link}/pieces/{piece}", responses=errors(403, 404, 422))
+def change_piece(
+    link: Link, piece: int, body: PieceChange, email: Email, gig_sheets: GigSheets
+) -> GigSheetResponse:
+    return answer(
+        gig_sheet.change_piece(
+            link, email, piece, body.name, body.specs, gig_sheets=gig_sheets
+        )
+    )
 
 
 @router.put(

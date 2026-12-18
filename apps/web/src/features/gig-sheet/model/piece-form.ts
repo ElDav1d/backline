@@ -1,4 +1,4 @@
-// What is written in the form of a new piece.
+// What is written in the form of a piece, new or already saved.
 export interface PieceForm {
   name: string
   specs: string

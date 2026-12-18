@@ -104,7 +104,7 @@ export type SaveOutcome =
 
 async function send(
   path: string,
-  method: 'POST' | 'PUT',
+  method: 'POST' | 'PUT' | 'PATCH',
   body: object,
 ): Promise<{ sheet: GigSheetResponse; location: string | null } | null> {
   try {
@@ -128,12 +128,11 @@ async function provide(
   piece: number,
   who: Who,
 ): Promise<GigSheetResponse | null> {
-  if (who.kind === 'nobody') return null
   const sent = await send(
     `/gig-sheets/${link}/pieces/${String(piece)}/provider`,
     'PUT',
     {
-      provided_by: who.kind,
+      provided_by: who.kind === 'nobody' ? null : who.kind,
       band: who.kind === 'band' ? who.band : null,
     } satisfies components['schemas']['ProviderChoice'],
   )
@@ -176,14 +175,26 @@ export function useSaveNewPiece(link: string) {
   })
 }
 
-export function useSaveWhoProvides(link: string) {
+// A piece the sheet has: what it is called, what is known of it and who
+// provides it, all of it sent.
+export function useSaveChangedPiece(link: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: async (attempt: {
       piece: number
-      who: Who
+      change: PieceToSave
     }): Promise<SaveOutcome> => {
-      const sheet = await provide(link, attempt.piece, attempt.who)
+      const changed = await send(
+        `/gig-sheets/${link}/pieces/${String(attempt.piece)}`,
+        'PATCH',
+        {
+          name: attempt.change.name.trim(),
+          specs: orNothing(attempt.change.specs),
+        } satisfies components['schemas']['PieceChange'],
+      )
+      if (changed === null) return { kind: 'failed', added: null }
+      client.setQueryData(gigSheetKey(link), changed.sheet)
+      const sheet = await provide(link, attempt.piece, attempt.change.who)
       if (sheet === null) return { kind: 'failed', added: null }
       client.setQueryData(gigSheetKey(link), sheet)
       return { kind: 'saved' }

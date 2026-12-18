@@ -6,7 +6,7 @@ import type { components } from '@/shared/api/schema'
 import { cleanup, render, screen, waitFor, within } from '@/testing/render'
 import { GigSheetScreen } from '../GigSheetScreen'
 import { PieceScreen } from '../PieceScreen'
-import { chooseWhoProvides, clickSave, typeIn } from './helpers'
+import { chooseWhoProvides, clickSave, replaceIn, typeIn } from './helpers'
 import {
   bassCabinetMock,
   drumKitMock,
@@ -71,6 +71,22 @@ function withASheetThatKeepsWhatIsSaid(pieces: GigSheetResponse['pieces']) {
         })
       },
     ),
+    http.patch(
+      `${API_BASE}/gig-sheets/:link/pieces/:piece`,
+      async ({ params, request }) => {
+        const body =
+          (await request.json()) as components['schemas']['PieceChange']
+        sheet = {
+          ...sheet,
+          pieces: sheet.pieces.map((piece) =>
+            String(piece.id) === params.piece
+              ? { ...piece, name: body.name, specs: body.specs ?? null }
+              : piece,
+          ),
+        }
+        return HttpResponse.json(sheet)
+      },
+    ),
     http.put(
       `${API_BASE}/gig-sheets/:link/pieces/:piece/provider`,
       async ({ params, request }) => {
@@ -82,7 +98,7 @@ function withASheetThatKeepsWhatIsSaid(pieces: GigSheetResponse['pieces']) {
             String(piece.id) === params.piece
               ? {
                   ...piece,
-                  provided_by: body.provided_by,
+                  provided_by: body.provided_by ?? null,
                   band: body.band ?? null,
                 }
               : piece,
@@ -144,8 +160,12 @@ it('adds a piece with its name and its specs, and leaves it uncovered', async ()
   cleanup()
   onThePieceOf(2)
   render(<PieceScreen />)
-  const specs = await screen.findByText('2×12, a 16 Ω')
-  expect(specs).toBeInTheDocument()
+  const specs = await screen.findByRole('textbox', {
+    name: /especificaciones/i,
+  })
+  await waitFor(() => {
+    expect(specs).toHaveValue('2×12, a 16 Ω')
+  })
 })
 
 it('says who provides it when the piece is added: a band of the lineup', async () => {
@@ -270,18 +290,84 @@ it('says who provides a piece the sheet already has', async () => {
   )
 })
 
-it('shows the name and the specs of a piece the sheet already has', async () => {
+it('shows the name and the specs of a piece the sheet already has, to change', async () => {
   onThePieceOf(1)
   withASheetThatKeepsWhatIsSaid([bassCabinetMock])
   render(<PieceScreen />)
 
-  const title = await screen.findByRole('heading', {
-    level: 1,
-    name: 'Bass cabinet',
+  await screen.findByRole('heading', { level: 1, name: 'Bass cabinet' })
+  const name = screen.getByRole('textbox', { name: /qué pieza es/i })
+  const specs = screen.getByRole('textbox', { name: /especificaciones/i })
+  expect(name).toHaveValue('Bass cabinet')
+  expect(specs).toHaveValue('4×10, a 8 Ω')
+})
+
+it('changes the name and the specs of a piece the sheet already has', async () => {
+  onThePieceOf(1)
+  withASheetThatKeepsWhatIsSaid([bassCabinetMock])
+  render(<PieceScreen />)
+  await screen.findByRole('heading', { level: 1, name: 'Bass cabinet' })
+  await replaceIn(/qué pieza es/i, 'Guitar cabinet')
+  await replaceIn(/especificaciones/i, '2×12, a 16 Ω')
+
+  await clickSave()
+
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}`)
   })
-  const specs = screen.getByText('4×10, a 8 Ω')
-  expect(title).toBeInTheDocument()
-  expect(specs).toBeInTheDocument()
+  cleanup()
+  onThePieceOf(1)
+  render(<PieceScreen />)
+  await screen.findByRole('heading', { level: 1, name: 'Guitar cabinet' })
+  const specs = screen.getByRole('textbox', { name: /especificaciones/i })
+  expect(specs).toHaveValue('2×12, a 16 Ω')
+})
+
+it('asks for what piece it is when the name of an existing piece is emptied', async () => {
+  onThePieceOf(1)
+  withASheetThatKeepsWhatIsSaid([bassCabinetMock])
+  render(<PieceScreen />)
+  await screen.findByRole('heading', { level: 1, name: 'Bass cabinet' })
+  await replaceIn(/qué pieza es/i, '')
+
+  await clickSave()
+
+  const name = await screen.findByRole('textbox', { name: /qué pieza es/i })
+  expect(name).toBeInvalid()
+  expect(name).toHaveFocus()
+  expect(navigation.push).not.toHaveBeenCalled()
+})
+
+it('leaves a piece uncovered again when nobody is chosen', async () => {
+  onThePieceOf(3)
+  withASheetThatKeepsWhatIsSaid([bassCabinetMock, drumKitMock])
+  render(<PieceScreen />)
+  await screen.findByRole('heading', { level: 1, name: 'Drum kit' })
+  await chooseWhoProvides(/^nadie todavía$/i)
+
+  await clickSave()
+
+  await theSheetAfterwards()
+  const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
+  const rows = within(uncovered).getAllByRole('listitem')
+  expect(rows.map((row) => row.textContent)).toContain(
+    'Drum kitNadie la pone todavíaSin cubrir',
+  )
+})
+
+it('offers nobody on a piece somebody already provides', async () => {
+  onThePieceOf(3)
+  withASheetThatKeepsWhatIsSaid([bassCabinetMock, drumKitMock])
+  render(<PieceScreen />)
+  await screen.findByRole('heading', { level: 1, name: 'Drum kit' })
+
+  const options = screen.getAllByRole('option')
+  expect(options.map((option) => option.textContent)).toEqual([
+    'Nadie todavía',
+    'Band A',
+    'Band B',
+    'La sala',
+  ])
 })
 
 it('goes back to the sheet by its venue', async () => {

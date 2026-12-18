@@ -9,13 +9,9 @@ import { Select } from '../ui/Select'
 import './gig-sheet-page.css'
 
 interface PieceViewProps {
-  // What the piece is called, and what is known of it: written in the form
-  // for a new piece, shown as text for one the sheet already has, whose name
-  // and specs cannot be changed.
   title: string
   name: string
   specs: string
-  isNew: boolean
   who: string
   whoOptions: { value: string; label: string }[]
   back: { href: string; name: string; onGo: () => void }
@@ -37,7 +33,6 @@ export function PieceView({
   title,
   name,
   specs,
-  isNew,
   who,
   whoOptions,
   back,
@@ -70,26 +65,20 @@ export function PieceView({
             <div className="gig-sheet-notice" ref={failedRef} tabIndex={-1}>
               <Notice kind="error">{failed ? t.failed : undefined}</Notice>
             </div>
-            {isNew ? (
-              <>
-                <TextField
-                  label={t.name}
-                  placeholder={t.nameExample}
-                  value={name}
-                  onChange={onNameChange}
-                  error={nameMissing ? t.nameError : undefined}
-                  ref={nameRef}
-                />
-                <TextField
-                  label={t.specs}
-                  placeholder={t.specsExample}
-                  value={specs}
-                  onChange={onSpecsChange}
-                />
-              </>
-            ) : specs === '' ? null : (
-              <p className="gig-sheet-text">{specs}</p>
-            )}
+            <TextField
+              label={t.name}
+              placeholder={t.nameExample}
+              value={name}
+              onChange={onNameChange}
+              error={nameMissing ? t.nameError : undefined}
+              ref={nameRef}
+            />
+            <TextField
+              label={t.specs}
+              placeholder={t.specsExample}
+              value={specs}
+              onChange={onSpecsChange}
+            />
             <Select
               label={t.who}
               value={who}
