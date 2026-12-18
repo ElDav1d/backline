@@ -16,6 +16,10 @@ function withStartFailing() {
   )
 }
 
+function withStartOffline() {
+  server.use(http.post(`${API_BASE}/sign-in`, () => HttpResponse.error()))
+}
+
 function withStartPending() {
   server.use(
     http.post(`${API_BASE}/sign-in`, async () => {
@@ -101,6 +105,21 @@ it('says the email could not be sent and keeps what was written', async () => {
   expect(emailField).toHaveValue(emailMock)
   const sendButton = screen.getByRole('button', { name: /^enviar$/i })
   expect(sendButton).not.toHaveAttribute('aria-disabled', 'true')
+})
+
+it('says the email could not be sent when there is no connection', async () => {
+  withStartOffline()
+  render(<SignInScreen />)
+
+  await typeEmail(emailMock)
+  await clickSend()
+
+  const notice = await screen.findByText(
+    'No hemos podido enviarte el correo. Lo escrito sigue aquí: vuelve a intentarlo.',
+  )
+  expect(notice).toBeVisible()
+  const emailField = screen.getByRole('textbox', { name: /tu correo/i })
+  expect(emailField).toHaveValue(emailMock)
 })
 
 it('says it is sending while the email goes', async () => {

@@ -12,6 +12,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { BOARD, moveCard } from '../../.claude/hooks/lib/board.ts'
+import { blocksOf, type Block } from './lib/blocks.ts'
 import { marked, toFix, type Outcome } from './lib/review.ts'
 import { allRuns, mainRoot, readRun, writeRun, type Run } from './lib/runs.ts'
 import { config } from './lib/session.ts'
@@ -22,12 +23,6 @@ interface Result {
   session_id?: string
   duration_ms?: number
   total_cost_usd?: number
-}
-
-// One line of a session's transcript, as far as hooks show in it.
-interface Entry {
-  attachment?: { type?: string }
-  permissionDecision?: { source?: string }
 }
 
 const STUCK_LABEL = 'agent-stuck'
@@ -43,7 +38,8 @@ function parse<T>(text: string): T | null {
 
 // A hook that refuses a tool leaves a decision of source `hook`; one that does
 // not let the session stop, or blocks after an edit, leaves a blocking error.
-function hookBlocks(sessionId: string): number | null {
+// `lib/blocks.ts` reads which hook, at which step and what it refused.
+function hookBlocks(sessionId: string): Block[] | null {
   const projects = join(
     process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude'),
     'projects',
@@ -53,14 +49,7 @@ function hookBlocks(sessionId: string): number | null {
     .map((entry) => join(projects, entry.name, `${sessionId}.jsonl`))
     .find((file) => existsSync(file))
   if (!transcript) return null
-  return readFileSync(transcript, 'utf8')
-    .split('\n')
-    .map((line) => parse<Entry>(line))
-    .filter(
-      (entry) =>
-        entry?.attachment?.type === 'hook_blocking_error' ||
-        entry?.permissionDecision?.source === 'hook',
-    ).length
+  return blocksOf(readFileSync(transcript, 'utf8'))
 }
 
 // Whether the checks of the branch's PR pass, waiting while they run: «no
@@ -189,7 +178,7 @@ const resumed = run.round ? (run.sessionId ?? null) : null
 const spentBefore = allRuns(mainRoot(run.worktree))
   .filter((earlier) => resumed && earlier.sessionId === resumed)
   .reduce((sum, earlier) => sum + (earlier.costUsd ?? 0), 0)
-const blocksBefore = resumed ? (hookBlocks(resumed) ?? 0) : 0
+const blocksBefore = resumed ? (hookBlocks(resumed)?.length ?? 0) : 0
 
 const session = spawnSync(
   'claude',
@@ -231,7 +220,8 @@ writeRun(file, {
     result?.total_cost_usd === undefined
       ? null
       : result.total_cost_usd - spentBefore,
-  hookBlocks: blocks === null ? null : blocks - blocksBefore,
+  hookBlocks: blocks === null ? null : blocks.length - blocksBefore,
+  ...(blocks && { blocks: blocks.slice(blocksBefore) }),
 })
 
 // The board's own flow puts the card in En revisión as soon as the PR links

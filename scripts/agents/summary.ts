@@ -147,6 +147,97 @@ function precisionOf(runs: Run[]): string {
   return `bloqueantes ${blocking}; hay que arreglar ${mustFix}; detalles ${details}`
 }
 
+// The times a hook stopped a session, by hook and by reason, with how many of
+// each. A record written before `blocks` only knows how many there were, and
+// says so.
+function blocksByHookAndReason(runs: Run[]): string {
+  const counts = new Map<string, number>()
+  for (const { hook, reason } of runs.flatMap(({ blocks }) => blocks ?? [])) {
+    const key = `${hook}, «${reason ?? 'sin motivo'}»`
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  const grouped = [...counts]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, count]) => `${key}, ${count}`)
+  const undetailed = runs
+    .filter((run) => !run.blocks)
+    .reduce((sum, run) => sum + (run.hookBlocks ?? 0), 0)
+  if (undetailed > 0) grouped.push(`${undetailed} sin motivo conocido (registros anteriores)`)
+  return grouped.length > 0 ? grouped.join('; ') : 'ninguno'
+}
+
+// The type of a ticket is the prefix of its title, as the launcher and the CI
+// read it.
+function typeOf(title: string): string {
+  const colon = title.indexOf(':')
+  return colon > 0 ? title.slice(0, colon).trim() : '(sin tipo)'
+}
+
+const FEW_RUNS = 3
+
+// Each pair of ticket type and model with its effort: how many runs, what a
+// run costs and lasts, how many PRs pass the CI at the first attempt, how many
+// tickets go back to David and how often a hook stops a run. A round is not a
+// run of its own: its cost, time and stops add to the first launch of its
+// ticket.
+function byTypeAndModel(runs: Run[]): string {
+  const launches = runs.filter((run) => !run.round)
+  const groups = new Map<string, Run[]>()
+  for (const launch of launches) {
+    const key = `${typeOf(launch.title)}, ${launch.model} (${launch.effort})`
+    groups.set(key, [...(groups.get(key) ?? []), launch])
+  }
+  const firstLaunch = (ticket: number): Run | undefined =>
+    launches
+      .filter((launch) => launch.ticket === ticket)
+      .sort((a, b) => a.startedAt.localeCompare(b.startedAt))[0]
+  const sessionsOf = (launch: Run): Run[] =>
+    runs.filter(
+      (run) =>
+        run === launch || (run.round && firstLaunch(run.ticket) === launch),
+    )
+  const rows = [...groups.keys()].sort().map((key) => {
+    const group = groups.get(key) ?? []
+    // The mean of what a run adds up to with its rounds. With `known`, a run
+    // whose sessions report no value leaves the mean, instead of counting as
+    // zero: a session without a result has no cost or duration to average.
+    const mean = (
+      pick: (run: Run) => number | null | undefined,
+      known = false,
+    ): number | null => {
+      const totals = group
+        .filter((run) => !known || sessionsOf(run).some((s) => pick(s) != null))
+        .map((run) =>
+          sessionsOf(run).reduce((total, s) => total + (pick(s) ?? 0), 0),
+        )
+      return totals.length === 0
+        ? null
+        : totals.reduce((total, value) => total + value, 0) / totals.length
+    }
+    const cost = mean((run) => run.costUsd, true)
+    const duration = mean((run) => run.durationMs, true)
+    const blocks = mean((run) => run.hookBlocks)
+    const withPr = group.filter(
+      (run) =>
+        run.ciGreenFirstTime !== null && run.ciGreenFirstTime !== undefined,
+    )
+    const green = withPr.filter((run) => run.ciGreenFirstTime).length
+    const stuck = new Set(
+      group
+        .filter((run) =>
+          runs.some((other) => other.ticket === run.ticket && other.returned),
+        )
+        .map(({ ticket }) => ticket),
+    ).size
+    const few =
+      group.length < FEW_RUNS
+        ? ` (menos de ${FEW_RUNS} ejecuciones: no te fíes de la media)`
+        : ''
+    return `- ${key}: ${group.length} ${group.length === 1 ? 'ejecución' : 'ejecuciones'}${few}, coste medio ${cost === null ? 'sin dato' : dollars(cost)}, duración media ${duration === null ? 'sin dato' : `${(duration / 60000).toFixed(1)} min`}, PR verdes a la primera ${green} de ${withPr.length}, tickets con agent-stuck ${stuck}, frenos de los hooks por ejecución ${(blocks ?? 0).toFixed(1)}`
+  })
+  return ['Por tipo de ticket y modelo', ...rows].join('\n')
+}
+
 function summary(runs: Run[]): string {
   const finished = runs.filter((run) => run.endedAt)
   if (finished.length === 0)
@@ -161,31 +252,30 @@ function summary(runs: Run[]): string {
     return weekOf(first)
   }
   const weeks = [...new Set(finished.map(weekOfRun))].sort()
-  return weeks
-    .map((week) => {
-      const ofWeek = finished.filter((run) => weekOfRun(run) === week)
-      const withPr = ofWeek.filter(
-        (run) =>
-          !run.round &&
-          run.ciGreenFirstTime !== null &&
-          run.ciGreenFirstTime !== undefined,
-      )
-      const green = withPr.filter((run) => run.ciGreenFirstTime).length
-      const tickets = new Set(ofWeek.map(({ ticket }) => ticket)).size
-      const returned = new Set(
-        ofWeek.filter((run) => run.returned).map(({ ticket }) => ticket),
-      ).size
-      return [
-        `Semana del ${week}`,
-        `- PR verdes a la primera: ${green} de ${withPr.length}`,
-        `- Tickets que vuelven a David: ${returned} de ${tickets}`,
-        `- Coste por ticket de cada tipo: ${costByKind(ofWeek)}`,
-        `- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: ${findingsByTicket(ofWeek)}`,
-        `- Precisión de la revisión externa, reales/falsos/sin juzgar y % de reales sobre los juzgados: ${precisionOf(ofWeek)}`,
-      ].join('\n')
-    })
-    .join('\n\n')
-    .concat('\n')
+  const sections = weeks.map((week) => {
+    const ofWeek = finished.filter((run) => weekOfRun(run) === week)
+    const withPr = ofWeek.filter(
+      (run) =>
+        !run.round &&
+        run.ciGreenFirstTime !== null &&
+        run.ciGreenFirstTime !== undefined,
+    )
+    const green = withPr.filter((run) => run.ciGreenFirstTime).length
+    const tickets = new Set(ofWeek.map(({ ticket }) => ticket)).size
+    const returned = new Set(
+      ofWeek.filter((run) => run.returned).map(({ ticket }) => ticket),
+    ).size
+    return [
+      `Semana del ${week}`,
+      `- PR verdes a la primera: ${green} de ${withPr.length}`,
+      `- Tickets que vuelven a David: ${returned} de ${tickets}`,
+      `- Coste por ticket de cada tipo: ${costByKind(ofWeek)}`,
+      `- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: ${findingsByTicket(ofWeek)}`,
+      `- Precisión de la revisión externa, reales/falsos/sin juzgar y % de reales sobre los juzgados: ${precisionOf(ofWeek)}`,
+      `- Frenos de los hooks, por hook y motivo: ${blocksByHookAndReason(ofWeek)}`,
+    ].join('\n')
+  })
+  return [...sections, byTypeAndModel(finished)].join('\n\n').concat('\n')
 }
 
 process.stdout.write(summary(allRuns(mainRoot(process.cwd()))))

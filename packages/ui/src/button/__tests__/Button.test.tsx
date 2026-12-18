@@ -87,3 +87,53 @@ it('does not send the form again while it waits', async () => {
 
   expect(onSubmit).not.toHaveBeenCalled()
 })
+
+it('says what is happening instead of its label while the secondary button waits', () => {
+  render(
+    <Button
+      variant="secondary"
+      onPress={vi.fn()}
+      waiting
+      waitingLabel="Enviando…"
+    >
+      Enviar otro
+    </Button>,
+  )
+
+  const button = screen.getByRole('button', { name: 'Enviando…' })
+  expect(button.getAttribute('aria-disabled')).toBe('true')
+})
+
+it('announces the wait of the secondary button to a screen reader', () => {
+  render(
+    <Button
+      variant="secondary"
+      onPress={vi.fn()}
+      waiting
+      waitingLabel="Enviando…"
+    >
+      Enviar otro
+    </Button>,
+  )
+
+  const status = screen.getByRole('status')
+  expect(status.textContent).toBe('Enviando…')
+})
+
+it('does not call what it was given while the secondary button waits', async () => {
+  const onPress = vi.fn()
+  render(
+    <Button
+      variant="secondary"
+      onPress={onPress}
+      waiting
+      waitingLabel="Enviando…"
+    >
+      Enviar otro
+    </Button>,
+  )
+
+  await clickButton('Enviando…')
+
+  expect(onPress).not.toHaveBeenCalled()
+})
