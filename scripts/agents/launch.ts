@@ -6,6 +6,7 @@
 
 import { existsSync } from 'node:fs'
 import { BOARD, moveCard } from '../../.claude/hooks/lib/board.ts'
+import { guidesFor } from './lib/guides.ts'
 import { mainRoot } from './lib/runs.ts'
 import {
   MODELS,
@@ -68,7 +69,17 @@ function prompt(number: number, ticket: Ticket, branch: string): string {
 
 Trabajas en esta copia de trabajo, en la rama \`${branch}\`, que sale de \`main\`. Empieza con \`pnpm install\`. Al terminar, con las comprobaciones en verde, empuja la rama y abre la PR contra \`main\` como dice \`docs/agents/git.md\`.
 
-${ticket.body}
+${guidesToRead(ticket.body)}${ticket.body}
+`
+}
+
+// A guide that sits next to the code guides little; one the task names, a
+// session opens (ticket 231 measured it).
+function guidesToRead(body: string): string {
+  const guides = guidesFor(body)
+  if (guides.length === 0) return ''
+  return `Antes de tocar nada, abre con Read ${guides.map((guide) => `\`${guide}\``).join(', ')}: son las guías de las partes que toca el ticket.
+
 `
 }
 
