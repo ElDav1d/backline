@@ -789,7 +789,7 @@ Decidido en la pregunta 35. David: «sí, por correo». Y dejó abierto adónde 
 
 - **Sin contraseñas.** La sesión es una fila en PostgreSQL y una cookie que el navegador no deja leer a ningún script.
 - **Cumple el criterio 3.3.8 de WCAG 2.2:** no hay nada que memorizar ni que copiar a mano. El enlace basta, y el código se puede pegar.
-- **El teléfono sigue existiendo como dato del trato,** para el día del concierto. No se comprueba, y solo lo ven las dos partes.
+- **El teléfono sigue existiendo como dato del trato,** para el día del concierto. No se comprueba, y solo lo ven las dos partes. El de quien organiza es el de «A quién llamar» de la hoja, y quien alquila escribe su nombre y su teléfono al aceptar el trato: pregunta 180.
 
 Por qué el correo y no el teléfono:
 
@@ -849,7 +849,7 @@ Los que salen de un hecho entran. Los dispara algo que alguien acaba de hacer, y
 | Te han elegido | A quien respondió | Quien organiza elige su respuesta. Es también el correo con el que se identifica |
 | Trato cerrado | A las dos partes | Las dos se han identificado. Lleva el resumen de lo acordado |
 | Toca reconfirmar | A quien alquila | Quien organiza fija los horarios definitivos |
-| Cambio de horario | A quien alquila | Quien organiza cambia un horario después de la reconfirmación |
+| Cambio de horario | A quien alquila | Quien organiza cambia un horario después de la reconfirmación. El trato vuelve a «Sin reconfirmar» y el correo pide reconfirmar la nueva hora (pregunta 186) |
 | Trato cancelado | A la otra parte | Una de las dos cancela el trato. Entró con la pregunta 38 |
 
 Los que salen de una fecha siguen fuera. Nadie los dispara: hace falta un programador de tareas, y la API gratuita se duerme.

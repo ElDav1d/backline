@@ -51,6 +51,7 @@ Decidido por David entre el 14 y el 15 de diciembre de 2026, en las preguntas 13
 - **Los anchos de muestra son 390, 768 y 1280 px,** «de momento».
 - **En escritorio, las dos acciones de una barra van juntas bajo el formulario,** a la izquierda y la principal primero. Decidido el 15 de diciembre, sobre la lámina 4 del #33.
 - **Ninguna pantalla cambia de estructura en escritorio.** La hoja lleva «Decir qué nos vale» al final de la lista, y a su lado «Añadir una pieza». Aprobado el 15 de diciembre, con las láminas del #33.
+- **Es una heurística para avanzar, no una regla.** Lo dijo David el 17 de diciembre, en la pregunta 167: se hacen las excepciones que mejoran la experiencia y salen baratas. La primera: en escritorio, si la pantalla es larga y la acción depende de un aviso de arriba, la acción va junto a ese aviso.
 
 ## Cómo se construye desde una foto
 

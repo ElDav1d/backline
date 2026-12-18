@@ -76,7 +76,7 @@ class GigSheetBuilder:
         return SavedGigSheet(
             gig_sheet,
             [gig_sheets.add_band(gig_sheet.id, name) for name in self._bands],
-            [gig_sheets.add_piece(gig_sheet.id, name) for name in self._pieces],
+            [gig_sheets.add_piece(gig_sheet.id, name, None) for name in self._pieces],
         )
 
 

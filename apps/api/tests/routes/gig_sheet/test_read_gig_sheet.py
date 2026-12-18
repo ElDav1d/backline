@@ -29,6 +29,7 @@ def test_returns_the_gig_sheet_with_what_its_organizer_may_do(
             "name": "drum_kit",
             "provided_by": None,
             "band": None,
+            "specs": None,
             "decisions": [],
         }
     ]
