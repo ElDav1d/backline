@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { repository } from './helpers.ts'
+import { finding, repository } from './helpers.ts'
 
 const ENDED = '2026-12-09T12:00:00.000Z'
 
@@ -64,12 +64,14 @@ describe('the weekly summary of the record', () => {
         '- Tickets que vuelven a David: 1 de 3',
         '- Coste por ticket de cada tipo: El intermedio, 1.50 $ (1 tickets); El más capaz, 3.50 $ (2 tickets)',
         '- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: #1, 0/2/1; #2, sin revisión; #3, sin revisión',
+        '- Precisión de la revisión externa, reales/falsos/sin juzgar y % de reales sobre los juzgados: bloqueantes 0/0/0, —; hay que arreglar 0/0/2, —; detalles 0/0/1, —',
         '',
         'Semana del 2026-12-14',
         '- PR verdes a la primera: 1 de 1',
         '- Tickets que vuelven a David: 0 de 1',
         '- Coste por ticket de cada tipo: El intermedio, 1.00 $ (1 tickets)',
         '- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: #4, 1/0/0',
+        '- Precisión de la revisión externa, reales/falsos/sin juzgar y % de reales sobre los juzgados: bloqueantes 0/0/1, —; hay que arreglar 0/0/0, —; detalles 0/0/0, —',
         '',
       ].join('\n'),
     )
@@ -109,6 +111,7 @@ describe('the weekly summary of the record', () => {
         '- Tickets que vuelven a David: 0 de 1',
         '- Coste por ticket de cada tipo: El más capaz, 6.00 $ (1 tickets)',
         '- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: #1, 1/1/0',
+        '- Precisión de la revisión externa, reales/falsos/sin juzgar y % de reales sobre los juzgados: bloqueantes 0/0/1, —; hay que arreglar 0/0/1, —; detalles 0/0/0, —',
         '',
       ].join('\n'),
     )
@@ -125,6 +128,40 @@ describe('the weekly summary of the record', () => {
     assert.equal(
       repo.summary(),
       'El registro no tiene ninguna ejecución terminada.\n',
+    )
+  })
+
+  it('sums how many findings David marked real or false, and leaves the rest not judged', () => {
+    const repo = repository()
+    repo.record({
+      ticket: 1,
+      startedAt: '2026-12-08T10:00:00.000Z',
+      endedAt: ENDED,
+      returned: false,
+      review: { blocking: 1, mustFix: 2, details: 0 },
+    })
+    repo.review({
+      report: 'Tres hallazgos.',
+      findings: [
+        finding('bloqueante'),
+        finding('hay que arreglarlo'),
+        finding('hay que arreglarlo'),
+      ],
+    })
+    repo.discussion([
+      { login: 'ElDav1d', body: 'Gracias.\nreal 1\nfalso: 2' },
+      // Anyone can comment on a public repository: only David's marks count.
+      { login: 'someone', body: 'real 3\nfalso 1' },
+    ])
+
+    const line = repo
+      .summary()
+      .split('\n')
+      .find((text) => text.startsWith('- Precisión'))
+
+    assert.equal(
+      line,
+      '- Precisión de la revisión externa, reales/falsos/sin juzgar y % de reales sobre los juzgados: bloqueantes 1/0/0, 100 %; hay que arreglar 0/1/1, 0 %; detalles 0/0/0, —',
     )
   })
 })

@@ -16,8 +16,8 @@ import { finding, NOTHING_FOUND, READY, type Review } from './helpers.ts'
 
 const CLOUD = join(import.meta.dirname, '../cloud.ts')
 const BRANCH = 'ticket/7-example'
-const MARK = (blocking: number, mustFix: number, details: number) =>
-  `<!-- backline:external-review blocking=${blocking} must-fix=${mustFix} details=${details} -->`
+const MARK = (blocking: number, mustFix: number, details: number, order = '') =>
+  `<!-- backline:external-review blocking=${blocking} must-fix=${mustFix} details=${details} order=${order} -->`
 const TO_FIX: Review = {
   report: 'Arregla la línea 3.',
   findings: [finding('hay que arreglarlo'), finding('detalle')],
@@ -201,7 +201,7 @@ describe('the external review in the cloud', () => {
     const body = field(post ?? [], 'body') ?? ''
     assert.match(body, /## Revisión externa/)
     assert.match(body, /Arregla la línea 3\./)
-    assert.ok(body.trimEnd().endsWith(MARK(0, 1, 1)))
+    assert.ok(body.trimEnd().endsWith(MARK(0, 1, 1, 'md')))
   })
 
   it('only reads and comments: it starts no session that fixes', () => {
@@ -534,6 +534,6 @@ describe('the report of the review', () => {
     const body = field(cloud.posted()[0] ?? [], 'body') ?? ''
     assert.equal(body.length <= 65_536, true, String(body.length))
     assert.match(body, /pasa del límite de GitHub/)
-    assert.ok(body.includes(MARK(0, 0, 1)))
+    assert.ok(body.includes(MARK(0, 0, 1, 'd')))
   })
 })

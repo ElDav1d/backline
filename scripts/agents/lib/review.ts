@@ -171,11 +171,7 @@ function skillSteps(): string {
   return skill.slice(skill.indexOf('## 1.'), skill.indexOf('## 3.')).trim()
 }
 
-export function reviewPrompt(
-  run: Target,
-  pr: number,
-  experts = false,
-): string {
+export function reviewPrompt(run: Target, pr: number, experts = false): string {
   return `Eres un revisor externo. Revisas la PR #${pr} de \`${BOARD.owner}/${BOARD.repository}\`, de la rama \`${run.branch}\`, que cierra el ticket #${run.ticket}, «${run.title}». No conoces la conversación del agente que la escribió.
 
 Tu encargo son los pasos 1 y 2 de la skill de revisión externa del repositorio, que van abajo. El paso 1 está escrito para quien lanza al revisor, y ese revisor eres tú: no lances un subagente, porque esta sesión ya es el revisor, y es independiente porque no conoce la conversación del agente. haz lo que dice «El encargo dice», y elige tú el lado del que eres experto según lo que toque la PR. El paso 2 también es tuyo: comprueba en el código cada hallazgo antes de contarlo, y el que no se sostenga, dilo como descartado.
@@ -329,12 +325,28 @@ export function count(report: Report): Findings {
 // in the cloud signs what it publishes below it.
 const MARK = 'backline:external-review'
 const MARKED = new RegExp(
-  `<!-- ${MARK} blocking=(\\d+) must-fix=(\\d+) details=(\\d+) -->`,
+  `<!-- ${MARK} blocking=(\\d+) must-fix=(\\d+) details=(\\d+)(?: order=([bmd]*))? -->`,
   'g',
 )
+// The letter of each severity in the mark's `order`.
+const LETTERS = { blocking: 'b', mustFix: 'm', details: 'd' } as const
 
-export function mark({ blocking, mustFix, details }: Findings): string {
-  return `\n<!-- ${MARK} blocking=${blocking} must-fix=${mustFix} details=${details} -->\n`
+// The severities of the findings in the order the comment numbers them, one
+// letter each: the mark keeps them so that a number David writes has a
+// severity.
+export function order(report: Report): string {
+  const letter = (severity: string) =>
+    Object.entries(SEVERITIES).find(([, name]) => name === severity)?.[0]
+  return report.findings
+    .map((finding) => LETTERS[letter(finding.severity) as keyof Findings] ?? '')
+    .join('')
+}
+
+export function mark(
+  { blocking, mustFix, details }: Findings,
+  numbered = '',
+): string {
+  return `\n<!-- ${MARK} blocking=${blocking} must-fix=${mustFix} details=${details} order=${numbered} -->\n`
 }
 
 // What the mark of a review says, or null without one. A report may quote a
@@ -346,6 +358,66 @@ export function marked(body: string): Findings | null {
     blocking: Number(found[1]),
     mustFix: Number(found[2]),
     details: Number(found[3]),
+  }
+}
+
+// The severities of the numbered findings of a review, as `order` writes
+// them; empty in a review that does not number them.
+export function numbered(body: string): string {
+  return [...body.matchAll(MARKED)].at(-1)?.[4] ?? ''
+}
+
+export type Verdict = 'real' | 'false'
+
+// What David wrote in his comments of the PR about the findings: lines such
+// as `real 1 3` or `falso: 2`. Anyone can comment on a public repository, so
+// the caller passes only his. The last word about a finding stands.
+export function verdicts(comments: string[]): Map<number, Verdict> {
+  const given = new Map<number, Verdict>()
+  for (const line of comments.flatMap((text) => text.split('\n'))) {
+    const found = line.match(/^\s*(real|falso)\s*:?\s*((?:\d+[\s,]*)+)$/i)
+    if (!found) continue
+    const verdict = found[1]?.toLowerCase() === 'real' ? 'real' : 'false'
+    for (const number of found[2]?.match(/\d+/g) ?? [])
+      given.set(Number(number), verdict)
+  }
+  return given
+}
+
+// How many findings of one severity are real, false and not judged yet.
+export interface Judged {
+  real: number
+  false: number
+  unjudged: number
+}
+
+export type Precision = Record<keyof Findings, Judged>
+
+// The findings of a review by severity, judged or not. A finding without a
+// verdict is not judged, never real.
+export function precision(
+  found: Findings,
+  order: string,
+  given: Map<number, Verdict>,
+): Precision {
+  const of = (key: keyof Findings): Judged => {
+    const of = (verdict: Verdict) =>
+      [...order].filter(
+        (letter, index) =>
+          letter === LETTERS[key] && given.get(index + 1) === verdict,
+      ).length
+    const real = of('real')
+    const wrong = of('false')
+    return {
+      real,
+      false: wrong,
+      unjudged: Math.max(0, found[key] - real - wrong),
+    }
+  }
+  return {
+    blocking: of('blocking'),
+    mustFix: of('mustFix'),
+    details: of('details'),
   }
 }
 
@@ -373,8 +445,21 @@ export function comment(report: Report | null, end = ''): string {
 Una sesión nueva, sin la conversación del agente, ha revisado esta PR antes de que llegue a David: ${blocking} bloqueantes, ${mustFix} que hay que arreglar y ${details} detalles.
 
 `
+  const list = report.findings
+    .map(
+      (finding, index) => `${index + 1}. ${finding.severity}, ${finding.where}`,
+    )
+    .join('\n')
   const tail = `
+${
+  list
+    ? `
+**Hallazgos numerados.** Para decir si uno era cierto, David comenta en esta PR \`real 1 3\` o \`falso 2\`. Lo que no marca queda sin juzgar.
 
+${list}
+`
+    : ''
+}
 ---
 
 ${
