@@ -41,15 +41,73 @@ function findingsByTicket(runs: Run[]): string {
     .map((ticket) => {
       const reviews = runs
         .filter((run) => run.ticket === ticket)
-        .flatMap(({ review }) =>
-          typeof review === 'object' ? [review] : [],
-        )
+        .flatMap(({ review }) => (typeof review === 'object' ? [review] : []))
       if (reviews.length === 0) return `#${ticket}, sin revisión`
       const sum = (pick: (review: Findings) => number) =>
         reviews.reduce((total, review) => total + pick(review), 0)
       return `#${ticket}, ${sum((r) => r.blocking)}/${sum((r) => r.mustFix)}/${sum((r) => r.details)}`
     })
     .join('; ')
+}
+
+// The type of a ticket is the prefix of its title, as the launcher and the CI
+// read it.
+function typeOf(title: string): string {
+  const colon = title.indexOf(':')
+  return colon > 0 ? title.slice(0, colon).trim() : '(sin tipo)'
+}
+
+const FEW_RUNS = 3
+
+// Each pair of ticket type and model with its effort: how many runs, what a
+// run costs and lasts, how many PRs pass the CI at the first attempt, how many
+// tickets go back to David and how often a hook stops a run. A round is not a
+// run of its own: its cost, time and stops add to the first launch of its
+// ticket.
+function byTypeAndModel(runs: Run[]): string {
+  const launches = runs.filter((run) => !run.round)
+  const groups = new Map<string, Run[]>()
+  for (const launch of launches) {
+    const key = `${typeOf(launch.title)}, ${launch.model} (${launch.effort})`
+    groups.set(key, [...(groups.get(key) ?? []), launch])
+  }
+  const firstLaunch = (ticket: number): Run | undefined =>
+    launches
+      .filter((launch) => launch.ticket === ticket)
+      .sort((a, b) => a.startedAt.localeCompare(b.startedAt))[0]
+  const sumOf = (
+    launch: Run,
+    pick: (run: Run) => number | null | undefined,
+  ): number =>
+    runs
+      .filter(
+        (run) =>
+          run === launch || (run.round && firstLaunch(run.ticket) === launch),
+      )
+      .reduce((total, run) => total + (pick(run) ?? 0), 0)
+  const rows = [...groups.keys()].sort().map((key) => {
+    const group = groups.get(key) ?? []
+    const mean = (pick: (run: Run) => number | null | undefined) =>
+      group.reduce((total, run) => total + sumOf(run, pick), 0) / group.length
+    const withPr = group.filter(
+      (run) =>
+        run.ciGreenFirstTime !== null && run.ciGreenFirstTime !== undefined,
+    )
+    const green = withPr.filter((run) => run.ciGreenFirstTime).length
+    const stuck = new Set(
+      group
+        .filter((run) =>
+          runs.some((other) => other.ticket === run.ticket && other.returned),
+        )
+        .map(({ ticket }) => ticket),
+    ).size
+    const few =
+      group.length < FEW_RUNS
+        ? ` (menos de ${FEW_RUNS} ejecuciones: no te fíes de la media)`
+        : ''
+    return `- ${key}: ${group.length} ${group.length === 1 ? 'ejecución' : 'ejecuciones'}${few}, coste medio ${dollars(mean((run) => run.costUsd))}, duración media ${(mean((run) => run.durationMs) / 60000).toFixed(1)} min, PR verdes a la primera ${green} de ${withPr.length}, tickets con agent-stuck ${stuck}, frenos de los hooks por ejecución ${mean((run) => run.hookBlocks).toFixed(1)}`
+  })
+  return ['Por tipo de ticket y modelo', ...rows].join('\n')
 }
 
 function summary(runs: Run[]): string {
@@ -66,30 +124,28 @@ function summary(runs: Run[]): string {
     return weekOf(first)
   }
   const weeks = [...new Set(finished.map(weekOfRun))].sort()
-  return weeks
-    .map((week) => {
-      const ofWeek = finished.filter((run) => weekOfRun(run) === week)
-      const withPr = ofWeek.filter(
-        (run) =>
-          !run.round &&
-          run.ciGreenFirstTime !== null &&
-          run.ciGreenFirstTime !== undefined,
-      )
-      const green = withPr.filter((run) => run.ciGreenFirstTime).length
-      const tickets = new Set(ofWeek.map(({ ticket }) => ticket)).size
-      const returned = new Set(
-        ofWeek.filter((run) => run.returned).map(({ ticket }) => ticket),
-      ).size
-      return [
-        `Semana del ${week}`,
-        `- PR verdes a la primera: ${green} de ${withPr.length}`,
-        `- Tickets que vuelven a David: ${returned} de ${tickets}`,
-        `- Coste por ticket de cada tipo: ${costByKind(ofWeek)}`,
-        `- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: ${findingsByTicket(ofWeek)}`,
-      ].join('\n')
-    })
-    .join('\n\n')
-    .concat('\n')
+  const sections = weeks.map((week) => {
+    const ofWeek = finished.filter((run) => weekOfRun(run) === week)
+    const withPr = ofWeek.filter(
+      (run) =>
+        !run.round &&
+        run.ciGreenFirstTime !== null &&
+        run.ciGreenFirstTime !== undefined,
+    )
+    const green = withPr.filter((run) => run.ciGreenFirstTime).length
+    const tickets = new Set(ofWeek.map(({ ticket }) => ticket)).size
+    const returned = new Set(
+      ofWeek.filter((run) => run.returned).map(({ ticket }) => ticket),
+    ).size
+    return [
+      `Semana del ${week}`,
+      `- PR verdes a la primera: ${green} de ${withPr.length}`,
+      `- Tickets que vuelven a David: ${returned} de ${tickets}`,
+      `- Coste por ticket de cada tipo: ${costByKind(ofWeek)}`,
+      `- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: ${findingsByTicket(ofWeek)}`,
+    ].join('\n')
+  })
+  return [...sections, byTypeAndModel(finished)].join('\n\n').concat('\n')
 }
 
 process.stdout.write(summary(allRuns(mainRoot(process.cwd()))))
