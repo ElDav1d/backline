@@ -27,6 +27,7 @@ Las decide David, regla a regla, en una sesión de primer plano. Por eso un agen
 - **La primera fila de una tabla son los nombres de sus columnas,** en inglés. La columna `why`, el porqué, va en castellano.
 - **Cada fila es una prueba que se llama como la tabla y su línea:** `example.csv:3` es la tercera línea de esa tabla. Si no se cumple, el fallo nombra la fila y su porqué.
 - **La matriz de permisos es `specs/permissions.csv`,** con las columnas `who`, `action`, `state`, `allowed` y `why`. Su ejecutor falla si un quién de la matriz no tiene fila para un qué que sale en otra.
+- **Lo que enseña la página pública son dos tablas.** `specs/public_page.csv` dice qué puede llevar una respuesta a cualquiera, con las columnas `state`, `field` y `why`. `specs/public_page_decoys.csv` tiene una fila por cada columna de la base de datos que puede llevar texto, con las columnas `table`, `column`, `content`, `decoy` y `why`: dice si puede salir, si nunca puede y con qué señuelo se carga, o si solo toma valores fijos. Su ejecutor falla si una columna así no tiene fila.
 
 ## Cómo se añade una fila
 
@@ -71,7 +72,10 @@ Puede estarlo. No la cambies, no la rodees y no escribas el código para que pas
 
 ## Cuando falta una fila
 
-Si un caso no está en la tabla, no decidas tú qué debería pasar. La matriz de permisos falla sola si le falta una combinación de quién y qué. En las demás, déjalo comentado en el ticket.
+Si un caso no está en la tabla, no decidas tú qué debería pasar. Déjalo comentado en el ticket. Dos tablas fallan solas cuando les falta una fila:
+
+- **La matriz de permisos,** si le falta una combinación de quién y qué.
+- **La de la página pública,** si una migración añade una columna que puede llevar texto y `specs/public_page_decoys.csv` no tiene su fila. La fila no la escribes tú: comenta en el ticket qué columna es y qué guarda, y ponle la etiqueta `agent-stuck`.
 
 ## Los mutantes
 
