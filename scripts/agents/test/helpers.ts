@@ -8,6 +8,7 @@ import {
   workingCopy,
   write,
 } from '../../../.claude/hooks/test/helpers.ts'
+import { comment, count, mark } from '../lib/review.ts'
 import { readRun, writeRun, type Run } from '../lib/runs.ts'
 import { sleep } from '../lib/sleep.ts'
 
@@ -26,8 +27,6 @@ export interface Session {
   args: string[]
   cwd: string
   env: Record<string, string | undefined>
-  // For the external review, the commit and the branch of its folder.
-  git?: { head: string; branch: string }
 }
 
 export interface PullRequest {
@@ -68,7 +67,8 @@ export interface Repository {
   checks(buckets: string[] | null): void
   // What `gh pr view` answers from now on, or no PR at all.
   pullRequest(pr: Partial<PullRequest> | null): void
-  // What the external review answers from now on, or no report at all.
+  // The external review the cloud leaves in the PR from now on, made of this
+  // report, or none at all.
   review(review: Review | null): void
   launch(...args: string[]): { status: number | null; output: string }
   // Relaunches the agent of a ticket by hand on its branch, as the external
@@ -76,9 +76,8 @@ export interface Repository {
   relaunch(number: number): void
   resume(...args: string[]): { status: number | null; output: string }
   summary(): string
-  // The sessions of the agent, and those of the external review.
+  // The sessions of the agent.
   sessions(): Session[]
-  reviews(): Session[]
   ghCalls(): string[][]
   // The bodies of the comments left in the PR.
   comments(): string[]
@@ -103,11 +102,10 @@ const SESSION_ID = 'session-1'
 // gh answers from the tickets, checks and PR the test gives it, and claude
 // leaves a transcript where a hook refused a tool once and did not let it stop
 // once. A resumed session is stopped once more and, like the real one, reports
-// the cost of the whole session. A session with a JSON schema is the external
-// review, which answers what the test gives it.
+// the cost of the whole session. The reviews of the PR are those the test
+// gives gh: the external review is the one the cloud would leave.
 // With HAND_OVER, the session ends as the stop hook leaves a stuck ticket.
-// With ROUND_RED, a resumed session leaves the CI of its PR in red. With
-// REVIEW_MS, the review takes that long.
+// With ROUND_RED, a resumed session leaves the CI of its PR in red.
 const GH = `const fs = require('node:fs')
 const args = process.argv.slice(2)
 fs.appendFileSync(process.env.GH_CALLS, JSON.stringify(args) + '\\n')
@@ -116,6 +114,8 @@ if (args[0] === 'issue' && args[1] === 'view') {
   const ticket = fixture('ticket-' + args[2] + '.json')
   if (args.includes('--jq')) console.log(ticket.labels.join('\\n'))
   else console.log(JSON.stringify({ title: ticket.title, body: ticket.body, labels: ticket.labels.map((name) => ({ name })) }))
+} else if (args[0] === 'api' && args[1].split('?')[0].endsWith('/reviews')) {
+  console.log(JSON.stringify(fixture('reviews.json')))
 } else if (args[0] === 'api') {
   console.log(fixture('ticket-' + args[1].split('/').pop() + '.json').blockedBy)
 } else if (args[1] === 'item-add') {
@@ -135,16 +135,7 @@ if (args[0] === 'issue' && args[1] === 'view') {
 const DOCKER = `require('node:fs').appendFileSync(process.env.DOCKER_CALLS, JSON.stringify(process.argv.slice(2)) + '\\n')`
 const CLAUDE = `const fs = require('node:fs')
 const { BACKLINE_BACKGROUND, BACKLINE_GUARDS, DATABASE_URL, PATH } = process.env
-const reviewing = process.argv.includes('--json-schema')
-fs.appendFileSync(reviewing ? process.env.REVIEW_CALLS : process.env.CLAUDE_CALLS, JSON.stringify({ args: process.argv.slice(2), cwd: process.cwd(), env: { BACKLINE_BACKGROUND, BACKLINE_GUARDS, DATABASE_URL, PATH } }) + '\\n')
-if (reviewing) {
-  const git = (...args) => require('node:child_process').execFileSync('git', args, { encoding: 'utf8' }).trim()
-  fs.appendFileSync(process.env.REVIEW_GIT, JSON.stringify({ head: git('rev-parse', 'HEAD'), branch: git('branch', '--show-current') }) + '\\n')
-  if (process.env.REVIEW_MS) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Number(process.env.REVIEW_MS))
-  const review = JSON.parse(fs.readFileSync(process.env.FIXTURES + '/review.json', 'utf8'))
-  fs.writeSync(1, JSON.stringify({ type: 'result', session_id: 'review-1', total_cost_usd: 2, ...(review && { structured_output: review }) }) + '\\n')
-  process.exit(0)
-}
+fs.appendFileSync(process.env.CLAUDE_CALLS, JSON.stringify({ args: process.argv.slice(2), cwd: process.cwd(), env: { BACKLINE_BACKGROUND, BACKLINE_GUARDS, DATABASE_URL, PATH } }) + '\\n')
 const projects = process.env.CLAUDE_CONFIG_DIR + '/projects/some-project'
 fs.mkdirSync(projects, { recursive: true })
 const resumed = process.argv.includes('--resume')
@@ -162,6 +153,15 @@ if (process.env.HAND_OVER) {
   fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), labels: ['agent-stuck'] }))
 }
 console.log(JSON.stringify({ type: 'result', session_id: '${SESSION_ID}', duration_ms: 1234, total_cost_usd: resumed ? 0.75 : 0.5 }))`
+
+// The reviews of the PR when the cloud has left the external one, with this
+// report and signed below its mark as the cloud signs, or none.
+export const CLOUD_REVIEW = 55
+function cloudReviews(review: Review | null): object[] {
+  if (!review) return []
+  const body = `${comment(review, mark(count(review)))}\n---\n_Generated by [Claude Code](https://claude.ai/code)_`
+  return [{ id: CLOUD_REVIEW, body, user: { login: 'ElDav1d' } }]
+}
 
 export const READY: Partial<Ticket> = {
   title: 'Hoja: crear una hoja',
@@ -199,7 +199,7 @@ export function repository(
   executable(root, '../bin/claude', CLAUDE)
   write(fixtures, 'checks.json', JSON.stringify(['pass']))
   write(fixtures, 'pr.json', JSON.stringify(REVIEWED))
-  write(fixtures, 'review.json', JSON.stringify(NOTHING_FOUND))
+  write(fixtures, 'reviews.json', JSON.stringify(cloudReviews(NOTHING_FOUND)))
   write(base, 'config.json', JSON.stringify({ ...CONFIG, ...settings }))
   const env = {
     ...environment(),
@@ -208,8 +208,6 @@ export function repository(
     GH_CALLS: calls('gh-calls'),
     DOCKER_CALLS: calls('docker-calls'),
     CLAUDE_CALLS: calls('claude-calls'),
-    REVIEW_CALLS: calls('review-calls'),
-    REVIEW_GIT: calls('review-git'),
     BACKLINE_AGENTS_CONFIG: join(base, 'config.json'),
     CLAUDE_CONFIG_DIR: join(base, 'claude-config'),
     ...variables,
@@ -243,19 +241,13 @@ export function repository(
     checks: (buckets) =>
       write(fixtures, 'checks.json', JSON.stringify(buckets)),
     pullRequest: (pr) =>
-      write(
-        fixtures,
-        'pr.json',
-        JSON.stringify(pr && { ...REVIEWED, ...pr }),
-      ),
+      write(fixtures, 'pr.json', JSON.stringify(pr && { ...REVIEWED, ...pr })),
     review: (review) =>
-      write(fixtures, 'review.json', JSON.stringify(review)),
+      write(fixtures, 'reviews.json', JSON.stringify(cloudReviews(review))),
     launch: (...args) => command('launch.ts', args),
     resume: (...args) => command('resume.ts', args),
     relaunch(number) {
-      const launched = runs().find(
-        (run) => run.ticket === number && !run.round,
-      )
+      const launched = runs().find((run) => run.ticket === number && !run.round)
       if (!launched) throw new Error(`El #${number} no se ha lanzado.`)
       const startedAt = new Date().toISOString()
       const file = join(
@@ -277,13 +269,6 @@ export function repository(
     },
     summary: () => node('summary.ts', []).stdout,
     sessions: () => json(calls('claude-calls')) as Session[],
-    reviews: () => {
-      const folders = json(calls('review-git')) as Session['git'][]
-      return (json(calls('review-calls')) as Session[]).map((review, at) => ({
-        ...review,
-        git: folders[at],
-      }))
-    },
     ghCalls: () => json(calls('gh-calls')) as string[][],
     comments: () =>
       (json(calls('gh-calls')) as string[][])

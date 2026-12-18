@@ -144,34 +144,10 @@ Están en `apps/api/accepted_mutants.toml`, cada uno con la función que cambia,
 
 ### La revisión externa
 
-Cuando la sesión de un ticket termina con una PR abierta y la CI en verde, el lanzador la hace revisar antes de que llegue a David (pregunta 156 del plan). Lo hace `run.ts`, con `lib/review.ts`.
+Toda PR de una rama `ticket/*` se revisa antes de que llegue a David, la abra un agente local, uno en la nube o una sesión de primer plano (preguntas 156 y 174 a 177 del plan). La revisión la hace la nube; arregla lo que pide quien escribió la PR, que tiene su conversación.
 
-- **Es una sesión nueva,** sin la conversación del agente, con Opus y esfuerzo alto. No es de fondo: el freno al terminar no vuelve a lanzar las comprobaciones.
-- **Corre en una copia limpia de `main`,** sin rama, que se crea con `git worktree add --detach` en la carpeta temporal del sistema y se borra al terminar, también si la revisión falla. Así sus instrucciones y su configuración, `AGENTS.md`, `CLAUDE.md` y `.claude/settings.json`, son las de `main` y no las de la rama que revisa, que el agente puede cambiar. La PR la lee con `gh pr view`, `gh pr diff` y `git show origin/<rama>:<ruta>`.
-- **Es de solo lectura:** solo tiene los ficheros de esa carpeta, `gh pr view`, `gh pr diff`, `gh issue view`, `git show`, `git log` y `git diff`. Corre con `--permission-mode dontAsk`, que niega todo lo demás, y solo con la configuración del proyecto, sin los permisos ni los servidores MCP de David. Niega además, de forma explícita, la carpeta personal de David, cualquier orden con `--output`, con la que git escribe lo que enseña en un fichero, y `git diff --no-index`, que lee cualquier fichero. No tiene ninguna orden que escriba.
-- **Puede consultar skills de expertos, cargadas bajo demanda.** Si la variable `BACKLINE_REVIEW_SKILLS` nombra carpetas de skills, separadas por `:`, el lanzador copia esas carpetas, y solo esas, a un plugin temporal fuera de la carpeta personal de David. La revisión lo carga con `--plugin-dir` y se borra al terminar. Al empezar, la revisión ve solo la descripción de cada una, e invoca la del lado que toca la PR cuando le hace falta. Fuera de su copia, solo puede leer ese plugin.
-  - **Son versiones escritas para revisar,** sin nombres ni nada personal. El repositorio no nombra ninguna: la variable vive en `.claude/settings.local.json` de David, fuera de git. Solo llega a `pnpm agents:launch` si se lanza desde una sesión de Claude Code en la carpeta principal.
-  - **Se deja fuera, diciéndolo en el registro de la ejecución,** una carpeta sin `SKILL.md` o con un enlace dentro, porque un enlace podría llevar a cualquier cosa de David. El registro dice también cuándo la revisión va sin expertos, porque falta la variable o porque no se han podido copiar.
-  - **El comentario es público.** `BACKLINE_REVIEW_HIDE`, también fuera de git, lista separadas por `,` las palabras que nunca pueden llegar a él. El lanzador las cambia por «un experto», con o sin tilde y en cualquier caja.
-  - **Una regla de permiso no limita `Skill`:** con `dontAsk`, la sesión invoca cualquier skill que tenga cargada. Con solo la configuración del proyecto, esas son las del proyecto, las de Claude Code y las del plugin, ninguna de David. Comprobado el 17 de diciembre de 2026.
-  - **Sin la variable, la revisión no tiene expertos** (preguntas 172 y 173 del plan).
-- **Lee las pruebas, pero no las ejecuta:** las ejecuta la CI, que ya está en verde cuando empieza.
-- **Su encargo son los pasos 1 y 2 de `.claude/skills/external-reviewer/SKILL.md`,** leídos de la skill de la copia del lanzador: qué busca, en qué orden, y cada hallazgo comprobado en el código, con su `fichero:línea` y su gravedad. La skill no cambia: sigue siendo la que David invoca a mano.
-- **Ocupa un hueco del tope** de `scripts/agents/config.json` mientras dura, y si no lo hay, espera a que lo haya. Tiene un tiempo máximo, `reviewMinutes` en el mismo fichero: pasado ese tiempo, se para y cuenta como una revisión sin informe.
-- **Deja su informe en la PR como un comentario,** también cuando no encuentra nada, y también cuando no da informe, para decirlo. Un informe más largo que el límite de GitHub se recorta, y el comentario lo dice. Si GitHub no acepta el comentario, el informe se guarda en el registro, el agente no se reanuda y la PR pasa a En revisión.
-- **Si hay hallazgos bloqueantes o que hay que arreglar,** el lanzador reanuda al agente con `pnpm agents:resume`, pasándole el id del comentario de la revisión. El encargo de esa vuelta le manda hacer lo que pide ese comentario y nada más, sin seguir ningún otro: el repositorio es público. Los detalles no se arreglan solos: quedan en el informe para David.
-- **Hay una sola revisión por PR.** Ni la vuelta que arregla ni un relanzamiento a mano tras la revisión de David, como el del paso 5 de la skill, se revisan otra vez: una ejecución sin vuelta en una rama que ya tuvo ejecuciones de su ticket cuenta como la vuelta siguiente.
-- **La tarjeta vuelve a En curso** en cuanto termina la sesión, porque el flujo de serie del tablero la pasa a En revisión al enlazarse la PR. Pasa a En revisión cuando la PR está lista para David: si la revisión no deja nada que arreglar, o cuando la vuelta que arregla termina con la CI en verde. Si esa vuelta termina en rojo, se queda en En curso.
-- **Lo que no pasa por la revisión va a David como antes:** una PR con la CI en rojo pasa a En revisión sin revisar, y un ticket con `agent-stuck` se queda en Bloqueado. Pasa también a En revisión, con el informe, la PR cuyo agente no se puede reanudar, por ejemplo porque no hay hueco, y la PR cuyo número no se puede leer. Si no se sabe cómo acaba la CI, porque no termina en una hora o `gh` no responde, la PR lleva un comentario que lo dice y pasa a En revisión sin revisar.
-- **Las esperas se configuran** en `scripts/agents/config.json`: `pollSeconds` entre dos miradas a la CI o al tope, y `reviewMinutes` para la revisión. Las pruebas usan otro fichero, que nombra `BACKLINE_AGENTS_CONFIG`, con esperas cortas.
+**Cómo salta.** Es una tarea programada de claude.ai que salta cuando la cuenta de David abre una PR contra `main` desde una rama `ticket/`: lo filtra la tarea. Lo que hay que dar de alta para crearla está en `scripts/agents/cloud-tasks.md`.
 
-### La revisión externa en la nube
-
-La misma revisión para toda PR de una rama `ticket/*`, la abra un agente local, uno en la nube o una sesión de primer plano (preguntas 174 a 177 del plan). Es una tarea programada de claude.ai que salta cuando se abre la PR. Lo que hay que dar de alta para crearla está en `scripts/agents/cloud-tasks.md`.
-
-- **Solo revisa y comenta.** Lo que pide lo arregla quien escribió la PR, que tiene su conversación: el agente de fondo, reanudado por el lanzador, o la sesión de primer plano.
-- **Sustituye a la revisión del lanzador local,** que pasará a esperar la de la nube y reanudar al agente con ella cuando la tarea funcione sobre una PR de verdad. Hasta entonces, con la tarea encendida no se lanza ningún agente local: su PR tendría dos revisiones.
-- **Solo la arranca una PR de la cuenta de David** contra `main`, desde una rama `ticket/`. Lo filtra la tarea.
 - **La sesión de la tarea solo lanza una orden,** desde una copia de `main`: `node scripts/agents/cloud.ts <PR>`. Del contexto de GitHub solo toma el número de la PR. La revisión la hace una sesión anidada con solo la configuración del proyecto, porque toda sesión en la nube de la cuenta de David lleva cargadas sus skills, y la anidada no las ve.
 - **`cloud.ts` vuelve a comprobar la PR** y no revisa:
   - una PR que no va contra `main`;
@@ -179,11 +155,43 @@ La misma revisión para toda PR de una rama `ticket/*`, la abra un agente local,
   - una PR que ya tiene su revisión externa;
   - una PR con la CI en rojo.
 - **Espera a la CI** hasta que termina el check `ci`, el que pide la regla de `main`. Revisa el commit cuya CI ha pasado: si la PR cambia mientras espera, vuelve a esperar. Si no se sabe cómo acaba la CI, lo comenta en la PR.
-- **Revisa como la revisión local:** los mismos pasos, permisos de solo lectura, gravedades y expertos. En la nube `gh` solo llega a la API REST, y `gh pr view` no va por ella. Por eso `cloud.ts` lee antes la PR y su ticket, los deja en la copia de `main` de la revisión, y la revisión no tiene `gh`.
-- **Deja el informe como una review de la PR,** de tipo comentario, sobre el commit que revisó. Al final lleva una marca, que GitHub no enseña, con cuántos hallazgos hay de cada gravedad. Con ella se reconoce que la PR ya está revisada, si la marca es de la cuenta de David: cualquiera puede publicar una review en un repositorio público.
-- **Las variables de los expertos van en un entorno de claude.ai propio de la tarea,** «Backline Revisión», porque una tarea no admite variables. Nunca van en el que comparten los agentes en la nube: llevan las palabras que no pueden salir en público.
-- **Qué cuesta cada PR de ticket:** la sesión de la tarea, con Haiku, que espera, y una revisión con Opus y esfuerzo alto. Se mide con la primera PR de verdad.
-- **Se apaga desactivando la tarea** en https://claude.ai/code/routines. Se vuelve a crear con `scripts/agents/cloud-tasks.md`.
+
+**Cómo revisa.**
+
+- **Es una sesión nueva,** sin la conversación del agente, con Opus y esfuerzo alto. No es de fondo: el freno al terminar no vuelve a lanzar las comprobaciones.
+- **Corre en una copia limpia de `main`,** sin rama, que se crea con `git worktree add --detach` en la carpeta temporal y se borra al terminar, también si la revisión falla. Así sus instrucciones y su configuración son las de `main` y no las de la rama que revisa, que el agente puede cambiar.
+- **Lee la PR sin `gh`:** en la nube `gh` solo llega a la API REST, y `gh pr view` no va por ella. `cloud.ts` lee antes el título y la descripción de la PR y su ticket y los deja en esa copia; el código lo lee con `git diff` y `git show origin/<rama>:<ruta>`.
+- **Es de solo lectura:** solo tiene los ficheros de esa copia, `git show`, `git log` y `git diff`. Corre con `--permission-mode dontAsk`, que niega todo lo demás, y solo con la configuración del proyecto. Niega además, de forma explícita, la carpeta personal, cualquier orden con `--output`, con la que git escribe lo que enseña en un fichero, y `git diff --no-index`, que lee cualquier fichero.
+- **Puede consultar skills de expertos, cargadas bajo demanda.** Si la variable `BACKLINE_REVIEW_SKILLS` nombra carpetas de skills, separadas por `:`, se copian esas carpetas, y solo esas, a un plugin temporal, que la revisión carga con `--plugin-dir` y que se borra al terminar. Al empezar, la revisión ve solo la descripción de cada una, e invoca la del lado que toca la PR cuando le hace falta.
+  - **Son versiones escritas para revisar,** sin nombres ni nada personal, del repositorio de skills de David, que la tarea clona solo en esas carpetas.
+  - **Se deja fuera, diciéndolo en la salida,** una carpeta sin `SKILL.md` o con un enlace dentro, porque un enlace podría llevar a cualquier cosa de David. La salida dice también cuándo la revisión va sin expertos.
+  - **La review es pública.** `BACKLINE_REVIEW_HIDE` lista separadas por `,` las palabras que nunca pueden llegar a ella, que se cambian por «un experto», con o sin tilde y en cualquier caja.
+  - **Las dos variables van en un entorno de claude.ai propio de la tarea,** «Backline Revisión», porque una tarea no admite variables. Nunca van en el que comparten los agentes en la nube.
+  - **Una regla de permiso no limita `Skill`:** con `dontAsk`, la sesión invoca cualquier skill que tenga cargada. Con solo la configuración del proyecto, esas son las del proyecto, las de Claude Code y las del plugin.
+- **Lee las pruebas, pero no las ejecuta:** las ejecuta la CI, que ya está en verde cuando empieza.
+- **Su encargo son los pasos 1 y 2 de `.claude/skills/external-reviewer/SKILL.md`:** qué busca, en qué orden, y cada hallazgo comprobado en el código, con su `fichero:línea` y su gravedad. La skill no cambia: sigue siendo la que David invoca a mano.
+- **Tiene un tiempo máximo,** `reviewMinutes` en `scripts/agents/config.json`: pasado ese tiempo se para y cuenta como una revisión sin informe.
+
+**Qué deja.** El informe va a la PR como una review de tipo comentario, sobre el commit que revisó, también cuando no encuentra nada o no da informe. Un informe más largo que el límite de GitHub se recorta, y la review lo dice. Al final del informe lleva una marca, que GitHub no enseña, con cuántos hallazgos hay de cada gravedad. Una review solo cuenta como la externa si lleva la marca y es de la cuenta de David: cualquiera puede publicar una review en un repositorio público.
+
+**Quién arregla.**
+
+- **El agente de fondo de un lanzamiento.** Cuando su sesión termina con la PR abierta y la CI en verde, el lanzador espera la review de la nube, hasta `reviewWaitMinutes`, más que lo que puede durar la revisión, mirándola cada `pollSeconds`. Mientras espera no ocupa hueco del tope. Si la review tiene hallazgos bloqueantes o que hay que arreglar, reanuda al agente con `pnpm agents:resume`, pasándole el id de la review. Los detalles no se arreglan solos: quedan para David.
+- **La sesión de primer plano,** en la PR que hace con David.
+- **Hay una sola revisión por PR.** Ni la vuelta que arregla ni un relanzamiento a mano tras la revisión de David, como el del paso 5 de la skill, esperan otra: una ejecución sin vuelta en una rama que ya tuvo ejecuciones de su ticket cuenta como la vuelta siguiente.
+
+**La tarjeta del tablero** vuelve a En curso en cuanto termina la sesión, porque el flujo de serie del tablero la pasa a En revisión al enlazarse la PR. Pasa a En revisión cuando la PR está lista para David: si la revisión no deja nada que arreglar, o cuando la vuelta que arregla termina con la CI en verde. Si esa vuelta termina en rojo, se queda en En curso. Lo que no pasa por la revisión va a David como antes:
+
+- una PR con la CI en rojo pasa a En revisión sin revisar;
+- un ticket con `agent-stuck` se queda en Bloqueado;
+- pasan a En revisión la PR cuya review no llega a tiempo, la PR cuyo agente no se puede reanudar, por ejemplo porque no hay hueco, y la PR cuyo número no se puede leer;
+- si no se sabe cómo acaba la CI, porque no termina en una hora o `gh` no responde, la PR lleva un comentario que lo dice y pasa a En revisión.
+
+**Qué cuesta cada PR de ticket:** la sesión de la tarea, con Haiku, que espera, y una revisión con Opus y esfuerzo alto. La primera, sobre una PR de documentación, tardó cuatro minutos.
+
+**Se apaga desactivando la tarea** en https://claude.ai/code/routines. Se vuelve a crear con `scripts/agents/cloud-tasks.md`. Con la tarea apagada, el lanzador no recibe review y pasa la PR a David cuando se le acaba la espera.
+
+**Las esperas se configuran** en `scripts/agents/config.json`: `pollSeconds` entre dos miradas a la CI o a las reviews, `reviewMinutes` para la revisión y `reviewWaitMinutes` para esperarla, que deja margen a la nube antes y después de revisar. Las pruebas usan otro fichero, que nombra `BACKLINE_AGENTS_CONFIG`, con esperas cortas.
 
 ### Reanudar un agente
 
@@ -191,12 +199,12 @@ La misma revisión para toda PR de una rama `ticket/*`, la abra un agente local,
 
 - **Se niega** si no existe la copia de trabajo del ticket, si el registro no guarda ningún `sessionId` suyo, si su rama no tiene una PR abierta, si la PR no tiene ningún comentario ni revisión posterior a su último commit o si ya hay en marcha tantas sesiones como el tope.
 - **Reanuda con `claude -p --resume`** la sesión de la última ejecución del ticket, con su modelo, su esfuerzo, su copia de trabajo y el mismo entorno y modo de permisos que al lanzarlo, que salen de `lib/session.ts` y `run.ts`.
-- **El encargo** le manda leer los comentarios y las revisiones de la PR posteriores a su último commit, hacer eso y nada más, y empujar a la misma rama sin abrir otra PR. Cuando lo reanuda el lanzador tras la revisión externa, el encargo nombra solo el comentario de esa revisión, por su id.
+- **El encargo** le manda leer los comentarios y las revisiones de la PR posteriores a su último commit, hacer eso y nada más, y empujar a la misma rama sin abrir otra PR. Cuando lo reanuda el lanzador tras la revisión externa, el encargo nombra solo esa review, por su id, y le prohíbe seguir cualquier otro comentario de la PR o del ticket.
 - **El freno al terminar empieza de cero** en cada vuelta: vuelve a tener sus tres intentos, también si la sesión se atascó antes.
 
 ### El registro
 
-Cada ejecución, y cada reanudación, deja un fichero en `.claude/runs/` de la copia principal, fuera de git: el ticket, su tipo, el modelo, la duración y el coste que informa Claude Code, las veces que la frenó un hook, contadas en su transcripción, si la CI de la PR salió verde tal como la dejó el agente y si el ticket volvió a David con `agent-stuck`. Un lanzamiento revisado guarda además cuántos hallazgos de cada gravedad encontró la revisión externa, o por qué no los hay: `no report` si no dio informe y `no PR number` si no se pudo leer el número de la PR. Si GitHub no aceptó el comentario, guarda también el informe, en `reviewReport`. Mientras dura la revisión, la ejecución lleva `reviewing` y cuenta en el tope. Una reanudación apunta además su vuelta de revisión, la primera es la 1, y guarda solo el coste y los frenos que añade: Claude Code informa los de la sesión entera. `pnpm agents:summary` lo resume por semanas en los tres números del plan y en los hallazgos de la revisión externa por ticket: bloqueantes, que hay que arreglar y detalles, o «sin revisión». El coste de un ticket suma todas sus vueltas, que cuentan en la semana en que se lanzó, y «PR verdes a la primera» mira solo el lanzamiento.
+Cada ejecución, y cada reanudación, deja un fichero en `.claude/runs/` de la copia principal, fuera de git: el ticket, su tipo, el modelo, la duración y el coste que informa Claude Code, las veces que la frenó un hook, contadas en su transcripción, si la CI de la PR salió verde tal como la dejó el agente y si el ticket volvió a David con `agent-stuck`. Un lanzamiento revisado guarda además cuántos hallazgos de cada gravedad encontró la revisión externa, o por qué no los hay: `no report` si la review no llegó a tiempo y `no PR number` si no se pudo leer el número de la PR. Una review sin informe cuenta como sin hallazgos: su marca dice cero de cada gravedad. Una reanudación apunta además su vuelta de revisión, la primera es la 1, y guarda solo el coste y los frenos que añade: Claude Code informa los de la sesión entera. `pnpm agents:summary` lo resume por semanas en los tres números del plan y en los hallazgos de la revisión externa por ticket: bloqueantes, que hay que arreglar y detalles, o «sin revisión». El coste de un ticket suma todas sus vueltas, que cuentan en la semana en que se lanzó, y «PR verdes a la primera» mira solo el lanzamiento.
 
 ## Lo que estas capas no cubren
 

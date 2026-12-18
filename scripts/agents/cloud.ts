@@ -11,7 +11,7 @@
 
 import { spawnSync } from 'node:child_process'
 import { BOARD } from '../../.claude/hooks/lib/board.ts'
-import { comment, count, review, type Findings } from './lib/review.ts'
+import { comment, count, mark, marked, review } from './lib/review.ts'
 import { config } from './lib/session.ts'
 import { sleep } from './lib/sleep.ts'
 
@@ -48,18 +48,6 @@ const PASSED = ['success', 'skipped', 'neutral']
 const REQUIRED_CHECK = 'ci'
 // How often the review starts again when the PR moves while it waits.
 const ATTEMPTS = 3
-
-// What marks the review as the external one, with what it found, at the end
-// of the report. GitHub does not show it. It is not the last line: a session
-// in the cloud signs what it publishes below it.
-const MARK = 'backline:external-review'
-const MARKED = new RegExp(
-  `<!-- ${MARK} blocking=(\\d+) must-fix=(\\d+) details=(\\d+) -->`,
-)
-
-function mark({ blocking, mustFix, details }: Findings): string {
-  return `\n<!-- ${MARK} blocking=${blocking} must-fix=${mustFix} details=${details} -->\n`
-}
 
 function say(text: string): void {
   process.stdout.write(`${text}\n`)
@@ -113,7 +101,7 @@ function reviewed(pr: number): boolean {
     api<Review[]>(`repos/${REPOSITORY}/pulls/${pr}/reviews?per_page=100`) ?? []
   return reviews.some(
     (earlier) =>
-      earlier.user?.login === BOARD.owner && MARKED.test(earlier.body),
+      earlier.user?.login === BOARD.owner && marked(earlier.body) !== null,
   )
 }
 
