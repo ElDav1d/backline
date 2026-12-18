@@ -180,7 +180,7 @@ Estás en una copia limpia de \`main\`, sin rama, que se borra al terminar. La P
 
 Responde con dos cosas:
 
-- \`report\`: el informe, en Markdown y en castellano, en este orden: el veredicto en una frase, los criterios que están bien, uno a uno, los hallazgos de mayor a menor gravedad, los descartados y las preguntas.
+- \`report\`: el informe, en Markdown y en castellano, en este orden: el veredicto en una frase, los criterios que están bien, uno a uno, los hallazgos de mayor a menor gravedad, los descartados y, solo si hay alguna, las preguntas a David. Una pregunta es solo lo que él tiene que decidir: una decisión de producto, o algo que contradice el plan, un ADR o una guía. Lo dudoso que se puede comprobar en el código no es una pregunta: compruébalo y cuéntalo como hallazgo o como descartado. Si no hay preguntas, no pongas la sección.
 - \`findings\`: los mismos hallazgos, sin los descartados ni las preguntas, cada uno con su gravedad (${Object.values(SEVERITIES).join(', ')}), su \`fichero:línea\` y lo que pasaría.
 ${
   experts
