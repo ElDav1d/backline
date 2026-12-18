@@ -7,6 +7,7 @@ import { CreateGigSheetScreen } from '../CreateGigSheetScreen'
 import {
   clickAddBand,
   clickCreate,
+  clickWhileCreating,
   pressEnterIn,
   typeDay,
   typeIn,
@@ -32,9 +33,10 @@ function withCreateFailing() {
   )
 }
 
-function withCreatePending() {
+function withCreatePending(attempts: unknown[] = []) {
   server.use(
-    http.post(`${API_BASE}/gig-sheets`, async () => {
+    http.post(`${API_BASE}/gig-sheets`, async ({ request }) => {
+      attempts.push(await request.json())
       await delay('infinite')
       return HttpResponse.json(gigSheetMock, { status: 201 })
     }),
@@ -208,7 +210,8 @@ it('adds a band and moves the focus to it', async () => {
 })
 
 it('says it is creating, and does not let it be pressed again', async () => {
-  withCreatePending()
+  const attempts: unknown[] = []
+  withCreatePending(attempts)
   render(<CreateGigSheetScreen />)
 
   await typeDay('2026-12-19')
@@ -220,6 +223,9 @@ it('says it is creating, and does not let it be pressed again', async () => {
     name: 'Creando…',
   })
   expect(creatingButton).toHaveAttribute('aria-disabled', 'true')
+  await clickWhileCreating(creatingButton)
+  await delay(50)
+  expect(attempts).toHaveLength(1)
 })
 
 it('says it could not create it, with the focus on the notice and what was written still there', async () => {

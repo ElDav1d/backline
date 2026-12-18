@@ -257,41 +257,109 @@ function unwrap(node: ts.Expression): ts.Expression {
   return node
 }
 
-function argsOf(annotations: ts.Expression | undefined): Props {
-  const object = annotations && unwrap(annotations)
-  if (!object || !ts.isObjectLiteralExpression(object)) return {}
-  const args = object.properties.find(
-    (property) => property.name?.getText() === 'args',
+// What a literal says about a prop: a string, a number or a yes or no is kept;
+// anything else, only for being there. `null` and `undefined` are not.
+function literalOf(node: ts.Expression): unknown {
+  const value = unwrap(node)
+  if (ts.isStringLiteralLike(value)) return value.text
+  if (ts.isNumericLiteral(value)) return Number(value.text)
+  if (value.kind === ts.SyntaxKind.TrueKeyword) return true
+  if (value.kind === ts.SyntaxKind.FalseKeyword) return false
+  if (
+    value.kind === ts.SyntaxKind.NullKeyword ||
+    value.getText() === 'undefined'
   )
+    return undefined
+  return true
+}
+
+function objectOf(node: ts.Expression | undefined) {
+  const object = node && unwrap(node)
+  return object && ts.isObjectLiteralExpression(object) ? object : null
+}
+
+function propertyOf(
+  object: ts.ObjectLiteralExpression | null,
+  name: string,
+): ts.ObjectLiteralElementLike | undefined {
+  return object?.properties.find(
+    (property) => property.name?.getText() === name,
+  )
+}
+
+function argsOf(
+  annotations: ts.Expression | undefined,
+): Record<string, unknown> {
+  const args = propertyOf(objectOf(annotations), 'args')
   const value =
-    args && ts.isPropertyAssignment(args) ? unwrap(args.initializer) : null
-  if (!value || !ts.isObjectLiteralExpression(value)) return {}
+    args && ts.isPropertyAssignment(args) ? objectOf(args.initializer) : null
+  if (!value) return {}
   const props: Record<string, unknown> = {}
   for (const property of value.properties) {
     const key = property.name?.getText().replace(/^['"]|['"]$/g, '')
     if (!key) continue
-    if (!ts.isPropertyAssignment(property)) {
-      props[key] = true
-      continue
-    }
-    const initializer = unwrap(property.initializer)
-    if (ts.isStringLiteralLike(initializer)) props[key] = initializer.text
-    else if (ts.isNumericLiteral(initializer))
-      props[key] = Number(initializer.text)
-    else if (initializer.kind === ts.SyntaxKind.TrueKeyword) props[key] = true
-    else if (initializer.kind === ts.SyntaxKind.FalseKeyword) props[key] = false
-    else if (
-      initializer.kind !== ts.SyntaxKind.NullKeyword &&
-      initializer.getText() !== 'undefined'
-    )
-      props[key] = true
+    props[key] = ts.isPropertyAssignment(property)
+      ? literalOf(property.initializer)
+      : true
   }
+  return props
+}
+
+// The root element of a story's `render`, if it returns one.
+function rootOf(
+  annotations: ts.Expression | undefined,
+): ts.JsxElement | ts.JsxSelfClosingElement | null {
+  const render = propertyOf(objectOf(annotations), 'render')
+  let body: ts.Node | undefined =
+    render && ts.isPropertyAssignment(render)
+      ? unwrap(render.initializer)
+      : render && ts.isMethodDeclaration(render)
+        ? render
+        : undefined
+  if (body && (ts.isArrowFunction(body) || ts.isMethodDeclaration(body)))
+    body = !body.body
+      ? undefined
+      : ts.isBlock(body.body)
+        ? body.body.statements.find(ts.isReturnStatement)?.expression
+        : body.body
+  while (body && ts.isParenthesizedExpression(body)) body = body.expression
+  return body && (ts.isJsxElement(body) || ts.isJsxSelfClosingElement(body))
+    ? body
+    : null
+}
+
+// What the root element of a `render` is given: its attributes, and its
+// children, if it has any.
+function attributesOf(root: ts.JsxElement | ts.JsxSelfClosingElement): Props {
+  const opening = ts.isJsxElement(root) ? root.openingElement : root
+  const props: Record<string, unknown> = {}
+  for (const attribute of opening.attributes.properties) {
+    if (!ts.isJsxAttribute(attribute)) continue
+    const { initializer } = attribute
+    props[attribute.name.getText()] = !initializer
+      ? true
+      : ts.isStringLiteral(initializer)
+        ? initializer.text
+        : ts.isJsxExpression(initializer) && initializer.expression
+          ? literalOf(initializer.expression)
+          : undefined
+  }
+  if (
+    ts.isJsxElement(root) &&
+    root.children.some(
+      (child) => !ts.isJsxText(child) || child.text.trim() !== '',
+    )
+  )
+    props['children'] = true
   return propsOf(props)
 }
 
-// The stories of a file, with the args each one renders its component with:
-// those of the file, and its own on top. The component of a story is the
-// name of its file, `X.stories.tsx`.
+// The stories of a file, with the args each one renders its component with.
+// The component of a story is that of the root element of its `render`, if it
+// has one; else the `component` of the file's metadata; else the name of the
+// file, `X.stories.tsx`. A story with a `render` is compared with the
+// attributes of that element; any other, with the args of its file and its own
+// on top.
 export function readStories(file: string, code: string): Story[] {
   const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true)
   const declared = new Map<string, ts.Expression | undefined>()
@@ -315,13 +383,31 @@ export function readStories(file: string, code: string): Story[] {
         : expression
     }
   }
-  const component = basename(file).split('.')[0] ?? ''
+  const declaredComponent = propertyOf(objectOf(meta), 'component')
+  const component =
+    declaredComponent && ts.isPropertyAssignment(declaredComponent)
+      ? declaredComponent.initializer.getText()
+      : declaredComponent
+        ? declaredComponent.name?.getText()
+        : undefined
   const shared = argsOf(meta)
-  return exported.map((name) => ({
-    component,
-    name,
-    args: { ...shared, ...argsOf(declared.get(name)) },
-  }))
+  return exported.map((name) => {
+    const own = declared.get(name)
+    const root = rootOf(own)
+    return {
+      component:
+        (root &&
+          (ts.isJsxElement(root)
+            ? root.openingElement
+            : root
+          ).tagName.getText()) ??
+        component ??
+        basename(file).split('.')[0] ??
+        '',
+      name,
+      args: root ? attributesOf(root) : propsOf({ ...shared, ...argsOf(own) }),
+    }
+  })
 }
 
 const on = (value: Props[string] | undefined) =>
