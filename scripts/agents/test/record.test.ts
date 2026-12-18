@@ -41,12 +41,13 @@ describe('the record of a run', () => {
         hook: 'pre-tool-use',
         step: 1,
         denied: '.env',
-        reason: 'Un agente no lee secretos.',
+        reason:
+          'Un agente no lee ni escribe secretos: ese fichero `…` no se toca',
       },
       {
         hook: 'stop',
         step: 2,
-        reason: 'No puedes terminar todavía.',
+        reason: 'No puedes terminar todavía: pnpm check:api',
       },
     ])
     assert.equal(run.hookBlocks, run.blocks?.length)
@@ -85,6 +86,71 @@ describe('the record of a run', () => {
       blocks.map(({ denied }) => denied),
       ['apps/api/.env', '/work/.env.local'],
     )
+  })
+
+  it('gives the same reason each time a hook stops for the same cause, whatever changes in its message', () => {
+    const blocking = (hookName: string, stderr: string) =>
+      JSON.stringify({
+        attachment: { type: 'hook_blocking_error', hookName, stderr },
+      })
+    const reasons = blocksOf(
+      [
+        blocking(
+          'PostToolUse:Edit',
+          'Problemas nuevos de formato o de lint en `apps/api/a.py`:\n- x',
+        ),
+        blocking(
+          'PostToolUse:Write',
+          'Problemas nuevos de formato o de lint en `apps/web/b.ts`:\n- y',
+        ),
+        JSON.stringify({
+          attachment: {
+            type: 'hook_blocking_error',
+            hookEvent: 'Stop',
+            stdout: JSON.stringify({
+              reason:
+                'No puedes terminar todavía (intento 1 de 3).\n\n`pnpm check:web` falla:',
+            }),
+          },
+        }),
+        JSON.stringify({
+          attachment: {
+            type: 'hook_blocking_error',
+            hookEvent: 'Stop',
+            stdout: JSON.stringify({
+              reason:
+                'No puedes terminar todavía (intento 2 de 3).\n\n`pnpm check:web` falla:',
+            }),
+          },
+        }),
+      ].join('\n'),
+    ).map(({ hook, reason }) => `${hook}: ${reason}`)
+
+    assert.deepEqual(reasons, [
+      'post-tool-use: Problemas nuevos de formato o de lint en `…`',
+      'post-tool-use: Problemas nuevos de formato o de lint en `…`',
+      'stop: No puedes terminar todavía: pnpm check:web',
+      'stop: No puedes terminar todavía: pnpm check:web',
+    ])
+  })
+
+  it('counts a step for each answer of the agent, not for each line of the transcript', () => {
+    const answer = (id: string, type: string) =>
+      JSON.stringify({
+        type: 'assistant',
+        message: { id, content: [{ type }] },
+      })
+    const [block] = blocksOf(
+      [
+        answer('a', 'thinking'),
+        answer('a', 'text'),
+        answer('a', 'tool_use'),
+        answer('b', 'tool_use'),
+        JSON.stringify({ permissionDecision: { source: 'hook' } }),
+      ].join('\n'),
+    )
+
+    assert.equal(block?.step, 2)
   })
 
   it('writes down that the CI passed at the first attempt', () => {

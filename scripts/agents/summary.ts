@@ -51,18 +51,22 @@ function findingsByTicket(runs: Run[]): string {
 }
 
 // The times a hook stopped a session, by hook and by reason, with how many of
-// each. Records written before `blocks` have none to count.
+// each. A record written before `blocks` only knows how many there were, and
+// says so.
 function blocksByHookAndReason(runs: Run[]): string {
   const counts = new Map<string, number>()
   for (const { hook, reason } of runs.flatMap(({ blocks }) => blocks ?? [])) {
     const key = `${hook}, «${reason ?? 'sin motivo'}»`
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }
-  if (counts.size === 0) return 'ninguno'
-  return [...counts]
+  const grouped = [...counts]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([key, count]) => `${key}, ${count}`)
-    .join('; ')
+  const undetailed = runs
+    .filter((run) => !run.blocks)
+    .reduce((sum, run) => sum + (run.hookBlocks ?? 0), 0)
+  if (undetailed > 0) grouped.push(`sin detalle, ${undetailed}`)
+  return grouped.length > 0 ? grouped.join('; ') : 'ninguno'
 }
 
 function summary(runs: Run[]): string {

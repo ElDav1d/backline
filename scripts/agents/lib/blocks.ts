@@ -27,11 +27,14 @@ interface ToolUse {
 // One line of a session's transcript, as far as hooks show in it.
 interface Entry {
   type?: string
-  message?: { content?: unknown }
+  message?: { id?: string; content?: unknown }
   attachment?: {
     type?: string
     hookName?: string
+    hookEvent?: string
+    toolUseID?: string
     stderr?: unknown
+    stdout?: unknown
     content?: unknown
   }
   permissionDecision?: {
@@ -58,10 +61,37 @@ function hookOf(name: string | undefined): HookName {
   return 'pre-tool-use'
 }
 
-function firstLine(text: unknown): string | undefined {
+// What a hook said, as a reason that is the same each time it has the same
+// cause: its first line without what changes (the attempt, the file in
+// backticks), and, for the stop, the checks that failed.
+function motive(text: unknown): string | undefined {
   if (typeof text !== 'string') return undefined
-  const [line = ''] = text.trim().split('\n')
-  return line ? line.slice(0, LIMIT) : undefined
+  const [first = ''] = text.trim().split('\n')
+  const line = first
+    .replace(/\s*\(intento \d+ de \d+\)/, '')
+    .replace(/`[^`]*`/g, '`…`')
+    .replace(/[.:]$/, '')
+  const failed = [...text.matchAll(/`(pnpm check:[\w-]+)` falla/g)].map(
+    (match) => match[1],
+  )
+  const reason = failed.length > 0 ? `${line}: ${failed.join(', ')}` : line
+  return reason ? reason.slice(0, LIMIT) : undefined
+}
+
+// The message of a blocking error: the stop leaves it as JSON on its output,
+// the other hooks as text on their error output.
+function messageOf(attachment: NonNullable<Entry['attachment']>): unknown {
+  for (const text of [attachment.stderr, attachment.stdout]) {
+    if (typeof text !== 'string' || !text.trim()) continue
+    try {
+      const { reason } = JSON.parse(text) as { reason?: unknown }
+      if (typeof reason === 'string') return reason
+    } catch {
+      // Not JSON: it is the message.
+    }
+    return text
+  }
+  return attachment.content
 }
 
 // What a tool call asked for. A command that names a secret is written down
@@ -80,12 +110,14 @@ export function blocksOf(transcript: string): Block[] {
   const blocks: Block[] = []
   const calls = new Map<string, ToolUse>()
   let last: ToolUse | undefined
-  let step = 0
+  // Claude Code writes each piece of an answer (its thinking, its text, each
+  // action) as a line of its own, all with the id of the answer.
+  const answers = new Set<string>()
   for (const line of transcript.split('\n')) {
     const entry = parse(line)
     if (!entry) continue
     if (entry.type === 'assistant') {
-      step++
+      answers.add(entry.message?.id ?? `line ${answers.size}`)
       const content = entry.message?.content
       for (const part of Array.isArray(content) ? (content as ToolUse[]) : []) {
         if (part.type !== 'tool_use') continue
@@ -93,14 +125,17 @@ export function blocksOf(transcript: string): Block[] {
         if (part.id) calls.set(part.id, part)
       }
     }
+    const step = answers.size
     const attachment = entry.attachment
     if (attachment?.type === 'hook_blocking_error') {
-      const hook = hookOf(attachment.hookName)
+      const hook = hookOf(attachment.hookEvent ?? attachment.hookName)
+      const call =
+        (attachment.toolUseID && calls.get(attachment.toolUseID)) || last
       blocks.push({
         hook,
         step,
-        ...(hook !== 'stop' && { denied: deniedBy(last) }),
-        reason: firstLine(attachment.stderr ?? attachment.content),
+        ...(hook !== 'stop' && { denied: deniedBy(call) }),
+        reason: motive(messageOf(attachment)),
       })
     } else if (entry.permissionDecision?.source === 'hook') {
       const decision = entry.permissionDecision
@@ -110,7 +145,7 @@ export function blocksOf(transcript: string): Block[] {
         denied: deniedBy(
           (decision.toolUseID && calls.get(decision.toolUseID)) || last,
         ),
-        reason: firstLine(decision.reason),
+        reason: motive(decision.reason),
       })
     }
   }
