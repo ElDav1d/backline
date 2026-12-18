@@ -24,7 +24,10 @@ interface ToolUse {
   input?: { command?: unknown; file_path?: unknown; notebook_path?: unknown }
 }
 
-// One line of a session's transcript, as far as hooks show in it.
+// One line of a session's transcript, as far as hooks show in it. After an
+// edit and at the end, a hook leaves an attachment with its blocking error;
+// before a tool, the refused tool's result is an error that starts with the
+// hook's name. A hook that times out leaves `hook_cancelled`: not a block.
 interface Entry {
   type?: string
   message?: { id?: string; content?: unknown }
@@ -33,15 +36,15 @@ interface Entry {
     hookName?: string
     hookEvent?: string
     toolUseID?: string
-    stderr?: unknown
-    stdout?: unknown
-    content?: unknown
+    blockingError?: { blockingError?: unknown }
   }
-  permissionDecision?: {
-    source?: string
-    reason?: unknown
-    toolUseID?: string
-  }
+}
+
+interface ToolResult {
+  type?: string
+  tool_use_id?: string
+  is_error?: boolean
+  content?: unknown
 }
 
 const LIMIT = 200
@@ -78,20 +81,22 @@ function motive(text: unknown): string | undefined {
   return reason ? reason.slice(0, LIMIT) : undefined
 }
 
-// The message of a blocking error: the stop leaves it as JSON on its output,
-// the other hooks as text on their error output.
-function messageOf(attachment: NonNullable<Entry['attachment']>): unknown {
-  for (const text of [attachment.stderr, attachment.stdout]) {
-    if (typeof text !== 'string' || !text.trim()) continue
-    try {
-      const { reason } = JSON.parse(text) as { reason?: unknown }
-      if (typeof reason === 'string') return reason
-    } catch {
-      // Not JSON: it is the message.
-    }
-    return text
-  }
-  return attachment.content
+// Without what the hook's own command put in front of its message.
+function withoutCommand(message: unknown): unknown {
+  return typeof message === 'string'
+    ? message.replace(/^\[.*?\]: /, '')
+    : message
+}
+
+// The text of the result of a tool, which is a string or a list of texts.
+function textOf(content: unknown): string {
+  if (typeof content === 'string') return content
+  if (!Array.isArray(content)) return ''
+  return content
+    .map((part: { text?: unknown }) =>
+      typeof part.text === 'string' ? part.text : '',
+    )
+    .join('\n')
 }
 
 // What a tool call asked for. A command that names a secret is written down
@@ -109,43 +114,47 @@ function deniedBy(call: ToolUse | undefined): string | undefined {
 export function blocksOf(transcript: string): Block[] {
   const blocks: Block[] = []
   const calls = new Map<string, ToolUse>()
-  let last: ToolUse | undefined
   // Claude Code writes each piece of an answer (its thinking, its text, each
   // action) as a line of its own, all with the id of the answer.
   const answers = new Set<string>()
   for (const line of transcript.split('\n')) {
     const entry = parse(line)
     if (!entry) continue
+    const content = Array.isArray(entry.message?.content)
+      ? (entry.message.content as (ToolUse & ToolResult)[])
+      : []
     if (entry.type === 'assistant') {
       answers.add(entry.message?.id ?? `line ${answers.size}`)
-      const content = entry.message?.content
-      for (const part of Array.isArray(content) ? (content as ToolUse[]) : []) {
-        if (part.type !== 'tool_use') continue
-        last = part
-        if (part.id) calls.set(part.id, part)
-      }
+      for (const part of content)
+        if (part.type === 'tool_use' && part.id) calls.set(part.id, part)
     }
     const step = answers.size
     const attachment = entry.attachment
     if (attachment?.type === 'hook_blocking_error') {
       const hook = hookOf(attachment.hookEvent ?? attachment.hookName)
-      const call =
-        (attachment.toolUseID && calls.get(attachment.toolUseID)) || last
+      const call = attachment.toolUseID
+        ? calls.get(attachment.toolUseID)
+        : undefined
       blocks.push({
         hook,
         step,
         ...(hook !== 'stop' && { denied: deniedBy(call) }),
-        reason: motive(messageOf(attachment)),
+        reason: motive(withoutCommand(attachment.blockingError?.blockingError)),
       })
-    } else if (entry.permissionDecision?.source === 'hook') {
-      const decision = entry.permissionDecision
+    }
+    for (const part of content) {
+      if (part.type !== 'tool_result' || !part.is_error) continue
+      const refusal = textOf(part.content).match(
+        /^PreToolUse:[^\s]+ hook error: ([\s\S]*)$/,
+      )
+      if (!refusal) continue
       blocks.push({
         hook: 'pre-tool-use',
         step,
         denied: deniedBy(
-          (decision.toolUseID && calls.get(decision.toolUseID)) || last,
+          part.tool_use_id ? calls.get(part.tool_use_id) : undefined,
         ),
-        reason: motive(decision.reason),
+        reason: motive(withoutCommand(refusal[1])),
       })
     }
   }
