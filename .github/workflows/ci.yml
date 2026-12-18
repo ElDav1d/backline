@@ -65,6 +65,11 @@ jobs:
   captures:
     needs: parts
     if: needs.parts.outputs.stories == 'true'
+    # A push cancels the run of the one before, so that its captures are not
+    # the ones left in the comment.
+    concurrency:
+      group: captures-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     permissions:
       contents: read
