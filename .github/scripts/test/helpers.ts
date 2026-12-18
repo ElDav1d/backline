@@ -32,7 +32,9 @@ const SCRIPTS = join(import.meta.dirname, '..')
 
 // A stand-in for gh. It writes down how it was called, answers
 // `gh issue view` with the field asked of a ticket of `tickets.json`, and
-// `gh issue list` with every ticket, all of them open.
+// `gh issue list` with every ticket, all of them open. To a read of the
+// comments of a pull request (`gh api` without `-f`) it answers the id in
+// `COMMENT_ID`, if there is one.
 const GH = `const fs = require('node:fs')
 const args = process.argv.slice(2)
 fs.appendFileSync(process.env.GH_CALLS, JSON.stringify(args) + '\\n')
@@ -42,6 +44,7 @@ if (args[1] === 'view') {
   if (!ticket) process.exit(1)
   console.log(ticket[args[4]])
 }
+if (args[0] === 'api' && !args.includes('-f')) console.log(process.env.COMMENT_ID ?? '')
 if (args[1] === 'list') {
   console.log(JSON.stringify(Object.entries(tickets).map(([number, ticket]) => ({ number: Number(number), ...ticket }))))
 }`
