@@ -148,9 +148,13 @@ const transcript = projects + '/${SESSION_ID}.jsonl'
 if (resumed) fs.appendFileSync(transcript, JSON.stringify({ type: 'attachment', attachment: { type: 'hook_blocking_error', hookName: 'Stop' } }) + '\\n')
 else fs.writeFileSync(transcript, [
   { type: 'user', message: { role: 'user', content: 'hola' } },
-  { type: 'user', permissionDecision: { decision: 'reject', source: 'hook' } },
+  { type: 'assistant', message: { id: 'm1', content: [{ type: 'thinking' }] } },
+  { type: 'assistant', message: { id: 'm1', content: [{ type: 'tool_use', id: 't1', name: 'Bash', input: { command: 'cat .env' } }] } },
+  { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't1', is_error: true, content: 'PreToolUse:Bash hook error: [node \\"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-tool-use.ts\\"]: Un agente no lee ni escribe secretos: ese fichero \`.env\` no se toca.' }] } },
   { type: 'attachment', attachment: { type: 'hook_success', hookName: 'PostToolUse:Edit' } },
-  { type: 'attachment', attachment: { type: 'hook_blocking_error', hookName: 'Stop' } },
+  { type: 'assistant', message: { id: 'm2', content: [{ type: 'text', text: 'listo' }] } },
+  { type: 'attachment', attachment: { type: 'hook_cancelled', hookName: 'Stop', hookEvent: 'Stop', timedOut: true } },
+  { type: 'attachment', attachment: { type: 'hook_blocking_error', hookName: 'Stop', hookEvent: 'Stop', toolUseID: 'not-a-tool', blockingError: { blockingError: 'No puedes terminar todavía (intento 2 de 3).\\n\\n\\\`pnpm check:api\\\` falla:\\n\\n...' } } },
 ].map((entry) => JSON.stringify(entry)).join('\\n') + '\\n')
 if (resumed && process.env.ROUND_RED) fs.writeFileSync(process.env.FIXTURES + '/checks.json', JSON.stringify(['fail']))
 if (process.env.HAND_OVER) {

@@ -50,6 +50,25 @@ function findingsByTicket(runs: Run[]): string {
     .join('; ')
 }
 
+// The times a hook stopped a session, by hook and by reason, with how many of
+// each. A record written before `blocks` only knows how many there were, and
+// says so.
+function blocksByHookAndReason(runs: Run[]): string {
+  const counts = new Map<string, number>()
+  for (const { hook, reason } of runs.flatMap(({ blocks }) => blocks ?? [])) {
+    const key = `${hook}, «${reason ?? 'sin motivo'}»`
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  const grouped = [...counts]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, count]) => `${key}, ${count}`)
+  const undetailed = runs
+    .filter((run) => !run.blocks)
+    .reduce((sum, run) => sum + (run.hookBlocks ?? 0), 0)
+  if (undetailed > 0) grouped.push(`${undetailed} sin motivo conocido (registros anteriores)`)
+  return grouped.length > 0 ? grouped.join('; ') : 'ninguno'
+}
+
 // The type of a ticket is the prefix of its title, as the launcher and the CI
 // read it.
 function typeOf(title: string): string {
@@ -155,6 +174,7 @@ function summary(runs: Run[]): string {
       `- Tickets que vuelven a David: ${returned} de ${tickets}`,
       `- Coste por ticket de cada tipo: ${costByKind(ofWeek)}`,
       `- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: ${findingsByTicket(ofWeek)}`,
+      `- Frenos de los hooks, por hook y motivo: ${blocksByHookAndReason(ofWeek)}`,
     ].join('\n')
   })
   return [...sections, byTypeAndModel(finished)].join('\n\n').concat('\n')
