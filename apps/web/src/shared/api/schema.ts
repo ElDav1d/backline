@@ -601,6 +601,8 @@ export interface components {
         PieceAddition: {
             /** Name */
             name: string;
+            /** Specs */
+            specs?: string | null;
         };
         /** PieceResponse */
         PieceResponse: {
@@ -613,6 +615,8 @@ export interface components {
             /** Name */
             name: string;
             provided_by: components["schemas"]["Provider"] | null;
+            /** Specs */
+            specs: string | null;
         };
         /**
          * Provider

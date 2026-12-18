@@ -552,6 +552,19 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "specs": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specs"
           }
         },
         "required": [
@@ -597,6 +610,17 @@
                 "type": "null"
               }
             ]
+          },
+          "specs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specs"
           }
         },
         "required": [
@@ -604,6 +628,7 @@
           "name",
           "provided_by",
           "band",
+          "specs",
           "decisions"
         ],
         "title": "PieceResponse",

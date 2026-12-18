@@ -97,11 +97,16 @@ def edit_gig_sheet(
 
 
 def edit_piece(
-    link: str, email: str | None, name: str, *, gig_sheets: GigSheetRepository
+    link: str,
+    email: str | None,
+    name: str,
+    specs: str | None,
+    *,
+    gig_sheets: GigSheetRepository,
 ) -> GigSheetView:
     """Adds a piece to the gig sheet."""
     gig_sheet, whos = _open(link, email, Action.EDIT_PIECE, gig_sheets)
-    gig_sheets.add_piece(gig_sheet.id, name)
+    gig_sheets.add_piece(gig_sheet.id, name, specs)
     return _view(gig_sheet, whos, gig_sheets)
 
 
@@ -163,7 +168,7 @@ def copy_gig_sheet(
         for band in gig_sheets.bands_of(gig_sheet.id)
     }
     for piece in gig_sheets.pieces_of(gig_sheet.id):
-        added = gig_sheets.add_piece(copy.id, piece.name)
+        added = gig_sheets.add_piece(copy.id, piece.name, piece.specs)
         if piece.provided_by is not None:
             gig_sheets.set_provider(
                 added.id,

@@ -49,3 +49,22 @@ def test_gives_the_copy_its_own_link_that_cannot_be_guessed(
     # are.
     assert len(link) == 43
     assert client.get(f"/gig-sheets/{link}").status_code == 200
+
+
+def test_copies_the_specs_of_each_piece(client: TestClient, outbox: Outbox) -> None:
+    saved = GigSheetBuilder().organized_by("organizer@example.test").save()
+    link = saved.gig_sheet.link
+    sign_in(client, outbox, "organizer@example.test")
+    client.post(
+        f"/gig-sheets/{link}/pieces",
+        json={"name": "amp_head", "specs": "Orange Rockerverb, valve"},
+    )
+    client.post(f"/gig-sheets/{link}/pieces", json={"name": "drum_kit"})
+
+    copied = client.post(f"/gig-sheets/{link}/copies", json={"gig_date": "2030-04-02"})
+
+    read = client.get(f"/gig-sheets/{copied.json()['link']}").json()
+    assert [(piece["name"], piece["specs"]) for piece in read["pieces"]] == [
+        ("amp_head", "Orange Rockerverb, valve"),
+        ("drum_kit", None),
+    ]
