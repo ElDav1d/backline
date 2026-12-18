@@ -140,7 +140,7 @@ describe('the weekly summary of the record', () => {
 
     assert.match(
       repo.summary(),
-      /- Frenos de los hooks, por hook y motivo: pre-tool-use, «No se leen secretos\.», 3; stop, «No puedes terminar todavía\.», 1; sin detalle, 4\n/,
+      /- Frenos de los hooks, por hook y motivo: pre-tool-use, «No se leen secretos\.», 3; stop, «No puedes terminar todavía\.», 1; 4 sin motivo conocido \(registros anteriores\)\n/,
     )
   })
 

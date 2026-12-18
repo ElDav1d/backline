@@ -110,6 +110,9 @@ function isAlive(pid: number): boolean {
 // the review of its PR, made in the cloud, holds no place.
 export function runningRuns(root: string): Run[] {
   return allRuns(root).filter(
-    (run) => !run.endedAt && run.pid !== undefined && isAlive(run.pid),
+    (run) =>
+      !run.endedAt &&
+      run.pid !== undefined &&
+      isAlive(run.pid),
   )
 }

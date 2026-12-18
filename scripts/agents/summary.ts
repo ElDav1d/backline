@@ -41,7 +41,9 @@ function findingsByTicket(runs: Run[]): string {
     .map((ticket) => {
       const reviews = runs
         .filter((run) => run.ticket === ticket)
-        .flatMap(({ review }) => (typeof review === 'object' ? [review] : []))
+        .flatMap(({ review }) =>
+          typeof review === 'object' ? [review] : [],
+        )
       if (reviews.length === 0) return `#${ticket}, sin revisión`
       const sum = (pick: (review: Findings) => number) =>
         reviews.reduce((total, review) => total + pick(review), 0)
@@ -65,7 +67,7 @@ function blocksByHookAndReason(runs: Run[]): string {
   const undetailed = runs
     .filter((run) => !run.blocks)
     .reduce((sum, run) => sum + (run.hookBlocks ?? 0), 0)
-  if (undetailed > 0) grouped.push(`sin detalle, ${undetailed}`)
+  if (undetailed > 0) grouped.push(`${undetailed} sin motivo conocido (registros anteriores)`)
   return grouped.length > 0 ? grouped.join('; ') : 'ninguno'
 }
 
