@@ -22,6 +22,7 @@ La CI comprueba esta regla, con los contratos de `apps/api/.importlinter`. Si ne
 - **Los puertos son tipos** que declaran lo que la aplicación necesita de fuera: los repositorios, el correo y el reloj. La aplicación no importa nunca un adaptador.
 - **El SQL se escribe a mano, en los repositorios.** No hay ORM. Una consulta no sale de su repositorio.
 - **Cada migración se escribe a mano y tiene su vuelta atrás.** La CI ensaya las dos.
+- **Una columna nueva que puede llevar texto necesita su fila en la especificación de la página pública.** Sin ella, las especificaciones se ponen en rojo. Qué hacer entonces, en `docs/agents/specs.md`, «Cuando falta una fila».
 - **La hora la da el reloj, que es un puerto.** Ninguna regla pregunta la hora al sistema. Así las pruebas la fijan.
 - **La hora entra en el SQL como parámetro.** Ninguna consulta ni valor por defecto usa `now()`: la base de datos tiene su propio reloj, y las pruebas no lo fijan.
 - **Lo que depende de una fecha se calcula al leer.** Un «se busca» vencido o un trato sin reconfirmar a tiempo no los cambia ninguna tarea programada: el estado sale de comparar sus fechas con el reloj.
