@@ -56,6 +56,18 @@ function withCodeOffline() {
   server.use(http.post(`${API_BASE}/sign-in/code`, () => HttpResponse.error()))
 }
 
+function withCodePending() {
+  const asked = { count: 0 }
+  server.use(
+    http.post(`${API_BASE}/sign-in/code`, async () => {
+      asked.count += 1
+      await delay('infinite')
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  return asked
+}
+
 function withTooManyCodesAsked() {
   server.use(
     http.post(`${API_BASE}/sign-in`, () =>
@@ -284,6 +296,19 @@ it('says another code could not be sent, also when too many were asked for', asy
   expect(notice).toBeVisible()
   const codeField = screen.getByRole('textbox', { name: /código de 6 cifras/i })
   expect(codeField).toHaveValue(codeMock)
+})
+
+it('asks to enter only once when «Entrar» is pressed twice while it goes', async () => {
+  await openCodeStep()
+  const asked = withCodePending()
+  await typeCode(codeMock)
+
+  await clickEnter()
+  const waiting = await screen.findByRole('button', { name: 'Entrando…' })
+  expect(waiting).toHaveAttribute('aria-disabled', 'true')
+  await clickButton(waiting)
+
+  expect(asked.count).toBe(1)
 })
 
 it('asks for one code only when «Enviar otro» is pressed twice while it goes', async () => {

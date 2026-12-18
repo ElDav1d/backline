@@ -49,5 +49,10 @@ export const TextErrorFocus: Story = {
 }
 
 export const CodeFilled: Story = {
-  args: { label: 'Código de 6 cifras', variant: 'code', value: '482015' },
+  args: {
+    label: 'Código de 6 cifras',
+    variant: 'code',
+    value: '482015',
+    placeholder: '',
+  },
 }
