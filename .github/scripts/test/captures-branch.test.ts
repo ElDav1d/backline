@@ -13,12 +13,13 @@ function onBranch(root: string): string[] {
     .filter(Boolean)
 }
 
-function run(root: string, action: string, pr: string): void {
+function run(root: string, action: string, pr: string): string {
   const result = runScript('captures-branch.ts', root, [action], {
     OUT: join(root, '../captures'),
     PR: pr,
   })
   assert.equal(result.status, 0, result.stdout)
+  return result.stdout.match(/^commit=(\w+)$/m)?.[1] ?? ''
 }
 
 describe('the branch of the captures', () => {
@@ -59,6 +60,27 @@ describe('the branch of the captures', () => {
     run(root, 'remove', '12')
 
     assert.deepEqual(onBranch(root), ['pr-13/A.photo.png'])
+  })
+
+  it('keeps the history of the branch in one commit with no parent', () => {
+    const root = workingCopy()
+    write(root, '../captures/A.photo.png')
+    run(root, 'publish', '12')
+    run(root, 'publish', '13')
+    run(root, 'remove', '12')
+
+    const remote = join(dirname(root), 'remote.git')
+    assert.equal(git(remote, 'rev-list', '--count', 'story-captures'), '1')
+  })
+
+  it('answers the commit that has the images', () => {
+    const root = workingCopy()
+    write(root, '../captures/A.photo.png')
+
+    const commit = run(root, 'publish', '12')
+
+    const remote = join(dirname(root), 'remote.git')
+    assert.equal(git(remote, 'rev-parse', 'story-captures'), commit)
   })
 
   it('does nothing when the branch does not exist', () => {

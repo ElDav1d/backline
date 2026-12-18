@@ -113,7 +113,14 @@ jobs:
   publish-captures:
     needs: captures
     if: needs.captures.outputs.found == 'true'
+    # One at a time in the whole repository, and none cancelled: the branch is
+    # rewritten in each run.
+    concurrency:
+      group: captures-branch
+      cancel-in-progress: false
     runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.publish.outputs.commit }}
     permissions:
       contents: write
     steps:
@@ -127,7 +134,8 @@ jobs:
         with:
           name: story-captures
           path: ${{ runner.temp }}/captures
-      - run: node .github/scripts/captures-branch.ts publish
+      - id: publish
+        run: node .github/scripts/captures-branch.ts publish >> "$GITHUB_OUTPUT"
         env:
           OUT: ${{ runner.temp }}/captures
           PR: ${{ github.event.pull_request.number }}
@@ -152,7 +160,7 @@ jobs:
       - run: node .github/scripts/comment-captures.ts
         env:
           OUT: ${{ runner.temp }}/captures
-          IMAGES_URL: https://raw.githubusercontent.com/${{ github.repository }}/story-captures/pr-${{ github.event.pull_request.number }}
+          IMAGES_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ needs.publish-captures.outputs.commit }}/pr-${{ github.event.pull_request.number }}
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
