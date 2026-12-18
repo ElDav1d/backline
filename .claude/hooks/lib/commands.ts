@@ -120,8 +120,9 @@ function hooksPathRefusal(words: Command): Refusal {
     : null
 }
 
-// A path may follow an `=`, a `:`, a `,` or an `@`, as in `curl -d @.env`,
-// which sends the file, and a `;` may follow it, as in
+// A path may follow an `=`, a `:`, a `,`, an `@`, as in `curl -d @.env`,
+// which sends the file, or a `<` glued to it, as in `cat <.env`, and a `;` may
+// follow it, as in
 // `curl -F 'file=@.env;type=text/plain'`. A wildcard that may reach a secret,
 // such as `.env*` or `.en?`, counts as the secret.
 function secretRefusal(patterns: string[]): Refusal {
@@ -129,7 +130,7 @@ function secretRefusal(patterns: string[]): Refusal {
     const name = basename(piece)
     return isSecretPath(name.replace(/\\(.)/g, '$1')) || wildcardReachesSecret(name)
   }
-  return patterns.some((pattern) => pattern.split(/[=:,@;]/).some(reachesSecret))
+  return patterns.some((pattern) => pattern.split(/[=:,@;<]/).some(reachesSecret))
     ? 'Un agente no lee ni escribe secretos: ese fichero `.env` no se toca.'
     : null
 }
