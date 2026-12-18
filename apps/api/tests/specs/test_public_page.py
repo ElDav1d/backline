@@ -8,8 +8,9 @@
 
 This header fixes the door through which the runner will ask the code. Ticket
 #67 builds it as written, without touching this file. Ticket #117 connects each
-row to it. What this file checks today is the tables themselves, and that no
-column of the database is left without a row.
+row to it. What this file checks today is the tables themselves, that no
+column of the database is left without a row, and that a column said to take
+one of a few values is limited to them by the database.
 
 
 The public pages
@@ -40,10 +41,15 @@ rows of `open`, and no other. A field whose value is `null` does not come out.
     venue     The venue.
     city      The city.
     deadline  Until when it admits replies.
+    actions   What whoever asks may do, as in every answer.
 
 The answer is the same whether the wanted has no replies, has replies or has
-one chosen: nothing in it tells which of the three. Nor does it carry the plan
-B, nor how many replies there are.
+one chosen: nothing in it tells which of the three, `actions` included. Nor
+does it carry the plan B, nor how many replies there are.
+
+`piece` and `specs` are the ones of the wanted, wherever they are kept. `city`
+has no column yet: its row in `specs/public_page_decoys.csv` is written ahead,
+for `gig_sheet.city`.
 
 
 What they answer once it does not: `closed-deal`, `closed-expired` and
@@ -57,6 +63,10 @@ says what happened, and it is all the page gets to say.
                                                   closed deal.
     closed-withdrawn  wanted_closed_by_organizer  Its organizer closed it
                                                   without a deal.
+
+A wanted is in one case only, the first of these that holds: a closed deal,
+closed by its organizer, the deadline passed. One closed by its organizer
+stays `closed-withdrawn` when its deadline passes.
 
 
 How the decoys are loaded
@@ -72,13 +82,15 @@ table with a `private` row and nothing saved in it fails. Where the column is
 unique, each row takes the decoy followed by its number.
 
 It asks the two routes for each wanted, without a session, and searches every
-decoy in the status, the headers and the body of each answer, whatever the
-case of its letters and without its spaces. A decoy that is found fails, and
-says its row.
+decoy in the headers of each answer and in every text of its body, once the
+JSON is read: an escaped letter is still found. The search does not mind the
+case of the letters nor the spaces, and a decoy that is only digits and spaces,
+a phone, is searched by its digits alone, whatever is written between them. A
+decoy that is found fails, and says its row.
 
-What the table cannot see: the piece and its specs are free text of the
-organizer, who can write a name or a phone in them. No row covers it. It is in
-the list of ticket #137.
+What the tables cannot see: the piece, its specs and the venue are free text
+of the organizer, who can write a name, a phone or a home address in them. No
+row covers it. It is in the list of ticket #137.
 """
 
 import psycopg
@@ -129,21 +141,69 @@ def columns_without_a_row(
     return [column for column in columns if column not in present]
 
 
+def closed_lists(database_url: str) -> set[tuple[str, str]]:
+    """The columns the database only lets take one of a few values."""
+    with psycopg.connect(database_url) as connection:
+        found = connection.execute(
+            "select class.relname, attribute.attname"
+            " from pg_constraint as rule"
+            " join pg_class as class on class.oid = rule.conrelid"
+            " join pg_namespace as namespace on namespace.oid = class.relnamespace"
+            " join pg_attribute as attribute on attribute.attrelid = class.oid"
+            " and attribute.attnum = any(rule.conkey)"
+            " where rule.contype = 'c' and namespace.nspname = 'public'"
+            " and pg_get_constraintdef(rule.oid) like %s",
+            ["%= ANY (ARRAY[%"],
+        ).fetchall()
+    return {(table, column) for table, column in found}
+
+
+def not_closed_lists(decoys: list[Row], closed: set[tuple[str, str]]) -> list[str]:
+    return [
+        str(row)
+        for row in decoys
+        if row["content"] == "closed_list"
+        and (row["table"], row["column"]) not in closed
+    ]
+
+
 def badly_written(decoys: list[Row]) -> list[str]:
-    """The rows whose decoy does not fit what they say the column holds."""
+    """The rows whose cells do not fit what they say the column holds."""
     faults = []
+    columns: dict[tuple[str, str], Row] = {}
     seen: dict[str, Row] = {}
     for row in decoys:
+        column = (row["table"], row["column"])
+        if column in columns:
+            faults.append(f"{row}: repite la columna de {columns[column]}")
+            continue
+        columns[column] = row
+        if not row["why"].strip():
+            faults.append(f"{row}: no lleva porqué")
         if row["content"] not in CONTENTS:
             faults.append(f"{row}: `{row['content']}` no es un contenido")
         elif row["content"] != "private" and row["decoy"]:
             faults.append(f"{row}: lleva señuelo y no es `private`")
-        elif row["content"] == "private" and not row["decoy"]:
+        elif row["content"] == "private" and not row["decoy"].strip():
             faults.append(f"{row}: es `private` y no lleva señuelo")
         elif row["decoy"] in seen:
             faults.append(f"{row}: repite el señuelo de {seen[row['decoy']]}")
         elif row["decoy"]:
             seen[row["decoy"]] = row
+    return faults
+
+
+def badly_written_page(page: list[Row]) -> list[str]:
+    faults = [
+        f"{row}: `{row['state']}` no es un estado de la página"
+        for row in page
+        if row["state"] not in STATES
+    ]
+    faults += [f"{row}: no lleva porqué" for row in page if not row["why"].strip()]
+    faults += [
+        f"el estado `{state}` no tiene ninguna fila"
+        for state in sorted(STATES - {row["state"] for row in page})
+    ]
     return faults
 
 
@@ -158,18 +218,25 @@ def test_every_column_that_can_hold_text_has_a_row(database_url: str) -> None:
     )
 
 
+def test_every_closed_list_is_one_in_the_database(database_url: str) -> None:
+    free = not_closed_lists(rows("public_page_decoys.csv"), closed_lists(database_url))
+
+    assert free == [], (
+        "La base de datos no limita a unos valores fijos la columna de: "
+        + ", ".join(free)
+    )
+
+
 def test_every_private_column_has_a_decoy_of_its_own() -> None:
     faults = badly_written(rows("public_page_decoys.csv"))
 
     assert faults == [], "En specs/public_page_decoys.csv, " + "; ".join(faults)
 
 
-def test_every_row_of_the_page_is_of_one_of_its_states() -> None:
-    unknown = [
-        str(row) for row in rows("public_page.csv") if row["state"] not in STATES
-    ]
+def test_every_state_of_the_page_has_its_rows() -> None:
+    faults = badly_written_page(rows("public_page.csv"))
 
-    assert unknown == [], "No es un estado de la página pública: " + ", ".join(unknown)
+    assert faults == [], "En specs/public_page.csv, " + "; ".join(faults)
 
 
 def test_a_column_without_a_row_is_missing() -> None:
@@ -182,18 +249,39 @@ def test_a_column_without_a_row_is_missing() -> None:
     ]
 
 
-def decoy_row(line: int, content: str, decoy: str) -> Row:
-    return Row("public_page_decoys.csv", line, {"content": content, "decoy": decoy})
+def decoy_row(
+    line: int, column: str, content: str, decoy: str, why: str = "Porque sí"
+) -> Row:
+    cells = {
+        "table": "reply",
+        "column": column,
+        "content": content,
+        "decoy": decoy,
+        "why": why,
+    }
+    return Row("public_page_decoys.csv", line, cells)
 
 
-def test_a_decoy_that_does_not_fit_its_content_is_badly_written() -> None:
+def test_a_closed_list_the_database_does_not_limit_is_not_one() -> None:
     decoys = [
-        decoy_row(2, "private", "600 55 01 01"),
-        decoy_row(3, "private", ""),
-        decoy_row(4, "public", "600 55 01 02"),
-        decoy_row(5, "private", "600 55 01 01"),
-        decoy_row(6, "secret", ""),
-        decoy_row(7, "closed_list", ""),
+        decoy_row(2, "kind", "closed_list", ""),
+        decoy_row(3, "name", "closed_list", ""),
+        decoy_row(4, "email", "private", "a@example.test"),
+    ]
+
+    assert not_closed_lists(decoys, {("reply", "kind")}) == ["public_page_decoys.csv:3"]
+
+
+def test_a_row_that_does_not_fit_its_content_is_badly_written() -> None:
+    decoys = [
+        decoy_row(2, "phone", "private", "600 55 01 01"),
+        decoy_row(3, "email", "private", ""),
+        decoy_row(4, "piece", "public", "600 55 01 02"),
+        decoy_row(5, "other_phone", "private", "600 55 01 01"),
+        decoy_row(6, "name", "secret", ""),
+        decoy_row(7, "kind", "closed_list", ""),
+        decoy_row(8, "phone", "public", ""),
+        decoy_row(9, "price", "public", "", why=" "),
     ]
 
     assert badly_written(decoys) == [
@@ -201,4 +289,21 @@ def test_a_decoy_that_does_not_fit_its_content_is_badly_written() -> None:
         "public_page_decoys.csv:4: lleva señuelo y no es `private`",
         "public_page_decoys.csv:5: repite el señuelo de public_page_decoys.csv:2",
         "public_page_decoys.csv:6: `secret` no es un contenido",
+        "public_page_decoys.csv:8: repite la columna de public_page_decoys.csv:2",
+        "public_page_decoys.csv:9: no lleva porqué",
+    ]
+
+
+def test_a_page_with_a_state_unknown_or_without_rows_is_badly_written() -> None:
+    page = [
+        Row("public_page.csv", 2, {"state": "open", "why": "Porque sí"}),
+        Row("public_page.csv", 3, {"state": "closed", "why": "Porque sí"}),
+        Row("public_page.csv", 4, {"state": "closed-deal", "why": ""}),
+        Row("public_page.csv", 5, {"state": "closed-expired", "why": "Porque sí"}),
+    ]
+
+    assert badly_written_page(page) == [
+        "public_page.csv:3: `closed` no es un estado de la página",
+        "public_page.csv:4: no lleva porqué",
+        "el estado `closed-withdrawn` no tiene ninguna fila",
     ]
