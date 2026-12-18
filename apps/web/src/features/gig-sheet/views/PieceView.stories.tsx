@@ -8,7 +8,6 @@ const meta = {
     title: 'Añadir una pieza',
     name: '',
     specs: '',
-    isNew: true,
     who: '',
     whoOptions: [
       { value: '', label: 'Nadie todavía' },
@@ -56,20 +55,20 @@ export const Failed: Story = {
   args: { name: 'Bass cabinet', failed: true },
 }
 
-// A piece the sheet already has: its name and specs are shown, not written.
+// A piece the sheet already has: the same fields, filled.
 export const Existing: Story = {
   args: {
     title: 'Bass cabinet',
-    isNew: false,
+    name: 'Bass cabinet',
     specs: '4×10, a 8\u00A0Ω',
     who: 'band:1',
   },
 }
 
 export const Opening: Story = {
-  args: { title: 'Añadir una pieza', isNew: false, unavailable: 'loading' },
+  args: { title: 'Añadir una pieza', unavailable: 'loading' },
 }
 
 export const NotOpened: Story = {
-  args: { title: 'Añadir una pieza', isNew: false, unavailable: 'failed' },
+  args: { title: 'Añadir una pieza', unavailable: 'failed' },
 }

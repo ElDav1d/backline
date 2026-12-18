@@ -45,3 +45,21 @@ def test_returns_404_when_the_band_is_not_in_the_lineup(client: TestClient) -> N
     assert set_.json() == {"code": "band_not_found"}
     read = client.get(f"/gig-sheets/{link}")
     assert read.json()["pieces"][0]["provided_by"] is None
+
+
+def test_nobody_provides_the_piece_again(client: TestClient) -> None:
+    saved = GigSheetBuilder().with_band("Band A").with_piece("cabinet").save()
+    link, piece, band = saved.gig_sheet.link, saved.pieces[0].id, saved.bands[0].id
+    client.put(
+        f"/gig-sheets/{link}/pieces/{piece}/provider",
+        json={"provided_by": "band", "band": band},
+    )
+
+    set_ = client.put(
+        f"/gig-sheets/{link}/pieces/{piece}/provider", json={"provided_by": None}
+    )
+
+    assert set_.status_code == 200
+    read = client.get(f"/gig-sheets/{link}")
+    assert read.json()["pieces"][0]["provided_by"] is None
+    assert read.json()["pieces"][0]["band"] is None

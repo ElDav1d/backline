@@ -110,16 +110,33 @@ def edit_piece(
     return _view(gig_sheet, whos, gig_sheets), piece
 
 
+def change_piece(
+    link: str,
+    email: str | None,
+    piece_id: int,
+    name: str,
+    specs: str | None,
+    *,
+    gig_sheets: GigSheetRepository,
+) -> GigSheetView:
+    """Changes the name and the specs of a piece the gig sheet has."""
+    gig_sheet, whos = _open(link, email, Action.EDIT_PIECE, gig_sheets)
+    _piece(gig_sheet, piece_id, gig_sheets)
+    gig_sheets.change_piece(piece_id, name, specs)
+    return _view(gig_sheet, whos, gig_sheets)
+
+
 def set_who_provides(
     link: str,
     email: str | None,
     piece_id: int,
-    provided_by: Provider,
+    provided_by: Provider | None,
     band_id: int | None,
     *,
     gig_sheets: GigSheetRepository,
 ) -> GigSheetView:
-    """A band of the lineup provides the piece, or the venue does."""
+    """A band of the lineup provides the piece, or the venue does, or nobody
+    does yet."""
     gig_sheet, whos = _open(link, email, Action.SET_WHO_PROVIDES, gig_sheets)
     _piece(gig_sheet, piece_id, gig_sheets)
     if provided_by == Provider.BAND:

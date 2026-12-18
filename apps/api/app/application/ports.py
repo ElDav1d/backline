@@ -111,10 +111,12 @@ class GigSheetRepository(Protocol):
 
     def add_piece(self, gig_sheet_id: int, name: str, specs: str | None) -> Piece: ...
 
+    def change_piece(self, piece_id: int, name: str, specs: str | None) -> None: ...
+
     def pieces_of(self, gig_sheet_id: int) -> list[Piece]: ...
 
     def set_provider(
-        self, piece_id: int, provided_by: Provider, band_id: int | None
+        self, piece_id: int, provided_by: Provider | None, band_id: int | None
     ) -> None: ...
 
     def decide(self, decision: BandDecision) -> None:
