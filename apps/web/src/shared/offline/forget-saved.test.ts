@@ -20,3 +20,18 @@ it('deletes every saved page and the saved data', async () => {
   expect(localStorage.getItem('gig-sheet-draft')).toBeNull()
   vi.unstubAllGlobals()
 })
+
+it('deletes who the person said they were in each gig sheet', async () => {
+  vi.stubGlobal('caches', {
+    keys: () => Promise.resolve([]),
+    delete: () => Promise.resolve(true),
+  })
+  localStorage.setItem('declared-identity:link-a', '{"name":"Ana"}')
+  localStorage.setItem('declared-identity:link-b', '{"name":"Luis"}')
+
+  await forgetWhatWasSaved()
+
+  expect(localStorage.getItem('declared-identity:link-a')).toBeNull()
+  expect(localStorage.getItem('declared-identity:link-b')).toBeNull()
+  vi.unstubAllGlobals()
+})

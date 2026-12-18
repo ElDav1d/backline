@@ -1,0 +1,55 @@
+// What a person says about themselves to answer for their band, without
+// identifying themselves: the name they declare, their band and their role in
+// it.
+export interface Identity {
+  name: string
+  band: number
+  role: string
+}
+
+// What is written in the form: the band is the value of the selector, empty
+// until one is chosen.
+export interface IdentityForm {
+  name: string
+  band: string
+  role: string
+}
+
+export const NO_BAND = ''
+
+export interface IdentityErrors {
+  name: boolean
+  band: boolean
+  role: boolean
+}
+
+// The three are needed: the rest of the lineup reads who says each thing.
+export function identityErrors(form: IdentityForm): IdentityErrors {
+  return {
+    name: form.name.trim() === '',
+    band: form.band === NO_BAND,
+    role: form.role.trim() === '',
+  }
+}
+
+export function hasErrors(errors: IdentityErrors): boolean {
+  return errors.name || errors.band || errors.role
+}
+
+export function identityOf(form: IdentityForm): Identity {
+  return {
+    name: form.name.trim(),
+    band: Number(form.band),
+    role: form.role.trim(),
+  }
+}
+
+export function formOf(identity: Identity | null): IdentityForm {
+  return identity === null
+    ? { name: '', band: NO_BAND, role: '' }
+    : {
+        name: identity.name,
+        band: String(identity.band),
+        role: identity.role,
+      }
+}

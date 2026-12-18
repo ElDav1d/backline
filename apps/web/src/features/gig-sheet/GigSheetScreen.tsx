@@ -7,6 +7,7 @@ import { defaultLocale } from '@/shared/texts/locale'
 import { formatDayOfWeek } from '@/shared/texts/format'
 import { texts } from '@/shared/texts/es'
 import { useGigSheet, type GigSheet } from './data/gig-sheet'
+import { recallIdentity } from './data/identity'
 import { dayOf } from './model/gig-sheet-form'
 import { countUncovered, statusOf } from './model/pieces'
 import {
@@ -15,7 +16,8 @@ import {
   type PieceShown,
 } from './views/GigSheetView'
 
-function shownOf(sheet: GigSheet): GigSheetShown {
+// `identified` is whether the person already said who they are on this device.
+function shownOf(sheet: GigSheet, identified: boolean): GigSheetShown {
   const t = texts.gigSheet.pieces
   const bandName = (id: number | null) =>
     sheet.bands.find((band) => band.id === id)?.name ?? ''
@@ -55,6 +57,7 @@ function shownOf(sheet: GigSheet): GigSheetShown {
           : t.missing(missing, pieces.length),
     uncovered: pieces.filter(({ status }) => status === 'uncovered'),
     solved: pieces.filter(({ status }) => status !== 'uncovered'),
+    chooseHref: `/hojas/${sheet.link}/${identified ? 'nos-vale' : 'quien'}`,
     addHref: sheet.actions.includes('edit_piece')
       ? `/hojas/${sheet.link}/piezas/nueva`
       : null,
@@ -73,7 +76,11 @@ export function GigSheetScreen() {
 
   return (
     <GigSheetView
-      sheet={read.data === undefined ? null : shownOf(read.data)}
+      sheet={
+        read.data === undefined
+          ? null
+          : shownOf(read.data, recallIdentity(link) !== null)
+      }
       loading={read.isPending}
       failed={read.isError}
       onTryAgain={() => void read.refetch()}

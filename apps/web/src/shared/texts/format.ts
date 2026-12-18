@@ -20,6 +20,14 @@ export function pluralCategory(
   return new Intl.PluralRules(locale).select(count)
 }
 
+// «12 de diciembre»: the day and the month, without the year.
+export function formatDayAndMonth(date: Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'long',
+  }).format(date)
+}
+
 // «Sábado 19 de diciembre»: the day of the week and the day, in the language.
 export function formatDayOfWeek(date: Date, locale: Locale): string {
   // Spanish puts a comma after the day of the week, and the photo does not.
