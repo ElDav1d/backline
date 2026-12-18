@@ -22,3 +22,4 @@ sign_in_code,code_digest,private,resumen-senuelo-del-codigo,"Un secreto: con él
 sign_in_code,link_digest,private,resumen-senuelo-del-enlace,"Un secreto: con él se comprueba el enlace de entrada"
 session,token_digest,private,resumen-senuelo-de-la-sesion,"Un secreto: con él se comprueba la sesión"
 session,email,private,sesion.senuelo@example.test,El correo de quien tiene la sesión abierta
+band_decision,declared_role,private,Baterista Señuelo del Cartel,"Lo que hace una persona en su banda: junto a su nombre la identifica"
