@@ -243,3 +243,86 @@ it('accepts a story that a test of the web renders the same, whatever its texts 
 
   expect(failing).toStrictEqual([])
 })
+
+const TWO_COMPONENTS = `
+const meta = {
+  component: PageBarTop,
+  args: { title: 'Crear la hoja' },
+} satisfies Meta<typeof PageBarTop>
+
+export default meta
+
+type Story = StoryObj<typeof meta>
+
+export const TopBack: Story = { args: { back: { href: '#' } } }
+
+export const BottomOneAction: Story = {
+  render: () => (
+    <PageBarBottom>
+      <Button variant="primary">Crear la hoja</Button>
+    </PageBarBottom>
+  ),
+}
+`
+
+it('takes the component of a story from its render, else from the metadata of its file', () => {
+  const stories = readStories(
+    'src/page-bar/PageBar.stories.tsx',
+    TWO_COMPONENTS,
+  )
+
+  expect(stories).toStrictEqual([
+    {
+      component: 'PageBarTop',
+      name: 'TopBack',
+      args: { title: 'Crear la hoja', back: true },
+    },
+    {
+      component: 'PageBarBottom',
+      name: 'BottomOneAction',
+      args: { children: true },
+    },
+  ])
+})
+
+it('accepts a story of each component that a test of the web renders the same, and rejects the one it does not', () => {
+  const stories = readStories(
+    'src/page-bar/PageBar.stories.tsx',
+    TWO_COMPONENTS,
+  )
+  const renders: Render[] = [
+    { component: 'PageBarTop', props: { title: 'Otra', back: true } },
+    { component: 'PageBarBottom', props: { children: true } },
+  ]
+
+  expect(withoutScreen(stories, [], renders)).toStrictEqual([])
+  expect(
+    withoutScreen(stories, [], renders.slice(0, 1)).map(({ name }) => name),
+  ).toStrictEqual(['BottomOneAction'])
+  expect(
+    withoutScreen(stories, [], renders.slice(1)).map(({ name }) => name),
+  ).toStrictEqual(['TopBack'])
+})
+
+it('lets a story drop an arg of its file by setting it to undefined', () => {
+  const stories = readStories(
+    'src/button/Button.stories.tsx',
+    `export default { component: Button, args: { label: 'Guardar', hint: 'Ayuda' } }
+     export const Plain = { args: { hint: undefined } }`,
+  )
+
+  expect(stories[0]?.args).toStrictEqual({ label: 'Guardar' })
+})
+
+it('compares a story that spreads its args over its root element with the args of its file and its own', () => {
+  const stories = readStories(
+    'src/notice/Notice.stories.tsx',
+    `export default { component: Notice, args: { kind: 'info' } }
+     export const Error = {
+       args: { kind: 'error' },
+       render: (args) => <Notice {...args} />,
+     }`,
+  )
+
+  expect(stories[0]?.args).toStrictEqual({ kind: 'error' })
+})

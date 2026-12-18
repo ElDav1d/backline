@@ -27,6 +27,11 @@ export const clickCreate = async () => {
   await user.click(createButton)
 }
 
+export const clickWhileCreating = async (button: HTMLElement) => {
+  const user = userEvent.setup()
+  await user.click(button)
+}
+
 export const pressEnterIn = async (label: RegExp) => {
   const user = userEvent.setup()
   const field = await screen.findByRole('textbox', { name: label })

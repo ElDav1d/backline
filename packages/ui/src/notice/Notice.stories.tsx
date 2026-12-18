@@ -41,7 +41,11 @@ export const Tension: Story = {
 }
 
 export const Error: Story = {
-  args: { kind: 'error', children: 'Algo ha fallado. Vuelve a intentarlo.' },
+  args: {
+    kind: 'error',
+    pictogram: undefined,
+    children: 'Algo ha fallado. Vuelve a intentarlo.',
+  },
   play: async ({ canvas }) => {
     const alert = canvas.getByRole('alert')
     await expect(alert).toHaveTextContent('Algo ha fallado.')
