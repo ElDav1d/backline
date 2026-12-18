@@ -120,8 +120,10 @@ function hooksPathRefusal(words: Command): Refusal {
     : null
 }
 
+// A path may follow an `=`, a `:` or a `,`, or an `@`, as in `curl -d @.env`,
+// which sends the file.
 function secretRefusal(words: Command): Refusal {
-  return words.some((word) => word.split(/[=:,]/).some(isSecretPath))
+  return words.some((word) => word.split(/[=:,@]/).some(isSecretPath))
     ? 'Un agente no lee ni escribe secretos: ese fichero `.env` no se toca.'
     : null
 }
