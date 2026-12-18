@@ -1,0 +1,50 @@
+.select {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-field-gap);
+}
+
+.select__label,
+.select__box {
+  color: var(--color-ink);
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-leading-body);
+  word-spacing: var(--font-word-spacing-regular);
+}
+
+.select__field {
+  position: relative;
+  display: flex;
+}
+
+.select__box {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-height: var(--size-control);
+  /* The room of the arrow goes on the right. */
+  padding-block: var(--space-control-block);
+  padding-inline: var(--space-field-inline)
+    calc(var(--space-field-inline) * 2 + var(--size-pictogram));
+  border: var(--border-control) solid var(--color-ink);
+  border-radius: var(--radius-control);
+  background: none;
+  appearance: none;
+}
+
+.select__box:focus-visible {
+  outline: var(--border-focus) solid var(--color-ink);
+  outline-offset: var(--space-control-inset);
+}
+
+.select__chevron {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--space-field-inline);
+  width: var(--size-pictogram);
+  height: 100%;
+  color: var(--color-ink);
+  pointer-events: none;
+  transform: rotate(90deg);
+}

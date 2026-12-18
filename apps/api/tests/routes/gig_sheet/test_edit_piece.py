@@ -65,3 +65,18 @@ def test_keeps_specs_of_exactly_a_thousand_characters(client: TestClient) -> Non
     assert added.status_code == 200
     read = client.get(f"/gig-sheets/{saved.gig_sheet.link}")
     assert [piece["specs"] for piece in read.json()["pieces"]] == [specs]
+
+
+def test_says_where_the_added_piece_is(client: TestClient) -> None:
+    saved = GigSheetBuilder().save()
+    link = saved.gig_sheet.link
+    client.post(f"/gig-sheets/{link}/pieces", json={"name": "cabinet"})
+
+    added = client.post(f"/gig-sheets/{link}/pieces", json={"name": "amp_head"})
+
+    read = client.get(f"/gig-sheets/{link}")
+    named = {
+        f"/gig-sheets/{link}/pieces/{piece['id']}": piece["name"]
+        for piece in read.json()["pieces"]
+    }
+    assert named[added.headers["Location"]] == "amp_head"

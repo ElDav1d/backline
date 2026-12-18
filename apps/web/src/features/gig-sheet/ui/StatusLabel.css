@@ -1,0 +1,37 @@
+.status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-label-gap);
+  /* The border takes its place at every level, so that a row does not move
+     when its tension changes. */
+  padding: var(--space-label-block) var(--space-label-inline);
+  border: var(--border-control) solid transparent;
+  border-radius: var(--radius-label);
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-leading-body);
+  word-spacing: var(--font-word-spacing-regular);
+}
+
+.status-label--solved {
+  color: var(--color-calm);
+}
+
+.status-label--pending {
+  border-color: var(--color-tension);
+  color: var(--color-tension);
+}
+
+/* The shape does not shrink when the word breaks in two lines. */
+.status-label__pictogram {
+  display: flex;
+  flex: none;
+  width: var(--size-pictogram);
+  height: var(--size-pictogram);
+}
+
+.status-label__pictogram > svg {
+  width: 100%;
+  height: 100%;
+}

@@ -103,11 +103,11 @@ def edit_piece(
     specs: str | None,
     *,
     gig_sheets: GigSheetRepository,
-) -> GigSheetView:
-    """Adds a piece to the gig sheet."""
+) -> tuple[GigSheetView, Piece]:
+    """Adds a piece to the gig sheet, and says which one it is."""
     gig_sheet, whos = _open(link, email, Action.EDIT_PIECE, gig_sheets)
-    gig_sheets.add_piece(gig_sheet.id, name, specs)
-    return _view(gig_sheet, whos, gig_sheets)
+    piece = gig_sheets.add_piece(gig_sheet.id, name, specs)
+    return _view(gig_sheet, whos, gig_sheets), piece
 
 
 def set_who_provides(

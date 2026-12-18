@@ -54,3 +54,16 @@ export const clickTryAgain = async () => {
   })
   await user.click(tryAgainButton)
 }
+
+export const chooseWhoProvides = async (option: RegExp) => {
+  const user = userEvent.setup()
+  const who = await screen.findByRole('combobox', { name: /quién la pone/i })
+  const chosen = await screen.findByRole('option', { name: option })
+  await user.selectOptions(who, chosen)
+}
+
+export const clickSave = async () => {
+  const user = userEvent.setup()
+  const saveButton = await screen.findByRole('button', { name: /^guardar$/i })
+  await user.click(saveButton)
+}

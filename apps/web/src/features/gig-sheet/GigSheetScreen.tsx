@@ -1,34 +1,63 @@
 'use client'
 
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { useRef } from 'react'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
 import { defaultLocale } from '@/shared/texts/locale'
 import { formatDayOfWeek } from '@/shared/texts/format'
 import { texts } from '@/shared/texts/es'
 import { useGigSheet, type GigSheet } from './data/gig-sheet'
-import { dayOf, hourAndMinute } from './model/gig-sheet-form'
-import { GigSheetView, type GigSheetShown } from './views/GigSheetView'
+import { dayOf } from './model/gig-sheet-form'
+import { countUncovered, statusOf } from './model/pieces'
+import {
+  GigSheetView,
+  type GigSheetShown,
+  type PieceShown,
+} from './views/GigSheetView'
 
 function shownOf(sheet: GigSheet): GigSheetShown {
-  const t = texts.gigSheet.create
-  const times = [
-    { label: t.soundcheck, time: sheet.soundcheck_time },
-    { label: t.gigTime, time: sheet.gig_time },
-    { label: t.end, time: sheet.end_time },
-  ]
-  const contact = [sheet.contact_name, sheet.contact_phone].filter(
-    (part) => part !== null,
-  )
+  const t = texts.gigSheet.pieces
+  const bandName = (id: number | null) =>
+    sheet.bands.find((band) => band.id === id)?.name ?? ''
+  const pieces = sheet.pieces.map((piece): PieceShown => {
+    const bringsOwn = piece.decisions.find(
+      ({ decision }) => decision === 'brings_own',
+    )
+    const status = statusOf({
+      provided: piece.provided_by !== null,
+      someoneBringsOwn: bringsOwn !== undefined,
+    })
+    const datum =
+      piece.provided_by === 'venue'
+        ? t.providedByVenue
+        : piece.provided_by === 'band'
+          ? t.providedBy(bandName(piece.band))
+          : bringsOwn === undefined
+            ? t.nobodyYet
+            : t.bringsOwn(bandName(bringsOwn.band))
+    return {
+      id: piece.id,
+      name: piece.name,
+      datum,
+      status,
+      href: `/hojas/${sheet.link}/piezas/${String(piece.id)}`,
+    }
+  })
+  const missing = countUncovered(pieces.map(({ status }) => status))
   return {
     venue: sheet.venue ?? texts.gigSheet.open.title,
     day: formatDayOfWeek(dayOf(sheet.gig_date), defaultLocale),
-    address: sheet.address,
-    contact: contact.length === 0 ? null : contact.join(', '),
-    times: times.flatMap(({ label, time }) =>
-      time === null ? [] : [{ label, time: hourAndMinute(time) }],
-    ),
-    bands: sheet.bands.map((band) => band.name),
+    sentence:
+      pieces.length === 0
+        ? ''
+        : missing === 0
+          ? t.allSolved
+          : t.missing(missing, pieces.length),
+    uncovered: pieces.filter(({ status }) => status === 'uncovered'),
+    solved: pieces.filter(({ status }) => status !== 'uncovered'),
+    addHref: sheet.actions.includes('edit_piece')
+      ? `/hojas/${sheet.link}/piezas/nueva`
+      : null,
   }
 }
 
@@ -36,6 +65,7 @@ function shownOf(sheet: GigSheet): GigSheetShown {
 // identifying themselves.
 export function GigSheetScreen() {
   const { link } = useParams<{ link: string }>()
+  const router = useRouter()
   const read = useGigSheet(link)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const failedRef = useRef<HTMLDivElement>(null)
@@ -47,6 +77,9 @@ export function GigSheetScreen() {
       loading={read.isPending}
       failed={read.isError}
       onTryAgain={() => void read.refetch()}
+      onGo={(href) => {
+        router.push(href)
+      }}
       titleRef={titleRef}
       failedRef={failedRef}
     />

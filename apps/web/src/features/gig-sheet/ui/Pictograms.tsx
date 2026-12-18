@@ -1,0 +1,44 @@
+// The pictograms of contract-photo/pictograms/: check.svg, van.svg and
+// dash.svg. They take the colour of the text around them.
+export function Check() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2.5"
+    >
+      <path d="M4 10.5 8.5 15l8-9.5" />
+    </svg>
+  )
+}
+
+export function Van() {
+  return (
+    <svg viewBox="0 0 20 20" fill="currentColor">
+      <path
+        fillRule="evenodd"
+        d="M13.5 5H1.5v9h17V9.5zM3.5 12V7h9.23l3.77 3.39V12z"
+      />
+      <circle cx="5.5" cy="15" r="2.2" />
+      <circle cx="14.5" cy="15" r="2.2" />
+    </svg>
+  )
+}
+
+export function Dash() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2.5"
+    >
+      <path d="M4 10h12" />
+    </svg>
+  )
+}
