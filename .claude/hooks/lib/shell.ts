@@ -11,6 +11,10 @@ export type Command = string[]
 // the left failed.
 export interface Step {
   words: Command
+  // Each word as the shell matches it against file names: its quoted or
+  // escaped `*`, `?`, `[` and `\` carry a `\` in front, and the bare ones are
+  // wildcards.
+  patterns: string[]
   earlier: Command[]
 }
 
@@ -24,6 +28,10 @@ type Closing = ')' | '`' | null
 const SEPARATORS = ['&&', '||', ';', '&', '|', ')']
 // The separators after which the shell keeps what a command did to it.
 const KEEPING = ['&&', ';', '\n']
+
+function quoted(text: string): string {
+  return text.replace(/[*?[\\]/g, '\\$&')
+}
 
 export function parseCommands(source: string): Step[] {
   const steps: Step[] = []
@@ -67,16 +75,22 @@ export function parseCommands(source: string): Step[] {
     // The commands on the left of a `||` not yet followed by `&&`, `;` or a line.
     const deferred: Command[] = []
     let words: Command = []
+    let patterns: string[] = []
     let word: string | null = null
+    let pattern = ''
     const hereDocuments: HereDocument[] = []
     const endWord = (): void => {
-      if (word !== null) words.push(word)
+      if (word !== null) {
+        words.push(word)
+        patterns.push(pattern)
+      }
       word = null
+      pattern = ''
     }
     const endCommand = (separator: string): void => {
       endWord()
       if (words.length > 0) {
-        steps.push({ words, earlier: [...earlier] })
+        steps.push({ words, patterns, earlier: [...earlier] })
         if (separator === '||') {
           if (!conditional) deferred.push(words)
         } else {
@@ -88,10 +102,17 @@ export function parseCommands(source: string): Step[] {
       if (words.length > 0 || separator !== '\n')
         conditional = separator === '||' || separator === '|'
       words = []
+      patterns = []
     }
     const nested = (end: Closing): void => parseList(end, earlier)
+    // Quoted or escaped text, which is never a wildcard.
     const add = (text: string): void => {
       word = (word ?? '') + text
+      pattern += quoted(text)
+    }
+    const addBare = (char: string): void => {
+      word = (word ?? '') + char
+      pattern += char
     }
 
     while (i < source.length) {
@@ -162,7 +183,7 @@ export function parseCommands(source: string): Step[] {
           endCommand(separator)
           i += separator.length
         } else {
-          add(char)
+          addBare(char)
           i++
         }
       }

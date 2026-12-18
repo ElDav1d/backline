@@ -76,6 +76,7 @@ export interface Repository {
   relaunch(number: number): void
   resume(...args: string[]): { status: number | null; output: string }
   summary(): string
+  guides(): string
   // The sessions of the agent.
   sessions(): Session[]
   ghCalls(): string[][]
@@ -276,6 +277,7 @@ export function repository(
       node('run.ts', [file, 'Corrige la PR existente.'])
     },
     summary: () => node('summary.ts', []).stdout,
+    guides: () => node('guides.ts', []).stdout,
     sessions: () => json(calls('claude-calls')) as Session[],
     ghCalls: () => json(calls('gh-calls')) as string[][],
     comments: () =>

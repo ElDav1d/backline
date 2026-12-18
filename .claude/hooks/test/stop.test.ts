@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
@@ -257,5 +258,43 @@ describe('when a foreground agent ends its turn', () => {
 
     assert.equal(answer.decision, 'allow')
     assert.deepEqual(agent.checksRun(), [])
+  })
+})
+
+// Writing a protected path through the shell is not refused before it runs,
+// but the hook at the end sees it (docs/agents/guards.md, «Por la terminal no
+// se impide, se detecta»).
+describe('when a background agent writes a protected path with a script', () => {
+  const SWITCH = '.claude/guard-switch.json'
+  const SCRIPT = `node -e "require('node:fs').writeFileSync('${LINT_CONFIG}', 'off')"`
+
+  function runScript(kind: SessionKind): StoppingSession {
+    const root = workingCopy({
+      [LINT_CONFIG]: '',
+      [SWITCH]: JSON.stringify({ open: true }),
+    })
+    executable(root, '../bin/pnpm', PNPM)
+    executable(root, '../bin/gh', GH)
+    const before = runHook(
+      'pre-tool-use.ts',
+      { cwd: root, tool_name: 'Bash', tool_input: { command: SCRIPT } },
+      environment(kind),
+    )
+    assert.equal(before.status, 0, before.stderr)
+    const script = spawnSync('sh', ['-c', SCRIPT], { cwd: root })
+    assert.equal(script.status, 0)
+    return session(root, kind)
+  }
+
+  it('does not let it stop without the grant', () => {
+    const reason = reasonOf(runScript(BACKGROUND).stop())
+
+    assert.match(reason, /eslint\.config\.js.+protegido/)
+  })
+
+  it('lets it stop with the grant and the switch open', () => {
+    const answer = runScript({ ...BACKGROUND, BACKLINE_GUARDS: '1' }).stop()
+
+    assert.equal(answer.decision, 'allow')
   })
 })

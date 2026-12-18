@@ -46,6 +46,45 @@ describe('launching an agent on a ticket', () => {
     assert.equal(session?.env.BACKLINE_BACKGROUND, '1')
   })
 
+  it('tells the agent to open with Read the guides of the parts its ticket cites', () => {
+    const repo = repository()
+    repo.ticket(7, {
+      ...READY,
+      body: `## Qué leer antes\n\n- \`docs/agents/testing.md\`\n\n${READY.body}- Toca \`apps/web/src/App.tsx\` y \`apps/api/app/main.py\`\n`,
+    })
+
+    repo.launch('7')
+
+    repo.finished(7)
+    const [session] = repo.sessions()
+    const task = option(session, '-p') ?? ''
+    assert.match(task, /abre con Read `docs\/agents\/web.md`, `docs\/agents\/server.md`/)
+    assert.doesNotMatch(task, /abre con Read[^\n]*guards.md/)
+  })
+
+  it('does not send the agent to guides of parts that only shared files belong to', () => {
+    const repo = repository()
+    repo.ticket(7, {
+      ...READY,
+      body: `${READY.body}- Toca \`package.json\`, \`GLOSSARY.md\` y \`docs/agents/web.md\`\n`,
+    })
+
+    repo.launch('7')
+
+    repo.finished(7)
+    assert.doesNotMatch(option(repo.sessions()[0], '-p') ?? '', /abre con Read/)
+  })
+
+  it('adds no reading order when the ticket cites no part', () => {
+    const repo = repository()
+    repo.ticket(7, READY)
+
+    repo.launch('7')
+
+    repo.finished(7)
+    assert.doesNotMatch(option(repo.sessions()[0], '-p') ?? '', /abre con Read/)
+  })
+
   it('starts the session with Node 24 first in the PATH', () => {
     const repo = repository()
     repo.ticket(7, READY)
