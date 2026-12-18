@@ -20,10 +20,18 @@ interface IdentifyCodeViewProps {
   // The text of the error of the field, when the code does not work.
   error: string | null
   waiting: boolean
+  // «Enviar otro» is waiting for the answer.
+  sendingAnother: boolean
   slow: boolean
   resent: boolean
+  // The text of the notice of error, when entering or sending another code
+  // did not work.
+  failed: string | null
+  // The address has spent its attempts: nothing to do until tomorrow.
+  locked: boolean
   titleRef: Ref<HTMLHeadingElement>
   codeRef: Ref<HTMLInputElement>
+  failedRef: Ref<HTMLDivElement>
 }
 
 export function IdentifyCodeView({
@@ -35,11 +43,34 @@ export function IdentifyCodeView({
   onSendAnother,
   error,
   waiting,
+  sendingAnother,
   slow,
   resent,
+  failed,
+  locked,
   titleRef,
   codeRef,
+  failedRef,
 }: IdentifyCodeViewProps) {
+  if (locked) {
+    return (
+      <div className="sign-in-screen">
+        <PageHeader
+          href="/"
+          name={texts.brand.name}
+          label={texts.brand.toGigs}
+        />
+        <PageBarTop
+          title={texts.signIn.code.lockedTitle}
+          titleRef={titleRef}
+          back={back}
+        />
+        <div className="sign-in-body">
+          <p>{texts.signIn.code.locked}</p>
+        </div>
+      </div>
+    )
+  }
   const note = resent
     ? texts.signIn.code.resent
     : slow
@@ -67,6 +98,9 @@ export function IdentifyCodeView({
           >
             {note}
           </Notice>
+          <div className="sign-in-notice" ref={failedRef} tabIndex={-1}>
+            <Notice kind="error">{failed ?? undefined}</Notice>
+          </div>
           <div className="sign-in-text">
             <p>{texts.signIn.code.sentTo}</p>
             <p>
@@ -83,23 +117,24 @@ export function IdentifyCodeView({
             ref={codeRef}
           />
         </div>
-        <div className="sign-in-foot">
-          <PageBarBottom>
-            <Button
-              variant="primary"
-              type="submit"
-              waiting={waiting}
-              waitingLabel={texts.signIn.code.entering}
-            >
-              {texts.signIn.code.enter}
-            </Button>
-          </PageBarBottom>
-          <div className="sign-in-secondary">
-            <Button variant="secondary" onPress={onSendAnother}>
-              {texts.signIn.code.sendAnother}
-            </Button>
-          </div>
-        </div>
+        <PageBarBottom>
+          <Button
+            variant="primary"
+            type="submit"
+            waiting={waiting}
+            waitingLabel={texts.signIn.code.entering}
+          >
+            {texts.signIn.code.enter}
+          </Button>
+          <Button
+            variant="secondary"
+            onPress={onSendAnother}
+            waiting={sendingAnother}
+            waitingLabel={texts.signIn.code.sendingAnother}
+          >
+            {texts.signIn.code.sendAnother}
+          </Button>
+        </PageBarBottom>
       </form>
     </div>
   )

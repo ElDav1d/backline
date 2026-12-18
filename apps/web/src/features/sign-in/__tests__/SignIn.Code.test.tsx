@@ -1,11 +1,12 @@
 import { navigation, server } from './setupTests'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
 import { SignInScreen } from '../SignInScreen'
 import {
   clickBackToEmail,
+  clickButton,
   clickEnter,
   clickSend,
   clickSendAnother,
@@ -41,6 +42,38 @@ function withTooManyAttempts() {
       HttpResponse.json({ code: 'too_many_requests' }, { status: 429 }),
     ),
   )
+}
+
+function withIncompleteCode() {
+  server.use(
+    http.post(`${API_BASE}/sign-in/code`, () =>
+      HttpResponse.json({ code: 'validation_failed' }, { status: 422 }),
+    ),
+  )
+}
+
+function withCodeOffline() {
+  server.use(http.post(`${API_BASE}/sign-in/code`, () => HttpResponse.error()))
+}
+
+function withTooManyCodesAsked() {
+  server.use(
+    http.post(`${API_BASE}/sign-in`, () =>
+      HttpResponse.json({ code: 'too_many_requests' }, { status: 429 }),
+    ),
+  )
+}
+
+function withAnotherCodePending() {
+  const asked = { count: 0 }
+  server.use(
+    http.post(`${API_BASE}/sign-in`, async () => {
+      asked.count += 1
+      await delay('infinite')
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  return asked
 }
 
 async function openCodeStep() {
@@ -175,19 +208,94 @@ it('says next to the field how to ask for another code when it has expired', asy
   )
 })
 
-it('says the same when the attempts are used up', async () => {
+it('says next to the field that digits are missing, not that the connection failed', async () => {
+  withIncompleteCode()
+  await openCodeStep()
+
+  await typeCode('4820')
+  await clickEnter()
+
+  const codeField = screen.getByRole('textbox', { name: /código de 6 cifras/i })
+  await waitFor(() => {
+    expect(codeField).toBeInvalid()
+  })
+  expect(codeField).toHaveAccessibleDescription(
+    'Faltan cifras: el código tiene 6.',
+  )
+  expect(codeField).toHaveValue('4820')
+  expect(codeField).toHaveFocus()
+  const notice = screen.queryByText(/no se ha podido entrar/i)
+  expect(notice).not.toBeInTheDocument()
+})
+
+it('says the connection failed and keeps the code when entering has no connection', async () => {
+  withCodeOffline()
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  const notice = await screen.findByText(
+    'No se ha podido entrar. Comprueba la conexión y vuelve a intentarlo.',
+  )
+  await waitFor(() => {
+    expect(document.activeElement).toContainElement(notice)
+  })
+  const codeField = screen.getByRole('textbox', { name: /código de 6 cifras/i })
+  expect(codeField).toHaveValue(codeMock)
+  const enterButton = screen.getByRole('button', { name: 'Entrar' })
+  expect(enterButton).not.toHaveAttribute('aria-disabled', 'true')
+})
+
+it('locks the screen once the attempts are spent', async () => {
   withTooManyAttempts()
   await openCodeStep()
 
   await typeCode(codeMock)
   await clickEnter()
 
-  const codeField = screen.getByRole('textbox', { name: /código de 6 cifras/i })
-  await waitFor(() => {
-    expect(codeField).toHaveAccessibleDescription(
-      'Ese código ya no vale. Pide otro con «Enviar otro».',
-    )
+  const title = await screen.findByRole('heading', {
+    level: 1,
+    name: 'Demasiados intentos',
   })
+  const message = screen.getByText(
+    'Todo el mundo tiene su mal día. Prueba mañana, ¡nos vemos!',
+  )
+  expect(message).toBeInTheDocument()
+  const field = screen.queryByRole('textbox')
+  expect(field).not.toBeInTheDocument()
+  const button = screen.queryByRole('button')
+  expect(button).not.toBeInTheDocument()
+  await waitFor(() => {
+    expect(title).toHaveFocus()
+  })
+})
+
+it('says another code could not be sent, also when too many were asked for', async () => {
+  await openCodeStep()
+  withTooManyCodesAsked()
+  await typeCode(codeMock)
+
+  await clickSendAnother()
+
+  const notice = await screen.findByText(
+    'No hemos podido enviarte otro código. Vuelve a intentarlo más tarde.',
+  )
+  expect(notice).toBeVisible()
+  const codeField = screen.getByRole('textbox', { name: /código de 6 cifras/i })
+  expect(codeField).toHaveValue(codeMock)
+})
+
+it('asks for one code only when «Enviar otro» is pressed twice while it goes', async () => {
+  await openCodeStep()
+  const asked = withAnotherCodePending()
+
+  await clickSendAnother()
+  const waiting = await screen.findByRole('button', { name: 'Enviando…' })
+  expect(waiting).toHaveAttribute('aria-disabled', 'true')
+  await clickButton(waiting)
+
+  expect(asked.count).toBe(1)
 })
 
 it('says another code was sent and empties the field', async () => {
@@ -208,7 +316,7 @@ it('says another code was sent and empties the field', async () => {
   expect(codeField).toHaveValue('')
 })
 
-it('puts the main action before the secondary one', async () => {
+it('puts the main action before the secondary one, both in the bar', async () => {
   await openCodeStep()
 
   const names = screen

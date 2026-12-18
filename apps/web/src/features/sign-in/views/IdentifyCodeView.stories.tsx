@@ -14,10 +14,14 @@ const meta = {
     onSendAnother: fn(),
     error: null,
     waiting: false,
+    sendingAnother: false,
     slow: false,
     resent: false,
+    failed: null,
+    locked: false,
     titleRef: { current: null },
     codeRef: { current: null },
+    failedRef: { current: null },
   },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof IdentifyCodeView>
@@ -34,13 +38,31 @@ export const Wrong: Story = {
   args: { code: '482051', error: texts.signIn.code.wrong(4) },
 }
 
+export const Incomplete: Story = {
+  args: { code: '4820', error: texts.signIn.code.incomplete },
+}
+
 export const Expired: Story = {
   args: { code: '482051', error: texts.signIn.code.expired },
 }
 
 export const Waiting: Story = { args: { code: '482015', waiting: true } }
 
+export const SendingAnother: Story = {
+  args: { code: '482015', sendingAnother: true },
+}
+
 export const Resent: Story = { args: { resent: true } }
+
+export const Failed: Story = {
+  args: { code: '482015', failed: texts.signIn.code.enterFailed },
+}
+
+export const SendAnotherFailed: Story = {
+  args: { code: '482015', failed: texts.signIn.code.sendAnotherFailed },
+}
+
+export const Locked: Story = { args: { locked: true } }
 
 // The sample of 320 px with the text at 200 %: the bar at the bottom
 // covers nothing, and everything can be reached with the keyboard.
@@ -61,32 +83,35 @@ export const Sample320: Story = {
     await expect(window.innerWidth).toBe(320)
     document.documentElement.style.fontSize = '200%'
     try {
-      const last = canvas.getByRole('button', {
-        name: texts.signIn.code.sendAnother,
-      })
       const enter = canvas.getByRole('button', {
         name: texts.signIn.code.enter,
       })
+      const another = canvas.getByRole('button', {
+        name: texts.signIn.code.sendAnother,
+      })
       window.scrollTo(0, document.documentElement.scrollHeight)
 
-      const barTop = enter
-        .closest('.page-bar-bottom')
-        ?.getBoundingClientRect().top
-      await expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-        barTop ?? 0,
+      // The bar is the last thing of the page and fixed to the window: both
+      // actions are inside it, the main one above.
+      const bar = enter.closest('.page-bar-bottom')
+      await expect(bar).toContainElement(another)
+      await expect(enter.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        another.getBoundingClientRect().top,
       )
 
-      // Every stop of the keyboard is above the bar, but the bar's own.
-      const bar = barTop ?? 0
+      // Every stop of the keyboard before the actions is above the bar.
+      const barTop = bar?.getBoundingClientRect().top ?? 0
       for (let stops = 0; stops < 10; stops++) {
         await userEvent.tab()
         const focused = document.activeElement
         if (focused === enter) break
         await expect(
           focused?.getBoundingClientRect().bottom,
-        ).toBeLessThanOrEqual(bar)
+        ).toBeLessThanOrEqual(barTop)
       }
       await expect(enter).toHaveFocus()
+      await userEvent.tab()
+      await expect(another).toHaveFocus()
     } finally {
       document.documentElement.style.fontSize = ''
     }
