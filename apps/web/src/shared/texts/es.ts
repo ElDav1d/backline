@@ -101,5 +101,43 @@ export const texts = {
       tryAgain: 'Volver a intentarlo',
       labelled: (label: string, value: string) => `${label}: ${value}`,
     },
+    pieces: {
+      // The sentence that counts what is missing, read before the lists.
+      missing: (missing: number, total: number) =>
+        pluralCategory(missing, 'es') === 'one'
+          ? `Falta ${String(missing)} pieza de ${String(total)}. Queda faena.`
+          : `Faltan ${String(missing)} piezas de ${String(total)}. Queda faena.`,
+      allSolved: 'Todo resuelto. Mucha mierda.',
+      noneTitle: 'Las piezas',
+      none: 'Todavía no hay ninguna. Añade la primera: una pantalla de bajo, la batería, lo que vaya a compartirse. Comencemos ya.',
+      uncoveredSection: 'Sin cubrir',
+      solvedSection: 'Resueltas',
+      add: 'Añadir una pieza',
+      nobodyYet: 'Nadie la pone todavía',
+      providedBy: (band: string) => `La pone ${band}`,
+      providedByVenue: 'La pone la sala',
+      bringsOwn: (band: string) => `${band} trae el suyo`,
+      status: {
+        uncovered: 'Sin cubrir',
+        covered: 'Cubierta',
+        travels: 'Viaja',
+      },
+    },
+    piece: {
+      newTitle: 'Añadir una pieza',
+      name: 'Qué pieza es',
+      nameExample: 'Por ejemplo, pantalla de bajo',
+      specs: 'Especificaciones',
+      // A figure and its unit stay together when the line breaks.
+      specsExample: 'Por ejemplo, 4×10, a 8\u00A0Ω',
+      who: 'Quién la pone',
+      nobody: 'Nadie todavía',
+      venue: 'La sala',
+      nameError: 'Escribe qué pieza es.',
+      save: 'Guardar',
+      saving: 'Guardando…',
+      failed:
+        'No se ha podido guardar la pieza. Lo escrito sigue aquí: vuelve a intentarlo.',
+    },
   },
 }

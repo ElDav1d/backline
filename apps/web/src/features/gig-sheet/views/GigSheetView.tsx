@@ -4,16 +4,32 @@ import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
 import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
+import type { PieceStatus } from '../model/pieces'
+import { ButtonLink } from '../ui/ButtonLink'
+import { ListRow } from '../ui/ListRow'
+import { Check, Dash, Van } from '../ui/Pictograms'
+import { StatusLabel } from '../ui/StatusLabel'
 import './gig-sheet-page.css'
+
+export interface PieceShown {
+  id: number
+  name: string
+  // Who provides it, already written for the screen.
+  datum: string
+  status: PieceStatus
+  href: string
+}
 
 // What the sheet shows, already written for the screen.
 export interface GigSheetShown {
   venue: string
   day: string
-  address: string | null
-  contact: string | null
-  times: { label: string; time: string }[]
-  bands: string[]
+  // What is missing, counted; empty when the sheet has no pieces.
+  sentence: string
+  uncovered: PieceShown[]
+  solved: PieceShown[]
+  // Where to add a piece, or `null` when the person cannot.
+  addHref: string | null
 }
 
 interface GigSheetViewProps {
@@ -22,8 +38,56 @@ interface GigSheetViewProps {
   loading: boolean
   failed: boolean
   onTryAgain: () => void
+  onGo: (href: string) => void
   titleRef: Ref<HTMLHeadingElement>
   failedRef: Ref<HTMLDivElement>
+}
+
+function label(status: PieceStatus) {
+  const t = texts.gigSheet.pieces.status
+  switch (status) {
+    case 'uncovered':
+      return (
+        <StatusLabel level="pending" pictogram={<Dash />} word={t.uncovered} />
+      )
+    case 'covered':
+      return (
+        <StatusLabel level="solved" pictogram={<Check />} word={t.covered} />
+      )
+    case 'travels':
+      return <StatusLabel level="solved" pictogram={<Van />} word={t.travels} />
+  }
+}
+
+interface PieceListProps {
+  id: string
+  title: string
+  pieces: PieceShown[]
+  onGo: (href: string) => void
+}
+
+function PieceList({ id, title, pieces, onGo }: PieceListProps) {
+  return (
+    <div>
+      <h2 id={id} className="gig-sheet-section__title">
+        {title}
+      </h2>
+      <ul className="gig-sheet-rows" aria-labelledby={id}>
+        {pieces.map((piece) => (
+          <ListRow
+            key={piece.id}
+            title={piece.name}
+            href={piece.href}
+            onGo={() => {
+              onGo(piece.href)
+            }}
+            datum={piece.datum}
+            label={label(piece.status)}
+          />
+        ))}
+      </ul>
+    </div>
+  )
 }
 
 export function GigSheetView({
@@ -31,10 +95,13 @@ export function GigSheetView({
   loading,
   failed,
   onTryAgain,
+  onGo,
   titleRef,
   failedRef,
 }: GigSheetViewProps) {
   const t = texts.gigSheet
+  const noPieces =
+    sheet !== null && sheet.uncovered.length + sheet.solved.length === 0
   return (
     <div className="gig-sheet-screen">
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
@@ -54,48 +121,48 @@ export function GigSheetView({
         {sheet === null ? null : (
           <>
             <p className="gig-sheet-text gig-sheet-text--strong">{sheet.day}</p>
-            {sheet.address === null ? null : (
-              <section aria-labelledby="gig-sheet-address">
-                <h2 id="gig-sheet-address" className="gig-sheet-section__title">
-                  {t.create.address}
+            {noPieces ? (
+              <section aria-labelledby="gig-sheet-pieces">
+                <h2 id="gig-sheet-pieces" className="gig-sheet-section__title">
+                  {t.pieces.noneTitle}
                 </h2>
-                <p className="gig-sheet-text">{sheet.address}</p>
+                <p className="gig-sheet-text">{t.pieces.none}</p>
               </section>
+            ) : (
+              <>
+                <p className="gig-sheet-text gig-sheet-text--strong">
+                  {sheet.sentence}
+                </p>
+                {sheet.uncovered.length === 0 ? null : (
+                  <PieceList
+                    id="gig-sheet-uncovered"
+                    title={t.pieces.uncoveredSection}
+                    pieces={sheet.uncovered}
+                    onGo={onGo}
+                  />
+                )}
+                {sheet.solved.length === 0 ? null : (
+                  <PieceList
+                    id="gig-sheet-solved"
+                    title={t.pieces.solvedSection}
+                    pieces={sheet.solved}
+                    onGo={onGo}
+                  />
+                )}
+              </>
             )}
-            {sheet.contact === null ? null : (
-              <section aria-labelledby="gig-sheet-contact">
-                <h2 id="gig-sheet-contact" className="gig-sheet-section__title">
-                  {t.create.contactSection}
-                </h2>
-                <p className="gig-sheet-text">{sheet.contact}</p>
-              </section>
+            {sheet.addHref === null ? null : (
+              <div className="gig-sheet-actions">
+                <ButtonLink
+                  href={sheet.addHref}
+                  onGo={() => {
+                    if (sheet.addHref !== null) onGo(sheet.addHref)
+                  }}
+                >
+                  {t.pieces.add}
+                </ButtonLink>
+              </div>
             )}
-            {sheet.times.length === 0 ? null : (
-              <section aria-labelledby="gig-sheet-times">
-                <h2 id="gig-sheet-times" className="gig-sheet-section__title">
-                  {t.create.timesSection}
-                </h2>
-                <ul className="gig-sheet-list">
-                  {sheet.times.map(({ label, time }) => (
-                    <li key={label} className="gig-sheet-text">
-                      {t.open.labelled(label, time)}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-            <section aria-labelledby="gig-sheet-bands">
-              <h2 id="gig-sheet-bands" className="gig-sheet-section__title">
-                {t.create.bandsSection}
-              </h2>
-              <ul className="gig-sheet-list">
-                {sheet.bands.map((band, position) => (
-                  <li key={position} className="gig-sheet-text">
-                    {band}
-                  </li>
-                ))}
-              </ul>
-            </section>
           </>
         )}
       </div>

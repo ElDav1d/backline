@@ -1,6 +1,7 @@
 import type { components } from '@/shared/api/schema'
 
 type GigSheetResponse = components['schemas']['GigSheetResponse']
+type PieceResponse = components['schemas']['PieceResponse']
 type ErrorResponse = components['schemas']['ErrorResponse']
 
 export const linkMock = 'Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9v'
@@ -26,3 +27,61 @@ export const gigSheetMock = {
 export const notSignedInMock = {
   code: 'not_signed_in',
 } satisfies ErrorResponse
+
+export const bassCabinetMock = {
+  id: 1,
+  name: 'Bass cabinet',
+  provided_by: null,
+  band: null,
+  specs: '4×10, a 8 Ω',
+  decisions: [],
+} satisfies PieceResponse
+
+export const guitarComboMock = {
+  id: 2,
+  name: 'Guitar combo',
+  provided_by: null,
+  band: null,
+  specs: null,
+  decisions: [{ band: 2, decision: 'brings_own', declared_by: 'Declarer A' }],
+} satisfies PieceResponse
+
+export const drumKitMock = {
+  id: 3,
+  name: 'Drum kit',
+  provided_by: 'band',
+  band: 1,
+  specs: null,
+  decisions: [],
+} satisfies PieceResponse
+
+export const stageMonitorsMock = {
+  id: 4,
+  name: 'Stage monitors',
+  provided_by: 'venue',
+  band: null,
+  specs: null,
+  decisions: [],
+} satisfies PieceResponse
+
+export const microphoneStandMock = {
+  id: 5,
+  name: 'Microphone stand',
+  provided_by: null,
+  band: null,
+  specs: null,
+  decisions: [],
+} satisfies PieceResponse
+
+// A gig sheet the person may add pieces to and say who provides them.
+export const gigSheetWithPiecesMock = {
+  ...gigSheetMock,
+  pieces: [
+    bassCabinetMock,
+    guitarComboMock,
+    drumKitMock,
+    stageMonitorsMock,
+    microphoneStandMock,
+  ],
+  actions: ['read_gig_sheet', 'edit_piece', 'set_who_provides'],
+} satisfies GigSheetResponse

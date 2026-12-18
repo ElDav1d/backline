@@ -1,0 +1,78 @@
+.list-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-row-gap);
+  padding: var(--space-row-block) var(--space-row-inline);
+  border-block-end: var(--border-rule) solid var(--color-ink);
+  color: var(--color-ink);
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-body);
+  line-height: var(--font-leading-body);
+}
+
+/* Pressed: the row, and all that it holds, goes to the colours of the other
+   theme. */
+.list-row:has(.list-row__title:active) {
+  --color-surface: var(--color-inverse-surface);
+  --color-ink: var(--color-inverse-ink);
+  --color-tension: var(--color-inverse-tension);
+  --color-calm: var(--color-inverse-calm);
+  background: var(--color-surface);
+  /* Only seen in the high contrast mode of the system, where the fill goes. */
+  outline: var(--border-control) solid transparent;
+  outline-offset: calc(var(--border-control) * -1);
+}
+
+/* The ring goes inside: the row touches its neighbours. */
+.list-row:has(.list-row__title:focus-visible) {
+  outline: var(--border-focus) solid var(--color-ink);
+  outline-offset: calc(var(--space-control-inset) * -1);
+  border-radius: var(--radius-control);
+}
+
+.list-row__line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-row-column);
+}
+
+.list-row__line:first-child {
+  flex-wrap: nowrap;
+}
+
+.list-row__title {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-strong);
+  word-spacing: var(--font-word-spacing-strong);
+  text-decoration: none;
+}
+
+.list-row__title:focus-visible {
+  outline: none;
+}
+
+/* The target of the link is the whole row. */
+.list-row__title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.list-row__chevron {
+  flex: none;
+  width: var(--size-pictogram);
+  height: var(--size-pictogram);
+  /* Centred on the first line of the title. */
+  margin-block: calc(
+    (var(--font-size-body) * var(--font-leading-body) - var(--size-pictogram)) /
+      2
+  );
+}
+
+.list-row__datum {
+  flex: 1 1 auto;
+  word-spacing: var(--font-word-spacing-regular);
+}

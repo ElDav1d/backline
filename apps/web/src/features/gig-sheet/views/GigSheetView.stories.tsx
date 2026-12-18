@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { GigSheetView } from './GigSheetView'
+import { GigSheetView, type PieceShown } from './GigSheetView'
 
 const meta = {
   component: GigSheetView,
@@ -9,6 +9,7 @@ const meta = {
     loading: false,
     failed: false,
     onTryAgain: fn(),
+    onGo: fn(),
     titleRef: { current: null },
     failedRef: { current: null },
   },
@@ -19,33 +20,69 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
+const bassCabinet: PieceShown = {
+  id: 1,
+  name: 'Bass cabinet',
+  datum: 'Nadie la pone todavía',
+  status: 'uncovered',
+  href: '/hojas/link-a/piezas/1',
+}
+const drumKit: PieceShown = {
+  id: 2,
+  name: 'Drum kit',
+  datum: 'La pone Band A',
+  status: 'covered',
+  href: '/hojas/link-a/piezas/2',
+}
+const guitarCombo: PieceShown = {
+  id: 3,
+  name: 'Guitar combo',
+  datum: 'Band B trae el suyo',
+  status: 'travels',
+  href: '/hojas/link-a/piezas/3',
+}
+
+const withPieces = {
+  venue: 'Venue A',
+  day: 'Sábado 19 de diciembre',
+  sentence: 'Falta 1 pieza de 3. Queda faena.',
+  uncovered: [bassCabinet],
+  solved: [drumKit, guitarCombo],
+  addHref: '/hojas/link-a/piezas/nueva',
+}
+
 export const Loading: Story = { args: { loading: true } }
 
-export const Opened: Story = {
+export const WithPieces: Story = { args: { sheet: withPieces } }
+
+export const AllSolved: Story = {
   args: {
     sheet: {
-      venue: 'Venue A',
-      day: 'Sábado 19 de diciembre',
-      address: 'Calle Mayor, 12',
-      contact: 'Contact A, 600000000',
-      times: [
-        { label: 'Prueba de sonido', time: '17:00' },
-        { label: 'Concierto', time: '21:30' },
-      ],
-      bands: ['Band A', 'Band B'],
+      ...withPieces,
+      sentence: 'Todo resuelto. Mucha mierda.',
+      uncovered: [],
     },
   },
 }
 
-export const OnlyWhatIsRequired: Story = {
+export const NoPieces: Story = {
   args: {
     sheet: {
-      venue: 'Venue A',
-      day: 'Sábado 19 de diciembre',
-      address: null,
-      contact: null,
-      times: [],
-      bands: ['Band A'],
+      ...withPieces,
+      sentence: '',
+      uncovered: [],
+      solved: [],
+    },
+  },
+}
+
+export const ManyPieces: Story = {
+  args: {
+    sheet: {
+      ...withPieces,
+      sentence: 'Faltan 3 piezas de 8. Queda faena.',
+      uncovered: [1, 2, 3].map((id) => ({ ...bassCabinet, id })),
+      solved: [4, 5, 6, 7, 8].map((id) => ({ ...drumKit, id })),
     },
   },
 }
