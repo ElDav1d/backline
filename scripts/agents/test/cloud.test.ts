@@ -204,6 +204,18 @@ describe('the external review in the cloud', () => {
     assert.ok(body.trimEnd().endsWith(MARK(0, 1, 1, 'md')))
   })
 
+  it('numbers the findings in the comment as the mark orders them, so David can mark them', () => {
+    const cloud = setup({ review: TO_FIX })
+    cloud.run('70')
+    const body = field(cloud.posted()[0] ?? [], 'body') ?? ''
+    assert.match(body, /`real 1 3`/)
+    assert.match(
+      body,
+      /\n1\. hay que arreglarlo, apps\/api\/x\.py:1\n2\. detalle, apps\/api\/x\.py:1\n/,
+    )
+    assert.ok(body.includes(MARK(0, 1, 1, 'md')))
+  })
+
   it('only reads and comments: it starts no session that fixes', () => {
     const cloud = setup({ review: TO_FIX })
     cloud.run('70')
