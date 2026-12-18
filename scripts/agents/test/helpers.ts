@@ -97,6 +97,10 @@ export interface Repository {
 
 const SCRIPTS = join(import.meta.dirname, '..')
 const SESSION_ID = 'session-1'
+// How long a test waits for a run of the launcher to end. The launcher starts
+// a stand-in for every poll, up to 120 for the CI: on a busy machine that is
+// well over 15 seconds.
+const RUN_WAIT_MS = 90_000
 
 // Stand-ins for gh, docker and claude. Each one writes down how it was called.
 // gh answers from the tickets, checks and PR the test gives it, and claude
@@ -281,7 +285,8 @@ export function repository(
     dockerCalls: () => json(calls('docker-calls')) as string[][],
     runs,
     finished(number, round) {
-      for (let wait = 0; wait < 150; wait++) {
+      const until = Date.now() + RUN_WAIT_MS
+      while (Date.now() < until) {
         const run = runs().find(
           (run) => run.ticket === number && run.round === round,
         )
@@ -292,7 +297,8 @@ export function repository(
     },
     settled(number, round) {
       const run = this.finished(number, round)
-      for (let wait = 0; wait < 150; wait++) {
+      const until = Date.now() + RUN_WAIT_MS
+      while (Date.now() < until) {
         if (!alive(run.pid)) return run
         sleep(100)
       }
