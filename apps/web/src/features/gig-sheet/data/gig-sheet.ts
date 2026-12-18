@@ -106,14 +106,18 @@ async function send(
   path: string,
   method: 'POST' | 'PUT',
   body: object,
-): Promise<GigSheetResponse | null> {
+): Promise<{ sheet: GigSheetResponse; location: string | null } | null> {
   try {
     const response = await fetch(`${API_BASE}${path}`, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     })
-    return response.ok ? ((await response.json()) as GigSheetResponse) : null
+    if (!response.ok) return null
+    return {
+      sheet: (await response.json()) as GigSheetResponse,
+      location: response.headers.get('Location'),
+    }
   } catch {
     return null
   }
@@ -125,36 +129,39 @@ async function provide(
   who: Who,
 ): Promise<GigSheetResponse | null> {
   if (who.kind === 'nobody') return null
-  return send(`/gig-sheets/${link}/pieces/${String(piece)}/provider`, 'PUT', {
-    provided_by: who.kind,
-    band: who.kind === 'band' ? who.band : null,
-  } satisfies components['schemas']['ProviderChoice'])
+  const sent = await send(
+    `/gig-sheets/${link}/pieces/${String(piece)}/provider`,
+    'PUT',
+    {
+      provided_by: who.kind,
+      band: who.kind === 'band' ? who.band : null,
+    } satisfies components['schemas']['ProviderChoice'],
+  )
+  return sent === null ? null : sent.sheet
+}
+
+// The number of the piece the API says it added, at the end of its address.
+function pieceOf(location: string | null): number | null {
+  const id = Number(location?.split('/').at(-1))
+  return Number.isInteger(id) && id > 0 ? id : null
 }
 
 export function useSaveNewPiece(link: string) {
   const client = useQueryClient()
   async function save(
     piece: PieceToSave,
-    // The pieces that were on the sheet, and the one a failed try added.
-    before: number[],
+    // The piece a failed try already added.
     alreadyAdded: number | null,
   ): Promise<SaveOutcome> {
     let pieceId = alreadyAdded
     if (pieceId === null) {
-      const sheet = await send(`/gig-sheets/${link}/pieces`, 'POST', {
+      const sent = await send(`/gig-sheets/${link}/pieces`, 'POST', {
         name: piece.name.trim(),
         specs: orNothing(piece.specs),
       } satisfies components['schemas']['PieceAddition'])
-      if (sheet === null) return { kind: 'failed', added: null }
-      client.setQueryData(gigSheetKey(link), sheet)
-      // The API does not say which piece it created: it is the newest of the
-      // new ones that has the name that was written. Someone else may have
-      // added another one meanwhile.
-      const name = piece.name.trim()
-      const mine = sheet.pieces.filter(
-        (one) => !before.includes(one.id) && one.name === name,
-      )
-      pieceId = mine.length === 0 ? null : Math.max(...mine.map(({ id }) => id))
+      if (sent === null) return { kind: 'failed', added: null }
+      client.setQueryData(gigSheetKey(link), sent.sheet)
+      pieceId = pieceOf(sent.location)
       if (pieceId === null) return { kind: 'failed', added: null }
     }
     if (piece.who.kind === 'nobody') return { kind: 'saved' }
@@ -164,11 +171,8 @@ export function useSaveNewPiece(link: string) {
     return { kind: 'saved' }
   }
   return useMutation({
-    mutationFn: (attempt: {
-      piece: PieceToSave
-      before: number[]
-      added: number | null
-    }) => save(attempt.piece, attempt.before, attempt.added),
+    mutationFn: (attempt: { piece: PieceToSave; added: number | null }) =>
+      save(attempt.piece, attempt.added),
   })
 }
 

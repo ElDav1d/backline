@@ -1,7 +1,7 @@
 from datetime import date, time
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path
+from fastapi import APIRouter, Depends, Path, Response
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.adapters.http.asker import Email
@@ -172,13 +172,32 @@ def edit_gig_sheet(
     )
 
 
-@router.post("/gig-sheets/{link}/pieces", responses=errors(403, 404, 422))
+@router.post(
+    "/gig-sheets/{link}/pieces",
+    responses={
+        **errors(403, 404, 422),
+        200: {
+            "headers": {
+                "Location": {
+                    "description": "The address of the piece that was added.",
+                    "schema": {"type": "string"},
+                }
+            }
+        },
+    },
+)
 def edit_piece(
-    link: Link, body: PieceAddition, email: Email, gig_sheets: GigSheets
+    link: Link,
+    body: PieceAddition,
+    email: Email,
+    gig_sheets: GigSheets,
+    response: Response,
 ) -> GigSheetResponse:
-    return answer(
-        gig_sheet.edit_piece(link, email, body.name, body.specs, gig_sheets=gig_sheets)
+    view, piece = gig_sheet.edit_piece(
+        link, email, body.name, body.specs, gig_sheets=gig_sheets
     )
+    response.headers["Location"] = f"/gig-sheets/{link}/pieces/{piece.id}"
+    return answer(view)
 
 
 @router.put(

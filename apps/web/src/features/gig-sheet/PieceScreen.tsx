@@ -88,7 +88,6 @@ export function PieceScreen() {
     const outcome = isNew
       ? await saveNew.mutateAsync({
           piece: { name: form.name, specs: form.specs, who: whoOf(who) },
-          before: sheet.pieces.map(({ id }) => id),
           added: added.current,
         })
       : await saveWho.mutateAsync({

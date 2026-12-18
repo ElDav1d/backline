@@ -45,25 +45,32 @@ function withASheetThatKeepsWhatIsSaid(pieces: GigSheetResponse['pieces']) {
   }
   server.use(
     http.get(`${API_BASE}/gig-sheets/:link`, () => HttpResponse.json(sheet)),
-    http.post(`${API_BASE}/gig-sheets/:link/pieces`, async ({ request }) => {
-      const body =
-        (await request.json()) as components['schemas']['PieceAddition']
-      sheet = {
-        ...sheet,
-        pieces: [
-          ...sheet.pieces,
-          {
-            id: sheet.pieces.length + 1,
-            name: body.name,
-            specs: body.specs ?? null,
-            provided_by: null,
-            band: null,
-            decisions: [],
+    http.post(
+      `${API_BASE}/gig-sheets/:link/pieces`,
+      async ({ params, request }) => {
+        const body =
+          (await request.json()) as components['schemas']['PieceAddition']
+        sheet = {
+          ...sheet,
+          pieces: [
+            ...sheet.pieces,
+            {
+              id: sheet.pieces.length + 1,
+              name: body.name,
+              specs: body.specs ?? null,
+              provided_by: null,
+              band: null,
+              decisions: [],
+            },
+          ],
+        }
+        return HttpResponse.json(sheet, {
+          headers: {
+            Location: `/gig-sheets/${String(params.link)}/pieces/${String(sheet.pieces.length)}`,
           },
-        ],
-      }
-      return HttpResponse.json(sheet)
-    }),
+        })
+      },
+    ),
     http.put(
       `${API_BASE}/gig-sheets/:link/pieces/:piece/provider`,
       async ({ params, request }) => {

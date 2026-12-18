@@ -1243,6 +1243,8 @@ export interface operations {
             /** @description Successful Response */
             200: {
                 headers: {
+                    /** @description The address of the piece that was added. */
+                    Location?: string;
                     [name: string]: unknown;
                 };
                 content: {
