@@ -211,7 +211,7 @@ Cada ejecución, y cada reanudación, deja un fichero en `.claude/runs/` de la c
 
 ## Lo que estas capas no cubren
 
-- **Una ruta protegida que se escribe con un script,** como `node -e "require('node:fs').writeFileSync(…)"`, no la niega el hook antes de actuar: no sabe qué escribe un programa. La ve el freno al terminar, que no deja acabar a una sesión de fondo sin permiso y sí a una con `BACKLINE_GUARDS=1` y el interruptor abierto. Lo muestran las pruebas «when a background agent writes a protected path with a script», en `.claude/hooks/test/stop.test.ts`.
+- **Una ruta protegida que se escribe con un script,** como `node -e "require('node:fs').writeFileSync(…)"`, no la niega el hook antes de actuar: no sabe qué escribe un programa. La ve el freno al terminar, que no deja acabar a una sesión de fondo sin permiso. A una con `BACKLINE_GUARDS=1` y el interruptor abierto la deja acabar solo si lo escrito es una ruta de la configuración que vigila. Lo muestran las pruebas «when a background agent writes a protected path with a script», en `.claude/hooks/test/stop.test.ts`.
 - **La configuración de los tipos no está en la lista:** el plan protege la de las pruebas, el lint, los hooks y la CI.
 - **La configuración de mutmut tampoco:** vive en `apps/api/pyproject.toml`, donde un agente tiene que poder añadir dependencias. Y un comentario `# pragma: no mutate` deja una línea sin mutantes. Las dos cosas las ve David al revisar.
 - **Los scripts `check` de la web y del paquete tampoco:** viven en sus `package.json`, donde un agente tiene que poder añadir dependencias. El `package.json` de la raíz sí está, porque lanza las guardas del servidor.
