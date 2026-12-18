@@ -64,13 +64,17 @@
   background: var(--color-surface);
 }
 
-/* The action fills the bar. */
+/* The actions fill the bar, stacked: the main one first and above, so that the
+   order they are seen in is the order the focus follows. */
 .page-bar-bottom__actions {
   display: flex;
+  flex-direction: column;
+  gap: var(--space-bar-gap);
 }
 
+/* Stretched to the width of the bar by the column. */
 .page-bar-bottom__actions > * {
-  flex: 1 1 0;
+  flex: none;
   min-width: max-content;
 }
 
@@ -87,6 +91,11 @@
   .page-bar-bottom {
     position: static;
     border-top: 0;
+  }
+
+  .page-bar-bottom__actions {
+    flex-direction: row;
+    align-items: center;
   }
 
   .page-bar-bottom__actions > * {

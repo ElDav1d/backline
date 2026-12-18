@@ -37,3 +37,16 @@ export const BottomOneAction: Story = {
     </PageBarBottom>
   ),
 }
+
+export const BottomTwoActions: Story = {
+  render: () => (
+    <PageBarBottom>
+      <Button variant="primary" type="button" waiting={false} waitingLabel="…">
+        Guardar
+      </Button>
+      <Button variant="secondary" onPress={() => undefined}>
+        Quitar
+      </Button>
+    </PageBarBottom>
+  ),
+}
