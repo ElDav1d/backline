@@ -41,14 +41,27 @@ function findingsByTicket(runs: Run[]): string {
     .map((ticket) => {
       const reviews = runs
         .filter((run) => run.ticket === ticket)
-        .flatMap(({ review }) =>
-          typeof review === 'object' ? [review] : [],
-        )
+        .flatMap(({ review }) => (typeof review === 'object' ? [review] : []))
       if (reviews.length === 0) return `#${ticket}, sin revisión`
       const sum = (pick: (review: Findings) => number) =>
         reviews.reduce((total, review) => total + pick(review), 0)
       return `#${ticket}, ${sum((r) => r.blocking)}/${sum((r) => r.mustFix)}/${sum((r) => r.details)}`
     })
+    .join('; ')
+}
+
+// The times a hook stopped a session, by hook and by reason, with how many of
+// each. Records written before `blocks` have none to count.
+function blocksByHookAndReason(runs: Run[]): string {
+  const counts = new Map<string, number>()
+  for (const { hook, reason } of runs.flatMap(({ blocks }) => blocks ?? [])) {
+    const key = `${hook}, «${reason ?? 'sin motivo'}»`
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  if (counts.size === 0) return 'ninguno'
+  return [...counts]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, count]) => `${key}, ${count}`)
     .join('; ')
 }
 
@@ -86,6 +99,7 @@ function summary(runs: Run[]): string {
         `- Tickets que vuelven a David: ${returned} de ${tickets}`,
         `- Coste por ticket de cada tipo: ${costByKind(ofWeek)}`,
         `- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: ${findingsByTicket(ofWeek)}`,
+        `- Frenos de los hooks, por hook y motivo: ${blocksByHookAndReason(ofWeek)}`,
       ].join('\n')
     })
     .join('\n\n')

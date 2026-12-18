@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { dirname, join } from 'node:path'
+import type { Block } from './blocks.ts'
 import type { Outcome } from './review.ts'
 
 export interface Run {
@@ -34,6 +35,9 @@ export interface Run {
   // How many times a hook stopped the session: refused a tool, or did not
   // let it stop.
   hookBlocks?: number | null
+  // Each of those times: the hook, the step and what it refused. Records
+  // written before it have none.
+  blocks?: Block[]
   // Whether the CI of the PR passed as the agent left it, at the launch or at
   // the end of a round. Null without a PR.
   ciGreenFirstTime?: boolean | null
@@ -106,9 +110,6 @@ function isAlive(pid: number): boolean {
 // the review of its PR, made in the cloud, holds no place.
 export function runningRuns(root: string): Run[] {
   return allRuns(root).filter(
-    (run) =>
-      !run.endedAt &&
-      run.pid !== undefined &&
-      isAlive(run.pid),
+    (run) => !run.endedAt && run.pid !== undefined && isAlive(run.pid),
   )
 }

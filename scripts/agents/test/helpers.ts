@@ -147,9 +147,11 @@ const transcript = projects + '/${SESSION_ID}.jsonl'
 if (resumed) fs.appendFileSync(transcript, JSON.stringify({ type: 'attachment', attachment: { type: 'hook_blocking_error', hookName: 'Stop' } }) + '\\n')
 else fs.writeFileSync(transcript, [
   { type: 'user', message: { role: 'user', content: 'hola' } },
-  { type: 'user', permissionDecision: { decision: 'reject', source: 'hook' } },
+  { type: 'assistant', message: { content: [{ type: 'tool_use', id: 't1', name: 'Bash', input: { command: 'cat .env' } }] } },
+  { type: 'user', permissionDecision: { decision: 'reject', source: 'hook', toolUseID: 't1', reason: 'Un agente no lee secretos.\\nlinea dos' } },
   { type: 'attachment', attachment: { type: 'hook_success', hookName: 'PostToolUse:Edit' } },
-  { type: 'attachment', attachment: { type: 'hook_blocking_error', hookName: 'Stop' } },
+  { type: 'assistant', message: { content: [{ type: 'text', text: 'listo' }] } },
+  { type: 'attachment', attachment: { type: 'hook_blocking_error', hookName: 'Stop', stderr: 'No puedes terminar todavía.\\n\\nla salida de las comprobaciones' } },
 ].map((entry) => JSON.stringify(entry)).join('\\n') + '\\n')
 if (resumed && process.env.ROUND_RED) fs.writeFileSync(process.env.FIXTURES + '/checks.json', JSON.stringify(['fail']))
 if (process.env.HAND_OVER) {
