@@ -144,9 +144,12 @@ Están en `apps/api/accepted_mutants.toml`, cada uno con la función que cambia,
 
 ### La revisión externa
 
-Toda PR de una rama `ticket/*` se revisa antes de que llegue a David, la abra un agente local, uno en la nube o una sesión de primer plano (preguntas 156 y 174 a 177 del plan). La revisión la hace la nube; arregla lo que pide quien escribió la PR, que tiene su conversación.
+Toda PR de una rama `ticket/*` se revisa antes de que llegue a David, la abra un agente local, uno en la nube o una sesión de primer plano (preguntas 156, 174 a 177 y 178 del plan). La revisión la hace la nube; arregla lo que pide quien escribió la PR, que tiene su conversación.
 
-**Cómo salta.** Es una tarea programada de claude.ai que salta cuando la cuenta de David abre una PR contra `main` desde una rama `ticket/`: lo filtra la tarea. Lo que hay que dar de alta para crearla está en `scripts/agents/cloud-tasks.md`.
+**Cómo salta.** Es una tarea programada de claude.ai que salta cuando la cuenta de David abre una PR contra `main` desde una rama `ticket/`, y con cada push a esa PR: lo filtra la tarea. Lo que hay que dar de alta para crearla está en `scripts/agents/cloud-tasks.md`.
+
+- **Salta también con cada push** porque una PR que se abre con la CI en rojo no se revisa, y sin otro evento se quedaría sin revisión cuando su CI pasara a verde (pregunta 178). Con una PR ya revisada, `cloud.ts` termina enseguida: cada push cuesta unos segundos de una sesión de Haiku.
+- **Dos sesiones pueden revisar la misma PR** si llega un push mientras la primera espera a la CI: las dos ven la PR sin revisar. Quedan dos reviews, y el lanzador lee la última. Es raro y solo cuesta una revisión de más.
 
 - **La sesión de la tarea solo lanza una orden,** desde una copia de `main`: `node scripts/agents/cloud.ts <PR>`. Del contexto de GitHub solo toma el número de la PR. La revisión la hace una sesión anidada con solo la configuración del proyecto, porque toda sesión en la nube de la cuenta de David lleva cargadas sus skills, y la anidada no las ve.
 - **`cloud.ts` vuelve a comprobar la PR** y no revisa:

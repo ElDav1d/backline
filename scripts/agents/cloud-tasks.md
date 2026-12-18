@@ -1,9 +1,9 @@
 # La tarea de la revisión externa en la nube
 
-Es una tarea programada de claude.ai, de la cuenta de David, que salta cuando se abre la PR de un ticket. Aquí está todo lo que hay que dar de alta para volver a crearla. Cómo funciona, qué cuesta y cómo se apaga está en `docs/agents/guards.md`, «La revisión externa».
+Es una tarea programada de claude.ai, de la cuenta de David, que salta cuando se abre la PR de un ticket y con cada push a ella. Aquí está todo lo que hay que dar de alta para volver a crearla. Cómo funciona, qué cuesta y cómo se apaga está en `docs/agents/guards.md`, «La revisión externa».
 
 - **Nombre:** «backline: revisión externa».
-- **Evento:** `pull_request.opened`, con tres filtros:
+- **Eventos:** `pull_request.opened` y `pull_request.synchronize`, cada uno con los mismos tres filtros. Un evento y sus filtros se añaden desde aquí, pero solo se quitan en la página de la tarea:
   - `pr.base_branch` igual a `main`;
   - `pr.head_branch` que empiece por `ticket/`;
   - `pr.author` igual a `ElDav1d`. Las PR de los agentes salen de la cuenta de David, y así una PR de otra persona no arranca la tarea.
