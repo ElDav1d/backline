@@ -65,3 +65,8 @@ export const clickBackToEmail = async () => {
   const backLink = await screen.findByRole('link', { name: 'Identifícate' })
   await user.click(backLink)
 }
+
+export const clickButton = async (button: HTMLElement) => {
+  const user = userEvent.setup()
+  await user.click(button)
+}

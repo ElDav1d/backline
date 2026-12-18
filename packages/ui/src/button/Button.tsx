@@ -9,21 +9,34 @@ type ButtonProps = { children: string } & (
       waiting: boolean
       waitingLabel: string
     }
-  | { variant: 'secondary'; onPress: () => void }
+  | {
+      variant: 'secondary'
+      onPress: () => void
+      waiting?: boolean
+      waitingLabel?: string
+    }
 )
 
 export function Button(props: ButtonProps) {
   const { children } = props
   if (props.variant === 'secondary') {
-    const { onPress } = props
+    const { onPress, waiting = false, waitingLabel = '' } = props
     return (
-      <button
-        type="button"
-        className="button button--secondary"
-        onClick={onPress}
-      >
-        {children}
-      </button>
+      <>
+        <button
+          type="button"
+          className="button button--secondary"
+          aria-disabled={waiting ? 'true' : undefined}
+          onClick={() => {
+            if (!waiting) onPress()
+          }}
+        >
+          {waiting ? waitingLabel : children}
+        </button>
+        <span role="status" className="button__status">
+          {waiting ? waitingLabel : ''}
+        </span>
+      </>
     )
   }
   const { type, waiting, waitingLabel } = props

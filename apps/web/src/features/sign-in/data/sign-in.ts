@@ -54,7 +54,8 @@ export function useStartSignIn() {
   })
 }
 
-type CodeReason = 'wrong_code' | 'code_expired' | 'too_many_requests'
+type CodeReason =
+  'wrong_code' | 'code_expired' | 'too_many_requests' | 'validation_failed'
 
 export function useConfirmCode() {
   return useMutation({
@@ -63,6 +64,7 @@ export function useConfirmCode() {
         'wrong_code',
         'code_expired',
         'too_many_requests',
+        'validation_failed',
       ]) as Promise<Outcome<CodeReason>>,
   })
 }

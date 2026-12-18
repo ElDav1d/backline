@@ -29,6 +29,8 @@ export const texts = {
     backTo: { createSheet: 'Crear la hoja' },
     code: {
       title: 'Mira tu correo',
+      lockedTitle: 'Demasiados intentos',
+      locked: 'Todo el mundo tiene su mal día. Prueba mañana, ¡nos vemos!',
       sentTo: 'Te hemos enviado un enlace y un código a:',
       useIt: 'Abre el enlace o escribe aquí el código. Valen 10 minutos.',
       label: 'Código de 6 cifras',
@@ -38,8 +40,14 @@ export const texts = {
             ? `te queda ${String(attemptsLeft)} intento`
             : `te quedan ${String(attemptsLeft)} intentos`
         }.`,
+      incomplete: 'Faltan cifras: el código tiene 6.',
       expired: 'Ese código ya no vale. Pide otro con «Enviar otro».',
       sendAnother: 'Enviar otro',
+      sendingAnother: 'Enviando…',
+      enterFailed:
+        'No se ha podido entrar. Comprueba la conexión y vuelve a intentarlo.',
+      sendAnotherFailed:
+        'No hemos podido enviarte otro código. Vuelve a intentarlo más tarde.',
       enter: 'Entrar',
       entering: 'Entrando…',
       resent: 'Te hemos enviado otro código. El anterior ya no vale.',

@@ -64,3 +64,16 @@ export const SecondaryFocus: Story = {
     await expect(button).toHaveFocus()
   },
 }
+
+export const SecondaryWaiting: Story = {
+  args: { ...secondary, waiting: true, waitingLabel: 'Enviando…' },
+}
+
+export const SecondaryWaitingFocus: Story = {
+  args: { ...secondary, waiting: true, waitingLabel: 'Enviando…' },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab()
+    const button = canvas.getByRole('button', { name: 'Enviando…' })
+    await expect(button).toHaveFocus()
+  },
+}
