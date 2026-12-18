@@ -47,7 +47,7 @@ class Piece:
     band_id: int | None
     # What to know about it to decide whether it fits. Free text, and `None`
     # when it was not written.
-    specs: str | None = None
+    specs: str | None
 
 
 class Decision(StrEnum):

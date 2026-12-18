@@ -168,7 +168,7 @@ def copy_gig_sheet(
         for band in gig_sheets.bands_of(gig_sheet.id)
     }
     for piece in gig_sheets.pieces_of(gig_sheet.id):
-        added = gig_sheets.add_piece(copy.id, piece.name)
+        added = gig_sheets.add_piece(copy.id, piece.name, piece.specs)
         if piece.provided_by is not None:
             gig_sheets.set_provider(
                 added.id,

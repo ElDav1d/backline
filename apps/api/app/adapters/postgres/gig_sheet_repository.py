@@ -89,9 +89,7 @@ class PostgresGigSheetRepository:
                 (gig_sheet_id,),
             ).fetchall()
 
-    def add_piece(
-        self, gig_sheet_id: int, name: str, specs: str | None = None
-    ) -> Piece:
+    def add_piece(self, gig_sheet_id: int, name: str, specs: str | None) -> Piece:
         with self._connection.cursor(row_factory=class_row(Piece)) as cursor:
             added = cursor.execute(
                 "insert into piece (gig_sheet_id, name, specs) values (%s, %s, %s)"
