@@ -74,6 +74,12 @@
   align-items: flex-start;
 }
 
+/* Under the desktop breakpoint the body and the bar are the children of the
+   screen. */
+.gig-sheet-main {
+  display: contents;
+}
+
 @media (width >= 1024px) {
   .gig-sheet-screen > .page-header {
     display: flex;
@@ -122,12 +128,6 @@
     max-inline-size: var(--size-column);
     margin-inline: auto;
   }
-}
-
-/* Under the desktop breakpoint the body and the bar are the children of the
-   screen. */
-.gig-sheet-main {
-  display: contents;
 }
 
 .gig-sheet-text--strong {
