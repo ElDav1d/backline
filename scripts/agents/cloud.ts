@@ -11,7 +11,7 @@
 
 import { spawnSync } from 'node:child_process'
 import { BOARD } from '../../.claude/hooks/lib/board.ts'
-import { comment, count, mark, marked, review } from './lib/review.ts'
+import { comment, count, mark, marked, order, review } from './lib/review.ts'
 import { config } from './lib/session.ts'
 import { sleep } from './lib/sleep.ts'
 
@@ -191,7 +191,7 @@ function reviewPullRequest(number: number): void {
     const findings = report
       ? count(report)
       : { blocking: 0, mustFix: 0, details: 0 }
-    const body = comment(report, mark(findings))
+    const body = comment(report, mark(findings, report ? order(report) : ''))
     const posted = api<{ id: number }>(
       `repos/${REPOSITORY}/pulls/${number}/reviews`,
       '-X',
