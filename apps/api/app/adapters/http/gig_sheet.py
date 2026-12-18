@@ -22,6 +22,9 @@ Name = Annotated[str, Field(min_length=1, max_length=200)]
 Written = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
 ]
+Specs = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)
+]
 GigSheets = Annotated[GigSheetRepository, Depends(get_gig_sheet_repository)]
 
 
@@ -41,6 +44,7 @@ class PieceResponse(BaseModel):
     name: str
     provided_by: Provider | None
     band: int | None
+    specs: str | None
     decisions: list[DecisionResponse]
 
 
@@ -80,6 +84,7 @@ class GigSheetEdit(BaseModel):
 
 class PieceAddition(BaseModel):
     name: Name
+    specs: Specs | None = None
 
 
 class ProviderChoice(BaseModel):
@@ -115,6 +120,7 @@ def answer(view: GigSheetView) -> GigSheetResponse:
                 name=piece.name,
                 provided_by=piece.provided_by,
                 band=piece.band_id,
+                specs=piece.specs,
                 decisions=[
                     DecisionResponse(
                         band=decision.band_id,
@@ -170,7 +176,9 @@ def edit_gig_sheet(
 def edit_piece(
     link: Link, body: PieceAddition, email: Email, gig_sheets: GigSheets
 ) -> GigSheetResponse:
-    return answer(gig_sheet.edit_piece(link, email, body.name, gig_sheets=gig_sheets))
+    return answer(
+        gig_sheet.edit_piece(link, email, body.name, body.specs, gig_sheets=gig_sheets)
+    )
 
 
 @router.put(
