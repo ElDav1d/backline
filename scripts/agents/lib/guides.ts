@@ -6,7 +6,6 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, relative } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { touchedParts } from '../../../.claude/hooks/lib/parts.ts'
 
 // The guide that carries the name of each part. A part without one, like the
 // end-to-end tests, does not count.
@@ -15,6 +14,34 @@ export const GUIDES: Record<string, string> = {
   ui: 'docs/agents/contract-photo.md',
   api: 'docs/agents/server.md',
   guards: 'docs/agents/guards.md',
+}
+
+// The paths whose change makes a part's guide the one to read. Not the table
+// of `.claude/hooks/lib/parts.ts`, which says what to check: there the lock
+// file, the CI or the glossary belong to several parts, and all of `docs/` to
+// the guards.
+const PATHS: Record<string, string[]> = {
+  web: ['apps/web/'],
+  ui: ['packages/ui/', 'contract-photo/'],
+  api: ['apps/api/', 'specs/', 'render.yaml'],
+  guards: [
+    '.claude/hooks/',
+    '.claude/settings.json',
+    '.githooks/',
+    '.github/',
+    'scripts/agents/',
+  ],
+}
+
+// The parts with a guide that a list of paths touches.
+export function partsOf(files: string[]): string[] {
+  return Object.keys(GUIDES).filter((part) =>
+    files.some((file) =>
+      (PATHS[part] ?? []).some((path) =>
+        path.endsWith('/') ? file.startsWith(path) : file === path,
+      ),
+    ),
+  )
 }
 
 export interface Reading {
@@ -89,9 +116,7 @@ export function readingOf(
 ): Reading {
   const blocks = calls(transcript)
   const inside = (file: string) => relative(worktree, file)
-  const parts = touchedParts(changed)
-    .map(({ name }) => name)
-    .filter((name) => name in GUIDES)
+  const parts = partsOf(changed)
   const guides = Object.values(GUIDES)
   return {
     parts,
@@ -116,13 +141,8 @@ export function readTranscript(file: string): string {
 }
 
 // The guides a ticket sends its agent to read before it starts: those of the
-// parts that the paths its text cites belong to. The documents it cites are
-// something to read, not something to change, so they say no part.
+// parts that the paths its text cites belong to.
 export function guidesFor(body: string): string[] {
-  const cited = [...body.matchAll(/`([^`\s]+\/?[^`\s]*)`/g)]
-    .map(([, path = '']) => path)
-    .filter((path) => !path.startsWith('docs/'))
-  return touchedParts(cited)
-    .map(({ name }) => GUIDES[name])
-    .filter((guide) => guide !== undefined)
+  const cited = [...body.matchAll(/`([^`\s]+)`/g)].map(([, path = '']) => path)
+  return partsOf(cited).flatMap((part) => GUIDES[part] ?? [])
 }

@@ -62,6 +62,19 @@ describe('launching an agent on a ticket', () => {
     assert.doesNotMatch(task, /abre con Read[^\n]*guards.md/)
   })
 
+  it('does not send the agent to guides of parts that only shared files belong to', () => {
+    const repo = repository()
+    repo.ticket(7, {
+      ...READY,
+      body: `${READY.body}- Toca \`package.json\`, \`GLOSSARY.md\` y \`docs/agents/web.md\`\n`,
+    })
+
+    repo.launch('7')
+
+    repo.finished(7)
+    assert.doesNotMatch(option(repo.sessions()[0], '-p') ?? '', /abre con Read/)
+  })
+
   it('adds no reading order when the ticket cites no part', () => {
     const repo = repository()
     repo.ticket(7, READY)
