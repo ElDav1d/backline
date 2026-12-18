@@ -47,23 +47,89 @@ def test_a_change_keeps_who_provides_the_piece(client: TestClient) -> None:
     assert read.json()["pieces"][0]["provided_by"] == "venue"
 
 
-def test_a_change_with_the_same_limits_as_adding(client: TestClient) -> None:
+def test_rejects_a_change_without_a_name_and_changes_nothing(
+    client: TestClient,
+) -> None:
     saved = GigSheetBuilder().with_piece("cabinet").save()
     link, piece = saved.gig_sheet.link, saved.pieces[0].id
 
-    nameless = client.patch(f"/gig-sheets/{link}/pieces/{piece}", json={})
-    long_specs = client.patch(
+    changed = client.patch(f"/gig-sheets/{link}/pieces/{piece}", json={})
+
+    assert changed.status_code == 422
+    assert changed.json() == {"code": "validation_failed"}
+    read = client.get(f"/gig-sheets/{link}")
+    assert read.json()["pieces"][0]["name"] == "cabinet"
+
+
+def test_rejects_a_change_with_an_empty_name_and_changes_nothing(
+    client: TestClient,
+) -> None:
+    saved = GigSheetBuilder().with_piece("cabinet").save()
+    link, piece = saved.gig_sheet.link, saved.pieces[0].id
+
+    changed = client.patch(f"/gig-sheets/{link}/pieces/{piece}", json={"name": "x"[:0]})
+
+    assert changed.status_code == 422
+    read = client.get(f"/gig-sheets/{link}")
+    assert read.json()["pieces"][0]["name"] == "cabinet"
+
+
+def test_rejects_a_change_with_a_name_of_201_characters_and_changes_nothing(
+    client: TestClient,
+) -> None:
+    saved = GigSheetBuilder().with_piece("cabinet").save()
+    link, piece = saved.gig_sheet.link, saved.pieces[0].id
+
+    changed = client.patch(
+        f"/gig-sheets/{link}/pieces/{piece}", json={"name": "x" * 201}
+    )
+
+    assert changed.status_code == 422
+    read = client.get(f"/gig-sheets/{link}")
+    assert read.json()["pieces"][0]["name"] == "cabinet"
+
+
+def test_accepts_a_name_of_200_characters(client: TestClient) -> None:
+    saved = GigSheetBuilder().with_piece("cabinet").save()
+    link, piece = saved.gig_sheet.link, saved.pieces[0].id
+
+    changed = client.patch(
+        f"/gig-sheets/{link}/pieces/{piece}", json={"name": "x" * 200}
+    )
+
+    assert changed.status_code == 200
+    read = client.get(f"/gig-sheets/{link}")
+    assert read.json()["pieces"][0]["name"] == "x" * 200
+
+
+def test_rejects_a_change_with_specs_of_1001_characters_and_changes_nothing(
+    client: TestClient,
+) -> None:
+    saved = GigSheetBuilder().with_piece("cabinet").save()
+    link, piece = saved.gig_sheet.link, saved.pieces[0].id
+
+    changed = client.patch(
         f"/gig-sheets/{link}/pieces/{piece}",
         json={"name": "cabinet", "specs": "x" * 1001},
     )
 
-    assert nameless.status_code == 422
-    assert long_specs.status_code == 422
-    assert nameless.json() == {"code": "validation_failed"}
+    assert changed.status_code == 422
     read = client.get(f"/gig-sheets/{link}")
-    assert [(p["name"], p["specs"]) for p in read.json()["pieces"]] == [
-        ("cabinet", None)
-    ]
+    assert read.json()["pieces"][0]["specs"] is None
+
+
+def test_accepts_specs_of_1000_characters(client: TestClient) -> None:
+    saved = GigSheetBuilder().with_piece("cabinet").save()
+    link, piece = saved.gig_sheet.link, saved.pieces[0].id
+
+    changed = client.patch(
+        f"/gig-sheets/{link}/pieces/{piece}",
+        json={"name": "cabinet", "specs": "x" * 1000},
+    )
+
+    assert changed.status_code == 200
+    read = client.get(f"/gig-sheets/{link}")
+    assert read.json()["pieces"][0]["specs"] == "x" * 1000
 
 
 def test_returns_404_for_a_piece_the_sheet_does_not_have(client: TestClient) -> None:
