@@ -1,7 +1,7 @@
 """What the application needs from outside, declared as types."""
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, time
 from typing import Protocol
 
 from app.domain.deal import Deal, Outcome
@@ -84,7 +84,20 @@ class SessionRepository(Protocol):
 
 
 class GigSheetRepository(Protocol):
-    def add(self, *, link: str, organizer: str, gig_date: date) -> GigSheet: ...
+    def add(
+        self,
+        *,
+        link: str,
+        organizer: str,
+        gig_date: date,
+        venue: str | None = None,
+        address: str | None = None,
+        contact_name: str | None = None,
+        contact_phone: str | None = None,
+        soundcheck_time: time | None = None,
+        gig_time: time | None = None,
+        end_time: time | None = None,
+    ) -> GigSheet: ...
 
     def find_by_link(self, link: str) -> GigSheet | None: ...
 
@@ -96,7 +109,7 @@ class GigSheetRepository(Protocol):
 
     def bands_of(self, gig_sheet_id: int) -> list[Band]: ...
 
-    def add_piece(self, gig_sheet_id: int, name: str) -> Piece: ...
+    def add_piece(self, gig_sheet_id: int, name: str, specs: str | None) -> Piece: ...
 
     def pieces_of(self, gig_sheet_id: int) -> list[Piece]: ...
 

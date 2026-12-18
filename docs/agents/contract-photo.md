@@ -37,6 +37,22 @@ Decidido por David el 8 de diciembre de 2026.
 
 Las rutinas para verificar un nodo y para barrer un componente UI contra sus nodos están por escribir.
 
+## Los tres anchos
+
+Decidido por David entre el 14 y el 15 de diciembre de 2026, en las preguntas 138 a 140 del plan.
+
+- **«Móvil primero» es una forma de trabajar, no un límite.** Se diseña y se construye empezando por el móvil. No significa que el producto solo salga en móvil.
+- **En el MVP, el producto se defiende en tres anchos:** móvil, tablet y escritorio.
+- **Los componentes UI no cambian por ahora:** ocupan el ancho de la columna donde se ponen. Si un ancho pide algo que un componente no tiene, sale en la sesión que lo encuentre.
+- **Una sola columna en los tres anchos.** Aceptado «de momento» en la pregunta 139, el mismo día.
+- **En móvil y en tablet la columna ocupa todo el ancho,** con el margen de página, y la barra de abajo se queda fija. En tablet la columna no tiene tope: confirmado por David en la pregunta 140.
+- **El escritorio empieza en 1024 px.** Desde ahí la columna mide 576 px fijos, que son 36 rem, y va centrada. Los dos valores son de Fable, aceptados en la pregunta 140.
+- **En escritorio no hay barra de abajo.** El botón va debajo del formulario, alineado a la izquierda, y mide lo que su texto más su relleno.
+- **Los anchos de muestra son 390, 768 y 1280 px,** «de momento».
+- **En escritorio, las dos acciones de una barra van juntas bajo el formulario,** a la izquierda y la principal primero. Decidido el 15 de diciembre, sobre la lámina 4 del #33.
+- **Ninguna pantalla cambia de estructura en escritorio.** La hoja lleva «Decir qué nos vale» al final de la lista, y a su lado «Añadir una pieza». Aprobado el 15 de diciembre, con las láminas del #33.
+- **Es una heurística para avanzar, no una regla.** Lo dijo David el 17 de diciembre, en la pregunta 167: se hacen las excepciones que mejoran la experiencia y salen baratas. La primera: en escritorio, si la pantalla es larga y la acción depende de un aviso de arriba, la acción va junto a ese aviso.
+
 ## Cómo se construye desde una foto
 
 Un componente UI no se construye por adelantado: nace en la vista de la primera pantalla que lo necesita y se extrae al `ui/` de su recorrido solo con lo que esa pantalla usa. Llega a `packages/ui` cuando lo usa una segunda pantalla. El ciclo está en `docs/agents/testing/web/ui-component-unit-tests.md`.
@@ -46,7 +62,7 @@ Un componente UI no se construye por adelantado: nace en la vista de la primera 
 3. **Escribe una historia por cada estado que construyes,** con el mismo nombre que le da la ficha. Una comprobación falla si una historia no tiene su estado en la ficha, y lista los estados de la ficha que todavía no tienen historia.
 4. **Usa solo tokens semánticos.** Ningún color, espacio ni tamaño se escribe a mano. Si necesitas un valor que no tiene token, falta en la foto: dilo en el ticket.
 5. **Comprueba los dos temas.** Tienen el mismo rango.
-6. **En la PR, enseña la captura de cada historia junto a la de la foto.** La comparación la hace David.
+6. **Las capturas de cada historia junto a las de la foto las saca la CI.** Deja en la PR un comentario con el artefacto, con la foto a la izquierda y la historia a la derecha, en el tema claro. La PR no tiene que adjuntarlas: un agente no puede. La comparación la hace David.
 
 ## Una historia por estado
 

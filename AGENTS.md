@@ -14,7 +14,7 @@ Este fichero es un índice.
 | Las salvaguardas y el lanzador de agentes | `.claude/hooks/`, `.githooks/`, `.github/` y `scripts/agents/` | pnpm, en la raíz | `pnpm check:guards` |
 | Las pruebas de extremo a extremo | `e2e/` | pnpm | `pnpm check:e2e` |
 
-- **Se lanzan desde la raíz.** `pnpm check` comprueba las cinco. El comando de cada una de las tres primeras ejecuta, en orden, formato, lint, tipos y pruebas, y se para en el primer fallo. El de la web comprueba además que sus tipos de la API siguen al contrato. El de la API comprueba además el contrato guardado y ensaya las migraciones. El de las salvaguardas ejecuta tipos y pruebas. El de extremo a extremo, formato y tipos: sus pruebas corren tras cada despliegue.
+- **Se lanzan desde la raíz.** `pnpm check` comprueba las cinco. El comando de cada una de las tres primeras ejecuta, en orden, formato, lint, tipos y pruebas, y se para en el primer fallo. El de la web comprueba además que sus tipos de la API siguen al contrato y que el paquete de componentes UI guarda solo lo que usan las pantallas. El de la API comprueba además el contrato guardado y ensaya las migraciones. El de las salvaguardas ejecuta tipos y pruebas. El de extremo a extremo, formato y tipos: sus pruebas corren tras cada despliegue.
 - **Para empezar en un clon recién hecho:** `nvm use`, `pnpm install` y `pnpm check`. `uv` instala solo el Python y las dependencias de la API la primera vez, y `pnpm install` instala el hook de git. Las pruebas de la API necesitan Docker en marcha: `pnpm check:api` levanta su PostgreSQL.
 - **Para arreglar el formato:** `pnpm prettier --write .` dentro de la web o del paquete, y `uv run ruff format` dentro de la API.
 - **Para ver los componentes UI:** `pnpm --filter ui storybook`. Cómo se escribe una historia, en `docs/agents/contract-photo.md`.
@@ -44,6 +44,7 @@ Lee la que toca tu ticket antes de empezar. Son cortas.
 | Una rama, un commit o una PR | `docs/agents/git.md` |
 | Un hook, la CI, la lista de rutas protegidas o el interruptor | `docs/agents/guards.md` |
 | Un componente UI o una pantalla | `docs/agents/contract-photo.md` |
+| Leer sin cobertura: el service worker, lo guardado o una pantalla que se lee sin señal | `docs/agents/offline.md` |
 | Los permisos, una migración con datos, una página pública o los eventos | `docs/agents/specs.md` |
 
 ## Las reglas que no se rompen

@@ -15,8 +15,9 @@ import {
   looksLikeEmail,
   onlyDigits,
   returnPathOf,
+  whatWasBeingDone,
 } from './model/sign-in'
-import { useFocusOnMount, useFocusWhen } from './useFocusWhen'
+import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { useSlowWait } from './useSlowWait'
 import { IdentifyCodeView } from './views/IdentifyCodeView'
 import { IdentifyEmailView } from './views/IdentifyEmailView'
@@ -91,8 +92,14 @@ function EmailStep({
     onSent(address)
   }
 
+  const doing = from === null ? null : whatWasBeingDone(from.path)
   return (
     <IdentifyEmailView
+      back={
+        from === null || doing === null
+          ? null
+          : { href: '/hojas/nueva', name: texts.signIn.backTo.createSheet }
+      }
       email={email}
       onEmailChange={setEmail}
       onSend={() => void send()}
@@ -124,17 +131,24 @@ function CodeStep({
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [resent, setResent] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
+  const [locked, setLocked] = useState(0)
   const [attempts, setAttempts] = useState(0)
+  const [failures, setFailures] = useState(0)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const codeRef = useRef<HTMLInputElement>(null)
+  const failedRef = useRef<HTMLDivElement>(null)
   useFocusOnMount(titleRef)
   useFocusWhen(codeRef, attempts)
+  useFocusWhen(failedRef, failures)
+  useFocusWhen(titleRef, locked)
   const slow = useSlowWait(confirm.isPending || another.isPending)
 
   async function enter() {
     if (confirm.isPending) return
     setResent(false)
     setError(null)
+    setFailed(null)
     const outcome = await confirm.mutateAsync({ email, code })
     if (outcome.ok) {
       forgetCodeStep()
@@ -148,12 +162,17 @@ function CodeStep({
           : texts.signIn.code.wrong(outcome.attemptsLeft),
       )
       setAttempts((count) => count + 1)
-    } else if (
-      outcome.reason === 'code_expired' ||
-      outcome.reason === 'too_many_requests'
-    ) {
+    } else if (outcome.reason === 'code_expired') {
       setError(texts.signIn.code.expired)
       setAttempts((count) => count + 1)
+    } else if (outcome.reason === 'validation_failed') {
+      setError(texts.signIn.code.incomplete)
+      setAttempts((count) => count + 1)
+    } else if (outcome.reason === 'too_many_requests') {
+      setLocked((count) => count + 1)
+    } else {
+      setFailed(texts.signIn.code.enterFailed)
+      setFailures((count) => count + 1)
     }
   }
 
@@ -161,8 +180,13 @@ function CodeStep({
     if (another.isPending) return
     setResent(false)
     setError(null)
+    setFailed(null)
     const outcome = await another.mutateAsync(email)
-    if (!outcome.ok) return
+    if (!outcome.ok) {
+      setFailed(texts.signIn.code.sendAnotherFailed)
+      setFailures((count) => count + 1)
+      return
+    }
     setCode('')
     setResent(true)
   }
@@ -188,10 +212,14 @@ function CodeStep({
       onSendAnother={() => void sendAnother()}
       error={error}
       waiting={confirm.isPending}
+      sendingAnother={another.isPending}
       slow={slow}
       resent={resent}
+      failed={failed}
+      locked={locked > 0}
       titleRef={titleRef}
       codeRef={codeRef}
+      failedRef={failedRef}
     />
   )
 }

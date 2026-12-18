@@ -2,7 +2,7 @@
 permissions who may do what, and only then does it."""
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, time
 
 from app.application.ports import (
     Clock,
@@ -40,6 +40,43 @@ class GigSheetView:
     actions: list[Action]
 
 
+def create_gig_sheet(
+    email: str | None,
+    gig_date: date,
+    venue: str,
+    address: str | None,
+    contact_name: str | None,
+    contact_phone: str | None,
+    soundcheck_time: time | None,
+    gig_time: time | None,
+    end_time: time | None,
+    bands: list[str],
+    *,
+    gig_sheets: GigSheetRepository,
+) -> GigSheetView:
+    """A new gig sheet of whoever is signed in, who becomes its organizer. It
+    is not an action of the matrix: there is no gig sheet yet to ask about, and
+    all it takes is to be identified (ADR 0001)."""
+    if email is None:
+        raise Refused("not_signed_in")
+    gig_sheet = gig_sheets.add(
+        link=new_token(),
+        organizer=email,
+        gig_date=gig_date,
+        venue=venue,
+        address=address,
+        contact_name=contact_name,
+        contact_phone=contact_phone,
+        soundcheck_time=soundcheck_time,
+        gig_time=gig_time,
+        end_time=end_time,
+    )
+    for name in bands:
+        gig_sheets.add_band(gig_sheet.id, name)
+    whos = who_asks(email=email, organizer=gig_sheet.organizer, through_link=True)
+    return _view(gig_sheet, whos, gig_sheets)
+
+
 def read_gig_sheet(
     link: str, email: str | None, *, gig_sheets: GigSheetRepository
 ) -> GigSheetView:
@@ -60,11 +97,16 @@ def edit_gig_sheet(
 
 
 def edit_piece(
-    link: str, email: str | None, name: str, *, gig_sheets: GigSheetRepository
+    link: str,
+    email: str | None,
+    name: str,
+    specs: str | None,
+    *,
+    gig_sheets: GigSheetRepository,
 ) -> GigSheetView:
     """Adds a piece to the gig sheet."""
     gig_sheet, whos = _open(link, email, Action.EDIT_PIECE, gig_sheets)
-    gig_sheets.add_piece(gig_sheet.id, name)
+    gig_sheets.add_piece(gig_sheet.id, name, specs)
     return _view(gig_sheet, whos, gig_sheets)
 
 
@@ -126,7 +168,7 @@ def copy_gig_sheet(
         for band in gig_sheets.bands_of(gig_sheet.id)
     }
     for piece in gig_sheets.pieces_of(gig_sheet.id):
-        added = gig_sheets.add_piece(copy.id, piece.name)
+        added = gig_sheets.add_piece(copy.id, piece.name, piece.specs)
         if piece.provided_by is not None:
             gig_sheets.set_provider(
                 added.id,

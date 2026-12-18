@@ -16,6 +16,10 @@ function withStartFailing() {
   )
 }
 
+function withStartOffline() {
+  server.use(http.post(`${API_BASE}/sign-in`, () => HttpResponse.error()))
+}
+
 function withStartPending() {
   server.use(
     http.post(`${API_BASE}/sign-in`, async () => {
@@ -103,6 +107,21 @@ it('says the email could not be sent and keeps what was written', async () => {
   expect(sendButton).not.toHaveAttribute('aria-disabled', 'true')
 })
 
+it('says the email could not be sent when there is no connection', async () => {
+  withStartOffline()
+  render(<SignInScreen />)
+
+  await typeEmail(emailMock)
+  await clickSend()
+
+  const notice = await screen.findByText(
+    'No hemos podido enviarte el correo. Lo escrito sigue aquí: vuelve a intentarlo.',
+  )
+  expect(notice).toBeVisible()
+  const emailField = screen.getByRole('textbox', { name: /tu correo/i })
+  expect(emailField).toHaveValue(emailMock)
+})
+
 it('says it is sending while the email goes', async () => {
   withStartPending()
   render(<SignInScreen />)
@@ -151,8 +170,26 @@ it('does not say it is slow before the wait has gone on', async () => {
   expect(slowNotice).not.toBeInTheDocument()
 })
 
-it.each([null, 'volver=/hojas/nueva&de=Crear la hoja'])(
-  'has no link back in the email step with %s',
+it('offers to go back to creating the gig sheet when that is what the person was doing', async () => {
+  navigation.searchParams = new URLSearchParams('volver=/hojas/nueva')
+  render(<SignInScreen />)
+
+  const back = await screen.findByRole('link', { name: 'Crear la hoja' })
+  expect(back).toHaveAttribute('href', '/hojas/nueva')
+})
+
+it('goes back to creating the gig sheet without the mark that says the person identified themselves', async () => {
+  navigation.searchParams = new URLSearchParams(
+    'volver=/hojas/nueva?identificado=1',
+  )
+  render(<SignInScreen />)
+
+  const back = await screen.findByRole('link', { name: 'Crear la hoja' })
+  expect(back).toHaveAttribute('href', '/hojas/nueva')
+})
+
+it.each([null, 'volver=/otra/pantalla', 'volver=/hojas/nueva/otra'])(
+  'has no link back in the email step when it does not know what was being done: %s',
   async (query) => {
     navigation.searchParams = new URLSearchParams(query ?? '')
     render(<SignInScreen />)

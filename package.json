@@ -20,7 +20,8 @@
     "contract:api": "cd apps/api && uv run python -m tools.contract && pnpm --filter web types:api",
     "agents:launch": "node scripts/agents/launch.ts",
     "agents:resume": "node scripts/agents/resume.ts",
-    "agents:summary": "node scripts/agents/summary.ts"
+    "agents:guides": "node scripts/agents/guides.ts",
+    "agents:summary":"node scripts/agents/summary.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

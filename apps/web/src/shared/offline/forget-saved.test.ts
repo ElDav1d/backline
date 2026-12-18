@@ -11,10 +11,12 @@ it('deletes every saved page and the saved data', async () => {
     },
   })
   localStorage.setItem('REACT_QUERY_OFFLINE_CACHE', '{"data":1}')
+  localStorage.setItem('gig-sheet-draft', '{"venue":"Venue A"}')
 
   await forgetWhatWasSaved()
 
   expect(deleted).toEqual(['pages', 'files'])
   expect(localStorage.getItem('REACT_QUERY_OFFLINE_CACHE')).toBeNull()
+  expect(localStorage.getItem('gig-sheet-draft')).toBeNull()
   vi.unstubAllGlobals()
 })

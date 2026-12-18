@@ -4,7 +4,12 @@
   "type": "module",
   "exports": {
     "./tokens.css": "./src/tokens/tokens.css",
-    "./fonts.css": "./src/fonts/fonts.css"
+    "./fonts.css": "./src/fonts/fonts.css",
+    "./button": "./src/button/Button.tsx",
+    "./text-field": "./src/text-field/TextField.tsx",
+    "./notice": "./src/notice/Notice.tsx",
+    "./page-bar": "./src/page-bar/PageBar.tsx",
+    "./page-header": "./src/page-header/PageHeader.tsx"
   },
   "scripts": {
     "build:tokens": "node src/tokens/write-css.ts",
@@ -26,6 +31,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.16.0",
     "jsdom": "31.0.1",
     "playwright": "1.65.2",

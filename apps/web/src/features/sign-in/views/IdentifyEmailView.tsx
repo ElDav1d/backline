@@ -1,14 +1,17 @@
 import type { Ref } from 'react'
-import { Button } from '../ui/Button'
+import { Button } from 'ui/button'
 import { ClockPictogram } from '../ui/ClockPictogram'
-import { Notice } from '../ui/Notice'
-import { PageBarBottom, PageBarTop } from '../ui/PageBar'
-import { PageHeader } from '../ui/PageHeader'
-import { TextField } from '../ui/TextField'
+import { Notice } from 'ui/notice'
+import { PageBarBottom, PageBarTop } from 'ui/page-bar'
+import { PageHeader } from 'ui/page-header'
+import { TextField } from 'ui/text-field'
 import { texts } from '@/shared/texts/es'
 import './sign-in-page.css'
 
 interface IdentifyEmailViewProps {
+  // Where the person was, when they come from a task that needs them to be
+  // identified.
+  back: { href: string; name: string } | null
   email: string
   onEmailChange: (email: string) => void
   onSend: () => void
@@ -23,6 +26,7 @@ interface IdentifyEmailViewProps {
 }
 
 export function IdentifyEmailView({
+  back,
   email,
   onEmailChange,
   onSend,
@@ -37,7 +41,11 @@ export function IdentifyEmailView({
   return (
     <div className="sign-in-screen">
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={texts.signIn.title} titleRef={titleRef} />
+      <PageBarTop
+        title={texts.signIn.title}
+        titleRef={titleRef}
+        back={back ?? undefined}
+      />
       <form
         noValidate
         onSubmit={(event) => {

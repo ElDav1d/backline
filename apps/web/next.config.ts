@@ -12,13 +12,25 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: false },
   // The address of the sign-in screen carries where to return and, in the
   // email's link, a secret: it travels to no other site, and no other site
-  // frames the screen.
+  // frames the screen. The address of a gig sheet is its link, a secret too,
+  // and the search engines leave the sheet out.
   headers() {
     return Promise.resolve([
       {
         source: '/sign-in',
         headers: [
           { key: 'Referrer-Policy', value: 'no-referrer' },
+          {
+            key: 'Content-Security-Policy',
+            value: "frame-ancestors 'none'",
+          },
+        ],
+      },
+      {
+        source: '/hojas/:link',
+        headers: [
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
           {
             key: 'Content-Security-Policy',
             value: "frame-ancestors 'none'",

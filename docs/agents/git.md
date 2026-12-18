@@ -32,7 +32,7 @@ Los hooks y la CI impiden todo esto. Si uno te frena, no busques otro camino: es
 - **La descripción enlaza el ticket** con `Closes #<número>`, o con `Part of #<número>` si no lo termina. La CI lee ese enlace para saber qué tipo de PR es: sin él, una PR que toca una ruta protegida falla.
 - **Dice qué se ha comprobado y cómo,** criterio a criterio del ticket. Si algo no se ha podido comprobar, lo dice.
 - **Copia cada criterio del ticket tal cual,** en una línea `- [x]` si la PR lo cumple y `- [ ]` si no. Vale igual con `Closes #<número>` que con `Part of #<número>`. Al fusionarse la PR, la CI marca en el ticket los criterios que coinciden letra por letra, y señala en un comentario de la PR los que no coinciden.
-- **En una PR de interfaz,** enseña la captura de cada historia junto a la de la foto del contrato.
+- **En una PR de interfaz,** las capturas de cada historia junto a las de la foto del contrato las saca la CI y las deja en un comentario de la PR. La PR no tiene que adjuntarlas.
 - **No da nada por hecho con la CI en rojo.**
 
 ## Cuando el ticket no se puede terminar

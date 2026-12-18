@@ -3,12 +3,7 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
 import { sessionState } from '../../../.claude/hooks/lib/input.ts'
-import {
-  READY,
-  repository,
-  type Repository,
-  type Session,
-} from './helpers.ts'
+import { READY, repository, type Repository, type Session } from './helpers.ts'
 
 const { maxSessions } = JSON.parse(
   readFileSync(join(import.meta.dirname, '../config.json'), 'utf8'),
@@ -101,6 +96,12 @@ describe('resuming an agent with the review of its PR', () => {
     assert.equal(session?.env.PATH?.split(':')[0], dirname(process.execPath))
     assert.equal(session?.env.BACKLINE_BACKGROUND, '1')
     assert.equal(option(session, '--permission-mode'), 'bypassPermissions')
+    assert.equal(option(session, '--setting-sources'), 'project')
+    assert.equal(session?.args.includes('--strict-mcp-config'), true)
+    assert.match(
+      option(session, '--mcp-config') ?? '',
+      /scripts\/agents\/mcp\.json$/,
+    )
   })
 
   it('grants the guard configuration only to an environment or skeleton ticket', () => {

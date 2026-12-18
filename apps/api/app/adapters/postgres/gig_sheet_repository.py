@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, time
 from typing import Any
 
 from psycopg import Connection
@@ -6,20 +6,48 @@ from psycopg.rows import class_row
 
 from app.domain.gig_sheet import Band, BandDecision, GigSheet, Piece, Provider
 
-GIG_SHEET = "id, link, organizer, gig_date"
-PIECE = "id, name, provided_by, band_id"
+GIG_SHEET = (
+    "id, link, organizer, gig_date, venue, address, contact_name, contact_phone,"
+    " soundcheck_time, gig_time, end_time"
+)
+PIECE = "id, name, provided_by, band_id, specs"
 
 
 class PostgresGigSheetRepository:
     def __init__(self, connection: Connection[Any]) -> None:
         self._connection = connection
 
-    def add(self, *, link: str, organizer: str, gig_date: date) -> GigSheet:
+    def add(
+        self,
+        *,
+        link: str,
+        organizer: str,
+        gig_date: date,
+        venue: str | None = None,
+        address: str | None = None,
+        contact_name: str | None = None,
+        contact_phone: str | None = None,
+        soundcheck_time: time | None = None,
+        gig_time: time | None = None,
+        end_time: time | None = None,
+    ) -> GigSheet:
         with self._connection.cursor(row_factory=class_row(GigSheet)) as cursor:
             added = cursor.execute(
-                "insert into gig_sheet (link, organizer, gig_date)"
-                f" values (%s, %s, %s) returning {GIG_SHEET}",
-                (link, organizer, gig_date),
+                f"insert into gig_sheet ({GIG_SHEET.removeprefix('id, ')})"
+                " values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+                f" returning {GIG_SHEET}",
+                (
+                    link,
+                    organizer,
+                    gig_date,
+                    venue,
+                    address,
+                    contact_name,
+                    contact_phone,
+                    soundcheck_time,
+                    gig_time,
+                    end_time,
+                ),
             ).fetchone()
         assert added is not None
         return added
@@ -61,12 +89,12 @@ class PostgresGigSheetRepository:
                 (gig_sheet_id,),
             ).fetchall()
 
-    def add_piece(self, gig_sheet_id: int, name: str) -> Piece:
+    def add_piece(self, gig_sheet_id: int, name: str, specs: str | None) -> Piece:
         with self._connection.cursor(row_factory=class_row(Piece)) as cursor:
             added = cursor.execute(
-                "insert into piece (gig_sheet_id, name) values (%s, %s)"
+                "insert into piece (gig_sheet_id, name, specs) values (%s, %s, %s)"
                 f" returning {PIECE}",
-                (gig_sheet_id, name),
+                (gig_sheet_id, name, specs),
             ).fetchone()
         assert added is not None
         return added

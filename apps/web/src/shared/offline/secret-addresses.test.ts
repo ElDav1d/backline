@@ -18,3 +18,11 @@ it('does not save any address with a code in it', () => {
 it('saves an ordinary address', () => {
   expect(carriesASecret(new URL('https://x.test/ejemplo'))).toBe(false)
 })
+
+it('does not save the page of a gig sheet, whose address is its link', () => {
+  expect(carriesASecret(new URL('https://x.test/hojas/Zm9vYmFy'))).toBe(true)
+})
+
+it('saves the page to create a gig sheet, which has no secret', () => {
+  expect(carriesASecret(new URL('https://x.test/hojas/nueva'))).toBe(false)
+})

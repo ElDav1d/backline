@@ -1,15 +1,14 @@
 import { useId, type Ref } from 'react'
-import './TextField.css'
+import './DateTime.css'
 
-interface TextFieldProps {
+interface DateTimeProps {
+  kind: 'date' | 'time'
   label: string
-  variant?: 'text' | 'code'
+  // The day as `2030-02-01` and the time as `21:30`, which is what the fields
+  // of the system give and take.
   value: string
   onChange: (value: string) => void
   error?: string
-  placeholder?: string
-  type?: 'email'
-  autoComplete?: string
   ref?: Ref<HTMLInputElement>
 }
 
@@ -18,7 +17,7 @@ interface TextFieldProps {
 function Cross() {
   return (
     <svg
-      className="text-field__pictogram"
+      className="date-time__pictogram"
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -32,34 +31,27 @@ function Cross() {
   )
 }
 
-export function TextField({
+export function DateTime({
+  kind,
   label,
-  variant = 'text',
   value,
   onChange,
   error,
-  placeholder,
-  type,
-  autoComplete,
   ref,
-}: TextFieldProps) {
+}: DateTimeProps) {
   const id = useId()
   const messageId = `${id}-message`
-  const isCode = variant === 'code'
 
   return (
-    <div className={`text-field text-field--${variant}`}>
-      <label htmlFor={id} className="text-field__label">
+    <div className={`date-time date-time--${kind}`}>
+      <label htmlFor={id} className="date-time__label">
         {label}
       </label>
       <input
         ref={ref}
         id={id}
-        className="text-field__box"
-        type={isCode ? 'text' : (type ?? 'text')}
-        inputMode={isCode ? 'numeric' : undefined}
-        autoComplete={isCode ? 'one-time-code' : autoComplete}
-        placeholder={placeholder}
+        className="date-time__box"
+        type={kind}
         value={value}
         onChange={(event) => {
           onChange(event.target.value)
@@ -68,7 +60,7 @@ export function TextField({
         aria-describedby={error ? messageId : undefined}
       />
       {error ? (
-        <p id={messageId} className="text-field__message">
+        <p id={messageId} className="date-time__message">
           <Cross />
           <span>{error}</span>
         </p>

@@ -46,6 +46,45 @@ describe('launching an agent on a ticket', () => {
     assert.equal(session?.env.BACKLINE_BACKGROUND, '1')
   })
 
+  it('tells the agent to open with Read the guides of the parts its ticket cites', () => {
+    const repo = repository()
+    repo.ticket(7, {
+      ...READY,
+      body: `## Qué leer antes\n\n- \`docs/agents/testing.md\`\n\n${READY.body}- Toca \`apps/web/src/App.tsx\` y \`apps/api/app/main.py\`\n`,
+    })
+
+    repo.launch('7')
+
+    repo.finished(7)
+    const [session] = repo.sessions()
+    const task = option(session, '-p') ?? ''
+    assert.match(task, /abre con Read `docs\/agents\/web.md`, `docs\/agents\/server.md`/)
+    assert.doesNotMatch(task, /abre con Read[^\n]*guards.md/)
+  })
+
+  it('does not send the agent to guides of parts that only shared files belong to', () => {
+    const repo = repository()
+    repo.ticket(7, {
+      ...READY,
+      body: `${READY.body}- Toca \`package.json\`, \`GLOSSARY.md\` y \`docs/agents/web.md\`\n`,
+    })
+
+    repo.launch('7')
+
+    repo.finished(7)
+    assert.doesNotMatch(option(repo.sessions()[0], '-p') ?? '', /abre con Read/)
+  })
+
+  it('adds no reading order when the ticket cites no part', () => {
+    const repo = repository()
+    repo.ticket(7, READY)
+
+    repo.launch('7')
+
+    repo.finished(7)
+    assert.doesNotMatch(option(repo.sessions()[0], '-p') ?? '', /abre con Read/)
+  })
+
   it('starts the session with Node 24 first in the PATH', () => {
     const repo = repository()
     repo.ticket(7, READY)
@@ -55,6 +94,52 @@ describe('launching an agent on a ticket', () => {
     repo.finished(7)
     const [session] = repo.sessions()
     assert.equal(session?.env.PATH?.split(':')[0], dirname(process.execPath))
+  })
+
+  it('starts the session with the project configuration and only the MCP servers of the repository', () => {
+    const repo = repository()
+    repo.ticket(7, READY)
+
+    repo.launch('7')
+
+    repo.finished(7)
+    const [session] = repo.sessions()
+    assert.equal(option(session, '--setting-sources'), 'project')
+    assert.equal(session?.args.includes('--strict-mcp-config'), true)
+    const servers = JSON.parse(
+      readFileSync(option(session, '--mcp-config') ?? '', 'utf8'),
+    ) as { mcpServers: Record<string, unknown> }
+    assert.deepEqual(Object.keys(servers.mcpServers), [
+      'chrome-devtools',
+      'penpot',
+    ])
+  })
+
+  it('warns, and still launches, when the ticket sends the agent to read the plan', () => {
+    const repo = repository()
+    repo.ticket(7, {
+      ...READY,
+      body: `## Qué leer antes\n\n- \`docs/discovery/05-plan.md\`, «Los tres anchos»\n\n${READY.body}`,
+    })
+
+    const result = repo.launch('7')
+
+    assert.equal(result.status, 0, result.output)
+    assert.match(result.output, /Aviso: «Qué leer antes» del #7 cita/)
+    repo.finished(7)
+  })
+
+  it('does not warn when the plan is cited outside what to read', () => {
+    const repo = repository()
+    repo.ticket(7, {
+      ...READY,
+      body: `## Qué leer antes\n\n- \`docs/agents/web.md\`\n\n${READY.body}- Pregunta 170, en \`docs/discovery/05-plan.md\`\n`,
+    })
+
+    const result = repo.launch('7')
+
+    assert.doesNotMatch(result.output, /Aviso/)
+    repo.finished(7)
   })
 
   it('names the branch after the ticket when it gets no summary', () => {

@@ -232,6 +232,114 @@
         "title": "GigSheetCopy",
         "type": "object"
       },
+      "GigSheetCreation": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "bands": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Bands",
+            "type": "array"
+          },
+          "contact_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
+          },
+          "contact_phone": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Phone"
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time"
+          },
+          "gig_date": {
+            "format": "date",
+            "title": "Gig Date",
+            "type": "string"
+          },
+          "gig_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gig Time"
+          },
+          "soundcheck_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soundcheck Time"
+          },
+          "venue": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Venue",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gig_date",
+          "venue",
+          "bands"
+        ],
+        "title": "GigSheetCreation",
+        "type": "object"
+      },
       "GigSheetEdit": {
         "properties": {
           "gig_date": {
@@ -255,6 +363,17 @@
             "title": "Actions",
             "type": "array"
           },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
           "bands": {
             "items": {
               "$ref": "#/components/schemas/BandResponse"
@@ -262,10 +381,56 @@
             "title": "Bands",
             "type": "array"
           },
+          "contact_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
+          },
+          "contact_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Phone"
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time"
+          },
           "gig_date": {
             "format": "date",
             "title": "Gig Date",
             "type": "string"
+          },
+          "gig_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gig Time"
           },
           "link": {
             "title": "Link",
@@ -277,11 +442,41 @@
             },
             "title": "Pieces",
             "type": "array"
+          },
+          "soundcheck_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soundcheck Time"
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue"
           }
         },
         "required": [
           "link",
           "gig_date",
+          "venue",
+          "address",
+          "contact_name",
+          "contact_phone",
+          "soundcheck_time",
+          "gig_time",
+          "end_time",
           "bands",
           "pieces",
           "actions"
@@ -357,6 +552,19 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "specs": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specs"
           }
         },
         "required": [
@@ -402,6 +610,17 @@
                 "type": "null"
               }
             ]
+          },
+          "specs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specs"
           }
         },
         "required": [
@@ -409,6 +628,7 @@
           "name",
           "provided_by",
           "band",
+          "specs",
           "decisions"
         ],
         "title": "PieceResponse",
@@ -1073,6 +1293,57 @@
         "summary": "Set Final Times",
         "tags": [
           "deal"
+        ]
+      }
+    },
+    "/gig-sheets": {
+      "post": {
+        "operationId": "create_gig_sheet",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GigSheetCreation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GigSheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Create Gig Sheet",
+        "tags": [
+          "gig_sheet"
         ]
       }
     },

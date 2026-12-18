@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { dirname, join } from 'node:path'
+import type { Block } from './blocks.ts'
 import type { Outcome } from './review.ts'
 
 export interface Run {
@@ -34,19 +35,18 @@ export interface Run {
   // How many times a hook stopped the session: refused a tool, or did not
   // let it stop.
   hookBlocks?: number | null
+  // Each of those times: the hook, the step and what it refused. Records
+  // written before it have none.
+  blocks?: Block[]
   // Whether the CI of the PR passed as the agent left it, at the launch or at
   // the end of a round. Null without a PR.
   ciGreenFirstTime?: boolean | null
   // Whether the ticket went back to David with `agent-stuck`.
   returned?: boolean
   // How many findings of each severity the external review of the launch
-  // found, or why it found none: it gave no report, or the PR's number could
-  // not be read. Missing when there was no review.
+  // found, or why it found none: it did not come in time, or the PR's number
+  // could not be read. Missing when there was no review.
   review?: Outcome
-  // The comment of the review, when GitHub did not take it.
-  reviewReport?: string
-  // While the external review lasts, the run holds a place under the limit.
-  reviewing?: boolean
 }
 
 // The main working copy, seen from any of its worktrees.
@@ -106,12 +106,12 @@ function isAlive(pid: number): boolean {
   }
 }
 
-// A run is going on while it has no end, or its review lasts, and its
-// process lives.
+// A run is going on while it has no end and its process lives. Waiting for
+// the review of its PR, made in the cloud, holds no place.
 export function runningRuns(root: string): Run[] {
   return allRuns(root).filter(
     (run) =>
-      (!run.endedAt || run.reviewing) &&
+      !run.endedAt &&
       run.pid !== undefined &&
       isAlive(run.pid),
   )

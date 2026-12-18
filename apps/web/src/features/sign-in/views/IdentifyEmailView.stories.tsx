@@ -6,6 +6,7 @@ import { IdentifyEmailView } from './IdentifyEmailView'
 const meta = {
   component: IdentifyEmailView,
   args: {
+    back: null,
     email: '',
     onEmailChange: fn(),
     onSend: fn(),

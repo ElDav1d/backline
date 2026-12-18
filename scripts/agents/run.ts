@@ -2,18 +2,20 @@
 // starts it detached, in the worktree and with the session's environment, with
 // the file of the run and the prompt. A round of review resumes the session
 // the record names.
-// A launch that leaves its PR green gets an external review before the PR
-// reaches David, and, when the review finds something to fix, one round to
-// fix it. The card goes to En revisión when the PR is ready for David.
+// A launch that leaves its PR green waits for the external review the cloud
+// makes before the PR reaches David, and, when the review finds something to
+// fix, resumes its agent for one round to fix it. The card goes to En revisión
+// when the PR is ready for David.
 
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { BOARD, moveCard } from '../../.claude/hooks/lib/board.ts'
-import { comment, count, review, toFix, type Outcome } from './lib/review.ts'
+import { blocksOf, type Block } from './lib/blocks.ts'
+import { marked, toFix, type Outcome } from './lib/review.ts'
 import { allRuns, mainRoot, readRun, writeRun, type Run } from './lib/runs.ts'
-import { config, hasRoom } from './lib/session.ts'
+import { config } from './lib/session.ts'
 import { sleep } from './lib/sleep.ts'
 
 // What `claude -p --output-format json` answers, as far as the record needs it.
@@ -21,12 +23,6 @@ interface Result {
   session_id?: string
   duration_ms?: number
   total_cost_usd?: number
-}
-
-// One line of a session's transcript, as far as hooks show in it.
-interface Entry {
-  attachment?: { type?: string }
-  permissionDecision?: { source?: string }
 }
 
 const STUCK_LABEL = 'agent-stuck'
@@ -42,7 +38,8 @@ function parse<T>(text: string): T | null {
 
 // A hook that refuses a tool leaves a decision of source `hook`; one that does
 // not let the session stop, or blocks after an edit, leaves a blocking error.
-function hookBlocks(sessionId: string): number | null {
+// `lib/blocks.ts` reads which hook, at which step and what it refused.
+function hookBlocks(sessionId: string): Block[] | null {
   const projects = join(
     process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude'),
     'projects',
@@ -52,14 +49,7 @@ function hookBlocks(sessionId: string): number | null {
     .map((entry) => join(projects, entry.name, `${sessionId}.jsonl`))
     .find((file) => existsSync(file))
   if (!transcript) return null
-  return readFileSync(transcript, 'utf8')
-    .split('\n')
-    .map((line) => parse<Entry>(line))
-    .filter(
-      (entry) =>
-        entry?.attachment?.type === 'hook_blocking_error' ||
-        entry?.permissionDecision?.source === 'hook',
-    ).length
+  return blocksOf(readFileSync(transcript, 'utf8'))
 }
 
 // Whether the checks of the branch's PR pass, waiting while they run: «no
@@ -103,59 +93,59 @@ function wentBackToDavid(cwd: string, ticket: number): boolean {
 }
 
 function pullRequestNumber(run: Run): number | null {
-  const view = spawnSync(
-    'gh',
-    ['pr', 'view', run.branch, '--json', 'number'],
-    { cwd: run.worktree, encoding: 'utf8' },
-  )
-  return parse<{ number: number }>(view.stdout ?? '')?.number ?? null
-}
-
-// Reviews the PR and leaves the report in it, also when it finds nothing.
-// Gives what it found and the id of the comment, or the comment itself when
-// GitHub did not take it.
-function externalReview(
-  run: Run,
-  file: string,
-): {
-  findings: Outcome
-  comment?: string
-  unposted?: string
-} {
-  const pr = pullRequestNumber(run)
-  if (pr === null) return { findings: 'no PR number' }
-  // The review holds a place under the limit while it lasts, and waits for
-  // one.
-  while (!hasRoom(mainRoot(run.worktree))) sleep(config().pollSeconds * 1000)
-  writeRun(file, { ...readRun(file), reviewing: true })
-  let report: ReturnType<typeof review>
-  try {
-    report = review(run, pr)
-  } finally {
-    writeRun(file, { ...readRun(file), reviewing: false })
-  }
-  // `gh pr comment` answers the address of the comment.
-  const body = comment(report)
-  const posted = spawnSync('gh', ['pr', 'comment', String(pr), '--body', body], {
+  const view = spawnSync('gh', ['pr', 'view', run.branch, '--json', 'number'], {
     cwd: run.worktree,
     encoding: 'utf8',
   })
-  process.stderr.write(posted.stderr ?? '')
-  const findings = report ? count(report) : 'no report'
-  if (posted.status !== 0) return { findings, unposted: body }
-  return {
-    findings,
-    comment: posted.stdout?.match(/#issuecomment-(\d+)/)?.[1],
-  }
+  return parse<{ number: number }>(view.stdout ?? '')?.number ?? null
 }
 
-// What `pnpm agents:resume` runs, told to follow the review's comment alone.
+// A review of the PR from David's account with the external review's mark:
+// anyone can review a PR of a public repository.
+interface Review {
+  id: number
+  body: string
+  user: { login: string } | null
+}
+
+// Waits for the external review, which the cloud makes when the PR is opened
+// (docs/agents/guards.md, «La revisión externa»). Gives what it
+// found and the id of the review: `no report` when it does not come in time.
+function cloudReview(run: Run): { findings: Outcome; review?: number } {
+  const pr = pullRequestNumber(run)
+  if (pr === null) return { findings: 'no PR number' }
+  const polls = Math.ceil(
+    (config().reviewWaitMinutes * 60) / config().pollSeconds,
+  )
+  for (let poll = 0; poll <= polls; poll++) {
+    const reviews =
+      parse<Review[]>(
+        spawnSync(
+          'gh',
+          [
+            'api',
+            `repos/${BOARD.owner}/${BOARD.repository}/pulls/${pr}/reviews?per_page=100`,
+          ],
+          { cwd: run.worktree, encoding: 'utf8' },
+        ).stdout ?? '',
+      ) ?? []
+    const found = reviews.find(
+      (review) => review.user?.login === BOARD.owner && marked(review.body),
+    )
+    const findings = found && marked(found.body)
+    if (found && findings) return { findings, review: found.id }
+    if (poll < polls) sleep(config().pollSeconds * 1000)
+  }
+  return { findings: 'no report' }
+}
+
+// What `pnpm agents:resume` runs, told to follow the external review alone.
 // Whether it resumed the agent.
-function resumeAgent(root: string, ticket: number, comment: string): boolean {
+function resumeAgent(root: string, ticket: number, review: number): boolean {
   return (
     spawnSync(
       process.execPath,
-      [join(import.meta.dirname, 'resume.ts'), String(ticket), comment],
+      [join(import.meta.dirname, 'resume.ts'), String(ticket), String(review)],
       { cwd: root, stdio: 'inherit' },
     ).status === 0
   )
@@ -188,7 +178,7 @@ const resumed = run.round ? (run.sessionId ?? null) : null
 const spentBefore = allRuns(mainRoot(run.worktree))
   .filter((earlier) => resumed && earlier.sessionId === resumed)
   .reduce((sum, earlier) => sum + (earlier.costUsd ?? 0), 0)
-const blocksBefore = resumed ? (hookBlocks(resumed) ?? 0) : 0
+const blocksBefore = resumed ? (hookBlocks(resumed)?.length ?? 0) : 0
 
 const session = spawnSync(
   'claude',
@@ -204,6 +194,13 @@ const session = spawnSync(
     'json',
     '--permission-mode',
     'bypassPermissions',
+    // Only the project's configuration and the one MCP server the agents use,
+    // not David's own: they doubled the context before the first turn.
+    '--setting-sources',
+    'project',
+    '--strict-mcp-config',
+    '--mcp-config',
+    join(import.meta.dirname, 'mcp.json'),
   ],
   { cwd: run.worktree, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
 )
@@ -223,7 +220,8 @@ writeRun(file, {
     result?.total_cost_usd === undefined
       ? null
       : result.total_cost_usd - spentBefore,
-  hookBlocks: blocks === null ? null : blocks - blocksBefore,
+  hookBlocks: blocks === null ? null : blocks.length - blocksBefore,
+  ...(blocks && { blocks: blocks.slice(blocksBefore) }),
 })
 
 // The board's own flow puts the card in En revisión as soon as the PR links
@@ -234,14 +232,13 @@ const card = String(run.ticket)
 if (launch && !returned) moveCard(run.worktree, card, BOARD.inProgress)
 const ci = ciPassed(run.worktree, run.branch)
 const reviewed =
-  launch && ci === true && !returned ? externalReview(run, file) : undefined
+  launch && ci === true && !returned ? cloudReview(run) : undefined
 const findings = reviewed?.findings
 writeRun(file, {
   ...readRun(file),
   ciGreenFirstTime: typeof ci === 'boolean' ? ci : null,
   returned,
   ...(findings !== undefined && { review: findings }),
-  ...(reviewed?.unposted && { reviewReport: reviewed.unposted }),
 })
 
 // A PR whose CI cannot be known goes to David, saying so, so that it does not
@@ -262,12 +259,12 @@ if (!returned && ci === 'unknown') {
 }
 
 // A launch in red goes to David as it is, without a review, and so does one
-// whose agent cannot be resumed, or whose report is only in the record. A round only when it ends green: there is no
-// second review.
+// whose review does not come in time or whose agent cannot be resumed. A round
+// only when it ends green: there is no second review.
 if (!returned && typeof ci === 'boolean') {
   const resumed =
     toFix(findings) &&
-    !!reviewed?.comment &&
-    resumeAgent(mainRoot(run.worktree), run.ticket, reviewed.comment)
+    !!reviewed?.review &&
+    resumeAgent(mainRoot(run.worktree), run.ticket, reviewed.review)
   if (!resumed && (ci || launch)) moveCard(run.worktree, card, BOARD.inReview)
 }

@@ -1,0 +1,63 @@
+.date-time {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-field-gap);
+}
+
+.date-time__label,
+.date-time__box,
+.date-time__message {
+  color: var(--color-ink);
+  font-family: var(--font-family-work);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-leading-body);
+  word-spacing: var(--font-word-spacing-regular);
+}
+
+.date-time__box {
+  box-sizing: border-box;
+  min-height: var(--size-control);
+  padding: var(--space-control-block) var(--space-field-inline);
+  border: var(--border-control) solid var(--color-ink);
+  border-radius: var(--radius-control);
+  background: none;
+}
+
+.date-time__box:focus-visible {
+  outline: var(--border-focus) solid var(--color-ink);
+  outline-offset: var(--space-control-inset);
+}
+
+.date-time__box[aria-invalid='true'] {
+  border-color: var(--color-tension);
+}
+
+.date-time__message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-field-pictogram);
+  margin: 0;
+}
+
+.date-time__pictogram {
+  flex: none;
+  width: var(--size-pictogram);
+  /* As tall as a line of the message: the drawing is centred on it. */
+  height: calc(var(--font-size-body) * var(--font-leading-body));
+  color: var(--color-tension);
+}
+
+/* The box measures what its format: the photo gives 200px to the day and 142px
+   to the time, and there is no token for either. */
+.date-time--date .date-time__box {
+  /* stylelint-disable-next-line unit-disallowed-list -- the photo gives the day 200px and there is no token for it */
+  inline-size: 200px;
+  max-inline-size: 100%;
+}
+
+.date-time--time .date-time__box {
+  /* stylelint-disable-next-line unit-disallowed-list -- the photo gives the time 142px and there is no token for it */
+  inline-size: 142px;
+  max-inline-size: 100%;
+}

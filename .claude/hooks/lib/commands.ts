@@ -52,12 +52,12 @@ export function refusal(
   folders: Folders,
   startsIn: string | null = null,
 ): Refusal {
-  for (const { words, earlier } of parseCommands(commandLine)) {
+  for (const { words, patterns, earlier } of parseCommands(commandLine)) {
     const directory = folderAfter(earlier, startsIn, folders)
     const reason =
       sessionVariableRefusal(words) ??
       hooksPathRefusal(words) ??
-      secretRefusal(words) ??
+      secretRefusal(patterns) ??
       nestedRefusal(words, folders, directory) ??
       gitRefusal(words, folders, directory) ??
       ghRefusal(words)
@@ -120,10 +120,76 @@ function hooksPathRefusal(words: Command): Refusal {
     : null
 }
 
-function secretRefusal(words: Command): Refusal {
-  return words.some((word) => word.split(/[=:,]/).some(isSecretPath))
+// A path may follow an `=`, a `:`, a `,`, an `@`, as in `curl -d @.env`,
+// which sends the file, or a `<` or a `>` glued to it, as in `cat <.env` or
+// `echo x >.env`, and a `;` may
+// follow it, as in
+// `curl -F 'file=@.env;type=text/plain'`. A wildcard that may reach a secret,
+// such as `.env*` or `.en?`, counts as the secret.
+function secretRefusal(patterns: string[]): Refusal {
+  const reachesSecret = (piece: string): boolean => {
+    const name = basename(piece)
+    return isSecretPath(name.replace(/\\(.)/g, '$1')) || wildcardReachesSecret(name)
+  }
+  return patterns.some((pattern) => pattern.split(/[=:,@;<>]/).some(reachesSecret))
     ? 'Un agente no lee ni escribe secretos: ese fichero `.env` no se toca.'
     : null
+}
+
+// One part of a file name pattern: a `*`, or what one letter may be.
+type Part = 'any' | ((letter: string) => boolean)
+
+function partsOf(pattern: string): { parts: Part[]; wildcard: boolean } {
+  const parts: Part[] = []
+  let wildcard = false
+  for (let i = 0; i < pattern.length; i++) {
+    const char = pattern.charAt(i)
+    const close = pattern.indexOf(']', i + 2)
+    if (char === '\\') {
+      const escaped = pattern.charAt(++i)
+      parts.push((letter) => letter === escaped)
+    } else if (char === '*' || char === '?' || (char === '[' && close !== -1)) {
+      wildcard = true
+      if (char === '*') parts.push('any')
+      else if (char === '?') parts.push(() => true)
+      else {
+        parts.push(inSet(pattern.slice(i + 1, close)))
+        i = close
+      }
+    } else parts.push((letter) => letter === char)
+  }
+  return { parts, wildcard }
+}
+
+// What a `[…]` matches. One the hook cannot read matches every letter.
+function inSet(set: string): (letter: string) => boolean {
+  try {
+    const expression = new RegExp(
+      `[${set.replace(/^[!^]/, '^').replace(/^(\^?)\]/, '$1\\]')}]`,
+    )
+    return (letter) => expression.test(letter)
+  } catch {
+    return () => true
+  }
+}
+
+// Whether a file name pattern with a wildcard may match `.env` or `.env.<…>`.
+// The shell only matches a leading dot that the pattern writes as it is.
+function wildcardReachesSecret(pattern: string): boolean {
+  const { parts, wildcard } = partsOf(pattern)
+  if (!wildcard || !pattern.startsWith('.')) return false
+  const prefix = '.env.'
+  // Whether the parts from `part` on may match the rest of a secret name once
+  // `letter` letters of `.env.` are matched.
+  const matches = (part: number, letter: number): boolean => {
+    if (letter === prefix.length) return part < parts.length
+    const next = parts[part]
+    if (next === undefined) return letter === prefix.length - 1
+    if (next === 'any')
+      return matches(part + 1, letter) || matches(part, letter + 1)
+    return next(prefix.charAt(letter)) && matches(part + 1, letter + 1)
+  }
+  return matches(0, 0)
 }
 
 function nestedRefusal(
