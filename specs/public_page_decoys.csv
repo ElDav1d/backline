@@ -1,0 +1,24 @@
+table,column,content,decoy,why
+gig_sheet,link,private,enlace-senuelo-de-la-hoja,"Es la llave de la hoja, que lleva nombres y un contacto: quien lo tiene entra sin identificarse"
+gig_sheet,organizer,private,organiza.senuelo@example.test,El correo de quien organiza
+gig_sheet,venue,public,,La sala sale en la página del «se busca»: es un negocio y no una persona
+gig_sheet,city,public,,La ciudad sale en la página del «se busca»: quien alquila decide si le cae en su zona
+gig_sheet,address,private,"Calle del Señuelo, 13",La dirección se da en el trato a quien alquila. En la página bastan la sala y la ciudad
+gig_sheet,contact_name,private,Celedonia Señuelo,El nombre de una persona: a quién llamar en la sala
+gig_sheet,contact_phone,private,600 55 01 01,El teléfono de una persona
+band,name,private,Los Señuelos del Cartel,"Las bandas del cartel se quedan en la hoja: una banda pequeña identifica a sus personas"
+piece,name,public,,"La pieza que se busca sale en su página. No es un dato de una persona: que no salgan las demás piezas de la hoja lo impide la lista de campos"
+piece,specs,public,,"Las especificaciones de la pieza que se busca salen en su página: sin ellas no se sabe si la de quien lee vale"
+piece,provided_by,closed_list,,"Solo dice si la pone una banda o la sala"
+band_decision,decision,closed_list,,"Solo dice «nos vale» o «traemos lo nuestro»"
+band_decision,declared_by,private,nosvale.senuelo@example.test,El correo de quien lo dijo por su banda
+wanted,name,public,,La pieza que se busca: es lo primero que enseña su página
+reply,email,private,responde.senuelo@example.test,"El correo de quien responde: no se le enseña a nadie, tampoco a quien organiza"
+deal,organizer_outcome,closed_list,,Solo dice si cumplió o falló
+deal,supplier_outcome,closed_list,,Solo dice si cumplió o falló
+sign_in_code,email,private,codigo.senuelo@example.test,El correo de quien pide entrar
+sign_in_code,origin,private,203.0.113.77,Desde dónde se pidió el código: lleva a una persona
+sign_in_code,code_digest,private,resumen-senuelo-del-codigo,"Un secreto: con él se comprueba el código de entrada"
+sign_in_code,link_digest,private,resumen-senuelo-del-enlace,"Un secreto: con él se comprueba el enlace de entrada"
+session,token_digest,private,resumen-senuelo-de-la-sesion,"Un secreto: con él se comprueba la sesión"
+session,email,private,sesion.senuelo@example.test,El correo de quien tiene la sesión abierta

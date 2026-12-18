@@ -8,6 +8,7 @@ Antes de aprobar una especificación, David añade un caso que no estaba o cambi
 
 | Fecha | Especificación | Qué regla cambió | Qué prueba se puso en rojo |
 |---|---|---|---|
+| 18 de diciembre de 2026 | Lo que enseña la página pública | En `specs/public_page_decoys.csv`, el correo de quien responde, `reply.email`, pasó de `private` a `closed_list`, sin señuelo | `test_every_closed_list_is_one_in_the_database`: la base de datos no limita esa columna a unos valores fijos |
 
 ## Las defensas sin agente
 

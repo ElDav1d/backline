@@ -1,0 +1,12 @@
+state,field,why
+open,id,"El número del «se busca», que ya va en la dirección de su página"
+open,piece,La pieza: quien lee se pregunta primero «¿tengo yo eso?»
+open,specs,Sin las especificaciones no se sabe si la pieza de quien lee vale
+open,gig_date,"El día: sin él, quien alquila no sabe si puede"
+open,venue,La sala: adónde habría que llevar la pieza. Es un negocio y no una persona
+open,city,La ciudad: quien alquila decide si le cae en su zona
+open,deadline,Hasta cuándo se puede responder
+open,actions,"Qué puede hacer quien lee, como en toda respuesta. A quien no organiza le dice siempre lo mismo, responder: no revela si hay respuestas"
+closed-deal,code,"Cerrado, deja de ser público: solo dice que ya hay trato (pregunta 151 del plan)"
+closed-expired,code,"Cerrado, deja de ser público: solo dice que se acabó el plazo (pregunta 151 del plan)"
+closed-withdrawn,code,"Cerrado, deja de ser público: solo dice que ya no se busca la pieza (pregunta 151 del plan)"
