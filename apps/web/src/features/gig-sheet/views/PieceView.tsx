@@ -19,6 +19,8 @@ interface PieceViewProps {
   who: string
   whoOptions: { value: string; label: string }[]
   back: { href: string; name: string; onGo: () => void }
+  // A piece the sheet has cannot be shown until the sheet is read.
+  unavailable: 'loading' | 'failed' | null
   nameMissing: boolean
   waiting: boolean
   failed: boolean
@@ -39,6 +41,7 @@ export function PieceView({
   who,
   whoOptions,
   back,
+  unavailable,
   nameMissing,
   waiting,
   failed,
@@ -55,55 +58,65 @@ export function PieceView({
     <div className="gig-sheet-screen">
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={title} titleRef={titleRef} back={back} />
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          onSave()
-        }}
-      >
-        <div className="gig-sheet-body">
-          <div className="gig-sheet-notice" ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">{failed ? t.failed : undefined}</Notice>
+      {unavailable === null ? (
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            onSave()
+          }}
+        >
+          <div className="gig-sheet-body">
+            <div className="gig-sheet-notice" ref={failedRef} tabIndex={-1}>
+              <Notice kind="error">{failed ? t.failed : undefined}</Notice>
+            </div>
+            {isNew ? (
+              <>
+                <TextField
+                  label={t.name}
+                  placeholder={t.nameExample}
+                  value={name}
+                  onChange={onNameChange}
+                  error={nameMissing ? t.nameError : undefined}
+                  ref={nameRef}
+                />
+                <TextField
+                  label={t.specs}
+                  placeholder={t.specsExample}
+                  value={specs}
+                  onChange={onSpecsChange}
+                />
+              </>
+            ) : specs === '' ? null : (
+              <p className="gig-sheet-text">{specs}</p>
+            )}
+            <Select
+              label={t.who}
+              value={who}
+              onChange={onWhoChange}
+              options={whoOptions}
+            />
           </div>
-          {isNew ? (
-            <>
-              <TextField
-                label={t.name}
-                placeholder={t.nameExample}
-                value={name}
-                onChange={onNameChange}
-                error={nameMissing ? t.nameError : undefined}
-                ref={nameRef}
-              />
-              <TextField
-                label={t.specs}
-                placeholder={t.specsExample}
-                value={specs}
-                onChange={onSpecsChange}
-              />
-            </>
-          ) : specs === '' ? null : (
-            <p className="gig-sheet-text">{specs}</p>
+          <PageBarBottom>
+            <Button
+              variant="primary"
+              type="submit"
+              waiting={waiting}
+              waitingLabel={t.saving}
+            >
+              {t.save}
+            </Button>
+          </PageBarBottom>
+        </form>
+      ) : (
+        <div className="gig-sheet-body">
+          {unavailable === 'loading' ? (
+            <p className="gig-sheet-text">{texts.gigSheet.open.loading}</p>
+          ) : (
+            <Notice kind="error">{texts.gigSheet.open.failed}</Notice>
           )}
-          <Select
-            label={t.who}
-            value={who}
-            onChange={onWhoChange}
-            options={whoOptions}
-          />
         </div>
-        <PageBarBottom>
-          <Button
-            variant="primary"
-            type="submit"
-            waiting={waiting}
-            waitingLabel={t.saving}
-          >
-            {t.save}
-          </Button>
-        </PageBarBottom>
-      </form>
+      )}
     </div>
   )
 }

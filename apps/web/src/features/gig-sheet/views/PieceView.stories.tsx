@@ -17,6 +17,7 @@ const meta = {
       { value: 'venue', label: 'La sala' },
     ],
     back: { href: '/hojas/link-a', name: 'Venue A', onGo: fn() },
+    unavailable: null,
     nameMissing: false,
     waiting: false,
     failed: false,
@@ -63,4 +64,12 @@ export const Existing: Story = {
     specs: '4×10, a 8\u00A0Ω',
     who: 'band:1',
   },
+}
+
+export const Opening: Story = {
+  args: { title: 'Añadir una pieza', isNew: false, unavailable: 'loading' },
+}
+
+export const NotOpened: Story = {
+  args: { title: 'Añadir una pieza', isNew: false, unavailable: 'failed' },
 }

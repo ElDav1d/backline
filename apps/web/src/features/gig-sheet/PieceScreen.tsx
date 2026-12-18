@@ -118,6 +118,13 @@ export function PieceScreen() {
           router.push(back)
         },
       }}
+      unavailable={
+        isNew || existing !== undefined
+          ? null
+          : read.isError || sheet !== undefined
+            ? 'failed'
+            : 'loading'
+      }
       nameMissing={nameMissing}
       waiting={waiting}
       failed={failed}

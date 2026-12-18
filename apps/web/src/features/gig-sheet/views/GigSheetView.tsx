@@ -68,7 +68,7 @@ interface PieceListProps {
 
 function PieceList({ id, title, pieces, onGo }: PieceListProps) {
   return (
-    <div>
+    <div className="gig-sheet-section">
       <h2 id={id} className="gig-sheet-section__title">
         {title}
       </h2>

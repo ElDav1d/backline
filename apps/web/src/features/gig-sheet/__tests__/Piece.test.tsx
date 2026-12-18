@@ -330,3 +330,25 @@ it('goes back to the sheet when a piece nobody provides is saved as it was', asy
   const alert = screen.getByRole('alert')
   expect(alert).toBeEmptyDOMElement()
 })
+
+function withTheSheetFailing() {
+  server.use(
+    http.get(
+      `${API_BASE}/gig-sheets/:link`,
+      () => new HttpResponse(null, { status: 503 }),
+    ),
+  )
+}
+
+it('says it could not open a piece when the sheet does not arrive, and offers nothing to save', async () => {
+  onThePieceOf(1)
+  withTheSheetFailing()
+  render(<PieceScreen />)
+
+  const notice = await screen.findByRole('alert')
+  await waitFor(() => {
+    expect(notice).toHaveTextContent(/no se ha podido cargar la hoja/i)
+  })
+  const save = screen.queryByRole('button', { name: 'Guardar' })
+  expect(save).not.toBeInTheDocument()
+})
