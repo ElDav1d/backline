@@ -62,11 +62,22 @@ export function PieceScreen() {
   }))
   const nobody =
     existing?.provided_by == null ? [{ value: NOBODY, label: t.nobody }] : []
-  const waiting = saveNew.isPending || saveWho.isPending
+  const waiting = saveNew.isPending || saveWho.isPending || read.isPending
   const back = `/hojas/${link}`
 
   async function save() {
     if (waiting) return
+    // Without the sheet, it is not known which pieces it had before this one.
+    if (sheet === undefined) {
+      setFailed(true)
+      setFailures((count) => count + 1)
+      return
+    }
+    // A piece nobody provides, left as it was: nothing to say.
+    if (!isNew && whoOf(who).kind === 'nobody') {
+      router.push(back)
+      return
+    }
     if (isNew && nameIsMissing(form)) {
       setNameMissing(true)
       setAttempts((count) => count + 1)
@@ -77,7 +88,7 @@ export function PieceScreen() {
     const outcome = isNew
       ? await saveNew.mutateAsync({
           piece: { name: form.name, specs: form.specs, who: whoOf(who) },
-          before: (sheet?.pieces ?? []).map(({ id }) => id),
+          before: sheet.pieces.map(({ id }) => id),
           added: added.current,
         })
       : await saveWho.mutateAsync({

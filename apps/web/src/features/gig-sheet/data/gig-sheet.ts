@@ -147,7 +147,14 @@ export function useSaveNewPiece(link: string) {
       } satisfies components['schemas']['PieceAddition'])
       if (sheet === null) return { kind: 'failed', added: null }
       client.setQueryData(gigSheetKey(link), sheet)
-      pieceId = sheet.pieces.find(({ id }) => !before.includes(id))?.id ?? null
+      // The API does not say which piece it created: it is the newest of the
+      // new ones that has the name that was written. Someone else may have
+      // added another one meanwhile.
+      const name = piece.name.trim()
+      const mine = sheet.pieces.filter(
+        (one) => !before.includes(one.id) && one.name === name,
+      )
+      pieceId = mine.length === 0 ? null : Math.max(...mine.map(({ id }) => id))
       if (pieceId === null) return { kind: 'failed', added: null }
     }
     if (piece.who.kind === 'nobody') return { kind: 'saved' }

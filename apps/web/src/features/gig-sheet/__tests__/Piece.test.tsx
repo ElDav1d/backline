@@ -27,6 +27,22 @@ function onThePieceOf(piece: number) {
 // A sheet that keeps what is added to it and said about it, as the API does.
 function withASheetThatKeepsWhatIsSaid(pieces: GigSheetResponse['pieces']) {
   let sheet: GigSheetResponse = { ...gigSheetWithPiecesMock, pieces }
+  function addPieceMeanwhile(name: string) {
+    sheet = {
+      ...sheet,
+      pieces: [
+        ...sheet.pieces,
+        {
+          id: sheet.pieces.length + 1,
+          name,
+          specs: null,
+          provided_by: null,
+          band: null,
+          decisions: [],
+        },
+      ],
+    }
+  }
   server.use(
     http.get(`${API_BASE}/gig-sheets/:link`, () => HttpResponse.json(sheet)),
     http.post(`${API_BASE}/gig-sheets/:link/pieces`, async ({ request }) => {
@@ -69,6 +85,7 @@ function withASheetThatKeepsWhatIsSaid(pieces: GigSheetResponse['pieces']) {
       },
     ),
   )
+  return addPieceMeanwhile
 }
 
 function withTheSaveFailing() {
@@ -117,6 +134,11 @@ it('adds a piece with its name and its specs, and leaves it uncovered', async ()
   expect(rows.map((row) => row.textContent)).toContain(
     'Guitar cabinetNadie la pone todavíaSin cubrir',
   )
+  cleanup()
+  onThePieceOf(2)
+  render(<PieceScreen />)
+  const specs = await screen.findByText('2×12, a 16 Ω')
+  expect(specs).toBeInTheDocument()
 })
 
 it('says who provides it when the piece is added: a band of the lineup', async () => {
@@ -261,4 +283,43 @@ it('goes back to the sheet by its venue', async () => {
 
   const back = await screen.findByRole('link', { name: 'Venue A' })
   expect(back).toHaveAttribute('href', `/hojas/${linkMock}`)
+})
+
+it('puts who provides it on the piece that was added, not on one added meanwhile', async () => {
+  onNewPiece()
+  const addPieceMeanwhile = withASheetThatKeepsWhatIsSaid([bassCabinetMock])
+  render(<PieceScreen />)
+  await screen.findByRole('option', { name: 'Band A' })
+  addPieceMeanwhile('Other piece')
+  await typeIn(/qué pieza es/i, 'Guitar cabinet')
+  await chooseWhoProvides(/^band b$/i)
+
+  await clickSave()
+
+  await theSheetAfterwards()
+  const solved = await screen.findByRole('list', { name: 'Resueltas' })
+  const uncovered = screen.getByRole('list', { name: 'Sin cubrir' })
+  const solvedRows = within(solved).getAllByRole('listitem')
+  const uncoveredRows = within(uncovered).getAllByRole('listitem')
+  expect(solvedRows.map((row) => row.textContent)).toContain(
+    'Guitar cabinetLa pone Band BCubierta',
+  )
+  expect(uncoveredRows.map((row) => row.textContent)).toContain(
+    'Other pieceNadie la pone todavíaSin cubrir',
+  )
+})
+
+it('goes back to the sheet when a piece nobody provides is saved as it was', async () => {
+  onThePieceOf(1)
+  withASheetThatKeepsWhatIsSaid([bassCabinetMock])
+  render(<PieceScreen />)
+  await screen.findByRole('heading', { level: 1, name: 'Bass cabinet' })
+
+  await clickSave()
+
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}`)
+  })
+  const alert = screen.getByRole('alert')
+  expect(alert).toBeEmptyDOMElement()
 })
