@@ -51,3 +51,17 @@ def test_refuses_specs_longer_than_a_thousand_characters(client: TestClient) -> 
     assert refused.status_code == 422
     assert refused.json() == {"code": "validation_failed"}
     assert client.get(f"/gig-sheets/{saved.gig_sheet.link}").json()["pieces"] == []
+
+
+def test_keeps_specs_of_exactly_a_thousand_characters(client: TestClient) -> None:
+    saved = GigSheetBuilder().save()
+    specs = "x" * 1000
+
+    added = client.post(
+        f"/gig-sheets/{saved.gig_sheet.link}/pieces",
+        json={"name": "amp_head", "specs": specs},
+    )
+
+    assert added.status_code == 200
+    read = client.get(f"/gig-sheets/{saved.gig_sheet.link}")
+    assert [piece["specs"] for piece in read.json()["pieces"]] == [specs]
