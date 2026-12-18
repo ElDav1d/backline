@@ -40,7 +40,7 @@ function git(cwd: string, ...args: string[]): { ok: boolean; stdout: string } {
 
 const root = process.cwd()
 for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
-  const tip = git(root, 'fetch', '--quiet', 'origin', BRANCH).ok
+  const tip = git(root, 'fetch', '--quiet', '--depth', '1', 'origin', BRANCH).ok
     ? git(root, 'rev-parse', 'FETCH_HEAD').stdout
     : null
   if (tip === null && action === 'remove') process.exit(0)
