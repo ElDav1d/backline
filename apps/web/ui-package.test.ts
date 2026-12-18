@@ -313,3 +313,16 @@ it('lets a story drop an arg of its file by setting it to undefined', () => {
 
   expect(stories[0]?.args).toStrictEqual({ label: 'Guardar' })
 })
+
+it('compares a story that spreads its args over its root element with the args of its file and its own', () => {
+  const stories = readStories(
+    'src/notice/Notice.stories.tsx',
+    `export default { component: Notice, args: { kind: 'info' } }
+     export const Error = {
+       args: { kind: 'error' },
+       render: (args) => <Notice {...args} />,
+     }`,
+  )
+
+  expect(stories[0]?.args).toStrictEqual({ kind: 'error' })
+})

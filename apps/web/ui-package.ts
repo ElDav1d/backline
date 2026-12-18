@@ -330,10 +330,17 @@ function rootOf(
 
 // What the root element of a `render` is given: its attributes, and its
 // children, if it has any.
-function attributesOf(root: ts.JsxElement | ts.JsxSelfClosingElement): Props {
+function attributesOf(
+  root: ts.JsxElement | ts.JsxSelfClosingElement,
+  args: Record<string, unknown>,
+): Props {
   const opening = ts.isJsxElement(root) ? root.openingElement : root
   const props: Record<string, unknown> = {}
   for (const attribute of opening.attributes.properties) {
+    if (ts.isJsxSpreadAttribute(attribute)) {
+      Object.assign(props, args)
+      continue
+    }
     if (!ts.isJsxAttribute(attribute)) continue
     const { initializer } = attribute
     props[attribute.name.getText()] = !initializer
@@ -405,7 +412,9 @@ export function readStories(file: string, code: string): Story[] {
         basename(file).split('.')[0] ??
         '',
       name,
-      args: root ? attributesOf(root) : propsOf({ ...shared, ...argsOf(own) }),
+      args: root
+        ? attributesOf(root, { ...shared, ...argsOf(own) })
+        : propsOf({ ...shared, ...argsOf(own) }),
     }
   })
 }

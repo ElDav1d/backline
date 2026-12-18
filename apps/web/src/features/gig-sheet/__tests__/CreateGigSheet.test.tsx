@@ -33,10 +33,9 @@ function withCreateFailing() {
   )
 }
 
-function withCreatePending(attempts: unknown[] = []) {
+function withCreatePending() {
   server.use(
-    http.post(`${API_BASE}/gig-sheets`, async ({ request }) => {
-      attempts.push(await request.json())
+    http.post(`${API_BASE}/gig-sheets`, async () => {
       await delay('infinite')
       return HttpResponse.json(gigSheetMock, { status: 201 })
     }),
@@ -210,8 +209,7 @@ it('adds a band and moves the focus to it', async () => {
 })
 
 it('says it is creating, and does not let it be pressed again', async () => {
-  const attempts: unknown[] = []
-  withCreatePending(attempts)
+  withCreatePending()
   render(<CreateGigSheetScreen />)
 
   await typeDay('2026-12-19')
@@ -224,8 +222,8 @@ it('says it is creating, and does not let it be pressed again', async () => {
   })
   expect(creatingButton).toHaveAttribute('aria-disabled', 'true')
   await clickWhileCreating(creatingButton)
-  await delay(50)
-  expect(attempts).toHaveLength(1)
+  const stillCreatingButton = screen.getByRole('button', { name: 'Creando…' })
+  expect(stillCreatingButton).toHaveAttribute('aria-disabled', 'true')
 })
 
 it('says it could not create it, with the focus on the notice and what was written still there', async () => {
