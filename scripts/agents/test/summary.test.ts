@@ -72,7 +72,7 @@ describe('the weekly summary of the record', () => {
         '- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: #4, 1/0/0',
         '',
         'Por tipo de ticket y modelo',
-        '- Hoja, opus (high): 5 ejecuciones, coste medio 1.90 $, duración media 0.0 min, PR verdes a la primera 3 de 4, tickets con agent-stuck 1, frenos de los hooks por ejecución 0.0',
+        '- Hoja, opus (high): 5 ejecuciones, coste medio 1.90 $, duración media sin dato, PR verdes a la primera 3 de 4, tickets con agent-stuck 1, frenos de los hooks por ejecución 0.0',
         '',
       ].join('\n'),
     )
@@ -114,7 +114,7 @@ describe('the weekly summary of the record', () => {
         '- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: #1, 1/1/0',
         '',
         'Por tipo de ticket y modelo',
-        '- Hoja, opus (high): 1 ejecución (menos de 3 ejecuciones: no te fíes de la media), coste medio 6.00 $, duración media 0.0 min, PR verdes a la primera 1 de 1, tickets con agent-stuck 0, frenos de los hooks por ejecución 0.0',
+        '- Hoja, opus (high): 1 ejecución (menos de 3 ejecuciones: no te fíes de la media), coste medio 6.00 $, duración media sin dato, PR verdes a la primera 1 de 1, tickets con agent-stuck 0, frenos de los hooks por ejecución 0.0',
         '',
       ].join('\n'),
     )
@@ -217,6 +217,57 @@ describe('the weekly summary of the record', () => {
         '- Hoja, sonnet (medium): 1 ejecución (menos de 3 ejecuciones: no te fíes de la media), coste medio 1.00 $, duración media 5.0 min, PR verdes a la primera 1 de 1, tickets con agent-stuck 0, frenos de los hooks por ejecución 0.0',
         '',
       ].join('\n'),
+    )
+  })
+
+  it('leaves a run without cost or duration out of those means', () => {
+    const repo = repository()
+    const base = {
+      endedAt: ENDED,
+      returned: false,
+      ciGreenFirstTime: true,
+      title: 'Hoja: algo',
+    }
+    repo.record({
+      ...base,
+      ticket: 1,
+      startedAt: '2026-12-08T10:00:00.000Z',
+      costUsd: 4,
+      durationMs: 600_000,
+    })
+    repo.record({
+      ...base,
+      ticket: 2,
+      startedAt: '2026-12-08T11:00:00.000Z',
+      costUsd: null,
+      durationMs: null,
+    })
+    repo.record({
+      ...base,
+      ticket: 3,
+      startedAt: '2026-12-08T12:00:00.000Z',
+      costUsd: 2,
+    })
+    repo.record({
+      ...base,
+      title: 'Entorno: algo',
+      ticket: 4,
+      startedAt: '2026-12-08T13:00:00.000Z',
+      costUsd: null,
+      durationMs: null,
+    })
+
+    const [, section = ''] = repo
+      .summary()
+      .split('\n\nPor tipo de ticket y modelo\n')
+
+    assert.match(
+      section,
+      /Entorno, opus \(high\): 1 ejecución .*, coste medio sin dato, duración media sin dato,/,
+    )
+    assert.match(
+      section,
+      /Hoja, opus \(high\): 3 ejecuciones, coste medio 3\.00 \$, duración media 10\.0 min,/,
     )
   })
 })

@@ -75,20 +75,32 @@ function byTypeAndModel(runs: Run[]): string {
     launches
       .filter((launch) => launch.ticket === ticket)
       .sort((a, b) => a.startedAt.localeCompare(b.startedAt))[0]
-  const sumOf = (
-    launch: Run,
-    pick: (run: Run) => number | null | undefined,
-  ): number =>
-    runs
-      .filter(
-        (run) =>
-          run === launch || (run.round && firstLaunch(run.ticket) === launch),
-      )
-      .reduce((total, run) => total + (pick(run) ?? 0), 0)
+  const sessionsOf = (launch: Run): Run[] =>
+    runs.filter(
+      (run) =>
+        run === launch || (run.round && firstLaunch(run.ticket) === launch),
+    )
   const rows = [...groups.keys()].sort().map((key) => {
     const group = groups.get(key) ?? []
-    const mean = (pick: (run: Run) => number | null | undefined) =>
-      group.reduce((total, run) => total + sumOf(run, pick), 0) / group.length
+    // The mean of what a run adds up to with its rounds. With `known`, a run
+    // whose sessions report no value leaves the mean, instead of counting as
+    // zero: a session without a result has no cost or duration to average.
+    const mean = (
+      pick: (run: Run) => number | null | undefined,
+      known = false,
+    ): number | null => {
+      const totals = group
+        .filter((run) => !known || sessionsOf(run).some((s) => pick(s) != null))
+        .map((run) =>
+          sessionsOf(run).reduce((total, s) => total + (pick(s) ?? 0), 0),
+        )
+      return totals.length === 0
+        ? null
+        : totals.reduce((total, value) => total + value, 0) / totals.length
+    }
+    const cost = mean((run) => run.costUsd, true)
+    const duration = mean((run) => run.durationMs, true)
+    const blocks = mean((run) => run.hookBlocks)
     const withPr = group.filter(
       (run) =>
         run.ciGreenFirstTime !== null && run.ciGreenFirstTime !== undefined,
@@ -105,7 +117,7 @@ function byTypeAndModel(runs: Run[]): string {
       group.length < FEW_RUNS
         ? ` (menos de ${FEW_RUNS} ejecuciones: no te fíes de la media)`
         : ''
-    return `- ${key}: ${group.length} ${group.length === 1 ? 'ejecución' : 'ejecuciones'}${few}, coste medio ${dollars(mean((run) => run.costUsd))}, duración media ${(mean((run) => run.durationMs) / 60000).toFixed(1)} min, PR verdes a la primera ${green} de ${withPr.length}, tickets con agent-stuck ${stuck}, frenos de los hooks por ejecución ${mean((run) => run.hookBlocks).toFixed(1)}`
+    return `- ${key}: ${group.length} ${group.length === 1 ? 'ejecución' : 'ejecuciones'}${few}, coste medio ${cost === null ? 'sin dato' : dollars(cost)}, duración media ${duration === null ? 'sin dato' : `${(duration / 60000).toFixed(1)} min`}, PR verdes a la primera ${green} de ${withPr.length}, tickets con agent-stuck ${stuck}, frenos de los hooks por ejecución ${(blocks ?? 0).toFixed(1)}`
   })
   return ['Por tipo de ticket y modelo', ...rows].join('\n')
 }
