@@ -5,7 +5,7 @@ import { PageBarBottom, PageBarTop } from './PageBar'
 
 const meta = {
   component: PageBarTop,
-  args: { title: 'Crear la hoja', titleRef: { current: null } },
+  args: { title: 'Crear la hoja' },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof PageBarTop>
 

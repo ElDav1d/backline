@@ -43,7 +43,7 @@ export const Tension: Story = {
 export const Error: Story = {
   args: {
     kind: 'error',
-    pictogram: '',
+    pictogram: undefined,
     children: 'Algo ha fallado. Vuelve a intentarlo.',
   },
   play: async ({ canvas }) => {

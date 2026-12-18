@@ -7,6 +7,7 @@ import { CreateGigSheetScreen } from '../CreateGigSheetScreen'
 import {
   clickAddBand,
   clickCreate,
+  clickWhileCreating,
   pressEnterIn,
   typeDay,
   typeIn,
@@ -220,6 +221,9 @@ it('says it is creating, and does not let it be pressed again', async () => {
     name: 'Creando…',
   })
   expect(creatingButton).toHaveAttribute('aria-disabled', 'true')
+  await clickWhileCreating(creatingButton)
+  const stillCreatingButton = screen.getByRole('button', { name: 'Creando…' })
+  expect(stillCreatingButton).toHaveAttribute('aria-disabled', 'true')
 })
 
 it('says it could not create it, with the focus on the notice and what was written still there', async () => {

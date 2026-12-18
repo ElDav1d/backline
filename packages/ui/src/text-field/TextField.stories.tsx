@@ -53,6 +53,6 @@ export const CodeFilled: Story = {
     label: 'Código de 6 cifras',
     variant: 'code',
     value: '482015',
-    placeholder: '',
+    placeholder: undefined,
   },
 }
