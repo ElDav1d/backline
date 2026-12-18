@@ -10,7 +10,7 @@ GIG_SHEET = (
     "id, link, organizer, gig_date, venue, address, contact_name, contact_phone,"
     " soundcheck_time, gig_time, end_time"
 )
-PIECE = "id, name, provided_by, band_id"
+PIECE = "id, name, provided_by, band_id, specs"
 
 
 class PostgresGigSheetRepository:
@@ -89,12 +89,14 @@ class PostgresGigSheetRepository:
                 (gig_sheet_id,),
             ).fetchall()
 
-    def add_piece(self, gig_sheet_id: int, name: str) -> Piece:
+    def add_piece(
+        self, gig_sheet_id: int, name: str, specs: str | None = None
+    ) -> Piece:
         with self._connection.cursor(row_factory=class_row(Piece)) as cursor:
             added = cursor.execute(
-                "insert into piece (gig_sheet_id, name) values (%s, %s)"
+                "insert into piece (gig_sheet_id, name, specs) values (%s, %s, %s)"
                 f" returning {PIECE}",
-                (gig_sheet_id, name),
+                (gig_sheet_id, name, specs),
             ).fetchone()
         assert added is not None
         return added

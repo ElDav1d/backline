@@ -45,6 +45,9 @@ class Piece:
     provided_by: Provider | None
     # The band that provides it, when a band does.
     band_id: int | None
+    # What to know about it to decide whether it fits. Free text, and `None`
+    # when it was not written.
+    specs: str | None = None
 
 
 class Decision(StrEnum):
