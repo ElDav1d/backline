@@ -1,0 +1,33 @@
+# Deletes the folder of the captures of a pull request from the branch
+# `story-captures` when the pull request is closed or merged. Only for a pull
+# request whose branch is of this repository: a fork's never had one.
+
+name: Captures cleanup
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  remove:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    concurrency:
+      group: captures-branch
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # The script of `main`, not the one of the pull request.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: node .github/scripts/captures-branch.ts remove
+        env:
+          PR: ${{ github.event.pull_request.number }}

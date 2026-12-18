@@ -5,10 +5,25 @@ import { workingCopy, write } from '../../../.claude/hooks/test/helpers.ts'
 import { github, runScript, type Call } from './helpers.ts'
 
 const LIST = {
-  rendered: ['IdentifyEmail-empty.png', 'IdentifyEmail-send-failed.png'],
+  rendered: [
+    {
+      component: 'IdentifyEmail',
+      state: 'Empty',
+      width: '',
+      photo: 'IdentifyEmail-empty.photo.png',
+      story: 'IdentifyEmail-empty.story.png',
+    },
+    {
+      component: 'IdentifyEmail',
+      state: 'SendFailed',
+      width: 'desktop',
+      photo: 'IdentifyEmail-send-failed-desktop.photo.png',
+      story: 'IdentifyEmail-send-failed-desktop.story.png',
+    },
+  ],
   without: [{ component: 'IdentifyEmail', state: 'NoCapture' }],
 }
-const ARTIFACT = 'https://github.example/runs/5/artifacts/9'
+const IMAGES = 'https://images.example/owner/name/story-captures/pr-12'
 
 // What the CI asks GitHub to do on pull request 12 after rendering `list`
 // (nothing, when no story was touched), when the pull request has, or not,
@@ -21,7 +36,7 @@ function comment(list: unknown, existing = ''): Call[] {
     ...gitHub.env,
     COMMENT_ID: existing,
     OUT: join(root, '../captures'),
-    ARTIFACT_URL: ARTIFACT,
+    IMAGES_URL: IMAGES,
     PR: '12',
     REPO: 'owner/name',
   })
@@ -30,14 +45,18 @@ function comment(list: unknown, existing = ''): Call[] {
 }
 
 describe('the comment of the captures of the stories', () => {
-  it('adds a comment with the artifact, its states and the stories without capture', () => {
+  it('adds a comment with a table of the photos and the stories, and the stories without capture', () => {
     const [call = [], ...others] = comment(LIST)
 
     assert.deepEqual(call.slice(0, 2), ['api', 'repos/owner/name/issues/12/comments'])
     const body = call.at(-1) ?? ''
     assert.ok(body.startsWith('body=<!-- story-captures -->'))
-    assert.ok(body.includes(ARTIFACT))
-    assert.ok(body.includes('`IdentifyEmail-send-failed.png`'))
+    const rows = body.split('\n').filter((line) => line.startsWith('| `'))
+    assert.deepEqual(rows, [
+      `| \`IdentifyEmail/Empty\` | móvil | ![foto](${IMAGES}/IdentifyEmail-empty.photo.png) | ![historia](${IMAGES}/IdentifyEmail-empty.story.png) |`,
+      `| \`IdentifyEmail/SendFailed\` | escritorio | ![foto](${IMAGES}/IdentifyEmail-send-failed-desktop.photo.png) | ![historia](${IMAGES}/IdentifyEmail-send-failed-desktop.story.png) |`,
+    ])
+    assert.ok(body.includes('| Estado | Ancho | Foto | Historia |'))
     assert.ok(body.includes('`IdentifyEmail/NoCapture`'))
     assert.deepEqual(others, [])
   })

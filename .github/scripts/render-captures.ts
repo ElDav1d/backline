@@ -1,6 +1,6 @@
-// For each story a pull request touches, paints it in Chromium and puts it, in
-// one image, next to the capture of its state in the contract photo: the photo
-// on the left, the story on the right, in the light theme. A story without a
+// For each story a pull request touches, paints it in Chromium, in the light
+// theme, and leaves it next to the capture of its state in the contract photo:
+// two images, the photo and the story. A story without a
 // capture in its sheet is listed apart. Does nothing if the pull request
 // touches no story.
 //
@@ -18,6 +18,7 @@ import { pathToFileURL } from 'node:url'
 import { changedIn } from '../../.claude/hooks/lib/git.ts'
 import {
   isStory,
+  type Rendered,
   kebab,
   pairStories,
   readFolders,
@@ -32,7 +33,6 @@ interface Page {
   waitForSelector(selector: string): Promise<unknown>
   waitForLoadState(state: 'networkidle' | 'load'): Promise<void>
   evaluate(code: string): Promise<unknown>
-  setContent(html: string): Promise<void>
   screenshot(options: { fullPage: boolean }): Promise<Buffer>
 }
 interface Playwright {
@@ -84,13 +84,11 @@ const entries = Object.values(index.entries)
 
 // The width of a PNG is in its header.
 const widthOf = (png: Buffer): number => png.readUInt32BE(16)
-const dataUrl = (png: Buffer): string =>
-  `data:image/png;base64,${png.toString('base64')}`
 
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch()
 const page = await browser.newPage()
-const rendered: string[] = []
+const rendered: Rendered[] = []
 const missing = [...without.map(({ component, state }) => ({ component, state }))]
 
 for (const pair of pairs) {
@@ -117,16 +115,16 @@ for (const pair of pairs) {
     await page.evaluate('document.fonts.ready')
     const story = await page.screenshot({ fullPage: true })
 
-    await page.setViewportSize({ width: widthOf(photo) + widthOf(story) + 16, height: 400 })
-    await page.setContent(
-      `<body style="margin:0;display:flex;gap:16px;align-items:flex-start;background:#888">` +
-        `<img src="${dataUrl(photo)}"><img src="${dataUrl(story)}"></body>`,
-    )
-    await page.waitForLoadState('load')
-    const side = await page.screenshot({ fullPage: true })
-    const file = `${pair.component}-${kebab(pair.state)}${suffix(width)}.png`
-    writeFileSync(resolve(out, file), side)
-    rendered.push(file)
+    const base = `${pair.component}-${kebab(pair.state)}${suffix(width)}`
+    writeFileSync(resolve(out, `${base}.photo.png`), photo)
+    writeFileSync(resolve(out, `${base}.story.png`), story)
+    rendered.push({
+      component: pair.component,
+      state: pair.state,
+      width,
+      photo: `${base}.photo.png`,
+      story: `${base}.story.png`,
+    })
   }
 }
 await browser.close()
