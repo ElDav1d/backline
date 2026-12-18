@@ -2,7 +2,7 @@
 each one."""
 
 from dataclasses import dataclass
-from datetime import date, time
+from datetime import date, datetime, time
 from enum import StrEnum
 
 
@@ -58,9 +58,13 @@ class Decision(StrEnum):
 @dataclass(frozen=True)
 class BandDecision:
     """What a band says about a piece. Whose it is: the name that whoever said
-    it declared, since nobody in the lineup is identified."""
+    it declared, with the role they have in their band, since nobody in the
+    lineup is identified."""
 
     piece_id: int
     band_id: int
     decision: Decision
     declared_by: str
+    # A decision from before the role and the time were kept has neither.
+    declared_role: str | None = None
+    declared_at: datetime | None = None

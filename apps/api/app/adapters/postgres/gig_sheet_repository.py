@@ -122,15 +122,19 @@ class PostgresGigSheetRepository:
 
     def decide(self, decision: BandDecision) -> None:
         self._connection.execute(
-            "insert into band_decision (piece_id, band_id, decision, declared_by)"
-            " values (%s, %s, %s, %s)"
+            "insert into band_decision (piece_id, band_id, decision, declared_by,"
+            " declared_role, declared_at) values (%s, %s, %s, %s, %s, %s)"
             " on conflict (piece_id, band_id) do update"
-            " set decision = excluded.decision, declared_by = excluded.declared_by",
+            " set decision = excluded.decision, declared_by = excluded.declared_by,"
+            " declared_role = excluded.declared_role,"
+            " declared_at = excluded.declared_at",
             (
                 decision.piece_id,
                 decision.band_id,
                 decision.decision,
                 decision.declared_by,
+                decision.declared_role,
+                decision.declared_at,
             ),
         )
 
@@ -138,7 +142,8 @@ class PostgresGigSheetRepository:
         with self._connection.cursor(row_factory=class_row(BandDecision)) as cursor:
             return cursor.execute(
                 "select band_decision.piece_id, band_decision.band_id,"
-                " band_decision.decision, band_decision.declared_by"
+                " band_decision.decision, band_decision.declared_by,"
+                " band_decision.declared_role, band_decision.declared_at"
                 " from band_decision join piece on piece.id = band_decision.piece_id"
                 " where piece.gig_sheet_id = %s"
                 " order by band_decision.piece_id, band_decision.band_id",

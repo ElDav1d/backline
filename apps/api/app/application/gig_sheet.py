@@ -154,16 +154,23 @@ def say_accepts_shared_or_brings_own(
     band_id: int,
     decision: Decision,
     declared_by: str,
+    declared_role: str,
     *,
     gig_sheets: GigSheetRepository,
+    clock: Clock,
 ) -> GigSheetView:
-    """What a band says about a piece, with the name whoever says it declares."""
+    """What a band says about a piece, with the name and the role whoever says
+    it declares, and when they say it."""
     gig_sheet, whos = _open(
         link, email, Action.SAY_ACCEPTS_SHARED_OR_BRINGS_OWN, gig_sheets
     )
     _piece(gig_sheet, piece_id, gig_sheets)
     _band(gig_sheet, band_id, gig_sheets)
-    gig_sheets.decide(BandDecision(piece_id, band_id, decision, declared_by))
+    gig_sheets.decide(
+        BandDecision(
+            piece_id, band_id, decision, declared_by, declared_role, clock.now()
+        )
+    )
     return _view(gig_sheet, whos, gig_sheets)
 
 

@@ -38,11 +38,18 @@
             "minLength": 1,
             "title": "Declared By",
             "type": "string"
+          },
+          "declared_role": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Declared Role",
+            "type": "string"
           }
         },
         "required": [
           "decision",
-          "declared_by"
+          "declared_by",
+          "declared_role"
         ],
         "title": "BandDecisionBody",
         "type": "object"
@@ -167,15 +174,40 @@
           "decision": {
             "$ref": "#/components/schemas/Decision"
           },
+          "declared_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared At"
+          },
           "declared_by": {
             "title": "Declared By",
             "type": "string"
+          },
+          "declared_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared Role"
           }
         },
         "required": [
           "band",
           "decision",
-          "declared_by"
+          "declared_by",
+          "declared_role",
+          "declared_at"
         ],
         "title": "DecisionResponse",
         "type": "object"
