@@ -57,6 +57,7 @@ function workingCopyThatTouched(...paths: string[]): string {
 function session(
   root: string,
   kind: SessionKind = BACKGROUND,
+  pathBefore = '',
 ): StoppingSession {
   const sessionId = randomUUID()
   const checksRun = join(root, '../checks-run')
@@ -66,7 +67,7 @@ function session(
     CHECKS_RUN: checksRun,
     FAILING: join(root, '../failing.json'),
     GH_CALLS: ghCalls,
-    PATH: `${join(root, '../bin')}:${process.env.PATH}`,
+    PATH: `${pathBefore}${join(root, '../bin')}:${process.env.PATH}`,
   }
   return {
     checksRun: () => readLines(checksRun),
@@ -99,6 +100,23 @@ describe('when a background agent says it has finished', () => {
 
     assert.equal(answer.decision, 'allow')
     assert.deepEqual(agent.checksRun(), ['check:web'])
+  })
+
+  it('runs the checks with Node 24 even when the PATH has another node first', () => {
+    const root = workingCopyThatTouched('apps/web/src/page.ts')
+    const seen = join(root, '../node-seen')
+    executable(
+      root,
+      '../bin/pnpm',
+      `require('node:fs').appendFileSync('${seen}', require('node:child_process').execSync('node --version', { shell: '/bin/sh', encoding: 'utf8' }))`,
+    )
+    write(root, '../old/node', '#!/bin/sh\necho v23.11.0\n')
+    spawnSync('chmod', ['+x', join(root, '../old/node')])
+    const agent = session(root, BACKGROUND, `${join(root, '../old')}:`)
+
+    agent.stop()
+
+    assert.match(readLines(seen)[0]!, /^v24\./)
   })
 
   it('counts a committed change as touching its part', () => {
