@@ -1,0 +1,195 @@
+import { navigation, server } from './setupTests'
+import { http, HttpResponse } from 'msw'
+import { expect, it } from 'vitest'
+import { API_BASE } from '@/shared/api/api-base'
+import { render, screen, waitFor, within } from '@/testing/render'
+import { LoadListScreen } from '../LoadListScreen'
+import { viewBand, clickTryAgain } from './helpers'
+import type { components } from '@/shared/api/schema'
+import {
+  bassCabinetMock,
+  drumKitMock,
+  gigSheetMock,
+  gigSheetWithPiecesMock,
+  linkMock,
+  stageMonitorsMock,
+} from './mocks'
+
+type GigSheetPieces = components['schemas']['GigSheetResponse']['pieces']
+
+// Ana plays in Band A and said so on this device.
+function asAnaOfBandA() {
+  navigation.params = { link: linkMock }
+  localStorage.setItem(
+    `declared-identity:${linkMock}`,
+    JSON.stringify({ name: 'Ana', band: 1, role: 'batería' }),
+  )
+}
+
+function withTheSheet(sheet: object) {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () => HttpResponse.json(sheet)),
+  )
+}
+
+// A sheet whose pieces the test changes while the screen is open.
+function withPiecesThatChange(first: GigSheetPieces) {
+  let pieces = first
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () =>
+      HttpResponse.json({ ...gigSheetMock, pieces }),
+    ),
+  )
+  return (changed: GigSheetPieces) => {
+    pieces = changed
+  }
+}
+
+function withTheReadFailingOnce() {
+  let failing = true
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () => {
+      if (!failing) return HttpResponse.json(gigSheetWithPiecesMock)
+      failing = false
+      return new HttpResponse(null, { status: 503 })
+    }),
+  )
+}
+
+function names(list: HTMLElement) {
+  return within(list)
+    .getAllByRole('listitem')
+    .map((row) => row.textContent)
+}
+
+it('shows what the band of whoever looks loads, and what it does not', async () => {
+  asAnaOfBandA()
+  withTheSheet(gigSheetWithPiecesMock)
+  render(<LoadListScreen />)
+
+  const carry = await screen.findByRole('list', { name: 'Cargáis' })
+  const dontCarry = screen.getByRole('list', { name: 'No cargáis' })
+  expect(names(carry)).toEqual(['Drum kitLo ponéis para todo el cartelViaja'])
+  expect(names(dontCarry)).toEqual(['Stage monitorsLo pone la salaCubierta'])
+})
+
+it('puts a piece the band brings itself among what it loads', async () => {
+  asAnaOfBandA()
+  withTheSheet(gigSheetWithPiecesMock)
+  render(<LoadListScreen />)
+  await screen.findByRole('list', { name: 'Cargáis' })
+
+  await viewBand('Band B')
+
+  const carry = screen.getByRole('list', { name: 'Cargáis' })
+  const dontCarry = screen.getByRole('list', { name: 'No cargáis' })
+  expect(names(carry)).toEqual(['Guitar comboTraéis el vuestroViaja'])
+  expect(names(dontCarry)).toEqual([
+    'Drum kitLa pone Band ACubierta',
+    'Stage monitorsLo pone la salaCubierta',
+  ])
+})
+
+it('leaves out a piece that nobody provides yet', async () => {
+  asAnaOfBandA()
+  withTheSheet(gigSheetWithPiecesMock)
+  render(<LoadListScreen />)
+
+  const carry = await screen.findByRole('list', { name: 'Cargáis' })
+  const dontCarry = screen.getByRole('list', { name: 'No cargáis' })
+
+  const inCarry = within(carry).queryByText('Bass cabinet')
+  const inDontCarry = within(dontCarry).queryByText('Bass cabinet')
+  expect(inCarry).not.toBeInTheDocument()
+  expect(inDontCarry).not.toBeInTheDocument()
+})
+
+it('says nothing is loaded when another band or the venue provides it all', async () => {
+  asAnaOfBandA()
+  withTheSheet({
+    ...gigSheetMock,
+    pieces: [stageMonitorsMock],
+  })
+  render(<LoadListScreen />)
+
+  const dontCarry = await screen.findByRole('list', { name: 'No cargáis' })
+  const sentence = screen.getByText(
+    'Nada. Todo lo que usáis lo pone otra banda o la sala.',
+  )
+  expect(sentence).toBeVisible()
+  expect(names(dontCarry)).toEqual(['Stage monitorsLo pone la salaCubierta'])
+})
+
+it('does not say that nothing is loaded while a piece nobody provides is left', async () => {
+  asAnaOfBandA()
+  withTheSheet({ ...gigSheetMock, pieces: [bassCabinetMock] })
+  render(<LoadListScreen />)
+
+  await screen.findByRole('combobox', { name: 'De qué banda' })
+
+  const nothing = screen.queryByText(/^Nada\. Todo lo que usáis/)
+  expect(nothing).not.toBeInTheDocument()
+})
+
+it('says what will happen when the sheet has no pieces', async () => {
+  asAnaOfBandA()
+  render(<LoadListScreen />)
+
+  await screen.findByRole('combobox', { name: 'De qué banda' })
+
+  const sentence = screen.getByText(/la hoja todavía no tiene piezas/i)
+
+  expect(sentence).toBeVisible()
+})
+
+it('changes by itself when who provides a piece changes', async () => {
+  asAnaOfBandA()
+  const changePieces = withPiecesThatChange([drumKitMock])
+  render(<LoadListScreen />)
+  const carry = await screen.findByRole('list', { name: 'Cargáis' })
+  expect(names(carry)).toEqual(['Drum kitLo ponéis para todo el cartelViaja'])
+
+  // Band B now provides the drum kit; the device comes back to the screen.
+  changePieces([{ ...drumKitMock, band: 2 }])
+  window.dispatchEvent(new Event('visibilitychange'))
+
+  await waitFor(() => {
+    const providedByB = screen.getByText('La pone Band B')
+    expect(providedByB).toBeVisible()
+  })
+  const dontCarry = screen.getByRole('list', { name: 'No cargáis' })
+  expect(names(dontCarry)).toEqual(['Drum kitLa pone Band BCubierta'])
+})
+
+it('asks whoever has not said who they are to say it first', async () => {
+  navigation.params = { link: linkMock }
+  render(<LoadListScreen />)
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith(`/hojas/${linkMock}/quien`)
+  })
+})
+
+it('goes back to the sheet', async () => {
+  asAnaOfBandA()
+  render(<LoadListScreen />)
+
+  const back = await screen.findByRole('link', { name: /venue a/i })
+
+  expect(back).toHaveAttribute('href', `/hojas/${linkMock}`)
+})
+
+it('says it could not load the list, and tries again when asked', async () => {
+  asAnaOfBandA()
+  withTheReadFailingOnce()
+  render(<LoadListScreen />)
+  const notice = await screen.findByRole('alert')
+  await waitFor(() => {
+    expect(notice).toHaveTextContent(/no se ha podido cargar la lista/i)
+  })
+
+  await clickTryAgain()
+
+  const carry = await screen.findByRole('list', { name: 'Cargáis' })
+  expect(carry).toBeVisible()
+})

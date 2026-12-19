@@ -1,0 +1,35 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-datum-gap);
+  min-inline-size: 0;
+}
+
+.label {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-leading-body);
+  word-spacing: var(--font-word-spacing-regular);
+}
+
+.value {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-heading);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-strong);
+  line-height: var(--font-leading-heading);
+  word-spacing: var(--font-word-spacing-strong);
+}
+
+/* The link starts at the left edge of the datum: its label sits further in by
+   the padding of the link. */
+.link {
+  display: block;
+  margin-block-start: var(--space-datum-link);
+  margin-inline-start: calc(var(--space-link-inline) * -1);
+}

@@ -103,6 +103,8 @@ export const texts = {
         'No se ha podido cargar la hoja. Comprueba la conexión y vuelve a intentarlo.',
       tryAgain: 'Volver a intentarlo',
       labelled: (label: string, value: string) => `${label}: ${value}`,
+      toDay: 'Lo que te toca',
+      toLoadList: 'Ver la lista de carga',
     },
     pieces: {
       // The sentence that counts what is missing, read before the lists.
@@ -125,6 +127,46 @@ export const texts = {
         covered: 'Cubierta',
         travels: 'Viaja',
       },
+    },
+    loadList: {
+      title: 'Lista de carga',
+      band: 'De qué banda',
+      carry: 'Cargáis',
+      dontCarry: 'No cargáis',
+      bringOwn: 'Traéis el vuestro',
+      provideForAll: 'Lo ponéis para todo el cartel',
+      providedBy: (band: string) => `La pone ${band}`,
+      providedByVenue: 'Lo pone la sala',
+      nothing: 'Nada. Todo lo que usáis lo pone otra banda o la sala.',
+      noPieces:
+        'La hoja todavía no tiene piezas. Cuando las tenga, aquí verás lo que os toca cargar.',
+      failed:
+        'No se ha podido cargar la lista. Comprueba la conexión y vuelve a intentarlo.',
+      tryAgain: 'Volver a intentarlo',
+    },
+    day: {
+      title: (day: string) => `Lo que toca el ${day}`,
+      whatToCarry: 'Qué cargo',
+      soundcheckAt: 'Pruebo a las',
+      gigAt: 'Toco a las',
+      whereToGo: 'Adónde voy',
+      whoToCall: 'A quién llamo',
+      toLoadList: 'Ver la lista de carga',
+      toMap: 'Abrir en el mapa',
+      toCall: 'Llamar',
+      noTime: 'Sin hora todavía',
+      // «Actualizado hoy a las 12:40.»
+      upToDate: (time: string) => `Actualizado hoy a las ${time}.`,
+      // «Sin conexión. Esto es lo que había ayer a las 19:10; puede haber
+      // cambiado.»
+      offline: (when: string, time: string) =>
+        `Sin conexión. Esto es lo que había ${when} a las ${time}; puede haber cambiado.`,
+      yesterday: 'ayer',
+      today: 'hoy',
+      on: (day: string) => `el ${day}`,
+      failed:
+        'No se ha podido cargar el día. Comprueba la conexión y vuelve a intentarlo.',
+      tryAgain: 'Volver a intentarlo',
     },
     who: {
       title: '¿Quién eres?',

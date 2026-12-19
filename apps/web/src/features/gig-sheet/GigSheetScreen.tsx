@@ -56,6 +56,8 @@ function shownOf(sheet: GigSheet): GigSheetShown {
           : t.missing(missing, pieces.length),
     uncovered: pieces.filter(({ status }) => status === 'uncovered'),
     solved: pieces.filter(({ status }) => status !== 'uncovered'),
+    dayHref: `/hojas/${sheet.link}/dia`,
+    loadListHref: `/hojas/${sheet.link}/lista-de-carga`,
     chooseHref: `/hojas/${sheet.link}/nos-vale`,
     addHref: sheet.actions.includes('edit_piece')
       ? `/hojas/${sheet.link}/piezas/nueva`

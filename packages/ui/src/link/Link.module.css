@@ -1,9 +1,10 @@
 .root {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--size-target);
-  min-height: var(--size-target);
+  min-inline-size: var(--size-target);
+  min-block-size: var(--size-target);
   padding: var(--space-control-block) var(--space-link-inline);
   border-radius: var(--radius-control);
   color: var(--color-ink);
@@ -15,9 +16,7 @@
   text-decoration: underline;
 }
 
-/* `data-pressed` only exists for the stories, which cannot hold `:active`. */
-.root:active,
-.root[data-pressed] {
+.root:active {
   background: var(--color-ink);
   color: var(--color-surface);
 }

@@ -1,7 +1,7 @@
 import type { Ref } from 'react'
 import { Button } from 'ui/button'
 import { ClockPictogram } from '../ui/ClockPictogram'
-import { Link } from '../ui/Link'
+import { Link } from 'ui/link'
 import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
