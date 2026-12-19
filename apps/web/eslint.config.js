@@ -77,6 +77,8 @@ export default defineConfig(
     rules: {
       'backline/layers': 'error',
       'backline/presentation-only': 'error',
+      'backline/no-class-libraries': 'error',
+      'backline/class-name-is-styles': 'error',
     },
   },
   {

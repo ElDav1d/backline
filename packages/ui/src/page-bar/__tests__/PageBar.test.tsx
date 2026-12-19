@@ -59,7 +59,7 @@ it('says the link back was pressed, and does not navigate, when it is given what
 
 it('holds the actions it is given at the bottom', () => {
   render(
-    <PageBarBottom>
+    <PageBarBottom label="Acciones">
       <button type="button">Enviar</button>
     </PageBarBottom>,
   )

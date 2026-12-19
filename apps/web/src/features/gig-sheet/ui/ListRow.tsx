@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import './ListRow.css'
+import styles from './ListRow.module.css'
 
 interface ListRowProps {
   title: string
@@ -15,7 +15,7 @@ interface ListRowProps {
 function Chevron() {
   return (
     <svg
-      className="list-row__chevron"
+      className={styles.chevron}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -33,10 +33,10 @@ function Chevron() {
 // uses it.
 export function ListRow({ title, href, onGo, datum, label }: ListRowProps) {
   return (
-    <li className="list-row">
-      <div className="list-row__line">
+    <li className={styles.root}>
+      <div className={styles.line}>
         <a
-          className="list-row__title"
+          className={styles.title}
           href={href}
           onClick={
             onGo === undefined
@@ -51,8 +51,8 @@ export function ListRow({ title, href, onGo, datum, label }: ListRowProps) {
         </a>
         <Chevron />
       </div>
-      <div className="list-row__line list-row__line--datum">
-        <span className="list-row__datum">{datum}</span>
+      <div className={styles.line}>
+        <span className={styles.datum}>{datum}</span>
         {label}
       </div>
     </li>

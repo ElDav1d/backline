@@ -6,7 +6,7 @@ import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import { TextField } from 'ui/text-field'
 import { texts } from '@/shared/texts/es'
-import './sign-in-page.css'
+import styles from './sign-in-page.module.css'
 
 interface IdentifyEmailViewProps {
   // Where the person was, when they come from a task that needs them to be
@@ -39,7 +39,7 @@ export function IdentifyEmailView({
   failedRef,
 }: IdentifyEmailViewProps) {
   return (
-    <div className="sign-in-screen">
+    <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop
         title={texts.signIn.title}
@@ -53,11 +53,11 @@ export function IdentifyEmailView({
           onSend()
         }}
       >
-        <div className="sign-in-body">
+        <div className={styles.body}>
           <Notice kind="info" pictogram={<ClockPictogram />}>
             {slow ? texts.signIn.slow : undefined}
           </Notice>
-          <div className="sign-in-notice" ref={failedRef} tabIndex={-1}>
+          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
             <Notice kind="error">
               {failed ? texts.signIn.sendFailed : undefined}
             </Notice>
@@ -74,7 +74,7 @@ export function IdentifyEmailView({
             ref={emailRef}
           />
         </div>
-        <PageBarBottom>
+        <PageBarBottom label={texts.pageBar.actions}>
           <Button
             variant="primary"
             type="submit"

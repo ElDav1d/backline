@@ -9,7 +9,7 @@ import { ButtonLink } from '../ui/ButtonLink'
 import { ListRow } from '../ui/ListRow'
 import { Check, Dash, Van } from '../ui/Pictograms'
 import { StatusLabel } from '../ui/StatusLabel'
-import './gig-sheet-page.css'
+import styles from './gig-sheet-page.module.css'
 
 export interface PieceShown {
   id: number
@@ -70,11 +70,11 @@ interface PieceListProps {
 
 function PieceList({ id, title, pieces, onGo }: PieceListProps) {
   return (
-    <div className="gig-sheet-section">
-      <h2 id={id} className="gig-sheet-section__title">
+    <div className={styles.section}>
+      <h2 id={id} className={styles.sectionTitle}>
         {title}
       </h2>
-      <ul className="gig-sheet-rows" aria-labelledby={id}>
+      <ul className={styles.rows} aria-labelledby={id}>
         {pieces.map((piece) => (
           <ListRow
             key={piece.id}
@@ -105,17 +105,17 @@ export function GigSheetView({
   const noPieces =
     sheet !== null && sheet.uncovered.length + sheet.solved.length === 0
   return (
-    <div className="gig-sheet-screen">
+    <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={sheet?.venue ?? t.open.title} titleRef={titleRef} />
-      <div className="gig-sheet-main">
-        <div className="gig-sheet-body">
-          <div className="gig-sheet-notice" ref={failedRef} tabIndex={-1}>
+      <div className={styles.main}>
+        <div className={styles.body}>
+          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
             <Notice kind="error">{failed ? t.open.failed : undefined}</Notice>
           </div>
-          {loading ? <p className="gig-sheet-text">{t.open.loading}</p> : null}
+          {loading ? <p className={styles.text}>{t.open.loading}</p> : null}
           {failed ? (
-            <div className="gig-sheet-actions">
+            <div className={styles.actions}>
               <Button variant="secondary" onPress={onTryAgain}>
                 {t.open.tryAgain}
               </Button>
@@ -123,24 +123,17 @@ export function GigSheetView({
           ) : null}
           {sheet === null ? null : (
             <>
-              <p className="gig-sheet-text gig-sheet-text--strong">
-                {sheet.day}
-              </p>
+              <p className={styles.lead}>{sheet.day}</p>
               {noPieces ? (
                 <section aria-labelledby="gig-sheet-pieces">
-                  <h2
-                    id="gig-sheet-pieces"
-                    className="gig-sheet-section__title"
-                  >
+                  <h2 id="gig-sheet-pieces" className={styles.sectionTitle}>
                     {t.pieces.noneTitle}
                   </h2>
-                  <p className="gig-sheet-text">{t.pieces.none}</p>
+                  <p className={styles.text}>{t.pieces.none}</p>
                 </section>
               ) : (
                 <>
-                  <p className="gig-sheet-text gig-sheet-text--strong">
-                    {sheet.sentence}
-                  </p>
+                  <p className={styles.lead}>{sheet.sentence}</p>
                   {sheet.uncovered.length === 0 ? null : (
                     <PieceList
                       id="gig-sheet-uncovered"
@@ -160,7 +153,7 @@ export function GigSheetView({
                 </>
               )}
               {sheet.addHref === null ? null : (
-                <div className="gig-sheet-actions">
+                <div className={styles.actions}>
                   <ButtonLink
                     href={sheet.addHref}
                     onGo={() => {
@@ -175,7 +168,7 @@ export function GigSheetView({
           )}
         </div>
         {sheet === null ? null : (
-          <PageBarBottom>
+          <PageBarBottom label={texts.pageBar.actions}>
             <ButtonLink
               primary
               href={sheet.chooseHref}

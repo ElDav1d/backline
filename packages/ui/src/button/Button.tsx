@@ -1,4 +1,4 @@
-import './Button.css'
+import styles from './Button.module.css'
 
 // The main action sends the form it is in; the secondary one does what it is
 // told when pressed.
@@ -25,7 +25,8 @@ export function Button(props: ButtonProps) {
       <>
         <button
           type="button"
-          className="button button--secondary"
+          className={styles.root}
+          data-variant="secondary"
           aria-disabled={waiting ? 'true' : undefined}
           onClick={() => {
             if (!waiting) onPress()
@@ -33,7 +34,7 @@ export function Button(props: ButtonProps) {
         >
           {waiting ? waitingLabel : children}
         </button>
-        <span role="status" className="button__status">
+        <span role="status" className={styles.status}>
           {waiting ? waitingLabel : ''}
         </span>
       </>
@@ -44,7 +45,8 @@ export function Button(props: ButtonProps) {
     <>
       <button
         type={type}
-        className="button button--primary"
+        className={styles.root}
+        data-variant="primary"
         // `aria-disabled` keeps the focus on the button; it does not stop the
         // click, so the handler does.
         aria-disabled={waiting ? 'true' : undefined}
@@ -56,7 +58,7 @@ export function Button(props: ButtonProps) {
       </button>
       {/* Always in the page and empty before the wait: a region born with its
           text is not announced. */}
-      <span role="status" className="button__status">
+      <span role="status" className={styles.status}>
         {waiting ? waitingLabel : ''}
       </span>
     </>

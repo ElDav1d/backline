@@ -1,4 +1,4 @@
-.status-label {
+.root {
   display: inline-flex;
   align-items: center;
   gap: var(--space-label-gap);
@@ -14,24 +14,24 @@
   word-spacing: var(--font-word-spacing-regular);
 }
 
-.status-label--solved {
+.root[data-level='solved'] {
   color: var(--color-calm);
 }
 
-.status-label--pending {
+.root[data-level='pending'] {
   border-color: var(--color-tension);
   color: var(--color-tension);
 }
 
 /* The shape does not shrink when the word breaks in two lines. */
-.status-label__pictogram {
+.pictogram {
   display: flex;
   flex: none;
   width: var(--size-pictogram);
   height: var(--size-pictogram);
 }
 
-.status-label__pictogram > svg {
+.pictogram > svg {
   width: 100%;
   height: 100%;
 }

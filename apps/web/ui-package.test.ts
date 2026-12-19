@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
 import {
+  acceptingStyling,
   type Component,
   importsOf,
   inFewerThanTwoJourneys,
@@ -61,6 +62,7 @@ const button: Component = {
   name: 'Button',
   imports: [{ specifier: 'ui/button', name: 'Button' }],
   closed: ['variant', 'waiting'],
+  props: ['label', 'variant', 'waiting', 'onPress'],
 }
 
 it('reads each component the package exports, once, with the props that tell a state by their value', () => {
@@ -74,11 +76,25 @@ it('reads each component the package exports, once, with the props that tell a s
         { specifier: 'ui/button', name: 'Button' },
       ],
       closed: ['variant', 'waiting'],
+      props: ['label', 'variant', 'waiting', 'onPress'],
     },
   ])
   // Reading the types loads TypeScript's own declarations, which takes
   // seconds while the other test files run.
 }, 60_000)
+
+it('rejects a component of the package that accepts className or style', () => {
+  const styled: Component = {
+    ...button,
+    props: ['label', 'className', 'style'],
+  }
+
+  const failing = acceptingStyling([button, styled])
+
+  expect(failing).toStrictEqual([
+    { component: 'Button', props: ['className', 'style'] },
+  ])
+})
 
 it('reads what a file of a journey imports, under any name', () => {
   const imports = importsOf(

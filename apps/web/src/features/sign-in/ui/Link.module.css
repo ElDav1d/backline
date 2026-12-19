@@ -1,4 +1,4 @@
-.link {
+.root {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -16,13 +16,13 @@
 }
 
 /* `data-pressed` only exists for the stories, which cannot hold `:active`. */
-.link:active,
-.link[data-pressed] {
+.root:active,
+.root[data-pressed] {
   background: var(--color-ink);
   color: var(--color-surface);
 }
 
-.link:focus-visible {
+.root:focus-visible {
   outline: var(--border-focus) solid var(--color-ink);
   outline-offset: var(--space-control-inset);
 }

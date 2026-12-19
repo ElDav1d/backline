@@ -6,7 +6,7 @@ import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import { TextField } from 'ui/text-field'
 import { Select } from '../ui/Select'
-import './gig-sheet-page.css'
+import styles from './gig-sheet-page.module.css'
 
 interface PieceViewProps {
   title: string
@@ -50,7 +50,7 @@ export function PieceView({
 }: PieceViewProps) {
   const t = texts.gigSheet.piece
   return (
-    <div className="gig-sheet-screen">
+    <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={title} titleRef={titleRef} back={back} />
       {unavailable === null ? (
@@ -61,8 +61,8 @@ export function PieceView({
             onSave()
           }}
         >
-          <div className="gig-sheet-body">
-            <div className="gig-sheet-notice" ref={failedRef} tabIndex={-1}>
+          <div className={styles.body}>
+            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
               <Notice kind="error">{failed ? t.failed : undefined}</Notice>
             </div>
             <TextField
@@ -86,7 +86,7 @@ export function PieceView({
               options={whoOptions}
             />
           </div>
-          <PageBarBottom>
+          <PageBarBottom label={texts.pageBar.actions}>
             <Button
               variant="primary"
               type="submit"
@@ -98,9 +98,9 @@ export function PieceView({
           </PageBarBottom>
         </form>
       ) : (
-        <div className="gig-sheet-body">
+        <div className={styles.body}>
           {unavailable === 'loading' ? (
-            <p className="gig-sheet-text">{texts.gigSheet.open.loading}</p>
+            <p className={styles.text}>{texts.gigSheet.open.loading}</p>
           ) : (
             <Notice kind="error">{texts.gigSheet.open.failed}</Notice>
           )}

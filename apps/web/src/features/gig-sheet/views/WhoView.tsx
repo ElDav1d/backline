@@ -6,7 +6,7 @@ import { PageHeader } from 'ui/page-header'
 import { TextField } from 'ui/text-field'
 import type { IdentityErrors, IdentityForm } from '../model/identity'
 import { Select } from '../ui/Select'
-import './gig-sheet-page.css'
+import styles from './gig-sheet-page.module.css'
 
 interface WhoViewProps {
   form: IdentityForm
@@ -39,7 +39,7 @@ export function WhoView({
 }: WhoViewProps) {
   const t = texts.gigSheet.who
   return (
-    <div className="gig-sheet-screen gig-sheet-screen--branded">
+    <div className={styles.brandedScreen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={t.title} titleRef={titleRef} />
       <form
@@ -49,8 +49,8 @@ export function WhoView({
           onSubmit()
         }}
       >
-        <div className="gig-sheet-body">
-          <p className="gig-sheet-text">{t.text}</p>
+        <div className={styles.body}>
+          <p className={styles.text}>{t.text}</p>
           <TextField
             label={t.name}
             placeholder={t.nameExample}
@@ -77,7 +77,7 @@ export function WhoView({
             ref={roleRef}
           />
         </div>
-        <PageBarBottom>
+        <PageBarBottom label={texts.pageBar.actions}>
           <Button
             variant="primary"
             type="submit"

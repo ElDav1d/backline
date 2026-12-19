@@ -85,15 +85,28 @@ Los papeles aparecen cuando hacen falta: una pantalla sin datos no tiene papel d
 - **Solo se usan tokens semánticos.** Ningún color, espacio ni tamaño se escribe a mano: solo en `packages/ui/src/tokens/tokens.css`. En el CSS lo comprueba Stylelint, en la web y en el paquete, con `packages/ui/stylelint.config.js`, que dice también qué pasa sin token.
 - **Navegar es un enlace, nunca un botón.** Ir a una dirección se hace con un enlace. Un botón es para una acción, aunque después de hacerla navegue.
 
+## Los estilos
+
+Decidido el 19 de diciembre de 2026, en la pregunta 195 del plan. Antes eran CSS plano global, con clases tipo BEM y nada que impidiera que dos ficheros usaran la misma clase.
+
+- **Cada fichero de estilos de un componente o una pantalla es un `*.module.css`,** y su componente lo importa como `styles` y usa `styles.<clase>`. Las únicas hojas globales son los tokens y las fuentes. Una clase de un módulo es solo de ese módulo: por eso dos ficheros ya no chocan.
+- **Las clases nombran la estructura:** `.root`, `.label`, `.icon`. Sin `--` ni `__`, y sin empezar por `is`, `has` o `active`. Stylelint lo rechaza en los `*.module.css`, y rechaza también `:global`.
+- **El estado no va en la clase.** Un estado con atributo de accesibilidad se selecciona por él: `[aria-invalid='true']`, `[aria-disabled='true']`, `[aria-checked='true']`. Los demás, por un atributo `data-` que sale de una propiedad con un conjunto cerrado de valores: `data-variant={variant}` y `.root[data-variant='primary']`. Así el estado se lee igual en el CSS, en el DOM y en las pruebas, y no hay dos formas de decirlo.
+- **`className` es solo un acceso al módulo,** como `className={styles.root}`. ESLint rechaza una cadena, una plantilla, un ternario o una concatenación, y rechaza importar `clsx`, `classnames`, `class-variance-authority` y `tailwind-merge`. Con el estado en atributos no hay nada que componer.
+- **Un componente UI no acepta `className` ni `style`.** Las variantes se piden por propiedades. `check-ui-package.ts` falla si un componente que exporta el paquete los acepta.
+- **Una pantalla no toca las clases de un componente que no es suyo,** porque son del módulo de ese componente. Si necesita seleccionarlo, lo hace por su elemento o por su papel: `> header`, `> [role='group']`, `:has([data-kind])`. Un módulo solo admite selectores que lleven al menos una clase propia: `.screen > header`, no `header`.
+- **Por qué van al lint y a las comprobaciones y no solo aquí:** los agentes casi nunca abren la guía de su parte (medido en el #231). Cada mensaje de error dice dónde está la regla.
+
 ## Lo que vigila la CI en el paquete de componentes UI
 
-`pnpm check:web` lanza las pruebas de la web con su cobertura y, después, `apps/web/check-ui-package.ts`, que mira que `packages/ui` guarde solo lo que usan las pantallas (pregunta 146 del plan). Falla en tres casos, y dice el componente, la línea o la historia:
+`pnpm check:web` lanza las pruebas de la web con su cobertura y, después, `apps/web/check-ui-package.ts`, que mira que `packages/ui` guarde solo lo que usan las pantallas (pregunta 146 del plan) y que sus componentes no acepten `className` ni `style`. Falla en estos casos, y dice el componente, la línea o la historia:
 
 | Qué falla | Qué mira | Cómo se arregla |
 |---|---|---|
 | Un componente del paquete que no importan dos recorridos | Los `import` del código de `src/features/`, sin sus pruebas ni sus historias. Un componente es cada función con mayúscula que exporta una entrada de `exports` de `packages/ui/package.json` | Si lo usa un solo recorrido, baja al `ui/` de ese recorrido, sin sus pruebas unitarias ni sus historias. Si no lo usa ninguno, se borra |
 | Una rama o una función del paquete que no recorre ninguna prueba de la web | La cobertura del código de `packages/ui/src`, medida con las pruebas de la web. Las del paquete no cuentan | Si una pantalla usa ese estado, falta su prueba de pantalla: se escribe. Si no lo usa ninguna, sobra: se quita del componente, con su historia |
 | Una historia del paquete que ninguna prueba de la web pinta igual | Las propiedades con que las pruebas de la web pintan cada componente, frente a los `args` de la historia y los de su fichero | Igual que la anterior: falta la prueba de pantalla, o la historia y su estado sobran |
+| Un componente del paquete que acepta `className` o `style` | Las propiedades de cada componente que exporta una entrada de `exports` | Se quita la propiedad y se pide la variante por una propiedad de valores cerrados, que sale a un atributo `data-` |
 
 - **Una prueba pinta un componente como su historia** si, para cada `arg` de la historia, una propiedad de valores cerrados, como una variante o un sí o no, tiene el mismo valor, y cualquier otra, como un texto o una función, está en las dos o falta en las dos. `null`, `false` y el texto vacío cuentan como que falta. Los textos no tienen que coincidir.
 - **El componente de una historia** es el del elemento raíz de su `render`, si lo tiene; si no, el `component` de los metadatos del fichero; y solo si no hay ninguno de los dos, el nombre del fichero. Una historia con `render` se compara con los atributos de ese elemento, no con los `args` del fichero. Una historia quita un `arg` del fichero con `undefined`.

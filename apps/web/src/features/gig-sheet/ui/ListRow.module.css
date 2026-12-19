@@ -1,4 +1,4 @@
-.list-row {
+.root {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -13,7 +13,7 @@
 
 /* Pressed: the row, and all that it holds, goes to the colours of the other
    theme. */
-.list-row:has(.list-row__title:active) {
+.root:has(.title:active) {
   --color-surface: var(--color-inverse-surface);
   --color-ink: var(--color-inverse-ink);
   --color-tension: var(--color-inverse-tension);
@@ -25,13 +25,13 @@
 }
 
 /* The ring goes inside: the row touches its neighbours. */
-.list-row:has(.list-row__title:focus-visible) {
+.root:has(.title:focus-visible) {
   outline: var(--border-focus) solid var(--color-ink);
   outline-offset: calc(var(--space-control-inset) * -1);
   border-radius: var(--radius-control);
 }
 
-.list-row__line {
+.line {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -39,13 +39,13 @@
   gap: var(--space-row-column);
 }
 
-.list-row__line:first-child {
+.line:first-child {
   flex-wrap: nowrap;
   align-items: center;
   min-block-size: var(--size-target);
 }
 
-.list-row__title {
+.title {
   display: inline-flex;
   align-items: center;
   min-inline-size: var(--size-target);
@@ -56,24 +56,24 @@
   text-decoration: none;
 }
 
-.list-row__title:focus-visible {
+.title:focus-visible {
   outline: none;
 }
 
 /* The target of the link is the whole row. */
-.list-row__title::after {
+.title::after {
   content: '';
   position: absolute;
   inset: 0;
 }
 
-.list-row__chevron {
+.chevron {
   flex: none;
   width: var(--size-pictogram);
   height: var(--size-pictogram);
 }
 
-.list-row__datum {
+.datum {
   flex: 1 1 auto;
   word-spacing: var(--font-word-spacing-regular);
 }

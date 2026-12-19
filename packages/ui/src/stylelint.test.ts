@@ -143,6 +143,49 @@ it('lets only the tokens file write values by hand', async () => {
   expect(nextToIt.errored).toBe(true)
 })
 
+const MODULE = 'src/button/Button.module.css'
+
+it('rejects in a module a class with a modifier or an element, and lets a name of structure through', async () => {
+  const wrong = ['.button--primary', '.button__label', '.root .icon--big']
+  const right = ['.root', '.label', '.issue', '.hash', '.pageBar']
+
+  for (const selector of wrong) {
+    const linted = await lint(`${selector} { margin: 0; }\n`, MODULE)
+    expect(linted.errored, selector).toBe(true)
+    expect(linted.warnings[0]?.text).toContain(
+      'docs/agents/web.md, «Los estilos»',
+    )
+  }
+  for (const selector of right)
+    expect((await lint(`${selector} { margin: 0; }\n`, MODULE)).errored).toBe(
+      false,
+    )
+})
+
+it('rejects in a module a class of state', async () => {
+  const wrong = ['.isOpen', '.is-open', '.hasError', '.active', '.activeTab']
+
+  for (const selector of wrong)
+    expect(
+      (await lint(`${selector} { margin: 0; }\n`, MODULE)).errored,
+      selector,
+    ).toBe(true)
+  expect(
+    (await lint(".root[aria-invalid='true'] { margin: 0; }\n", MODULE)).errored,
+  ).toBe(false)
+})
+
+it('rejects in a module `:global`, and lets a plain stylesheet use its classes', async () => {
+  const inModule = await lint(':global(.root) { margin: 0; }\n', MODULE)
+  const plain = await lint('.button--primary { margin: 0; }\n')
+
+  expect(inModule.errored).toBe(true)
+  expect(inModule.warnings[0]?.text).toContain(
+    'docs/agents/web.md, «Los estilos»',
+  )
+  expect(plain.errored).toBe(false)
+})
+
 it('lints in the check the CSS of the sources and of Storybook', () => {
   const { scripts } = JSON.parse(
     readFileSync(join(root, 'package.json'), 'utf8'),

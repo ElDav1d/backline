@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import './Notice.css'
+import styles from './Notice.module.css'
 
 type Kind = 'info' | 'tension' | 'error'
 
@@ -31,11 +31,11 @@ export function Notice({ kind, pictogram, children }: NoticeProps) {
   // The two regions are always in the page, so that a screen reader has them
   // before the text arrives. Only the one of the kind carries the box.
   const box = children ? (
-    <div className={`notice notice--${kind}`}>
-      <span className="notice__pictogram" aria-hidden="true">
+    <div className={styles.root} data-kind={kind}>
+      <span className={styles.pictogram} aria-hidden="true">
         {kind === 'error' ? <Cross /> : pictogram}
       </span>
-      <p className="notice__text">{children}</p>
+      <p className={styles.text}>{children}</p>
     </div>
   ) : null
 

@@ -93,14 +93,14 @@ export const Sample320: Story = {
 
       // The bar is the last thing of the page and fixed to the window: both
       // actions are inside it, the main one above.
-      const bar = enter.closest('.page-bar-bottom')
+      const bar = canvas.getByRole('group', { name: texts.pageBar.actions })
       await expect(bar).toContainElement(another)
       await expect(enter.getBoundingClientRect().bottom).toBeLessThanOrEqual(
         another.getBoundingClientRect().top,
       )
 
       // Every stop of the keyboard before the actions is above the bar.
-      const barTop = bar?.getBoundingClientRect().top ?? 0
+      const barTop = bar.getBoundingClientRect().top
       for (let stops = 0; stops < 10; stops++) {
         await userEvent.tab()
         const focused = document.activeElement

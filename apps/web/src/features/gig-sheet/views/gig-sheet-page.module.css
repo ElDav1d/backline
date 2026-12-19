@@ -1,7 +1,7 @@
 /* The column of the gig sheet screens. Under the desktop breakpoint it takes
    the whole width; from there it is size.column, centred. The breakpoint is
    written as a number: a media query cannot read a property. */
-.gig-sheet-screen {
+.screen {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -10,23 +10,23 @@
 /* The form is only the owner of the submit: its body and its bar are laid out
    by the screen, so that the bar, which sticks to the bottom of the window,
    always comes after the whole body. */
-.gig-sheet-screen > form {
+.screen > form {
   display: contents;
 }
 
 /* The brand goes only on the desktop: under it, the person has a task in
    hand. */
-.gig-sheet-screen > .page-header {
+.screen > header {
   display: none;
 }
 
 /* The screens without a task in hand, as the one that asks who is who, keep it
    at every width. */
-.gig-sheet-screen--branded > .page-header {
+.brandedScreen > header {
   display: flex;
 }
 
-.gig-sheet-body {
+.body {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -36,21 +36,21 @@
 
 /* The region of the notice is always in the page, empty, and an empty one
    must not leave a hole. */
-.gig-sheet-body > .gig-sheet-notice:not(:has(.notice)) {
+.body > .notice:not(:has([data-kind])) {
   display: none;
 }
 
-.gig-sheet-notice:focus {
+.notice:focus {
   outline: none;
 }
 
-.gig-sheet-section {
+.section {
   display: flex;
   flex-direction: column;
   gap: var(--space-text-gap);
 }
 
-.gig-sheet-section__title {
+.sectionTitle {
   margin: 0;
   color: var(--color-ink);
   font-family: var(--font-family-work), sans-serif;
@@ -60,7 +60,7 @@
   word-spacing: var(--font-word-spacing-strong);
 }
 
-.gig-sheet-text {
+.text {
   margin: 0;
   font-family: var(--font-family-work), sans-serif;
   font-size: var(--font-size-body);
@@ -69,25 +69,25 @@
   word-spacing: var(--font-word-spacing-regular);
 }
 
-.gig-sheet-actions {
+.actions {
   display: flex;
   align-items: flex-start;
 }
 
 /* Under the desktop breakpoint the body and the bar are the children of the
    screen. */
-.gig-sheet-main {
+.main {
   display: contents;
 }
 
 @media (width >= 1024px) {
-  .gig-sheet-screen > .page-header {
+  .screen > header {
     display: flex;
   }
 
   /* The two actions of the gig sheet go together under the content, the main
      one first: the bar and the action of the body share the last row. */
-  .gig-sheet-main {
+  .main {
     display: grid;
     grid-template-columns: max-content max-content 1fr;
     grid-auto-flow: dense;
@@ -101,27 +101,27 @@
       var(--space-page-gap);
   }
 
-  .gig-sheet-main > .gig-sheet-body {
+  .main > .body {
     display: contents;
   }
 
-  .gig-sheet-main > .gig-sheet-body > * {
+  .main > .body > * {
     grid-column: 1 / -1;
   }
 
-  .gig-sheet-main > .gig-sheet-body > .gig-sheet-actions {
+  .main > .body > .actions {
     grid-column: 2;
     align-self: start;
   }
 
-  .gig-sheet-main > .page-bar-bottom {
+  .main > [role='group'] {
     grid-column: 1;
     inline-size: auto;
     margin: 0;
     padding: 0;
   }
 
-  .gig-sheet-body {
+  .body {
     flex: none;
     box-sizing: border-box;
     inline-size: 100%;
@@ -130,33 +130,25 @@
   }
 }
 
-.gig-sheet-text--strong {
+.lead {
+  composes: text;
   font-weight: var(--font-weight-strong);
   word-spacing: var(--font-word-spacing-strong);
 }
 
-.gig-sheet-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-text-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gig-sheet-body section > .gig-sheet-section__title {
+.body section > .sectionTitle {
   margin-block-end: var(--space-text-gap);
 }
 
 /* The rows draw their own rule under each one, so the list has no gap. */
-.gig-sheet-rows {
+.rows {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 /* A piece to choose: its group, and under it who said what. */
-.gig-sheet-choice {
+.choice {
   display: flex;
   flex-direction: column;
   gap: var(--space-text-gap);

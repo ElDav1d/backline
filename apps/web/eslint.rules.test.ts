@@ -479,3 +479,53 @@ it('leaves out the service worker that the build writes', async () => {
 
   expect(ignored).toBe(true)
 })
+
+const VIEW = 'src/features/gig-sheet/views/GigSheetView.tsx'
+
+it('rejects an import of a library that composes classes', async () => {
+  for (const library of [
+    'clsx',
+    'classnames',
+    'class-variance-authority',
+    'tailwind-merge',
+  ]) {
+    const broken = await rulesBroken(
+      VIEW,
+      `import compose from '${library}'\nexport { compose }\n`,
+    )
+
+    expect(broken, library).toEqual(['backline/no-class-libraries'])
+  }
+})
+
+it('rejects a className that is not an access to the styles module', async () => {
+  const wrong = [
+    'className="root"',
+    'className={`root ${kind}`}',
+    'className={kind ? styles.a : styles.b}',
+    "className={styles.root + ' ' + styles.a}",
+    "className={styles['root']}",
+    'className={styles.root ?? styles.a}',
+  ]
+
+  for (const attribute of wrong) {
+    const broken = await rulesBroken(
+      VIEW,
+      `export const A = ({ kind, styles }: { kind: boolean; styles: Record<string, string> }) => <div ${attribute} />\n`,
+    )
+
+    expect(
+      broken.filter((rule) => rule.startsWith('backline/')),
+      attribute,
+    ).toEqual(['backline/class-name-is-styles'])
+  }
+})
+
+it('accepts a className that reads a class of the styles module', async () => {
+  const broken = await rulesBroken(
+    VIEW,
+    'export const A = ({ styles }: { styles: Record<string, string> }) => <div className={styles.root} />\n',
+  )
+
+  expect(broken).toEqual([])
+})

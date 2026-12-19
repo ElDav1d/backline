@@ -1,4 +1,4 @@
-.button {
+.root {
   position: relative;
   min-width: var(--size-target);
   min-height: var(--size-control);
@@ -14,35 +14,35 @@
   word-spacing: var(--font-word-spacing-strong);
 }
 
-.button--primary {
+.root[data-variant='primary'] {
   background: var(--color-ink);
   color: var(--color-surface);
 }
 
 /* Pressed, and the primary one waiting, look the same. */
-.button:active,
-.button[aria-disabled='true'] {
+.root:active,
+.root[aria-disabled='true'] {
   background: var(--color-ink);
   color: var(--color-surface);
 }
 
 /* The pressed frame, inside the box, with a border so that it also shows in
    the high contrast mode of the system. */
-.button:active::after,
-.button[aria-disabled='true']::after {
+.root:active::after,
+.root[aria-disabled='true']::after {
   content: '';
   position: absolute;
   inset: var(--space-control-inset);
   border: var(--border-control) solid currentColor;
 }
 
-.button:focus-visible {
+.root:focus-visible {
   outline: var(--border-focus) solid var(--color-ink);
   outline-offset: var(--space-control-inset);
 }
 
 /* Visually hidden, but still in the page for a screen reader. */
-.button__status {
+.status {
   position: absolute;
   /* stylelint-disable-next-line unit-disallowed-list -- the hidden-to-the-eye technique needs a 1px box, which is not a size of the design */
   width: 1px;

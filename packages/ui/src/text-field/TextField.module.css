@@ -1,12 +1,12 @@
-.text-field {
+.root {
   display: flex;
   flex-direction: column;
   gap: var(--space-field-gap);
 }
 
-.text-field__label,
-.text-field__box,
-.text-field__message {
+.label,
+.box,
+.message {
   color: var(--color-ink);
   font-family: var(--font-family-work);
   font-size: var(--font-size-body);
@@ -15,7 +15,7 @@
   word-spacing: var(--font-word-spacing-regular);
 }
 
-.text-field__box {
+.box {
   box-sizing: border-box;
   min-height: var(--size-control);
   padding: var(--space-control-block) var(--space-field-inline);
@@ -24,28 +24,28 @@
   background: none;
 }
 
-.text-field__box::placeholder {
+.box::placeholder {
   color: var(--color-placeholder);
   opacity: 1;
 }
 
-.text-field__box:focus-visible {
+.box:focus-visible {
   outline: var(--border-focus) solid var(--color-ink);
   outline-offset: var(--space-control-inset);
 }
 
-.text-field__box[aria-invalid='true'] {
+.box[aria-invalid='true'] {
   border-color: var(--color-tension);
 }
 
-.text-field__message {
+.message {
   display: flex;
   align-items: flex-start;
   gap: var(--space-field-pictogram);
   margin: 0;
 }
 
-.text-field__pictogram {
+.pictogram {
   flex: none;
   width: var(--size-pictogram);
   /* As tall as a line of the message: the drawing is centred on it. */
@@ -56,7 +56,7 @@
 /* The code: one box for six digits that does not grow with the width. The
    photo measures it 160px, and the spacing between the digits 6px; neither
    has a token. */
-.text-field--code .text-field__box {
+.root[data-variant='code'] .box {
   /* stylelint-disable-next-line unit-disallowed-list -- the design gives 6px between the digits and there is no token for it */
   --text-field-digit-gap: 6px;
   /* stylelint-disable-next-line unit-disallowed-list -- the photo gives the box 160px and there is no token for it */

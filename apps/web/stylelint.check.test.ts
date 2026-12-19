@@ -37,3 +37,41 @@ it('rejects in the check a value written by hand, and lets its token through', (
     rmSync(folder, { recursive: true, force: true })
   }
 }, 60_000)
+
+it('rejects in the check a class of state, a modifier and `:global` in a module of the web', () => {
+  const root = import.meta.dirname
+  const { scripts } = JSON.parse(
+    readFileSync(join(root, 'package.json'), 'utf8'),
+  ) as { scripts: { check: string } }
+  const command = scripts.check
+    .split('&&')
+    .map((step) => step.trim())
+    .find((step) => step.startsWith('stylelint '))
+  const folder = join(root, 'src/css-probe')
+  const lint = (code: string) => {
+    writeFileSync(join(folder, 'probe.module.css'), code)
+    return spawnSync(`node_modules/.bin/${command ?? 'false'}`, {
+      cwd: root,
+      encoding: 'utf8',
+      shell: true,
+    })
+  }
+  mkdirSync(folder, { recursive: true })
+  try {
+    for (const code of [
+      '.a--b { margin: 0; }\n',
+      '.isOpen { margin: 0; }\n',
+      ':global(.a) { margin: 0; }\n',
+    ]) {
+      const linted = lint(code)
+
+      expect(linted.stderr + linted.stdout, code).toContain(
+        'docs/agents/web.md, «Los estilos»',
+      )
+      expect(linted.status, code).not.toBe(0)
+    }
+    expect(lint('.root { margin: 0; }\n').status).toBe(0)
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+}, 60_000)

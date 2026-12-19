@@ -1,4 +1,4 @@
-.notice {
+.root {
   display: flex;
   align-items: flex-start;
   gap: var(--space-notice-gap);
@@ -14,22 +14,22 @@
 
 /* Information has no border, and keeps its place with padding and not with a
    transparent border, which the high contrast mode of the system would show. */
-.notice--info {
+.root[data-kind='info'] {
   padding: calc(var(--space-notice-block) + var(--border-control))
     calc(var(--space-notice-inline) + var(--border-control));
 }
 
-.notice--tension {
+.root[data-kind='tension'] {
   border: var(--border-control) solid var(--color-tension);
 }
 
-.notice--error {
+.root[data-kind='error'] {
   border: var(--border-control) solid var(--color-on-tension);
   background: var(--color-tension-fill);
   color: var(--color-on-tension);
 }
 
-.notice__pictogram {
+.pictogram {
   display: flex;
   flex: none;
   width: var(--size-pictogram);
@@ -42,20 +42,20 @@
   color: var(--color-ink);
 }
 
-.notice--tension .notice__pictogram {
+.root[data-kind='tension'] .pictogram {
   color: var(--color-tension);
 }
 
-.notice--error .notice__pictogram {
+.root[data-kind='error'] .pictogram {
   color: var(--color-on-tension);
 }
 
-.notice__pictogram svg {
+.pictogram svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.notice__text {
+.text {
   margin: 0;
 }
