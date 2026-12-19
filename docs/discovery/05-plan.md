@@ -306,6 +306,20 @@ Aceptada por David en la pregunta 27: «de momento sí». Se revisa al cumplirse
 | 5. Los avisos automáticos | Cambió en la pregunta 37. Entran los que salen de un hecho, por correo. Siguen fuera los que salen de una fecha | El estado se calcula al abrir y hay un mensaje con enlace para enviarlo a mano |
 | El producto en inglés | No entra. Lo decidió David en la pregunta 34. Los textos sí van en un fichero por idioma desde el primer ticket de interfaz | Es candidato a la primera iteración después del 31 |
 
+### Qué pide el producto y qué se deja fuera
+
+Decidido en la pregunta 196. La gente acaba haciendo el trabajo como sea: con el producto bien usado, mal usado o con otras herramientas, como el teléfono o WhatsApp. Lo que hay que decidir es cuánto importa, en el MVP, que lo haga dentro y que los datos se queden dentro.
+
+El criterio: algo ocurre dentro del producto solo si cumple al menos una de estas tres.
+
+1. **Es el registro en el que se apoya la otra parte.** El trato tiene que decir la verdad: la pieza, las horas y si sigue en pie.
+2. **Alimenta lo que mide el MVP.** Lo que mide está en `03-solucion.md`, en «Lo que se mide después».
+3. **No se puede reconstruir después.** El resultado del trato y sus motivos (pregunta 193).
+
+Todo lo demás es coordinación: acusar recibo, «llego media hora tarde», pactar una entrega. Se acepta fuera del producto, donde WhatsApp lo hace mejor de lo que lo haría el MVP. El producto no pide al usuario un gesto que no cumpla ninguna de las tres.
+
+Vale para todo lo que el producto pida al usuario, no solo para un caso. Su primera aplicación es la pregunta 197.
+
 ## Stack y arquitectura
 
 En curso: es el bloque 3 y se pregunta pieza a pieza.
@@ -849,7 +863,7 @@ Los que salen de un hecho entran. Los dispara algo que alguien acaba de hacer, y
 | Te han elegido | A quien respondió | Quien organiza elige su respuesta. Es también el correo con el que se identifica |
 | Trato cerrado | A las dos partes | Las dos se han identificado. Lleva el resumen de lo acordado |
 | Toca reconfirmar | A quien alquila | Quien organiza fija los horarios definitivos |
-| Cambio de horario | A quien alquila | Quien organiza cambia un horario después de la reconfirmación. El trato vuelve a «Sin reconfirmar» y el correo pide reconfirmar la nueva hora (pregunta 186) |
+| Cambio de horario | A quien alquila | Quien organiza cambia un horario después de la reconfirmación. El trato vuelve a «Sin reconfirmar» y el correo pide reconfirmar la nueva hora (pregunta 186). También el día del concierto: no hay excepción (pregunta 197) |
 | Trato cancelado | A la otra parte | Una de las dos cancela el trato. Entró con la pregunta 38 |
 
 Los que salen de una fecha siguen fuera. Nadie los dispara: hace falta un programador de tareas, y la API gratuita se duerme.
@@ -912,7 +926,7 @@ Lo que cambia en tickets que ya existían:
 - **Un trato cancelado no lleva resultado.** La cancelación ya guarda, como hecho, quién canceló y con cuánta antelación. Toca el #75.
 - **Quien organiza puede retirar su elección y elegir otra respuesta** hasta que el trato se cierre. El enlace que recibió el primero deja de valer. Pasada la fecha límite ya no elige. Toca el #72.
 - **Un «se busca» publicado se cambia según tenga respuestas.** Sin ellas, todo. Con ellas, solo la fecha límite y el plan B. Y quien organiza puede cerrarlo sin elegir a nadie mientras no haya trato cerrado. Toca el #65.
-- **Quien organiza puede corregir un horario también el día del concierto.** Quien alquila recibe el correo. Toca el #74.
+- **Quien organiza puede corregir un horario también el día del concierto.** Quien alquila recibe el correo, que pide reconfirmar como cualquier otro cambio (pregunta 197). Toca el #74.
 - **Un «se busca» cerrado o vencido deja de ser público.** Su página ya no se ve, y solo lo sigue viendo quien organiza. Toca el #67 y el #71.
 - **Quien tiene el enlace de la hoja** describe el equipo, dice quién pone cada pieza y dice «nos vale» o «traemos lo nuestro», de cualquier banda. Ve las respuestas, pero no elige. No cambia los datos del concierto.
 
