@@ -1199,11 +1199,11 @@ Antes de los componentes UI van los cimientos: los tokens, en dos capas y dos te
 
 Decidido en la pregunta 52 y corregido en la 146 (15 de diciembre): un componente UI no llega a `packages/ui` hasta que lo usa una segunda pantalla. Mientras solo lo usa una, vive en `apps/web/src/features/<recorrido>/ui/`. El ciclo completo, con sus pruebas, está en [`docs/agents/testing/web/ui-component-unit-tests.md`](../agents/testing/web/ui-component-unit-tests.md). En corto, con un commit atómico por paso y las comprobaciones en verde en cada uno:
 
-1. **Primera pantalla.** Se diseña y su ficha queda en la foto del contrato. Se implementa dentro de la vista, con la prueba de pantalla primero. Con la prueba en verde, al reordenar, se extrae a `ui/` de su recorrido y la misma prueba vuelve a pasar. No se toca `packages/ui`.
+1. **Primera pantalla.** Se diseña y su ficha queda en la foto del contrato. Se implementa dentro de la vista, con la prueba de la página primero. Con la prueba en verde, al reordenar, se extrae a `ui/` de su recorrido y la misma prueba vuelve a pasar. No se toca `packages/ui`.
 2. **Segunda pantalla.**
-   - **Ya está en `packages/ui`:** se usa desde el paquete. Si necesita ampliarse, se copia dentro de `ui/` del recorrido nuevo y se amplía hasta que su prueba de pantalla pase; después la variante se lleva al paquete.
-   - **Vive en `ui/` de otro recorrido (caso 2a):** nunca se importa desde fuera de ese recorrido, tampoco por su índice. Se copia al `ui/` del recorrido nuevo y se usa ahí, con el ciclo de la prueba de pantalla, hasta verde. Se amplía en la copia si hace falta. Después se hace el DRY en `packages/ui`: una sola versión sube al paquete con sus pruebas unitarias y sus historias, los dos recorridos la importan del paquete, se borran las dos copias y pasan todas las pruebas.
-3. **Las pruebas unitarias y las historias se escriben al llegar a `packages/ui`,** no antes. En `ui/` lo cubre la prueba de pantalla.
+   - **Ya está en `packages/ui`:** se usa desde el paquete. Si necesita ampliarse, se copia dentro de `ui/` del recorrido nuevo y se amplía hasta que su prueba de la página pase; después la variante se lleva al paquete.
+   - **Vive en `ui/` de otro recorrido (caso 2a):** nunca se importa desde fuera de ese recorrido, tampoco por su índice. Se copia al `ui/` del recorrido nuevo y se usa ahí, con el ciclo de la prueba de la página, hasta verde. Se amplía en la copia si hace falta. Después se hace el DRY en `packages/ui`: una sola versión sube al paquete con sus pruebas unitarias y sus historias, los dos recorridos la importan del paquete, se borran las dos copias y pasan todas las pruebas.
+3. **Las pruebas unitarias y las historias se escriben al llegar a `packages/ui`,** no antes. En `ui/` lo cubre la prueba de la página.
 
 Lo que sigue valiendo de la 52:
 

@@ -8,7 +8,7 @@ Se lanzan dentro de `apps/web/`, o de `packages/ui/` para el paquete de componen
 |---|---|
 | Todas las pruebas, una vez | `pnpm vitest run` |
 | Todas, en modo de vigilancia | `pnpm test` |
-| Un solo fichero | `pnpm vitest run <ruta del fichero>` |
+| Un solo fichero | `pnpm vitest run '<ruta del fichero>'`, con la ruta entre comillas simples: las de `app/` llevan paréntesis y corchetes, como `'app/(session)/hojas/[link]/__tests__/GigSheet.Detail.test.tsx'`, y sin comillas la terminal da un error antes de llegar a Vitest |
 | Las que coinciden con un nombre | `pnpm vitest run -t "<parte del nombre>"` |
 | Formato, lint, tipos y pruebas, como la CI | `pnpm check` |
 
