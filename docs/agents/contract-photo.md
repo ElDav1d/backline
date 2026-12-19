@@ -37,6 +37,30 @@ Decidido por David el 8 de diciembre de 2026.
 
 Las rutinas para verificar un nodo y para barrer un componente UI contra sus nodos están por escribir.
 
+## Cómo se trabaja una sesión de diseño
+
+Decidido por David el 19 de diciembre de 2026, a partir de las métricas de la sesión de diseño 6 (#57). En esas métricas, casi todo el coste era volver a leer una conversación cada vez más larga: la sesión principal leía unos 280 k en cada respuesta.
+
+**Antes de empezar**
+
+- **Una sesión por ticket de diseño.** No se juntan tickets ni se alarga una sesión durante días.
+- **Si el ticket pide decisiones de David, primero va una sesión corta solo para decidir, sin la herramienta de diseño.** Lo decidido se escribe en el ticket, y el dibujo empieza en otra sesión.
+- **La sesión arranca con un traspaso que remite** al ticket, a las fichas y a la página de la herramienta de diseño por su ruta o su enlace, sin copiarlos.
+
+**Durante**
+
+- **Se dibuja copiando una pantalla ya aprobada siempre que la haya.** Lo nuevo se construye en piezas pequeñas, no un formulario entero de una vez: esas llamadas agotaban el tiempo.
+- **La sesión principal no toca la herramienta de diseño,** salvo para encuadrar la captura de revisión. Dibuja un subagente Haiku, con el código exacto y, en cada paso, cómo saber si ya se aplicó. Las fichas y las decisiones las escribe un subagente Sonnet.
+- **Nada ajeno al diseño dentro de la sesión.** Un conflicto de una PR, renumerar preguntas o un hook que falla van a otra sesión o a un subagente.
+- **Si la conversación pasa de unos 150 k, se hace un traspaso y se sigue en una sesión nueva.** Se ve con `/context`.
+
+**Al terminar**
+
+- **Las capturas se hacen con un script, en lote.** El subagente lo lanza una vez por página y comprueba el resultado. No se exporta tablero a tablero.
+- **Las métricas van al ticket,** medidas con `session-metrics.py`, siempre con las mismas tres cifras: lo que lee la sesión principal en cada respuesta, el coste por tablero y el coste por captura.
+
+**Dos de estas reglas son nuevas y se prueban en el #273.** Si las capturas por script no bajan claramente de 0,25 M por captura, se abandonan. Si cortar a los 150 k no baja lo que se lee en cada respuesta, o el traspaso hace perder decisiones, se revisa el umbral.
+
 ## Los tres anchos
 
 Decidido por David entre el 14 y el 15 de diciembre de 2026, en las preguntas 138 a 140 del plan.
