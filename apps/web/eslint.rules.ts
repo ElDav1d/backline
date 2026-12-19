@@ -12,6 +12,7 @@ const GLOSSARY = join(REPOSITORY, 'GLOSSARY.md')
 const ROLES = 'docs/agents/web.md, «Los cuatro papeles de un recorrido»'
 const PRESENTS = 'docs/agents/web.md, «La web solo presenta»'
 const NAMES = 'GLOSSARY.md, «En el código»'
+const STYLES = 'docs/agents/web.md, «Los estilos»'
 
 // A path relative to the web's root, with `/` on every system.
 function fromRoot(file: string): string {
@@ -798,6 +799,68 @@ const helpersDoNotChain = guard(HELPERS, (report, context) => {
   }
 })
 
+// Libraries that compose class names. The styles are CSS Modules, and a
+// variant is a data attribute, so there is nothing left to compose.
+const CLASS_LIBRARIES =
+  /^(clsx|classnames|class-variance-authority|tailwind-merge)(\/.*)?$/
+
+const noClassLibraries: Rule.RuleModule = {
+  meta: { type: 'problem', schema: [] },
+  create(context) {
+    return onImport((node, source) => {
+      if (CLASS_LIBRARIES.test(source))
+        context.report({
+          node,
+          message: `No se importa \`${source}\`: una clase no se compone, y el estado va en un atributo. ${STYLES}.`,
+        })
+    })
+  },
+}
+
+// Whether an expression reads a class of the styles module: `styles.root`.
+function isStylesAccess(node: {
+  type: string
+  object?: { type: string; name?: string }
+  computed?: boolean
+}): boolean {
+  return (
+    node.type === 'MemberExpression' &&
+    !node.computed &&
+    node.object?.type === 'Identifier' &&
+    node.object.name === 'styles'
+  )
+}
+
+// The JSX nodes of an attribute, as far as this rule reads them.
+interface ClassNameAttribute {
+  name: { type: string; name?: string }
+  value: {
+    type: string
+    expression?: Parameters<typeof isStylesAccess>[0]
+  } | null
+}
+
+const classNameIsStyles: Rule.RuleModule = {
+  meta: { type: 'problem', schema: [] },
+  create(context) {
+    return {
+      JSXAttribute(node: Rule.Node) {
+        const { name, value } = node as unknown as ClassNameAttribute
+        if (name.type !== 'JSXIdentifier' || name.name !== 'className') return
+        const access =
+          value?.type === 'JSXExpressionContainer' &&
+          value.expression !== undefined &&
+          isStylesAccess(value.expression)
+        if (!access)
+          context.report({
+            node,
+            message: `\`className\` es solo un acceso al módulo de estilos, como \`styles.root\`: sin cadenas, plantillas, ternarios ni concatenaciones. ${STYLES}.`,
+          })
+      },
+    }
+  },
+}
+
 export const backline = {
   rules: {
     layers,
@@ -815,5 +878,7 @@ export const backline = {
     'interaction-in-helpers': interactionInHelpers,
     'named-network-variants': namedNetworkVariants,
     'helpers-do-not-chain': helpersDoNotChain,
+    'no-class-libraries': noClassLibraries,
+    'class-name-is-styles': classNameIsStyles,
   },
 }

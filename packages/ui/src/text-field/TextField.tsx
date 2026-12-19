@@ -1,5 +1,5 @@
 import { useId, type Ref } from 'react'
-import './TextField.css'
+import styles from './TextField.module.css'
 
 interface TextFieldProps {
   label: string
@@ -18,7 +18,7 @@ interface TextFieldProps {
 function Cross() {
   return (
     <svg
-      className="text-field__pictogram"
+      className={styles.pictogram}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -48,14 +48,14 @@ export function TextField({
   const isCode = variant === 'code'
 
   return (
-    <div className={`text-field text-field--${variant}`}>
-      <label htmlFor={id} className="text-field__label">
+    <div className={styles.root} data-variant={variant}>
+      <label htmlFor={id} className={styles.label}>
         {label}
       </label>
       <input
         ref={ref}
         id={id}
-        className="text-field__box"
+        className={styles.box}
         type={isCode ? 'text' : (type ?? 'text')}
         inputMode={isCode ? 'numeric' : undefined}
         autoComplete={isCode ? 'one-time-code' : autoComplete}
@@ -68,7 +68,7 @@ export function TextField({
         aria-describedby={error ? messageId : undefined}
       />
       {error ? (
-        <p id={messageId} className="text-field__message">
+        <p id={messageId} className={styles.message}>
           <Cross />
           <span>{error}</span>
         </p>

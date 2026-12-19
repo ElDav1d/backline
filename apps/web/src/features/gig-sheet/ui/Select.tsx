@@ -1,5 +1,5 @@
 import { useId, type Ref } from 'react'
-import './Select.css'
+import styles from './Select.module.css'
 
 interface SelectProps {
   label: string
@@ -15,7 +15,7 @@ interface SelectProps {
 function Chevron() {
   return (
     <svg
-      className="select__chevron"
+      className={styles.chevron}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -34,7 +34,7 @@ function Chevron() {
 function Cross() {
   return (
     <svg
-      className="select__pictogram"
+      className={styles.pictogram}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -61,15 +61,15 @@ export function Select({
   const id = useId()
   const messageId = `${id}-message`
   return (
-    <div className="select">
-      <label htmlFor={id} className="select__label">
+    <div className={styles.root}>
+      <label htmlFor={id} className={styles.label}>
         {label}
       </label>
-      <div className="select__field">
+      <div className={styles.field}>
         <select
           ref={ref}
           id={id}
-          className="select__box"
+          className={styles.box}
           value={value}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? messageId : undefined}
@@ -86,7 +86,7 @@ export function Select({
         <Chevron />
       </div>
       {error ? (
-        <p id={messageId} className="select__message">
+        <p id={messageId} className={styles.message}>
           <Cross />
           <span>{error}</span>
         </p>

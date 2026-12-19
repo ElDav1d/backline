@@ -36,11 +36,13 @@ afterEach(() => {
 interface Repository {
   // Each file of the web, from its folder, with what it holds.
   web: Record<string, string>
+  // The code of the button, if it is not the default one.
+  button?: string
 }
 
 // A repository with a UI package that exports a button with one story,
 // and with the web given. Returns the web's folder.
-function repositoryWith({ web }: Repository): string {
+function repositoryWith({ web, button }: Repository): string {
   const root = mkdtempSync(join(tmpdir(), 'check-ui-package-'))
   folders.push(root)
   const files: Record<string, string> = {
@@ -48,7 +50,9 @@ function repositoryWith({ web }: Repository): string {
       name: 'ui',
       exports: { './button': './src/button/Button.tsx' },
     }),
-    'packages/ui/src/button/Button.tsx': `export function Button(props: {
+    'packages/ui/src/button/Button.tsx':
+      button ??
+      `export function Button(props: {
         label: string
         variant: 'primary' | 'secondary'
       }) {
@@ -164,5 +168,31 @@ it('rejects a story of the button that the web tests write down no render like',
   const checked = check(web)
 
   expect(checked.stderr).toContain('  Button: PrimaryRest, con ')
+  expect(checked.status).toBe(1)
+}, 60_000)
+
+it('rejects a button that accepts className, and says where the rule is', () => {
+  const web = repositoryWith({
+    web: {
+      'src/features/sign-in/views/IdentifyEmailView.tsx': IMPORTS_BUTTON,
+      'src/features/gig-sheet/views/GigSheetView.tsx': IMPORTS_BUTTON,
+      'coverage/coverage-final.json': COVERED,
+      'coverage/ui-renders/one.json': RENDERED_PRIMARY,
+    },
+    button: `export function Button(props: {
+        label: string
+        variant: 'primary' | 'secondary'
+        className?: string
+      }) {
+        return props.label
+      }`,
+  })
+
+  const checked = check(web)
+
+  expect(checked.stderr).toContain(
+    'aceptan `className` o `style` (docs/agents/web.md, «Los estilos»)',
+  )
+  expect(checked.stderr).toContain('  Button: className\n')
   expect(checked.status).toBe(1)
 }, 60_000)

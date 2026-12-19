@@ -32,8 +32,35 @@ const SYSTEM_COLOURS = words(
   'AccentColor|AccentColorText|ActiveText|ButtonBorder|ButtonFace|ButtonText|Canvas|CanvasText|Field|FieldText|GrayText|Highlight|HighlightText|LinkText|Mark|MarkText|SelectedItem|SelectedItemText|VisitedText',
 )
 
+const STYLES = 'docs/agents/web.md, «Los estilos»'
+
+// A class names structure and nothing else: no `--`, no `__`, and no word of
+// state at the start. The state goes in an attribute.
+const STRUCTURE_ONLY = '^(?!.*(--|__))(?!(is|has|active)([A-Z_-]|$))'
+
 export default {
   ignoreFiles: ['src/tokens/tokens.css'],
+  overrides: [
+    {
+      files: ['**/*.module.css'],
+      rules: {
+        'selector-class-pattern': [
+          STRUCTURE_ONLY,
+          {
+            resolveNestedSelectors: true,
+            message: (/** @type {string} */ name) =>
+              `\`.${name}\`: una clase nombra la estructura (\`.root\`, \`.label\`), sin \`--\` ni \`__\` y sin empezar por \`is\`, \`has\` o \`active\`. El estado va en un atributo. ${STYLES}.`,
+          },
+        ],
+        'selector-pseudo-class-disallowed-list': [
+          ['global'],
+          {
+            message: `\`:global\` no se usa en un módulo: lo global son solo los tokens y las fuentes. ${STYLES}.`,
+          },
+        ],
+      },
+    },
+  ],
   // A rule is turned off only by a comment that names it and says why:
   // `/* stylelint-disable-next-line <rule> -- <why> */`.
   reportDescriptionlessDisables: true,

@@ -1,5 +1,5 @@
 import { useId, type Ref } from 'react'
-import './DateTime.css'
+import styles from './DateTime.module.css'
 
 interface DateTimeProps {
   kind: 'date' | 'time'
@@ -17,7 +17,7 @@ interface DateTimeProps {
 function Cross() {
   return (
     <svg
-      className="date-time__pictogram"
+      className={styles.pictogram}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -43,14 +43,14 @@ export function DateTime({
   const messageId = `${id}-message`
 
   return (
-    <div className={`date-time date-time--${kind}`}>
-      <label htmlFor={id} className="date-time__label">
+    <div className={styles.root} data-kind={kind}>
+      <label htmlFor={id} className={styles.label}>
         {label}
       </label>
       <input
         ref={ref}
         id={id}
-        className="date-time__box"
+        className={styles.box}
         type={kind}
         value={value}
         onChange={(event) => {
@@ -60,7 +60,7 @@ export function DateTime({
         aria-describedby={error ? messageId : undefined}
       />
       {error ? (
-        <p id={messageId} className="date-time__message">
+        <p id={messageId} className={styles.message}>
           <Cross />
           <span>{error}</span>
         </p>

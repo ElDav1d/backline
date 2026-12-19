@@ -1,4 +1,4 @@
-import './PageHeader.css'
+import styles from './PageHeader.module.css'
 
 interface PageHeaderProps {
   href: string
@@ -8,10 +8,10 @@ interface PageHeaderProps {
 
 export function PageHeader({ href, name, label }: PageHeaderProps) {
   return (
-    <header className="page-header">
-      <a className="page-header__brand" href={href} aria-label={label}>
-        <span className="page-header__symbol" aria-hidden="true" />
-        <span className="page-header__name">{name}</span>
+    <header className={styles.root}>
+      <a className={styles.brand} href={href} aria-label={label}>
+        <span className={styles.symbol} aria-hidden="true" />
+        <span className={styles.name}>{name}</span>
       </a>
     </header>
   )

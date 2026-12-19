@@ -7,7 +7,7 @@ import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import { TextField } from 'ui/text-field'
 import type { FormProblems, GigSheetForm } from '../model/gig-sheet-form'
-import './gig-sheet-page.css'
+import styles from './gig-sheet-page.module.css'
 
 // What a field of the form can change.
 type TextFieldName = 'venue' | 'address' | 'contactName' | 'contactPhone'
@@ -45,12 +45,8 @@ interface SectionProps {
 function Section({ title, children }: SectionProps) {
   const titleId = useId()
   return (
-    <section
-      role="group"
-      aria-labelledby={titleId}
-      className="gig-sheet-section"
-    >
-      <h2 id={titleId} className="gig-sheet-section__title">
+    <section role="group" aria-labelledby={titleId} className={styles.section}>
+      <h2 id={titleId} className={styles.sectionTitle}>
         {title}
       </h2>
       {children}
@@ -75,7 +71,7 @@ export function CreateGigSheetView({
 }: CreateGigSheetViewProps) {
   const t = texts.gigSheet.create
   return (
-    <div className="gig-sheet-screen">
+    <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={t.title} titleRef={titleRef} />
       <form
@@ -85,8 +81,8 @@ export function CreateGigSheetView({
           onCreate()
         }}
       >
-        <div className="gig-sheet-body">
-          <div className="gig-sheet-notice" ref={failedRef} tabIndex={-1}>
+        <div className={styles.body}>
+          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
             <Notice kind="error">{failed ? t.failed : undefined}</Notice>
           </div>
           <Section title={t.gigSection}>
@@ -142,7 +138,7 @@ export function CreateGigSheetView({
             />
           </Section>
           <Section title={t.timesSection}>
-            <p className="gig-sheet-text">{t.timesHelp}</p>
+            <p className={styles.text}>{t.timesHelp}</p>
             <DateTime
               kind="time"
               label={t.soundcheck}
@@ -187,7 +183,7 @@ export function CreateGigSheetView({
                 }}
               />
             ))}
-            <div className="gig-sheet-actions">
+            <div className={styles.actions}>
               <Button variant="secondary" onPress={onAddBand}>
                 {t.addBand}
               </Button>

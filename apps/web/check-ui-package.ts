@@ -5,6 +5,7 @@
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  acceptingStyling,
   type Coverage,
   importsOf,
   inFewerThanTwoJourneys,
@@ -22,17 +23,26 @@ const FEATURES = join(WEB, 'src', 'features')
 const COVERAGE = join(WEB, 'coverage', 'coverage-final.json')
 const GUIDE =
   'docs/agents/web.md, «Lo que vigila la CI en el paquete de componentes UI»'
+const STYLES = 'docs/agents/web.md, «Los estilos»'
 
 const read = (file: string) => readFileSync(file, 'utf8')
 
-function fail(title: string, lines: string[]) {
+function fail(title: string, lines: string[], guide = GUIDE) {
   if (lines.length === 0) return
-  console.error(`${title} (${GUIDE}):`)
+  console.error(`${title} (${guide}):`)
   for (const line of lines) console.error(`  ${line}`)
   process.exitCode = 1
 }
 
 const components = readComponents(UI)
+
+fail(
+  'Componentes del paquete que aceptan `className` o `style`',
+  acceptingStyling(components).map(
+    ({ component, props }) => `${component}: ${props.join(', ')}`,
+  ),
+  STYLES,
+)
 
 // Production code only: what a test or a story imports does not count.
 const imports = globSync('*/**/*.{ts,tsx}', { cwd: FEATURES })

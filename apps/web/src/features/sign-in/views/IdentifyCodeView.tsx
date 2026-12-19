@@ -7,7 +7,7 @@ import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import { TextField } from 'ui/text-field'
 import { texts } from '@/shared/texts/es'
-import './sign-in-page.css'
+import styles from './sign-in-page.module.css'
 
 interface IdentifyCodeViewProps {
   // Where the person asks for the email again.
@@ -54,7 +54,7 @@ export function IdentifyCodeView({
 }: IdentifyCodeViewProps) {
   if (locked) {
     return (
-      <div className="sign-in-screen">
+      <div className={styles.screen}>
         <PageHeader
           href="/"
           name={texts.brand.name}
@@ -65,7 +65,7 @@ export function IdentifyCodeView({
           titleRef={titleRef}
           back={back}
         />
-        <div className="sign-in-body">
+        <div className={styles.body}>
           <p>{texts.signIn.code.locked}</p>
         </div>
       </div>
@@ -77,7 +77,7 @@ export function IdentifyCodeView({
       ? texts.signIn.slow
       : undefined
   return (
-    <div className="sign-in-screen">
+    <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop
         title={texts.signIn.code.title}
@@ -91,17 +91,17 @@ export function IdentifyCodeView({
           onEnter()
         }}
       >
-        <div className="sign-in-body">
+        <div className={styles.body}>
           <Notice
             kind="info"
             pictogram={resent ? <CheckPictogram /> : <ClockPictogram />}
           >
             {note}
           </Notice>
-          <div className="sign-in-notice" ref={failedRef} tabIndex={-1}>
+          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
             <Notice kind="error">{failed ?? undefined}</Notice>
           </div>
-          <div className="sign-in-text">
+          <div className={styles.text}>
             <p>{texts.signIn.code.sentTo}</p>
             <p>
               <strong>{email}</strong>

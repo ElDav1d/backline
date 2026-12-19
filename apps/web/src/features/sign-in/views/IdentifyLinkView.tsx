@@ -6,7 +6,7 @@ import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import { texts } from '@/shared/texts/es'
-import './sign-in-page.css'
+import styles from './sign-in-page.module.css'
 
 interface IdentifyLinkViewProps {
   // Where the person asks for another link.
@@ -27,7 +27,7 @@ export function IdentifyLinkView({
   titleRef,
 }: IdentifyLinkViewProps) {
   return (
-    <div className="sign-in-screen">
+    <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop
         title={
@@ -35,7 +35,7 @@ export function IdentifyLinkView({
         }
         titleRef={titleRef}
       />
-      <div className="sign-in-body">
+      <div className={styles.body}>
         <Notice kind="info" pictogram={<ClockPictogram />}>
           {slow ? texts.signIn.slow : undefined}
         </Notice>
@@ -43,7 +43,7 @@ export function IdentifyLinkView({
           {expired ? texts.signIn.link.expired : undefined}
         </Notice>
         {expired ? (
-          <div className="sign-in-actions">
+          <div className={styles.actions}>
             <Link href={askAnotherHref}>{texts.signIn.link.askAnother}</Link>
           </div>
         ) : null}

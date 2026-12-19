@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from 'react'
-import './PageBar.css'
+import styles from './PageBar.module.css'
 
 interface PageBarTopProps {
   title: string
@@ -16,7 +16,7 @@ interface PageBarBottomProps {
 function Back() {
   return (
     <svg
-      className="page-bar__pictogram"
+      className={styles.pictogram}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -32,10 +32,10 @@ function Back() {
 
 export function PageBarTop({ title, titleRef, back }: PageBarTopProps) {
   return (
-    <div className="page-bar-top">
+    <div className={styles.top}>
       {back ? (
         <a
-          className="page-bar-top__back"
+          className={styles.back}
           href={back.href}
           onClick={
             back.onGo === undefined
@@ -47,11 +47,11 @@ export function PageBarTop({ title, titleRef, back }: PageBarTopProps) {
           }
         >
           <Back />
-          <span className="page-bar-top__name">{back.name}</span>
+          <span className={styles.name}>{back.name}</span>
         </a>
       ) : null}
       {/* `tabIndex={-1}` lets the screen move the focus here from code. */}
-      <h1 className="page-bar-top__title" ref={titleRef} tabIndex={-1}>
+      <h1 className={styles.title} ref={titleRef} tabIndex={-1}>
         {title}
       </h1>
     </div>
@@ -63,8 +63,8 @@ export function PageBarTop({ title, titleRef, back }: PageBarTopProps) {
 // that uses it is a column at least as tall as the window.
 export function PageBarBottom({ children }: PageBarBottomProps) {
   return (
-    <div className="page-bar-bottom">
-      <div className="page-bar-bottom__actions">{children}</div>
+    <div className={styles.bottom} role="group">
+      <div className={styles.actions}>{children}</div>
     </div>
   )
 }

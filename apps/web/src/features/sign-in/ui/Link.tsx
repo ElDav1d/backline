@@ -1,4 +1,4 @@
-import './Link.css'
+import styles from './Link.module.css'
 
 interface LinkProps {
   href: string
@@ -7,7 +7,7 @@ interface LinkProps {
 
 export function Link({ href, children }: LinkProps) {
   return (
-    <a className="link" href={href}>
+    <a className={styles.root} href={href}>
       {children}
     </a>
   )

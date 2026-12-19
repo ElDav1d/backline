@@ -1,70 +1,63 @@
-.select {
+.root {
   display: flex;
   flex-direction: column;
   gap: var(--space-field-gap);
 }
 
-.select__label,
-.select__box,
-.select__message {
+.label,
+.box,
+.message {
   color: var(--color-ink);
-  font-family: var(--font-family-work), sans-serif;
+  font-family: var(--font-family-work);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-regular);
   line-height: var(--font-leading-body);
   word-spacing: var(--font-word-spacing-regular);
 }
 
-.select__field {
-  position: relative;
-  display: flex;
-}
-
-.select__box {
+.box {
   box-sizing: border-box;
-  inline-size: 100%;
   min-height: var(--size-control);
-  /* The room of the arrow goes on the right. */
-  padding-block: var(--space-control-block);
-  padding-inline: var(--space-field-inline)
-    calc(var(--space-field-inline) * 2 + var(--size-pictogram));
+  padding: var(--space-control-block) var(--space-field-inline);
   border: var(--border-control) solid var(--color-ink);
   border-radius: var(--radius-control);
   background: none;
-  appearance: none;
 }
 
-.select__box:focus-visible {
+.box:focus-visible {
   outline: var(--border-focus) solid var(--color-ink);
   outline-offset: var(--space-control-inset);
 }
 
-.select__chevron {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: var(--space-field-inline);
-  width: var(--size-pictogram);
-  height: 100%;
-  color: var(--color-ink);
-  pointer-events: none;
-  transform: rotate(90deg);
-}
-
-.select__box[aria-invalid='true'] {
+.box[aria-invalid='true'] {
   border-color: var(--color-tension);
 }
 
-.select__message {
+.message {
   display: flex;
   align-items: flex-start;
   gap: var(--space-field-pictogram);
   margin: 0;
 }
 
-.select__pictogram {
+.pictogram {
   flex: none;
   width: var(--size-pictogram);
   /* As tall as a line of the message: the drawing is centred on it. */
   height: calc(var(--font-size-body) * var(--font-leading-body));
   color: var(--color-tension);
+}
+
+/* The box measures what its format: the photo gives 200px to the day and 142px
+   to the time, and there is no token for either. */
+.root[data-kind='date'] .box {
+  /* stylelint-disable-next-line unit-disallowed-list -- the photo gives the day 200px and there is no token for it */
+  inline-size: 200px;
+  max-inline-size: 100%;
+}
+
+.root[data-kind='time'] .box {
+  /* stylelint-disable-next-line unit-disallowed-list -- the photo gives the time 142px and there is no token for it */
+  inline-size: 142px;
+  max-inline-size: 100%;
 }

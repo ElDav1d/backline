@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import './Option.css'
+import styles from './Option.module.css'
 
 interface OptionGroupProps {
   // What is chosen, said so that a screen reader announces it.
@@ -11,8 +11,8 @@ interface OptionGroupProps {
 // which a screen reader says.
 export function OptionGroup({ question, children }: OptionGroupProps) {
   return (
-    <fieldset className="option-group">
-      <legend className="option-group__question">{question}</legend>
+    <fieldset className={styles.group}>
+      <legend className={styles.question}>{question}</legend>
       {children}
     </fieldset>
   )
@@ -29,16 +29,16 @@ interface OptionProps {
 // the arrows move through the group.
 export function Option({ group, label, checked, onChoose }: OptionProps) {
   return (
-    <label className="option">
+    <label className={styles.root}>
       <input
-        className="option__input"
+        className={styles.input}
         type="radio"
         name={group}
         checked={checked}
         onChange={onChoose}
       />
-      <span className="option__control" aria-hidden="true" />
-      <span className="option__label">{label}</span>
+      <span className={styles.control} aria-hidden="true" />
+      <span className={styles.label}>{label}</span>
     </label>
   )
 }

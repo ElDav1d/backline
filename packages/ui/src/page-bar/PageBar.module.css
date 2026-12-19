@@ -1,4 +1,4 @@
-.page-bar-top {
+.top {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -7,7 +7,7 @@
   background: var(--color-surface);
 }
 
-.page-bar-top__back {
+.back {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
@@ -23,12 +23,12 @@
   word-spacing: var(--font-word-spacing-regular);
 }
 
-.page-bar-top__back:focus-visible {
+.back:focus-visible {
   outline: var(--border-focus) solid var(--color-ink);
   outline-offset: var(--space-control-inset);
 }
 
-.page-bar__pictogram {
+.pictogram {
   flex: none;
   width: var(--size-pictogram);
   height: var(--size-pictogram);
@@ -36,7 +36,7 @@
 
 /* A name that does not fit is cut with an ellipsis; the whole name stays in
    the page for a screen reader. */
-.page-bar-top__name {
+.name {
   min-width: 0;
   overflow: hidden;
   text-decoration: underline;
@@ -44,7 +44,7 @@
   white-space: nowrap;
 }
 
-.page-bar-top__title {
+.title {
   margin: 0;
   color: var(--color-ink);
   font-family: var(--font-family-work), sans-serif;
@@ -54,7 +54,7 @@
   word-spacing: var(--font-word-spacing-strong);
 }
 
-.page-bar-bottom {
+.bottom {
   box-sizing: border-box;
   position: sticky;
   bottom: 0;
@@ -66,14 +66,14 @@
 
 /* The actions fill the bar, stacked: the main one first and above, so that the
    order they are seen in is the order the focus follows. */
-.page-bar-bottom__actions {
+.actions {
   display: flex;
   flex-direction: column;
   gap: var(--space-bar-gap);
 }
 
 /* Stretched to the width of the bar by the column. */
-.page-bar-bottom__actions > * {
+.actions > * {
   flex: none;
   min-width: max-content;
 }
@@ -81,30 +81,30 @@
 /* The breakpoint is `size.breakpoint.desktop`; a media query cannot read a
    property, so it is written here as a number. */
 @media (width >= 1024px) {
-  .page-bar-top,
-  .page-bar-bottom {
+  .top,
+  .bottom {
     width: 100%;
     max-width: var(--size-column);
     margin-inline: auto;
   }
 
-  .page-bar-bottom {
+  .bottom {
     position: static;
     border-top: 0;
   }
 
-  .page-bar-bottom__actions {
+  .actions {
     flex-direction: row;
     align-items: center;
   }
 
-  .page-bar-bottom__actions > * {
+  .actions > * {
     flex: none;
   }
 }
 
 /* The title takes the focus when a screen opens, only to be read: nothing in
    it is operated, so it shows no ring. */
-.page-bar-top__title:focus {
+.title:focus {
   outline: none;
 }

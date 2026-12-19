@@ -1,7 +1,7 @@
 /* The column of the three identify screens. Under the desktop breakpoint it
    takes the whole width; from there it is size.column, centred. The breakpoint
    is written as a number: a media query cannot read a property. */
-.sign-in-screen {
+.screen {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -10,11 +10,11 @@
 /* The form is only the owner of the submit: its body and its bar are laid out
    by the screen, so that the bar, which sticks to the bottom of the window,
    always comes after the whole body. */
-.sign-in-screen > form {
+.screen > form {
   display: contents;
 }
 
-.sign-in-body {
+.body {
   flex: 1;
   padding: var(--space-text-gap) var(--space-page-inline) 0;
 }
@@ -22,12 +22,13 @@
 /* The space between blocks goes after each block that has something in it, not
    as a gap: the regions of the notices are always in the page, empty, and an
    empty one must not leave a hole. */
-.sign-in-body > :is(p, .sign-in-text, .sign-in-actions, .text-field),
-.sign-in-body > :has(.notice) {
+.body > :is(p, .text, .actions),
+.body > :has(> input),
+.body > :has([data-kind]) {
   margin-block-end: var(--space-page-gap);
 }
 
-.sign-in-body p {
+.body p {
   margin: 0;
   font: inherit;
   font-size: var(--font-size-body);
@@ -35,31 +36,31 @@
   word-spacing: var(--font-word-spacing-regular);
 }
 
-.sign-in-body strong {
+.body strong {
   font-weight: var(--font-weight-strong);
   word-spacing: var(--font-word-spacing-strong);
 }
 
-.sign-in-text {
+.text {
   display: flex;
   flex-direction: column;
   gap: var(--space-text-gap);
 }
 
-.sign-in-actions {
+.actions {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-bar-gap);
 }
 
-.sign-in-notice:focus {
+.notice:focus {
   outline: none;
 }
 
 @media (width >= 1024px) {
   /* No bar at the foot of the window: the action goes under the content. */
-  .sign-in-body {
+  .body {
     flex: none;
     box-sizing: border-box;
     inline-size: 100%;

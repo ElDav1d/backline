@@ -1,4 +1,4 @@
-.button-link {
+.root {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -17,22 +17,22 @@
   text-decoration: none;
 }
 
-.button-link:active {
+.root:active {
   background: var(--color-ink);
   color: var(--color-surface);
 }
 
-.button-link:focus-visible {
+.root:focus-visible {
   outline: var(--border-focus) solid var(--color-ink);
   outline-offset: var(--space-control-inset);
 }
 
-.button-link--primary {
+.root[data-variant='primary'] {
   background: var(--color-ink);
   color: var(--color-surface);
 }
 
-.button-link--primary:active {
+.root[data-variant='primary']:active {
   background: var(--color-surface);
   color: var(--color-ink);
 }

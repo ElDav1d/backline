@@ -1,4 +1,4 @@
-.page-header {
+.root {
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -7,7 +7,7 @@
   background: var(--color-surface);
 }
 
-.page-header__brand {
+.brand {
   display: flex;
   align-items: center;
   gap: var(--space-bar-gap);
@@ -16,13 +16,13 @@
   text-decoration: none;
 }
 
-.page-header__brand:focus-visible {
+.brand:focus-visible {
   outline: var(--border-focus) solid var(--color-ink);
   outline-offset: var(--space-control-inset);
   border-radius: var(--radius-control);
 }
 
-.page-header__symbol {
+.symbol {
   flex: none;
   width: var(--size-brand);
   height: var(--size-brand);
@@ -30,7 +30,7 @@
   background: var(--color-calm);
 }
 
-.page-header__name {
+.name {
   font-family: var(--font-family-city);
   font-size: var(--font-size-brand);
   font-weight: var(--font-weight-brand);

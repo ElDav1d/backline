@@ -1,4 +1,4 @@
-import './ButtonLink.css'
+import styles from './ButtonLink.module.css'
 
 interface ButtonLinkProps {
   children: string
@@ -19,7 +19,8 @@ export function ButtonLink({
 }: ButtonLinkProps) {
   return (
     <a
-      className={primary ? 'button-link button-link--primary' : 'button-link'}
+      className={styles.root}
+      data-variant={primary ? 'primary' : 'secondary'}
       href={href}
       onClick={
         onGo === undefined

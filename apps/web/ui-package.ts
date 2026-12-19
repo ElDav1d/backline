@@ -26,6 +26,8 @@ export interface Component {
   // The props whose type is a closed set of values, like a variant or a yes
   // or no. The others, like a text, tell a state only by being there or not.
   closed: string[]
+  // Every prop it accepts.
+  props: string[]
 }
 
 export interface Import {
@@ -131,6 +133,7 @@ export function readComponents(packageFolder: string): Component[] {
       components.set(declaration, {
         name: symbol.name,
         imports: [{ specifier, name: exported.name }],
+        props: [...types.keys()],
         closed: [...types]
           .filter(([, each]) => each.every(isClosed))
           .map(([name]) => name),
@@ -138,6 +141,17 @@ export function readComponents(packageFolder: string): Component[] {
     }
   }
   return [...components.values()]
+}
+
+// The fourth check: a component of the package that accepts `className` or
+// `style`. A variant is asked for by a prop, not by styling from outside.
+export function acceptingStyling(
+  components: Component[],
+): { component: string; props: string[] }[] {
+  return components.flatMap(({ name, props }) => {
+    const styling = props.filter((prop) => /^(className|style)$/.test(prop))
+    return styling.length > 0 ? [{ component: name, props: styling }] : []
+  })
 }
 
 // What a file of a journey imports or exports from another module.

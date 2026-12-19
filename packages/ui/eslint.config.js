@@ -69,6 +69,15 @@ export default defineConfig(
     rules: { 'backline/vocabulary': 'error' },
   },
   {
+    // The styles are CSS Modules: a class is only an access to the module.
+    files: ['src/**/*.tsx'],
+    plugins: { backline },
+    rules: {
+      'backline/no-class-libraries': 'error',
+      'backline/class-name-is-styles': 'error',
+    },
+  },
+  {
     // A UI component knows nothing of the data: it never calls the network.
     files: ['src/**/*.{ts,tsx}'],
     rules: {

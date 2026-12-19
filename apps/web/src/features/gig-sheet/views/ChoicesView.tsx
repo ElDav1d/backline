@@ -6,7 +6,7 @@ import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import type { Choice } from '../model/choices'
 import { Option, OptionGroup } from '../ui/Option'
-import './gig-sheet-page.css'
+import styles from './gig-sheet-page.module.css'
 
 export interface PieceToChoose {
   id: number
@@ -50,7 +50,7 @@ export function ChoicesView({
 }: ChoicesViewProps) {
   const t = texts.gigSheet.choices
   return (
-    <div className="gig-sheet-screen">
+    <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={title} titleRef={titleRef} back={back} />
       {unavailable === null ? (
@@ -61,18 +61,18 @@ export function ChoicesView({
             onSave()
           }}
         >
-          <div className="gig-sheet-body">
-            <div className="gig-sheet-notice" ref={failedRef} tabIndex={-1}>
+          <div className={styles.body}>
+            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
               <Notice kind="error">{failed ? t.failed : undefined}</Notice>
             </div>
-            <p className="gig-sheet-text">{answeringFor}</p>
+            <p className={styles.text}>{answeringFor}</p>
             {pieces.length === 0 ? (
-              <p className="gig-sheet-text">{t.noPieces}</p>
+              <p className={styles.text}>{t.noPieces}</p>
             ) : null}
             {pieces.map((piece) => (
-              <div key={piece.id} className="gig-sheet-choice">
+              <div key={piece.id} className={styles.choice}>
                 <OptionGroup question={piece.name}>
-                  <p className="gig-sheet-text">{piece.datum}</p>
+                  <p className={styles.text}>{piece.datum}</p>
                   <Option
                     group={`piece-${String(piece.id)}`}
                     label={t.accepts}
@@ -91,7 +91,7 @@ export function ChoicesView({
                   />
                 </OptionGroup>
                 {piece.saidBy === null ? null : (
-                  <p className="gig-sheet-text">{piece.saidBy}</p>
+                  <p className={styles.text}>{piece.saidBy}</p>
                 )}
               </div>
             ))}
@@ -108,9 +108,9 @@ export function ChoicesView({
           </PageBarBottom>
         </form>
       ) : (
-        <div className="gig-sheet-body">
+        <div className={styles.body}>
           {unavailable === 'loading' ? (
-            <p className="gig-sheet-text">{texts.gigSheet.open.loading}</p>
+            <p className={styles.text}>{texts.gigSheet.open.loading}</p>
           ) : (
             <Notice kind="error">{texts.gigSheet.open.failed}</Notice>
           )}
