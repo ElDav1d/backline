@@ -149,6 +149,32 @@ it('writes the number in groups', async () => {
   expect(whoToCall).toBeVisible()
 })
 
+it.each(['+34 600 11 22 33', '0034600112233'])(
+  'calls the right number, and writes it in groups, when it has a prefix: %s',
+  async (written) => {
+    asAnaOfBandA()
+    withTheSheet({ ...gigSheetMock, contact_phone: written })
+    render(<DayScreen />)
+
+    const call = await screen.findByRole('link', { name: 'Llamar' })
+
+    const number = screen.getByText('+34 600 112 233')
+    expect(call).toHaveAttribute('href', 'tel:+34600112233')
+    expect(number).toBeVisible()
+  },
+)
+
+it('offers no call when the contact has no digits', async () => {
+  asAnaOfBandA()
+  withTheSheet({ ...gigSheetMock, contact_phone: 'sin móvil' })
+  render(<DayScreen />)
+
+  await screen.findByRole('link', { name: 'Abrir en el mapa' })
+
+  const call = screen.queryByRole('link', { name: 'Llamar' })
+  expect(call).not.toBeInTheDocument()
+})
+
 it('opens the address in a map', async () => {
   asAnaOfBandA()
   withTheSheet(gigSheetMock)

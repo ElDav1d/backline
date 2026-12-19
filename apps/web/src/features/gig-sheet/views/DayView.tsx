@@ -20,7 +20,7 @@ export interface DayShown {
   gig: string | null
   address: { text: string; mapHref: string } | null
   // The name and the number, one per line.
-  contact: { lines: string[]; callHref: string } | null
+  contact: { lines: string[]; callHref: string | null } | null
   // Of when the data are: up to date, or the last ones kept on the device.
   notice: { kind: 'info' | 'tension'; text: string }
 }
@@ -123,7 +123,11 @@ export function DayView({
                 <Datum
                   label={t.whoToCall}
                   value={lines(day.contact.lines)}
-                  link={{ label: t.toCall, href: day.contact.callHref }}
+                  link={
+                    day.contact.callHref === null
+                      ? undefined
+                      : { label: t.toCall, href: day.contact.callHref }
+                  }
                 />
               </dl>
             )}

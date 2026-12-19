@@ -39,7 +39,7 @@ function shownOf(
   const contact = [
     sheet.contact_name,
     sheet.contact_phone === null ? null : phoneInGroups(sheet.contact_phone),
-  ].filter((part) => part !== null)
+  ].filter((part): part is string => part !== null && part !== '')
   return {
     carry: list.carry.map(({ piece }) => piece.name),
     nothingToCarry:
@@ -56,11 +56,17 @@ function shownOf(
       sheet.address === null
         ? null
         : { text: sheet.address, mapHref: mapLink(sheet.address) },
-    // Nobody is called without a number.
+    // Nobody is called without a number to call.
     contact:
-      sheet.contact_phone === null
+      contact.length === 0
         ? null
-        : { lines: contact, callHref: phoneLink(sheet.contact_phone) },
+        : {
+            lines: contact,
+            callHref:
+              sheet.contact_phone === null
+                ? null
+                : phoneLink(sheet.contact_phone),
+          },
     notice: offline
       ? {
           kind: 'tension',

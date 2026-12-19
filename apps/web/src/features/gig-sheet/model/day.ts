@@ -1,20 +1,34 @@
-// The number to call, as a link of the phone: with its international prefix
-// and without spaces. A number written without a prefix is a Spanish one.
-export function phoneLink(written: string): string {
-  const digits = written.replace(/\D/g, '')
-  return written.trim().startsWith('+') ? `tel:+${digits}` : `tel:+34${digits}`
+// The digits of a number, with its country code: a number written without one
+// is a Spanish one, and «00» is «+». `null` when it has no digits.
+function internationalDigits(written: string): string | null {
+  const trimmed = written.trim()
+  const digits = trimmed.replace(/\D/g, '')
+  if (digits === '') return null
+  if (trimmed.startsWith('+')) return digits
+  if (digits.startsWith('00'))
+    return digits.slice(2) === '' ? null : digits.slice(2)
+  return `34${digits}`
 }
 
-// The number as it is read: in groups of three, so that it breaks between two
-// of them when it does not fit in a line.
+// The number to call, as a link of the phone: with its international prefix
+// and without spaces. `null` when there is no number to call.
+export function phoneLink(written: string): string | null {
+  const digits = internationalDigits(written)
+  return digits === null ? null : `tel:+${digits}`
+}
+
+// The number as it is read: in groups, so that it breaks between two of them
+// when it does not fit in a line. A Spanish number written without a prefix
+// keeps being written without it.
 export function phoneInGroups(written: string): string {
-  const trimmed = written.trim()
-  const prefix = trimmed.startsWith('+') ? '+' : ''
-  const digits = trimmed.replace(/\D/g, '')
-  if (prefix === '' && digits.length === 9) {
-    return digits.replace(/(\d{3})(?=\d)/g, '$1 ')
-  }
-  return `${prefix}${digits}`
+  const digits = internationalDigits(written)
+  if (digits === null) return written.trim()
+  const spanish = digits.startsWith('34') && digits.length === 11
+  const national = spanish ? digits.slice(2) : digits
+  const written3 = national.replace(/(\d{3})(?=\d)/g, '$1 ')
+  const hadPrefix = /^\s*(\+|00)/.test(written)
+  if (spanish) return hadPrefix ? `+34 ${written3}` : written3
+  return `+${written3}`
 }
 
 // Where the map of the system opens the address.
