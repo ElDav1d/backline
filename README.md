@@ -14,7 +14,7 @@ Only what is merged in `main`. Each line is a journey you can follow in the app.
 - **Create the sheet of a gig and open it by its link.** The link is the door: whoever has it gets in.
 - **The pieces of the sheet and who provides each one.**
 - **Change a piece** the sheet already has.
-- **Read again without signal what was opened.** Only proved so far on two example screens (a service worker, tested in a real browser), not yet on the gig sheet.
+- **Read again without signal what was opened**, with a service worker tested in a real browser.
 - **The server decides who may do what.** Its routes follow the permission matrix, and the web talks to it through a stored contract that the checks keep in step.
 
 What is still missing for the MVP, ticket by ticket, is in [#189](https://github.com/ElDav1d/backline/issues/189): the "wanted" notice for a piece nobody covers, replying to it, the deal between the two sides, the board of a city, the list of your gigs and the example gig for the demo.
@@ -46,7 +46,7 @@ who,action,state,allowed,why
 replier,read_gig_sheet,any,no,"Responder a un «se busca» no abre la hoja, que lleva nombres y un contacto"
 ```
 
-Someone who replies to a "wanted" notice cannot open the gig sheet, because it carries names and a contact. If the code ever says otherwise, the test named after that row fails. The permissions table is not yet connected to the server code ([#116](https://github.com/ElDav1d/backline/issues/116)); that connection is a specification ticket for David. How specifications work: [`docs/agents/specs.md`](docs/agents/specs.md).
+Someone who replies to a "wanted" notice cannot open the gig sheet, because it carries names and a contact. The test generated from that row is named after it and carries its reason. How specifications work: [`docs/agents/specs.md`](docs/agents/specs.md).
 
 ## Stack and structure
 
