@@ -25,7 +25,7 @@ apps/web/app/
             ├── quien/
             │   ├── page.tsx                          ← /hojas/[link]/quien
             │   └── __tests__/
-            │       ├── Who.test.tsx
+            │       ├── GigSheetWho.test.tsx
             │       ├── setupTests.ts
             │       ├── handlers.ts
             │       ├── mocks.ts
@@ -34,7 +34,7 @@ apps/web/app/
                 └── [piece]/
                     ├── page.tsx                      ← /hojas/[link]/piezas/[piece]
                     └── __tests__/
-                        ├── Piece.Detail.test.tsx
+                        ├── GigSheetPiece.Detail.test.tsx
                         └── setupTests.ts, handlers.ts, mocks.ts y helpers.ts
 ```
 
@@ -56,18 +56,20 @@ La carpeta de una funcionalidad, en `src/features/<recorrido>/`, es un corte ver
 
 | Patrón | Para qué | Ejemplo |
 |---|---|---|
-| `{RouteName}.test.tsx` | La prueba principal: el primer pintado y el camino básico | `Who.test.tsx` |
+| `{RouteName}.test.tsx` | La prueba principal: el primer pintado y el camino básico | `GigSheetWho.test.tsx` |
 | `{RouteName}.{Aspecto}.test.tsx` | Un comportamiento concreto | `Board.FilterByPiece.test.tsx` |
-| `{Resource}.Detail.test.tsx` y `{Resource}.Detail.{Aspecto}.test.tsx` | Una ruta dinámica que enseña un solo recurso | `GigSheet.Detail.test.tsx`, `Piece.Detail.ErrorHandling.test.tsx` |
+| `{Resource}.Detail.test.tsx` y `{Resource}.Detail.{Aspecto}.test.tsx` | Una ruta dinámica que enseña un solo recurso | `GigSheet.Detail.test.tsx`, `GigSheetPiece.Detail.ErrorHandling.test.tsx` |
 | `setupTests.ts` | La red simulada y los dobles de Next | Uno por cada `__tests__/` |
 | `handlers.ts` | Lo que responde la red por defecto | |
 | `mocks.ts`, o una carpeta `mocks/` si crece | Los datos, tal como los da la API | |
 | `helpers.ts` | Las acciones de la persona | |
 
-- **`{RouteName}` es el concepto en inglés, no el segmento literal.** Una carpeta `hojas/` da `GigSheet`, y `quien/` da `Who`. El nombre de un fichero de prueba es código, no un texto que lea quien usa el producto.
+- **`{RouteName}` recorre la dirección.** Cada segmento pone su concepto, en el orden de la dirección y pegados: `/hojas/[link]/quien` da `GigSheetWho`, y `/hojas/[link]/piezas/[piece]` da `GigSheetPiece.Detail`. Así el nombre dice de qué página es aunque se lea fuera de su carpeta.
+- **El concepto va en inglés, no el segmento literal.** Una carpeta `hojas/` da `GigSheet`, y `quien/` da `Who`. El nombre de un fichero de prueba es código, no un texto que lea quien usa el producto.
+- **Un segmento dinámico no pone palabra:** `[link]` es la hoja que ya nombra `hojas/`.
+- **`.Detail` va cuando la ruta acaba en un segmento dinámico y enseña un solo recurso,** como `/hojas/[link]`, que enseña una hoja. Una ruta que cuelga de un segmento dinámico pero no enseña ese recurso no lo lleva: `/hojas/[link]/quien` es `GigSheetWho.test.tsx`.
+- **La página de crear un recurso lleva `Create` detrás:** `/hojas/nueva` da `GigSheetCreate`, y `/hojas/[link]/piezas/nueva`, `GigSheetPieceCreate`.
 - **Un grupo de rutas, como `(session)`, nunca sale en el nombre.** Ordena carpetas y no es parte de la dirección.
-- **Tampoco se repite lo que ya dice la carpeta.** La prueba de `/hojas/[link]/quien` se llama `Who.test.tsx`, no `GigSheet.Who.test.tsx`.
-- **`.Detail` va cuando la ruta es dinámica y enseña un solo recurso,** como `/hojas/[link]`, que enseña una hoja. Una ruta que cuelga de un segmento dinámico pero no enseña ese recurso no lo lleva: `/hojas/[link]/quien` es `Who.test.tsx`.
 
 ## Las rutas de hoy
 
@@ -75,17 +77,23 @@ Cada página que existe hoy en `apps/web/app/`, con la carpeta de sus pruebas y 
 
 | Dirección | La página | Carpeta de sus pruebas, dentro de `apps/web/app/` | Fichero principal |
 |---|---|---|---|
-| `/ejemplo` | El ejemplo de página pública del esqueleto: enseña si la API responde | `ejemplo/__tests__/` | `PublicExample.test.tsx` |
-| `/ejemplo/con-sesion` | El ejemplo de página con sesión del esqueleto | `(session)/ejemplo/con-sesion/__tests__/` | `SessionExample.test.tsx` |
-| `/hojas/nueva` | Escribir una hoja nueva | `hojas/nueva/__tests__/` | `CreateGigSheet.test.tsx` |
+| `/ejemplo` | El ejemplo de página pública del esqueleto: enseña si la API responde | `ejemplo/__tests__/` | `Example.test.tsx` |
+| `/ejemplo/con-sesion` | El ejemplo de página con sesión del esqueleto | `(session)/ejemplo/con-sesion/__tests__/` | `ExampleWithSession.test.tsx` |
+| `/hojas/nueva` | Escribir una hoja nueva | `hojas/nueva/__tests__/` | `GigSheetCreate.test.tsx` |
 | `/hojas/[link]` | La hoja que abre su enlace | `(session)/hojas/[link]/__tests__/` | `GigSheet.Detail.test.tsx` |
-| `/hojas/[link]/quien` | Decir quién eres antes de responder por tu banda | `(session)/hojas/[link]/quien/__tests__/` | `Who.test.tsx` |
-| `/hojas/[link]/nos-vale` | Decir, pieza a pieza, si a tu banda le vale la de otro o trae la suya | `(session)/hojas/[link]/nos-vale/__tests__/` | `Choices.test.tsx` |
-| `/hojas/[link]/dia` | Lo que le toca a la persona el día del concierto: qué carga, adónde va, a qué hora y a quién llama | `(session)/hojas/[link]/dia/__tests__/` | `Day.test.tsx` |
-| `/hojas/[link]/lista-de-carga` | Las piezas que carga la banda de quien mira | `(session)/hojas/[link]/lista-de-carga/__tests__/` | `LoadList.test.tsx` |
-| `/hojas/[link]/piezas/nueva` | Añadir una pieza a la hoja | `(session)/hojas/[link]/piezas/nueva/__tests__/` | `NewPiece.test.tsx` |
-| `/hojas/[link]/piezas/[piece]` | Una pieza de la hoja, para cambiarla | `(session)/hojas/[link]/piezas/[piece]/__tests__/` | `Piece.Detail.test.tsx` |
+| `/hojas/[link]/quien` | Decir quién eres antes de responder por tu banda | `(session)/hojas/[link]/quien/__tests__/` | `GigSheetWho.test.tsx` |
+| `/hojas/[link]/nos-vale` | Decir, pieza a pieza, si a tu banda le vale la de otro o trae la suya | `(session)/hojas/[link]/nos-vale/__tests__/` | `GigSheetChoices.test.tsx` |
+| `/hojas/[link]/dia` | Lo que le toca a la persona el día del concierto: qué carga, adónde va, a qué hora y a quién llama | `(session)/hojas/[link]/dia/__tests__/` | `GigSheetDay.test.tsx` |
+| `/hojas/[link]/lista-de-carga` | Las piezas que carga la banda de quien mira | `(session)/hojas/[link]/lista-de-carga/__tests__/` | `GigSheetLoadList.test.tsx` |
+| `/hojas/[link]/piezas/nueva` | Añadir una pieza a la hoja | `(session)/hojas/[link]/piezas/nueva/__tests__/` | `GigSheetPieceCreate.test.tsx` |
+| `/hojas/[link]/piezas/[piece]` | Una pieza de la hoja, para cambiarla | `(session)/hojas/[link]/piezas/[piece]/__tests__/` | `GigSheetPiece.Detail.test.tsx` |
 | `/sign-in` | Identificarse con el correo | `sign-in/__tests__/` | `SignIn.test.tsx` |
+
+## Cada carpeta de pruebas se basta sola
+
+**Un `__tests__/` no importa nada de otro `__tests__/`,** tampoco del de la carpeta de arriba. Cada uno lleva sus propios `mocks.ts`, `handlers.ts` y `helpers.ts`, aunque repitan los de otra página. Así se borra la carpeta de una página sin romper las pruebas de otra: se acepta repetir a cambio de no depender.
+
+**La excepción es un dato grande que se repite mucho.** Cuando un mismo dato de la API pasa de unas 100 líneas y ya lo copian tres carpetas o más, sube a `apps/web/src/testing/mocks/`, fuera de `app/`, y cada carpeta lo importa de allí. Nunca se importa de la carpeta de otra página: al borrarla, se romperían las demás.
 
 ## Las pruebas que no son de una página
 

@@ -10,6 +10,8 @@ app/<ruta>/__tests__/
 
 Si `mocks.ts` crece, pasa a ser una carpeta `mocks/`.
 
+Cada `__tests__/` lleva los suyos y no importa los de otro, aunque se repitan. La excepción, un dato grande que copian muchas carpetas, está en [../file-organization/index.md](../file-organization/index.md#cada-carpeta-de-pruebas-se-basta-sola).
+
 ## `handlers.ts`: lo que responde la red por defecto
 
 ```ts
