@@ -1,0 +1,233 @@
+import { navigation, server } from './setupTests'
+import { http, HttpResponse } from 'msw'
+import { expect, it } from 'vitest'
+import { API_BASE } from '@/shared/api/api-base'
+import { DATA_CACHE_KEY } from '@/shared/data-cache/data-cache-key'
+import { render, screen, waitFor } from '@/testing/render'
+import { DayScreen } from '../DayScreen'
+import { clickTryAgain } from './helpers'
+import { gigSheetMock, gigSheetWithPiecesMock, linkMock } from './mocks'
+
+// Ana plays in Band A and said so on this device.
+function asAnaOfBandA() {
+  navigation.params = { link: linkMock }
+  localStorage.setItem(
+    `declared-identity:${linkMock}`,
+    JSON.stringify({ name: 'Ana', band: 1, role: 'batería' }),
+  )
+}
+
+function withTheSheet(sheet: object) {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () => HttpResponse.json(sheet)),
+  )
+}
+
+function withoutSignal() {
+  server.use(
+    http.get(
+      `${API_BASE}/gig-sheets/:link`,
+      () => new HttpResponse(null, { status: 503 }),
+    ),
+  )
+}
+
+function withTheReadFailingOnce() {
+  let failing = true
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () => {
+      if (!failing) return HttpResponse.json(gigSheetMock)
+      failing = false
+      return new HttpResponse(null, { status: 503 })
+    }),
+  )
+}
+
+// What the device kept of the sheet yesterday at 19:10.
+function withTheSheetKeptSinceYesterday() {
+  const yesterday = new Date()
+  yesterday.setDate(yesterday.getDate() - 1)
+  yesterday.setHours(19, 10, 0, 0)
+  const updatedAt = yesterday.getTime()
+  localStorage.setItem(
+    DATA_CACHE_KEY,
+    JSON.stringify({
+      timestamp: Date.now(),
+      buster: '',
+      clientState: {
+        mutations: [],
+        queries: [
+          {
+            queryKey: ['gig-sheet', linkMock],
+            queryHash: JSON.stringify(['gig-sheet', linkMock]),
+            state: {
+              data: gigSheetWithPiecesMock,
+              dataUpdateCount: 1,
+              dataUpdatedAt: updatedAt,
+              error: null,
+              errorUpdateCount: 0,
+              errorUpdatedAt: 0,
+              fetchFailureCount: 0,
+              fetchFailureReason: null,
+              fetchMeta: null,
+              isInvalidated: false,
+              status: 'success',
+              fetchStatus: 'idle',
+            },
+          },
+        ],
+      },
+    }),
+  )
+}
+
+it('answers what to load, where to go, at what time and whom to call', async () => {
+  asAnaOfBandA()
+  withTheSheet(gigSheetWithPiecesMock)
+  render(<DayScreen />)
+
+  const title = await screen.findByRole('heading', {
+    level: 1,
+    name: 'Lo que toca el sábado 19 de diciembre',
+  })
+  const carry = screen.getByText('Drum kit')
+  const soundcheck = screen.getByText('17:00')
+  const gig = screen.getByText('21:30')
+  const address = screen.getByText('Calle Mayor, 12')
+  const contact = screen.getByText('Contact A')
+  expect(title).toBeVisible()
+  expect(carry).toBeVisible()
+  expect(soundcheck).toBeVisible()
+  expect(gig).toBeVisible()
+  expect(address).toBeVisible()
+  expect(contact).toBeVisible()
+})
+
+it('leaves out of what to load what another band provides', async () => {
+  asAnaOfBandA()
+  withTheSheet(gigSheetWithPiecesMock)
+  render(<DayScreen />)
+
+  await screen.findByRole('link', { name: 'Ver la lista de carga' })
+
+  const monitors = screen.queryByText('Stage monitors')
+  const combo = screen.queryByText('Guitar combo')
+  expect(monitors).not.toBeInTheDocument()
+  expect(combo).not.toBeInTheDocument()
+})
+
+it('calls the phone with one touch', async () => {
+  asAnaOfBandA()
+  withTheSheet(gigSheetMock)
+  render(<DayScreen />)
+
+  const call = await screen.findByRole('link', { name: 'Llamar' })
+
+  expect(call).toHaveAttribute('href', 'tel:+34600000000')
+})
+
+it('writes the number in groups', async () => {
+  asAnaOfBandA()
+  withTheSheet(gigSheetMock)
+  render(<DayScreen />)
+
+  const whoToCall = await screen.findByText('600 000 000')
+
+  expect(whoToCall).toBeVisible()
+})
+
+it('opens the address in a map', async () => {
+  asAnaOfBandA()
+  withTheSheet(gigSheetMock)
+  render(<DayScreen />)
+
+  const map = await screen.findByRole('link', { name: 'Abrir en el mapa' })
+
+  expect(map).toHaveAttribute(
+    'href',
+    'https://www.google.com/maps/search/?api=1&query=Calle%20Mayor%2C%2012',
+  )
+})
+
+it('leads to the load list', async () => {
+  asAnaOfBandA()
+  withTheSheet(gigSheetMock)
+  render(<DayScreen />)
+
+  const loadList = await screen.findByRole('link', {
+    name: 'Ver la lista de carga',
+  })
+
+  expect(loadList).toHaveAttribute('href', `/hojas/${linkMock}/lista-de-carga`)
+})
+
+it('says "Sin hora todavía" when the sheet has no times', async () => {
+  asAnaOfBandA()
+  withTheSheet({ ...gigSheetMock, soundcheck_time: null, gig_time: null })
+  render(<DayScreen />)
+
+  await screen.findByRole('link', { name: 'Ver la lista de carga' })
+
+  const noTimes = screen.getAllByText('Sin hora todavía')
+  expect(noTimes).toHaveLength(2)
+})
+
+it('says when the data are from', async () => {
+  asAnaOfBandA()
+  withTheSheet(gigSheetMock)
+  render(<DayScreen />)
+
+  const notice = await screen.findByText(
+    /^Actualizado hoy a las \d{1,2}:\d{2}\.$/,
+  )
+
+  expect(notice).toBeVisible()
+})
+
+it('shows what the device kept, and from when, when there is no signal', async () => {
+  asAnaOfBandA()
+  withTheSheetKeptSinceYesterday()
+  withoutSignal()
+  render(<DayScreen />)
+
+  const notice = await screen.findByText(
+    /^Sin conexión\. Esto es lo que había ayer a las 19:10; puede haber cambiado\.$/,
+  )
+
+  const carry = screen.getByText('Drum kit')
+  expect(notice).toBeVisible()
+  expect(carry).toBeVisible()
+})
+
+it('says it could not load the day, and tries again when asked', async () => {
+  asAnaOfBandA()
+  withTheReadFailingOnce()
+  render(<DayScreen />)
+  const notice = await screen.findByRole('alert')
+  await waitFor(() => {
+    expect(notice).toHaveTextContent(/no se ha podido cargar el día/i)
+  })
+
+  await clickTryAgain()
+
+  const title = await screen.findByRole('heading', { level: 1 })
+  expect(title).toHaveTextContent('Lo que toca el sábado 19 de diciembre')
+})
+
+it('asks whoever has not said who they are to say it first', async () => {
+  navigation.params = { link: linkMock }
+  render(<DayScreen />)
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith(`/hojas/${linkMock}/quien`)
+  })
+})
+
+it('goes back to the sheet', async () => {
+  asAnaOfBandA()
+  render(<DayScreen />)
+
+  const back = await screen.findByRole('link', { name: /venue a/i })
+
+  expect(back).toHaveAttribute('href', `/hojas/${linkMock}`)
+})

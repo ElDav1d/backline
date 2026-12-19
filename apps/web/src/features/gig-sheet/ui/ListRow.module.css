@@ -77,3 +77,10 @@
   flex: 1 1 auto;
   word-spacing: var(--font-word-spacing-regular);
 }
+
+/* A row that only informs has no link: its title is text. */
+.plainTitle {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-strong);
+  word-spacing: var(--font-word-spacing-strong);
+}

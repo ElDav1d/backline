@@ -42,3 +42,20 @@ export function Dash() {
     </svg>
   )
 }
+
+// contract-photo/pictograms/clock.svg.
+export function Clock() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
+    >
+      <circle cx="10" cy="10" r="6.5" />
+      <path d="M10 5.5V10l3.5 2" />
+    </svg>
+  )
+}

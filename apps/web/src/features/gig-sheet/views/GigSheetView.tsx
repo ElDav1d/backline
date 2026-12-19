@@ -6,6 +6,7 @@ import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import type { PieceStatus } from '../model/pieces'
 import { ButtonLink } from '../ui/ButtonLink'
+import { Link } from '../ui/Link'
 import { ListRow } from '../ui/ListRow'
 import { Check, Dash, Van } from '../ui/Pictograms'
 import { StatusLabel } from '../ui/StatusLabel'
@@ -30,6 +31,9 @@ export interface GigSheetShown {
   solved: PieceShown[]
   // Where to add a piece, or `null` when the person cannot.
   addHref: string | null
+  // The day of the gig, and what each band loads.
+  dayHref: string
+  loadListHref: string
   // Where a band says what fits it: first, who it is, if nobody said it yet.
   chooseHref: string
 }
@@ -123,7 +127,19 @@ export function GigSheetView({
           ) : null}
           {sheet === null ? null : (
             <>
-              <p className={styles.lead}>{sheet.day}</p>
+              <div className={styles.section}>
+                <p className={styles.lead}>{sheet.day}</p>
+                <div className={styles.actions}>
+                  <Link
+                    href={sheet.dayHref}
+                    onGo={() => {
+                      onGo(sheet.dayHref)
+                    }}
+                  >
+                    {t.open.toDay}
+                  </Link>
+                </div>
+              </div>
               {noPieces ? (
                 <section aria-labelledby="gig-sheet-pieces">
                   <h2 id="gig-sheet-pieces" className={styles.sectionTitle}>
@@ -164,6 +180,16 @@ export function GigSheetView({
                   </ButtonLink>
                 </div>
               )}
+              <div className={styles.links}>
+                <Link
+                  href={sheet.loadListHref}
+                  onGo={() => {
+                    onGo(sheet.loadListHref)
+                  }}
+                >
+                  {t.open.toLoadList}
+                </Link>
+              </div>
             </>
           )}
         </div>

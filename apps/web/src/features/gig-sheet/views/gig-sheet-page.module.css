@@ -153,3 +153,37 @@
   flex-direction: column;
   gap: var(--space-text-gap);
 }
+
+/* The lists of the load list: the gap of the page between one and the next. */
+.lists {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-page-gap);
+}
+
+/* The two times, in equal parts; when they do not fit, one under the other. */
+.times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-page-gap);
+  margin: 0;
+}
+
+.times > * {
+  flex: 1 1 calc(var(--size-target) * 3);
+}
+
+.data {
+  margin: 0;
+}
+
+/* One line of a datum: a piece, the name, the number. */
+.line {
+  display: block;
+}
+
+/* The links under the actions of the sheet: they go on a row of their own. */
+.links {
+  display: flex;
+  align-items: flex-start;
+}
