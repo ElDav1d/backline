@@ -408,7 +408,7 @@ const NETWORK_VARIANTS = `${GUIDE}/patterns/api-mocks.md`
 
 // The modules of the framework that a test may replace: the ones that touch
 // the navigation or the environment. docs/agents/testing/web/patterns/next-mocks.md.
-const FRAMEWORK_MODULES = ['next/navigation']
+const FRAMEWORK_MODULES = ['next/navigation', 'next/cache']
 
 const QUERY = /^(get|query|find)(All)?By[A-Z]\w*$/
 const TEXT_QUERY = /^(get|query|find)(All)?ByText$/

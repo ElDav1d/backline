@@ -306,6 +306,46 @@ it.each(GUARDS)(
   },
 )
 
+// The same file, in the folder of a page, where its tests live.
+function inAPage(path: string, code: string) {
+  return {
+    path: path.replace('src/features/board/', 'app/tablon/[city]/'),
+    // From there, the shared code is one folder further up.
+    code: code.replaceAll("'../../../shared/", "'../../../../src/shared/"),
+  }
+}
+
+it.each(GUARDS)(
+  'rejects $rejects in the tests of a page too',
+  async ({ path, rejected, rules }) => {
+    const page = inAPage(path, rejected)
+
+    const broken = await brokenBy(page.path, page.code)
+
+    expect(broken.map(({ rule }) => rule)).toEqual(rules)
+  },
+)
+
+it.each(GUARDS)(
+  'lets through, in the tests of a page, what keeps the rule behind $rejects',
+  async ({ path, passes }) => {
+    const page = inAPage(path, passes)
+
+    const broken = await brokenBy(page.path, page.code)
+
+    expect(broken).toEqual([])
+  },
+)
+
+it('lets the tests of a public page replace the cache of the server', async () => {
+  const broken = await brokenBy(
+    'app/se-busca/[id]/__tests__/setupTests.ts',
+    "import { vi } from 'vitest'\nvi.mock('next/cache', () => ({ cacheLife: () => undefined }))\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
 it('lets a guard of the screen tests be skipped only by a comment that says why', async () => {
   const code = (comment: string) => screenTest(`  ${comment}\n  screen.debug()`)
 
