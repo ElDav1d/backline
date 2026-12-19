@@ -46,6 +46,8 @@ Decidido por David el 19 de diciembre, en la pregunta 199: **los correos entran 
 
 El asunto y el cuerpo, palabra por palabra. Las líneas con saltos son líneas del correo.
 
+**El artículo sigue a la pieza de muestra.** «La pantalla» y «otra» concuerdan con «pantalla de bajo»: cómo se escriben con otra pieza, «Bombo» o «Ampli», se decide en el #274.
+
 ### 1 · Respuesta nueva
 
 A quien organiza. Nodo `bc8d00ff-0fd3-8012-8009-1c93952ceeac`.
@@ -271,6 +273,7 @@ Quien organiza ha cerrado el «se busca» sin elegir ninguna respuesta: ya no ne
 - No lleva imágenes, botones, tema ni saludo ni firma.
 - No hay correo de recordatorio ni de plazo vencido. Es una decisión abierta, con su fecha tope, en el #137.
 - No hay correo de resultado: no está dibujado.
+- No dice si llega algún correo a quien alquila cuando quien organiza cambia los horarios antes de que reconfirme: el correo 7 es solo para después de reconfirmar. Se decide en el #271.
 - No dice cómo se ven en un programa de correo concreto: no está dibujado.
 
 ## Registro de nodos

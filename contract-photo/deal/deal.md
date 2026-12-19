@@ -144,11 +144,14 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 
 - No pide motivo al cancelar, y no distingue una cancelación tardía: el trato ya guarda quién y cuándo (pregunta 191).
 - No tiene excepción el día del concierto (pregunta 197).
+- No dibuja «Cambiar los horarios» cuando quien alquila todavía no ha reconfirmado (`organizer-to-reconfirm`): si lleva el plazo y qué correo le llega, se decide en el #271.
 - No dibuja los estados de espera ni de fallo de lo que no se hace en esta página: fijar y cambiar los horarios y cancelar tienen su propia pantalla.
 - No está dibujado en tablet ni en escritorio «Cancelado», «Cerrado» de quien alquila ni el desplegable abierto.
 - La página de quien alquila no lleva vuelta atrás, y no está dibujado a dónde se va desde ella.
 - No cambia de estructura en escritorio: no hay segunda columna.
 - No lleva animación.
+- No dibuja «No se ha podido cargar» de la página: se decide en el #273. Solo está el fallo de reconfirmar.
+- **Los textos con «la pantalla» y «otra pantalla» siguen la pieza de muestra:** el artículo concuerda con «pantalla». Cómo se escriben con otra pieza, «Bombo» o «Ampli», se decide en el #274.
 - No tiene más estados que los de esta ficha. Si hace falta otro, falta en la foto y se dice en el ticket.
 
 ## Registro de nodos

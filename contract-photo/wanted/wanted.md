@@ -36,7 +36,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 - **«Cerrar el «se busca» sin elegir» es un botón secundario, no un enlace.** Todo lo que acaba en una acción es un botón, aunque pase antes por una pantalla de confirmar. Decidido por David el 17 de diciembre, en la pregunta 184. Es secundario en todos los estados en que sale, también en `no-replies`, donde «Compartir el enlace» es el principal. Mide lo que su texto más su relleno, no el ancho de la columna, y va en la columna, sin barra de abajo.
 - **Las respuestas no llevan etiqueta de estado.** Decidido en la pregunta 154 del plan.
-- **Cada fila lleva al detalle de su respuesta,** que no está en esta foto: es de la sesión de diseño del trato, #57.
+- **Cada fila lleva al detalle de su respuesta,** que está en `contract-photo/reply-detail/reply-detail.md`.
 - **Vencido no se puede cambiar, ni elegir, ni cerrar.** Si queda margen, se publica otro.
 - **Un vencido con respuestas no tiene palabra de estado.** Decidido «de momento» en la pregunta 159 del plan. Qué etiqueta lleva su pieza en la hoja está abierto.
 - **En `expired-no-replies`, la etiqueta es una copia desligada de `StatusLabel`:** el componente no deja cambiar el pictograma en una copia. Al construir es la misma etiqueta.
@@ -88,7 +88,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 ## Lo que no hace
 
-- No deja elegir una respuesta: es de la sesión de diseño del trato, #57.
+- No deja elegir una respuesta: se elige en el detalle, `contract-photo/reply-detail/reply-detail.md`.
 - No deja corregir la pieza. Sin respuestas se puede, y cómo se llega no está dibujado: se pregunta en el ticket.
 - No dice cómo lo ve quien solo tiene el enlace de la hoja: no está dibujado.
 - No cambia de estructura en escritorio: no hay segunda columna.

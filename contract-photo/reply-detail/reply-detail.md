@@ -26,7 +26,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 - **El hueco entre bloques es `space.page.gap`,** y entre un título de sección y lo suyo, `space.text.gap`, como dice la ficha del texto.
 - **El contenido lleva `space.page.inline` a cada lado.**
-- **El aviso, el precio y «Su pieza» son los mismos en todos los estados.** Lo que cambia es el aviso, los dos párrafos de lo que pasa al elegir y la acción.
+- **El precio y «Su pieza» son los mismos en todos los estados.** Lo que cambia es el aviso, los dos párrafos de lo que pasa al elegir y la acción.
 
 ## Estados de la pantalla
 
@@ -99,7 +99,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 - No pide nada a quien organiza: ni nombre ni teléfono.
 - No deja elegir una respuesta con el plazo vencido.
 - No retira la elección sin pasar por su pantalla de confirmar.
-- No dice qué se ve en el «se busca» mientras hay una respuesta elegida, ni cómo se elige otra con la primera elegida: no está dibujado. El aviso de `chosen` dice que se puede.
+- No dice qué se ve en el «se busca» mientras hay una respuesta elegida, ni cómo se elige otra con la primera elegida: no está dibujado y se decide en el #274. El aviso de `chosen` dice que se puede.
 - No dibuja el caso de que nadie del cartel conozca a quien respondió: todas las capturas llevan la línea «Le conoce alguien del cartel.». Que se omita en ese caso sale de `contract-photo/wanted/wanted.md`.
 - No dibuja `failed` ni `declined` en tablet ni en escritorio.
 - No cambia de estructura en escritorio: no hay segunda columna.
