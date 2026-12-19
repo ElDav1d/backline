@@ -20,6 +20,7 @@ Lo que queda en el repositorio de cada cosa diseñada. Qué es y cómo se constr
 | La opción | `option/option.md` y `option/captures/` |
 | La fecha y la hora | `date-time/date-time.md` y `date-time/captures/` |
 | La barra de página | `page-bar/page-bar.md` y `page-bar/captures/` |
+| El desplegable | `disclosure/disclosure.md` y `disclosure/captures/` |
 | La cabecera de producto | `page-header/page-header.md` y `page-header/captures/` |
 | Los pictogramas | `pictograms/` |
 
@@ -44,6 +45,16 @@ Y las pantallas, cada una con su ficha y sus capturas:
 | La página pública del «se busca» | `wanted-public/` |
 | Responder | `reply/` |
 | Respuesta enviada | `reply-sent/` |
+| El detalle de una respuesta, para elegirla | `reply-detail/` |
+| Retirar la elección | `reply-withdraw/` |
+| Aceptar el trato | `deal-accept/` |
+| No puedo llevarla: confirmar | `deal-decline/` |
+| La página del trato, hasta el día del concierto | `deal/` |
+| La página del trato, desde el día siguiente: marcar el resultado | `deal-outcome/` |
+| Fijar los horarios y reconfirmar | `deal-times/` |
+| Cancelar el trato | `deal-cancel/` |
+
+Y los correos del trato, que no son una pantalla: `deal-emails/`. **No tienen capturas ni manifiesto de capturas:** el contrato es el texto de su ficha, y no hay diseño de interfaz. Decidido en la pregunta 199.
 
 Y una imagen, la tarjeta que se ve al compartir el enlace de un «se busca»: `wanted-card/`. Tiene una sola captura, `default.png`, porque no tiene temas.
 
@@ -75,8 +86,9 @@ Del archivo de Penpot «Sistema de diseño».
 | La página de la sesión de diseño 3 | `19d0d958-8dfb-80ae-8009-186027a6d08c` |
 | La página de la sesión de diseño 4, la de las pantallas | `19d0d958-8dfb-80ae-8009-18a79594153e` |
 | La página de la sesión de diseño 5, la del «se busca» | `03a46d67-49b0-8045-8009-19a89d5d1e3a` |
+| La página de la sesión de diseño 6, «Sesión 6 · #57 · el trato» | `1a083b3a-2ed7-8051-8009-1aecb5d4d4ed` |
 
-Cada ficha registra sus nodos, y dice en qué página están. Los del campo de texto, el selector, la opción, la fecha y la hora, la barra de página y los seis pictogramas nuevos están en la página de la sesión de diseño 3; los demás, en la primera. Los de las pantallas y los de la cabecera de producto, en la página de la sesión de diseño 4. Los del «se busca», los dos estados nuevos de la pieza, el botón de peligro, el título grande y la fila sin etiqueta, en la de la sesión de diseño 5. Solo esos nodos son contrato.
+Cada ficha registra sus nodos, y dice en qué página están. Los del campo de texto, el selector, la opción, la fecha y la hora, la barra de página y los seis pictogramas nuevos están en la página de la sesión de diseño 3; los demás, en la primera. Los de las pantallas y los de la cabecera de producto, en la página de la sesión de diseño 4. Los del «se busca», los dos estados nuevos de la pieza, el botón de peligro, el título grande y la fila sin etiqueta, en la de la sesión de diseño 5. Los del trato, es decir, las pantallas de `reply-detail/`, `reply-withdraw/`, `deal-accept/`, `deal-decline/`, `deal/`, `deal-outcome/`, `deal-times/` y `deal-cancel/`, las tarjetas de los correos de `deal-emails/` y los seis tableros del desplegable están en la página de la sesión de diseño 6. Los tres nodos nuevos de la fecha y la hora (`date` con `error`, y `time` con `empty` y con `error`, preguntas 190 y 198) están en la página de la sesión de diseño 3, dentro del contenedor `DateTime`. Solo esos nodos son contrato.
 
 Los de `identify-code/`, menos uno, están en la página de la sesión de diseño 5, `03a46d67-49b0-8045-8009-19a89d5d1e3a`: se volvieron a dibujar allí.
 

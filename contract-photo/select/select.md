@@ -76,6 +76,7 @@ Son los del campo de texto. Se repiten aquí para que esta tabla se lea sola.
 | La invitación | Color | `color.placeholder` |
 | La flecha | Color | El del valor |
 | El mensaje de error | Hueco entre la caja y el mensaje | `space.field.message` |
+| El mensaje de error | Hueco debajo del mensaje | `space.field.message` |
 | El mensaje de error | Hueco entre el aspa y el texto | `space.field.pictogram` |
 | El aspa | Ancho y alto | `size.pictogram` |
 | El aspa | Color | `color.tension` |
@@ -84,6 +85,7 @@ Son los del campo de texto. Se repiten aquí para que esta tabla se lea sola.
 | El anillo de foco | Hueco hasta la caja | `space.control.inset` |
 
 - **Las reglas de foco y de error son las del campo de texto.**
+- **El mensaje de error lleva debajo el mismo hueco que encima,** `space.field.message`, para que no se pegue a lo que viene después. Decidido por David el 19 de diciembre, en la pregunta 198.
 - **La flecha ocupa lo que mide el pictograma** y va a la derecha, a `space.field.inline` del borde.
 - **Muestras a 320 px y con el texto al 200 %:** no están dibujadas. Se comprueban al construir.
 

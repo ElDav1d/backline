@@ -6,6 +6,8 @@ Identificador: `Link`.
 
 Lleva a otra página. Para lanzar una acción en la pantalla donde está se usa el botón.
 
+**Todo lo que acaba en una acción es un botón,** aunque antes pase por una pantalla de confirmar: «Cancelar el trato», «No puedo llevarla» o «Cerrar el «se busca» sin elegir» son botones secundarios, no enlaces. Decidido por David el 17 de diciembre, en la pregunta 184. El enlace es solo para ir a otra página que no confirma ni lanza nada.
+
 Esta ficha es la del enlace suelto, en su propia línea. El enlace dentro de una frase no está diseñado: este componente no se usa ahí. Si una pantalla lo necesita, falta en la foto y se dice en el ticket.
 
 ## Anatomía
@@ -78,7 +80,7 @@ No tiene variantes.
 - No tiene estado deshabilitado ni de espera. Si no se puede ir a un sitio, el enlace no está.
 - No lleva pictograma.
 - No hace transiciones: los cambios de estado son inmediatos.
-- No lanza una acción: eso es el botón.
+- No lanza una acción: eso es el botón. Tampoco la lanza si pasa antes por una pantalla de confirmar (pregunta 184).
 
 ## Registro de nodos
 

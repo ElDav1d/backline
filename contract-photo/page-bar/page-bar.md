@@ -28,6 +28,8 @@ Propiedad `part`, para la barra, y `variant`, para cada una.
 | Abajo | Una acción | `bottom` / `one-action` | Hay una sola acción | El botón principal a todo el ancho |
 | Abajo | Dos acciones | `bottom` / `two-actions` | Hay dos acciones | Apiladas, cada una a todo el ancho: la principal arriba y la secundaria debajo |
 
+- **La barra de una acción lleva el botón principal.** Cuando la pantalla no tiene acción principal, puede llevar un botón secundario: «Cambiar los horarios» en la página del trato de quien organiza (pregunta 189).
+
 **Nunca hay más de dos acciones.**
 
 ## Estados

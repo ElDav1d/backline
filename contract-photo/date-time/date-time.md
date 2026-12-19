@@ -33,21 +33,28 @@ El ancho no es del componente.
 
 ## Estados
 
-Propiedad `state`. Foco y error son los del campo de texto, con sus reglas, y no tienen nodo propio.
+Propiedad `state`. El foco es el del campo de texto, con sus reglas, y no tiene nodo propio. El error sí lo tiene: decidido en las preguntas 190 y 198.
 
 | Estado | Identificador | Qué lo distingue |
 |---|---|---|
 | Vacío | `empty` | El formato en el color del texto de ejemplo |
 | Con valor | `filled` | El día o la hora |
+| Error | `error` | El borde de la caja en el color de tensión y, debajo, el aspa y el texto del error, con su hueco debajo |
 
-El error que queda es dejar la fecha vacía. El texto de muestra es «Elige el día del concierto.».
+- **El error tiene nodo propio** desde la pregunta 190: el estado de error de este componente es el del campo de texto, y antes no estaba dibujado. Decidido por David el 18 de diciembre.
+- **Una fecha en error enseña lo que se escribió,** un día fuera de rango: en el nodo, «21/12/2026». El texto de muestra es «Elige un día entre hoy y el sábado 19, el del concierto.».
+- **Una hora en error está vacía:** enseña el formato, «hh:mm», en el color del texto de ejemplo. El texto de muestra es «Pon la hora de recogida.».
+- **La hora vacía** (`time` con `empty`) se dibujó con la pregunta 190: enseña la pista «hh:mm».
+- **El error de dejar la fecha vacía,** «Elige el día del concierto.», tiene el mismo estado, con ese texto: su nodo no está dibujado.
+- **El fallo al guardar no va aquí:** va en el aviso de arriba de la pantalla, como en el resto de formularios (pregunta 190).
 
 La historia de cada estado lleva este identificador:
 
 | Estado | Fecha | Hora |
 |---|---|---|
-| Vacío | `DateEmpty` | No tiene |
+| Vacío | `DateEmpty` | `TimeEmpty` |
 | Con valor | `DateFilled` | `TimeFilled` |
+| Error | `DateError` | `TimeError` |
 
 ## A qué token va cada propiedad
 
@@ -73,6 +80,7 @@ Son los del campo de texto. Se repiten aquí para que esta tabla se lea sola.
 | El valor | Color | `color.ink` |
 | El formato | Color | `color.placeholder` |
 | El mensaje de error | Hueco entre la caja y el mensaje | `space.field.message` |
+| El mensaje de error | Hueco debajo del mensaje | `space.field.message` |
 | El mensaje de error | Hueco entre el aspa y el texto | `space.field.pictogram` |
 | El aspa | Ancho y alto | `size.pictogram` |
 | El aspa | Color | `color.tension` |
@@ -81,6 +89,8 @@ Son los del campo de texto. Se repiten aquí para que esta tabla se lea sola.
 | El anillo de foco | Hueco hasta la caja | `space.control.inset` |
 
 - **Las reglas de foco y de error son las del campo de texto.**
+- **El mensaje de error lleva debajo el mismo hueco que encima,** `space.field.message`, para que no se pegue a lo que viene después. Decidido por David el 19 de diciembre, en la pregunta 198. En el nodo es el relleno de abajo del mensaje.
+- **El borde de una caja en error es `color.tension`,** como el aspa, y no cambia su medida.
 - **El día de la semana no se enseña aquí:** se decide al diseñar la hoja (#33).
 - **Muestras a 320 px y con el texto al 200 %:** no están dibujadas. Se comprueban al construir.
 - **No se ha probado en un móvil real.**
@@ -111,10 +121,13 @@ Son los del campo de texto. Se repiten aquí para que esta tabla se lea sola.
 
 ## Registro de nodos
 
-Componente `DateTime` de la página nueva de la sesión de diseño 3, `19d0d958-8dfb-80ae-8009-186027a6d08c`, del archivo de Penpot que dice `contract-photo/README.md`, con las propiedades `kind` y `state`. No están en la página del README antiguo. Todos los nodos se llaman `DateTime`: lo que distingue a cada uno son esas dos propiedades. No hay nodo `time` con `empty`.
+Componente `DateTime` de la página nueva de la sesión de diseño 3, `19d0d958-8dfb-80ae-8009-186027a6d08c`, del archivo de Penpot que dice `contract-photo/README.md`, con las propiedades `kind` y `state`. No están en la página del README antiguo. Todos los nodos se llaman `DateTime`: lo que distingue a cada uno son esas dos propiedades.
 
 | `kind` | `state` | Texto de muestra | Identificador del nodo | De día | De noche |
 |---|---|---|---|---|---|
 | `date` | `empty` | «Día del concierto», «dd/mm/aaaa» | `19d0d958-8dfb-80ae-8009-1895498b5c04` | ![](captures/date-empty.light.png) | ![](captures/date-empty.dark.png) |
 | `date` | `filled` | «Día del concierto», «19/12/2026» | `19d0d958-8dfb-80ae-8009-18954a80c7d7` | ![](captures/date-filled.light.png) | ![](captures/date-filled.dark.png) |
 | `time` | `filled` | «Apertura», «21:30» | `19d0d958-8dfb-80ae-8009-18954b21d2fa` | ![](captures/time-filled.light.png) | ![](captures/time-filled.dark.png) |
+| `date` | `error` | «Reconfirmar hasta el», «21/12/2026», error «Elige un día entre hoy y el sábado 19, el del concierto.» | `bc8d00ff-0fd3-8012-8009-1d9cb2903a3e` | ![](captures/date-error.light.png) | ![](captures/date-error.dark.png) |
+| `time` | `empty` | «Apertura», «hh:mm» | `bc8d00ff-0fd3-8012-8009-1d9d5fc6fe32` | ![](captures/time-empty.light.png) | ![](captures/time-empty.dark.png) |
+| `time` | `error` | «Recogida a las», «hh:mm», error «Pon la hora de recogida.» | `bc8d00ff-0fd3-8012-8009-1d9d6b51a512` | ![](captures/time-error.light.png) | ![](captures/time-error.dark.png) |

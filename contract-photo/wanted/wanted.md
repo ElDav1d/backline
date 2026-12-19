@@ -18,7 +18,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Hasta cuándo y el plan B | La fecha límite en `strong`, el plan B en `body` y un `Link` para cambiarlos |
 | «Que lo vea quien pueda tenerla» | Un título de sección, un párrafo `body` y un `Button`, «Compartir el enlace» |
 | Las respuestas | Un título de sección con cuántas hay y una `ListRow` de tipo `link`, sin etiqueta, por respuesta. Sin ninguna, un `Notice` de tipo `tension` |
-| Cerrar | Un `Link`, «Cerrar el «se busca» sin elegir» |
+| Cerrar | Un `Button`, `secondary`, «Cerrar el «se busca» sin elegir». Es el último de la pantalla y lleva a la pantalla de confirmar. Decidido en la pregunta 184 |
 
 - **El hueco entre bloques es `space.page.gap`,** y entre un título de sección y lo suyo, `space.text.gap`, como dice la ficha del texto.
 - **El contenido lleva `space.page.inline` a cada lado.**
@@ -34,6 +34,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | `close-failed` | No se ha podido cerrar | Falla el cierre confirmado en `contract-photo/wanted-close/wanted-close.md` | El aviso de error, arriba. Todo sigue abierto |
 | `failed` | No se ha podido cargar | El «se busca» no llega | El aviso de error y «Volver a intentarlo» |
 
+- **«Cerrar el «se busca» sin elegir» es un botón secundario, no un enlace.** Todo lo que acaba en una acción es un botón, aunque pase antes por una pantalla de confirmar. Decidido por David el 17 de diciembre, en la pregunta 184. Es secundario en todos los estados en que sale, también en `no-replies`, donde «Compartir el enlace» es el principal. Mide lo que su texto más su relleno, no el ancho de la columna, y va en la columna, sin barra de abajo.
 - **Las respuestas no llevan etiqueta de estado.** Decidido en la pregunta 154 del plan.
 - **Cada fila lleva al detalle de su respuesta,** que no está en esta foto: es de la sesión de diseño del trato, #57.
 - **Vencido no se puede cambiar, ni elegir, ni cerrar.** Si queda margen, se publica otro.
@@ -68,7 +69,8 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Título | El nombre de la pieza |
 | Hasta cuándo | «Hasta el sábado 12 de diciembre.» Con su día |
 | Plan B | «Plan B: la pone» y la banda o la sala, o «Plan B: se toca» y con qué |
-| Enlaces | «Cambiar la fecha límite o el plan B» y «Cerrar el «se busca» sin elegir» |
+| Enlace | «Cambiar la fecha límite o el plan B» |
+| Botón de cerrar | «Cerrar el «se busca» sin elegir» |
 | Compartir | «Que lo vea quien pueda tenerla», «Envía el enlace a gente de la ciudad. Verán la pieza, el día y la sala, y nada más.» y «Compartir el enlace» |
 | Respuestas | «2 respuestas», con su número; con una, «1 respuesta»; sin ninguna, «Respuestas» y «Todavía no ha respondido nadie.» |
 | Dato de una respuesta | El precio: «40 €». Si le conocen, «40 €. Le conoce alguien del cartel» |
@@ -109,5 +111,6 @@ Tableros de la página «Sesión 5 · #41 · el «se busca», la respuesta y la 
 | `with-replies` | Escritorio, 1280 px | `03a46d67-49b0-8045-8009-19b18c59e4c6` | ![](captures/with-replies-desktop.light.png) | ![](captures/with-replies-desktop.dark.png) |
 
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
+- **Los cinco tableros que llevan el botón de cerrar** (`no-replies`, `with-replies`, sus dos anchos y `close-failed`) se redibujaron en su sitio el 18 de diciembre, por la pregunta 184, y conservan sus identificadores.
 - **Los tres anchos están dibujados en un solo estado.** Los demás estados se construyen igual en los tres.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.
