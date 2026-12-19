@@ -7,6 +7,7 @@ import { LoadListScreen } from '../LoadListScreen'
 import { viewBand, clickTryAgain } from './helpers'
 import type { components } from '@/shared/api/schema'
 import {
+  bassCabinetMock,
   drumKitMock,
   gigSheetMock,
   gigSheetWithPiecesMock,
@@ -94,10 +95,13 @@ it('leaves out a piece that nobody provides yet', async () => {
   withTheSheet(gigSheetWithPiecesMock)
   render(<LoadListScreen />)
 
-  await screen.findByRole('list', { name: 'Cargáis' })
+  const carry = await screen.findByRole('list', { name: 'Cargáis' })
+  const dontCarry = screen.getByRole('list', { name: 'No cargáis' })
 
-  const cabinet = screen.queryByText('Bass cabinet')
-  expect(cabinet).not.toBeInTheDocument()
+  const inCarry = within(carry).queryByText('Bass cabinet')
+  const inDontCarry = within(dontCarry).queryByText('Bass cabinet')
+  expect(inCarry).not.toBeInTheDocument()
+  expect(inDontCarry).not.toBeInTheDocument()
 })
 
 it('says nothing is loaded when another band or the venue provides it all', async () => {
@@ -116,11 +120,24 @@ it('says nothing is loaded when another band or the venue provides it all', asyn
   expect(names(dontCarry)).toEqual(['Stage monitorsLo pone la salaCubierta'])
 })
 
+it('does not say that nothing is loaded while a piece nobody provides is left', async () => {
+  asAnaOfBandA()
+  withTheSheet({ ...gigSheetMock, pieces: [bassCabinetMock] })
+  render(<LoadListScreen />)
+
+  await screen.findByRole('combobox', { name: 'De qué banda' })
+
+  const nothing = screen.queryByText(/^Nada\. Todo lo que usáis/)
+  expect(nothing).not.toBeInTheDocument()
+})
+
 it('says what will happen when the sheet has no pieces', async () => {
   asAnaOfBandA()
   render(<LoadListScreen />)
 
-  const sentence = await screen.findByText(/la hoja todavía no tiene piezas/i)
+  await screen.findByRole('combobox', { name: 'De qué banda' })
+
+  const sentence = screen.getByText(/la hoja todavía no tiene piezas/i)
 
   expect(sentence).toBeVisible()
 })

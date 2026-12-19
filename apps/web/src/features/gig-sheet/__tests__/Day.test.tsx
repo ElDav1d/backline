@@ -1,12 +1,17 @@
 import { navigation, server } from './setupTests'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { DATA_CACHE_KEY } from '@/shared/data-cache/data-cache-key'
 import { render, screen, waitFor } from '@/testing/render'
 import { DayScreen } from '../DayScreen'
 import { clickTryAgain } from './helpers'
-import { gigSheetMock, gigSheetWithPiecesMock, linkMock } from './mocks'
+import {
+  bassCabinetMock,
+  gigSheetMock,
+  gigSheetWithPiecesMock,
+  linkMock,
+} from './mocks'
 
 // Ana plays in Band A and said so on this device.
 function asAnaOfBandA() {
@@ -20,6 +25,15 @@ function asAnaOfBandA() {
 function withTheSheet(sheet: object) {
   server.use(
     http.get(`${API_BASE}/gig-sheets/:link`, () => HttpResponse.json(sheet)),
+  )
+}
+
+function withAReadThatNeverEnds() {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, async () => {
+      await delay('infinite')
+      return HttpResponse.json(gigSheetMock)
+    }),
   )
 }
 
@@ -108,12 +122,9 @@ it('leaves out of what to load what another band provides', async () => {
   withTheSheet(gigSheetWithPiecesMock)
   render(<DayScreen />)
 
-  await screen.findByRole('link', { name: 'Ver la lista de carga' })
+  const [carry] = await screen.findAllByRole('definition')
 
-  const monitors = screen.queryByText('Stage monitors')
-  const combo = screen.queryByText('Guitar combo')
-  expect(monitors).not.toBeInTheDocument()
-  expect(combo).not.toBeInTheDocument()
+  expect(carry).toHaveTextContent(/^Drum kitVer la lista de carga$/)
 })
 
 it('calls the phone with one touch', async () => {
@@ -131,7 +142,9 @@ it('writes the number in groups', async () => {
   withTheSheet(gigSheetMock)
   render(<DayScreen />)
 
-  const whoToCall = await screen.findByText('600 000 000')
+  await screen.findByRole('link', { name: 'Llamar' })
+
+  const whoToCall = screen.getByText('600 000 000')
 
   expect(whoToCall).toBeVisible()
 })
@@ -177,9 +190,9 @@ it('says when the data are from', async () => {
   withTheSheet(gigSheetMock)
   render(<DayScreen />)
 
-  const notice = await screen.findByText(
-    /^Actualizado hoy a las \d{1,2}:\d{2}\.$/,
-  )
+  await screen.findByRole('link', { name: 'Llamar' })
+
+  const notice = screen.getByText(/^Actualizado hoy a las \d{1,2}:\d{2}\.$/)
 
   expect(notice).toBeVisible()
 })
@@ -190,13 +203,40 @@ it('shows what the device kept, and from when, when there is no signal', async (
   withoutSignal()
   render(<DayScreen />)
 
-  const notice = await screen.findByText(
+  await screen.findByRole('link', { name: 'Llamar' })
+
+  const notice = screen.getByText(
     /^Sin conexión\. Esto es lo que había ayer a las 19:10; puede haber cambiado\.$/,
   )
 
   const carry = screen.getByText('Drum kit')
   expect(notice).toBeVisible()
   expect(carry).toBeVisible()
+})
+
+it('does not say "hoy" of what the device kept from yesterday while it is read again', async () => {
+  asAnaOfBandA()
+  withTheSheetKeptSinceYesterday()
+  withAReadThatNeverEnds()
+  render(<DayScreen />)
+
+  await screen.findByRole('link', { name: 'Llamar' })
+
+  const today = screen.queryByText(/^Actualizado hoy/)
+  const kept = screen.getByText(/^Sin conexión\. Esto es lo que había ayer/)
+  expect(today).not.toBeInTheDocument()
+  expect(kept).toBeVisible()
+})
+
+it('does not say that nothing is to be loaded while a piece nobody provides is left', async () => {
+  asAnaOfBandA()
+  withTheSheet({ ...gigSheetMock, pieces: [bassCabinetMock] })
+  render(<DayScreen />)
+
+  await screen.findByRole('link', { name: 'Llamar' })
+
+  const nothing = screen.queryByText(/^Nada\. Todo lo que usáis/)
+  expect(nothing).not.toBeInTheDocument()
 })
 
 it('says it could not load the day, and tries again when asked', async () => {

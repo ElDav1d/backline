@@ -24,6 +24,9 @@ export interface LoadList<Piece> {
   // What another band or the venue provides, so that nobody loads it just in
   // case.
   dontCarry: LoadedPiece<Piece>[]
+  // How many pieces nobody provides and no band brings: still to be solved,
+  // so «nothing falls to the band» is not yet the whole truth.
+  uncovered: number
 }
 
 function wayOf(piece: PieceOfTheList, band: number): Way | null {
@@ -48,8 +51,14 @@ export function loadListOf<Piece extends PieceOfTheList>(
   pieces: readonly Piece[],
   band: number,
 ): LoadList<Piece> {
-  const list: LoadList<Piece> = { carry: [], dontCarry: [] }
+  const list: LoadList<Piece> = { carry: [], dontCarry: [], uncovered: 0 }
   for (const piece of pieces) {
+    if (
+      piece.provided_by === null &&
+      !piece.decisions.some(({ decision }) => decision === 'brings_own')
+    ) {
+      list.uncovered += 1
+    }
     const way = wayOf(piece, band)
     if (way === null) continue
     const loaded = { piece, way }

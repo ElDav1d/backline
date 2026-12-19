@@ -35,13 +35,17 @@ function shownOf(
   const t = texts.gigSheet.day
   const updated = new Date(updatedAt)
   const time = formatTime(updated, defaultLocale)
+  const list = loadListOf(sheet.pieces, band)
   const contact = [
     sheet.contact_name,
     sheet.contact_phone === null ? null : phoneInGroups(sheet.contact_phone),
   ].filter((part) => part !== null)
   return {
-    carry: loadListOf(sheet.pieces, band).carry.map(({ piece }) => piece.name),
-    nothingToCarry: texts.gigSheet.loadList.nothing,
+    carry: list.carry.map(({ piece }) => piece.name),
+    nothingToCarry:
+      list.carry.length === 0 && list.uncovered === 0
+        ? texts.gigSheet.loadList.nothing
+        : null,
     loadListHref: `/hojas/${sheet.link}/lista-de-carga`,
     soundcheck:
       sheet.soundcheck_time === null
@@ -88,6 +92,11 @@ export function DayScreen() {
   // A read that does not arrive, or that waits for the signal, leaves the
   // last data on the screen.
   const withoutSignal = read.isError || read.fetchStatus === 'paused'
+  // Data of another day are not «up to date» while they are read again.
+  const kept =
+    withoutSignal ||
+    (sheet !== undefined &&
+      !isSameDay(new Date(read.dataUpdatedAt), new Date()))
 
   return (
     <DayView
@@ -104,7 +113,7 @@ export function DayScreen() {
       day={
         sheet === undefined || identity === null
           ? null
-          : shownOf(sheet, identity.band, read.dataUpdatedAt, withoutSignal)
+          : shownOf(sheet, identity.band, read.dataUpdatedAt, kept)
       }
       loading={(read.isPending && !withoutSignal) || identity === null}
       failed={sheet === undefined && withoutSignal}

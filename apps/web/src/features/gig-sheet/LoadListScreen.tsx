@@ -45,6 +45,11 @@ function shownOf(sheet: GigSheet, band: number): LoadListShown {
     })),
     carry: rows(list.carry),
     dontCarry: rows(list.dontCarry),
+    // Said only when it is true: with pieces still uncovered, nothing is said.
+    nothing:
+      list.carry.length === 0 && list.uncovered === 0
+        ? texts.gigSheet.loadList.nothing
+        : null,
     noPieces: sheet.pieces.length === 0,
   }
 }

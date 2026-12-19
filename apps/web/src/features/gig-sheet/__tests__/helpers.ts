@@ -110,3 +110,9 @@ export const viewBand = async (band: string) => {
   const select = await screen.findByRole('combobox', { name: /de qué banda/i })
   await user.selectOptions(select, band)
 }
+
+export const clickLink = async (name: string) => {
+  const user = userEvent.setup()
+  const link = await screen.findByRole('link', { name })
+  await user.click(link)
+}

@@ -35,6 +35,7 @@ const withPieces: LoadListShown = {
     { id: 3, name: 'Cabezal de bajo', datum: 'La pone Band B' },
     { id: 4, name: 'Monitores', datum: 'Lo pone la sala' },
   ],
+  nothing: null,
   noPieces: false,
 }
 
@@ -43,7 +44,13 @@ export const Loading: Story = { args: { loading: true } }
 export const WithPieces: Story = { args: { list: withPieces } }
 
 export const Nothing: Story = {
-  args: { list: { ...withPieces, carry: [] } },
+  args: {
+    list: {
+      ...withPieces,
+      carry: [],
+      nothing: 'Nada. Todo lo que usáis lo pone otra banda o la sala.',
+    },
+  },
 }
 
 export const NoPieces: Story = {

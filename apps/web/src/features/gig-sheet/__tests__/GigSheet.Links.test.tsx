@@ -2,6 +2,7 @@ import { navigation } from './setupTests'
 import { expect, it } from 'vitest'
 import { render, screen } from '@/testing/render'
 import { GigSheetScreen } from '../GigSheetScreen'
+import { clickLink } from './helpers'
 import { linkMock } from './mocks'
 
 function whoSaidTheyAreAna() {
@@ -30,4 +31,13 @@ it('leads to the load list', async () => {
   })
 
   expect(toTheList).toHaveAttribute('href', `/hojas/${linkMock}/lista-de-carga`)
+})
+
+it('goes to the day without loading the page again when the link is pressed', async () => {
+  whoSaidTheyAreAna()
+  render(<GigSheetScreen />)
+
+  await clickLink('Lo que te toca')
+
+  expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}/dia`)
 })

@@ -12,7 +12,8 @@ import styles from './gig-sheet-page.module.css'
 export interface DayShown {
   // What was carried: one piece per line, or the sentence that says nothing is.
   carry: string[]
-  nothingToCarry: string
+  // `null` when something is left unsolved and it would not be true.
+  nothingToCarry: string | null
   loadListHref: string
   // `null` while the sheet has no time written.
   soundcheck: string | null
@@ -82,21 +83,25 @@ export function DayView({
             >
               {day.notice.text}
             </Notice>
-            <dl className={styles.data}>
-              <Datum
-                label={t.whatToCarry}
-                value={
-                  day.carry.length === 0 ? day.nothingToCarry : lines(day.carry)
-                }
-                link={{
-                  label: t.toLoadList,
-                  href: day.loadListHref,
-                  onGo: () => {
-                    onGo(day.loadListHref)
-                  },
-                }}
-              />
-            </dl>
+            {day.carry.length === 0 && day.nothingToCarry === null ? null : (
+              <dl className={styles.data}>
+                <Datum
+                  label={t.whatToCarry}
+                  value={
+                    day.carry.length === 0
+                      ? day.nothingToCarry
+                      : lines(day.carry)
+                  }
+                  link={{
+                    label: t.toLoadList,
+                    href: day.loadListHref,
+                    onGo: () => {
+                      onGo(day.loadListHref)
+                    },
+                  }}
+                />
+              </dl>
+            )}
             <dl className={styles.times}>
               <Datum
                 label={t.soundcheckAt}

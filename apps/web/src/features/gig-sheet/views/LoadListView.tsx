@@ -24,6 +24,9 @@ export interface LoadListShown {
   bands: { value: string; label: string }[]
   carry: LoadedRowShown[]
   dontCarry: LoadedRowShown[]
+  // The sentence that says nothing falls to the band; `null` when something
+  // is left unsolved and it would not be true.
+  nothing: string | null
   // The sheet has no pieces at all.
   noPieces: boolean
 }
@@ -131,13 +134,15 @@ export function LoadListView({
                 <p className={styles.text}>{t.noPieces}</p>
               ) : (
                 <>
-                  <Rows
-                    id="load-list-carry"
-                    title={t.carry}
-                    rows={list.carry}
-                    empty={t.nothing}
-                    label="carry"
-                  />
+                  {list.carry.length === 0 && list.nothing === null ? null : (
+                    <Rows
+                      id="load-list-carry"
+                      title={t.carry}
+                      rows={list.carry}
+                      empty={list.nothing ?? undefined}
+                      label="carry"
+                    />
+                  )}
                   {list.dontCarry.length === 0 ? null : (
                     <Rows
                       id="load-list-dont-carry"

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useId } from 'react'
-import { Link } from './Link'
+import { Link } from 'ui/link'
 import styles from './Datum.module.css'
 
 interface DatumProps {
