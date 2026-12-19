@@ -1,6 +1,6 @@
 # Prueba tipo: mientras se espera
 
-Lo que la persona ve mientras llega el dato. Va en `{Pantalla}.LoadingState.test.tsx`.
+Lo que la persona ve mientras llega el dato. Va en `{RouteName}.LoadingState.test.tsx`.
 
 En este producto la espera se dice con un aviso con texto. No hay esqueletos animados.
 
@@ -13,7 +13,7 @@ import { server } from './setupTests'
 import { beforeEach, expect, it } from 'vitest'
 import { render, screen } from '@/testing/render'
 import { delay, http, HttpResponse } from 'msw'
-import { BoardScreen } from '../BoardScreen'
+import Page from '../page'
 import { boardMock } from './mocks'
 
 function withPendingBoard() {
@@ -30,14 +30,14 @@ beforeEach(() => {
 })
 
 it('shows a waiting notice while the board loads', async () => {
-  render(<BoardScreen />)
+  render(<Page />)
 
   const waiting = await screen.findByRole('status')
   expect(waiting).toHaveTextContent(/cargando el tablón/i)
 })
 
 it('does not show the list while the board loads', async () => {
-  render(<BoardScreen />)
+  render(<Page />)
 
   await screen.findByRole('status')
   const board = screen.queryByRole('list', { name: /se busca en bilbao/i })
@@ -45,7 +45,7 @@ it('does not show the list while the board loads', async () => {
 })
 
 it('disables the filters while the board loads', async () => {
-  render(<BoardScreen />)
+  render(<Page />)
 
   const pieceFilter = await screen.findByRole('searchbox', { name: /pieza/i })
   expect(pieceFilter).toBeDisabled()

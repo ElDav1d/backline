@@ -3,15 +3,19 @@
 Dos ficheros que trabajan juntos, `mocks.ts` con los datos y `handlers.ts` con lo que responde la red, y las variantes de red de una prueba.
 
 ```
-src/features/<recorrido>/__tests__/
+app/<ruta>/__tests__/
 ├── mocks.ts      ← los datos, tal como los da la API
 └── handlers.ts   ← lo que responde cada dirección, con los datos de mocks.ts
 ```
 
+Si `mocks.ts` crece, pasa a ser una carpeta `mocks/`.
+
+Cada `__tests__/` lleva los suyos y no importa los de otro, aunque se repitan. La excepción, un dato grande que copian muchas carpetas, está en [../file-organization/index.md](../file-organization/index.md#cada-carpeta-de-pruebas-se-basta-sola).
+
 ## `handlers.ts`: lo que responde la red por defecto
 
 ```ts
-// src/features/board/__tests__/handlers.ts
+// app/tablon/[city]/__tests__/handlers.ts
 import { http, HttpResponse } from 'msw'
 import { boardMock, wantedMock } from './mocks'
 
@@ -25,7 +29,7 @@ export const handlers = [
 
 Las reglas:
 
-1. **La base de la dirección sale de la misma fuente que usa producción.** Es una variable de entorno, como dice [../setup/vitest-config.md](../setup/vitest-config.md). El resto de la ruta se escribe a mano.
+1. **La base de la dirección sale de la misma fuente que usa producción.** Es una variable de entorno, como dice [../setup/vitest-config.md](../setup/vitest-config.md). El resto de la ruta se escribe a mano. Una página pública llama a la API desde el servidor, en otra dirección: está en [render.md](render.md).
 2. **Un handler por dirección,** agrupados por recurso.
 3. **Los datos vienen de `mocks.ts`,** nunca escritos dentro del handler.
 4. **Se responde con `HttpResponse.json()`,** que es la de MSW.
@@ -36,7 +40,7 @@ Las reglas:
 Contiene las respuestas tal como las devuelve la API de verdad. **No importa constantes del dominio.**
 
 ```ts
-// src/features/board/__tests__/mocks.ts
+// app/tablon/[city]/__tests__/mocks.ts
 import type { components } from '@/shared/api/schema'
 
 type Board = components['schemas']['Board']
@@ -75,7 +79,7 @@ Los nombres de los tipos y de los campos de este ejemplo, y de dónde se importa
 
 ### Las reglas
 
-**1. La misma forma que la API de verdad.** Cada dato se tipa con el tipo generado del contrato, con `satisfies`. Si el contrato cambia y el dato no, falla la compilación. No se simplifica la forma, ni se quita un campo «porque la pantalla no lo usa».
+**1. La misma forma que la API de verdad.** Cada dato se tipa con el tipo generado del contrato, con `satisfies`. Si el contrato cambia y el dato no, falla la compilación. No se simplifica la forma, ni se quita un campo «porque la página no lo usa».
 
 ```ts
 // ✅ La forma del contrato
@@ -97,10 +101,10 @@ export const boardMock = { items: [wantedSummaryMock] }
 { status: 'open' }
 ```
 
-**4. Los datos incluyen lo que la pantalla no debe enseñar.** Cuando la API devuelve todos los elementos y marca cuáles cuentan, el dato trae también los que no. Un dato que solo modela el caso feliz no puede destapar el fallo de pintar lo que había que filtrar.
+**4. Los datos incluyen lo que la página no debe enseñar.** Cuando la API devuelve todos los elementos y marca cuáles cuentan, el dato trae también los que no. Un dato que solo modela el caso feliz no puede destapar el fallo de pintar lo que había que filtrar.
 
 ```ts
-// ✅ La respuesta elegida y las que no: así se ve si la pantalla las distingue
+// ✅ La respuesta elegida y las que no: así se ve si la página las distingue
 export const repliesMock = [
   { id: 'r1', supplier: 'Local de ensayo Ejemplo', chosen: true },
   { id: 'r2', supplier: 'Otro local', chosen: false },
@@ -155,12 +159,12 @@ No van en `helpers.ts`, que es solo de acciones de la persona, ni en `handlers.t
 ### Un ejemplo
 
 ```tsx
-// src/features/board/__tests__/Board.ErrorHandling.test.tsx
+// app/tablon/[city]/__tests__/Board.ErrorHandling.test.tsx
 import { server } from './setupTests'
 import { expect, it } from 'vitest'
 import { render, screen } from '@/testing/render'
 import { http, HttpResponse } from 'msw'
-import { BoardScreen } from '../BoardScreen'
+import Page from '../page'
 import { boardEmptyMock } from './mocks'
 
 // ✅ Las variantes, con nombre
@@ -175,7 +179,7 @@ function withEmptyBoard() {
 // ✅ La prueba dice en qué estado está el servidor
 it('shows an error message when the board cannot be loaded', async () => {
   withServerError()
-  render(<BoardScreen />)
+  render(<Page />)
 
   const error = await screen.findByRole('alert')
   expect(error).toHaveTextContent(/no hemos podido cargar el tablón/i)
@@ -184,7 +188,7 @@ it('shows an error message when the board cannot be loaded', async () => {
 // ❌ Mal: server.use() dentro de la prueba
 it('shows a notice when the city has no posts', async () => {
   server.use(http.get(`${API_BASE}/boards/:city`, () => HttpResponse.json(boardEmptyMock)))
-  render(<BoardScreen />)
+  render(<Page />)
   // ...
 })
 ```
@@ -198,6 +202,6 @@ Qué monta ese `render` está en [render.md](render.md).
 | `handlers.ts` | Un handler por dirección, con los datos de `mocks.ts` |
 | `mocks.ts` | La forma del contrato, tipada con `satisfies` |
 | Valores | Escritos a mano, y los que manda la API |
-| El caso que no es feliz | Los datos traen también lo que la pantalla no debe enseñar |
+| El caso que no es feliz | Los datos traen también lo que la página no debe enseñar |
 | Nombres | `wantedSummaryMock`, `boardMock`, `boardEmptyMock` |
 | Variantes de red | En funciones `with…()`, locales al fichero. Nunca `server.use()` dentro de un `it()` |

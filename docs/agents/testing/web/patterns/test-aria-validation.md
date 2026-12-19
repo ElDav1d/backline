@@ -13,7 +13,7 @@ Los dos los anuncia un lector de pantalla. Por eso un mensaje de estado se local
 
 ```tsx
 it('says the gig sheet is saved when the user saves it', async () => {
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   await clickSave()
 
@@ -23,7 +23,7 @@ it('says the gig sheet is saved when the user saves it', async () => {
 
 it('shows an error when the gig sheet cannot be saved', async () => {
   withSaveError()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   await clickSave()
 
@@ -32,7 +32,7 @@ it('shows an error when the gig sheet cannot be saved', async () => {
 })
 ```
 
-Si la pantalla enseña varios mensajes de estado a la vez, cada uno tiene nombre accesible y se localiza por él.
+Si la página enseña varios mensajes de estado a la vez, cada uno tiene nombre accesible y se localiza por él.
 
 ## El error de un campo
 
@@ -40,7 +40,7 @@ Un error de formulario se dice con texto, junto al campo, y con cómo arreglarlo
 
 ```tsx
 it('says how to fix the deadline when it is after the gig', async () => {
-  render(<WantedFormScreen />)
+  render(<Page />)
 
   await typeDeadline('2026-12-25')
   await clickPublish()
@@ -64,7 +64,7 @@ No hace falta una prueba aparte. Los helpers localizan cada campo por su etiquet
 
 ```tsx
 it('shows one main heading and a heading for each section', async () => {
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   const title = await screen.findByRole('heading', { level: 1 })
   expect(title).toHaveTextContent(/hoja del concierto/i)
@@ -87,7 +87,7 @@ expect(publishButton).toBeDisabled()
 
 ## Lo que esto no cubre
 
-El contraste, el tamaño de la zona de toque, el foco visible, el texto al 200 % y los 320 px de ancho no se ven en una prueba de pantalla: jsdom no pinta. Van en las historias y en la revisión manual, como dice `docs/agents/contract-photo.md`.
+El contraste, el tamaño de la zona de toque, el foco visible, el texto al 200 % y los 320 px de ancho no se ven en la prueba de una página: jsdom no pinta. Van en las historias y en la revisión manual, como dice `docs/agents/contract-photo.md`.
 
 ## Resumen
 

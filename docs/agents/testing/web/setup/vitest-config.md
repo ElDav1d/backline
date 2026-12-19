@@ -8,7 +8,7 @@ Vive en un solo fichero, en la carpeta de la web.
 
 | Qué | Cómo queda | Por qué |
 |---|---|---|
-| El entorno | jsdom | Una prueba de pantalla necesita un DOM |
+| El entorno | jsdom | La prueba de una página necesita un DOM |
 | Los complementos | El de React y el que resuelve los alias de rutas de TypeScript | Es lo que pide la guía de Next.js para Vitest |
 | Las funciones globales | Apagadas, que es el valor por defecto | Cada fichero importa de `vitest` lo que usa: `it`, `expect`, `vi`, `beforeEach` |
 | El aislamiento entre ficheros | Encendido, que es el valor por defecto | Un doble de un módulo no se cuela en otro fichero |

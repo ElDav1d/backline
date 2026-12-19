@@ -11,7 +11,7 @@ Un comportamiento es **una acción de la persona y sus consecuencias visibles.**
 ```tsx
 // ✅ Un comportamiento: «la pieza se enseña con todos sus datos»
 it('shows a piece with its name, its specs and who provides it', async () => {
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   const piece = await screen.findByRole('listitem', { name: /cabezal de bajo/i })
   const power = within(piece).getByText('500 W')
@@ -29,7 +29,7 @@ Las tres comprobaciones miran partes del mismo resultado.
 // ❌ Dos comportamientos mezclados
 it('shows the posts and filters them when typing', async () => {
   // Comportamiento 1: enseñar
-  render(<BoardScreen />)
+  render(<Page />)
   const board = await screen.findByRole('list', { name: /se busca en bilbao/i })
   const bassHead = within(board).getByText('Cabezal de bajo')
   expect(bassHead).toBeInTheDocument()
@@ -61,7 +61,7 @@ Siempre que comprueben el mismo comportamiento.
 ```tsx
 // ✅ Una acción que cambia varias cosas a la vista
 it('closes the deal when the organizer picks a reply and confirms', async () => {
-  render(<WantedScreen />)
+  render(<Page />)
 
   await clickPickReply('Local de ensayo Ejemplo')
   await clickConfirm()

@@ -1,71 +1,124 @@
 # Dónde vive cada fichero de prueba
 
-Las pruebas de una pantalla viven junto a ella, en una carpeta `__tests__/`.
+Se prueba lo que hace la persona: entra en una dirección, encuentra unas cosas, hace otras y espera un resultado. Esa prueba vive junto a la página de esa dirección, y no depende de cómo esté ordenado el código por dentro. Así el código de dentro puede reordenarse sin que cambien las pruebas.
 
 ## La carpeta
 
-Cada recorrido tiene su `__tests__/`, dentro de su carpeta y al lado de la pantalla. Los nombres de carpeta de este ejemplo son ilustrativos.
+**Las pruebas de una página viven junto a ella,** en una carpeta `__tests__/` al lado de su `page.tsx`, dentro de `apps/web/app/`.
+
+**Se anidan como se anidan las direcciones.** Cada carpeta de `app/` que tiene su `page.tsx` tiene su propio `__tests__/`. En backline:
 
 ```
-src/features/gig-sheet/
-├── data/
-├── model/
-├── views/
-├── GigSheetScreen.tsx
-├── index.ts
-└── __tests__/
-    ├── GigSheet.test.tsx                ← la prueba principal
-    ├── GigSheet.AssignPieces.test.tsx   ← un aspecto: repartir las piezas
-    ├── GigSheet.ErrorHandling.test.tsx  ← un aspecto: los errores
-    ├── setupTests.ts                    ← la red simulada y los dobles del framework
-    ├── handlers.ts                      ← lo que responde la red por defecto
-    ├── mocks.ts                         ← los datos, tal como los da la API
-    └── helpers.ts                       ← lo que hace la persona
+apps/web/app/
+└── (session)/
+    ├── layout.tsx
+    └── hojas/
+        └── [link]/
+            ├── page.tsx                              ← /hojas/[link]
+            ├── __tests__/
+            │   ├── GigSheet.Detail.test.tsx          ← la prueba principal
+            │   ├── GigSheet.Detail.Pieces.test.tsx   ← un aspecto: las piezas y quién las pone
+            │   ├── setupTests.ts                     ← la red simulada y los dobles de Next
+            │   ├── handlers.ts                       ← lo que responde la red por defecto
+            │   ├── mocks.ts                          ← los datos, tal como los da la API
+            │   └── helpers.ts                        ← lo que hace la persona
+            ├── quien/
+            │   ├── page.tsx                          ← /hojas/[link]/quien
+            │   └── __tests__/
+            │       ├── GigSheetWho.test.tsx
+            │       ├── setupTests.ts
+            │       ├── handlers.ts
+            │       ├── mocks.ts
+            │       └── helpers.ts
+            └── piezas/
+                └── [piece]/
+                    ├── page.tsx                      ← /hojas/[link]/piezas/[piece]
+                    └── __tests__/
+                        ├── GigSheetPiece.Detail.test.tsx
+                        └── setupTests.ts, handlers.ts, mocks.ts y helpers.ts
 ```
 
-Si un recorrido tiene más de una pantalla, todas comparten el `__tests__/` del recorrido, y el nombre de cada fichero dice de cuál es.
+Los aspectos de este ejemplo son ilustrativos. Las carpetas y los ficheros principales son los de la tabla de las rutas, más abajo.
 
-El `__tests__/` de un recorrido es de sus pruebas de pantalla. Lo demás va así:
+**Un `__tests__/` dentro de `app/` no crea ninguna dirección.** Next solo publica lo que devuelven los ficheros con nombre reservado, como `page`, `route` y `layout`. Además, una carpeta que empieza por `_` es privada para Next: ni ella ni lo que lleva dentro entran en el enrutado.
 
-| Qué | Dónde |
-|---|---|
-| La prueba unitaria de un fichero del modelo, cuando le toca tenerla: [../model-unit-tests.md](../model-unit-tests.md) | A su lado: `model/deadline.test.ts` |
-| La historia de una vista | A su lado: `views/PieceList.stories.tsx` |
-| La prueba unitaria de un componente UI: [../ui-component-unit-tests.md](../ui-component-unit-tests.md) | En el `__tests__/` del componente, con su `helpers.ts` |
+## Cada prueba pinta la página de su carpeta
+
+```tsx
+import Page from '../page'
+```
+
+**Nunca un componente interno:** ni la pantalla de un recorrido, ni una vista, ni un componente de `ui/`. Si la página junta varias funcionalidades, su prueba las cubre todas. Cómo se pinta cada tipo de página está en [../patterns/render.md](../patterns/render.md).
+
+La carpeta de una funcionalidad, en `src/features/<recorrido>/`, es un corte vertical con sus datos, su modelo, sus vistas y su `ui/`. Las pruebas de sus páginas no viven allí.
 
 ## Cómo se llama cada fichero
 
-```
-{Pantalla}.{Aspecto}.test.tsx
-```
-
-El nombre dice **qué pantalla es** y **qué hace la persona en ella.** La carpeta ya dice de qué recorrido es, así que el nombre no lo repite.
-
 | Patrón | Para qué | Ejemplo |
 |---|---|---|
-| `{Pantalla}.test.tsx` | La prueba principal: el primer pintado y el camino básico | `GigSheet.test.tsx`, `Board.test.tsx` |
-| `{Pantalla}.{Aspecto}.test.tsx` | Un comportamiento concreto | `GigSheet.AssignPieces.test.tsx`, `Board.FilterByPiece.test.tsx` |
-| `setupTests.ts` | La red simulada y los dobles del framework | Uno por `__tests__/` |
-| `handlers.ts` | Lo que responde la red por defecto | Uno por `__tests__/` |
-| `mocks.ts` | Los datos, tal como los da la API | Uno por `__tests__/` |
-| `helpers.ts` | Las acciones de la persona | Uno por `__tests__/` |
+| `{RouteName}.test.tsx` | La prueba principal: el primer pintado y el camino básico | `GigSheetWho.test.tsx` |
+| `{RouteName}.{Aspecto}.test.tsx` | Un comportamiento concreto | `Board.FilterByPiece.test.tsx` |
+| `{Resource}.Detail.test.tsx` y `{Resource}.Detail.{Aspecto}.test.tsx` | Una ruta dinámica que enseña un solo recurso | `GigSheet.Detail.test.tsx`, `GigSheetPiece.Detail.ErrorHandling.test.tsx` |
+| `setupTests.ts` | La red simulada y los dobles de Next | Uno por cada `__tests__/` |
+| `handlers.ts` | Lo que responde la red por defecto | |
+| `mocks.ts`, o una carpeta `mocks/` si crece | Los datos, tal como los da la API | |
+| `helpers.ts` | Las acciones de la persona | |
 
-- **`{Pantalla}` es el nombre de la pantalla sin `Screen`:** `GigSheetScreen.tsx` da `GigSheet`.
-- **Va siempre en inglés,** aunque la dirección pública esté en castellano. El nombre de un fichero de prueba es código, no un texto que lea quien usa el producto.
-- **Cuando la pantalla enseña un solo recurso** de una lista, y hace falta distinguirla de la lista, lleva `.Detail`: `Deal.Detail.test.tsx`, `Deal.Detail.Reconfirm.test.tsx`.
+- **`{RouteName}` recorre la dirección.** Cada segmento pone su concepto, en el orden de la dirección y pegados: `/hojas/[link]/quien` da `GigSheetWho`, y `/hojas/[link]/piezas/[piece]` da `GigSheetPiece.Detail`. Así el nombre dice de qué página es aunque se lea fuera de su carpeta.
+- **El concepto va en inglés, no el segmento literal.** Una carpeta `hojas/` da `GigSheet`, y `quien/` da `Who`. El nombre de un fichero de prueba es código, no un texto que lea quien usa el producto.
+- **Un segmento dinámico no pone palabra:** `[link]` es la hoja que ya nombra `hojas/`.
+- **`.Detail` va cuando la ruta acaba en un segmento dinámico y enseña un solo recurso,** como `/hojas/[link]`, que enseña una hoja. Una ruta que cuelga de un segmento dinámico pero no enseña ese recurso no lo lleva: `/hojas/[link]/quien` es `GigSheetWho.test.tsx`.
+- **La página de crear un recurso lleva `Create` detrás:** `/hojas/nueva` da `GigSheetCreate`, y `/hojas/[link]/piezas/nueva`, `GigSheetPieceCreate`.
+- **Un grupo de rutas, como `(session)`, nunca sale en el nombre.** Ordena carpetas y no es parte de la dirección.
+
+## Las rutas de hoy
+
+Cada página que existe hoy en `apps/web/app/`, con la carpeta de sus pruebas y el nombre de su fichero principal. Una página nueva añade aquí su fila.
+
+| Dirección | La página | Carpeta de sus pruebas, dentro de `apps/web/app/` | Fichero principal |
+|---|---|---|---|
+| `/ejemplo` | El ejemplo de página pública del esqueleto: enseña si la API responde | `ejemplo/__tests__/` | `Example.test.tsx` |
+| `/ejemplo/con-sesion` | El ejemplo de página con sesión del esqueleto | `(session)/ejemplo/con-sesion/__tests__/` | `ExampleWithSession.test.tsx` |
+| `/hojas/nueva` | Escribir una hoja nueva | `hojas/nueva/__tests__/` | `GigSheetCreate.test.tsx` |
+| `/hojas/[link]` | La hoja que abre su enlace | `(session)/hojas/[link]/__tests__/` | `GigSheet.Detail.test.tsx` |
+| `/hojas/[link]/quien` | Decir quién eres antes de responder por tu banda | `(session)/hojas/[link]/quien/__tests__/` | `GigSheetWho.test.tsx` |
+| `/hojas/[link]/nos-vale` | Decir, pieza a pieza, si a tu banda le vale la de otro o trae la suya | `(session)/hojas/[link]/nos-vale/__tests__/` | `GigSheetChoices.test.tsx` |
+| `/hojas/[link]/dia` | Lo que le toca a la persona el día del concierto: qué carga, adónde va, a qué hora y a quién llama | `(session)/hojas/[link]/dia/__tests__/` | `GigSheetDay.test.tsx` |
+| `/hojas/[link]/lista-de-carga` | Las piezas que carga la banda de quien mira | `(session)/hojas/[link]/lista-de-carga/__tests__/` | `GigSheetLoadList.test.tsx` |
+| `/hojas/[link]/piezas/nueva` | Añadir una pieza a la hoja | `(session)/hojas/[link]/piezas/nueva/__tests__/` | `GigSheetPieceCreate.test.tsx` |
+| `/hojas/[link]/piezas/[piece]` | Una pieza de la hoja, para cambiarla | `(session)/hojas/[link]/piezas/[piece]/__tests__/` | `GigSheetPiece.Detail.test.tsx` |
+| `/sign-in` | Identificarse con el correo | `sign-in/__tests__/` | `SignIn.test.tsx` |
+
+## Cada carpeta de pruebas se basta sola
+
+**Un `__tests__/` no importa nada de otro `__tests__/`,** tampoco del de la carpeta de arriba. Cada uno lleva sus propios `mocks.ts`, `handlers.ts` y `helpers.ts`, aunque repitan los de otra página. Así se borra la carpeta de una página sin romper las pruebas de otra: se acepta repetir a cambio de no depender.
+
+**La excepción es un dato grande que se repite mucho.** Cuando un mismo dato de la API pasa de unas 100 líneas y ya lo copian tres carpetas o más, sube a `apps/web/src/testing/mocks/`, fuera de `app/`, y cada carpeta lo importa de allí. Nunca se importa de la carpeta de otra página: al borrarla, se romperían las demás.
+
+## Las pruebas que no son de una página
+
+| Qué | Dónde |
+|---|---|
+| Lo que hace una `layout.tsx`, como la de `(session)` | En el `__tests__/` de la carpeta de esa `layout.tsx`: `app/(session)/__tests__/` |
+| El dato que una página pública pide en el servidor | En el `__tests__/` de su página. Cómo se pinta, en [../patterns/render.md](../patterns/render.md) |
+| La prueba unitaria de un fichero del modelo, cuando le toca tenerla: [../model-unit-tests.md](../model-unit-tests.md) | A su lado: `model/deadline.test.ts` |
+| La historia de una vista | A su lado: `views/PieceList.stories.tsx` |
+| La prueba unitaria de un componente UI del paquete: [../ui-component-unit-tests.md](../ui-component-unit-tests.md) | En el `__tests__/` del componente, con su `helpers.ts` |
 
 ## Cuándo se parte un fichero
 
 Está en [split-when.md](split-when.md). En corto:
 
 - **Se queda junto** lo que es un mismo comportamiento en un flujo seguido.
-- **Se parte** cuando hay aspectos claros y el fichero crece. Cada aspecto va a su fichero, con un nombre que diga cuál es.
+- **Se parte** cuando hay aspectos claros y el fichero pasa de unas 8 a 12 pruebas, o de unas 250 líneas. Cada aspecto va a su fichero, con un nombre que diga cuál es.
 
 ## Un ejemplo completo
 
+Una página con aspectos partidos. Es el tablón ilustrativo de los ejemplos de la guía, que pide sus datos en el navegador: lo explica [../patterns/index.md](../patterns/index.md).
+
 ```
-src/features/board/
-├── BoardScreen.tsx
+app/tablon/[city]/
+├── page.tsx
 └── __tests__/
     ├── Board.test.tsx                ← el primer pintado y el camino básico
     ├── Board.FilterByCity.test.tsx   ← filtrar por ciudad
@@ -78,26 +131,30 @@ src/features/board/
     └── helpers.ts
 ```
 
+`/tablon/bilbao` enseña los «se busca» de una ciudad, no un solo recurso: por eso es `Board`, sin `.Detail`.
+
 ## El orden en que se prepara una prueba
 
 1. **La preparación global,** una sola vez. La carga la configuración de Vitest. Está en [../setup/global-setup.md](../setup/global-setup.md).
-2. **`__tests__/setupTests.ts`,** la del recorrido. Cada fichero de prueba la importa en su primera línea.
+2. **`__tests__/setupTests.ts`,** la de la carpeta de la página. Cada fichero de prueba la importa en su primera línea.
 3. **El `beforeEach()` del fichero,** si ese aspecto necesita una preparación propia.
 
 ## Qué leer después
 
 1. [split-when.md](split-when.md), para saber cuándo partir.
-2. [../patterns/api-mocks.md](../patterns/api-mocks.md), para `mocks.ts`, `handlers.ts` y las variantes de red.
-3. [../patterns/interaction-helpers.md](../patterns/interaction-helpers.md), para lo que va en `helpers.ts`.
+2. [../patterns/render.md](../patterns/render.md), para pintar la página.
+3. [../patterns/api-mocks.md](../patterns/api-mocks.md), para `mocks.ts`, `handlers.ts` y las variantes de red.
+4. [../patterns/interaction-helpers.md](../patterns/interaction-helpers.md), para lo que va en `helpers.ts`.
 
 ## Resumen
 
 | Concepto | Dónde | Para qué |
 |---|---|---|
-| Las pruebas de una pantalla | `features/<recorrido>/__tests__/` | Todas las de ese recorrido |
-| La prueba principal | `{Pantalla}.test.tsx` | El primer pintado y el camino básico |
-| Las pruebas por aspecto | `{Pantalla}.{Aspecto}.test.tsx` | Un comportamiento concreto |
-| La preparación del recorrido | `__tests__/setupTests.ts` | La red simulada y los dobles del framework |
+| Las pruebas de una página | `app/<ruta>/__tests__/`, junto a su `page.tsx` | Todo lo que hace la persona en esa dirección |
+| Lo que se pinta | `import Page from '../page'` | La página, nunca un componente interno |
+| La prueba principal | `{RouteName}.test.tsx`, o `{Resource}.Detail.test.tsx` | El primer pintado y el camino básico |
+| Las pruebas por aspecto | `{RouteName}.{Aspecto}.test.tsx` | Un comportamiento concreto |
+| La preparación | `__tests__/setupTests.ts` | La red simulada y los dobles de Next |
 | La red por defecto | `__tests__/handlers.ts` | Lo que responde cada dirección |
-| Los datos | `__tests__/mocks.ts` | Las respuestas, tal como las da la API |
+| Los datos | `__tests__/mocks.ts`, o `mocks/` | Las respuestas, tal como las da la API |
 | Los helpers | `__tests__/helpers.ts` | Las acciones de la persona |

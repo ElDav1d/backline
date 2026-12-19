@@ -1,6 +1,6 @@
 # Prueba tipo: cuando algo falla
 
-Lo que la persona ve cuando la API responde con un error o no hay conexión. Va en `{Pantalla}.ErrorHandling.test.tsx`.
+Lo que la persona ve cuando la API responde con un error o no hay conexión. Va en `{RouteName}.ErrorHandling.test.tsx`.
 
 ## La forma
 
@@ -11,7 +11,7 @@ import { server } from './setupTests'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { render, screen } from '@/testing/render'
 import { http, HttpResponse } from 'msw'
-import { BoardScreen } from '../BoardScreen'
+import Page from '../page'
 import { clickTryAgain } from './helpers'
 
 function withServerError() {
@@ -20,26 +20,26 @@ function withServerError() {
 
 beforeEach(() => {
   withServerError()
-  // The screen logs the failed request; the test output stays clean
+  // The page logs the failed request; the test output stays clean
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
 it('shows an error message when the board cannot be loaded', async () => {
-  render(<BoardScreen />)
+  render(<Page />)
 
   const error = await screen.findByRole('alert')
   expect(error).toHaveTextContent(/no hemos podido cargar el tablón/i)
 })
 
 it('offers to try again when the board cannot be loaded', async () => {
-  render(<BoardScreen />)
+  render(<Page />)
 
   const tryAgainButton = await screen.findByRole('button', { name: /volver a intentarlo/i })
   expect(tryAgainButton).toBeEnabled()
 })
 
 it('does not show the list when the board cannot be loaded', async () => {
-  render(<BoardScreen />)
+  render(<Page />)
 
   await screen.findByRole('alert')
   const board = screen.queryByRole('list', { name: /se busca en bilbao/i })
@@ -84,7 +84,7 @@ function withServerErrorOnce() {
 
 it('loads the board when the user tries again', async () => {
   withServerErrorOnce()
-  render(<BoardScreen />)
+  render(<Page />)
 
   await clickTryAgain()
 
@@ -98,7 +98,7 @@ it('loads the board when the user tries again', async () => {
 - **El error se localiza por su rol,** `alert`, y su texto se comprueba dentro.
 - **Se comprueba también lo que deja de verse.**
 - **No se comprueba que `console.error` se llamó o no.** Se calla para que la salida quede limpia, y nada más.
-- **El error dice cómo arreglarlo.** Si la pantalla ofrece una salida, tiene su prueba.
+- **El error dice cómo arreglarlo.** Si la página ofrece una salida, tiene su prueba.
 
 ## Resumen
 

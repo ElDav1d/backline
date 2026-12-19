@@ -109,7 +109,7 @@ it('keeps the filters when the user tries again', ...)
 ❌ Board.filterPosts.test.tsx
 ```
 
-Una prueba de pantalla describe lo que hace la persona, no la estructura interna. La lógica densa del modelo tiene sus pruebas unitarias, junto al modelo.
+La prueba de una página describe lo que hace la persona, no la estructura interna. La lógica densa del modelo tiene sus pruebas unitarias, junto al modelo.
 
 **Partir por cada resultado:**
 

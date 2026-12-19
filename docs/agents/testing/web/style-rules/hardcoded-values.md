@@ -9,7 +9,7 @@ Regla 6: en una prueba, el valor esperado se escribe; no se importa.
 ```tsx
 // ✅ Escrito a mano
 it('shows at most 20 posts per page', async () => {
-  render(<BoardScreen />)
+  render(<Page />)
   const board = await screen.findByRole('list', { name: /se busca en bilbao/i })
   const posts = within(board).getAllByRole('listitem')
   expect(posts).toHaveLength(20)
@@ -18,7 +18,7 @@ it('shows at most 20 posts per page', async () => {
 
 ```tsx
 // ❌ Atado a una constante
-import { POSTS_PER_PAGE } from '../model/board'
+import { POSTS_PER_PAGE } from '@/features/board/model/board'
 
 const posts = within(board).getAllByRole('listitem')
 expect(posts).toHaveLength(POSTS_PER_PAGE)
@@ -44,13 +44,13 @@ El texto de la interfaz entra en la regla. Una prueba que lee el fichero de text
 
 ## La excepción: los datos de la prueba
 
-Sí se importan los datos que la propia prueba le da a la pantalla:
+Sí se importan los datos que prepara la propia prueba:
 
 ```tsx
 import { boardMock } from './mocks'
 
 it('shows the wanted posts of the city when the board opens', async () => {
-  render(<BoardScreen />)
+  render(<Page />)
   const board = await screen.findByRole('list', { name: /se busca en bilbao/i })
   const bassHead = within(board).getByText('Cabezal de bajo') // ← el valor esperado, escrito
   expect(bassHead).toBeInTheDocument()

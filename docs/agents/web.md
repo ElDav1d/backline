@@ -29,7 +29,9 @@ Cómo está ordenado el código de la web y qué puede importar cada parte. El r
 
 ## Los cuatro papeles de un recorrido
 
-Cada recorrido es una carpeta, y dentro tiene cuatro papeles y, cuando una vista extrae un componente, su `ui/`:
+Cada recorrido es la carpeta de una funcionalidad, `src/features/<recorrido>/`, y es un corte vertical: sus datos, su modelo, sus vistas y, cuando una vista extrae un componente, su `ui/`, con la pantalla que los junta. **Las pruebas de sus páginas no viven allí:** viven junto a la página de cada dirección, en un `__tests__/` al lado de su `page.tsx`, y pintan esa página. Está en `docs/agents/testing/web/file-organization/index.md`.
+
+Los papeles de un recorrido:
 
 | Papel | Qué hace | Qué no puede hacer |
 |---|---|---|
@@ -104,8 +106,8 @@ Decidido el 19 de diciembre de 2026, en la pregunta 195 del plan. Antes eran CSS
 | Qué falla | Qué mira | Cómo se arregla |
 |---|---|---|
 | Un componente del paquete que no importan dos recorridos | Los `import` del código de `src/features/`, sin sus pruebas ni sus historias. Un componente es cada función con mayúscula que exporta una entrada de `exports` de `packages/ui/package.json` | Si lo usa un solo recorrido, baja al `ui/` de ese recorrido, sin sus pruebas unitarias ni sus historias. Si no lo usa ninguno, se borra |
-| Una rama o una función del paquete que no recorre ninguna prueba de la web | La cobertura del código de `packages/ui/src`, medida con las pruebas de la web. Las del paquete no cuentan | Si una pantalla usa ese estado, falta su prueba de pantalla: se escribe. Si no lo usa ninguna, sobra: se quita del componente, con su historia |
-| Una historia del paquete que ninguna prueba de la web pinta igual | Las propiedades con que las pruebas de la web pintan cada componente, frente a los `args` de la historia y los de su fichero | Igual que la anterior: falta la prueba de pantalla, o la historia y su estado sobran |
+| Una rama o una función del paquete que no recorre ninguna prueba de la web | La cobertura del código de `packages/ui/src`, medida con las pruebas de la web. Las del paquete no cuentan | Si una página usa ese estado, falta la prueba de esa página: se escribe. Si no lo usa ninguna, sobra: se quita del componente, con su historia |
+| Una historia del paquete que ninguna prueba de la web pinta igual | Las propiedades con que las pruebas de la web pintan cada componente, frente a los `args` de la historia y los de su fichero | Igual que la anterior: falta la prueba de la página, o la historia y su estado sobran |
 | Un componente del paquete que acepta `className` o `style` | Las propiedades de cada componente que exporta una entrada de `exports` | Se quita la propiedad y se pide la variante por una propiedad de valores cerrados, que sale a un atributo `data-` |
 
 - **Una prueba pinta un componente como su historia** si, para cada `arg` de la historia, una propiedad de valores cerrados, como una variante o un sí o no, tiene el mismo valor, y cualquier otra, como un texto o una función, está en las dos o falta en las dos. `null`, `false` y el texto vacío cuentan como que falta. Los textos no tienen que coincidir.

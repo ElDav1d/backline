@@ -545,12 +545,12 @@ Las pruebas de fuera adentro, en los dos lados:
 
 | Lado | La prueba de fuera, que se escribe antes que el código | La prueba de dentro, solo donde la lógica es densa |
 |---|---|---|
-| Web | La de la pantalla, como la usa una persona: se localiza por rol y nombre accesible, con la red simulada a nivel de HTTP. Vitest, Testing Library y MSW | Tests unitarios de `model/`: plazos, estados y validaciones |
+| Web | La de la página, como la usa una persona: vive junto a la página de su dirección y la pinta (pregunta 201). Se localiza por rol y nombre accesible, con la red simulada a nivel de HTTP. Vitest, Testing Library y MSW | Tests unitarios de `model/`: plazos, estados y validaciones |
 | Servidor | La de la ruta HTTP contra un PostgreSQL de verdad. Las especificaciones ejecutables son de este tipo | Tests unitarios de las reglas del dominio |
 | Sistema | Unas pocas pruebas de Playwright sobre lo desplegado, con el guion de la demo | |
 
 - **No hay tests por capa por sistema.** Una capa tiene tests propios cuando la prueba de fuera no alcanza a cubrir sus combinaciones.
-- **Storybook prueba piezas; la prueba de fuera adentro prueba recorridos.** Los componentes UI y las vistas tienen su historia por estado, con accesibilidad e interacción. La pantalla tiene su prueba de fuera.
+- **Storybook prueba piezas; la prueba de fuera adentro prueba recorridos.** Los componentes UI y las vistas tienen su historia por estado, con accesibilidad e interacción. La página tiene su prueba de fuera.
 - **Localizar por rol hace de la accesibilidad un requisito de las pruebas.** Lo que no es accesible no se puede probar como lo usa una persona.
 - **Cómo se obliga a un agente a escribir primero la prueba, y a localizar por rol,** se decide en el bloque 7.
 
@@ -1199,11 +1199,11 @@ Antes de los componentes UI van los cimientos: los tokens, en dos capas y dos te
 
 Decidido en la pregunta 52 y corregido en la 146 (15 de diciembre): un componente UI no llega a `packages/ui` hasta que lo usa una segunda pantalla. Mientras solo lo usa una, vive en `apps/web/src/features/<recorrido>/ui/`. El ciclo completo, con sus pruebas, está en [`docs/agents/testing/web/ui-component-unit-tests.md`](../agents/testing/web/ui-component-unit-tests.md). En corto, con un commit atómico por paso y las comprobaciones en verde en cada uno:
 
-1. **Primera pantalla.** Se diseña y su ficha queda en la foto del contrato. Se implementa dentro de la vista, con la prueba de pantalla primero. Con la prueba en verde, al reordenar, se extrae a `ui/` de su recorrido y la misma prueba vuelve a pasar. No se toca `packages/ui`.
+1. **Primera pantalla.** Se diseña y su ficha queda en la foto del contrato. Se implementa dentro de la vista, con la prueba de la página primero. Con la prueba en verde, al reordenar, se extrae a `ui/` de su recorrido y la misma prueba vuelve a pasar. No se toca `packages/ui`.
 2. **Segunda pantalla.**
-   - **Ya está en `packages/ui`:** se usa desde el paquete. Si necesita ampliarse, se copia dentro de `ui/` del recorrido nuevo y se amplía hasta que su prueba de pantalla pase; después la variante se lleva al paquete.
-   - **Vive en `ui/` de otro recorrido (caso 2a):** nunca se importa desde fuera de ese recorrido, tampoco por su índice. Se copia al `ui/` del recorrido nuevo y se usa ahí, con el ciclo de la prueba de pantalla, hasta verde. Se amplía en la copia si hace falta. Después se hace el DRY en `packages/ui`: una sola versión sube al paquete con sus pruebas unitarias y sus historias, los dos recorridos la importan del paquete, se borran las dos copias y pasan todas las pruebas.
-3. **Las pruebas unitarias y las historias se escriben al llegar a `packages/ui`,** no antes. En `ui/` lo cubre la prueba de pantalla.
+   - **Ya está en `packages/ui`:** se usa desde el paquete. Si necesita ampliarse, se copia dentro de `ui/` del recorrido nuevo y se amplía hasta que su prueba de la página pase; después la variante se lleva al paquete.
+   - **Vive en `ui/` de otro recorrido (caso 2a):** nunca se importa desde fuera de ese recorrido, tampoco por su índice. Se copia al `ui/` del recorrido nuevo y se usa ahí, con el ciclo de la prueba de la página, hasta verde. Se amplía en la copia si hace falta. Después se hace el DRY en `packages/ui`: una sola versión sube al paquete con sus pruebas unitarias y sus historias, los dos recorridos la importan del paquete, se borran las dos copias y pasan todas las pruebas.
+3. **Las pruebas unitarias y las historias se escriben al llegar a `packages/ui`,** no antes. En `ui/` lo cubre la prueba de la página.
 
 Lo que sigue valiendo de la 52:
 

@@ -28,7 +28,7 @@ expect(saved).toHaveTextContent(/guardado/i)
 
 ```tsx
 it('shows the pieces of the gig sheet when it opens', async () => {
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   const pieces = await screen.findByRole('list', { name: /piezas del concierto/i })
   const bassHead = within(pieces).getByText('Cabezal de bajo')
@@ -58,7 +58,7 @@ await waitFor(() => {
 
 ## La puerta de carga
 
-Saber que la pantalla ya ha pintado es localizar, así que se hace **por rol y nombre accesible, nunca por texto.** Una puerta de carga por texto no falla cuando el rótulo cambia: se cuelga hasta agotar el tiempo. El detalle está en [queries.md](queries.md).
+Saber que la página ya ha pintado es localizar, así que se hace **por rol y nombre accesible, nunca por texto.** Una puerta de carga por texto no falla cuando el rótulo cambia: se cuelga hasta agotar el tiempo. El detalle está en [queries.md](queries.md).
 
 ```tsx
 // ❌ Se cuelga si cambia el rótulo

@@ -120,7 +120,7 @@ expect(element).toMatchSnapshot() // ❌ frágil, y no dice qué se espera
 expect(element).toHaveTextContent('Trato cerrado') // ✅
 ```
 
-Las instantáneas no se usan en las pruebas de pantalla.
+Las instantáneas no se usan en las pruebas de las páginas.
 
 ## Resumen
 

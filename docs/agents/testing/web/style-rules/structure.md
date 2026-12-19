@@ -69,7 +69,7 @@ Cada prueba tiene tres partes, separadas a la vista.
 ```tsx
 it('shows only the matching posts when the user types a piece', async () => {
   // Arrange
-  render(<BoardScreen />)
+  render(<Page />)
   const board = await screen.findByRole('list', { name: /se busca en bilbao/i })
   const allPosts = within(board).getAllByRole('listitem')
   expect(allPosts).toHaveLength(3)
@@ -100,7 +100,7 @@ Cuando el escenario es una secuencia, se numeran:
 ```tsx
 it('lets a band take a piece and give it back', async () => {
   // Arrange
-  render(<GigSheetScreen />)
+  render(<Page />)
   const piece = await screen.findByRole('listitem', { name: /base de batería/i })
 
   // Act 1
