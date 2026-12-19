@@ -1,6 +1,6 @@
 # Prueba tipo: navegar
 
-Va en la prueba principal o en `{Pantalla}.Navigation.test.tsx`.
+Va en la prueba principal o en `{RouteName}.Navigation.test.tsx`.
 
 ## La regla: la comprobación sigue a la semántica del elemento
 
@@ -21,7 +21,7 @@ Es el caso normal de navegar.
 
 ```tsx
 it('links each post to its public page', async () => {
-  render(<BoardScreen />)
+  render(<Page />)
 
   const postLink = await screen.findByRole('link', { name: /cabezal de bajo/i })
   expect(postLink).toHaveAttribute('href', '/se-busca/w1')
@@ -34,7 +34,7 @@ No se pulsa el enlace ni se mira adónde va: el `href` es lo que la persona tien
 
 ```tsx
 it('goes to the new deal when the organizer picks a reply and confirms', async () => {
-  render(<WantedScreen />)
+  render(<Page />)
 
   await clickPickReply('Local de ensayo Ejemplo')
   await clickConfirm()

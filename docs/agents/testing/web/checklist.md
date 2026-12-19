@@ -1,13 +1,13 @@
-# La lista de antes de escribir una prueba de pantalla
+# La lista de antes de escribir la prueba de una página
 
 Repásala antes de escribir, y otra vez antes de dar la prueba por buena.
 
 ## La preparación
 
-- [ ] Hay `handlers.ts`, con un handler por cada dirección que usa la pantalla
+- [ ] Hay `handlers.ts`, con un handler por cada dirección que usa la página
 - [ ] Hay `mocks.ts`, con los datos tipados con los tipos del contrato
-- [ ] Los datos traen también lo que la pantalla no debe enseñar
-- [ ] Hay `setupTests.ts`, con la red simulada, los dobles del framework y la limpieza en su orden
+- [ ] Los datos traen también lo que la página no debe enseñar
+- [ ] Hay `setupTests.ts`, con la red simulada, los dobles de Next que usa la página y la limpieza en su orden
 - [ ] Cada fichero de prueba importa `./setupTests` en su primera línea
 - [ ] `render` y lo demás salen del módulo compartido, no de Testing Library
 
@@ -40,7 +40,7 @@ Repásala antes de escribir, y otra vez antes de dar la prueba por buena.
 
 ## El fichero
 
-- [ ] Se llama `{Pantalla}.test.tsx` o `{Pantalla}.{Aspecto}.test.tsx`, en inglés
+- [ ] Se llama `{RouteName}.test.tsx` o `{RouteName}.{Aspecto}.test.tsx`, en inglés
 - [ ] Si pasa de 12 pruebas o de unas 250 líneas, lo he partido por aspectos
 
 **¿No cumples alguna? Vuelve atrás antes de seguir.** Cada línea tiene su página en [index.md](index.md).

@@ -2,7 +2,7 @@
 
 Toda acción de la persona vive en `helpers.ts`. Una prueba no llama a `userEvent`.
 
-Vale para las pruebas de pantalla y para las pruebas unitarias de los componentes UI.
+Vale para las pruebas de las páginas y para las pruebas unitarias de los componentes UI.
 
 ## La regla de oro
 
@@ -20,7 +20,7 @@ La prueba que lo decide: si tu helper no llama a ningún método de `userEvent`,
 ## La forma mínima
 
 ```ts
-// src/features/board/__tests__/helpers.ts
+// app/tablon/[city]/__tests__/helpers.ts
 import { screen } from '@/testing/render'
 import userEvent from '@testing-library/user-event'
 
@@ -156,7 +156,7 @@ export const setUpFilteredBoard = async () => {
 ```tsx
 // ✅ Los pasos, a la vista en cada prueba
 it('shows all the posts again when the user clears the filter', async () => {
-  render(<BoardScreen />)
+  render(<Page />)
   await typeInCityFilter('Bilbao')
   await typeInPieceFilter('cabezal')
 
@@ -205,15 +205,15 @@ export const publishWanted = async (piece: string, deadline: string) => { ... }
 ## Cómo se usa en una prueba
 
 ```tsx
-// src/features/board/__tests__/Board.FilterByPiece.test.tsx
+// app/tablon/[city]/__tests__/Board.FilterByPiece.test.tsx
 import './setupTests'
 import { expect, it } from 'vitest'
 import { render, screen, waitFor, within } from '@/testing/render'
-import { BoardScreen } from '../BoardScreen'
+import Page from '../page'
 import { typeInPieceFilter } from './helpers'
 
 it('shows only the matching posts when the user types a piece', async () => {
-  render(<BoardScreen />)
+  render(<Page />)
   const board = await screen.findByRole('list', { name: /se busca en bilbao/i })
 
   await typeInPieceFilter('cabezal')

@@ -1,16 +1,16 @@
-# Los escenarios de render
+# Cómo se pinta una página
 
-Cómo se monta una pantalla en una prueba, según cómo le llegan los datos en producción.
+Una prueba pinta la página de su carpeta, `import Page from '../page'`, y nunca un componente interno. Cómo se pinta depende de cómo le llega el dato en producción.
 
 ## El `render` compartido
 
-Las pruebas no importan `render` de Testing Library. Importan el del repositorio, que monta la pantalla dentro de lo que tiene alrededor en producción:
+Las pruebas no importan `render` de Testing Library. Importan el del repositorio, que monta la página dentro de lo que tiene alrededor en producción:
 
 ```tsx
 import { render, screen, waitFor, within } from '@/testing/render'
 ```
 
-La ruta de ese módulo es ilustrativa. Lo que monta:
+Lo que monta:
 
 | Qué | Cómo | Por qué |
 |---|---|---|
@@ -19,84 +19,95 @@ La ruta de ese módulo es ilustrativa. Lo que monta:
 
 El módulo vuelve a exportar lo demás de Testing Library, para que una prueba importe todo de un solo sitio.
 
-## Qué escenario toca
+La página se pinta entera, con lo que lleva dentro: `BrowserOnly`, `Suspense` o su propia caché de datos. La prueba no los quita ni los sustituye.
 
-| Escenario | Cómo le llega el dato en producción | Cómo se monta en la prueba |
+## Qué caso toca
+
+| La página | Cómo le llega el dato en producción | Cómo se pinta en la prueba |
 |---|---|---|
-| Pantalla con sesión | La pide la pantalla desde el navegador | `render(<BoardScreen />)`. Responde `handlers.ts` |
-| Página pública | La ruta lo pide en el servidor y se lo pasa a la pantalla | `render(<WantedPublicScreen wanted={wantedMock} />)` |
-| Con parámetros en la dirección | Los lee de la dirección | Se le dan al doble de la navegación antes de pintar |
-| Las propiedades cambian | La ruta vuelve a pintar con otro dato | `rerender()` |
+| Con sesión | Lo pide en el navegador | `render(<Page />)`. Responde `handlers.ts` |
+| Pública, asíncrona | Lo pide en el servidor, antes de pintar | `render(await Page())`. Responde `handlers.ts`, en la dirección de la API que usa el servidor |
+| Lee los parámetros de su dirección | Con sesión, de `useParams()` o `useSearchParams()`. Pública, de sus propiedades `params` y `searchParams` | Con sesión, se le dan al doble de la navegación antes de pintar. Pública, se le pasan a `Page` |
 
-**Se usa el escenario que refleja cómo funciona la pantalla en producción.** No se mueve una petición al navegador para que la prueba sea más «pura», ni se pasa el dato por propiedades para esquivar una petición que la pantalla hace de verdad.
+**Se pinta como funciona la página en producción.** No se mueve una petición al navegador para que la prueba sea más «pura», ni se esquiva una petición que la página hace de verdad.
 
-## Pantalla con sesión
+## Una página con sesión
 
-La pantalla pide sus datos. La red simulada los sirve, y la prueba no hace nada más que pintar.
+La página pide sus datos en el navegador. La red simulada los sirve, y la prueba no hace nada más que pintar.
 
 ```tsx
+// app/(session)/hojas/[link]/__tests__/GigSheet.Detail.test.tsx
 import './setupTests'
 import { expect, it } from 'vitest'
 import { render, screen, within } from '@/testing/render'
-import { BoardScreen } from '../BoardScreen'
+import Page from '../page'
 
-it('shows the wanted posts of the city when the board opens', async () => {
-  render(<BoardScreen />)
+it('shows the pieces of the gig sheet when it opens', async () => {
+  render(<Page />)
 
-  const board = await screen.findByRole('list', { name: /se busca en bilbao/i })
-  const posts = within(board).getAllByRole('listitem')
-  expect(posts).toHaveLength(2)
+  const pieces = await screen.findByRole('list', { name: /piezas del concierto/i })
+  const pieceItems = within(pieces).getAllByRole('listitem')
+  expect(pieceItems).toHaveLength(3)
 })
 ```
 
-## Página pública
+El enlace de la hoja lo lee la página de la dirección. Su valor de partida lo pone `setupTests.ts`, en el doble de la navegación.
 
-La ruta es un componente de servidor asíncrono, y Vitest no puede pintarlo. Así que la ruta se queda fina: pide el dato y se lo pasa a la pantalla. La pantalla no es asíncrona, y se prueba dándole el dato.
+## Una página pública
+
+La página es una función asíncrona: pide el dato en el servidor y devuelve lo que se pinta. Vitest no pinta un componente asíncrono, pero la prueba no lo necesita: **espera a la página y pinta lo que devuelve.**
+
+La carpeta del ejemplo es ilustrativa: la página pública del «se busca» no existe todavía.
 
 ```tsx
+// app/se-busca/[id]/__tests__/Wanted.Detail.test.tsx
 import './setupTests'
 import { expect, it } from 'vitest'
 import { render, screen } from '@/testing/render'
-import { WantedPublicScreen } from '../WantedPublicScreen'
-import { wantedMock } from './mocks'
+import Page from '../page'
 
 it('shows the piece and the deadline of the wanted post', async () => {
-  render(<WantedPublicScreen wanted={wantedMock} />)
+  render(await Page({ params: Promise.resolve({ id: 'w1' }) }))
 
   const title = screen.getByRole('heading', { level: 1, name: /cabezal de bajo/i })
   expect(title).toBeInTheDocument()
 })
 ```
 
-**Pasar el dato por propiedades es lo mismo que hace el servidor en producción.** No es un atajo.
+- **El dato lo pide la página de verdad.** La red simulada lo sirve desde `handlers.ts`, como en una página con sesión.
+- **El servidor de la web llama a la API directamente,** no por `/api/…`. Así que el `setupTests.ts` de su carpeta le da una dirección a la API, con `vi.stubEnv('API_URL', 'http://api.test')`, y `handlers.ts` responde en ella: `http.get('http://api.test/wanted/:id', …)`.
+- **La caché del servidor no corre fuera de Next.** `cacheLife()` falla en una prueba, así que `next/cache` lleva su doble. Está en [next-mocks.md](next-mocks.md).
+- **Lo que devuelve la página no puede llevar otro componente asíncrono dentro.** Por eso la página pide el dato y lo que pinta no es asíncrono, como dice `docs/agents/web.md`.
+- **Lo que esta prueba no cubre:** que el dato salga de la caché y que Next pinte la página en el servidor. Eso lo ven la prueba de extremo a extremo sobre lo desplegado y la especificación de la página pública.
 
-- **El dato tiene la forma que entrega la ruta,** y sale de `mocks.ts`.
-- **La red simulada sigue en marcha.** Atiende lo que la pantalla pida después de pintar: una acción, una actualización.
-- **Lo que esta prueba no cubre:** que la ruta pida bien el dato y que salga de caché. Eso lo ven la prueba de extremo a extremo sobre lo desplegado y la especificación de la página pública.
+## Una página que lee los parámetros de su dirección
 
-## Con parámetros en la dirección
-
-Está en [next-mocks.md](next-mocks.md).
-
-## Las propiedades cambian
+**Con sesión,** la página los lee con `useParams()` o `useSearchParams()`. Se le dan al doble de la navegación antes de pintar:
 
 ```tsx
-const { rerender } = render(<WantedPublicScreen wanted={wantedMock} />)
-
-rerender(<WantedPublicScreen wanted={wantedClosedMock} />)
-
-const closed = screen.getByRole('status')
-expect(closed).toHaveTextContent(/ya tiene trato/i)
+navigation.params = { link: 'k3x9' }
+navigation.searchParams = new URLSearchParams('identificado=1')
+render(<Page />)
 ```
+
+**Pública,** la página los recibe en sus propiedades `params` y `searchParams`, que en Next son promesas. Se le pasan al esperarla:
+
+```tsx
+render(await Page({ params: Promise.resolve({ id: 'w1' }) }))
+```
+
+El doble de la navegación y sus valores de partida están en [next-mocks.md](next-mocks.md).
 
 ## Resumen
 
 | Concepto | Regla |
 |---|---|
+| Qué se pinta | La página de la carpeta: `import Page from '../page'`. Nunca un componente interno |
 | `render` | El compartido, nunca el de Testing Library |
 | Lo que monta | Los textos de verdad y una caché de datos nueva, sin reintentos |
-| Pantalla con sesión | Se pinta sin datos. Responde la red simulada |
-| Página pública | Se pinta con el dato por propiedades. La ruta, asíncrona y fina, no se prueba aquí |
-| Qué escenario | El que refleja producción |
+| Página con sesión | `render(<Page />)`. Responde la red simulada |
+| Página pública | `render(await Page())`. Responde la red simulada, en la dirección de la API que usa el servidor, y `next/cache` lleva su doble |
+| Los parámetros de la dirección | Con sesión, en el doble de la navegación. Pública, en las propiedades de `Page` |
+| Qué caso | El que refleja producción |
 
-Fuentes, leídas el 8 de diciembre de 2026: [la guía de Next.js para Vitest](https://nextjs.org/docs/app/guides/testing/vitest) y [la guía de pruebas de TanStack Query](https://tanstack.com/query/latest/docs/framework/react/guides/testing).
+Fuentes, leídas el 19 de diciembre de 2026: la guía de Next 16 sobre cómo se ordena `app/` y la de Vitest, en `apps/web/node_modules/next/dist/docs/app/`, y [la guía de pruebas de TanStack Query](https://tanstack.com/query/latest/docs/framework/react/guides/testing).

@@ -1,40 +1,57 @@
-# Los dobles del framework
+# Los dobles de Next
 
-El enrutador de Next.js no corre en jsdom. Lo dice su guía: lo que usa la navegación se prueba con dobles explícitos, y la navegación de verdad, de extremo a extremo.
+Una página de Next se pinta en una prueba fuera de Next: ni su enrutador ni su caché del servidor corren en jsdom. Lo dice su guía: lo que usa la navegación se prueba con dobles explícitos, y la navegación de verdad, de extremo a extremo.
 
 ## Qué se sustituye
 
-Solo `next/navigation`, entero, en el `setupTests.ts` del recorrido:
+Dos módulos de Next, enteros, en el `setupTests.ts` de la carpeta de la página. Cada uno, solo si la página lo usa.
 
-| Lo que usa la pantalla | Lo que da el doble |
+### `next/navigation`, en las páginas que leen la dirección o navegan
+
+| Lo que usa la página | Lo que da el doble |
 |---|---|
 | `useRouter()` | `push`, `replace` y `back`, que son espías |
 | `usePathname()` | `navigation.pathname` |
 | `useParams()` | `navigation.params` |
 | `useSearchParams()` | `navigation.searchParams` |
 
-El estado del doble es el objeto `navigation`, creado con `vi.hoisted()`. Su forma está en [setup-tests-file.md](setup-tests-file.md). Si una pantalla usa algo de `next/navigation` que el doble no tiene, se añade ahí.
+El estado del doble es el objeto `navigation`, creado con `vi.hoisted()`. Su forma está en [setup-tests-file.md](setup-tests-file.md). Si una página usa algo de `next/navigation` que el doble no tiene, se añade ahí.
+
+### `next/cache`, en las páginas públicas que piden su dato en el servidor
+
+| Lo que usa el dato | Lo que da el doble |
+|---|---|
+| `cacheLife()` | Una función que no hace nada |
+
+Fuera de Next, `cacheLife()` falla: solo funciona con la caché del servidor de Next encendida. Con el doble, la función que pide el dato corre entera y la red simulada la atiende. `'use cache'` no necesita doble: fuera de Next es una cadena de texto que no hace nada.
+
+```ts
+vi.mock('next/cache', () => ({ cacheLife: () => undefined }))
+```
+
+Si el dato usa otra función de `next/cache`, se añade al doble.
 
 ## Qué no se sustituye
 
+- **La página.** Se pinta la de verdad, con lo que lleva dentro.
 - **`next/link`.** Pinta un enlace de verdad, y eso es justo lo que comprueba [test-navigation.md](test-navigation.md): su rol y su `href`.
 - **Ningún módulo nuestro.** Ni un componente, ni un hook, ni el modelo, ni el papel de datos.
 - **La red.** No es un doble de módulo: va con MSW.
 
-## Darle una dirección a la pantalla
+## Darle una dirección a la página
 
-La pantalla lee los parámetros de la dirección del doble. Se le dan antes de pintar, en la parte de preparar:
+Una página con sesión lee los parámetros de la dirección del doble. Se le dan antes de pintar, en la parte de preparar:
 
 ```tsx
 import { navigation } from './setupTests'
 import { expect, it } from 'vitest'
 import { render, screen } from '@/testing/render'
-import { BoardScreen } from '../BoardScreen'
+import Page from '../page'
 
 it('shows the filtered posts when the address already has a piece', async () => {
   // Arrange
   navigation.searchParams = new URLSearchParams('pieza=cabezal')
-  render(<BoardScreen />)
+  render(<Page />)
 
   // Assert
   const pieceFilter = await screen.findByRole('searchbox', { name: /pieza/i })
@@ -45,11 +62,13 @@ it('shows the filtered posts when the address already has a piece', async () => 
 Lo mismo con un parámetro de la ruta:
 
 ```tsx
-navigation.params = { id: 'w1' }
-render(<WantedScreen />)
+navigation.params = { link: 'k3x9' }
+render(<Page />)
 ```
 
 `beforeEach` devuelve el doble a sus valores de partida, así que una prueba no hereda la dirección de la anterior.
+
+Una página pública no usa el doble: recibe los parámetros en sus propiedades, y la prueba se los pasa. Está en [render.md](render.md).
 
 ## Comprobar una navegación
 
@@ -65,14 +84,18 @@ await waitFor(() => {
 
 ## Lo que esto no prueba
 
-Que la navegación funcione de verdad: que la dirección cambie en el navegador, que la página siguiente cargue o que el botón de atrás vuelva. Eso lo ven las pruebas de extremo a extremo.
+- **Que la navegación funcione de verdad:** que la dirección cambie en el navegador, que la página siguiente cargue o que el botón de atrás vuelva.
+- **Que el dato de una página pública salga de la caché.**
+
+Las dos cosas las ven las pruebas de extremo a extremo.
 
 ## Resumen
 
 | Concepto | Cómo |
 |---|---|
-| Qué se sustituye | `next/navigation`, entero, en `setupTests.ts` |
-| Su estado | El objeto `navigation`, con `vi.hoisted()` |
-| Una dirección con parámetros | Se le asigna a `navigation` antes de pintar |
+| Qué se sustituye | `next/navigation` y `next/cache`, enteros, en `setupTests.ts`, si la página los usa |
+| El estado de la navegación | El objeto `navigation`, con `vi.hoisted()` |
+| Una dirección con parámetros | Con sesión, se le asigna a `navigation` antes de pintar. Pública, va en las propiedades de `Page` |
 | Una acción que navega | `expect(navigation.push).toHaveBeenCalledWith('…')` |
-| Lo que no se toca | `next/link`, la red y todo lo nuestro |
+| La caché del servidor | `cacheLife()` no hace nada |
+| Lo que no se toca | La página, `next/link`, la red y todo lo nuestro |

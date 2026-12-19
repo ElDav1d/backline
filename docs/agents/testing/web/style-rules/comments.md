@@ -63,7 +63,7 @@ expect(items).toHaveLength(2)
 // ❌
 it('shows the wanted posts of the city when the board opens', async () => {
   // Render the board
-  render(<BoardScreen />)
+  render(<Page />)
 })
 ```
 

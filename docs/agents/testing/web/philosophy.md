@@ -1,9 +1,9 @@
 # Filosofía
 
-Probar de fuera adentro es comprobar lo que una persona ve y hace, no cómo está hecho por dentro. La prueba de pantalla es la fuente principal de confianza en que un recorrido funciona.
+Probar de fuera adentro es comprobar lo que una persona ve y hace, no cómo está hecho por dentro. La prueba de la página es la fuente principal de confianza en que la web funciona: la persona entra en una dirección, encuentra unas cosas, hace otras y espera un resultado. Por eso la prueba vive junto a la página de esa dirección y pinta esa página, como dice [file-organization/index.md](file-organization/index.md).
 
 ```
-Lo que hace la persona → Lo que cambia en la pantalla → La comprobación
+Lo que hace la persona → Lo que cambia en la página → La comprobación
 ```
 
 ## La regla de oro: la perspectiva de quien lo usa
@@ -52,28 +52,28 @@ De ahí sale qué se simula y qué no. La frontera es el punto donde nuestro có
 | Nuestros componentes | No. Se pintan de verdad |
 | Nuestros hooks, el modelo y el papel de datos | No. Se usan de verdad |
 
-## El ciclo, a nivel de pantalla
+## El ciclo, a nivel de página
 
 ```
-1. ROJO:      escribir la prueba de la pantalla. Falla: el recorrido no existe.
-2. VERDE:     escribir lo mínimo en la pantalla para que pase.
+1. ROJO:      escribir la prueba de la página. Falla: la página no existe.
+2. VERDE:     escribir lo mínimo para que pase.
 3. REORDENAR: sacar la lógica al modelo, al papel de datos y a las vistas.
-              La prueba de la pantalla no se rompe nunca en este paso.
+              La prueba de la página no se rompe nunca en este paso.
 ```
 
 Funciona porque la prueba mira el comportamiento y no la estructura. Por eso se puede reordenar sin miedo.
 
-Si al reordenar aparece un componente UI, se extrae al `ui/` de su recorrido y la prueba de pantalla vuelve a pasar. Llega al paquete cuando lo usa una segunda pantalla. El ciclo está en [ui-component-unit-tests.md](ui-component-unit-tests.md).
+Si al reordenar aparece un componente UI, se extrae al `ui/` de su recorrido y la prueba de la página vuelve a pasar. Llega al paquete cuando lo usa una segunda pantalla. El ciclo está en [ui-component-unit-tests.md](ui-component-unit-tests.md).
 
 **El ciclo no lo atrapa todo.** Una consulta por texto va a rojo y después a verde igual de bien que una por rol. El ciclo obliga a que el elemento exista, no a que se pueda localizar por rol y nombre. Ese paso lo das tú a propósito, o no ocurre.
 
-## De dónde salen los datos de una pantalla
+## De dónde salen los datos de una página
 
 La frontera de una prueba de fuera adentro es la persona, no la red. No hace falta que la red simulada sirva el primer dato: hace falta que la prueba observe lo que la persona ve, haya llegado como haya llegado.
 
-Aquí conviven las dos formas de pedir datos de `docs/agents/web.md`: la página pública, que se pinta en el servidor, y la pantalla con sesión, que lee de la API desde el navegador. Cada una tiene su forma correcta de montarse en una prueba. Está en [patterns/render.md](patterns/render.md).
+Aquí conviven las dos formas de pedir datos de `docs/agents/web.md`: la página pública, que pide su dato en el servidor, y la página con sesión, que lee de la API desde el navegador. Cada una tiene su forma correcta de pintarse en una prueba. Está en [patterns/render.md](patterns/render.md).
 
-La regla ya vale: **se usa la forma que refleja cómo funciona la pantalla en producción.** No se mueve una petición al navegador para que la prueba sea más «pura», ni se pasa el dato por propiedades para esquivar una petición que la pantalla hace de verdad.
+La regla ya vale: **se usa la forma que refleja cómo funciona la página en producción.** No se mueve una petición al navegador para que la prueba sea más «pura», ni se esquiva una petición que la página hace de verdad.
 
 En las dos formas, la red simulada garantiza lo mismo: ninguna llamada llega a una API de verdad durante las pruebas.
 

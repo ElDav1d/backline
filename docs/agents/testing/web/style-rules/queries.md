@@ -21,7 +21,7 @@ Por qué este orden:
 
 El orden de arriba es una preferencia. Esta regla dice cuándo el texto está prohibido, y es la que resuelve los casos reales.
 
-- **Localizar un elemento se hace por rol y nombre accesible, siempre.** Cuenta como localizar: acotar con `within()`, subir con `closest()`, interactuar con el elemento, y usarlo de **puerta de carga**, es decir, para saber que la pantalla ya ha pintado.
+- **Localizar un elemento se hace por rol y nombre accesible, siempre.** Cuenta como localizar: acotar con `within()`, subir con `closest()`, interactuar con el elemento, y usarlo de **puerta de carga**, es decir, para saber que la página ya ha pintado.
 - **Comprobar un contenido visible se hace con `getByText`,** si ese contenido no tiene rol propio. Convertirlo a rol no lo hace más robusto: lo retuerce.
 
 La puerta de carga por texto es la peor de las tres, porque **no falla: se cuelga.** Cuando el rótulo cambia, `findByText` agota su tiempo en vez de señalar el problema.
@@ -107,9 +107,9 @@ expect(noError).not.toBeInTheDocument()
 
 ## Acotar con `within()`
 
-**La consulta se acota al contenedor más concreto posible.** Una consulta global, `screen.getBy…`, solo vale cuando el elemento es único en toda la pantalla y no puede aparecer en otra sección.
+**La consulta se acota al contenedor más concreto posible.** Una consulta global, `screen.getBy…`, solo vale cuando el elemento es único en toda la página y no puede aparecer en otra sección.
 
-El motivo es de prevención. El mismo texto puede repetirse en una pantalla con varias secciones. Una consulta global que pasa hoy puede romperse mañana, cuando otra sección enseñe el mismo texto.
+El motivo es de prevención. El mismo texto puede repetirse en una página con varias secciones. Una consulta global que pasa hoy puede romperse mañana, cuando otra sección enseñe el mismo texto.
 
 ```tsx
 // ❌ Frágil: si otra sección también dice «Sin cubrir», la prueba se rompe
@@ -123,7 +123,7 @@ within(pieces).queryByText(/sin cubrir/i)
 Es obligatorio acotar cuando:
 
 - El elemento vive dentro de una sección, una lista o una región con nombre.
-- El texto o el rol puede aparecer en más de un sitio de la pantalla.
+- El texto o el rol puede aparecer en más de un sitio de la página.
 - La comprobación es **negativa** y busca **por texto**. Una negativa global por texto puede pasar por el motivo equivocado.
 
 Basta una consulta global cuando:
@@ -136,7 +136,7 @@ Basta una consulta global cuando:
 Acotar protege de una colisión, pero trae el fallo contrario. Si el contenedor se estrecha, la negativa **pasa en vacío**: no encuentra nada, y por eso no falla. Da igual lo concreto que sea el nombre: que sea único solo cuenta si la consulta no está acotada.
 
 ```tsx
-// ✅ Un nombre accesible único en la pantalla no tiene ámbito que estrechar
+// ✅ Un nombre accesible único en la página no tiene ámbito que estrechar
 const coveredMark = screen.queryByRole('img', { name: 'Base de batería: cubierta' })
 expect(coveredMark).not.toBeInTheDocument()
 ```
@@ -167,7 +167,7 @@ screen.getByRole('button', { name: /publicar/i })
 
 ## En qué idioma se consulta
 
-**Se consulta por el texto en castellano que ve la persona, no por la clave del fichero de textos.** Las pruebas de pantalla cargan los textos en castellano, que es el único idioma.
+**Se consulta por el texto en castellano que ve la persona, no por la clave del fichero de textos.** Las pruebas de las páginas cargan los textos en castellano, que es el único idioma.
 
 ```tsx
 // ❌ Por la clave
@@ -208,7 +208,7 @@ Una lista o una región solo se localiza por nombre si lo tiene. Si necesitas di
 ## Cuando no sabes qué rol tiene
 
 ```tsx
-render(<GigSheetScreen />)
+render(<Page />)
 screen.debug() // imprime lo pintado
 ```
 

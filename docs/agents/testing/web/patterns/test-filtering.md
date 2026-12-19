@@ -1,6 +1,6 @@
 # Prueba tipo: filtrar
 
-Va en `{Pantalla}.FilterBy{Qué}.test.tsx`.
+Va en `{RouteName}.FilterBy{Qué}.test.tsx`.
 
 ## La forma: cargar, filtrar y comprobar
 
@@ -14,12 +14,12 @@ Va en `{Pantalla}.FilterBy{Qué}.test.tsx`.
 import './setupTests'
 import { expect, it } from 'vitest'
 import { render, screen, waitFor, within } from '@/testing/render'
-import { BoardScreen } from '../BoardScreen'
+import Page from '../page'
 import { typeInPieceFilter } from './helpers'
 
 it('shows only the matching posts when the user types a piece', async () => {
   // 1. Cargar
-  render(<BoardScreen />)
+  render(<Page />)
   const board = await screen.findByRole('list', { name: /se busca en bilbao/i })
   const allPosts = within(board).getAllByRole('listitem')
   expect(allPosts).toHaveLength(2)
@@ -43,7 +43,7 @@ Comprobar los datos de partida antes de filtrar no es un adorno. Sin ese paso, u
 
 ```tsx
 it('shows a notice when no post matches', async () => {
-  render(<BoardScreen />)
+  render(<Page />)
   await screen.findByRole('list', { name: /se busca en bilbao/i })
 
   // "zzzz" matches no piece in boardMock
@@ -58,7 +58,7 @@ it('shows a notice when no post matches', async () => {
 
 ```tsx
 it('shows all the posts again when the user clears the filter', async () => {
-  render(<BoardScreen />)
+  render(<Page />)
   const board = await screen.findByRole('list', { name: /se busca en bilbao/i })
   await typeInPieceFilter('cabezal')
 
@@ -75,7 +75,7 @@ it('shows all the posts again when the user clears the filter', async () => {
 
 ```tsx
 it('keeps the city when the user filters by piece', async () => {
-  render(<BoardScreen />)
+  render(<Page />)
   await typeInCityFilter('Bilbao')
 
   await typeInPieceFilter('cabezal')
@@ -93,7 +93,7 @@ Qué se está mirando y con qué filtros vive en la dirección. Así que hay una
 it('shows the filtered posts when the address already has a piece', async () => {
   // Arrange
   navigation.searchParams = new URLSearchParams('pieza=cabezal')
-  render(<BoardScreen />)
+  render(<Page />)
 
   const pieceFilter = await screen.findByRole('searchbox', { name: /pieza/i })
   expect(pieceFilter).toHaveValue('cabezal')
@@ -118,4 +118,4 @@ Ni cuántas llamadas se hacen a la API ni con qué parámetros. El motivo está 
 | Cargar | Pintar, y comprobar los datos de partida | `expect(allPosts).toHaveLength(2)` |
 | Filtrar | Un helper | `await typeInPieceFilter('cabezal')` |
 | Comprobar | Lo que queda a la vista | `expect(matchingPosts).toHaveLength(1)` |
-| Restaurar | La pantalla llega con el filtro en la dirección | El campo tiene su valor y la lista está filtrada |
+| Restaurar | La página llega con el filtro en la dirección | El campo tiene su valor y la lista está filtrada |

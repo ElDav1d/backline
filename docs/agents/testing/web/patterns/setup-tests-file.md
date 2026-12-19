@@ -1,11 +1,11 @@
-# `setupTests.ts`: la preparación de un recorrido
+# `setupTests.ts`: la preparación de las pruebas de una página
 
-Monta la red simulada y los dobles del framework que comparten todas las pruebas de un recorrido. Es de ese recorrido, no global.
+Monta la red simulada y los dobles de Next que comparten todas las pruebas de una página. Hay uno en cada `__tests__/`, y es de esa página, no global.
 
 ## La forma
 
 ```ts
-// src/features/board/__tests__/setupTests.ts
+// app/tablon/[city]/__tests__/setupTests.ts
 import { cleanup } from '@testing-library/react'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest'
@@ -50,7 +50,7 @@ afterAll(() => server.close())
 
 ## Las reglas
 
-**1. Cada fichero de prueba lo importa en su primera línea.** No se descubre solo. Va el primero porque sus dobles tienen que estar puestos antes de que se importe la pantalla.
+**1. Cada fichero de prueba lo importa en su primera línea.** No se descubre solo. Va el primero porque sus dobles tienen que estar puestos antes de que se importe la página.
 
 ```tsx
 import './setupTests'
@@ -66,10 +66,28 @@ import { navigation, server } from './setupTests'
 
 **5. No lleva datos ni acciones.** Los datos están en `mocks.ts`, lo que responde la red en `handlers.ts` y las acciones en `helpers.ts`.
 
+**6. Solo lleva los dobles que usa la página.** Una página que no lee la dirección ni navega no lleva el de `next/navigation`.
+
+## Una página pública
+
+La página pide su dato en el servidor, que llama a la API directamente. Su `setupTests.ts` lleva dos cosas más, y casi nunca el doble de la navegación, porque los parámetros le llegan por propiedades:
+
+```ts
+// app/se-busca/[id]/__tests__/setupTests.ts
+vi.stubEnv('API_URL', 'http://api.test')
+
+vi.mock('next/cache', () => ({ cacheLife: () => undefined }))
+```
+
+- **`API_URL`** es la dirección de la API que usa el servidor. `handlers.ts` responde en ella: `http.get('http://api.test/wanted/:id', …)`.
+- **El doble de `next/cache`** está en [next-mocks.md](next-mocks.md).
+
+Cómo se pinta la página está en [render.md](render.md).
+
 ## Con varios ficheros de prueba
 
 ```
-src/features/board/__tests__/
+app/tablon/[city]/__tests__/
 ├── setupTests.ts                  ← compartido
 ├── handlers.ts
 ├── mocks.ts
@@ -86,7 +104,7 @@ Cada fichero corre aislado, así que cada uno arranca y cierra su red simulada.
 | Paso | Qué se hace |
 |---|---|
 | Crear | `handlers.ts`, y `setupTests.ts` con `setupServer(...handlers)` |
-| Los dobles | Los de los módulos del framework, con su estado en `vi.hoisted()` |
+| Los dobles | Los de los módulos de Next que usa la página, con su estado en `vi.hoisted()` |
 | El ciclo | `beforeAll` arranca, `beforeEach` deja el estado de partida, `afterEach` limpia, `afterAll` cierra |
 | Importar | En la primera línea de cada fichero de prueba |
 | Una variante | Una función `with…()` en el fichero de prueba, como dice [api-mocks.md](api-mocks.md) |

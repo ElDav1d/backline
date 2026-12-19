@@ -44,7 +44,7 @@ expect(setItem).toHaveBeenCalledWith('theme', 'dark')
 Espiar y callar:
 
 ```tsx
-// The screen logs the failed request; the test output stays clean
+// The page logs the failed request; the test output stays clean
 vi.spyOn(console, 'error').mockImplementation(() => {})
 ```
 

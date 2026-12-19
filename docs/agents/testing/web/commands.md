@@ -18,7 +18,7 @@ Se lanzan dentro de `apps/web/`, o de `packages/ui/` para el paquete de componen
 1. La configuración de Vitest y la preparación global
    ↓ (una sola vez, para toda la web)
 
-2. Los dobles de los módulos del framework
+2. Los dobles de los módulos de Next
    ↓ (la navegación)
 
 3. __tests__/mocks.ts
@@ -31,9 +31,9 @@ Se lanzan dentro de `apps/web/`, o de `packages/ui/` para el paquete de componen
    ↓ (lo que hace la persona)
 
 6. La prueba principal
-   ↓ (ROJO: falla, la pantalla no existe)
+   ↓ (ROJO: falla, la página no existe)
 
-7. La pantalla
+7. La página
    ↓ (VERDE: lo mínimo para que pase)
 
 8. Las pruebas de los aspectos
@@ -46,16 +46,18 @@ Se lanzan dentro de `apps/web/`, o de `packages/ui/` para el paquete de componen
 10. Todas las pruebas siguen pasando
 ```
 
-## Paso a paso: la primera prueba de una pantalla
+## Paso a paso: la primera prueba de una página
 
 ### Paso 1: lo global, una sola vez
 
-Está en [setup/vitest-config.md](setup/vitest-config.md) y en [setup/global-setup.md](setup/global-setup.md). Si la web ya tiene alguna prueba de pantalla, está hecho.
+Está en [setup/vitest-config.md](setup/vitest-config.md) y en [setup/global-setup.md](setup/global-setup.md). Si la web ya tiene alguna prueba de una página, está hecho.
 
-### Paso 2: crear el `__tests__/` del recorrido
+### Paso 2: crear el `__tests__/` de la página
+
+Al lado de su `page.tsx`, como dice [file-organization/index.md](file-organization/index.md):
 
 ```
-src/features/<recorrido>/__tests__/
+app/<ruta>/__tests__/
 ├── setupTests.ts
 ├── handlers.ts
 ├── mocks.ts
@@ -73,23 +75,23 @@ Está en [patterns/api-mocks.md](patterns/api-mocks.md).
 ### Paso 5: escribir la prueba principal, en rojo
 
 ```tsx
-// src/features/gig-sheet/__tests__/GigSheet.test.tsx
+// app/(session)/hojas/[link]/__tests__/GigSheet.Detail.test.tsx
 import './setupTests'
 import { expect, it } from 'vitest'
 import { render, screen } from '@/testing/render'
-import { GigSheetScreen } from '../GigSheetScreen'
+import Page from '../page'
 
 it('shows the title of the gig sheet when it opens', async () => {
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   const title = await screen.findByRole('heading', { level: 1, name: /hoja del concierto/i })
   expect(title).toBeInTheDocument()
 })
 ```
 
-La prueba falla: la pantalla no existe todavía.
+La prueba falla: la página no existe todavía.
 
-### Paso 6: escribir la pantalla, en verde
+### Paso 6: escribir la página, en verde
 
 Lo mínimo para que la prueba pase. Nada más.
 
@@ -108,7 +110,7 @@ Después se reordena:
 - Lo que se pinta sale a las vistas.
 - Lo que es un componente UI sale al `ui/` de su recorrido, y al paquete cuando lo usa una segunda pantalla. El ciclo está en [ui-component-unit-tests.md](ui-component-unit-tests.md).
 
-Las pruebas de pantalla siguen pasando sin tocarlas. Si al reordenar sale al modelo uno de los tres casos de [model-unit-tests.md](model-unit-tests.md), recibe su prueba unitaria en este paso.
+Las pruebas de la página siguen pasando sin tocarlas. Si al reordenar sale al modelo uno de los tres casos de [model-unit-tests.md](model-unit-tests.md), recibe su prueba unitaria en este paso.
 
 ## Depuración
 

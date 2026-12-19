@@ -10,7 +10,7 @@ Cómo se prueba en este repositorio. La estrategia se decidió en `docs/discover
 
 | Lado | La prueba de fuera | La prueba de dentro, solo donde la lógica es densa |
 |---|---|---|
-| Web | La de la pantalla, usada como la usa una persona | Pruebas unitarias del modelo: plazos, estados y validaciones |
+| Web | La de la página, usada como la usa una persona | Pruebas unitarias del modelo: plazos, estados y validaciones |
 | Servidor | La de la ruta HTTP contra un PostgreSQL de verdad | Pruebas unitarias de las reglas del dominio |
 | Sistema | El guion de la demo sobre lo desplegado | |
 
@@ -21,22 +21,24 @@ No hay pruebas por capa por sistema. Una capa tiene pruebas propias cuando la de
 - **Viven en `e2e/`,** fuera de las dos aplicaciones, y prueban el sistema entero con Playwright.
 - **Corren tras cada despliegue,** contra lo desplegado. En la PR solo se comprueban su formato y sus tipos. Cómo se despliega está en `docs/agents/server.md`.
 - **Antes de nada despiertan la API,** que en el plan gratuito tarda en torno a un minuto.
-- **Localizan igual que las de pantalla:** por rol y nombre accesible, con el valor esperado escrito a mano.
+- **Localizan igual que las de las páginas de la web:** por rol y nombre accesible, con el valor esperado escrito a mano.
 - **En local,** con la API y la web levantadas: `WEB_URL=http://localhost:3000 pnpm --filter e2e test`, desde la raíz. La primera vez, `pnpm --filter e2e exec playwright install chromium`.
 
 ## En la web
 
-La guía completa está en `docs/agents/testing/web/index.md`. Es larga a propósito y no se lee entera: su índice te lleva a la página que toca lo que vas a hacer. Lee al menos la filosofía y las diez reglas de estilo antes de tu primera prueba de pantalla.
+La guía completa está en `docs/agents/testing/web/index.md`. Es larga a propósito y no se lee entera: su índice te lleva a la página que toca lo que vas a hacer. Lee al menos la filosofía y las diez reglas de estilo antes de tu primera prueba de una página.
 
 Lo que no se rompe:
+
+- **Se prueba la página de cada dirección.** Sus pruebas viven en un `__tests__/` al lado de su `page.tsx`, en `apps/web/app/`, y pintan esa página, nunca un componente interno. Dónde va cada fichero y cómo se llama, en `docs/agents/testing/web/file-organization/index.md`.
 
 - **Se localiza por rol y nombre accesible, nunca por texto.** El texto comprueba contenido. Tampoco se localiza por selector, por clase ni por identificador de prueba. Lo que no se puede localizar así no es accesible, y eso es un fallo del componente, no de la prueba.
 - **El código de producto no se toca para poder probarlo.** La única excepción es darle nombre accesible a un elemento que no lo tiene.
 - **La red se simula a nivel de HTTP,** contra el contrato de la API. No se sustituye un hook ni un módulo nuestro.
 - **Antes de afirmar una convención de pruebas, se lee la guía.** No se deduce de las pruebas que ya existen.
-- **El modelo tiene pruebas unitarias solo en tres casos:** fechas y plazos, validaciones de un formulario y la tabla de estados. Lo demás lo cubre la prueba de pantalla. Está a prueba: se revisa al terminar el primer recorrido.
-- **Las vistas se prueban por propiedades,** con una historia por estado. No tienen pruebas unitarias: las cubre la prueba de pantalla.
-- **Un componente UI nace en una vista y se extrae al `ui/` de su recorrido,** con la prueba de pantalla en verde. Llega al paquete cuando lo usa una segunda pantalla, y entonces recibe sus pruebas unitarias.
+- **El modelo tiene pruebas unitarias solo en tres casos:** fechas y plazos, validaciones de un formulario y la tabla de estados. Lo demás lo cubre la prueba de la página. Está a prueba: se revisa al terminar el primer recorrido.
+- **Las vistas se prueban por propiedades,** con una historia por estado. No tienen pruebas unitarias: las cubre la prueba de la página.
+- **Un componente UI nace en una vista y se extrae al `ui/` de su recorrido,** con la prueba de la página en verde. Llega al paquete cuando lo usa una segunda pantalla, y entonces recibe sus pruebas unitarias.
 - **Cada componente UI** tiene sus pruebas unitarias y, además, una historia por cada estado que tiene, con su prueba de interacción y su comprobación de accesibilidad.
 
 ## En el servidor

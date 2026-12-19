@@ -1,36 +1,36 @@
 # Las pruebas unitarias del modelo
 
-La prueba principal de la web es la de pantalla. El modelo tiene pruebas unitarias solo en tres casos.
+La prueba principal de la web es la de la página. El modelo tiene pruebas unitarias solo en tres casos.
 
-**Está a prueba.** Si resultan redundantes con las de pantalla y encarecen el trabajo, se quitan. Se revisa al terminar el primer recorrido.
+**Está a prueba.** Si resultan redundantes con las de la página y encarecen el trabajo, se quitan. Se revisa al terminar el primer recorrido.
 
 ## Cuándo sí: tres casos
 
-| Caso | Por qué no basta la prueba de pantalla | Ejemplo |
+| Caso | Por qué no basta la prueba de la página | Ejemplo |
 |---|---|---|
-| Fechas y plazos | El fallo está en el borde: la medianoche, el cambio de zona horaria o el día exacto en que cambia el aviso. Una prueba de pantalla comprueba una fecha | Cuántos días quedan hasta la fecha límite |
+| Fechas y plazos | El fallo está en el borde: la medianoche, el cambio de zona horaria o el día exacto en que cambia el aviso. La prueba de una página comprueba una fecha | Cuántos días quedan hasta la fecha límite |
 | Validaciones de un formulario | Si la web deja pasar algo inválido, la API lo rechaza. Una regla que bloquea una entrada válida no la arregla nadie | La fecha límite va antes del concierto |
-| La tabla de estados | Los datos de una prueba de pantalla no traen todos los estados | Qué palabra y qué forma lleva un trato cancelado |
+| La tabla de estados | Los datos de la prueba de una página no traen todos los estados | Qué palabra y qué forma lleva un trato cancelado |
 
-La pregunta que lo decide: **«¿cubrir estos casos desde la pantalla pediría varias pruebas casi iguales?»**
+La pregunta que lo decide: **«¿cubrir estos casos desde la página pediría varias pruebas casi iguales?»**
 
 - **Sí:** una prueba unitaria.
-- **No:** lo cubre la prueba de pantalla.
+- **No:** lo cubre la prueba de la página.
 
 ## Cuándo no
 
-- **Una vista.** La cubre la prueba de pantalla, como dice [ui-component-unit-tests.md](ui-component-unit-tests.md).
+- **Una vista.** La cubre la prueba de la página, como dice [ui-component-unit-tests.md](ui-component-unit-tests.md).
 - **Un hook.**
-- **El papel de datos.** Lo cubre la prueba de pantalla, con la red simulada.
-- **Una función del modelo que no es de los tres casos.** La cubre la prueba de pantalla.
+- **El papel de datos.** Lo cubre la prueba de la página, con la red simulada.
+- **Una función del modelo que no es de los tres casos.** La cubre la prueba de la página.
 
 Ninguna función tiene prueba unitaria por estar en el modelo. No hay pruebas por capa.
 
 ## En qué momento
 
-Después de la prueba de pantalla, en el paso de reordenar del ciclo, cuando la lógica sale al modelo. Nunca antes, ni en su lugar.
+Después de la prueba de la página, en el paso de reordenar del ciclo, cuando la lógica sale al modelo. Nunca antes, ni en su lugar.
 
-La prueba de pantalla sigue comprobando un caso de principio a fin. La unitaria comprueba los bordes.
+La prueba de la página sigue comprobando un caso de principio a fin. La unitaria comprueba los bordes.
 
 ## Qué forma tiene
 

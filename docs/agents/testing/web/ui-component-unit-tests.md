@@ -8,16 +8,16 @@ Un commit atómico por paso, con las comprobaciones en verde en cada uno.
 
 1. **Primera pantalla.**
    - Se diseña. Queda en la foto del contrato antes de que nadie lo implemente.
-   - Se implementa dentro de la vista, con el ciclo de la prueba de pantalla de [philosophy.md](philosophy.md).
+   - Se implementa dentro de la vista, con el ciclo de la prueba de la página de [philosophy.md](philosophy.md).
    - Con la prueba en verde, al reordenar, se extrae a `ui/` de su recorrido y la misma prueba vuelve a pasar. No se toca `packages/ui`.
 2. **Segunda pantalla.** Hay dos casos:
 
 | Caso | Qué se hace |
 |---|---|
-| Ya está en `packages/ui` | Se usa desde el paquete. Si necesita ampliarse, se copia dentro de `ui/` del recorrido nuevo y se amplía hasta que su prueba de pantalla pase. Después la variante se lleva al paquete y pasan todas las pruebas |
-| Vive en `ui/` de otro recorrido | Nunca se importa desde fuera de ese recorrido, tampoco por su índice. Se copia al `ui/` del recorrido nuevo y se usa ahí, con el ciclo de la prueba de pantalla, hasta verde; se amplía en la copia si hace falta. Después, el DRY en `packages/ui`: una sola versión sube con sus pruebas unitarias y sus historias, los dos recorridos la importan del paquete, se borran las dos copias y pasan todas las pruebas |
+| Ya está en `packages/ui` | Se usa desde el paquete. Si necesita ampliarse, se copia dentro de `ui/` del recorrido nuevo y se amplía hasta que pase la prueba de su página. Después la variante se lleva al paquete y pasan todas las pruebas |
+| Vive en `ui/` de otro recorrido | Nunca se importa desde fuera de ese recorrido, tampoco por su índice. Se copia al `ui/` del recorrido nuevo y se usa ahí, con el ciclo de la prueba de la página, hasta verde; se amplía en la copia si hace falta. Después, el DRY en `packages/ui`: una sola versión sube con sus pruebas unitarias y sus historias, los dos recorridos la importan del paquete, se borran las dos copias y pasan todas las pruebas |
 
-3. **Las pruebas unitarias y las historias se escriben al llegar a `packages/ui`,** no antes. En `ui/` no hay ni unas ni otras: lo cubre la prueba de pantalla.
+3. **Las pruebas unitarias y las historias se escriben al llegar a `packages/ui`,** no antes. En `ui/` no hay ni unas ni otras: lo cubre la prueba de la página.
 
 - **Si dos pantallas en marcha a la vez necesitan el mismo componente,** sus sesiones se comunican y lo resuelven entre ellas. Está en [../../git.md](../../git.md), «Dos tickets a la vez».
 - **La copia no sale del ticket.** Al terminar no queda ninguna copia suelta.
@@ -49,15 +49,15 @@ Vale solo para los componentes de `packages/ui`. Lo de fuera de un componente UI
 
 Un componente UI tiene dos límites: nada que ninguna pantalla use, y nada que su ficha no diga. Su prueba no comprueba nada más.
 
-## En qué se distingue de una prueba de pantalla
+## En qué se distingue de la prueba de una página
 
 - **Aquí sí se usan espías** sobre las funciones que el componente recibe por propiedades. Son su frontera.
 - **No hay red.** Su `__tests__/` solo lleva la prueba y `helpers.ts`: no hay nada que simular.
-- **Toda acción va a `helpers.ts`,** igual que en una prueba de pantalla. La prueba no llama a `userEvent`. Está en [patterns/interaction-helpers.md](patterns/interaction-helpers.md).
+- **Toda acción va a `helpers.ts`,** igual que en la prueba de una página. La prueba no llama a `userEvent`. Está en [patterns/interaction-helpers.md](patterns/interaction-helpers.md).
 - **Le aplican las diez reglas de estilo** de [style-rules/index.md](style-rules/index.md).
 
 ## Lo que está en `ui/` no tiene pruebas unitarias ni historias
 
-Una vista sale de una pantalla al reordenar, cuando la prueba de pantalla ya la cubre. Lo mismo vale para un componente que vive en el `ui/` de su recorrido: darle una prueba propia sería comprobar lo mismo dos veces.
+Una vista sale de una pantalla al reordenar, cuando la prueba de la página ya la cubre. Lo mismo vale para un componente que vive en el `ui/` de su recorrido: darle una prueba propia sería comprobar lo mismo dos veces.
 
 Lo que llega al paquete de componentes UI pasa a ser librería: lo usan al menos dos pantallas, y las siguientes lo usarán sin que nadie pueda ver todos sus usos. Por eso recibe sus pruebas unitarias y sus historias al llegar.
