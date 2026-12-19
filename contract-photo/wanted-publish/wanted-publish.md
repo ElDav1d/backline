@@ -30,7 +30,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | `empty` | Vacío | Así llega | Ninguna opción del plan B marcada y ningún campo debajo |
 | `filled` | Relleno, la pone alguien | Se elige «La pone alguien del cartel o la sala» | Debajo de la opción, el selector «Quién la pone» |
 | `filled-other` | Relleno, con otra cosa | Se elige «Se toca con otra cosa» | Debajo de la opción, el campo «Con qué se toca» |
-| `error` | Con errores | Se pulsa «Publicar» con algo vacío | Cada error, junto a lo suyo. El del plan B va debajo de las opciones |
+| `error` | Con errores | Se pulsa «Publicar» con algo vacío | Cada error, junto a lo suyo. El del plan B va debajo de las opciones, y lleva debajo el mismo hueco que encima, `space.field.message` (pregunta 198) |
 | `waiting` | Esperando | Tras pulsar «Publicar» | El botón en `waiting`, con «Publicando…» |
 | `failed` | No se ha podido publicar | La publicación falla | El aviso de error, arriba |
 
@@ -41,6 +41,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 - **La fecha límite y el plan B son obligatorios.** También el campo que sale debajo de la opción marcada.
 - **El plan B se pide con dos opciones a la vista.** Decidido en la pregunta 158 del plan.
 - **La fecha límite va de hoy al día del concierto.** Fuera de ahí, error.
+- **El mensaje de error lleva debajo el mismo hueco que encima,** `space.field.message`, para que no se pegue a lo siguiente. Decidido por David el 19 de diciembre, en la pregunta 198. En el nodo de `error` lo llevan el campo de la fecha y el mensaje del plan B. Solo se vuelve a sacar la captura de este tablero.
 - **El selector ofrece cada banda del cartel y la sala.**
 - **Al publicar, se va al «se busca»,** `contract-photo/wanted/wanted.md`.
 - **El nodo de `error` usa un `TextField` para la fecha:** el componente de fecha no tiene nodo en error. Al construir es el mismo campo de fecha, en error.

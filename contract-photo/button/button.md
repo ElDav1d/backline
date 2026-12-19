@@ -166,4 +166,4 @@ Componente `Button` del archivo de Penpot que dice `contract-photo/README.md`, c
 | `danger` | `pressed-focus` | `1a083b3a-2ed7-8051-8009-1a026d3f731a` | ![](captures/danger-pressed-focus.light.png) | ![](captures/danger-pressed-focus.dark.png) |
 | `danger` | `waiting-focus` | `1a083b3a-2ed7-8051-8009-1a026d7192f7` | ![](captures/danger-waiting-focus.light.png) | ![](captures/danger-waiting-focus.dark.png) |
 
-- **Los nodos de `danger` no están dentro del componente,** sino en la página de la sesión de diseño 5, `03a46d67-49b0-8045-8009-19a89d5d1e3a`. Cada uno es un tablero, `Button / danger / <estado>`, con el botón dentro.
+- **Los nodos de `danger` no están dentro del componente,** sino en la página de la sesión de diseño 5, `03a46d67-49b0-8045-8009-19a89d5d1e3a`. Cada uno es un tablero, `Button / danger / <estado>`, con el botón dentro. En Penpot el componente `Button` solo tiene las variantes `primary` y `secondary`: el botón de peligro se dibuja como una copia de `primary` con los tokens de peligro encima (`color.danger-fill` y `color.on-danger`). El código sí tiene la variante `danger`.

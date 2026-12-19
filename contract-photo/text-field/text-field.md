@@ -81,6 +81,7 @@ La historia de cada estado lleva este identificador:
 | El valor y la moneda | Color | `color.ink` |
 | El texto de ejemplo | Color | `color.placeholder` |
 | El mensaje de error | Hueco entre la caja y el mensaje | `space.field.message` |
+| El mensaje de error | Hueco debajo del mensaje | `space.field.message` |
 | El mensaje de error | Hueco entre el aspa y el texto | `space.field.pictogram` |
 | El aspa | Ancho y alto | `size.pictogram` |
 | El aspa | Color | `color.tension` |
@@ -92,6 +93,7 @@ La historia de cada estado lleva este identificador:
 - **El texto de ejemplo no sustituye al rótulo.** El rótulo está siempre a la vista, también con el campo lleno.
 - **`color.placeholder` es la tinta al 75 %.** Sobre `color.surface` está a 7,45:1 en los dos temas, y por eso un texto de ejemplo cumple el mínimo de 7:1.
 - **En el nodo, `space.field.message` y `space.field.gap` valen lo mismo,** 8 px: el componente es una columna con un solo hueco, `space.field.gap`.
+- **El mensaje de error lleva debajo el mismo hueco que encima,** `space.field.message`, para que no se pegue a lo que viene después. Decidido por David el 19 de diciembre, en la pregunta 198. En el nodo es el relleno de abajo del mensaje, que hace crecer el campo en error 8 px.
 - **Las esquinas del anillo de foco** siguen a las de la caja.
 - **El anillo de foco no ocupa sitio:** no mueve lo que hay alrededor. Quien coloca el campo deja ese sitio y no lo recorta.
 - **El anillo y el borde se ven también en el modo de alto contraste del sistema.** Se hacen con un contorno o con un borde, no con una sombra, y en ese modo no se cambian sus colores.

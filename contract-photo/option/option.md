@@ -19,6 +19,7 @@ Elegir una entre varias, o marcar una casilla. El componente es una sola opción
 **El grupo** lleva su pregunta encima, en `font.weight.strong`, para no confundirla con el rótulo de un campo. Un lector de pantalla la anuncia: el grupo es un `fieldset` con su `legend`.
 
 - **El error del grupo va debajo de las opciones,** con el aspa y el texto, como en el campo de texto. Entonces los controles pasan el borde al color de tensión.
+- **El mensaje que una pantalla compone bajo un grupo de opciones lleva debajo el mismo hueco que encima,** `space.field.message`, para que no se pegue a lo que viene después. Decidido por David el 19 de diciembre, en la pregunta 198. Lo pone la pantalla, no el componente: la opción no lleva el mensaje en sus nodos.
 - **Las opciones de un grupo nunca son una lista cerrada de piezas:** el nombre de una pieza se escribe a mano.
 
 ## Variantes
