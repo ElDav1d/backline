@@ -30,7 +30,7 @@ export const TopNoBack: Story = {
 
 export const BottomOneAction: Story = {
   render: () => (
-    <PageBarBottom>
+    <PageBarBottom label="Acciones">
       <Button variant="primary" type="button" waiting={false} waitingLabel="…">
         Crear la hoja
       </Button>
@@ -40,7 +40,7 @@ export const BottomOneAction: Story = {
 
 export const BottomTwoActions: Story = {
   render: () => (
-    <PageBarBottom>
+    <PageBarBottom label="Acciones">
       <Button variant="primary" type="button" waiting={false} waitingLabel="…">
         Guardar
       </Button>

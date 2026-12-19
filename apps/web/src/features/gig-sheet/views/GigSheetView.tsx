@@ -123,9 +123,7 @@ export function GigSheetView({
           ) : null}
           {sheet === null ? null : (
             <>
-              <p className={styles.text} data-emphasis="strong">
-                {sheet.day}
-              </p>
+              <p className={styles.lead}>{sheet.day}</p>
               {noPieces ? (
                 <section aria-labelledby="gig-sheet-pieces">
                   <h2 id="gig-sheet-pieces" className={styles.sectionTitle}>
@@ -135,9 +133,7 @@ export function GigSheetView({
                 </section>
               ) : (
                 <>
-                  <p className={styles.text} data-emphasis="strong">
-                    {sheet.sentence}
-                  </p>
+                  <p className={styles.lead}>{sheet.sentence}</p>
                   {sheet.uncovered.length === 0 ? null : (
                     <PieceList
                       id="gig-sheet-uncovered"
@@ -172,7 +168,7 @@ export function GigSheetView({
           )}
         </div>
         {sheet === null ? null : (
-          <PageBarBottom>
+          <PageBarBottom label={texts.pageBar.actions}>
             <ButtonLink
               primary
               href={sheet.chooseHref}

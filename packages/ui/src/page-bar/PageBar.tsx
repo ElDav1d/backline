@@ -8,6 +8,8 @@ interface PageBarTopProps {
 }
 
 interface PageBarBottomProps {
+  // What the bar is, for a screen reader: «Acciones».
+  label: string
   children: ReactNode
 }
 
@@ -61,9 +63,9 @@ export function PageBarTop({ title, titleRef, back }: PageBarTopProps) {
 // Under 1024px it sticks to the bottom of the window, after the whole content
 // of the screen, so it covers nothing at any width or text size. The screen
 // that uses it is a column at least as tall as the window.
-export function PageBarBottom({ children }: PageBarBottomProps) {
+export function PageBarBottom({ label, children }: PageBarBottomProps) {
   return (
-    <div className={styles.bottom} role="group">
+    <div className={styles.bottom} role="group" aria-label={label}>
       <div className={styles.actions}>{children}</div>
     </div>
   )

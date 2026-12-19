@@ -8,6 +8,9 @@ export const texts = {
     toPublicPage: 'Ver la página pública',
     toSessionScreen: 'Ver la pantalla con sesión',
   },
+  pageBar: {
+    actions: 'Acciones',
+  },
   brand: {
     name: 'bookliner',
     toGigs: 'bookliner, tus conciertos',

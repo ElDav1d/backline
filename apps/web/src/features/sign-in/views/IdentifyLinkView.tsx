@@ -56,7 +56,7 @@ export function IdentifyLinkView({
             onEnter()
           }}
         >
-          <PageBarBottom>
+          <PageBarBottom label={texts.pageBar.actions}>
             <Button
               variant="primary"
               type="submit"

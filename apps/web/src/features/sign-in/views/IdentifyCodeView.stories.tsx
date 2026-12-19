@@ -93,7 +93,7 @@ export const Sample320: Story = {
 
       // The bar is the last thing of the page and fixed to the window: both
       // actions are inside it, the main one above.
-      const bar = canvas.getByRole('group')
+      const bar = canvas.getByRole('group', { name: texts.pageBar.actions })
       await expect(bar).toContainElement(another)
       await expect(enter.getBoundingClientRect().bottom).toBeLessThanOrEqual(
         another.getBoundingClientRect().top,

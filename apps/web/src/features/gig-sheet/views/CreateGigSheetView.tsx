@@ -190,7 +190,7 @@ export function CreateGigSheetView({
             </div>
           </Section>
         </div>
-        <PageBarBottom>
+        <PageBarBottom label={texts.pageBar.actions}>
           <Button
             variant="primary"
             type="submit"

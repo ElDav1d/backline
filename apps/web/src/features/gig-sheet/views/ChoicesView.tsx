@@ -96,7 +96,7 @@ export function ChoicesView({
               </div>
             ))}
           </div>
-          <PageBarBottom>
+          <PageBarBottom label={texts.pageBar.actions}>
             <Button
               variant="primary"
               type="submit"

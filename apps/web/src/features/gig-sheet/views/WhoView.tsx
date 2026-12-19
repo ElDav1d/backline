@@ -39,7 +39,7 @@ export function WhoView({
 }: WhoViewProps) {
   const t = texts.gigSheet.who
   return (
-    <div className={styles.screen} data-branded="true">
+    <div className={styles.brandedScreen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={t.title} titleRef={titleRef} />
       <form
@@ -77,7 +77,7 @@ export function WhoView({
             ref={roleRef}
           />
         </div>
-        <PageBarBottom>
+        <PageBarBottom label={texts.pageBar.actions}>
           <Button
             variant="primary"
             type="submit"

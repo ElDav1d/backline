@@ -22,7 +22,7 @@
 
 /* The screens without a task in hand, as the one that asks who is who, keep it
    at every width. */
-.screen[data-branded='true'] > header {
+.brandedScreen > header {
   display: flex;
 }
 
@@ -130,7 +130,8 @@
   }
 }
 
-.text[data-emphasis='strong'] {
+.lead {
+  composes: text;
   font-weight: var(--font-weight-strong);
   word-spacing: var(--font-word-spacing-strong);
 }
