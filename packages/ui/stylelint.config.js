@@ -49,7 +49,7 @@ export default {
           {
             resolveNestedSelectors: true,
             message: (/** @type {string} */ name) =>
-              `\`.${name}\`: una clase nombra la estructura (\`.root\`, \`.label\`), sin \`--\` ni \`__\` y sin empezar por \`is\`, \`has\` o \`active\`. El estado va en un atributo. ${STYLES}.`,
+              `\`${name}\`: una clase nombra la estructura (\`.root\`, \`.label\`), sin \`--\` ni \`__\` y sin empezar por \`is\`, \`has\` o \`active\`. El estado va en un atributo. ${STYLES}.`,
           },
         ],
         'selector-pseudo-class-disallowed-list': [
