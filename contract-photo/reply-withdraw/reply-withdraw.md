@@ -32,7 +32,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 - **El identificador de cada estado lleva el nombre del tablero sin `withdraw-`:** `withdraw-confirm` es `confirm` y `withdraw-waiting` es `waiting`.
 - **En `failed` el aviso va lo primero,** encima de la consecuencia, y dice «No se ha podido retirar la elección. Vuelve a intentarlo.». La elección sigue como estaba y se puede reintentar con el mismo botón. Como el botón es principal y no de peligro, no se aplica la regla de la pregunta 127 sobre el rojo y el ámbar en una misma pantalla.
 - **El identificador de `failed` es el del tablero sin `withdraw-`:** `withdraw-failed`.
-- **Adónde va quien organiza tras retirar no está dibujado,** ni cómo queda la respuesta. El texto dice que después podrá elegir otra: se pregunta en el ticket.
+- **Adónde va quien organiza tras retirar no está dibujado,** ni cómo queda la respuesta. El texto dice que después podrá elegir otra: se decide en el #274.
 
 ## Los tres anchos
 

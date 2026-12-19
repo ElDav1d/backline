@@ -70,7 +70,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Acción | «No puedo llevarla»; mientras espera, «Avisando…» |
 | Aviso `failed` | «No se ha podido avisar a Ana. Vuelve a intentarlo.» |
 
-- **El título nombra la pieza de muestra, «la pantalla».** Cómo se escribe con otra pieza no está dibujado: se pregunta en el ticket.
+- **El título nombra la pieza de muestra, «la pantalla».** Cómo se escribe con otra pieza no está dibujado: se decide en el #274.
 - **Los nombres de personas, bandas y salas, el correo, el teléfono, la dirección y las fechas de las capturas son de muestra.**
 
 ## Requisitos propios

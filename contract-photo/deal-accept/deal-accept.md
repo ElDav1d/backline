@@ -44,7 +44,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | `declined` | Ha dicho que no puede | Quien alquila ha confirmado «No puedo llevarla» | Texto suelto, sin visto: es un no. A quien organiza le llega un correo. Sin acción |
 
 - **Se comprueba al pulsar la acción, no antes.** Como en el resto de formularios de la foto: pregunta 137 del plan.
-- **El mensaje de error del campo lleva debajo el mismo hueco que encima,** `space.field.message`, como dice la pregunta 198. La captura de `missing-phone` es anterior a esa decisión y puede no mostrarlo.
+- **El mensaje de error del campo lleva debajo el mismo hueco que encima,** `space.field.message`, como dice la pregunta 198. La captura de `missing-phone` lo muestra.
 - **Con errores, el foco va al campo con error,** y lo escrito sigue en su sitio.
 - **«Aceptar el trato» cierra el trato.** Qué pantalla ve quien alquila al aceptar no está dibujado en esta lámina; la página del trato está en `contract-photo/deal/deal.md`.
 - **«No puedo llevarla» lleva a su pantalla de confirmar,** `contract-photo/deal-decline/deal-decline.md`. No avisa a nadie por sí mismo. `declined` es cómo queda esta pantalla cuando se vuelve de confirmar con éxito. Decidido en la pregunta 184 del plan: es un botón secundario, no un enlace.
@@ -104,7 +104,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 ## Lo que no hace
 
-- No dibuja el error del nombre ni dice si es obligatorio: se pregunta en el ticket.
+- No dibuja el error del nombre ni dice si es obligatorio: se decide en el #274.
 - No deja aceptar con el plazo vencido, ni cuando la elección ya no vale.
 - No lleva aviso con visto en los estados que dicen «no». Pregunta 182.
 - No dice qué ve quien alquila al aceptar: no está dibujado aquí.

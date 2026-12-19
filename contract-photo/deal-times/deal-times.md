@@ -98,7 +98,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 - No pide prueba de sonido, concierto ni final.
 - No da valor por defecto al plazo.
 - No pide el plazo al cambiar una hora ya reconfirmada.
-- No dibuja el cambio de una hora cuando todavía no hay reconfirmación: no está dibujado si el formulario lleva entonces el plazo. Se pregunta en el ticket.
+- No dibuja el cambio de una hora cuando todavía no hay reconfirmación: no está dibujado si el formulario lleva entonces el plazo, ni qué correo le llega a quien alquila. Se decide en el #271.
 - No dibuja los errores, la espera ni el fallo de «Cambiar los horarios»: son los de «Fijar los horarios».
 - No cambia de estructura en escritorio: no hay segunda columna.
 - No lleva animación.

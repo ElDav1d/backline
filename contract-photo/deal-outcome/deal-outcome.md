@@ -122,7 +122,7 @@ La columna «Quién» dice quién lo ve.
 - No tiene palabra de estado nueva: la etiqueta sigue en «Reconfirmado».
 - No dibuja lo de quien organiza en elegido, sin elegir, guardando y fallo: son los de quien alquila con su texto.
 - No dice cómo se compone la frase del resultado cuando se marcan varios motivos ni cuando se escribe texto: el dibujo enseña un solo motivo.
-- No dice qué pasa el día después con un trato que no se reconfirmó o ya estaba cancelado: no está dibujado.
+- No dice qué pasa el día después con un trato que no se reconfirmó o ya estaba cancelado: no está dibujado. Lo del trato que sigue sin reconfirmar se decide en el #272.
 - No cambia de estructura en escritorio: no hay segunda columna.
 - No lleva animación.
 - No tiene más estados que los de esta ficha. Si hace falta otro, falta en la foto y se dice en el ticket.
