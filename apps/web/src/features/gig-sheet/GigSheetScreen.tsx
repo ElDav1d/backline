@@ -1,7 +1,7 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
 import { defaultLocale } from '@/shared/texts/locale'
 import { formatDayOfWeek } from '@/shared/texts/format'
@@ -16,8 +16,7 @@ import {
   type PieceShown,
 } from './views/GigSheetView'
 
-// `identified` is whether the person already said who they are on this device.
-function shownOf(sheet: GigSheet, identified: boolean): GigSheetShown {
+function shownOf(sheet: GigSheet): GigSheetShown {
   const t = texts.gigSheet.pieces
   const bandName = (id: number | null) =>
     sheet.bands.find((band) => band.id === id)?.name ?? ''
@@ -57,7 +56,7 @@ function shownOf(sheet: GigSheet, identified: boolean): GigSheetShown {
           : t.missing(missing, pieces.length),
     uncovered: pieces.filter(({ status }) => status === 'uncovered'),
     solved: pieces.filter(({ status }) => status !== 'uncovered'),
-    chooseHref: `/hojas/${sheet.link}/${identified ? 'nos-vale' : 'quien'}`,
+    chooseHref: `/hojas/${sheet.link}/nos-vale`,
     addHref: sheet.actions.includes('edit_piece')
       ? `/hojas/${sheet.link}/piezas/nueva`
       : null,
@@ -65,11 +64,16 @@ function shownOf(sheet: GigSheet, identified: boolean): GigSheetShown {
 }
 
 // The gig sheet that its link opens. Whoever has the link reads it without
-// identifying themselves.
+// signing in, once they have said who they are.
 export function GigSheetScreen() {
   const { link } = useParams<{ link: string }>()
   const router = useRouter()
   const read = useGigSheet(link)
+  const [identity] = useState(() => recallIdentity(link))
+  // Whoever has not said who they are on this device says it before anything.
+  useEffect(() => {
+    if (identity === null) router.replace(`/hojas/${link}/quien`)
+  }, [identity, router, link])
   const titleRef = useRef<HTMLHeadingElement>(null)
   const failedRef = useRef<HTMLDivElement>(null)
   useFocusOnMount(titleRef)
@@ -77,11 +81,9 @@ export function GigSheetScreen() {
   return (
     <GigSheetView
       sheet={
-        read.data === undefined
-          ? null
-          : shownOf(read.data, recallIdentity(link) !== null)
+        read.data === undefined || identity === null ? null : shownOf(read.data)
       }
-      loading={read.isPending}
+      loading={read.isPending || identity === null}
       failed={read.isError}
       onTryAgain={() => void read.refetch()}
       onGo={(href) => {
