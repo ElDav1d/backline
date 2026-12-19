@@ -741,7 +741,7 @@ Lo que no pone «Decidido» sigue sin decidir. «Provisional» es lo que Fable f
 |---|---|---|
 | Aplicación | Sustituida por la decisión de arriba: Next.js 16 con React 19 y TypeScript 6 | Decidido |
 | Rutas y datos en el front | Las rutas son las de Next.js. TanStack Query para las pantallas con sesión, con la caché guardada en el dispositivo para consultar sin cobertura | Decidido |
-| Estilos | CSS con los tokens como propiedades personalizadas. Sin librería de estilos en tiempo de ejecución | Bloque 6 |
+| Estilos | CSS Modules con los tokens como propiedades personalizadas. Los tokens y las fuentes son las únicas hojas globales. Sin librería de estilos en tiempo de ejecución | Decidido en la pregunta 195 |
 | Componentes UI del sistema de diseño | Un paquete propio en el monorepo, con Storybook y sus tests de interacción y de accesibilidad | Bloque 6 |
 | API | FastAPI sobre Python 3.14, con Pydantic para los datos de entrada y de salida. La 3.14 y no la 3.15, que es la última: una versión por detrás, para que las dependencias ya la admitan. Sin comprobar una por una | FastAPI, decidido. Python 3.14, decidido en el #6. Pydantic, provisional |
 | Acceso a datos | psycopg con SQL escrito a mano, sin ORM. Migraciones escritas a mano con Alembic | Decidido |
