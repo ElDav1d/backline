@@ -25,15 +25,17 @@ La página se pinta entera, con lo que lleva dentro: `BrowserOnly`, `Suspense` o
 
 | La página | Cómo le llega el dato en producción | Cómo se pinta en la prueba |
 |---|---|---|
-| Con sesión | Lo pide en el navegador | `render(<Page />)`. Responde `handlers.ts` |
-| Pública, asíncrona | Lo pide en el servidor, antes de pintar | `render(await Page())`. Responde `handlers.ts`, en la dirección de la API que usa el servidor |
-| Lee los parámetros de su dirección | Con sesión, de `useParams()` o `useSearchParams()`. Pública, de sus propiedades `params` y `searchParams` | Con sesión, se le dan al doble de la navegación antes de pintar. Pública, se le pasan a `Page` |
+| Pinta en el navegador, con sesión o sin ella | Lo pide en el navegador | `render(<Page />)`. Responde `handlers.ts` |
+| Pública y asíncrona | Lo pide en el servidor, antes de pintar | `render(await Page())`. Responde `handlers.ts`, en la dirección de la API que usa el servidor |
+| Lee los parámetros de su dirección | Si pinta en el navegador, de `useParams()` o `useSearchParams()`. Si pide su dato en el servidor, de sus propiedades `params` y `searchParams` | Si pinta en el navegador, se le dan al doble de la navegación antes de pintar. Si pide su dato en el servidor, se le pasan a `Page` |
+
+**Lo que decide el caso es dónde se pide el dato, no si hay sesión.** `/sign-in` y `/hojas/nueva` están fuera de `(session)`, pero pintan en el navegador y leen la dirección con `useSearchParams()`: se pintan como una página con sesión.
 
 **Se pinta como funciona la página en producción.** No se mueve una petición al navegador para que la prueba sea más «pura», ni se esquiva una petición que la página hace de verdad.
 
-## Una página con sesión
+## Una página que pinta en el navegador
 
-La página pide sus datos en el navegador. La red simulada los sirve, y la prueba no hace nada más que pintar.
+Con sesión o sin ella. La página pide sus datos en el navegador. La red simulada los sirve, y la prueba no hace nada más que pintar.
 
 ```tsx
 // app/(session)/hojas/[link]/__tests__/GigSheet.Detail.test.tsx
@@ -74,7 +76,7 @@ it('shows the piece and the deadline of the wanted post', async () => {
 })
 ```
 
-- **El dato lo pide la página de verdad.** La red simulada lo sirve desde `handlers.ts`, como en una página con sesión.
+- **El dato lo pide la página de verdad.** La red simulada lo sirve desde `handlers.ts`, como en una página que pinta en el navegador.
 - **El servidor de la web llama a la API directamente,** no por `/api/…`. Así que el `setupTests.ts` de su carpeta le da una dirección a la API, con `vi.stubEnv('API_URL', 'http://api.test')`, y `handlers.ts` responde en ella: `http.get('http://api.test/wanted/:id', …)`.
 - **La caché del servidor no corre fuera de Next.** `cacheLife()` falla en una prueba, así que `next/cache` lleva su doble. Está en [next-mocks.md](next-mocks.md).
 - **Lo que devuelve la página no puede llevar otro componente asíncrono dentro.** Por eso la página pide el dato y lo que pinta no es asíncrono, como dice `docs/agents/web.md`.
@@ -82,7 +84,7 @@ it('shows the piece and the deadline of the wanted post', async () => {
 
 ## Una página que lee los parámetros de su dirección
 
-**Con sesión,** la página los lee con `useParams()` o `useSearchParams()`. Se le dan al doble de la navegación antes de pintar:
+**Si pinta en el navegador,** con sesión o sin ella, la página los lee con `useParams()` o `useSearchParams()`. Se le dan al doble de la navegación antes de pintar:
 
 ```tsx
 navigation.params = { link: 'k3x9' }
@@ -90,7 +92,7 @@ navigation.searchParams = new URLSearchParams('identificado=1')
 render(<Page />)
 ```
 
-**Pública,** la página los recibe en sus propiedades `params` y `searchParams`, que en Next son promesas. Se le pasan al esperarla:
+**Si pide su dato en el servidor,** la página los recibe en sus propiedades `params` y `searchParams`, que en Next son promesas. Se le pasan al esperarla:
 
 ```tsx
 render(await Page({ params: Promise.resolve({ id: 'w1' }) }))
@@ -105,9 +107,10 @@ El doble de la navegación y sus valores de partida están en [next-mocks.md](ne
 | Qué se pinta | La página de la carpeta: `import Page from '../page'`. Nunca un componente interno |
 | `render` | El compartido, nunca el de Testing Library |
 | Lo que monta | Los textos de verdad y una caché de datos nueva, sin reintentos |
-| Página con sesión | `render(<Page />)`. Responde la red simulada |
-| Página pública | `render(await Page())`. Responde la red simulada, en la dirección de la API que usa el servidor, y `next/cache` lleva su doble |
-| Los parámetros de la dirección | Con sesión, en el doble de la navegación. Pública, en las propiedades de `Page` |
+| Página que pinta en el navegador, con sesión o sin ella | `render(<Page />)`. Responde la red simulada |
+| Página pública, que pide su dato en el servidor | `render(await Page())`. Responde la red simulada, en la dirección de la API que usa el servidor, y `next/cache` lleva su doble |
+| Los parámetros de la dirección | Si pinta en el navegador, en el doble de la navegación. Si pide su dato en el servidor, en las propiedades de `Page` |
+| Qué decide el caso | Dónde se pide el dato, no si hay sesión |
 | Qué caso | El que refleja producción |
 
 Fuentes, leídas el 19 de diciembre de 2026: la guía de Next 16 sobre cómo se ordena `app/` y la de Vitest, en `apps/web/node_modules/next/dist/docs/app/`, y [la guía de pruebas de TanStack Query](https://tanstack.com/query/latest/docs/framework/react/guides/testing).

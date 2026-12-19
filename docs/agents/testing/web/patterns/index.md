@@ -2,7 +2,7 @@
 
 Formas ya resueltas de montar y de escribir la prueba de una página. Abre el que toca lo que vas a probar.
 
-**Los ejemplos son ilustrativos.** Muchos usan un tablón por ciudad, en `app/tablon/[city]/`, que pide sus datos en el navegador como una página con sesión, para poder enseñar la espera, los errores y el filtro. El tablón de verdad será una página pública: el día que se haga, se pinta como dice [render.md](render.md).
+**Los ejemplos son ilustrativos.** Muchos usan un tablón por ciudad, en `app/tablon/[city]/`, que pide sus datos en el navegador, para poder enseñar la espera, los errores y el filtro. El tablón de verdad será una página pública: el día que se haga, se pinta como dice [render.md](render.md).
 
 | Patrón | Qué resuelve | Estado |
 |---|---|---|
@@ -16,7 +16,7 @@ Formas ya resueltas de montar y de escribir la prueba de una página. Abre el qu
 | [test-aria-validation.md](test-aria-validation.md) | Roles, errores de formulario y mensajes de estado | Escrito |
 | [setup-tests-file.md](setup-tests-file.md) | `setupTests.ts`: la red simulada y los dobles de Next, en cada `__tests__/` | Escrito |
 | [next-mocks.md](next-mocks.md) | Los dobles de `next/navigation` y `next/cache` | Escrito |
-| [render.md](render.md) | Cómo se pinta una página: con sesión, pública y con parámetros en la dirección | Escrito |
+| [render.md](render.md) | Cómo se pinta una página: la que pinta en el navegador, la pública que pide su dato en el servidor y la que lee parámetros de la dirección | Escrito |
 
 No hay patrón de ordenación ni de texto emergente: ninguna página del núcleo ordena una lista ni tiene texto emergente. Se añaden si aparece una.
 

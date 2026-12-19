@@ -49,7 +49,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas de este rep
 | | [setup/global-setup.md](setup/global-setup.md) | La preparación global y los tres niveles | Escrita |
 | | [patterns/setup-tests-file.md](patterns/setup-tests-file.md) | `setupTests.ts`: la preparación de las pruebas de una página | Escrita |
 | | [patterns/next-mocks.md](patterns/next-mocks.md) | Los dobles de `next/navigation` y `next/cache` | Escrita |
-| | [patterns/render.md](patterns/render.md) | Cómo se pinta una página: con sesión, pública y con parámetros en la dirección | Escrita |
+| | [patterns/render.md](patterns/render.md) | Cómo se pinta una página: la que pinta en el navegador, la pública que pide su dato en el servidor y la que lee parámetros de la dirección | Escrita |
 | Referencia | [checklist.md](checklist.md) | La lista de antes de escribir una prueba | Escrita |
 | | [commands.md](commands.md) | Los comandos, el flujo en diez pasos, el paso a paso de la primera prueba y la depuración | Escrita |
 

@@ -40,7 +40,7 @@ Si el dato usa otra función de `next/cache`, se añade al doble.
 
 ## Darle una dirección a la página
 
-Una página con sesión lee los parámetros de la dirección del doble. Se le dan antes de pintar, en la parte de preparar:
+Una página que pinta en el navegador, con sesión o sin ella, lee los parámetros de la dirección del doble. Se le dan antes de pintar, en la parte de preparar:
 
 ```tsx
 import { navigation } from './setupTests'
@@ -68,7 +68,7 @@ render(<Page />)
 
 `beforeEach` devuelve el doble a sus valores de partida, así que una prueba no hereda la dirección de la anterior.
 
-Una página pública no usa el doble: recibe los parámetros en sus propiedades, y la prueba se los pasa. Está en [render.md](render.md).
+Una página pública que pide su dato en el servidor no usa el doble: recibe los parámetros en sus propiedades, y la prueba se los pasa. Está en [render.md](render.md).
 
 ## Comprobar una navegación
 
@@ -95,7 +95,7 @@ Las dos cosas las ven las pruebas de extremo a extremo.
 |---|---|
 | Qué se sustituye | `next/navigation` y `next/cache`, enteros, en `setupTests.ts`, si la página los usa |
 | El estado de la navegación | El objeto `navigation`, con `vi.hoisted()` |
-| Una dirección con parámetros | Con sesión, se le asigna a `navigation` antes de pintar. Pública, va en las propiedades de `Page` |
+| Una dirección con parámetros | Si la página pinta en el navegador, con sesión o sin ella, se le asigna a `navigation` antes de pintar. Si pide su dato en el servidor, va en las propiedades de `Page` |
 | Una acción que navega | `expect(navigation.push).toHaveBeenCalledWith('…')` |
 | La caché del servidor | `cacheLife()` no hace nada |
 | Lo que no se toca | La página, `next/link`, la red y todo lo nuestro |

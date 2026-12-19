@@ -68,9 +68,9 @@ import { navigation, server } from './setupTests'
 
 **6. Solo lleva los dobles que usa la página.** Una página que no lee la dirección ni navega no lleva el de `next/navigation`.
 
-## Una página pública
+## Una página pública, que pide su dato en el servidor
 
-La página pide su dato en el servidor, que llama a la API directamente. Su `setupTests.ts` lleva dos cosas más, y casi nunca el doble de la navegación, porque los parámetros le llegan por propiedades:
+La página pide su dato en el servidor, que llama a la API directamente. Una página fuera de `(session)` que pinta en el navegador, como `/sign-in`, no es este caso: lleva el `setupTests.ts` de arriba. Su `setupTests.ts` lleva dos cosas más, y casi nunca el doble de la navegación, porque los parámetros le llegan por propiedades:
 
 ```ts
 // app/se-busca/[id]/__tests__/setupTests.ts
