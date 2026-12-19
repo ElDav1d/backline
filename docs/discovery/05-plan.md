@@ -1193,6 +1193,7 @@ Antes de los componentes UI van los cimientos: los tokens, en dos capas y dos te
 
 - **Son doce.** Se diseñan en las sesiones de diseño 1, 2 y 3 (#20, #26 y #27), que dejan sus fichas en la foto del contrato antes de que nadie implemente. Diseñar por adelantado no rompe la regla de no construir lo que no se necesita: diseñarlo no es implementarlo.
 - **La etiqueta de estado recibe la palabra y la forma desde fuera.** Qué palabra corresponde a cada estado de un trato lo decide el recorrido, no el componente UI.
+- **El mensaje de error deja debajo el mismo espacio que tiene encima.** `space.field.message`, 8 px, sin token nuevo, en el campo de texto, el selector, la fecha y hora y el mensaje bajo un grupo de opciones. Se resuelve en el componente UI, no pantalla a pantalla. Decidido en la pregunta 198.
 
 #### El ciclo de un componente UI
 
@@ -1283,6 +1284,7 @@ Es lo que queda en el repositorio de cada cosa diseñada, y es lo que lee un age
 | La ficha | Un fichero por componente UI o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos y lo que no hace |
 | Las capturas | Una imagen por estado, en cada tema |
 | Los pictogramas | En SVG |
+| Los correos del trato | El texto de cada correo: asunto, cuerpo, quién lo recibe y cuándo se envía. Una ficha, `contract-photo/deal-emails/`, sin capturas: no hay diseño de interfaz que fotografiar (pregunta 199) |
 
 - **No depende de la herramienta.** Es lo que permite cambiar de herramienta de diseño, o migrar a Figma, sin tocar el código.
 - **Aprobarla es fusionar su PR.** Esa PR solo toca la carpeta de diseño. Es un ticket de David, y bloquea el ticket de interfaz que la necesita: sin prototipo no hay código.
