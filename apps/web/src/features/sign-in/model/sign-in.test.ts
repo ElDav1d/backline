@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { looksLikeEmail, onlyDigits, returnPathOf } from '../model/sign-in'
+import { looksLikeEmail, onlyDigits, returnPathOf } from './sign-in'
 
 it('accepts something, an at sign and something', () => {
   expect(looksLikeEmail('ana@correo.es')).toBe(true)

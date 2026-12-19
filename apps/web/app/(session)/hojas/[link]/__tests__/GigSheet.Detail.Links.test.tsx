@@ -1,7 +1,7 @@
 import { navigation } from './setupTests'
 import { expect, it } from 'vitest'
 import { render, screen } from '@/testing/render'
-import { GigSheetScreen } from '../GigSheetScreen'
+import Page from '../page'
 import { clickLink } from './helpers'
 import { linkMock } from './mocks'
 
@@ -15,7 +15,7 @@ function whoSaidTheyAreAna() {
 
 it('leads to what falls to the person on the day', async () => {
   whoSaidTheyAreAna()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   const toTheDay = await screen.findByRole('link', { name: 'Lo que te toca' })
 
@@ -24,7 +24,7 @@ it('leads to what falls to the person on the day', async () => {
 
 it('leads to the load list', async () => {
   whoSaidTheyAreAna()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   const toTheList = await screen.findByRole('link', {
     name: 'Ver la lista de carga',
@@ -35,7 +35,7 @@ it('leads to the load list', async () => {
 
 it('goes to the day without loading the page again when the link is pressed', async () => {
   whoSaidTheyAreAna()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   await clickLink('Lo que te toca')
 

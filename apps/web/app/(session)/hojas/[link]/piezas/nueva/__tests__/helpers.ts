@@ -1,0 +1,21 @@
+import userEvent from '@testing-library/user-event'
+import { screen } from '@/testing/render'
+
+export const typeIn = async (label: RegExp, text: string) => {
+  const user = userEvent.setup()
+  const field = await screen.findByRole('textbox', { name: label })
+  await user.type(field, text)
+}
+
+export const chooseWhoProvides = async (option: RegExp) => {
+  const user = userEvent.setup()
+  const who = await screen.findByRole('combobox', { name: /quién la pone/i })
+  const chosen = await screen.findByRole('option', { name: option })
+  await user.selectOptions(who, chosen)
+}
+
+export const clickSave = async () => {
+  const user = userEvent.setup()
+  const saveButton = await screen.findByRole('button', { name: /^guardar$/i })
+  await user.click(saveButton)
+}

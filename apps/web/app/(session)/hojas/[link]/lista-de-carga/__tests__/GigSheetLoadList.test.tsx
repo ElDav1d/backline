@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor, within } from '@/testing/render'
-import { LoadListScreen } from '../LoadListScreen'
+import Page from '../page'
 import { viewBand, clickTryAgain } from './helpers'
 import type { components } from '@/shared/api/schema'
 import {
@@ -65,7 +65,7 @@ function names(list: HTMLElement) {
 it('shows what the band of whoever looks loads, and what it does not', async () => {
   asAnaOfBandA()
   withTheSheet(gigSheetWithPiecesMock)
-  render(<LoadListScreen />)
+  render(<Page />)
 
   const carry = await screen.findByRole('list', { name: 'Cargáis' })
   const dontCarry = screen.getByRole('list', { name: 'No cargáis' })
@@ -76,7 +76,7 @@ it('shows what the band of whoever looks loads, and what it does not', async () 
 it('puts a piece the band brings itself among what it loads', async () => {
   asAnaOfBandA()
   withTheSheet(gigSheetWithPiecesMock)
-  render(<LoadListScreen />)
+  render(<Page />)
   await screen.findByRole('list', { name: 'Cargáis' })
 
   await viewBand('Band B')
@@ -93,7 +93,7 @@ it('puts a piece the band brings itself among what it loads', async () => {
 it('leaves out a piece that nobody provides yet', async () => {
   asAnaOfBandA()
   withTheSheet(gigSheetWithPiecesMock)
-  render(<LoadListScreen />)
+  render(<Page />)
 
   const carry = await screen.findByRole('list', { name: 'Cargáis' })
   const dontCarry = screen.getByRole('list', { name: 'No cargáis' })
@@ -110,7 +110,7 @@ it('says nothing is loaded when another band or the venue provides it all', asyn
     ...gigSheetMock,
     pieces: [stageMonitorsMock],
   })
-  render(<LoadListScreen />)
+  render(<Page />)
 
   const dontCarry = await screen.findByRole('list', { name: 'No cargáis' })
   const sentence = screen.getByText(
@@ -123,7 +123,7 @@ it('says nothing is loaded when another band or the venue provides it all', asyn
 it('does not say that nothing is loaded while a piece nobody provides is left', async () => {
   asAnaOfBandA()
   withTheSheet({ ...gigSheetMock, pieces: [bassCabinetMock] })
-  render(<LoadListScreen />)
+  render(<Page />)
 
   await screen.findByRole('combobox', { name: 'De qué banda' })
 
@@ -133,7 +133,7 @@ it('does not say that nothing is loaded while a piece nobody provides is left', 
 
 it('says what will happen when the sheet has no pieces', async () => {
   asAnaOfBandA()
-  render(<LoadListScreen />)
+  render(<Page />)
 
   await screen.findByRole('combobox', { name: 'De qué banda' })
 
@@ -145,7 +145,7 @@ it('says what will happen when the sheet has no pieces', async () => {
 it('changes by itself when who provides a piece changes', async () => {
   asAnaOfBandA()
   const changePieces = withPiecesThatChange([drumKitMock])
-  render(<LoadListScreen />)
+  render(<Page />)
   const carry = await screen.findByRole('list', { name: 'Cargáis' })
   expect(names(carry)).toEqual(['Drum kitLo ponéis para todo el cartelViaja'])
 
@@ -163,7 +163,7 @@ it('changes by itself when who provides a piece changes', async () => {
 
 it('asks whoever has not said who they are to say it first', async () => {
   navigation.params = { link: linkMock }
-  render(<LoadListScreen />)
+  render(<Page />)
 
   await waitFor(() => {
     expect(navigation.replace).toHaveBeenCalledWith(`/hojas/${linkMock}/quien`)
@@ -172,7 +172,7 @@ it('asks whoever has not said who they are to say it first', async () => {
 
 it('goes back to the sheet', async () => {
   asAnaOfBandA()
-  render(<LoadListScreen />)
+  render(<Page />)
 
   const back = await screen.findByRole('link', { name: /venue a/i })
 
@@ -182,7 +182,7 @@ it('goes back to the sheet', async () => {
 it('says it could not load the list, and tries again when asked', async () => {
   asAnaOfBandA()
   withTheReadFailingOnce()
-  render(<LoadListScreen />)
+  render(<Page />)
   const notice = await screen.findByRole('alert')
   await waitFor(() => {
     expect(notice).toHaveTextContent(/no se ha podido cargar la lista/i)

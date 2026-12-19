@@ -3,7 +3,7 @@ import { delay, http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
-import { SignInScreen } from '../SignInScreen'
+import Page from '../page'
 import {
   clickBackToEmail,
   clickButton,
@@ -89,7 +89,7 @@ function withAnotherCodePending() {
 }
 
 async function openCodeStep() {
-  render(<SignInScreen />)
+  render(<Page />)
   await typeEmail(emailMock)
   await clickSend()
   await screen.findByRole('heading', { level: 1, name: 'Mira tu correo' })
@@ -358,13 +358,13 @@ it('goes back to ask for the email with a link', async () => {
 })
 
 it('comes back to the code step, with the email, after leaving to the mail app', async () => {
-  const { unmount } = render(<SignInScreen />)
+  const { unmount } = render(<Page />)
   await typeEmail(emailMock)
   await clickSend()
   await screen.findByRole('heading', { level: 1, name: 'Mira tu correo' })
   unmount()
 
-  render(<SignInScreen />)
+  render(<Page />)
 
   const title = await screen.findByRole('heading', {
     level: 1,
@@ -387,14 +387,14 @@ it('goes back to the email step from the code step and lets the person write ano
 })
 
 it('forgets the saved code step when it goes back to the email step', async () => {
-  const { unmount } = render(<SignInScreen />)
+  const { unmount } = render(<Page />)
   await typeEmail(emailMock)
   await clickSend()
   await screen.findByRole('heading', { level: 1, name: 'Mira tu correo' })
   await clickBackToEmail()
   unmount()
 
-  render(<SignInScreen />)
+  render(<Page />)
 
   const emailTitle = await screen.findByRole('heading', {
     level: 1,

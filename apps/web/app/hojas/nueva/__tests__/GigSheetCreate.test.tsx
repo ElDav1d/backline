@@ -3,7 +3,7 @@ import { delay, http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
-import { CreateGigSheetScreen } from '../CreateGigSheetScreen'
+import Page from '../page'
 import {
   clickAddBand,
   clickCreate,
@@ -43,7 +43,7 @@ function withCreatePending() {
 }
 
 it('opens under a title that has the focus', async () => {
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   const title = await screen.findByRole('heading', {
     level: 1,
@@ -55,7 +55,7 @@ it('opens under a title that has the focus', async () => {
 })
 
 it('arrives with two bands to write', async () => {
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   const firstBand = await screen.findByRole('textbox', { name: 'Banda 1' })
   const secondBand = screen.getByRole('textbox', { name: 'Banda 2' })
@@ -71,7 +71,7 @@ it.each([
   'Horarios',
   'Las bandas del cartel',
 ])('has the section %s as a group under its title', async (name) => {
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   const section = await screen.findByRole('group', { name })
   expect(section).toBeInTheDocument()
@@ -80,7 +80,7 @@ it.each([
 it('sends what was written and opens the gig sheet by its link', async () => {
   const sent: unknown[] = []
   withTheBodySentTo(sent)
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   await typeDay('2026-12-19')
   await typeIn(/^sala$/i, 'Venue A')
@@ -114,7 +114,7 @@ it('sends what was written and opens the gig sheet by its link', async () => {
 it('does not send what was left empty', async () => {
   const sent: unknown[] = []
   withTheBodySentTo(sent)
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   await typeDay('2026-12-19')
   await typeIn(/^sala$/i, 'Venue A')
@@ -128,7 +128,7 @@ it('does not send what was left empty', async () => {
 })
 
 it('creates it with the Enter key', async () => {
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   await typeDay('2026-12-19')
   await typeIn(/^sala$/i, 'Venue A')
@@ -141,7 +141,7 @@ it('creates it with the Enter key', async () => {
 })
 
 it('says next to each field what is missing and how to fix it', async () => {
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   await clickCreate()
 
@@ -161,7 +161,7 @@ it('says next to each field what is missing and how to fix it', async () => {
 it('sends nothing while something required is missing', async () => {
   const sent: unknown[] = []
   withTheBodySentTo(sent)
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   await typeIn(/^sala$/i, 'Venue A')
   await clickCreate()
@@ -175,7 +175,7 @@ it('sends nothing while something required is missing', async () => {
 })
 
 it('moves the focus to the first field with an error and keeps what was written', async () => {
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   await typeIn(/^dirección$/i, 'Calle Mayor, 12')
   await clickCreate()
@@ -189,7 +189,7 @@ it('moves the focus to the first field with an error and keeps what was written'
 })
 
 it('does not check anything while it is being written', async () => {
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   await typeIn(/^sala$/i, 'V')
 
@@ -198,7 +198,7 @@ it('does not check anything while it is being written', async () => {
 })
 
 it('adds a band and moves the focus to it', async () => {
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   await clickAddBand()
 
@@ -210,7 +210,7 @@ it('adds a band and moves the focus to it', async () => {
 
 it('says it is creating, and does not let it be pressed again', async () => {
   withCreatePending()
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   await typeDay('2026-12-19')
   await typeIn(/^sala$/i, 'Venue A')
@@ -228,7 +228,7 @@ it('says it is creating, and does not let it be pressed again', async () => {
 
 it('says it could not create it, with the focus on the notice and what was written still there', async () => {
   withCreateFailing()
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   await typeDay('2026-12-19')
   await typeIn(/^sala$/i, 'Venue A')

@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { cleanup, render, screen, waitFor } from '@/testing/render'
-import { CreateGigSheetScreen } from '../CreateGigSheetScreen'
+import Page from '../page'
 import { clickCreate, typeDay, typeIn } from './helpers'
 import { gigSheetMock, linkMock, notSignedInMock } from './mocks'
 
@@ -27,7 +27,7 @@ function withTheBodySentTo(sent: unknown[]) {
 // What the person does before being sent to identify themselves.
 async function writeAndCreateWithNobodySignedIn() {
   withNobodySignedIn()
-  const written = render(<CreateGigSheetScreen />)
+  const written = render(<Page />)
   await typeDay('2026-12-19')
   await typeIn(/^sala$/i, 'Venue A')
   await typeIn(/^dirección$/i, 'Calle Mayor, 12')
@@ -47,7 +47,7 @@ function comingBackIdentified() {
 
 it('sends the person to identify themselves when nobody is signed in, and brings them back here', async () => {
   withNobodySignedIn()
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   await typeDay('2026-12-19')
   await typeIn(/^sala$/i, 'Venue A')
@@ -67,7 +67,7 @@ it('creates the gig sheet with what was written when the person comes back ident
   withTheBodySentTo(sent)
   comingBackIdentified()
 
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   await waitFor(() => {
     expect(navigation.replace).toHaveBeenCalledWith(`/hojas/${linkMock}`)
@@ -82,7 +82,7 @@ it('shows what was written, and sends no more trips to identify, when it still c
   navigation.push.mockClear()
   comingBackIdentified()
 
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   const notice = await screen.findByRole('alert')
   const venueField = screen.getByRole('textbox', { name: /^sala$/i })
@@ -96,7 +96,7 @@ it('shows what was written, and sends no more trips to identify, when it still c
 it('does not keep what was written once it has been used', async () => {
   await writeAndCreateWithNobodySignedIn()
   comingBackIdentified()
-  const comeBack = render(<CreateGigSheetScreen />)
+  const comeBack = render(<Page />)
   const notice = await screen.findByRole('alert')
   await waitFor(() => {
     expect(notice).toHaveTextContent(/no se ha podido crear la hoja/i)
@@ -105,7 +105,7 @@ it('does not keep what was written once it has been used', async () => {
   cleanup()
   navigation.searchParams = new URLSearchParams()
 
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
 
   const venueField = await screen.findByRole('textbox', { name: /^sala$/i })
   expect(venueField).toHaveValue('')
@@ -116,7 +116,7 @@ it('does not send what was written when the person opens the screen without comi
   const sent: unknown[] = []
   withTheBodySentTo(sent)
 
-  const opened = render(<CreateGigSheetScreen />)
+  const opened = render(<Page />)
 
   const venueField = await screen.findByRole('textbox', { name: /^sala$/i })
   expect(venueField).toHaveValue('')
@@ -124,7 +124,7 @@ it('does not send what was written when the person opens the screen without comi
   opened.unmount()
   cleanup()
   comingBackIdentified()
-  render(<CreateGigSheetScreen />)
+  render(<Page />)
   const againVenueField = await screen.findByRole('textbox', {
     name: /^sala$/i,
   })

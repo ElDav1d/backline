@@ -1,7 +1,7 @@
 import { navigation } from './setupTests'
 import { expect, it } from 'vitest'
 import { render, screen, waitFor } from '@/testing/render'
-import { GigSheetScreen } from '../GigSheetScreen'
+import Page from '../page'
 import { clickChooseWhatFits } from './helpers'
 import { linkMock } from './mocks'
 
@@ -18,7 +18,7 @@ function whoSaidTheyAreAna() {
 
 it('asks whoever has not said who they are to say it before the sheet', async () => {
   withTheLink()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   await waitFor(() => {
     expect(navigation.replace).toHaveBeenCalledWith(`/hojas/${linkMock}/quien`)
@@ -30,7 +30,7 @@ it('asks whoever has not said who they are to say it before the sheet', async ()
 it('leads whoever said who they are to answer for their band', async () => {
   withTheLink()
   whoSaidTheyAreAna()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   await clickChooseWhatFits()
 

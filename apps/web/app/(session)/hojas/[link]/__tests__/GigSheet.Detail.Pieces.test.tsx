@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, within } from '@/testing/render'
-import { GigSheetScreen } from '../GigSheetScreen'
+import Page from '../page'
 import { gigSheetMock, gigSheetWithPiecesMock, linkMock } from './mocks'
 
 function withTheLink() {
@@ -47,7 +47,7 @@ function withoutPieces() {
 it('counts what is missing before the lists', async () => {
   withTheLink()
   withPieces()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   const sentence = await screen.findByText('Faltan 2 piezas de 5. Queda faena.')
   expect(sentence).toBeInTheDocument()
@@ -56,7 +56,7 @@ it('counts what is missing before the lists', async () => {
 it('puts the uncovered pieces first, each one saying it has nobody', async () => {
   withTheLink()
   withPieces()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
   const rows = within(uncovered).getAllByRole('listitem')
@@ -69,7 +69,7 @@ it('puts the uncovered pieces first, each one saying it has nobody', async () =>
 it('shows what is solved below, with its word and who provides it', async () => {
   withTheLink()
   withPieces()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   const solved = await screen.findByRole('list', { name: 'Resueltas' })
   const rows = within(solved).getAllByRole('listitem')
@@ -83,7 +83,7 @@ it('shows what is solved below, with its word and who provides it', async () => 
 it('lists the uncovered before the solved', async () => {
   withTheLink()
   withPieces()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   await screen.findByRole('list', { name: 'Sin cubrir' })
   const titles = screen.getAllByRole('heading', { level: 2 })
@@ -96,7 +96,7 @@ it('lists the uncovered before the solved', async () => {
 it('celebrates when every piece is solved, with no list of the uncovered', async () => {
   withTheLink()
   withEveryPieceSolved()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   const sentence = await screen.findByText('Todo resuelto. Mucha mierda.')
   const uncovered = screen.queryByRole('list', { name: 'Sin cubrir' })
@@ -107,7 +107,7 @@ it('celebrates when every piece is solved, with no list of the uncovered', async
 it('asks to add the first piece when the sheet has none', async () => {
   withTheLink()
   withoutPieces()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   const title = await screen.findByRole('heading', {
     level: 2,
@@ -123,7 +123,7 @@ it('asks to add the first piece when the sheet has none', async () => {
 it('links each piece to its own page', async () => {
   withTheLink()
   withPieces()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   const piece = await screen.findByRole('link', { name: 'Drum kit' })
   expect(piece).toHaveAttribute('href', `/hojas/${linkMock}/piezas/3`)
@@ -132,7 +132,7 @@ it('links each piece to its own page', async () => {
 it('links to adding a piece at the end of the lists', async () => {
   withTheLink()
   withPieces()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   const add = await screen.findByRole('link', { name: 'Añadir una pieza' })
   expect(add).toHaveAttribute('href', `/hojas/${linkMock}/piezas/nueva`)
@@ -140,7 +140,7 @@ it('links to adding a piece at the end of the lists', async () => {
 
 it('does not offer adding a piece to whoever cannot', async () => {
   withTheLink()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   await screen.findByRole('heading', { level: 1, name: 'Venue A' })
   const add = screen.queryByRole('link', { name: 'Añadir una pieza' })

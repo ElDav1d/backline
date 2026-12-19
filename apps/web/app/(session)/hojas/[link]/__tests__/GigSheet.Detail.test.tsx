@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
-import { GigSheetScreen } from '../GigSheetScreen'
+import Page from '../page'
 import { clickTryAgain } from './helpers'
 import { gigSheetMock, linkMock } from './mocks'
 
@@ -28,7 +28,7 @@ function withTheReadFailingOnce() {
 
 it('opens the gig sheet its link opens, without asking for an email or a code', async () => {
   withTheLink()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   const title = await screen.findByRole('heading', {
     level: 1,
@@ -41,7 +41,7 @@ it('opens the gig sheet its link opens, without asking for an email or a code', 
 
 it('shows the day of the gig', async () => {
   withTheLink()
-  render(<GigSheetScreen />)
+  render(<Page />)
 
   const day = await screen.findByText('Sábado 19 de diciembre')
   expect(day).toBeInTheDocument()
@@ -50,7 +50,7 @@ it('shows the day of the gig', async () => {
 it('says it could not open it, and tries again when asked', async () => {
   withTheLink()
   withTheReadFailingOnce()
-  render(<GigSheetScreen />)
+  render(<Page />)
   const notice = await screen.findByRole('alert')
   await waitFor(() => {
     expect(notice).toHaveTextContent(/no se ha podido cargar la hoja/i)

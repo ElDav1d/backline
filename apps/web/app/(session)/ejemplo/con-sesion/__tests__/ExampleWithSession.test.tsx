@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
-import { ApiStatusScreen } from '../ApiStatusScreen'
+import Page from '../page'
 
 function withApiDown() {
   server.use(
@@ -15,7 +15,7 @@ function withApiDown() {
 }
 
 it('shows that the API answers when the screen opens', async () => {
-  render(<ApiStatusScreen />)
+  render(<Page />)
 
   const status = screen.getByRole('status')
   await waitFor(() => {
@@ -25,7 +25,7 @@ it('shows that the API answers when the screen opens', async () => {
 
 it('shows the status saved on the device when the screen opens again without the API', async () => {
   // Arrange
-  const { unmount } = render(<ApiStatusScreen />)
+  const { unmount } = render(<Page />)
   const firstStatus = screen.getByRole('status')
   await waitFor(() => {
     expect(firstStatus).toHaveTextContent(/la api responde/i)
@@ -34,7 +34,7 @@ it('shows the status saved on the device when the screen opens again without the
   withApiDown()
 
   // Act
-  render(<ApiStatusScreen />)
+  render(<Page />)
 
   // Assert
   const status = screen.getByRole('status')
@@ -44,7 +44,7 @@ it('shows the status saved on the device when the screen opens again without the
 })
 
 it('links to the public page', () => {
-  render(<ApiStatusScreen />)
+  render(<Page />)
 
   const link = screen.getByRole('link', { name: /ver la página pública/i })
   expect(link).toHaveAttribute('href', '/ejemplo')

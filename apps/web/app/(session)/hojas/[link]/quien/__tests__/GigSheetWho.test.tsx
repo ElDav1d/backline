@@ -1,7 +1,7 @@
 import { navigation } from './setupTests'
 import { expect, it } from 'vitest'
 import { cleanup, render, screen } from '@/testing/render'
-import { WhoScreen } from '../WhoScreen'
+import Page from '../page'
 import { chooseBand, clickSeeTheSheet, typeIn } from './helpers'
 import { linkMock } from './mocks'
 
@@ -17,7 +17,7 @@ async function fillIn() {
 
 it('asks for the name, the band and the role, without email or password', async () => {
   withTheLink()
-  render(<WhoScreen />)
+  render(<Page />)
 
   const title = await screen.findByRole('heading', {
     level: 1,
@@ -36,7 +36,7 @@ it('asks for the name, the band and the role, without email or password', async 
 
 it('puts the focus on the title when it opens', async () => {
   withTheLink()
-  render(<WhoScreen />)
+  render(<Page />)
 
   const title = await screen.findByRole('heading', { level: 1 })
   expect(title).toHaveFocus()
@@ -44,7 +44,7 @@ it('puts the focus on the title when it opens', async () => {
 
 it('says what is missing next to each field, and goes to the first one', async () => {
   withTheLink()
-  render(<WhoScreen />)
+  render(<Page />)
 
   await clickSeeTheSheet()
 
@@ -60,7 +60,7 @@ it('says what is missing next to each field, and goes to the first one', async (
 
 it('goes to the gig sheet once the three are said', async () => {
   withTheLink()
-  render(<WhoScreen />)
+  render(<Page />)
   await fillIn()
 
   await clickSeeTheSheet()
@@ -70,12 +70,12 @@ it('goes to the gig sheet once the three are said', async () => {
 
 it('remembers who they said they were the next time it opens', async () => {
   withTheLink()
-  render(<WhoScreen />)
+  render(<Page />)
   await fillIn()
   await clickSeeTheSheet()
   cleanup()
 
-  render(<WhoScreen />)
+  render(<Page />)
 
   const name = await screen.findByRole('textbox', { name: /tu nombre/i })
   const band = await screen.findByRole('combobox', { name: /tu banda/i })

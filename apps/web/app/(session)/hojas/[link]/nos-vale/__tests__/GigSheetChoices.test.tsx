@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
 import { cleanup, render, screen, waitFor, within } from '@/testing/render'
-import { ChoicesScreen } from '../ChoicesScreen'
+import Page from '../page'
 import { clickSave, markOption } from './helpers'
 
 const radioOf = (group: HTMLElement, name: string) =>
@@ -80,7 +80,7 @@ const onePieceOfEach = [bassCabinetMock, drumKitMock, stageMonitorsMock]
 
 it('asks the person to say who they are before they answer', async () => {
   navigation.params = { link: linkMock }
-  render(<ChoicesScreen />)
+  render(<Page />)
 
   await waitFor(() => {
     expect(navigation.replace).toHaveBeenCalledWith(`/hojas/${linkMock}/quien`)
@@ -90,7 +90,7 @@ it('asks the person to say who they are before they answer', async () => {
 it("shows all the pieces that are not the band's own in a single screen, with nothing marked", async () => {
   asAnaOfBandA()
   withASheetThatKeepsWhatIsSaid(onePieceOfEach)
-  render(<ChoicesScreen />)
+  render(<Page />)
 
   const bass = await screen.findByRole('group', { name: 'Bass cabinet' })
   const monitors = screen.getByRole('group', { name: 'Stage monitors' })
@@ -105,7 +105,7 @@ it("shows all the pieces that are not the band's own in a single screen, with no
 it('says which band it answers for', async () => {
   asAnaOfBandA()
   withASheetThatKeepsWhatIsSaid(onePieceOfEach)
-  render(<ChoicesScreen />)
+  render(<Page />)
 
   const text = await screen.findByText(
     'Respondes por Band A. Dilo pieza a pieza.',
@@ -116,7 +116,7 @@ it('says which band it answers for', async () => {
 it('says who puts each piece and what is known of it', async () => {
   asAnaOfBandA()
   withASheetThatKeepsWhatIsSaid([bassCabinetMock, stageMonitorsMock])
-  render(<ChoicesScreen />)
+  render(<Page />)
 
   const bass = await screen.findByRole('group', { name: 'Bass cabinet' })
   const monitors = screen.getByRole('group', { name: 'Stage monitors' })
@@ -129,7 +129,7 @@ it('says who puts each piece and what is known of it', async () => {
 it('writes down who said it, with the name and the role they declared', async () => {
   asAnaOfBandA()
   withASheetThatKeepsWhatIsSaid(onePieceOfEach)
-  render(<ChoicesScreen />)
+  render(<Page />)
   await markOption(/bass cabinet/i, /^nos vale$/i)
 
   await clickSave()
@@ -138,7 +138,7 @@ it('writes down who said it, with the name and the role they declared', async ()
     expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}`)
   })
   cleanup()
-  render(<ChoicesScreen />)
+  render(<Page />)
   const saved = await screen.findAllByText('Lo dijo Ana, batería, hoy.')
   expect(saved).toHaveLength(1)
 })
@@ -159,7 +159,7 @@ it('shows what was said before, with who said it and when', async () => {
       ],
     },
   ])
-  render(<ChoicesScreen />)
+  render(<Page />)
 
   const said = await screen.findByText(
     'Lo dijo Luis, bajo, el 12 de diciembre.',
@@ -172,7 +172,7 @@ it('shows what was said before, with who said it and when', async () => {
 it('does not show what another band said as the answer of this one', async () => {
   asAnaOfBandA()
   withASheetThatKeepsWhatIsSaid([guitarComboMock])
-  render(<ChoicesScreen />)
+  render(<Page />)
 
   const group = await screen.findByRole('group', { name: 'Guitar combo' })
   const said = screen.queryByText(/lo dijo/i)
@@ -183,14 +183,14 @@ it('does not show what another band said as the answer of this one', async () =>
 it('counts the last thing that was said when the band changes its mind', async () => {
   asAnaOfBandA()
   withASheetThatKeepsWhatIsSaid([bassCabinetMock])
-  render(<ChoicesScreen />)
+  render(<Page />)
   await markOption(/bass cabinet/i, /^nos vale$/i)
   await clickSave()
   await waitFor(() => {
     expect(navigation.push).toHaveBeenCalledTimes(1)
   })
   cleanup()
-  render(<ChoicesScreen />)
+  render(<Page />)
   await markOption(/bass cabinet/i, /^traemos lo nuestro$/i)
   await clickSave()
   await waitFor(() => {
@@ -198,7 +198,7 @@ it('counts the last thing that was said when the band changes its mind', async (
   })
   cleanup()
 
-  render(<ChoicesScreen />)
+  render(<Page />)
 
   const group = await screen.findByRole('group', { name: 'Bass cabinet' })
   expect(radioOf(group, 'Traemos lo nuestro')).toBeChecked()
@@ -209,7 +209,7 @@ it('says it could not save and keeps what was marked', async () => {
   asAnaOfBandA()
   withASheetThatKeepsWhatIsSaid([bassCabinetMock])
   withTheSaveFailing()
-  render(<ChoicesScreen />)
+  render(<Page />)
   await markOption(/bass cabinet/i, /^nos vale$/i)
 
   await clickSave()

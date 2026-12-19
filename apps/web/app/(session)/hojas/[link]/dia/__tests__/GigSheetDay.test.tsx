@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { DATA_CACHE_KEY } from '@/shared/data-cache/data-cache-key'
 import { render, screen, waitFor } from '@/testing/render'
-import { DayScreen } from '../DayScreen'
+import Page from '../page'
 import { clickTryAgain } from './helpers'
 import {
   bassCabinetMock,
@@ -98,7 +98,7 @@ function withTheSheetKeptSinceYesterday() {
 it('answers what to load, where to go, at what time and whom to call', async () => {
   asAnaOfBandA()
   withTheSheet(gigSheetWithPiecesMock)
-  render(<DayScreen />)
+  render(<Page />)
 
   const title = await screen.findByRole('heading', {
     level: 1,
@@ -120,7 +120,7 @@ it('answers what to load, where to go, at what time and whom to call', async () 
 it('leaves out of what to load what another band provides', async () => {
   asAnaOfBandA()
   withTheSheet(gigSheetWithPiecesMock)
-  render(<DayScreen />)
+  render(<Page />)
 
   const [carry] = await screen.findAllByRole('definition')
 
@@ -130,7 +130,7 @@ it('leaves out of what to load what another band provides', async () => {
 it('calls the phone with one touch', async () => {
   asAnaOfBandA()
   withTheSheet(gigSheetMock)
-  render(<DayScreen />)
+  render(<Page />)
 
   const call = await screen.findByRole('link', { name: 'Llamar' })
 
@@ -140,7 +140,7 @@ it('calls the phone with one touch', async () => {
 it('writes the number in groups', async () => {
   asAnaOfBandA()
   withTheSheet(gigSheetMock)
-  render(<DayScreen />)
+  render(<Page />)
 
   await screen.findByRole('link', { name: 'Llamar' })
 
@@ -154,7 +154,7 @@ it.each(['+34 600 11 22 33', '0034600112233'])(
   async (written) => {
     asAnaOfBandA()
     withTheSheet({ ...gigSheetMock, contact_phone: written })
-    render(<DayScreen />)
+    render(<Page />)
 
     const call = await screen.findByRole('link', { name: 'Llamar' })
 
@@ -167,7 +167,7 @@ it.each(['+34 600 11 22 33', '0034600112233'])(
 it('offers no call when the contact has no digits', async () => {
   asAnaOfBandA()
   withTheSheet({ ...gigSheetMock, contact_phone: 'sin móvil' })
-  render(<DayScreen />)
+  render(<Page />)
 
   await screen.findByRole('link', { name: 'Abrir en el mapa' })
 
@@ -178,7 +178,7 @@ it('offers no call when the contact has no digits', async () => {
 it('opens the address in a map', async () => {
   asAnaOfBandA()
   withTheSheet(gigSheetMock)
-  render(<DayScreen />)
+  render(<Page />)
 
   const map = await screen.findByRole('link', { name: 'Abrir en el mapa' })
 
@@ -191,7 +191,7 @@ it('opens the address in a map', async () => {
 it('leads to the load list', async () => {
   asAnaOfBandA()
   withTheSheet(gigSheetMock)
-  render(<DayScreen />)
+  render(<Page />)
 
   const loadList = await screen.findByRole('link', {
     name: 'Ver la lista de carga',
@@ -203,7 +203,7 @@ it('leads to the load list', async () => {
 it('says "Sin hora todavía" when the sheet has no times', async () => {
   asAnaOfBandA()
   withTheSheet({ ...gigSheetMock, soundcheck_time: null, gig_time: null })
-  render(<DayScreen />)
+  render(<Page />)
 
   await screen.findByRole('link', { name: 'Ver la lista de carga' })
 
@@ -214,7 +214,7 @@ it('says "Sin hora todavía" when the sheet has no times', async () => {
 it('says when the data are from', async () => {
   asAnaOfBandA()
   withTheSheet(gigSheetMock)
-  render(<DayScreen />)
+  render(<Page />)
 
   await screen.findByRole('link', { name: 'Llamar' })
 
@@ -227,7 +227,7 @@ it('shows what the device kept, and from when, when there is no signal', async (
   asAnaOfBandA()
   withTheSheetKeptSinceYesterday()
   withoutSignal()
-  render(<DayScreen />)
+  render(<Page />)
 
   await screen.findByRole('link', { name: 'Llamar' })
 
@@ -244,7 +244,7 @@ it('does not say "hoy" of what the device kept from yesterday while it is read a
   asAnaOfBandA()
   withTheSheetKeptSinceYesterday()
   withAReadThatNeverEnds()
-  render(<DayScreen />)
+  render(<Page />)
 
   await screen.findByRole('link', { name: 'Llamar' })
 
@@ -257,7 +257,7 @@ it('does not say "hoy" of what the device kept from yesterday while it is read a
 it('does not say that nothing is to be loaded while a piece nobody provides is left', async () => {
   asAnaOfBandA()
   withTheSheet({ ...gigSheetMock, pieces: [bassCabinetMock] })
-  render(<DayScreen />)
+  render(<Page />)
 
   await screen.findByRole('link', { name: 'Llamar' })
 
@@ -268,7 +268,7 @@ it('does not say that nothing is to be loaded while a piece nobody provides is l
 it('says it could not load the day, and tries again when asked', async () => {
   asAnaOfBandA()
   withTheReadFailingOnce()
-  render(<DayScreen />)
+  render(<Page />)
   const notice = await screen.findByRole('alert')
   await waitFor(() => {
     expect(notice).toHaveTextContent(/no se ha podido cargar el día/i)
@@ -282,7 +282,7 @@ it('says it could not load the day, and tries again when asked', async () => {
 
 it('asks whoever has not said who they are to say it first', async () => {
   navigation.params = { link: linkMock }
-  render(<DayScreen />)
+  render(<Page />)
 
   await waitFor(() => {
     expect(navigation.replace).toHaveBeenCalledWith(`/hojas/${linkMock}/quien`)
@@ -291,7 +291,7 @@ it('asks whoever has not said who they are to say it first', async () => {
 
 it('goes back to the sheet', async () => {
   asAnaOfBandA()
-  render(<DayScreen />)
+  render(<Page />)
 
   const back = await screen.findByRole('link', { name: /venue a/i })
 

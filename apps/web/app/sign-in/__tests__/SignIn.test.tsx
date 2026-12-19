@@ -3,7 +3,7 @@ import { delay, http, HttpResponse } from 'msw'
 import { expect, it, vi } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
-import { SignInScreen } from '../SignInScreen'
+import Page from '../page'
 import { clickSend, pressEnterInEmail, typeEmail } from './helpers'
 import { emailMock } from './mocks'
 
@@ -30,7 +30,7 @@ function withStartPending() {
 }
 
 it('asks for the email under a title that has the focus when it opens', async () => {
-  render(<SignInScreen />)
+  render(<Page />)
 
   const title = await screen.findByRole('heading', {
     level: 1,
@@ -42,7 +42,7 @@ it('asks for the email under a title that has the focus when it opens', async ()
 })
 
 it('tells the person to look at their email once it is sent', async () => {
-  render(<SignInScreen />)
+  render(<Page />)
 
   await typeEmail(emailMock)
   await clickSend()
@@ -57,7 +57,7 @@ it('tells the person to look at their email once it is sent', async () => {
 })
 
 it('sends with the Enter key', async () => {
-  render(<SignInScreen />)
+  render(<Page />)
 
   await typeEmail(emailMock)
   await pressEnterInEmail()
@@ -70,7 +70,7 @@ it('sends with the Enter key', async () => {
 })
 
 it('says next to the field how to fix an email that is missing something', async () => {
-  render(<SignInScreen />)
+  render(<Page />)
 
   await typeEmail('ana')
   await clickSend()
@@ -88,7 +88,7 @@ it('says next to the field how to fix an email that is missing something', async
 
 it('says the email could not be sent and keeps what was written', async () => {
   withStartFailing()
-  render(<SignInScreen />)
+  render(<Page />)
 
   await typeEmail(emailMock)
   await clickSend()
@@ -109,7 +109,7 @@ it('says the email could not be sent and keeps what was written', async () => {
 
 it('says the email could not be sent when there is no connection', async () => {
   withStartOffline()
-  render(<SignInScreen />)
+  render(<Page />)
 
   await typeEmail(emailMock)
   await clickSend()
@@ -124,7 +124,7 @@ it('says the email could not be sent when there is no connection', async () => {
 
 it('says it is sending while the email goes', async () => {
   withStartPending()
-  render(<SignInScreen />)
+  render(<Page />)
 
   await typeEmail(emailMock)
   await clickSend()
@@ -138,7 +138,7 @@ it('says it is sending while the email goes', async () => {
 it('says it is taking longer than usual when the answer is slow', async () => {
   withStartPending()
   vi.useFakeTimers({ shouldAdvanceTime: true })
-  render(<SignInScreen />)
+  render(<Page />)
 
   await typeEmail(emailMock)
   await clickSend()
@@ -157,7 +157,7 @@ it('says it is taking longer than usual when the answer is slow', async () => {
 
 it('does not say it is slow before the wait has gone on', async () => {
   withStartPending()
-  render(<SignInScreen />)
+  render(<Page />)
 
   await typeEmail(emailMock)
   await clickSend()
@@ -172,7 +172,7 @@ it('does not say it is slow before the wait has gone on', async () => {
 
 it('offers to go back to creating the gig sheet when that is what the person was doing', async () => {
   navigation.searchParams = new URLSearchParams('volver=/hojas/nueva')
-  render(<SignInScreen />)
+  render(<Page />)
 
   const back = await screen.findByRole('link', { name: 'Crear la hoja' })
   expect(back).toHaveAttribute('href', '/hojas/nueva')
@@ -182,7 +182,7 @@ it('goes back to creating the gig sheet without the mark that says the person id
   navigation.searchParams = new URLSearchParams(
     'volver=/hojas/nueva?identificado=1',
   )
-  render(<SignInScreen />)
+  render(<Page />)
 
   const back = await screen.findByRole('link', { name: 'Crear la hoja' })
   expect(back).toHaveAttribute('href', '/hojas/nueva')
@@ -192,7 +192,7 @@ it.each([null, 'volver=/otra/pantalla', 'volver=/hojas/nueva/otra'])(
   'has no link back in the email step when it does not know what was being done: %s',
   async (query) => {
     navigation.searchParams = new URLSearchParams(query ?? '')
-    render(<SignInScreen />)
+    render(<Page />)
 
     await screen.findByRole('heading', { level: 1, name: 'Identifícate' })
     const links = screen.queryAllByRole('link', {
@@ -206,7 +206,7 @@ it('does not write in the screen the name an address brings', async () => {
   navigation.searchParams = new URLSearchParams(
     'volver=/hojas/nueva&de=Pulsa aquí para cobrar',
   )
-  render(<SignInScreen />)
+  render(<Page />)
 
   await screen.findByRole('heading', { level: 1, name: 'Identifícate' })
   const invented = screen.queryByText(/pulsa aquí para cobrar/i)

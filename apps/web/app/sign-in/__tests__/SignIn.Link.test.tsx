@@ -3,7 +3,7 @@ import { delay, http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
-import { SignInScreen } from '../SignInScreen'
+import Page from '../page'
 import { clickEnter, clickSend, typeEmail } from './helpers'
 import { emailMock, linkExpiredMock } from './mocks'
 
@@ -26,7 +26,7 @@ function withExpiredLink() {
 
 it('asks for one tap before using the link', async () => {
   navigation.searchParams = new URLSearchParams('token=abc')
-  render(<SignInScreen />)
+  render(<Page />)
 
   const title = await screen.findByRole('heading', { level: 1, name: 'Entrar' })
   expect(title).toBeInTheDocument()
@@ -37,7 +37,7 @@ it('asks for one tap before using the link', async () => {
 
 it('goes to the start once the link is used', async () => {
   navigation.searchParams = new URLSearchParams('token=abc')
-  render(<SignInScreen />)
+  render(<Page />)
 
   await clickEnter()
 
@@ -48,13 +48,13 @@ it('goes to the start once the link is used', async () => {
 
 it('goes back to what the person was doing, even from the page the email opened', async () => {
   navigation.searchParams = new URLSearchParams('volver=/hojas/nueva')
-  const { unmount } = render(<SignInScreen />)
+  const { unmount } = render(<Page />)
   await typeEmail(emailMock)
   await clickSend()
   await screen.findByRole('heading', { level: 1, name: 'Mira tu correo' })
   unmount()
   navigation.searchParams = new URLSearchParams('token=abc')
-  render(<SignInScreen />)
+  render(<Page />)
 
   await clickEnter()
 
@@ -66,7 +66,7 @@ it('goes back to what the person was doing, even from the page the email opened'
 it('says the link no longer works and offers to ask for another', async () => {
   withExpiredLink()
   navigation.searchParams = new URLSearchParams('token=abc')
-  render(<SignInScreen />)
+  render(<Page />)
 
   await clickEnter()
 
@@ -92,7 +92,7 @@ it('says the link no longer works and offers to ask for another', async () => {
 it('says it is entering while the link is used', async () => {
   withLinkPending()
   navigation.searchParams = new URLSearchParams('token=abc')
-  render(<SignInScreen />)
+  render(<Page />)
 
   await clickEnter()
 
