@@ -8,6 +8,10 @@ import { gigSheetMock, gigSheetWithPiecesMock, linkMock } from './mocks'
 
 function withTheLink() {
   navigation.params = { link: linkMock }
+  localStorage.setItem(
+    `declared-identity:${linkMock}`,
+    JSON.stringify({ name: 'Ana', band: 1, role: 'batería' }),
+  )
 }
 
 function withPieces() {

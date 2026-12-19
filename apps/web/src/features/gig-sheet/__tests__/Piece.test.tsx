@@ -135,6 +135,10 @@ function withWhoProvidesFailingOnce() {
 async function theSheetAfterwards() {
   cleanup()
   navigation.params = { link: linkMock }
+  localStorage.setItem(
+    `declared-identity:${linkMock}`,
+    JSON.stringify({ name: 'Ana', band: 1, role: 'batería' }),
+  )
   render(<GigSheetScreen />)
   return screen.findByRole('heading', { level: 1, name: 'Venue A' })
 }

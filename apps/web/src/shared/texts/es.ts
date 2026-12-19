@@ -123,6 +123,42 @@ export const texts = {
         travels: 'Viaja',
       },
     },
+    who: {
+      title: '¿Quién eres?',
+      text: 'Para que el resto del cartel sepa quién dice cada cosa. No necesitas correo ni contraseña.',
+      name: 'Tu nombre',
+      nameExample: 'Por ejemplo, Ana',
+      band: 'Tu banda',
+      chooseBand: 'Elige una banda',
+      role: 'Tu papel en la banda',
+      roleExample: 'Por ejemplo, batería',
+      nameError: 'Escribe tu nombre.',
+      bandError: 'Elige tu banda.',
+      roleError: 'Escribe qué haces en la banda.',
+      action: 'Ver la hoja',
+    },
+    choices: {
+      title: 'Qué nos vale',
+      action: 'Decir qué nos vale',
+      answeringFor: (band: string) =>
+        `Respondes por ${band}. Dilo pieza a pieza.`,
+      providedBy: (band: string) => `La pone ${band}`,
+      providedByVenue: 'Lo pone la sala',
+      withSpecs: (who: string, specs: string) => `${who}. ${specs}`,
+      nobodyYet: 'Nadie la pone todavía',
+      accepts: 'Nos vale',
+      bringsOwn: 'Traemos lo nuestro',
+      // «Lo dijo Ana, batería, el 12 de diciembre.», or «hoy».
+      saidBy: (who: string, when: string | null) =>
+        when === null ? `Lo dijo ${who}.` : `Lo dijo ${who}, ${when}.`,
+      today: 'hoy',
+      on: (day: string) => `el ${day}`,
+      noPieces: 'Todavía no hay piezas que decidir.',
+      save: 'Guardar',
+      saving: 'Guardando…',
+      failed:
+        'No se ha podido guardar. Lo marcado sigue aquí: vuelve a intentarlo.',
+    },
     piece: {
       newTitle: 'Añadir una pieza',
       name: 'Qué pieza es',

@@ -9,6 +9,10 @@ import { gigSheetMock, linkMock } from './mocks'
 
 function withTheLink() {
   navigation.params = { link: linkMock }
+  localStorage.setItem(
+    `declared-identity:${linkMock}`,
+    JSON.stringify({ name: 'Ana', band: 1, role: 'batería' }),
+  )
 }
 
 function withTheReadFailingOnce() {
@@ -22,7 +26,7 @@ function withTheReadFailingOnce() {
   )
 }
 
-it('opens the gig sheet its link opens, without asking to identify oneself', async () => {
+it('opens the gig sheet its link opens, without asking for an email or a code', async () => {
   withTheLink()
   render(<GigSheetScreen />)
 

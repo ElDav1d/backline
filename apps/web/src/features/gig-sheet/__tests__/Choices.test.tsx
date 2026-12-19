@@ -1,0 +1,223 @@
+import { navigation, server } from './setupTests'
+import { http, HttpResponse } from 'msw'
+import { expect, it } from 'vitest'
+import { API_BASE } from '@/shared/api/api-base'
+import type { components } from '@/shared/api/schema'
+import { cleanup, render, screen, waitFor, within } from '@/testing/render'
+import { ChoicesScreen } from '../ChoicesScreen'
+import { clickSave, markOption } from './helpers'
+
+const radioOf = (group: HTMLElement, name: string) =>
+  within(group).getByRole('radio', { name })
+import {
+  bassCabinetMock,
+  drumKitMock,
+  gigSheetMock,
+  guitarComboMock,
+  linkMock,
+  stageMonitorsMock,
+} from './mocks'
+
+type GigSheetResponse = components['schemas']['GigSheetResponse']
+
+// Ana, who plays the drums in Band A, said who she is on this device.
+function asAnaOfBandA() {
+  navigation.params = { link: linkMock }
+  localStorage.setItem(
+    `declared-identity:${linkMock}`,
+    JSON.stringify({ name: 'Ana', band: 1, role: 'batería' }),
+  )
+}
+
+function withTheSaveFailing() {
+  server.use(
+    http.put(
+      `${API_BASE}/gig-sheets/:link/pieces/:piece/decisions/:band`,
+      () => new HttpResponse(null, { status: 503 }),
+    ),
+  )
+}
+
+// A sheet that keeps what is said, as the API does: the last answer counts.
+function withASheetThatKeepsWhatIsSaid(pieces: GigSheetResponse['pieces']) {
+  let sheet: GigSheetResponse = { ...gigSheetMock, pieces }
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () => HttpResponse.json(sheet)),
+    http.put(
+      `${API_BASE}/gig-sheets/:link/pieces/:piece/decisions/:band`,
+      async ({ params, request }) => {
+        const body =
+          (await request.json()) as components['schemas']['BandDecisionBody']
+        sheet = {
+          ...sheet,
+          pieces: sheet.pieces.map((piece) =>
+            String(piece.id) === params.piece
+              ? {
+                  ...piece,
+                  decisions: [
+                    ...piece.decisions.filter(
+                      ({ band }) => String(band) !== params.band,
+                    ),
+                    {
+                      band: Number(params.band),
+                      decision: body.decision,
+                      declared_by: body.declared_by,
+                      declared_role: body.declared_role,
+                      declared_at: new Date().toISOString(),
+                    },
+                  ],
+                }
+              : piece,
+          ),
+        }
+        return HttpResponse.json(sheet)
+      },
+    ),
+  )
+}
+
+const onePieceOfEach = [bassCabinetMock, drumKitMock, stageMonitorsMock]
+
+it('asks the person to say who they are before they answer', async () => {
+  navigation.params = { link: linkMock }
+  render(<ChoicesScreen />)
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith(`/hojas/${linkMock}/quien`)
+  })
+})
+
+it("shows all the pieces that are not the band's own in a single screen, with nothing marked", async () => {
+  asAnaOfBandA()
+  withASheetThatKeepsWhatIsSaid(onePieceOfEach)
+  render(<ChoicesScreen />)
+
+  const bass = await screen.findByRole('group', { name: 'Bass cabinet' })
+  const monitors = screen.getByRole('group', { name: 'Stage monitors' })
+  const own = screen.queryByRole('group', { name: 'Drum kit' })
+  expect(own).not.toBeInTheDocument()
+  expect(radioOf(bass, 'Nos vale')).not.toBeChecked()
+  expect(radioOf(bass, 'Traemos lo nuestro')).not.toBeChecked()
+  expect(radioOf(monitors, 'Nos vale')).not.toBeChecked()
+  expect(radioOf(monitors, 'Traemos lo nuestro')).not.toBeChecked()
+})
+
+it('says which band it answers for', async () => {
+  asAnaOfBandA()
+  withASheetThatKeepsWhatIsSaid(onePieceOfEach)
+  render(<ChoicesScreen />)
+
+  const text = await screen.findByText(
+    'Respondes por Band A. Dilo pieza a pieza.',
+  )
+  expect(text).toBeInTheDocument()
+})
+
+it('says who puts each piece and what is known of it', async () => {
+  asAnaOfBandA()
+  withASheetThatKeepsWhatIsSaid([bassCabinetMock, stageMonitorsMock])
+  render(<ChoicesScreen />)
+
+  const bass = await screen.findByRole('group', { name: 'Bass cabinet' })
+  const monitors = screen.getByRole('group', { name: 'Stage monitors' })
+  const bassDatum = within(bass).getByText('Nadie la pone todavía. 4×10, a 8 Ω')
+  const monitorsDatum = within(monitors).getByText('Lo pone la sala')
+  expect(bassDatum).toBeInTheDocument()
+  expect(monitorsDatum).toBeInTheDocument()
+})
+
+it('writes down who said it, with the name and the role they declared', async () => {
+  asAnaOfBandA()
+  withASheetThatKeepsWhatIsSaid(onePieceOfEach)
+  render(<ChoicesScreen />)
+  await markOption(/bass cabinet/i, /^nos vale$/i)
+
+  await clickSave()
+
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}`)
+  })
+  cleanup()
+  render(<ChoicesScreen />)
+  const saved = await screen.findAllByText('Lo dijo Ana, batería, hoy.')
+  expect(saved).toHaveLength(1)
+})
+
+it('shows what was said before, with who said it and when', async () => {
+  asAnaOfBandA()
+  withASheetThatKeepsWhatIsSaid([
+    {
+      ...bassCabinetMock,
+      decisions: [
+        {
+          band: 1,
+          decision: 'brings_own',
+          declared_by: 'Luis',
+          declared_role: 'bajo',
+          declared_at: '2020-12-12T10:00:00Z',
+        },
+      ],
+    },
+  ])
+  render(<ChoicesScreen />)
+
+  const said = await screen.findByText(
+    'Lo dijo Luis, bajo, el 12 de diciembre.',
+  )
+  const group = screen.getByRole('group', { name: 'Bass cabinet' })
+  expect(said).toBeInTheDocument()
+  expect(radioOf(group, 'Traemos lo nuestro')).toBeChecked()
+})
+
+it('does not show what another band said as the answer of this one', async () => {
+  asAnaOfBandA()
+  withASheetThatKeepsWhatIsSaid([guitarComboMock])
+  render(<ChoicesScreen />)
+
+  const group = await screen.findByRole('group', { name: 'Guitar combo' })
+  const said = screen.queryByText(/lo dijo/i)
+  expect(radioOf(group, 'Traemos lo nuestro')).not.toBeChecked()
+  expect(said).not.toBeInTheDocument()
+})
+
+it('counts the last thing that was said when the band changes its mind', async () => {
+  asAnaOfBandA()
+  withASheetThatKeepsWhatIsSaid([bassCabinetMock])
+  render(<ChoicesScreen />)
+  await markOption(/bass cabinet/i, /^nos vale$/i)
+  await clickSave()
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledTimes(1)
+  })
+  cleanup()
+  render(<ChoicesScreen />)
+  await markOption(/bass cabinet/i, /^traemos lo nuestro$/i)
+  await clickSave()
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledTimes(2)
+  })
+  cleanup()
+
+  render(<ChoicesScreen />)
+
+  const group = await screen.findByRole('group', { name: 'Bass cabinet' })
+  expect(radioOf(group, 'Traemos lo nuestro')).toBeChecked()
+  expect(radioOf(group, 'Nos vale')).not.toBeChecked()
+})
+
+it('says it could not save and keeps what was marked', async () => {
+  asAnaOfBandA()
+  withASheetThatKeepsWhatIsSaid([bassCabinetMock])
+  withTheSaveFailing()
+  render(<ChoicesScreen />)
+  await markOption(/bass cabinet/i, /^nos vale$/i)
+
+  await clickSave()
+
+  const notice = await screen.findByRole('alert')
+  const group = screen.getByRole('group', { name: 'Bass cabinet' })
+  expect(notice).toHaveTextContent(/no se ha podido guardar/i)
+  expect(notice.parentElement).toHaveFocus()
+  expect(radioOf(group, 'Nos vale')).toBeChecked()
+  expect(navigation.push).not.toHaveBeenCalled()
+})

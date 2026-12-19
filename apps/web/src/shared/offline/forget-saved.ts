@@ -1,5 +1,6 @@
 import {
   DATA_CACHE_KEY,
+  DECLARED_IDENTITY_KEY_PREFIX,
   GIG_SHEET_DRAFT_KEY,
 } from '@/shared/data-cache/data-cache-key'
 
@@ -11,4 +12,9 @@ export async function forgetWhatWasSaved(): Promise<void> {
   await Promise.all(saved.map((name) => caches.delete(name)))
   localStorage.removeItem(DATA_CACHE_KEY)
   localStorage.removeItem(GIG_SHEET_DRAFT_KEY)
+  Object.keys(localStorage)
+    .filter((key) => key.startsWith(DECLARED_IDENTITY_KEY_PREFIX))
+    .forEach((key) => {
+      localStorage.removeItem(key)
+    })
 }

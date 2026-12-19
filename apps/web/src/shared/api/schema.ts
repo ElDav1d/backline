@@ -463,6 +463,8 @@ export interface components {
             decision: components["schemas"]["Decision"];
             /** Declared By */
             declared_by: string;
+            /** Declared Role */
+            declared_role: string;
         };
         /** BandResponse */
         BandResponse: {
@@ -502,8 +504,12 @@ export interface components {
             /** Band */
             band: number;
             decision: components["schemas"]["Decision"];
+            /** Declared At */
+            declared_at: string | null;
             /** Declared By */
             declared_by: string;
+            /** Declared Role */
+            declared_role: string | null;
         };
         /** ErrorResponse */
         ErrorResponse: {

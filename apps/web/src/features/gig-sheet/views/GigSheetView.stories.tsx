@@ -49,6 +49,7 @@ const withPieces = {
   uncovered: [bassCabinet],
   solved: [drumKit, guitarCombo],
   addHref: '/hojas/link-a/piezas/nueva',
+  chooseHref: '/hojas/link-a/nos-vale',
 }
 
 export const Loading: Story = { args: { loading: true } }

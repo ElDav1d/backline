@@ -2,7 +2,7 @@ import type { Ref } from 'react'
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
-import { PageBarTop } from 'ui/page-bar'
+import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import type { PieceStatus } from '../model/pieces'
 import { ButtonLink } from '../ui/ButtonLink'
@@ -30,6 +30,8 @@ export interface GigSheetShown {
   solved: PieceShown[]
   // Where to add a piece, or `null` when the person cannot.
   addHref: string | null
+  // Where a band says what fits it: first, who it is, if nobody said it yet.
+  chooseHref: string
 }
 
 interface GigSheetViewProps {
@@ -106,64 +108,84 @@ export function GigSheetView({
     <div className="gig-sheet-screen">
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={sheet?.venue ?? t.open.title} titleRef={titleRef} />
-      <div className="gig-sheet-body">
-        <div className="gig-sheet-notice" ref={failedRef} tabIndex={-1}>
-          <Notice kind="error">{failed ? t.open.failed : undefined}</Notice>
-        </div>
-        {loading ? <p className="gig-sheet-text">{t.open.loading}</p> : null}
-        {failed ? (
-          <div className="gig-sheet-actions">
-            <Button variant="secondary" onPress={onTryAgain}>
-              {t.open.tryAgain}
-            </Button>
+      <div className="gig-sheet-main">
+        <div className="gig-sheet-body">
+          <div className="gig-sheet-notice" ref={failedRef} tabIndex={-1}>
+            <Notice kind="error">{failed ? t.open.failed : undefined}</Notice>
           </div>
-        ) : null}
+          {loading ? <p className="gig-sheet-text">{t.open.loading}</p> : null}
+          {failed ? (
+            <div className="gig-sheet-actions">
+              <Button variant="secondary" onPress={onTryAgain}>
+                {t.open.tryAgain}
+              </Button>
+            </div>
+          ) : null}
+          {sheet === null ? null : (
+            <>
+              <p className="gig-sheet-text gig-sheet-text--strong">
+                {sheet.day}
+              </p>
+              {noPieces ? (
+                <section aria-labelledby="gig-sheet-pieces">
+                  <h2
+                    id="gig-sheet-pieces"
+                    className="gig-sheet-section__title"
+                  >
+                    {t.pieces.noneTitle}
+                  </h2>
+                  <p className="gig-sheet-text">{t.pieces.none}</p>
+                </section>
+              ) : (
+                <>
+                  <p className="gig-sheet-text gig-sheet-text--strong">
+                    {sheet.sentence}
+                  </p>
+                  {sheet.uncovered.length === 0 ? null : (
+                    <PieceList
+                      id="gig-sheet-uncovered"
+                      title={t.pieces.uncoveredSection}
+                      pieces={sheet.uncovered}
+                      onGo={onGo}
+                    />
+                  )}
+                  {sheet.solved.length === 0 ? null : (
+                    <PieceList
+                      id="gig-sheet-solved"
+                      title={t.pieces.solvedSection}
+                      pieces={sheet.solved}
+                      onGo={onGo}
+                    />
+                  )}
+                </>
+              )}
+              {sheet.addHref === null ? null : (
+                <div className="gig-sheet-actions">
+                  <ButtonLink
+                    href={sheet.addHref}
+                    onGo={() => {
+                      if (sheet.addHref !== null) onGo(sheet.addHref)
+                    }}
+                  >
+                    {t.pieces.add}
+                  </ButtonLink>
+                </div>
+              )}
+            </>
+          )}
+        </div>
         {sheet === null ? null : (
-          <>
-            <p className="gig-sheet-text gig-sheet-text--strong">{sheet.day}</p>
-            {noPieces ? (
-              <section aria-labelledby="gig-sheet-pieces">
-                <h2 id="gig-sheet-pieces" className="gig-sheet-section__title">
-                  {t.pieces.noneTitle}
-                </h2>
-                <p className="gig-sheet-text">{t.pieces.none}</p>
-              </section>
-            ) : (
-              <>
-                <p className="gig-sheet-text gig-sheet-text--strong">
-                  {sheet.sentence}
-                </p>
-                {sheet.uncovered.length === 0 ? null : (
-                  <PieceList
-                    id="gig-sheet-uncovered"
-                    title={t.pieces.uncoveredSection}
-                    pieces={sheet.uncovered}
-                    onGo={onGo}
-                  />
-                )}
-                {sheet.solved.length === 0 ? null : (
-                  <PieceList
-                    id="gig-sheet-solved"
-                    title={t.pieces.solvedSection}
-                    pieces={sheet.solved}
-                    onGo={onGo}
-                  />
-                )}
-              </>
-            )}
-            {sheet.addHref === null ? null : (
-              <div className="gig-sheet-actions">
-                <ButtonLink
-                  href={sheet.addHref}
-                  onGo={() => {
-                    if (sheet.addHref !== null) onGo(sheet.addHref)
-                  }}
-                >
-                  {t.pieces.add}
-                </ButtonLink>
-              </div>
-            )}
-          </>
+          <PageBarBottom>
+            <ButtonLink
+              primary
+              href={sheet.chooseHref}
+              onGo={() => {
+                onGo(sheet.chooseHref)
+              }}
+            >
+              {t.choices.action}
+            </ButtonLink>
+          </PageBarBottom>
         )}
       </div>
     </div>

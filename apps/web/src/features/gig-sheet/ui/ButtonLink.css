@@ -26,3 +26,13 @@
   outline: var(--border-focus) solid var(--color-ink);
   outline-offset: var(--space-control-inset);
 }
+
+.button-link--primary {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.button-link--primary:active {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}

@@ -1,15 +1,15 @@
-from datetime import date, time
+from datetime import date, datetime, time
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Response
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.adapters.http.asker import Email
-from app.adapters.http.dependencies import get_gig_sheet_repository
+from app.adapters.http.dependencies import get_clock, get_gig_sheet_repository
 from app.adapters.http.errors import errors
 from app.application import gig_sheet
 from app.application.gig_sheet import GigSheetView
-from app.application.ports import GigSheetRepository
+from app.application.ports import Clock, GigSheetRepository
 from app.domain.gig_sheet import Decision, Provider
 from app.domain.permissions import Action
 
@@ -26,6 +26,7 @@ Specs = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)
 ]
 GigSheets = Annotated[GigSheetRepository, Depends(get_gig_sheet_repository)]
+TheClock = Annotated[Clock, Depends(get_clock)]
 
 
 class BandResponse(BaseModel):
@@ -37,6 +38,9 @@ class DecisionResponse(BaseModel):
     band: int
     decision: Decision
     declared_by: str
+    # `None` in a decision from before they were kept.
+    declared_role: str | None
+    declared_at: datetime | None
 
 
 class PieceResponse(BaseModel):
@@ -101,7 +105,8 @@ class ProviderChoice(BaseModel):
 
 class BandDecisionBody(BaseModel):
     decision: Decision
-    declared_by: Name
+    declared_by: Written
+    declared_role: Written
 
 
 class GigSheetCopy(BaseModel):
@@ -132,6 +137,8 @@ def answer(view: GigSheetView) -> GigSheetResponse:
                         band=decision.band_id,
                         decision=decision.decision,
                         declared_by=decision.declared_by,
+                        declared_role=decision.declared_role,
+                        declared_at=decision.declared_at,
                     )
                     for decision in view.decisions
                     if decision.piece_id == piece.id
@@ -241,6 +248,7 @@ def say_accepts_shared_or_brings_own(
     body: BandDecisionBody,
     email: Email,
     gig_sheets: GigSheets,
+    clock: TheClock,
 ) -> GigSheetResponse:
     return answer(
         gig_sheet.say_accepts_shared_or_brings_own(
@@ -250,7 +258,9 @@ def say_accepts_shared_or_brings_own(
             band,
             body.decision,
             body.declared_by,
+            body.declared_role,
             gig_sheets=gig_sheets,
+            clock=clock,
         )
     )
 

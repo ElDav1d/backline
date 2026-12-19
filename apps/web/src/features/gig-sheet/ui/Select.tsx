@@ -6,6 +6,7 @@ interface SelectProps {
   value: string
   onChange: (value: string) => void
   options: { value: string; label: string }[]
+  error?: string
   ref?: Ref<HTMLSelectElement>
 }
 
@@ -28,10 +29,37 @@ function Chevron() {
   )
 }
 
+// The pictogram of contract-photo/pictograms/cross.svg. It takes the colour of
+// the text around it.
+function Cross() {
+  return (
+    <svg
+      className="select__pictogram"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2.5"
+      aria-hidden="true"
+    >
+      <path d="M5 5l10 10M15 5 5 15" />
+    </svg>
+  )
+}
+
 // A native `select`: it opens and is chosen with the keyboard and with a
 // screen reader, and its open list is the one of the system.
-export function Select({ label, value, onChange, options, ref }: SelectProps) {
+export function Select({
+  label,
+  value,
+  onChange,
+  options,
+  error,
+  ref,
+}: SelectProps) {
   const id = useId()
+  const messageId = `${id}-message`
   return (
     <div className="select">
       <label htmlFor={id} className="select__label">
@@ -43,6 +71,8 @@ export function Select({ label, value, onChange, options, ref }: SelectProps) {
           id={id}
           className="select__box"
           value={value}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? messageId : undefined}
           onChange={(event) => {
             onChange(event.target.value)
           }}
@@ -55,6 +85,12 @@ export function Select({ label, value, onChange, options, ref }: SelectProps) {
         </select>
         <Chevron />
       </div>
+      {error ? (
+        <p id={messageId} className="select__message">
+          <Cross />
+          <span>{error}</span>
+        </p>
+      ) : null}
     </div>
   )
 }

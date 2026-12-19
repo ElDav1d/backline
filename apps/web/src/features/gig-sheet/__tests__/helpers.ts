@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { screen } from '@/testing/render'
+import { screen, within } from '@/testing/render'
 
 export const typeIn = async (label: RegExp, text: string) => {
   const user = userEvent.setup()
@@ -74,4 +74,33 @@ export const clickSave = async () => {
   const user = userEvent.setup()
   const saveButton = await screen.findByRole('button', { name: /^guardar$/i })
   await user.click(saveButton)
+}
+
+export const chooseBand = async (name: RegExp) => {
+  const user = userEvent.setup()
+  const band = await screen.findByRole('combobox', { name: /tu banda/i })
+  const chosen = await screen.findByRole('option', { name })
+  await user.selectOptions(band, chosen)
+}
+
+export const clickSeeTheSheet = async () => {
+  const user = userEvent.setup()
+  const action = await screen.findByRole('button', { name: /^ver la hoja$/i })
+  await user.click(action)
+}
+
+// Marks an option in the group of a piece.
+export const markOption = async (piece: RegExp, option: RegExp) => {
+  const user = userEvent.setup()
+  const group = await screen.findByRole('group', { name: piece })
+  const radio = within(group).getByRole('radio', { name: option })
+  await user.click(radio)
+}
+
+export const clickChooseWhatFits = async () => {
+  const user = userEvent.setup()
+  const action = await screen.findByRole('link', {
+    name: /^decir qué nos vale$/i,
+  })
+  await user.click(action)
 }

@@ -43,7 +43,15 @@ export const guitarComboMock = {
   provided_by: null,
   band: null,
   specs: null,
-  decisions: [{ band: 2, decision: 'brings_own', declared_by: 'Declarer A' }],
+  decisions: [
+    {
+      band: 2,
+      decision: 'brings_own',
+      declared_by: 'Declarer A',
+      declared_role: 'Role A',
+      declared_at: '2026-12-12T10:00:00Z',
+    },
+  ],
 } satisfies PieceResponse
 
 export const drumKitMock = {

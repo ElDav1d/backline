@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
 import type { GigSheetForm } from '../model/gig-sheet-form'
+import type { Choice } from '../model/choices'
+import type { Identity } from '../model/identity'
 import type { Who } from '../model/piece-form'
 
 type GigSheetResponse = components['schemas']['GigSheetResponse']
@@ -197,6 +199,37 @@ export function useSaveChangedPiece(link: string) {
       const sheet = await provide(link, attempt.piece, attempt.change.who)
       if (sheet === null) return { kind: 'failed', added: null }
       client.setQueryData(gigSheetKey(link), sheet)
+      return { kind: 'saved' }
+    },
+  })
+}
+
+export type ChoicesOutcome = { kind: 'saved' } | { kind: 'failed' }
+
+// What a band says about its pieces, one answer at a time, with who says it.
+// Each one the API keeps leaves the sheet up to date, so a failed try that
+// repeats sends only what is left.
+export function useSaveChoices(link: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (attempt: {
+      band: number
+      by: Identity
+      answers: { piece: number; choice: Choice }[]
+    }): Promise<ChoicesOutcome> => {
+      for (const { piece, choice } of attempt.answers) {
+        const said = await send(
+          `/gig-sheets/${link}/pieces/${String(piece)}/decisions/${String(attempt.band)}`,
+          'PUT',
+          {
+            decision: choice,
+            declared_by: attempt.by.name,
+            declared_role: attempt.by.role,
+          } satisfies components['schemas']['BandDecisionBody'],
+        )
+        if (said === null) return { kind: 'failed' }
+        client.setQueryData(gigSheetKey(link), said.sheet)
+      }
       return { kind: 'saved' }
     },
   })
