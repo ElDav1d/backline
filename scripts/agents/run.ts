@@ -15,11 +15,13 @@ import { BOARD, moveCard } from '../../.claude/hooks/lib/board.ts'
 import { blocksOf, type Block } from './lib/blocks.ts'
 import { marked, toFix, type Outcome } from './lib/review.ts'
 import { allRuns, mainRoot, readRun, writeRun, type Run } from './lib/runs.ts'
-import { config } from './lib/session.ts'
+import { budgetFor, config } from './lib/session.ts'
 import { sleep } from './lib/sleep.ts'
 
 // What `claude -p --output-format json` answers, as far as the record needs it.
 interface Result {
+  // `error_max_budget_usd` when the session stopped at its ceiling.
+  subtype?: string
   session_id?: string
   duration_ms?: number
   total_cost_usd?: number
@@ -190,6 +192,8 @@ const session = spawnSync(
     run.model,
     '--effort',
     run.effort,
+    '--max-budget-usd',
+    budgetFor(run.model),
     '--output-format',
     'json',
     '--permission-mode',
@@ -220,6 +224,7 @@ writeRun(file, {
     result?.total_cost_usd === undefined
       ? null
       : result.total_cost_usd - spentBefore,
+  ...(result?.subtype === 'error_max_budget_usd' && { budgetReached: true }),
   hookBlocks: blocks === null ? null : blocks.length - blocksBefore,
   ...(blocks && { blocks: blocks.slice(blocksBefore) }),
 })

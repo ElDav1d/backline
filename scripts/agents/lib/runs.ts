@@ -32,6 +32,9 @@ export interface Run {
   durationMs?: number | null
   // What Claude Code reports, in dollars.
   costUsd?: number | null
+  // The session stopped because it reached its spending ceiling
+  // (`--max-budget-usd`). It is not a stuck ticket: that is `returned`.
+  budgetReached?: boolean
   // How many times a hook stopped the session: refused a tool, or did not
   // let it stop.
   hookBlocks?: number | null

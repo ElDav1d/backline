@@ -126,6 +126,7 @@ function setup(
       maxSessions: 2,
       pollSeconds: 0,
       reviewMinutes: 1,
+      budgetUsd: { opus: 10, sonnet: 3 },
       ...settings,
     }),
   )
@@ -365,6 +366,7 @@ describe('the review session', () => {
     assert.equal(option(review, '--resume'), undefined)
     assert.equal(option(review, '--model'), 'opus')
     assert.equal(option(review, '--effort'), 'high')
+    assert.equal(option(review, '--max-budget-usd'), '10')
     assert.equal(option(review, '--permission-mode'), 'dontAsk')
     assert.equal(option(review, '--setting-sources'), 'project')
     assert.equal(review?.args.includes('--strict-mcp-config'), true)

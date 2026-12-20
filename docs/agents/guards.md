@@ -144,6 +144,7 @@ Están en `apps/api/accepted_mutants.toml`, cada uno con la función que cambia,
 - **Manda abrir con Read las guías de las partes que cita el ticket.** Las saca de las rutas entre comillas del ticket, salvo las de `docs/`, con la tabla de `.claude/hooks/lib/parts.ts`: la web, `web.md`; el paquete UI, `contract-photo.md`; la API, `server.md`; las salvaguardas, `guards.md`. `pnpm agents:guides` mide si las sesiones del registro las abrieron (ticket 231).
 - **Avisa, sin negarse, si «Qué leer antes» del ticket cita `docs/discovery/05-plan.md`.** El plan guarda el porqué; lo que un agente necesita para construir va en las guías.
 - **Pasa el ticket a En curso** en el tablero.
+- **Lleva un techo de gasto:** `--max-budget-usd`, el de su modelo, 10 $ con Opus y 3 $ con Sonnet, unas tres veces la media de cada uno en el registro del 11 al 18 de diciembre. Lo mismo vale para la revisión externa y para una reanudación. Los valores están en `budgetUsd` de `scripts/agents/config.json`, el único sitio donde se cambian. Al alcanzarlo, Claude Code corta la sesión: la ejecución queda en el registro con `budgetReached`, distinto de un atasco (`returned`), y `pnpm agents:summary` la cuenta aparte, en su línea de «techo de gasto», que solo sale si hubo alguna. El lanzador sigue su camino normal: mira la CI de la PR, si hay, y la pasa a David si no está lista.
 - **La sesión no pide permisos:** corre con `--permission-mode bypassPermissions`. La frenan los hooks, y lo que entra en `main` lo frenan la CI y la regla de `main`. Lo aprobó David el 10 de diciembre, al revisar la PR #107.
 
 ### La revisión externa
@@ -177,7 +178,7 @@ Toda PR de una rama `ticket/*` se revisa antes de que llegue a David, la abra un
   - **Una regla de permiso no limita `Skill`:** con `dontAsk`, la sesión invoca cualquier skill que tenga cargada. Con solo la configuración del proyecto, esas son las del proyecto, las de Claude Code y las del plugin.
 - **Lee las pruebas, pero no las ejecuta:** las ejecuta la CI, que ya está en verde cuando empieza.
 - **Su encargo son los pasos 1 y 2 de `.claude/skills/external-reviewer/SKILL.md`:** qué busca, en qué orden, y cada hallazgo comprobado en el código, con su `fichero:línea` y su gravedad. La skill no cambia: sigue siendo la que David invoca a mano.
-- **Tiene un tiempo máximo,** `reviewMinutes` en `scripts/agents/config.json`: pasado ese tiempo se para y cuenta como una revisión sin informe.
+- **Tiene un tiempo máximo y un techo de gasto** (el de Opus, `budgetUsd`). El tiempo es `reviewMinutes` en `scripts/agents/config.json`: pasado ese tiempo se para y cuenta como una revisión sin informe.
 
 **Qué deja.** El informe va a la PR como una review de tipo comentario, sobre el commit que revisó, también cuando no encuentra nada o no da informe. Un informe más largo que el límite de GitHub se recorta, y la review lo dice. Al final del informe lleva una marca, que GitHub no enseña, con cuántos hallazgos hay de cada gravedad. Una review solo cuenta como la externa si lleva la marca y es de la cuenta de David: cualquiera puede publicar una review en un repositorio público.
 

@@ -20,7 +20,7 @@ import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { BOARD } from '../../../.claude/hooks/lib/board.ts'
 import { mainRoot, type Run } from './runs.ts'
-import { config, MOST_CAPABLE } from './session.ts'
+import { budgetFor, config, MOST_CAPABLE } from './session.ts'
 
 // How many findings of each severity the review found.
 export interface Findings {
@@ -268,6 +268,8 @@ function reviewIn(
       model,
       '--effort',
       effort,
+      '--max-budget-usd',
+      budgetFor(model),
       '--output-format',
       'json',
       '--json-schema',
