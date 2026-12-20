@@ -50,6 +50,8 @@ import Page from '../page'
 
 **Nunca un componente interno:** ni la pantalla de un recorrido, ni una vista, ni un componente de `ui/`. Si la página junta varias funcionalidades, su prueba las cubre todas. Cómo se pinta cada tipo de página está en [../patterns/render.md](../patterns/render.md).
 
+**Tampoco otra página, ni después de navegar.** Cuando la persona guarda y la página la lleva a otra, la prueba comprueba que se envía lo correcto y que la página navega (`navigation.push`), y ahí acaba. El flujo entero que cruza páginas, si se considera crítico, va a las pruebas de extremo a extremo (pregunta 202 del plan).
+
 La carpeta de una funcionalidad, en `src/features/<recorrido>/`, es un corte vertical con sus datos, su modelo, sus vistas y su `ui/`. Las pruebas de sus páginas no viven allí.
 
 ## Cómo se llama cada fichero
