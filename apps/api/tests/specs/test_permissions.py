@@ -50,6 +50,13 @@ Of a wanted, for the actions on it and on its replies:
     expired           Its deadline has passed without a closed deal.
     closed            Closed by its organizer, or by a closed deal.
 
+Of a piece, for `set_who_provides`:
+
+    no_wanted         It has no wanted.
+
+Otherwise it is the state of its wanted: of the latest, if it has had several.
+`no_wanted` is of a piece only: no wanted and no deal is ever in it.
+
 Of a deal:
 
     chosen            Proposed to the chosen replier, not yet accepted by both.

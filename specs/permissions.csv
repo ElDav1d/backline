@@ -14,8 +14,18 @@ sheet_link,edit_piece,any,yes,"Cada banda describe su equipo sin identificarse. 
 replier,edit_piece,any,no,"Su pieza la describe en su respuesta, no en la hoja"
 supplier,edit_piece,any,no,"Su pieza está descrita en el trato, y la hoja es del cartel"
 anyone,edit_piece,any,no,Sin el enlace no es nadie para la hoja
-organizer,set_who_provides,any,yes,"Es del cartel, y lo que pone la sala lo apunta él"
-sheet_link,set_who_provides,any,yes,"«Unos bultos por otros» se acuerda entre las bandas, sin pasar por una sola persona"
+organizer,set_who_provides,no_wanted,yes,"Es del cartel, y lo que pone la sala lo apunta él"
+organizer,set_who_provides,open,yes,"Cubrir la pieza cierra su «se busca», y cerrarlo es cosa suya. Antes se le pide confirmar"
+organizer,set_who_provides,replied,yes,"Cubrirla cierra el «se busca», y quienes respondieron reciben el mismo correo que al cerrarlo sin elegir"
+organizer,set_who_provides,chosen,yes,"Como al cerrarlo: mientras el trato no esté cerrado puede echarse atrás, y la elección queda retirada"
+organizer,set_who_provides,expired,yes,"Vencido ya no hay nada que cerrar. Es del cartel, y puede cambiar lo que fijó como plan B"
+organizer,set_who_provides,closed,yes,"Cerrado ya no hay nada que cerrar. Es del cartel, como en una pieza sin «se busca»"
+sheet_link,set_who_provides,no_wanted,yes,"«Unos bultos por otros» se acuerda entre las bandas, sin pasar por una sola persona"
+sheet_link,set_who_provides,open,no,"Cubrir la pieza cerraría su «se busca», y retirar una petición pública del cartel exige identidad"
+sheet_link,set_who_provides,replied,no,"Cubrirla cerraría el «se busca» y avisaría a quienes respondieron: eso lo decide quien organiza"
+sheet_link,set_who_provides,chosen,no,"Cubrirla retiraría una elección del cartel, y deshacerla exige la misma identidad que hacerla"
+sheet_link,set_who_provides,expired,yes,"Vencido no queda nada que cerrar ni nadie a quien avisar: las bandas vuelven a acordarlo entre ellas"
+sheet_link,set_who_provides,closed,yes,"Cerrado sin elegir, la pieza queda «Sin cubrir» y las bandas la acuerdan entre ellas. Si lo cerró un trato tampoco se le impide, y el trato no cambia: se revisa antes de abrir el producto a desconocidos (#137)"
 replier,set_who_provides,any,no,Quién pone cada pieza lo decide el cartel
 supplier,set_who_provides,any,no,Quién pone cada pieza lo decide el cartel. Lo que él lleva consta en su trato
 anyone,set_who_provides,any,no,Sin el enlace no es nadie para la hoja
