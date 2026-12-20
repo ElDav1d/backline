@@ -39,7 +39,12 @@ sheet_link,copy_gig_sheet,any,no,"Una hoja nueva tiene detrás a alguien identif
 replier,copy_gig_sheet,any,no,Responder a un «se busca» no da nada sobre la hoja
 supplier,copy_gig_sheet,any,no,Ser parte de un trato no da nada sobre la hoja
 anyone,copy_gig_sheet,any,no,Sin el enlace no es nadie para la hoja
-organizer,publish_wanted,any,yes,"Publicar es comprometerse, y se compromete quien se ha identificado (ADR 0001)"
+organizer,publish_wanted,no_wanted,yes,"Publicar es comprometerse, y se compromete quien se ha identificado (ADR 0001)"
+organizer,publish_wanted,open,no,Una pieza no tiene dos «se busca» vivos a la vez: lo que ya se pide no se vuelve a pedir
+organizer,publish_wanted,replied,no,"Ya hay uno con respuestas. Para pedir otra cosa, antes lo cierra"
+organizer,publish_wanted,chosen,no,"Ya hay uno con una respuesta elegida. Para pedir otra cosa, antes lo cierra"
+organizer,publish_wanted,expired,yes,"El vencido ya no admite respuestas. Si queda margen, publica otro"
+organizer,publish_wanted,closed,yes,"El cerrado ya no admite respuestas. Si la pieza vuelve a estar sin cubrir y queda margen, publica otro"
 sheet_link,publish_wanted,any,no,Pedir en público en nombre del cartel exige identidad
 replier,publish_wanted,any,no,Quien alquila no pide: el «se busca» lo publica el cartel
 supplier,publish_wanted,any,no,Quien alquila no pide: el «se busca» lo publica el cartel

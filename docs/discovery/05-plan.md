@@ -930,6 +930,7 @@ Lo que cambia en tickets que ya existían:
 - **Un «se busca» cerrado o vencido deja de ser público.** Su página ya no se ve, y solo lo sigue viendo quien organiza. Toca el #67 y el #71.
 - **Quien tiene el enlace de la hoja** describe el equipo, dice quién pone cada pieza y dice «nos vale» o «traemos lo nuestro», de cualquier banda. Ve las respuestas, pero no elige. No cambia los datos del concierto.
 - **Mientras el «se busca» de una pieza admite respuestas, solo quien organiza dice quién la pone.** Cubrirla cierra el «se busca», y cerrarlo es suyo: con una respuesta elegida y el trato sin cerrar también puede, y la elección queda retirada. Vencido o cerrado, quien tiene el enlace vuelve a poder. Preguntas 157 y 206. Toca el #65.
+- **Una pieza no tiene dos «se busca» vivos a la vez.** Mientras uno admite respuestas, quien organiza no publica otro de esa pieza: antes lo cierra. Vencido o cerrado, puede publicar otro. Pregunta 206. Toca el #65.
 
 Decisiones abiertas. Las que hay que resolver antes de que use el producto alguien que no sea David están además en el #137, que es la lista única de todas las del proyecto:
 
