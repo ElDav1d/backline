@@ -48,6 +48,7 @@ La lista está en `.claude/hooks/lib/protected.ts`.
 
 - **Una ruta queda protegida desde que existe en `main`.** El ticket que la crea puede crearla.
 - **El permiso lo da quien lanza la sesión,** con `BACKLINE_GUARDS=1`, y solo a un ticket titulado «Entorno:» o «Esqueleto:». Un agente no puede dárselo: las variables de su sesión no se cambian desde dentro, y el hook niega la orden que lo intenta.
+- **En la nube, el permiso lo da el entorno «Backline Cloud Entorno»** de claude.ai/code, que lleva `BACKLINE_GUARDS=1`. David lo elige solo al abrir la sesión de un ticket «Entorno:» o «Esqueleto:»; los demás tickets van con «Backline Cloud Agents», que no lleva la variable. Si se elige para otro ticket, los hooks no lo frenan: lo frena la CI, que rechaza la PR que cambia una ruta protegida fuera de su tipo de ticket. Se deshace borrando ese entorno o quitándole la variable (pregunta 203 del plan).
 - **El permiso no alcanza a las especificaciones, a la foto ni al interruptor.**
 - **Por la terminal no se impide, se detecta.** Si un agente cambia una ruta protegida con una orden de terminal, el freno al terminar lo ve y no le deja acabar hasta que lo deshace.
 
