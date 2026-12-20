@@ -60,7 +60,7 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 | `supplier-done` | Alquila | Cancelado por quien alquila | Acaba de cancelar, en `contract-photo/deal-cancel/deal-cancel.md` | Como `cancelled`: dice que cancelaste tú, cuándo y que la otra parte ya lo sabe |
 | `failed` | Alquila | No se ha podido cargar | La página no llega | El aviso de error y «Volver a intentarlo». Sin etiqueta, sin el trato y sin barra de abajo. Como la hoja y el «se busca» |
 | `organizer-closed` | Organiza | Cerrado | Se cerró el trato y no hay horarios | Etiqueta «Cerrado». La frase pide fijar los horarios. Quién alquila, con su teléfono. «Fijar los horarios», principal, en la barra |
-| `organizer-to-reconfirm` | Organiza | Sin reconfirmar | Fijó los horarios | Las horas, y que quien alquila puede reconfirmar hasta el día del plazo y que, si no, entra el plan B. La barra lleva «Cambiar los horarios», secundario: no hay acción principal, espera |
+| `organizer-to-reconfirm` | Organiza | Sin reconfirmar | Fijó los horarios | Las horas, y que quien alquila puede reconfirmar hasta el día del plazo y que, si no, entra el plan B. La barra lleva «Cambiar los horarios», secundario: no hay acción principal, espera. Lleva al estado `change-to-reconfirm` de `contract-photo/deal-times/deal-times.md` |
 | `organizer-to-reconfirm-again` | Organiza | Sin reconfirmar, tras un cambio de hora | Cambió una hora después de reconfirmar (pregunta 186) | La frase dice que quien alquila todavía no ha reconfirmado la nueva y que, si no contesta, lo llame. Sin plazo |
 | `organizer-reconfirmed` | Organiza | Reconfirmado | Quien alquila reconfirmó | Etiqueta «Reconfirmado». Dice quién reconfirmó y cuándo. Todavía puede cambiar una hora |
 | `organizer-not-reconfirmed` | Organiza | Cancelado por no reconfirmar | Pasó el plazo sin reconfirmar | Etiqueta «Cancelado». Entra el plan B, con qué se toca, y se avisa a las bandas. «Publicar otro «se busca»» en la barra |
@@ -152,7 +152,6 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 
 - No pide motivo al cancelar, y no distingue una cancelación tardía: el trato ya guarda quién y cuándo (pregunta 191).
 - No tiene excepción el día del concierto (pregunta 197).
-- No dibuja «Cambiar los horarios» cuando quien alquila todavía no ha reconfirmado (`organizer-to-reconfirm`): si lleva el plazo y qué correo le llega, se decide en el #271.
 - No dibuja los estados de espera ni de fallo de lo que no se hace en esta página: fijar y cambiar los horarios y cancelar tienen su propia pantalla.
 - No está dibujado en tablet ni en escritorio «Cancelado», «Cerrado» de quien alquila ni el desplegable abierto.
 - La página de quien alquila no lleva vuelta atrás, y no está dibujado a dónde se va desde ella.

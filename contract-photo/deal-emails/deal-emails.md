@@ -32,7 +32,7 @@ Decidido por David el 19 de diciembre, en la pregunta 199: **los correos entran 
 | 3 | No puede llevarla | Quien organiza | Quien eligió dice que no puede, antes de aceptar el trato (pregunta 181) | `bc8d00ff-0fd3-8012-8009-1c95b8162b0e` |
 | 4 | Elección retirada | Quien respondió | Quien organiza retira su elección antes de que la acepte (pregunta 181) | `bc8d00ff-0fd3-8012-8009-1c970ad93e34` |
 | 5 | Trato cerrado | Las dos partes, un texto para cada una | Quien alquila acepta el trato. Lleva el resumen de lo acordado | Quien organiza: `bc8d00ff-0fd3-8012-8009-1c960d109958`. Quien alquila: `bc8d00ff-0fd3-8012-8009-1c98081e4776` |
-| 6 | Toca reconfirmar | Quien alquila | Quien organiza fija las horas definitivas | `bc8d00ff-0fd3-8012-8009-1c9860e8fe6e` |
+| 6 | Toca reconfirmar | Quien alquila | Quien organiza fija las horas definitivas, o las cambia antes de que quien alquila reconfirme (pregunta 204). Tras un cambio solo cambia la primera frase | `bc8d00ff-0fd3-8012-8009-1c9860e8fe6e`. Tras un cambio: `2bc230ce-e62d-805f-8009-20153a254219` |
 | 7 | Cambio de horario | Quien alquila | Quien organiza cambia una hora después de la reconfirmación. El trato vuelve a «Sin reconfirmar» y hay que reconfirmar la nueva hora (pregunta 186). También el día del concierto: no hay excepción (pregunta 197) | `bc8d00ff-0fd3-8012-8009-1c98b5ae8ea0` |
 | 8 | Trato cancelado | La otra parte, un texto para cada una | Una de las dos cancela el trato ya cerrado (pregunta 38) | Quien organiza, porque cancela quien alquila: `bc8d00ff-0fd3-8012-8009-1c96645c6193`. Quien alquila, porque cancela quien organiza: `bc8d00ff-0fd3-8012-8009-1c9909b06bc6` |
 | 9 | Trato con otra persona | Quien respondió y no fue elegido | Se cierra el trato con otra respuesta (pregunta 152) | `bc8d00ff-0fd3-8012-8009-1c975d9bd880` |
@@ -184,6 +184,25 @@ Si te van bien, reconfírmalo hasta el jueves 17 de diciembre:
 Si no te van bien, llama a Ana: 611 111 111. Si no lo reconfirmas a tiempo, el trato se cancela.
 ```
 
+Tras un cambio de los horarios antes de reconfirmar, le llega otra vez, con las horas y el plazo nuevos. Solo cambia la primera frase. Nodo `2bc230ce-e62d-805f-8009-20153a254219`.
+
+```
+De: bookliner
+Para: el correo de quien alquila
+Asunto: bookliner - Ana: Reconfirma hasta el viernes 18 · pantalla de bajo, La sala, sábado 19
+
+Ana ha cambiado las horas del sábado 19 de diciembre en La sala:
+Entrega: a las 16:30, antes de la prueba de sonido.
+Recogida: a las 0:30, al acabar.
+
+Si te van bien, reconfírmalo hasta el viernes 18 de diciembre:
+[enlace al trato]
+
+Si no te van bien, llama a Ana: 611 111 111. Si no lo reconfirmas a tiempo, el trato se cancela.
+```
+
+- **No dice qué hora cambió ni cuál había antes,** a diferencia del 7: es el mismo correo 6 con las horas y el plazo nuevos.
+
 ### 7 · Cambio de horario
 
 A quien alquila. Nodo `bc8d00ff-0fd3-8012-8009-1c98b5ae8ea0`.
@@ -273,7 +292,6 @@ Quien organiza ha cerrado el «se busca» sin elegir ninguna respuesta: ya no ne
 - No lleva imágenes, botones, tema ni saludo ni firma.
 - No hay correo de recordatorio ni de plazo vencido. Es una decisión abierta, con su fecha tope, en el #137.
 - No hay correo de resultado: no está dibujado.
-- No dice si llega algún correo a quien alquila cuando quien organiza cambia los horarios antes de que reconfirme: el correo 7 es solo para después de reconfirmar. Se decide en el #271.
 - No dice cómo se ven en un programa de correo concreto: no está dibujado.
 
 ## Registro de nodos
@@ -294,3 +312,9 @@ Doce tarjetas, todas del tablero `correo`, en la lámina «6 · Los correos del 
 | 8 | Trato cancelado, a quien alquila | `bc8d00ff-0fd3-8012-8009-1c9909b06bc6` |
 | 9 | Trato con otra persona | `bc8d00ff-0fd3-8012-8009-1c975d9bd880` |
 | 10 | Ya no se busca | `bc8d00ff-0fd3-8012-8009-1c97af8cf2bc` |
+
+La tarjeta del correo 6 tras un cambio es de otra página, «Sesión 8 · #271 · cambiar los horarios antes de reconfirmar», `15972f73-5460-8090-8009-201145709d76`, lámina «1 · Cambiar los horarios antes de reconfirmar». Es una copia de la del 6, con los textos cambiados.
+
+| Nº | Correo | Identificador del nodo |
+|---|---|---|
+| 6 | Toca reconfirmar, tras un cambio | `2bc230ce-e62d-805f-8009-20153a254219` |
