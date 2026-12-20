@@ -167,7 +167,7 @@ if (process.env.HAND_OVER) {
   const file = process.env.FIXTURES + '/ticket-' + process.env.HAND_OVER + '.json'
   fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), labels: ['agent-stuck'] }))
 }
-console.log(JSON.stringify({ type: 'result', session_id: '${SESSION_ID}', duration_ms: 1234, total_cost_usd: resumed ? 0.75 : 0.5 }))`
+console.log(JSON.stringify({ type: 'result', ...(process.env.BUDGET_REACHED && { subtype: 'error_max_budget_usd', is_error: true }), session_id: '${SESSION_ID}', duration_ms: 1234, total_cost_usd: resumed ? 0.75 : 0.5 }))`
 
 // The reviews of the PR when the cloud has left the external one, with this
 // report and signed below its mark as the cloud signs, or none.
@@ -206,11 +206,11 @@ function alive(pid: number | undefined): boolean {
 // test changes some.
 const CONFIG = JSON.parse(
   readFileSync(join(SCRIPTS, 'config.json'), 'utf8'),
-) as Record<string, number>
+) as Record<string, unknown>
 
 export function repository(
   variables: Record<string, string> = {},
-  settings: Record<string, number> = {},
+  settings: Record<string, unknown> = {},
 ): Repository {
   const root = workingCopy()
   const base = dirname(root)
