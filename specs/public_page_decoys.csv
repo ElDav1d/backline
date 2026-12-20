@@ -23,3 +23,4 @@ sign_in_code,link_digest,private,resumen-senuelo-del-enlace,"Un secreto: con él
 session,token_digest,private,resumen-senuelo-de-la-sesion,"Un secreto: con él se comprueba la sesión"
 session,email,private,sesion.senuelo@example.test,El correo de quien tiene la sesión abierta
 band_decision,declared_role,private,Baterista Señuelo del Cartel,"Lo que hace una persona en su banda: junto a su nombre la identifica"
+wanted,plan_b_played_with,private,Con el combo señuelo de Celedonia,"El plan B «Con qué se toca»: texto libre de quien organiza, que puede nombrar a una persona. La página pública no lleva el plan B"
