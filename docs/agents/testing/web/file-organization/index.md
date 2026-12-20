@@ -95,13 +95,13 @@ Cada página que existe hoy en `apps/web/app/`, con la carpeta de sus pruebas y 
 
 **Un `__tests__/` no importa nada de otro `__tests__/`,** tampoco del de la carpeta de arriba. Cada uno lleva sus propios `mocks.ts`, `handlers.ts` y `helpers.ts`, aunque repitan los de otra página. Así se borra la carpeta de una página sin romper las pruebas de otra: se acepta repetir a cambio de no depender.
 
-**La excepción es un dato grande que se repite mucho.** Cuando un mismo dato de la API pasa de unas 100 líneas y ya lo copian tres carpetas o más, sube a `apps/web/src/testing/mocks/`, fuera de `app/`, y cada carpeta lo importa de allí. Nunca se importa de la carpeta de otra página: al borrarla, se romperían las demás.
+**La excepción es un dato grande que se repite mucho.** Cuando un mismo dato de la API pasa de unas 100 líneas y ya lo copian tres carpetas o más, sube a `apps/web/src/testing/mocks/`, fuera de `app/`, y cada carpeta lo importa de allí. Nunca se importa de la carpeta de otra página: al borrarla, se romperían las demás. Lo que vive en `src/testing/` son datos y preparación: nunca importa de `src/features/`, porque una prueba de página podría pintar a través de ello una pantalla sin que el lint lo vea. El primer fichero de `src/testing/` que lo necesite añade antes esa regla al lint (PR #286).
 
 ## Las pruebas que no son de una página
 
 | Qué | Dónde |
 |---|---|
-| Lo que hace una `layout.tsx`, como la de `(session)` | En el `__tests__/` de la carpeta de esa `layout.tsx`: `app/(session)/__tests__/` |
+| Lo que hace una `layout.tsx`, como la de `(session)` | En el `__tests__/` de la carpeta de esa `layout.tsx`: `app/(session)/__tests__/`. Pinta `../layout`, que el lint deja pasar. La primera prueba de un layout añade a `apps/web/eslint.testing.test.ts` el caso que lo comprueba, porque hoy no lo cubre ninguno (PR #286) |
 | El dato que una página pública pide en el servidor | En el `__tests__/` de su página. Cómo se pinta, en [../patterns/render.md](../patterns/render.md) |
 | La prueba unitaria de un fichero del modelo, cuando le toca tenerla: [../model-unit-tests.md](../model-unit-tests.md) | A su lado: `model/deadline.test.ts` |
 | La historia de una vista | A su lado: `views/PieceList.stories.tsx` |
