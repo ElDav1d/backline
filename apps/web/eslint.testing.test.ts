@@ -365,3 +365,76 @@ it('lets a guard of the page tests be skipped only by a comment that says why', 
   ])
   expect(withWhy).toEqual([])
 })
+
+const ORGANIZATION = `${GUIDE}/file-organization/index.md`
+
+it.each([
+  [
+    'a screen, through the index of a journey',
+    "import { GigSheetScreen } from '@/features/gig-sheet'",
+  ],
+  [
+    'a view, by its path',
+    "import { PieceView } from '@/features/gig-sheet/views/PieceView'",
+  ],
+  ['a component of the UI package', "import { Button } from 'ui/button'"],
+  ['another page', "import OtherPage from '../../other/page'"],
+])(
+  'rejects a page test that imports %s, naming the guide',
+  async (_what, line) => {
+    const broken = await brokenBy(
+      TEST,
+      `${IMPORTS}\n${line}\nexport { Page }\n`,
+    )
+
+    const own = broken.filter(
+      ({ rule }) => rule === 'backline/page-renders-only-its-page',
+    )
+    expect(own).toHaveLength(1)
+    expect(own[0]?.message).toContain(ORGANIZATION)
+  },
+)
+
+it('lets a page test import its page and the shared code of the tests', async () => {
+  const broken = await brokenBy(TEST, pageTest(''))
+
+  expect(broken).toEqual([])
+})
+
+it('rejects a test that imports from the __tests__ of another page, naming the guide', async () => {
+  const broken = await brokenBy(
+    TEST,
+    "import { boardMock } from '../../tablon-2/__tests__/mocks'\nexport { boardMock }\n",
+  )
+
+  expect(broken.map(({ rule }) => rule)).toEqual(['backline/tests-stand-alone'])
+  expect(broken[0]?.message).toContain(ORGANIZATION)
+})
+
+it('rejects a test of a journey that imports from the __tests__ of another, by its alias', async () => {
+  const broken = await brokenBy(
+    'src/features/board/__tests__/Board.test.tsx',
+    "import { boardMock } from '@/features/other/__tests__/mocks'\nexport { boardMock }\n",
+  )
+
+  expect(broken.map(({ rule }) => rule)).toContain('backline/tests-stand-alone')
+})
+
+it('rejects a test that imports from the __tests__ of the folder above', async () => {
+  const broken = await brokenBy(
+    'app/tablon/[city]/__tests__/Board.test.tsx',
+    "import { mock } from '../../__tests__/mocks'\nexport { mock }\n",
+  )
+
+  expect(broken.map(({ rule }) => rule)).toEqual(['backline/tests-stand-alone'])
+  expect(broken[0]?.message).toContain(ORGANIZATION)
+})
+
+it('lets a test import the common code of src/testing and its own folder', async () => {
+  const broken = await brokenBy(
+    TEST,
+    "import { render } from '@/testing/render'\nimport { mock } from './mocks'\nexport { render, mock }\n",
+  )
+
+  expect(broken).toEqual([])
+})

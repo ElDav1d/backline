@@ -150,7 +150,14 @@ export default defineConfig(
       'backline/interaction-in-helpers': 'error',
       'backline/named-network-variants': 'error',
       'backline/helpers-do-not-chain': 'error',
+      'backline/tests-stand-alone': 'error',
     },
+  },
+  {
+    // A test of a page paints only the page of its folder.
+    files: ['app/**/__tests__/**/*.{ts,tsx}'],
+    plugins: { backline },
+    rules: { 'backline/page-renders-only-its-page': 'error' },
   },
   {
     // The rules of the web only look at TypeScript, and Next.js would compile
