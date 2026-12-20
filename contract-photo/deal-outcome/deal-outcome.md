@@ -57,6 +57,7 @@ La columna «Quién» dice quién lo ve.
 | `supplier-to-mark-tablet` | Alquila | Por marcar | | El de móvil, en tablet |
 | `supplier-to-mark-desktop` | Alquila | Por marcar | | El de móvil, en escritorio |
 
+- **Si la página no carga, es el estado `failed` u `organizer-failed` de `contract-photo/deal/deal.md`:** es la misma página y se carga igual. No se dibuja otra vez.
 - **La promesa es de la pregunta 192:** la otra parte no lo ve, ni nadie de fuera. David aprobó esa frase el 18 de diciembre. Los motivos siguen la misma promesa (pregunta 193).
 - **Los motivos** de cada parte, de la pregunta 193:
 
