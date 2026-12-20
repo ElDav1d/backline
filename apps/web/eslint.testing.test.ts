@@ -379,6 +379,10 @@ it.each([
   ],
   ['a component of the UI package', "import { Button } from 'ui/button'"],
   ['another page', "import OtherPage from '../../other/page'"],
+  [
+    'a component of the shared code',
+    "import { BrowserOnly } from '@/shared/data-cache/BrowserOnly'",
+  ],
 ])(
   'rejects a page test that imports %s, naming the guide',
   async (_what, line) => {

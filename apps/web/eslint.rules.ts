@@ -1,7 +1,7 @@
 // The lint rules of the web's architecture and of the glossary's vocabulary.
 // Each message names the guide that explains the rule.
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import type { Rule } from 'eslint'
 
@@ -894,6 +894,13 @@ const pageRendersOnlyItsPage: Rule.RuleModule = {
       if (!('path' in target)) return
       if (/^src\/features\//.test(target.path)) {
         message(`\`${source}\`, tampoco por el índice de un recorrido`)
+        return
+      }
+      if (
+        target.path.startsWith('src/shared/') &&
+        existsSync(join(ROOT, `${target.path}.tsx`))
+      ) {
+        message(`el componente \`${source}\``)
         return
       }
       if (!target.path.startsWith('app/')) return
