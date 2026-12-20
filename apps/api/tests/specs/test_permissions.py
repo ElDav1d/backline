@@ -24,8 +24,8 @@ depend on the state, and the runner asks it once with each member of `State`.
 
 Who is who
 
-Every who is relative to the thing the action is on: a gig sheet, or a wanted,
-a reply or a deal of that gig sheet.
+Every who is relative to the thing the action is on: a gig sheet, or a piece,
+a wanted, a reply or a deal of that gig sheet.
 
     organizer   Identified. The one who created the gig sheet.
     sheet_link  Asks through the link of the gig sheet. Not identified, or
@@ -49,6 +49,14 @@ Of a wanted, for the actions on it and on its replies:
     chosen            A reply is chosen and its deal is not closed.
     expired           Its deadline has passed without a closed deal.
     closed            Closed by its organizer, or by a closed deal.
+
+Of a piece, for `set_who_provides` and `publish_wanted`:
+
+    no_wanted         It has no wanted.
+
+Otherwise it is the state of its wanted: of the latest, if it has had several.
+A piece never has two wanted that admit replies at once.
+`no_wanted` is of a piece only: no wanted and no deal is ever in it.
 
 Of a deal:
 

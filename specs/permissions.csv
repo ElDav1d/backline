@@ -14,8 +14,18 @@ sheet_link,edit_piece,any,yes,"Cada banda describe su equipo sin identificarse. 
 replier,edit_piece,any,no,"Su pieza la describe en su respuesta, no en la hoja"
 supplier,edit_piece,any,no,"Su pieza está descrita en el trato, y la hoja es del cartel"
 anyone,edit_piece,any,no,Sin el enlace no es nadie para la hoja
-organizer,set_who_provides,any,yes,"Es del cartel, y lo que pone la sala lo apunta él"
-sheet_link,set_who_provides,any,yes,"«Unos bultos por otros» se acuerda entre las bandas, sin pasar por una sola persona"
+organizer,set_who_provides,no_wanted,yes,"Es del cartel, y lo que pone la sala lo apunta él"
+organizer,set_who_provides,open,yes,"Cubrir la pieza cierra su «se busca», y cerrarlo es cosa suya. Antes se le pide confirmar"
+organizer,set_who_provides,replied,yes,"Cubrirla cierra el «se busca», y quienes respondieron reciben el mismo correo que al cerrarlo sin elegir"
+organizer,set_who_provides,chosen,yes,"Como al cerrarlo: mientras el trato no esté cerrado puede echarse atrás. La elección queda retirada, y quienes respondieron reciben el mismo correo"
+organizer,set_who_provides,expired,yes,"Vencido ya no hay nada que cerrar. Es del cartel, y puede cambiar lo que fijó como plan B"
+organizer,set_who_provides,closed,yes,"Cerrado ya no hay nada que cerrar. Es del cartel, como en una pieza sin «se busca». Si lo cerró un trato, el trato no cambia: se revisa antes de abrir el producto a desconocidos (#137)"
+sheet_link,set_who_provides,no_wanted,yes,"«Unos bultos por otros» se acuerda entre las bandas, sin pasar por una sola persona"
+sheet_link,set_who_provides,open,no,"Cubrir la pieza cerraría su «se busca», y retirar una petición pública del cartel exige identidad"
+sheet_link,set_who_provides,replied,no,"Cubrirla cerraría el «se busca» y avisaría a quienes respondieron: eso lo decide quien organiza"
+sheet_link,set_who_provides,chosen,no,"Cubrirla retiraría una elección del cartel, y deshacerla exige la misma identidad que hacerla"
+sheet_link,set_who_provides,expired,yes,"Vencido no queda nada que cerrar ni nadie a quien avisar: las bandas vuelven a acordarlo entre ellas"
+sheet_link,set_who_provides,closed,yes,"Cerrado sin elegir, la pieza queda «Sin cubrir» y las bandas la acuerdan entre ellas. Si lo cerró un trato tampoco se le impide, y el trato no cambia: se revisa antes de abrir el producto a desconocidos (#137)"
 replier,set_who_provides,any,no,Quién pone cada pieza lo decide el cartel
 supplier,set_who_provides,any,no,Quién pone cada pieza lo decide el cartel. Lo que él lleva consta en su trato
 anyone,set_who_provides,any,no,Sin el enlace no es nadie para la hoja
@@ -29,7 +39,12 @@ sheet_link,copy_gig_sheet,any,no,"Una hoja nueva tiene detrás a alguien identif
 replier,copy_gig_sheet,any,no,Responder a un «se busca» no da nada sobre la hoja
 supplier,copy_gig_sheet,any,no,Ser parte de un trato no da nada sobre la hoja
 anyone,copy_gig_sheet,any,no,Sin el enlace no es nadie para la hoja
-organizer,publish_wanted,any,yes,"Publicar es comprometerse, y se compromete quien se ha identificado (ADR 0001)"
+organizer,publish_wanted,no_wanted,yes,"Publicar es comprometerse, y se compromete quien se ha identificado (ADR 0001)"
+organizer,publish_wanted,open,no,Una pieza no tiene dos «se busca» vivos a la vez: lo que ya se pide no se vuelve a pedir
+organizer,publish_wanted,replied,no,"Ya hay uno con respuestas. Para pedir otra cosa, antes lo cierra"
+organizer,publish_wanted,chosen,no,"Ya hay uno con una respuesta elegida. Para pedir otra cosa, antes lo cierra"
+organizer,publish_wanted,expired,yes,"El vencido ya no admite respuestas. Si queda margen, publica otro"
+organizer,publish_wanted,closed,yes,"El cerrado ya no admite respuestas. Si la pieza vuelve a estar sin cubrir y queda margen, publica otro"
 sheet_link,publish_wanted,any,no,Pedir en público en nombre del cartel exige identidad
 replier,publish_wanted,any,no,Quien alquila no pide: el «se busca» lo publica el cartel
 supplier,publish_wanted,any,no,Quien alquila no pide: el «se busca» lo publica el cartel
