@@ -24,9 +24,9 @@ async function brokenBy(path: string, code: string): Promise<Broken[]> {
   }))
 }
 
-const TEST = 'src/features/board/__tests__/Board.test.tsx'
-const HELPERS = 'src/features/board/__tests__/helpers.ts'
-const SETUP = 'src/features/board/__tests__/setupTests.ts'
+const TEST = 'app/tablon/[city]/__tests__/Board.test.tsx'
+const HELPERS = 'app/tablon/[city]/__tests__/helpers.ts'
+const SETUP = 'app/tablon/[city]/__tests__/setupTests.ts'
 const GUIDE = 'docs/agents/testing/web'
 
 const IMPORTS = [
@@ -34,10 +34,10 @@ const IMPORTS = [
   "import { http, HttpResponse } from 'msw'",
   "import { expect, it, vi } from 'vitest'",
   "import { render, screen, waitFor, within } from '@/testing/render'",
-  "import { BoardScreen } from '../BoardScreen'",
+  "import Page from '../page'",
   "import { clickPublish } from './helpers'",
   "import { boardEmptyMock } from './mocks'",
-  'export { server, http, HttpResponse, expect, it, vi, render, screen, waitFor, within, BoardScreen, clickPublish, boardEmptyMock }',
+  'export { server, http, HttpResponse, expect, it, vi, render, screen, waitFor, within, Page, clickPublish, boardEmptyMock }',
 ].join('\n')
 
 const HELPER_IMPORTS = [
@@ -45,9 +45,9 @@ const HELPER_IMPORTS = [
   "import { screen } from '@/testing/render'",
 ].join('\n')
 
-// A screen test that keeps every rule, and the code of the test.
-const screenTest = (body: string) =>
-  `${IMPORTS}\n\nit('shows the wanted posts of the city when the board opens', async () => {\n  render(<BoardScreen />)\n${body}\n})\n`
+// A page test that keeps every rule, and the code of the test.
+const pageTest = (body: string) =>
+  `${IMPORTS}\n\nit('shows the wanted posts of the city when the board opens', async () => {\n  render(<Page />)\n${body}\n})\n`
 
 // A helper that keeps every rule, and the code of the helper.
 const helper = (body: string) =>
@@ -72,21 +72,21 @@ const GUARDS: Guard[] = [
   {
     rejects: 'a describe()',
     path: TEST,
-    rejected: `${IMPORTS}\ndescribe('filtering', () => {\n  it('shows the posts', () => {\n    render(<BoardScreen />)\n  })\n})\ndescribe.each([1])('paging %i', () => {\n  it('shows the posts', () => {\n    render(<BoardScreen />)\n  })\n})\n`,
+    rejected: `${IMPORTS}\ndescribe('filtering', () => {\n  it('shows the posts', () => {\n    render(<Page />)\n  })\n})\ndescribe.each([1])('paging %i', () => {\n  it('shows the posts', () => {\n    render(<Page />)\n  })\n})\n`,
     rules: ['backline/flat-tests', 'backline/flat-tests'],
     page: `${GUIDE}/style-rules/structure.md`,
-    passes: screenTest(''),
+    passes: pageTest(''),
   },
   {
     rejects:
       'a findByText as a loose wait, and a text query passed to within()',
     path: TEST,
-    rejected: screenTest(
+    rejected: pageTest(
       "  await screen.findByText('Se busca en Bilbao')\n  const board = screen.getByText('Se busca en Bilbao')\n  const bassHead = within(board).getByText('Cabezal de bajo')\n  expect(bassHead).toBeInTheDocument()",
     ),
     rules: ['backline/text-does-not-locate', 'backline/text-does-not-locate'],
     page: `${GUIDE}/style-rules/queries.md`,
-    passes: screenTest(
+    passes: pageTest(
       "  const board = await screen.findByRole('list', { name: /se busca en bilbao/i })\n  const bassHead = within(board).getByText('Cabezal de bajo')\n  expect(bassHead).toBeInTheDocument()",
     ),
   },
@@ -103,19 +103,19 @@ const GUARDS: Guard[] = [
   {
     rejects: 'a text query followed by closest()',
     path: TEST,
-    rejected: screenTest(
+    rejected: pageTest(
       "  const board = screen.getByText('Se busca en Bilbao').closest('section')\n  expect(board).toBeInTheDocument()",
     ),
     rules: ['no-restricted-properties'],
     page: `${GUIDE}/style-rules/queries.md`,
-    passes: screenTest(
+    passes: pageTest(
       "  const board = screen.getByRole('list', { name: /se busca en bilbao/i })\n  expect(board).toBeInTheDocument()",
     ),
   },
   {
     rejects: 'toHaveClass, toHaveStyle, toMatchSnapshot and a data-state',
     path: TEST,
-    rejected: screenTest(
+    rejected: pageTest(
       "  const tab = screen.getByRole('tab', { name: /bilbao/i })\n  expect(tab).toHaveClass('active')\n  expect(tab).toHaveStyle('color: red')\n  expect(tab).toHaveAttribute('data-state', 'active')\n  expect(tab).toMatchSnapshot()",
     ),
     rules: [
@@ -125,7 +125,7 @@ const GUARDS: Guard[] = [
       'backline/perceived-state',
     ],
     page: `${GUIDE}/style-rules/assertion-syntax.md`,
-    passes: screenTest(
+    passes: pageTest(
       "  const tab = screen.getByRole('tab', { name: /bilbao/i })\n  expect(tab).toHaveAttribute('aria-selected', 'true')",
     ),
   },
@@ -133,7 +133,7 @@ const GUARDS: Guard[] = [
     rejects:
       'a setTimeout, and a waitFor without await, without expect, nested or with an action inside',
     path: TEST,
-    rejected: screenTest(
+    rejected: pageTest(
       [
         '  await new Promise((resolve) => setTimeout(resolve, 500))',
         '  void waitFor(() => {',
@@ -164,7 +164,7 @@ const GUARDS: Guard[] = [
       'backline/waits',
     ],
     page: `${GUIDE}/style-rules/async-waitfor.md`,
-    passes: screenTest(
+    passes: pageTest(
       [
         '  await clickPublish()',
         '  await waitFor(() => {',
@@ -177,12 +177,12 @@ const GUARDS: Guard[] = [
   {
     rejects: 'a spy on fetch',
     path: TEST,
-    rejected: screenTest(
+    rejected: pageTest(
       "  vi.spyOn(globalThis, 'fetch')\n  vi.stubGlobal('fetch', vi.fn())",
     ),
     rules: ['backline/network-with-msw', 'backline/network-with-msw'],
     page: `${GUIDE}/style-rules/mock-restore.md`,
-    passes: screenTest("  vi.spyOn(console, 'error')"),
+    passes: pageTest("  vi.spyOn(console, 'error')"),
   },
   {
     rejects: 'a vi.mock() of a module that is not on the list of the framework',
@@ -198,7 +198,7 @@ const GUARDS: Guard[] = [
     rejects: 'an import of the texts file',
     path: TEST,
     rejected:
-      "import { texts } from '@/shared/texts/es'\nimport { texts as spanish } from '../../../shared/texts/es'\nexport { texts, spanish }\n",
+      "import { texts } from '@/shared/texts/es'\nimport { texts as spanish } from '../../../../src/shared/texts/es'\nexport { texts, spanish }\n",
     rules: ['backline/written-values', 'backline/written-values'],
     page: `${GUIDE}/style-rules/hardcoded-values.md`,
     passes:
@@ -207,15 +207,15 @@ const GUARDS: Guard[] = [
   {
     rejects: 'a screen.debug()',
     path: TEST,
-    rejected: screenTest('  screen.debug()'),
+    rejected: pageTest('  screen.debug()'),
     rules: ['backline/no-debug'],
     page: `${GUIDE}/style-rules/queries.md`,
-    passes: screenTest(''),
+    passes: pageTest(''),
   },
   {
     rejects: 'a query passed directly to expect(), to within() or to an action',
     path: TEST,
-    rejected: screenTest(
+    rejected: pageTest(
       [
         "  expect(screen.getByRole('radio', { name: /nos vale/i })).toBeChecked()",
         "  expect(await screen.findByRole('alert')).toBeInTheDocument()",
@@ -229,7 +229,7 @@ const GUARDS: Guard[] = [
       'backline/named-elements',
     ],
     page: `${GUIDE}/style-rules/queries.md`,
-    passes: screenTest(
+    passes: pageTest(
       [
         "  const acceptsShared = screen.getByRole('radio', { name: /nos vale/i })",
         '  expect(acceptsShared).toBeChecked()',
@@ -252,12 +252,12 @@ const GUARDS: Guard[] = [
   {
     rejects: 'userEvent in a test file',
     path: TEST,
-    rejected: `import userEvent from '@testing-library/user-event'\n${screenTest(
+    rejected: `import userEvent from '@testing-library/user-event'\n${pageTest(
       "  const user = userEvent.setup()\n  const publishButton = screen.getByRole('button', { name: /publicar/i })\n  await user.click(publishButton)",
     )}`,
     rules: ['backline/interaction-in-helpers'],
     page: `${GUIDE}/patterns/interaction-helpers.md`,
-    passes: screenTest('  await clickPublish()'),
+    passes: pageTest('  await clickPublish()'),
   },
   {
     rejects: 'a userEvent.click() without userEvent.setup()',
@@ -270,12 +270,12 @@ const GUARDS: Guard[] = [
   {
     rejects: 'a server.use() inside an it()',
     path: TEST,
-    rejected: screenTest(
+    rejected: pageTest(
       "  server.use(http.get('/api/boards/:city', () => HttpResponse.json(boardEmptyMock)))",
     ),
     rules: ['backline/named-network-variants'],
     page: `${GUIDE}/patterns/api-mocks.md`,
-    passes: `${IMPORTS}\n\nfunction withEmptyBoard() {\n  server.use(http.get('/api/boards/:city', () => HttpResponse.json(boardEmptyMock)))\n}\n\nit('shows a notice when the city has no posts', () => {\n  withEmptyBoard()\n  render(<BoardScreen />)\n})\n`,
+    passes: `${IMPORTS}\n\nfunction withEmptyBoard() {\n  server.use(http.get('/api/boards/:city', () => HttpResponse.json(boardEmptyMock)))\n}\n\nit('shows a notice when the city has no posts', () => {\n  withEmptyBoard()\n  render(<Page />)\n})\n`,
   },
   {
     rejects: 'a call to a helper from helpers.ts',
@@ -288,7 +288,7 @@ const GUARDS: Guard[] = [
 ]
 
 it.each(GUARDS)(
-  'rejects $rejects in a screen test, naming the page of the guide',
+  'rejects $rejects in a page test, naming the page of the guide',
   async ({ path, rejected, rules, page }) => {
     const broken = await brokenBy(path, rejected)
 
@@ -306,32 +306,32 @@ it.each(GUARDS)(
   },
 )
 
-// The same file, in the folder of a page, where its tests live.
-function inAPage(path: string, code: string) {
+// The same file, in the folder of a journey, where the tests lived before.
+function inAJourney(path: string, code: string) {
   return {
-    path: path.replace('src/features/board/', 'app/tablon/[city]/'),
-    // From there, the shared code is one folder further up.
-    code: code.replaceAll("'../../../shared/", "'../../../../src/shared/"),
+    path: path.replace('app/tablon/[city]/', 'src/features/board/'),
+    // From there, the shared code is one folder closer.
+    code: code.replaceAll("'../../../../src/shared/", "'../../../shared/"),
   }
 }
 
 it.each(GUARDS)(
-  'rejects $rejects in the tests of a page too',
+  'rejects $rejects in the folder of a journey too',
   async ({ path, rejected, rules }) => {
-    const page = inAPage(path, rejected)
+    const journey = inAJourney(path, rejected)
 
-    const broken = await brokenBy(page.path, page.code)
+    const broken = await brokenBy(journey.path, journey.code)
 
     expect(broken.map(({ rule }) => rule)).toEqual(rules)
   },
 )
 
 it.each(GUARDS)(
-  'lets through, in the tests of a page, what keeps the rule behind $rejects',
+  'lets through, in the folder of a journey, what keeps the rule behind $rejects',
   async ({ path, passes }) => {
-    const page = inAPage(path, passes)
+    const journey = inAJourney(path, passes)
 
-    const broken = await brokenBy(page.path, page.code)
+    const broken = await brokenBy(journey.path, journey.code)
 
     expect(broken).toEqual([])
   },
@@ -346,8 +346,8 @@ it('lets the tests of a public page replace the cache of the server', async () =
   expect(broken).toEqual([])
 })
 
-it('lets a guard of the screen tests be skipped only by a comment that says why', async () => {
-  const code = (comment: string) => screenTest(`  ${comment}\n  screen.debug()`)
+it('lets a guard of the page tests be skipped only by a comment that says why', async () => {
+  const code = (comment: string) => pageTest(`  ${comment}\n  screen.debug()`)
 
   const withoutWhy = await brokenBy(
     TEST,

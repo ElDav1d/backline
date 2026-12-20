@@ -725,7 +725,7 @@ const writtenValues = guard(WRITTEN, (report, context) =>
     if ('path' in target && target.path.startsWith('src/shared/texts/'))
       report(
         node,
-        'Una prueba de pantalla no lee el fichero de textos: el texto esperado se escribe a mano.',
+        'Una prueba de página no lee el fichero de textos: el texto esperado se escribe a mano.',
       )
   }),
 )
