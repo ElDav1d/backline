@@ -21,7 +21,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Parte | Qué es |
 |---|---|
 | La barra de arriba | `PageBar`, `top`. El título es el nombre de la pieza. Quien organiza lleva `back`, con la vuelta a la hoja y el nombre de la sala. Quien alquila lleva `no-back` |
-| El aviso | `Notice` de tipo `error`. Solo en `to-reconfirm-failed`. Va lo primero |
+| El aviso | `Notice` de tipo `error`. Solo en `to-reconfirm-failed`, `failed` y `organizer-failed`. Va lo primero |
 | La etiqueta | `StatusLabel`: una de las cuatro palabras del trato |
 | Lo que toca | Una frase en `strong` y, debajo, un párrafo `body` con el trato en sus términos |
 | Las horas | Dos `Datum` de tipo `plain`, cuando ya hay horarios y el día no ha llegado a «Reconfirmado» |
@@ -58,6 +58,7 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 | `not-reconfirmed` | Alquila | Cancelado por no reconfirmar | Pasó el plazo sin reconfirmar | Etiqueta «Cancelado». La frase dice que no reconfirmó y que ya no hace falta llevar la pieza. No nombra el plan B (pregunta 188). Sin acciones |
 | `cancelled` | Alquila | Cancelado por quien organiza | Quien organiza canceló | Etiqueta «Cancelado». Dice quién canceló y cuándo, y que ya no hace falta llevar la pieza. Sin acciones |
 | `supplier-done` | Alquila | Cancelado por quien alquila | Acaba de cancelar, en `contract-photo/deal-cancel/deal-cancel.md` | Como `cancelled`: dice que cancelaste tú, cuándo y que la otra parte ya lo sabe |
+| `failed` | Alquila | No se ha podido cargar | La página no llega | El aviso de error y «Volver a intentarlo». Sin etiqueta, sin el trato y sin barra de abajo. Como la hoja y el «se busca» |
 | `organizer-closed` | Organiza | Cerrado | Se cerró el trato y no hay horarios | Etiqueta «Cerrado». La frase pide fijar los horarios. Quién alquila, con su teléfono. «Fijar los horarios», principal, en la barra |
 | `organizer-to-reconfirm` | Organiza | Sin reconfirmar | Fijó los horarios | Las horas, y que quien alquila puede reconfirmar hasta el día del plazo y que, si no, entra el plan B. La barra lleva «Cambiar los horarios», secundario: no hay acción principal, espera |
 | `organizer-to-reconfirm-again` | Organiza | Sin reconfirmar, tras un cambio de hora | Cambió una hora después de reconfirmar (pregunta 186) | La frase dice que quien alquila todavía no ha reconfirmado la nueva y que, si no contesta, lo llame. Sin plazo |
@@ -65,6 +66,7 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 | `organizer-not-reconfirmed` | Organiza | Cancelado por no reconfirmar | Pasó el plazo sin reconfirmar | Etiqueta «Cancelado». Entra el plan B, con qué se toca, y se avisa a las bandas. «Publicar otro «se busca»» en la barra |
 | `organizer-cancelled` | Organiza | Cancelado por quien alquila | Quien alquila canceló | Como `organizer-not-reconfirmed`, con la frase de quién canceló y cuándo |
 | `organizer-done` | Organiza | Cancelado por quien organiza | Acaba de cancelar | Como `organizer-cancelled`: dice que cancelaste tú, cuándo y que la otra parte ya lo sabe |
+| `organizer-failed` | Organiza | No se ha podido cargar | La página no llega | Como `failed`, con la vuelta a la sala |
 | `to-reconfirm-tablet` | Alquila | Sin reconfirmar | | El de móvil, en tablet |
 | `reconfirmed-tablet` | Alquila | Reconfirmado | | El de móvil, en tablet |
 | `organizer-closed-tablet` | Organiza | Cerrado | | El de móvil, en tablet |
@@ -73,6 +75,10 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 | `reconfirmed-desktop` | Alquila | Reconfirmado | | El de móvil, en escritorio |
 | `organizer-closed-desktop` | Organiza | Cerrado | | El de móvil, en escritorio. «Fijar los horarios» y «Cancelar el trato» van juntos al final, la principal primero |
 | `organizer-to-reconfirm-desktop` | Organiza | Sin reconfirmar | | El de móvil, en escritorio. «Cambiar los horarios» y «Cancelar el trato» van juntos al final, los dos secundarios |
+| `failed-tablet` | Alquila | No se ha podido cargar | | El de móvil, en tablet |
+| `organizer-failed-tablet` | Organiza | No se ha podido cargar | | El de móvil, en tablet |
+| `failed-desktop` | Alquila | No se ha podido cargar | | El de móvil, en escritorio. «Volver a intentarlo» va bajo el aviso, a la izquierda |
+| `organizer-failed-desktop` | Organiza | No se ha podido cargar | | El de móvil, en escritorio. «Volver a intentarlo» va bajo el aviso, a la izquierda |
 
 - **Los tres «Cancelado» de cada parte son el mismo estado con tres causas:** el otro canceló, no se reconfirmó, o cancelaste tú. El dibujo cambia solo la frase. Se registran los tres, porque cada uno dice una cosa distinta.
 - **Un «Cancelado» no se puede deshacer.** No lleva acciones, salvo, para quien organiza, «Publicar otro «se busca»», si queda margen. Entra el plan B.
@@ -81,6 +87,7 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 - **Lo que lee quien alquila no nombra el plan B:** dice la fecha límite y que, si no reconfirma, el trato se cancela. El plan B solo aparece para quien organiza. Decidido por David el 18 de diciembre, en la pregunta 188.
 - **Quien organiza no tiene acción principal** una vez fijados los horarios: «Cambiar los horarios» es un botón secundario en la barra (pregunta 189).
 - **Desde el día siguiente al concierto,** la misma página pasa a `contract-photo/deal-outcome/deal-outcome.md`.
+- **«No se ha podido cargar» es el de toda la página, el de cualquier etapa:** también vale desde el día siguiente al concierto, en `contract-photo/deal-outcome/deal-outcome.md`, porque es la misma página y se carga igual. No es el aviso «Sin conexión», con la hora de la última actualización: ese es del #60.
 
 ## Los tres anchos
 
@@ -94,7 +101,7 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 - **La columna no cambia de orden ni de estructura** de un ancho a otro.
 - **Una excepción en escritorio, la de la pregunta 167:** en `to-reconfirm`, «Reconfirmar» va justo bajo la frase que lo pide, y «Cancelar el trato» queda al final. David dijo que es una heurística, no una regla: se hace porque mejora la experiencia y sale barata.
 - **En móvil y en tablet no lleva la cabecera con la marca:** es una pantalla con tarea en curso. En escritorio sí. Ver `contract-photo/page-header/page-header.md`.
-- **Los anchos de tablet y escritorio están dibujados en cuatro estados:** `to-reconfirm`, `reconfirmed`, `organizer-closed` y `organizer-to-reconfirm`. Los demás se construyen igual.
+- **Los anchos de tablet y escritorio están dibujados en seis estados:** `to-reconfirm`, `reconfirmed`, `organizer-closed`, `organizer-to-reconfirm`, `failed` y `organizer-failed`. Los demás se construyen igual.
 
 ## Con teclado y con lector de pantalla
 
@@ -129,9 +136,10 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 | Cancelado por no reconfirmar, organiza | «Juan no reconfirmó hasta el jueves 17 de diciembre y el trato se canceló. Entra el plan B: tocar con la pantalla que hay en la sala.» y «La hoja y las listas de carga ya lo dicen. Avisa a las bandas del cartel. Si te da tiempo, puedes buscar otra pantalla.» |
 | Cancelado por la otra parte | «Ana canceló el trato el martes 15 de diciembre: ya no hace falta que lleves tu pantalla de bajo.» y, para quien organiza, «Juan canceló el trato el martes 15 de diciembre. Entra el plan B: tocar con la pantalla que hay en la sala.» con la misma segunda frase |
 | Cancelado por quien lo mira | «Cancelaste el trato el martes 15 de diciembre y Ana ya lo sabe: no hace falta que lleves tu pantalla de bajo.» y, para quien organiza, «Cancelaste el trato el martes 15 de diciembre y Juan ya lo sabe. Entra el plan B: tocar con la pantalla que hay en la sala.» |
-| Acciones | «Reconfirmar», «Fijar los horarios», «Cambiar los horarios», «Cancelar el trato», «Publicar otro «se busca»» |
+| Acciones | «Reconfirmar», «Fijar los horarios», «Cambiar los horarios», «Cancelar el trato», «Publicar otro «se busca»», «Volver a intentarlo» |
 | Mientras espera | «Reconfirmando…» |
 | Aviso si no se reconfirma | «No se ha podido reconfirmar. Vuelve a intentarlo.» |
+| Aviso si no carga | «No se ha podido cargar el trato. Comprueba la conexión y vuelve a intentarlo.» |
 
 - **Los nombres de personas, bandas y salas, el teléfono, la dirección, los precios y las fechas de las capturas son de muestra.**
 
@@ -150,7 +158,6 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 - La página de quien alquila no lleva vuelta atrás, y no está dibujado a dónde se va desde ella.
 - No cambia de estructura en escritorio: no hay segunda columna.
 - No lleva animación.
-- No dibuja «No se ha podido cargar» de la página: se decide en el #273. Solo está el fallo de reconfirmar.
 - **Los textos con «la pantalla» y «otra pantalla» siguen la pieza de muestra:** el artículo concuerda con «pantalla». Cómo se escriben con otra pieza, «Bombo» o «Ampli», se decide en el #274.
 - No tiene más estados que los de esta ficha. Si hace falta otro, falta en la foto y se dice en el ticket.
 
@@ -192,3 +199,15 @@ Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-800
 - **Los seis «Cancelado» de móvil, tres por parte,** son distintos: cambia la frase, según quién canceló o si no se reconfirmó. Ninguno repite a otro, y se registran todos. Los de la lámina 9 (`supplier-done` y `organizer-done`) se comparan con `cancelled` y `organizer-cancelled`, de la lámina 5: la estructura es la misma y la frase dice que cancelaste tú, no la otra parte.
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.
+
+
+Los seis de «No se ha podido cargar» son de otra página, «Sesión 7 · #273 · el trato que no carga», `15972f73-5460-8090-8009-1f1e888fbe4c`, lámina «1 · El trato que no se pudo cargar». Están hechos con copias de los componentes del fichero, con la misma receta que los demás.
+
+| Estado | Ancho | Nombre del tablero | Identificador del nodo | De día | De noche |
+|---|---|---|---|---|---|
+| `failed` | Móvil, 390 px | `deal / failed` | `15972f73-5460-8090-8009-1f1e97808940` | ![](captures/failed.light.png) | ![](captures/failed.dark.png) |
+| `failed-tablet` | Tablet, 768 px | `deal / failed / tablet` | `15972f73-5460-8090-8009-1f1e9f50bfad` | ![](captures/failed-tablet.light.png) | ![](captures/failed-tablet.dark.png) |
+| `failed-desktop` | Escritorio, 1280 px | `deal / failed / desktop` | `15972f73-5460-8090-8009-1f1ea59d702a` | ![](captures/failed-desktop.light.png) | ![](captures/failed-desktop.dark.png) |
+| `organizer-failed` | Móvil, 390 px | `deal / organizer-failed` | `15972f73-5460-8090-8009-1f1eacf0c39a` | ![](captures/organizer-failed.light.png) | ![](captures/organizer-failed.dark.png) |
+| `organizer-failed-tablet` | Tablet, 768 px | `deal / organizer-failed / tablet` | `15972f73-5460-8090-8009-1f1eb3a48ead` | ![](captures/organizer-failed-tablet.light.png) | ![](captures/organizer-failed-tablet.dark.png) |
+| `organizer-failed-desktop` | Escritorio, 1280 px | `deal / organizer-failed / desktop` | `15972f73-5460-8090-8009-1f1eba204c67` | ![](captures/organizer-failed-desktop.light.png) | ![](captures/organizer-failed-desktop.dark.png) |
