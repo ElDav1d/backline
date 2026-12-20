@@ -1,7 +1,7 @@
 // The lint rules of the web's architecture and of the glossary's vocabulary.
 // Each message names the guide that explains the rule.
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import type { Rule } from 'eslint'
 
@@ -861,6 +861,76 @@ const classNameIsStyles: Rule.RuleModule = {
   },
 }
 
+const ORGANIZATION = `${GUIDE}/file-organization/index.md`
+
+// The `__tests__/` folder a path is in, as a path, or null.
+function testsFolderOf(path: string): string | null {
+  const at = path.lastIndexOf('/__tests__/')
+  if (at === -1) return path.startsWith('__tests__/') ? '__tests__' : null
+  return path.slice(0, at + '/__tests__'.length)
+}
+
+// What a test of `app/` may import besides its own folder and the shared
+// code: the page of its folder, or the layout it tests.
+const OWN_PAGE = /^(.+)\/(page|layout)(\.[cm]?[jt]sx?)?$/
+
+const pageRendersOnlyItsPage: Rule.RuleModule = {
+  meta: { type: 'problem', schema: [] },
+  create(context) {
+    const file = context.filename
+    const folder = testsFolderOf(fromRoot(file))
+    return onImport((node, source) => {
+      const target = targetOf(file, source)
+      const message = (what: string) => {
+        context.report({
+          node,
+          message: `La prueba de una página pinta solo la página de su carpeta, \`../page\`: no importa ${what}. ${ORGANIZATION}, «Cada prueba pinta la página de su carpeta».`,
+        })
+      }
+      if (isPackage(target, /^ui(\/.*)?$/)) {
+        message(`el componente \`${source}\``)
+        return
+      }
+      if (!('path' in target)) return
+      if (/^src\/features\//.test(target.path)) {
+        message(`\`${source}\`, tampoco por el índice de un recorrido`)
+        return
+      }
+      if (
+        target.path.startsWith('src/shared/') &&
+        existsSync(join(ROOT, `${target.path}.tsx`))
+      ) {
+        message(`el componente \`${source}\``)
+        return
+      }
+      if (!target.path.startsWith('app/')) return
+      const outside = testsFolderOf(target.path) === null
+      const own =
+        OWN_PAGE.exec(target.path)?.[1] === folder?.replace(/\/__tests__$/, '')
+      if (outside && !own)
+        message(`\`${source}\`, que no es la página de su carpeta`)
+    })
+  },
+}
+
+const testsStandAlone: Rule.RuleModule = {
+  meta: { type: 'problem', schema: [] },
+  create(context) {
+    const file = context.filename
+    const folder = testsFolderOf(fromRoot(file))
+    return onImport((node, source) => {
+      const target = targetOf(file, source)
+      if (!('path' in target) || folder === null) return
+      const other = testsFolderOf(target.path)
+      if (other !== null && other !== folder)
+        context.report({
+          node,
+          message: `Cada carpeta de pruebas se basta sola: no importa \`${source}\`, que es de otro \`__tests__/\`. Lo común va a \`src/testing/\`. ${ORGANIZATION}, «Cada carpeta de pruebas se basta sola».`,
+        })
+    })
+  },
+}
+
 export const backline = {
   rules: {
     layers,
@@ -878,6 +948,8 @@ export const backline = {
     'interaction-in-helpers': interactionInHelpers,
     'named-network-variants': namedNetworkVariants,
     'helpers-do-not-chain': helpersDoNotChain,
+    'page-renders-only-its-page': pageRendersOnlyItsPage,
+    'tests-stand-alone': testsStandAlone,
     'no-class-libraries': noClassLibraries,
     'class-name-is-styles': classNameIsStyles,
   },
