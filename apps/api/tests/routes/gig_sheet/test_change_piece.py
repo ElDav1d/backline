@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from tests.builders import GigSheetBuilder
+from tests.decisions import say
 
 
 def test_changes_the_name_and_the_specs_of_a_piece(client: TestClient) -> None:
@@ -147,19 +148,6 @@ def test_returns_404_for_a_piece_the_sheet_does_not_have(client: TestClient) -> 
     assert read.json()["pieces"] == []
 
 
-def _decide(
-    client: TestClient, link: str, piece: int, band: int, decision: str
-) -> None:
-    client.put(
-        f"/gig-sheets/{link}/pieces/{piece}/decisions/{band}",
-        json={
-            "decision": decision,
-            "declared_by": "Drummer A",
-            "declared_role": "drums",
-        },
-    )
-
-
 def test_changing_the_name_clears_what_the_bands_said(client: TestClient) -> None:
     saved = (
         GigSheetBuilder()
@@ -169,8 +157,10 @@ def test_changing_the_name_clears_what_the_bands_said(client: TestClient) -> Non
         .save()
     )
     link, piece = saved.gig_sheet.link, saved.pieces[0].id
-    _decide(client, link, piece, saved.bands[0].id, "accepts_shared")
-    _decide(client, link, piece, saved.bands[1].id, "brings_own")
+    say(client, link, piece, saved.bands[0].id, "accepts_shared")
+    say(client, link, piece, saved.bands[1].id, "brings_own")
+    before = client.get(f"/gig-sheets/{link}")
+    assert len(before.json()["pieces"][0]["decisions"]) == 2
 
     client.patch(f"/gig-sheets/{link}/pieces/{piece}", json={"name": "combo"})
 
@@ -181,7 +171,9 @@ def test_changing_the_name_clears_what_the_bands_said(client: TestClient) -> Non
 def test_changing_the_specs_clears_what_the_bands_said(client: TestClient) -> None:
     saved = GigSheetBuilder().with_band("Band A").with_piece("cabinet").save()
     link, piece = saved.gig_sheet.link, saved.pieces[0].id
-    _decide(client, link, piece, saved.bands[0].id, "accepts_shared")
+    say(client, link, piece, saved.bands[0].id, "accepts_shared")
+    before = client.get(f"/gig-sheets/{link}")
+    assert len(before.json()["pieces"][0]["decisions"]) == 1
 
     client.patch(
         f"/gig-sheets/{link}/pieces/{piece}",
@@ -192,26 +184,7 @@ def test_changing_the_specs_clears_what_the_bands_said(client: TestClient) -> No
     assert read.json()["pieces"][0]["decisions"] == []
 
 
-def test_changing_who_provides_the_piece_clears_what_the_bands_said(
-    client: TestClient,
-) -> None:
-    saved = GigSheetBuilder().with_band("Band A").with_piece("cabinet").save()
-    link, piece = saved.gig_sheet.link, saved.pieces[0].id
-    client.put(
-        f"/gig-sheets/{link}/pieces/{piece}/provider", json={"provided_by": "venue"}
-    )
-    _decide(client, link, piece, saved.bands[0].id, "accepts_shared")
-
-    client.put(
-        f"/gig-sheets/{link}/pieces/{piece}/provider",
-        json={"provided_by": "band", "band": saved.bands[0].id},
-    )
-
-    read = client.get(f"/gig-sheets/{link}")
-    assert read.json()["pieces"][0]["decisions"] == []
-
-
-def test_saving_the_piece_without_changing_anything_keeps_what_the_bands_said(
+def test_saving_the_name_and_the_specs_without_changing_them_keeps_what_the_bands_said(
     client: TestClient,
 ) -> None:
     saved = GigSheetBuilder().with_band("Band A").with_piece("cabinet").save()
@@ -219,16 +192,12 @@ def test_saving_the_piece_without_changing_anything_keeps_what_the_bands_said(
     client.patch(
         f"/gig-sheets/{link}/pieces/{piece}", json={"name": "cabinet", "specs": "4x10"}
     )
-    client.put(
-        f"/gig-sheets/{link}/pieces/{piece}/provider", json={"provided_by": "venue"}
-    )
-    _decide(client, link, piece, saved.bands[0].id, "accepts_shared")
+    say(client, link, piece, saved.bands[0].id, "accepts_shared")
+    before = client.get(f"/gig-sheets/{link}")
+    assert len(before.json()["pieces"][0]["decisions"]) == 1
 
     client.patch(
         f"/gig-sheets/{link}/pieces/{piece}", json={"name": "cabinet", "specs": "4x10"}
-    )
-    client.put(
-        f"/gig-sheets/{link}/pieces/{piece}/provider", json={"provided_by": "venue"}
     )
 
     read = client.get(f"/gig-sheets/{link}")
@@ -242,10 +211,10 @@ def test_after_the_change_a_band_says_it_again_as_with_a_new_piece(
 ) -> None:
     saved = GigSheetBuilder().with_band("Band A").with_piece("cabinet").save()
     link, piece, band = saved.gig_sheet.link, saved.pieces[0].id, saved.bands[0].id
-    _decide(client, link, piece, band, "accepts_shared")
+    say(client, link, piece, band, "accepts_shared")
     client.patch(f"/gig-sheets/{link}/pieces/{piece}", json={"name": "combo"})
 
-    _decide(client, link, piece, band, "brings_own")
+    say(client, link, piece, band, "brings_own")
 
     read = client.get(f"/gig-sheets/{link}")
     assert [d["decision"] for d in read.json()["pieces"][0]["decisions"]] == [
