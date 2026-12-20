@@ -129,9 +129,13 @@ export default defineConfig(
     },
   },
   {
-    // The screen tests: the rules of docs/agents/testing/web/ that a program
-    // can see.
-    files: ['src/features/*/__tests__/**/*.{ts,tsx}'],
+    // The page tests: the rules of docs/agents/testing/web/ that a program
+    // can see. They live next to their page. The folder of a journey, where
+    // they lived before, stays watched: a test left there keeps the rules too.
+    files: [
+      'app/**/__tests__/**/*.{ts,tsx}',
+      'src/features/*/__tests__/**/*.{ts,tsx}',
+    ],
     plugins: { backline },
     rules: {
       'backline/flat-tests': 'error',

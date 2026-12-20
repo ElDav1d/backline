@@ -408,7 +408,7 @@ const NETWORK_VARIANTS = `${GUIDE}/patterns/api-mocks.md`
 
 // The modules of the framework that a test may replace: the ones that touch
 // the navigation or the environment. docs/agents/testing/web/patterns/next-mocks.md.
-const FRAMEWORK_MODULES = ['next/navigation']
+const FRAMEWORK_MODULES = ['next/navigation', 'next/cache']
 
 const QUERY = /^(get|query|find)(All)?By[A-Z]\w*$/
 const TEXT_QUERY = /^(get|query|find)(All)?ByText$/
@@ -725,7 +725,7 @@ const writtenValues = guard(WRITTEN, (report, context) =>
     if ('path' in target && target.path.startsWith('src/shared/texts/'))
       report(
         node,
-        'Una prueba de pantalla no lee el fichero de textos: el texto esperado se escribe a mano.',
+        'Una prueba de página no lee el fichero de textos: el texto esperado se escribe a mano.',
       )
   }),
 )
