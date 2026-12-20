@@ -1490,13 +1490,14 @@ Con qué modelo, para empezar. David pidió el ajuste más barato que no pierda 
 |---|---|---|
 | Sesiones de primer plano con David: diseño, especificaciones y los tres primeros tickets del entorno | Fable 5.2 | Alto |
 | Tickets de la puerta de riesgo: permisos, identidad, migraciones y página pública | Fable 5.2 | Alto |
-| El resto de tickets marcados «el más capaz»: entorno, despliegue y consulta sin cobertura | Opus 5.5 | Alto |
-| Tickets marcados «el intermedio»: recorridos, con los componentes UI que nacen en ellos | Sonnet 5.5 | Medio |
+| El resto de tickets marcados «el más capaz»: despliegue y consulta sin cobertura | Opus 5.5 | Alto |
+| Tickets marcados «el intermedio»: recorridos, con los componentes UI que nacen en ellos, y el entorno desde el 20 de diciembre | Sonnet 5.5 | Medio |
 | Textos, documentación y tareas menores | Haiku 5.5 | Medio |
 
 - **De dónde sale.** De la guía de modelos que acompaña a Claude Code, con fecha de 3 de noviembre de 2026: en Fable 5.2 recomienda empezar en esfuerzo alto y subir solo donde se mida una mejora, y en Sonnet 5.5, empezar en medio para programar con agentes. Qué modelo rinde mejor en cada tipo de ticket de este proyecto no está medido: lo dirá el registro.
 - **Cuánto gasta cada uno.** Por precio de la API, Fable 5.2 cuesta el doble que Opus 5.5 y cuatro veces lo que Sonnet 5.5. Sin comprobar cómo pesa cada modelo en los límites de la suscripción de David.
 - **La regla para bajar:** si un tipo de ticket sale verde a la primera varias veces seguidas, baja un escalón. Si vuelve a David, sube.
+- **Lo que el registro ha corregido.** El 20 de diciembre (D25, #37), «Entorno:» bajó a El intermedio: con Opus, 16 ejecuciones a 3,86 $ y 16 PR verdes a la primera; con Sonnet, 21 a 0,59 $ y 21 verdes, un atasco con cada uno. La revisión externa pide más arreglos a las PR de Sonnet, pero cada vuelta cuesta menos de 0,30 $.
 
 ### El registro de ejecuciones
 
