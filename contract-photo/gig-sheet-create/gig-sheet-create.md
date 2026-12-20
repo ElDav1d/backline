@@ -14,7 +14,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 |---|---|
 | La barra de arriba | `PageBar`, `top` / `back`. La vuelta lleva a «Tus conciertos» |
 | El aviso | `Notice`, tipo `error`. Solo en `failed`. Va lo primero |
-| «El concierto» | Un título de sección y tres campos: el día, `DateTime` de tipo `date`; la sala y la dirección, `TextField` |
+| «El concierto» | Un título de sección y cuatro campos: el día, `DateTime` de tipo `date`; la sala, la ciudad y la dirección, `TextField` |
 | «A quién llamar» | Un título de sección y dos `TextField`: nombre y teléfono |
 | «Horarios» | Un título de sección, un párrafo `body` y tres `DateTime` de tipo `time`: prueba de sonido, concierto y final. Van uno debajo de otro |
 | «Las bandas del cartel» | Un título de sección, un `TextField` por banda, que se llaman «Banda 1», «Banda 2»…, y un `Button` `secondary`, «Añadir otra banda» |
@@ -37,7 +37,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 - **Con errores, el foco va al primer campo con error,** y lo escrito sigue en su sitio.
 - **Mientras espera, el botón dice lo que pasa y no se puede volver a pulsar.** Es el estado `waiting` del botón.
 - **Si no se ha podido guardar, el aviso de error va arriba y el foco va a él.** Lo escrito no se pierde.
-- **Solo son obligatorios el día, la sala y la primera banda.**
+- **Solo son obligatorios el día, la sala, la ciudad y la primera banda.**
 - **Los campos de fecha y de hora no crecen con el ancho:** miden lo que su formato.
 - **Al guardar sin estar identificado,** sale `contract-photo/identify-email/identify-email.md`, y al volver lo escrito sigue ahí.
 
@@ -67,14 +67,15 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 |---|---|
 | Título | «Crear la hoja» |
 | Secciones | «El concierto», «A quién llamar», «Horarios» y «Las bandas del cartel» |
-| Campos | «Día del concierto», «Sala», «Dirección», «Nombre», «Teléfono», «Prueba de sonido», «Concierto», «Final», «Banda 1», «Banda 2» |
-| Ejemplos | «Por ejemplo, la sala de siempre», «Por ejemplo, Calle Mayor, 12», «Por ejemplo, Ana», «Por ejemplo, 600 000 000», «Por ejemplo, tu banda», «Por ejemplo, la banda de fuera» |
+| Campos | «Día del concierto», «Sala», «Ciudad», «Dirección», «Nombre», «Teléfono», «Prueba de sonido», «Concierto», «Final», «Banda 1», «Banda 2» |
+| Ejemplos | «Por ejemplo, la sala de siempre», «Por ejemplo, Vitoria-Gasteiz», «Por ejemplo, Calle Mayor, 12», «Por ejemplo, Ana», «Por ejemplo, 600 000 000», «Por ejemplo, tu banda», «Por ejemplo, la banda de fuera» |
 | Texto de horarios | «Si todavía no se saben, déjalos vacíos.» |
-| Errores | «Elige el día del concierto.», «Escribe el nombre de la sala.» y «Escribe al menos una banda.» |
+| Errores | «Elige el día del concierto.», «Escribe el nombre de la sala.», «Escribe la ciudad.» y «Escribe al menos una banda.» |
 | Acciones | «Añadir otra banda» y «Crear la hoja»; mientras espera, «Creando…» |
 | Aviso si falla | «No se ha podido crear la hoja. Lo escrito sigue aquí: vuelve a intentarlo.» |
 
 - **Los nombres de personas, bandas y salas, el correo, el teléfono, la dirección y las fechas de las capturas son de muestra.**
+- **En las capturas rellenas, la ciudad es «Vitoria-Gasteiz» y la dirección «Calle Mayor, 12»,** sin la ciudad dentro. La muestra de la dirección del dato (`contract-photo/datum/datum.md`) sí lleva la ciudad, y el ejemplo del campo «Dirección» no.
 
 ## Requisitos propios
 
@@ -92,18 +93,19 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 ## Registro de nodos
 
-Tableros de la página «Sesión 4 · #33 · la identidad y la hoja del concierto», `19d0d958-8dfb-80ae-8009-18a79594153e`, del archivo de Penpot que dice `contract-photo/README.md`. Cada tablero se llama `gig-sheet-create / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`.
+Tableros de la página «Sesión 10 · #296 · el campo Ciudad en la hoja del concierto», `b159de15-d571-801c-8009-2067453e072a`, del archivo de Penpot que dice `contract-photo/README.md`. Cada tablero se llama `gig-sheet-create / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`.
 
 | Estado | Ancho | Identificador del nodo | De día | De noche |
 |---|---|---|---|---|
-| `empty` | Móvil, 390 px | `19d0d958-8dfb-80ae-8009-19657a21c66b` | ![](captures/empty.light.png) | ![](captures/empty.dark.png) |
-| `filled` | Móvil, 390 px | `19d0d958-8dfb-80ae-8009-19662a7437b7` | ![](captures/filled.light.png) | ![](captures/filled.dark.png) |
-| `error` | Móvil, 390 px | `19d0d958-8dfb-80ae-8009-1966bc5c8e8a` | ![](captures/error.light.png) | ![](captures/error.dark.png) |
-| `failed` | Móvil, 390 px | `c2792e51-39a5-80c6-8009-197bdbedd583` | ![](captures/failed.light.png) | ![](captures/failed.dark.png) |
-| `waiting` | Móvil, 390 px | `c2792e51-39a5-80c6-8009-197c09251448` | ![](captures/waiting.light.png) | ![](captures/waiting.dark.png) |
-| `filled` | Tablet, 768 px | `c2792e51-39a5-80c6-8009-197c5e6c9e80` | ![](captures/filled-tablet.light.png) | ![](captures/filled-tablet.dark.png) |
-| `filled` | Escritorio, 1280 px | `c2792e51-39a5-80c6-8009-197c8a975337` | ![](captures/filled-desktop.light.png) | ![](captures/filled-desktop.dark.png) |
+| `empty` | Móvil, 390 px | `b159de15-d571-801c-8009-2067f9d7bb15` | ![](captures/empty.light.png) | ![](captures/empty.dark.png) |
+| `filled` | Móvil, 390 px | `b159de15-d571-801c-8009-2067f9d7bb59` | ![](captures/filled.light.png) | ![](captures/filled.dark.png) |
+| `error` | Móvil, 390 px | `b159de15-d571-801c-8009-2067f9d7bb9d` | ![](captures/error.light.png) | ![](captures/error.dark.png) |
+| `failed` | Móvil, 390 px | `b159de15-d571-801c-8009-2067f9d7bbef` | ![](captures/failed.light.png) | ![](captures/failed.dark.png) |
+| `waiting` | Móvil, 390 px | `b159de15-d571-801c-8009-2067f9d7bc39` | ![](captures/waiting.light.png) | ![](captures/waiting.dark.png) |
+| `filled` | Tablet, 768 px | `b159de15-d571-801c-8009-2067f9d7bc7e` | ![](captures/filled-tablet.light.png) | ![](captures/filled-tablet.dark.png) |
+| `filled` | Escritorio, 1280 px | `b159de15-d571-801c-8009-2067f9d7bcc2` | ![](captures/filled-desktop.light.png) | ![](captures/filled-desktop.dark.png) |
 
+- **Las capturas de esta carpeta son anteriores al campo «Ciudad».** Se vuelven a sacar al implementar la vista (ver «Las capturas» en `docs/agents/contract-photo.md`, decidido en la pregunta 208).
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
 - **Los tres anchos están dibujados en un solo estado.** Los demás estados se construyen igual en los tres.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.
