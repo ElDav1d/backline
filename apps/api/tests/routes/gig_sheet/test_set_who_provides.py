@@ -1,7 +1,34 @@
+from datetime import UTC, datetime
+from typing import Any
+
 from fastapi.testclient import TestClient
 
-from tests.builders import GigSheetBuilder
+from app.adapters.clock import FixedClock
+from app.adapters.email import Outbox
+from tests.builders import DealBuilder, GigSheetBuilder, WantedBuilder
 from tests.decisions import say
+from tests.session import sign_in
+
+ORGANIZER = "organizer@example.test"
+
+
+def asked_sheet(replies: list[str] | None = None) -> WantedBuilder:
+    """A piece being asked for, of a gig sheet with a band, with its replies."""
+    builder = WantedBuilder().of(
+        GigSheetBuilder().organized_by(ORGANIZER).with_band("Band A")
+    )
+    for reply in replies or []:
+        builder = builder.replied_by(reply)
+    return builder
+
+
+def provide_with_a_band(client: TestClient, link: str) -> Any:
+    sheet = client.get(f"/gig-sheets/{link}").json()
+    piece, band = sheet["pieces"][0]["id"], sheet["bands"][0]["id"]
+    return client.put(
+        f"/gig-sheets/{link}/pieces/{piece}/provider",
+        json={"provided_by": "band", "band": band},
+    )
 
 
 def test_a_band_of_the_lineup_provides_the_piece(client: TestClient) -> None:
@@ -107,3 +134,136 @@ def test_saving_who_provides_the_piece_without_changing_it_keeps_what_the_bands_
     assert [d["decision"] for d in read.json()["pieces"][0]["decisions"]] == [
         "accepts_shared"
     ]
+
+
+def test_returns_403_to_whoever_only_has_the_link_while_the_piece_is_asked_for(
+    client: TestClient,
+) -> None:
+    saved = asked_sheet(["replier@example.test"]).save()
+
+    set_ = provide_with_a_band(client, saved.gig_sheet.link)
+
+    assert set_.status_code == 403
+    assert set_.json() == {"code": "not_allowed"}
+    read = client.get(f"/gig-sheets/{saved.gig_sheet.link}").json()
+    assert read["pieces"][0]["provided_by"] is None
+    assert read["pieces"][0]["wanted"]["state"] == "replied"
+
+
+def test_the_organizer_covers_the_piece_and_its_wanted_closes(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = asked_sheet().save()
+    sign_in(client, outbox, ORGANIZER)
+
+    set_ = provide_with_a_band(client, saved.gig_sheet.link)
+
+    assert set_.status_code == 200
+    piece = set_.json()["pieces"][0]
+    assert piece["provided_by"] == "band"
+    assert piece["wanted"]["state"] == "closed"
+    assert client.get(f"/wanted/{saved.wanted.id}").json()["state"] == "closed"
+
+
+def test_covering_the_piece_tells_whoever_replied_that_it_is_no_longer_wanted(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = asked_sheet(["first@example.test", "second@example.test"]).save()
+    sign_in(client, outbox, ORGANIZER)
+
+    provide_with_a_band(client, saved.gig_sheet.link)
+
+    for address in ("first@example.test", "second@example.test"):
+        [sent] = outbox.sent_to(address)
+        assert sent.subject == "bookliner - Ya no se busca · combo, viernes 1"
+        assert "ya no necesita la pieza" in sent.body
+    replies = client.get(
+        f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/replies"
+    )
+    assert replies.json()["replies"] == []
+
+
+def test_covering_a_piece_whose_choice_is_not_closed_withdraws_the_choice(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = DealBuilder().of(asked_sheet()).with_supplier("replier@example.test").save()
+    sign_in(client, outbox, ORGANIZER)
+
+    set_ = provide_with_a_band(client, saved.gig_sheet.link)
+
+    assert set_.status_code == 200
+    assert client.get(f"/deals/{saved.deal.id}").json()["state"] == "choice_withdrawn"
+    assert len(outbox.sent_to("replier@example.test")) == 1
+
+
+def test_saying_nobody_does_not_close_the_wanted_nor_tell_anyone(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = asked_sheet(["replier@example.test"]).save()
+    sign_in(client, outbox, ORGANIZER)
+    link = saved.gig_sheet.link
+    piece = client.get(f"/gig-sheets/{link}").json()["pieces"][0]["id"]
+
+    nobody = client.put(
+        f"/gig-sheets/{link}/pieces/{piece}/provider", json={"provided_by": None}
+    )
+
+    assert nobody.status_code == 200
+    assert nobody.json()["pieces"][0]["wanted"]["state"] == "replied"
+    assert outbox.sent_to("replier@example.test") == []
+
+
+def test_saying_the_same_as_before_does_not_close_the_wanted_nor_tell_anyone(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = GigSheetBuilder().organized_by(ORGANIZER).with_piece("combo").save()
+    sign_in(client, outbox, ORGANIZER)
+    link, piece = saved.gig_sheet.link, saved.pieces[0].id
+    path = f"/gig-sheets/{link}/pieces/{piece}"
+    client.put(f"{path}/provider", json={"provided_by": "venue"})
+    wanted = client.post(
+        f"{path}/wanted",
+        json={
+            "deadline": "2030-01-20T18:00:00Z",
+            "plan_b": {"played_with": "Con otro combo"},
+        },
+    )
+    client.post(
+        f"/wanted/{wanted.json()['id']}/replies",
+        json={"email": "replier@example.test"},
+    )
+
+    again = client.put(f"{path}/provider", json={"provided_by": "venue"})
+
+    assert again.status_code == 200
+    assert again.json()["pieces"][0]["wanted"]["state"] == "replied"
+    assert outbox.sent_to("replier@example.test") == []
+
+
+def test_whoever_has_the_link_changes_who_provides_it_once_the_wanted_ran_out(
+    client: TestClient, clock: FixedClock
+) -> None:
+    saved = asked_sheet(["replier@example.test"]).save()
+    clock.set(datetime(2030, 1, 20, 0, 0, tzinfo=UTC))
+
+    set_ = provide_with_a_band(client, saved.gig_sheet.link)
+
+    assert set_.status_code == 200
+    assert set_.json()["pieces"][0]["provided_by"] == "band"
+    # Nothing to close, and nobody to tell.
+    assert set_.json()["pieces"][0]["wanted"]["state"] == "expired"
+
+
+def test_whoever_has_the_link_changes_who_provides_it_once_the_wanted_is_closed(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = asked_sheet().save()
+    sign_in(client, outbox, ORGANIZER)
+    client.post(f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/closure")
+    client.cookies.clear()
+
+    set_ = provide_with_a_band(client, saved.gig_sheet.link)
+
+    assert set_.status_code == 200
+    read = client.get(f"/gig-sheets/{saved.gig_sheet.link}")
+    assert read.json()["pieces"][0]["provided_by"] == "band"

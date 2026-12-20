@@ -12,8 +12,11 @@ from app.application.ports import (
     Clock,
     DealRepository,
     GigSheetRepository,
+    Mailer,
     WantedRepository,
 )
+from app.application.time_zone import gig_time_zone
+from app.application.wanted_emails import no_longer_wanted
 from app.domain.gig_sheet import GigSheet
 from app.domain.permissions import (
     WANTED_ACTIONS,
@@ -26,7 +29,7 @@ from app.domain.permissions import (
 )
 from app.domain.refusal import Refused
 from app.domain.sign_in import normalize_email
-from app.domain.wanted import Reply, Wanted, wanted_state
+from app.domain.wanted import Reply, Wanted, check_deadline, wanted_state
 
 
 @dataclass(frozen=True)
@@ -116,6 +119,12 @@ def edit_wanted_deadline(
 ) -> WantedView:
     asked = _by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.EDIT_WANTED_DEADLINE, lambda _: asked.state)
+    check_deadline(
+        deadline,
+        gig_date=asked.gig_sheet.gig_date,
+        zone=gig_time_zone(asked.gig_sheet),
+        now=clock.now(),
+    )
     wanted.set_deadline(wanted_id, deadline)
     return _view(_by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock))
 
@@ -128,18 +137,72 @@ def close_wanted(
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
     deals: DealRepository,
+    mailer: Mailer,
     clock: Clock,
 ) -> WantedView:
+    """Closes the wanted without choosing a reply. Whoever replied is told that
+    it is no longer wanted, and then their addresses are forgotten."""
     wanted.lock(wanted_id)
     asked = _by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.CLOSE_WANTED, lambda _: asked.state)
-    now = clock.now()
-    # Closing withdraws the choice of a reply whose deal is not closed.
-    chosen = deals.chosen_of(wanted_id)
+    close_and_tell(
+        asked.wanted,
+        asked.gig_sheet,
+        wanted=wanted,
+        deals=deals,
+        mailer=mailer,
+        now=clock.now(),
+    )
+    return _view(_by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock))
+
+
+def close_and_tell(
+    found: Wanted,
+    gig_sheet: GigSheet,
+    *,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    mailer: Mailer,
+    now: datetime,
+) -> None:
+    """Closes a wanted that is not closed, with its lock held. Closing
+    withdraws the choice of a reply whose deal is not closed. The email goes to
+    whoever replied before their addresses are forgotten."""
+    chosen = deals.chosen_of(found.id)
     if chosen is not None and not chosen.closed:
         deals.withdraw(chosen.id, now)
-    wanted.close(wanted_id, now)
-    return _view(_by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock))
+    wanted.close(found.id, now)
+    for replied in wanted.replies_of(found.id):
+        mailer.send(no_longer_wanted(replied.email, found, gig_sheet))
+    wanted.forget_addresses(found.id)
+
+
+def latest_wanted_of_each_piece(
+    gig_sheet_id: int,
+    *,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    clock: Clock,
+) -> dict[int, tuple[Wanted, State]]:
+    """The latest wanted of each piece of the gig sheet that has one, with its
+    state. A piece never has two that admit replies at once, so the latest is
+    the one that counts."""
+    latest = {found.piece_id: found for found in wanted.of_gig_sheet(gig_sheet_id)}
+    return {
+        piece_id: (found, state_of(found, wanted=wanted, deals=deals, clock=clock))
+        for piece_id, found in latest.items()
+    }
+
+
+def state_of(
+    found: Wanted, *, wanted: WantedRepository, deals: DealRepository, clock: Clock
+) -> State:
+    return wanted_state(
+        found,
+        replied=bool(wanted.replies_of(found.id)),
+        deal=deals.chosen_of(found.id),
+        now=clock.now(),
+    )
 
 
 def read_replies(

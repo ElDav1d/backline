@@ -58,10 +58,8 @@ def test_the_organizer_may_change_what_they_created(
         "read_gig_sheet",
         "edit_gig_sheet",
         "edit_piece",
-        "set_who_provides",
         "say_accepts_shared_or_brings_own",
         "copy_gig_sheet",
-        "publish_wanted",
     ]
     assert client.get(f"/gig-sheets/{link}").json()["gig_date"] == "2030-03-15"
 

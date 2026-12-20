@@ -1,7 +1,10 @@
+from datetime import UTC, datetime
+
 from fastapi.testclient import TestClient
 
+from app.adapters.clock import FixedClock
 from app.adapters.email import Outbox
-from tests.builders import GigSheetBuilder
+from tests.builders import GigSheetBuilder, WantedBuilder
 from tests.session import sign_in
 
 
@@ -31,16 +34,16 @@ def test_returns_the_gig_sheet_with_what_its_organizer_may_do(
             "band": None,
             "specs": None,
             "decisions": [],
+            "wanted": None,
+            "actions": ["set_who_provides", "publish_wanted"],
         }
     ]
     assert read.json()["actions"] == [
         "read_gig_sheet",
         "edit_gig_sheet",
         "edit_piece",
-        "set_who_provides",
         "say_accepts_shared_or_brings_own",
         "copy_gig_sheet",
-        "publish_wanted",
     ]
 
 
@@ -52,7 +55,6 @@ def test_returns_what_whoever_has_only_the_link_may_do(client: TestClient) -> No
     assert read.json()["actions"] == [
         "read_gig_sheet",
         "edit_piece",
-        "set_who_provides",
         "say_accepts_shared_or_brings_own",
     ]
 
@@ -64,3 +66,45 @@ def test_returns_404_when_the_link_opens_no_gig_sheet(client: TestClient) -> Non
 
     assert read.status_code == 404
     assert read.json() == {"code": "gig_sheet_not_found"}
+
+
+def test_tells_each_piece_what_it_asks_for_and_what_whoever_asks_may_do(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        WantedBuilder()
+        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .with_deadline(datetime(2030, 1, 20, tzinfo=UTC))
+        .save()
+    )
+    link = saved.gig_sheet.link
+
+    asked = client.get(f"/gig-sheets/{link}").json()["pieces"][0]
+    sign_in(client, outbox, "organizer@example.test")
+    organizer = client.get(f"/gig-sheets/{link}").json()["pieces"][0]
+
+    assert asked["wanted"] == {
+        "id": saved.wanted.id,
+        "state": "open",
+        "deadline": "2030-01-20T00:00:00Z",
+        "plan_b": None,
+    }
+    assert asked["actions"] == []
+    assert organizer["actions"] == ["set_who_provides"]
+
+
+def test_a_piece_whose_wanted_ran_out_goes_back_to_whoever_has_the_link(
+    client: TestClient, clock: FixedClock
+) -> None:
+    saved = (
+        WantedBuilder()
+        .of(GigSheetBuilder())
+        .with_deadline(datetime(2030, 1, 10, tzinfo=UTC))
+        .save()
+    )
+    clock.set(datetime(2030, 1, 10, 0, 0, tzinfo=UTC))
+
+    read = client.get(f"/gig-sheets/{saved.gig_sheet.link}")
+
+    assert read.json()["pieces"][0]["wanted"]["state"] == "expired"
+    assert read.json()["pieces"][0]["actions"] == ["set_who_provides"]

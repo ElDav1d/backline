@@ -1,27 +1,29 @@
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Self
 
-from fastapi import APIRouter, Depends
-from pydantic import AwareDatetime, BaseModel, Field
+from fastapi import APIRouter
+from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from app.adapters.http.asker import Email
-from app.adapters.http.dependencies import (
-    get_clock,
-    get_deal_repository,
-    get_wanted_repository,
-)
 from app.adapters.http.errors import errors
-from app.adapters.http.gig_sheet import GigSheets, Link, Name
+from app.adapters.http.gig_sheet import (
+    Deals,
+    GigSheets,
+    Link,
+    Name,
+    TheClock,
+    TheMailer,
+    WantedStore,
+    Written,
+)
 from app.application import gig_sheet, wanted
-from app.application.ports import Clock, DealRepository, WantedRepository
 from app.application.wanted import WantedView
+from app.domain.gig_sheet import Provider
 from app.domain.permissions import Action, State
+from app.domain.wanted import PlanB
 
 router = APIRouter(tags=["wanted"])
 
-WantedStore = Annotated[WantedRepository, Depends(get_wanted_repository)]
-Deals = Annotated[DealRepository, Depends(get_deal_repository)]
-TheClock = Annotated[Clock, Depends(get_clock)]
 Address = Annotated[str, Field(pattern=r"^[^@\s]+@[^@\s]+$", max_length=254)]
 
 
@@ -42,8 +44,35 @@ class RepliesResponse(BaseModel):
     actions: list[Action]
 
 
+class PlanBBody(BaseModel):
+    """What happens with the piece if there is no deal: exactly one of a band
+    of the lineup, the venue, or what it is played with."""
+
+    provided_by: Provider | None = None
+    band: int | None = None
+    played_with: Written | None = None
+
+    @model_validator(mode="after")
+    def says_one_thing(self) -> Self:
+        provides = self.provided_by is not None
+        if provides == (self.played_with is not None):
+            raise ValueError("A plan B says who provides the piece or what plays")
+        if (self.provided_by == Provider.BAND) != (self.band is not None):
+            raise ValueError("A band provides it only if the plan B says which")
+        return self
+
+    def to_plan_b(self) -> PlanB:
+        return PlanB(
+            band_id=self.band,
+            venue=self.provided_by == Provider.VENUE,
+            played_with=self.played_with,
+        )
+
+
 class WantedPublication(BaseModel):
+    # No price: whoever replies puts it.
     deadline: AwareDatetime
+    plan_b: PlanBBody
 
 
 class WantedPieceEdit(BaseModel):
@@ -94,6 +123,7 @@ def publish_wanted(
             email,
             piece,
             body.deadline,
+            body.plan_b.to_plan_b(),
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,
@@ -164,6 +194,7 @@ def close_wanted(
     gig_sheets: GigSheets,
     wanted_store: WantedStore,
     deals: Deals,
+    mailer: TheMailer,
     clock: TheClock,
 ) -> WantedResponse:
     return answer(
@@ -174,6 +205,7 @@ def close_wanted(
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,
+            mailer=mailer,
             clock=clock,
         )
     )

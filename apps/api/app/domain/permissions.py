@@ -54,8 +54,12 @@ class Action(StrEnum):
 
 class State(StrEnum):
     """The state of a wanted, for the actions on it and on its replies, or of
-    a deal. `wanted_state` and `deal_state` work it out."""
+    a deal. `wanted_state` and `deal_state` work it out. Of a piece, for
+    `set_who_provides` and `publish_wanted`, it is that of its latest wanted,
+    or `no_wanted`."""
 
+    # Only of a piece: it has no wanted.
+    NO_WANTED = "no_wanted"
     # Of a wanted, and some of a deal too.
     OPEN = "open"
     REPLIED = "replied"
@@ -78,9 +82,12 @@ GIG_SHEET_ACTIONS = (
     Action.READ_GIG_SHEET,
     Action.EDIT_GIG_SHEET,
     Action.EDIT_PIECE,
-    Action.SET_WHO_PROVIDES,
     Action.SAY_ACCEPTS_SHARED_OR_BRINGS_OWN,
     Action.COPY_GIG_SHEET,
+)
+# The ones on a piece, which go by the state of its wanted.
+PIECE_ACTIONS = (
+    Action.SET_WHO_PROVIDES,
     Action.PUBLISH_WANTED,
 )
 WANTED_ACTIONS = (
@@ -105,6 +112,8 @@ DEAL_ACTIONS = (
 EVERY_STATE = frozenset(State)
 # While a wanted admits replies.
 ADMITS_REPLIES = frozenset({State.OPEN, State.REPLIED, State.CHOSEN})
+# A piece whose wanted does not admit replies, or that has none.
+NOT_ASKING = frozenset({State.NO_WANTED, State.EXPIRED, State.CLOSED})
 # A closed deal, not cancelled, until the gig is over.
 UNTIL_THE_GIG = frozenset(
     {State.CLOSED, State.TIMES_SET, State.RECONFIRMED, State.GIG_DAY}
@@ -126,7 +135,7 @@ ALLOWED: dict[Action, dict[Who, frozenset[State]]] = {
     },
     Action.SET_WHO_PROVIDES: {
         Who.ORGANIZER: EVERY_STATE,
-        Who.SHEET_LINK: EVERY_STATE,
+        Who.SHEET_LINK: NOT_ASKING,
     },
     Action.SAY_ACCEPTS_SHARED_OR_BRINGS_OWN: {
         Who.ORGANIZER: EVERY_STATE,
@@ -136,7 +145,7 @@ ALLOWED: dict[Action, dict[Who, frozenset[State]]] = {
         Who.ORGANIZER: EVERY_STATE,
     },
     Action.PUBLISH_WANTED: {
-        Who.ORGANIZER: EVERY_STATE,
+        Who.ORGANIZER: NOT_ASKING,
     },
     Action.READ_WANTED: {
         Who.ORGANIZER: EVERY_STATE,
@@ -263,6 +272,12 @@ def check(
     """Refuses `action` unless whoever asks may do it."""
     if not may(whos, action, state_for):
         raise Refused("not_allowed")
+
+
+def allowed_on_piece(whos: Iterable[Who], state: State) -> list[Action]:
+    """The actions on a piece whose wanted is in `state` that whoever asks may
+    do."""
+    return allowed_actions(whos, PIECE_ACTIONS, lambda _: state)
 
 
 def check_on_gig_sheet(whos: Iterable[Who], action: Action) -> None:
