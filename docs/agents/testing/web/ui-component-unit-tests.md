@@ -60,4 +60,4 @@ Un componente UI tiene dos límites: nada que ninguna pantalla use, y nada que s
 
 Una vista sale de una pantalla al reordenar, cuando la prueba de la página ya la cubre. Lo mismo vale para un componente que vive en el `ui/` de su recorrido: darle una prueba propia sería comprobar lo mismo dos veces.
 
-Lo que llega al paquete de componentes UI pasa a ser librería: lo usan al menos dos pantallas, y las siguientes lo usarán sin que nadie pueda ver todos sus usos. Por eso recibe sus pruebas unitarias y sus historias al llegar. Solo los componentes del paquete tienen historias (pregunta 207 del plan).
+Lo que llega al paquete de componentes UI pasa a ser librería: lo usan al menos dos pantallas, y las siguientes lo usarán sin que nadie pueda ver todos sus usos. Por eso recibe sus pruebas unitarias y sus historias al llegar. Solo los componentes del paquete tienen historias (pregunta 208 del plan).

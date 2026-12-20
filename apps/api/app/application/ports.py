@@ -125,6 +125,10 @@ class GigSheetRepository(Protocol):
 
     def decisions_of(self, gig_sheet_id: int) -> list[BandDecision]: ...
 
+    def clear_decisions(self, piece_id: int) -> None:
+        """Forgets what the bands said about the piece."""
+        ...
+
 
 class WantedRepository(Protocol):
     def add(

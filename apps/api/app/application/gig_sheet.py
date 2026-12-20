@@ -119,10 +119,13 @@ def change_piece(
     *,
     gig_sheets: GigSheetRepository,
 ) -> GigSheetView:
-    """Changes the name and the specs of a piece the gig sheet has."""
+    """Changes the name and the specs of a piece the gig sheet has. If either
+    changes, what the bands said about the piece no longer holds."""
     gig_sheet, whos = _open(link, email, Action.EDIT_PIECE, gig_sheets)
-    _piece(gig_sheet, piece_id, gig_sheets)
-    gig_sheets.change_piece(piece_id, name, specs)
+    piece = _piece(gig_sheet, piece_id, gig_sheets)
+    if (piece.name, piece.specs) != (name, specs):
+        gig_sheets.change_piece(piece_id, name, specs)
+        gig_sheets.clear_decisions(piece_id)
     return _view(gig_sheet, whos, gig_sheets)
 
 
@@ -136,14 +139,17 @@ def set_who_provides(
     gig_sheets: GigSheetRepository,
 ) -> GigSheetView:
     """A band of the lineup provides the piece, or the venue does, or nobody
-    does yet."""
+    does yet. If that changes, what the bands said about the piece no longer
+    holds."""
     gig_sheet, whos = _open(link, email, Action.SET_WHO_PROVIDES, gig_sheets)
-    _piece(gig_sheet, piece_id, gig_sheets)
+    piece = _piece(gig_sheet, piece_id, gig_sheets)
     if provided_by == Provider.BAND:
         _band(gig_sheet, band_id, gig_sheets)
     else:
         band_id = None
-    gig_sheets.set_provider(piece_id, provided_by, band_id)
+    if (piece.provided_by, piece.band_id) != (provided_by, band_id):
+        gig_sheets.set_provider(piece_id, provided_by, band_id)
+        gig_sheets.clear_decisions(piece_id)
     return _view(gig_sheet, whos, gig_sheets)
 
 

@@ -37,7 +37,7 @@ Los papeles de un recorrido:
 |---|---|---|
 | Datos | Es el único que conoce la API: las llamadas con sus tipos generados, las claves de la caché y qué se guarda en el dispositivo | Pintar nada |
 | Modelo | TypeScript sin React: convierte el dato de la API en lo que enseña la pantalla, y valida los formularios | Importar React o llamar a la red |
-| Vistas | Componentes que lo reciben todo por propiedades. Sin historias: las cubre la prueba de la página (pregunta 207 del plan) | Pedir datos |
+| Vistas | Componentes que lo reciben todo por propiedades. Sin historias: las cubre la prueba de la página (pregunta 208 del plan) | Pedir datos |
 | `ui/` | Los componentes de vista extraídos de una vista, en `features/<recorrido>/ui/`. Lo reciben todo por propiedades. Importan solo componentes de `packages/ui` y otros de su `ui/` | Importar modelo, datos, pantalla o vistas |
 | Pantalla | Junta los otros tres. Es el único sitio con hooks de datos | Tener lógica propia |
 

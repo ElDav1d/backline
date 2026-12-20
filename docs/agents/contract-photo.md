@@ -56,18 +56,18 @@ Decidido por David el 19 de diciembre de 2026, a partir de las métricas de la s
 
 **Al terminar**
 
-- **No se sacan capturas.** La sesión termina con la lámina aprobada y la ficha con su registro de nodos (pregunta 207 del plan).
+- **No se sacan capturas.** La sesión termina con la lámina aprobada y la ficha con su registro de nodos (pregunta 208 del plan).
 - **Las métricas van al ticket,** medidas con `session-metrics.py`, siempre con las mismas dos cifras: lo que lee la sesión principal en cada respuesta y el coste por tablero.
 
 **Dos de estas reglas eran nuevas y se probaron en el #273.** El resultado, medido el 19 de diciembre de 2026, está en su ticket.
 
-- **Las capturas por script se quedaron hasta la pregunta 207,** que las sacó de las sesiones de diseño. Bajaron de 0,25 M a menos de 0,1 M por captura: las 12 del #273 salieron con una llamada a la herramienta de diseño y otra al navegador. El script sigue sirviendo para las capturas de un componente que llega al paquete.
+- **Las capturas por script se quedaron hasta la pregunta 208,** que las sacó de las sesiones de diseño. Bajaron de 0,25 M a menos de 0,1 M por captura: las 12 del #273 salieron con una llamada a la herramienta de diseño y otra al navegador. El script sigue sirviendo para las capturas de un componente que llega al paquete.
 - **El umbral de 150 k sigue en prueba:** la sesión del #273 no llegó a él, con unos 120 k por respuesta. La prueba termina con las tres sesiones de dibujo siguientes, la del #271, la del #272 y la del #274. Si ninguna llega a los 150 k, la regla se quita. Si alguna llega, se mide lo que se lee en cada respuesta antes y después del traspaso, y se comprueba que no se pierde ninguna decisión.
 - **Las métricas van al ticket de cada sesión.** Al cerrar la tercera sesión, una tabla junta las cuatro, y David decide.
 
 ## Las capturas
 
-Decidido por David el 20 de diciembre de 2026, en la pregunta 207 del plan.
+Decidido por David el 20 de diciembre de 2026, en la pregunta 208 del plan.
 
 - **Solo sirven para revisar la PR** sin saltar entre GitHub y la herramienta de diseño. No son la fuente ni protegen de nada: quien implementa lee los nodos del registro.
 - **Se sacan solo cuando va a hacer falta la comparación:** cuando un componente UI llega a `packages/ui` y recibe sus historias. Una pantalla y un componente del `ui/` de un recorrido no tienen historias, así que no tienen capturas.
