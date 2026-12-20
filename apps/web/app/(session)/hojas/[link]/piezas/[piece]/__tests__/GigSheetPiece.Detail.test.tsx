@@ -3,10 +3,8 @@ import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
-import { cleanup, render, screen, waitFor, within } from '@/testing/render'
+import { cleanup, render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
-// What was saved, the person sees it on the sheet.
-import GigSheetPage from '../../../page'
 import { chooseWhoProvides, clickSave, replaceIn } from './helpers'
 import {
   bassCabinetMock,
@@ -21,53 +19,12 @@ function onThePieceOf(piece: number) {
   navigation.params = { link: linkMock, piece: String(piece) }
 }
 
-// A sheet that keeps what is added to it and said about it, as the API does.
+// A sheet that keeps what is said about the name and the specs of its
+// pieces, as the API does.
 function withASheetThatKeepsWhatIsSaid(pieces: GigSheetResponse['pieces']) {
   let sheet: GigSheetResponse = { ...gigSheetWithPiecesMock, pieces }
-  function addPieceMeanwhile(name: string) {
-    sheet = {
-      ...sheet,
-      pieces: [
-        ...sheet.pieces,
-        {
-          id: sheet.pieces.length + 1,
-          name,
-          specs: null,
-          provided_by: null,
-          band: null,
-          decisions: [],
-        },
-      ],
-    }
-  }
   server.use(
     http.get(`${API_BASE}/gig-sheets/:link`, () => HttpResponse.json(sheet)),
-    http.post(
-      `${API_BASE}/gig-sheets/:link/pieces`,
-      async ({ params, request }) => {
-        const body =
-          (await request.json()) as components['schemas']['PieceAddition']
-        sheet = {
-          ...sheet,
-          pieces: [
-            ...sheet.pieces,
-            {
-              id: sheet.pieces.length + 1,
-              name: body.name,
-              specs: body.specs ?? null,
-              provided_by: null,
-              band: null,
-              decisions: [],
-            },
-          ],
-        }
-        return HttpResponse.json(sheet, {
-          headers: {
-            Location: `/gig-sheets/${String(params.link)}/pieces/${String(sheet.pieces.length)}`,
-          },
-        })
-      },
-    ),
     http.patch(
       `${API_BASE}/gig-sheets/:link/pieces/:piece`,
       async ({ params, request }) => {
@@ -84,56 +41,42 @@ function withASheetThatKeepsWhatIsSaid(pieces: GigSheetResponse['pieces']) {
         return HttpResponse.json(sheet)
       },
     ),
+    http.put(`${API_BASE}/gig-sheets/:link/pieces/:piece/provider`, () =>
+      HttpResponse.json(sheet),
+    ),
+  )
+}
+
+// Notes in `sent` who the page says provides each piece.
+function withWhoProvidesSentTo(sent: unknown[]) {
+  server.use(
     http.put(
       `${API_BASE}/gig-sheets/:link/pieces/:piece/provider`,
       async ({ params, request }) => {
-        const body =
-          (await request.json()) as components['schemas']['ProviderChoice']
-        sheet = {
-          ...sheet,
-          pieces: sheet.pieces.map((piece) =>
-            String(piece.id) === params.piece
-              ? {
-                  ...piece,
-                  provided_by: body.provided_by ?? null,
-                  band: body.band ?? null,
-                }
-              : piece,
-          ),
-        }
-        return HttpResponse.json(sheet)
+        sent.push({ piece: params.piece, provider: await request.json() })
+        return HttpResponse.json(gigSheetWithPiecesMock)
       },
     ),
   )
-  return addPieceMeanwhile
-}
-
-async function theSheetAfterwards() {
-  cleanup()
-  navigation.params = { link: linkMock }
-  localStorage.setItem(
-    `declared-identity:${linkMock}`,
-    JSON.stringify({ name: 'Ana', band: 1, role: 'batería' }),
-  )
-  render(<GigSheetPage />)
-  return screen.findByRole('heading', { level: 1, name: 'Venue A' })
 }
 
 it('says who provides a piece the sheet already has', async () => {
   onThePieceOf(1)
   withASheetThatKeepsWhatIsSaid([bassCabinetMock, drumKitMock])
+  const sent: unknown[] = []
+  withWhoProvidesSentTo(sent)
   render(<Page />)
   await screen.findByRole('heading', { level: 1, name: 'Bass cabinet' })
   await chooseWhoProvides(/^band a$/i)
 
   await clickSave()
 
-  await theSheetAfterwards()
-  const solved = await screen.findByRole('list', { name: 'Resueltas' })
-  const rows = within(solved).getAllByRole('listitem')
-  expect(rows.map((row) => row.textContent)).toContain(
-    'Bass cabinetLa pone Band ACubierta',
-  )
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}`)
+  })
+  expect(sent).toEqual([
+    { piece: '1', provider: { provided_by: 'band', band: 1 } },
+  ])
 })
 
 it('shows the name and the specs of a piece the sheet already has, to change', async () => {
@@ -187,18 +130,20 @@ it('asks for what piece it is when the name of an existing piece is emptied', as
 it('leaves a piece uncovered again when nobody is chosen', async () => {
   onThePieceOf(3)
   withASheetThatKeepsWhatIsSaid([bassCabinetMock, drumKitMock])
+  const sent: unknown[] = []
+  withWhoProvidesSentTo(sent)
   render(<Page />)
   await screen.findByRole('heading', { level: 1, name: 'Drum kit' })
   await chooseWhoProvides(/^nadie todavía$/i)
 
   await clickSave()
 
-  await theSheetAfterwards()
-  const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
-  const rows = within(uncovered).getAllByRole('listitem')
-  expect(rows.map((row) => row.textContent)).toContain(
-    'Drum kitNadie la pone todavíaSin cubrir',
-  )
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}`)
+  })
+  expect(sent).toEqual([
+    { piece: '3', provider: { provided_by: null, band: null } },
+  ])
 })
 
 it('offers nobody on a piece somebody already provides', async () => {

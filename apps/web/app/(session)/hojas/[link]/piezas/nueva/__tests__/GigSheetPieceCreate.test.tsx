@@ -2,110 +2,35 @@ import { navigation, server } from './setupTests'
 import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
-import type { components } from '@/shared/api/schema'
-import { cleanup, render, screen, waitFor, within } from '@/testing/render'
+import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
-// What was saved, the person sees it on the sheet and on the page of the piece.
-import GigSheetPage from '../../../page'
-import PiecePage from '../../[piece]/page'
 import { chooseWhoProvides, clickSave, typeIn } from './helpers'
-import { bassCabinetMock, gigSheetWithPiecesMock, linkMock } from './mocks'
-
-type GigSheetResponse = components['schemas']['GigSheetResponse']
+import { gigSheetMock, linkMock } from './mocks'
 
 function onNewPiece() {
   navigation.params = { link: linkMock }
 }
 
-function onThePieceOf(piece: number) {
-  navigation.params = { link: linkMock, piece: String(piece) }
-}
-
-// A sheet that keeps what is added to it and said about it, as the API does.
-function withASheetThatKeepsWhatIsSaid(pieces: GigSheetResponse['pieces']) {
-  let sheet: GigSheetResponse = { ...gigSheetWithPiecesMock, pieces }
-  function addPieceMeanwhile(name: string) {
-    sheet = {
-      ...sheet,
-      pieces: [
-        ...sheet.pieces,
-        {
-          id: sheet.pieces.length + 1,
-          name,
-          specs: null,
-          provided_by: null,
-          band: null,
-          decisions: [],
-        },
-      ],
-    }
-  }
+// The API adds the piece as `addedAs`, and it is what the page has to say who
+// provides. What the page sends goes to `sent`.
+function withWhatIsSentTo(sent: unknown[], addedAs = 2) {
   server.use(
-    http.get(`${API_BASE}/gig-sheets/:link`, () => HttpResponse.json(sheet)),
-    http.post(
-      `${API_BASE}/gig-sheets/:link/pieces`,
-      async ({ params, request }) => {
-        const body =
-          (await request.json()) as components['schemas']['PieceAddition']
-        sheet = {
-          ...sheet,
-          pieces: [
-            ...sheet.pieces,
-            {
-              id: sheet.pieces.length + 1,
-              name: body.name,
-              specs: body.specs ?? null,
-              provided_by: null,
-              band: null,
-              decisions: [],
-            },
-          ],
-        }
-        return HttpResponse.json(sheet, {
-          headers: {
-            Location: `/gig-sheets/${String(params.link)}/pieces/${String(sheet.pieces.length)}`,
-          },
-        })
-      },
-    ),
-    http.patch(
-      `${API_BASE}/gig-sheets/:link/pieces/:piece`,
-      async ({ params, request }) => {
-        const body =
-          (await request.json()) as components['schemas']['PieceChange']
-        sheet = {
-          ...sheet,
-          pieces: sheet.pieces.map((piece) =>
-            String(piece.id) === params.piece
-              ? { ...piece, name: body.name, specs: body.specs ?? null }
-              : piece,
-          ),
-        }
-        return HttpResponse.json(sheet)
-      },
-    ),
+    http.post(`${API_BASE}/gig-sheets/:link/pieces`, async ({ request }) => {
+      sent.push({ added: await request.json() })
+      return HttpResponse.json(gigSheetMock, {
+        headers: {
+          Location: `/gig-sheets/${linkMock}/pieces/${String(addedAs)}`,
+        },
+      })
+    }),
     http.put(
       `${API_BASE}/gig-sheets/:link/pieces/:piece/provider`,
       async ({ params, request }) => {
-        const body =
-          (await request.json()) as components['schemas']['ProviderChoice']
-        sheet = {
-          ...sheet,
-          pieces: sheet.pieces.map((piece) =>
-            String(piece.id) === params.piece
-              ? {
-                  ...piece,
-                  provided_by: body.provided_by ?? null,
-                  band: body.band ?? null,
-                }
-              : piece,
-          ),
-        }
-        return HttpResponse.json(sheet)
+        sent.push({ piece: params.piece, provider: await request.json() })
+        return HttpResponse.json(gigSheetMock)
       },
     ),
   )
-  return addPieceMeanwhile
 }
 
 function withTheSaveFailing() {
@@ -117,7 +42,7 @@ function withTheSaveFailing() {
   )
 }
 
-// Fails once and then falls through to the handler that keeps what is said.
+// Fails once and then falls through to the handler that notes what is sent.
 function withWhoProvidesFailingOnce() {
   let failing = true
   server.use(
@@ -129,20 +54,10 @@ function withWhoProvidesFailingOnce() {
   )
 }
 
-async function theSheetAfterwards() {
-  cleanup()
-  navigation.params = { link: linkMock }
-  localStorage.setItem(
-    `declared-identity:${linkMock}`,
-    JSON.stringify({ name: 'Ana', band: 1, role: 'batería' }),
-  )
-  render(<GigSheetPage />)
-  return screen.findByRole('heading', { level: 1, name: 'Venue A' })
-}
-
 it('adds a piece with its name and its specs, and leaves it uncovered', async () => {
   onNewPiece()
-  withASheetThatKeepsWhatIsSaid([bassCabinetMock])
+  const sent: unknown[] = []
+  withWhatIsSentTo(sent)
   render(<Page />)
   await typeIn(/qué pieza es/i, 'Guitar cabinet')
   await typeIn(/especificaciones/i, '2×12, a 16 Ω')
@@ -152,55 +67,47 @@ it('adds a piece with its name and its specs, and leaves it uncovered', async ()
   await waitFor(() => {
     expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}`)
   })
-  await theSheetAfterwards()
-  const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
-  const rows = within(uncovered).getAllByRole('listitem')
-  expect(rows.map((row) => row.textContent)).toContain(
-    'Guitar cabinetNadie la pone todavíaSin cubrir',
-  )
-  cleanup()
-  onThePieceOf(2)
-  render(<PiecePage />)
-  const specs = await screen.findByRole('textbox', {
-    name: /especificaciones/i,
-  })
-  await waitFor(() => {
-    expect(specs).toHaveValue('2×12, a 16 Ω')
-  })
+  expect(sent).toEqual([
+    { added: { name: 'Guitar cabinet', specs: '2×12, a 16 Ω' } },
+  ])
 })
 
 it('says who provides it when the piece is added: a band of the lineup', async () => {
   onNewPiece()
-  withASheetThatKeepsWhatIsSaid([bassCabinetMock])
+  const sent: unknown[] = []
+  withWhatIsSentTo(sent)
   render(<Page />)
   await typeIn(/qué pieza es/i, 'Guitar cabinet')
   await chooseWhoProvides(/^band b$/i)
 
   await clickSave()
 
-  await theSheetAfterwards()
-  const solved = await screen.findByRole('list', { name: 'Resueltas' })
-  const rows = within(solved).getAllByRole('listitem')
-  expect(rows.map((row) => row.textContent)).toContain(
-    'Guitar cabinetLa pone Band BCubierta',
-  )
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}`)
+  })
+  expect(sent).toEqual([
+    { added: { name: 'Guitar cabinet', specs: null } },
+    { piece: '2', provider: { provided_by: 'band', band: 2 } },
+  ])
 })
 
 it('says who provides it when the piece is added: the venue', async () => {
   onNewPiece()
-  withASheetThatKeepsWhatIsSaid([bassCabinetMock])
+  const sent: unknown[] = []
+  withWhatIsSentTo(sent)
   render(<Page />)
   await typeIn(/qué pieza es/i, 'Guitar cabinet')
   await chooseWhoProvides(/^la sala$/i)
 
   await clickSave()
 
-  await theSheetAfterwards()
-  const solved = await screen.findByRole('list', { name: 'Resueltas' })
-  const rows = within(solved).getAllByRole('listitem')
-  expect(rows.map((row) => row.textContent)).toContain(
-    'Guitar cabinetLa pone la salaCubierta',
-  )
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}`)
+  })
+  expect(sent).toEqual([
+    { added: { name: 'Guitar cabinet', specs: null } },
+    { piece: '2', provider: { provided_by: 'venue', band: null } },
+  ])
 })
 
 it('offers nobody, each band of the lineup and the venue to provide it', async () => {
@@ -219,7 +126,6 @@ it('offers nobody, each band of the lineup and the venue to provide it', async (
 
 it('asks for what piece it is, next to the field, and sends nothing', async () => {
   onNewPiece()
-  withASheetThatKeepsWhatIsSaid([bassCabinetMock])
   render(<Page />)
 
   await clickSave()
@@ -253,7 +159,8 @@ it('says it could not save and keeps what was written', async () => {
 
 it('does not add the piece twice when only who provides it failed', async () => {
   onNewPiece()
-  withASheetThatKeepsWhatIsSaid([bassCabinetMock])
+  const sent: unknown[] = []
+  withWhatIsSentTo(sent)
   withWhoProvidesFailingOnce()
   render(<Page />)
   await typeIn(/qué pieza es/i, 'Guitar cabinet')
@@ -269,9 +176,10 @@ it('does not add the piece twice when only who provides it failed', async () => 
   await waitFor(() => {
     expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}`)
   })
-  await theSheetAfterwards()
-  const pieces = await screen.findAllByRole('link', { name: 'Guitar cabinet' })
-  expect(pieces).toHaveLength(1)
+  expect(sent).toEqual([
+    { added: { name: 'Guitar cabinet', specs: null } },
+    { piece: '2', provider: { provided_by: 'band', band: 2 } },
+  ])
 })
 
 it('goes back to the sheet by its venue', async () => {
@@ -284,24 +192,20 @@ it('goes back to the sheet by its venue', async () => {
 
 it('puts who provides it on the piece that was added, not on one added meanwhile', async () => {
   onNewPiece()
-  const addPieceMeanwhile = withASheetThatKeepsWhatIsSaid([bassCabinetMock])
+  const sent: unknown[] = []
+  // Somebody else added a piece meanwhile, so the API adds this one as the 3.
+  withWhatIsSentTo(sent, 3)
   render(<Page />)
-  await screen.findByRole('option', { name: 'Band A' })
-  addPieceMeanwhile('Other piece')
   await typeIn(/qué pieza es/i, 'Guitar cabinet')
   await chooseWhoProvides(/^band b$/i)
 
   await clickSave()
 
-  await theSheetAfterwards()
-  const solved = await screen.findByRole('list', { name: 'Resueltas' })
-  const uncovered = screen.getByRole('list', { name: 'Sin cubrir' })
-  const solvedRows = within(solved).getAllByRole('listitem')
-  const uncoveredRows = within(uncovered).getAllByRole('listitem')
-  expect(solvedRows.map((row) => row.textContent)).toContain(
-    'Guitar cabinetLa pone Band BCubierta',
-  )
-  expect(uncoveredRows.map((row) => row.textContent)).toContain(
-    'Other pieceNadie la pone todavíaSin cubrir',
-  )
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}`)
+  })
+  expect(sent).toEqual([
+    { added: { name: 'Guitar cabinet', specs: null } },
+    { piece: '3', provider: { provided_by: 'band', band: 2 } },
+  ])
 })
