@@ -182,6 +182,26 @@ it('sends nothing while something required is missing', async () => {
   expect(navigation.replace).not.toHaveBeenCalled()
 })
 
+it('sends nothing and points at the city when only the city is missing', async () => {
+  const sent: unknown[] = []
+  withTheBodySentTo(sent)
+  render(<Page />)
+
+  await typeDay('2026-12-19')
+  await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^banda 1$/i, 'Band A')
+  await clickCreate()
+
+  const cityField = await screen.findByRole('textbox', { name: /^ciudad$/i })
+  await waitFor(() => {
+    expect(cityField).toHaveFocus()
+  })
+  expect(cityField).toBeInvalid()
+  expect(cityField).toHaveAccessibleDescription('Escribe la ciudad.')
+  expect(sent).toEqual([])
+  expect(navigation.replace).not.toHaveBeenCalled()
+})
+
 it('moves the focus to the first field with an error and keeps what was written', async () => {
   render(<Page />)
 
