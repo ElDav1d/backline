@@ -149,3 +149,8 @@ class PostgresGigSheetRepository:
                 " order by band_decision.piece_id, band_decision.band_id",
                 (gig_sheet_id,),
             ).fetchall()
+
+    def clear_decisions(self, piece_id: int) -> None:
+        self._connection.execute(
+            "delete from band_decision where piece_id = %s", (piece_id,)
+        )
