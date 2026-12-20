@@ -11,17 +11,27 @@ it.each([
   {
     name: 'nothing is written',
     change: {},
-    expected: { gigDate: true, venue: true, firstBand: true },
+    expected: { gigDate: true, venue: true, city: true, firstBand: true },
   },
   {
     name: 'only blanks are written',
-    change: { gigDate: '2030-02-01', venue: '   ', bands: ['  ', 'Band B'] },
-    expected: { gigDate: false, venue: true, firstBand: true },
+    change: {
+      gigDate: '2030-02-01',
+      venue: '   ',
+      city: '  ',
+      bands: ['  ', 'Band B'],
+    },
+    expected: { gigDate: false, venue: true, city: true, firstBand: true },
   },
   {
     name: 'the required are written and the second band is not',
-    change: { gigDate: '2030-02-01', venue: 'Venue A', bands: ['Band A', ''] },
-    expected: { gigDate: false, venue: false, firstBand: false },
+    change: {
+      gigDate: '2030-02-01',
+      venue: 'Venue A',
+      city: 'City A',
+      bands: ['Band A', ''],
+    },
+    expected: { gigDate: false, venue: false, city: false, firstBand: false },
   },
 ])('finds the problems when $name', ({ change, expected }) => {
   const problems = problemsOf({ ...emptyForm(), ...change })
@@ -30,9 +40,14 @@ it.each([
 })
 
 it('says there are no problems when none is found', () => {
-  expect(hasProblems({ gigDate: false, venue: false, firstBand: false })).toBe(
-    false,
-  )
+  expect(
+    hasProblems({
+      gigDate: false,
+      venue: false,
+      city: false,
+      firstBand: false,
+    }),
+  ).toBe(false)
 })
 
 it('reads the day as the one of the local clock', () => {

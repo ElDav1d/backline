@@ -18,6 +18,7 @@ class GigSheet:
     # sheet from before they were asked has none of them, and the rest are
     # optional.
     venue: str | None = None
+    city: str | None = None
     address: str | None = None
     contact_name: str | None = None
     contact_phone: str | None = None

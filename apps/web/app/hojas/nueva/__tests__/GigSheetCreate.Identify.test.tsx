@@ -30,6 +30,7 @@ async function writeAndCreateWithNobodySignedIn() {
   const written = render(<Page />)
   await typeDay('2026-12-19')
   await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^ciudad$/i, 'City A')
   await typeIn(/^dirección$/i, 'Calle Mayor, 12')
   await typeIn(/^banda 1$/i, 'Band A')
   await clickCreate()
@@ -51,6 +52,7 @@ it('sends the person to identify themselves when nobody is signed in, and brings
 
   await typeDay('2026-12-19')
   await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^ciudad$/i, 'City A')
   await typeIn(/^banda 1$/i, 'Band A')
   await clickCreate()
 
@@ -73,7 +75,12 @@ it('creates the gig sheet with what was written when the person comes back ident
     expect(navigation.replace).toHaveBeenCalledWith(`/hojas/${linkMock}`)
   })
   expect(sent).toMatchObject([
-    { venue: 'Venue A', address: 'Calle Mayor, 12', bands: ['Band A'] },
+    {
+      venue: 'Venue A',
+      city: 'City A',
+      address: 'Calle Mayor, 12',
+      bands: ['Band A'],
+    },
   ])
 })
 

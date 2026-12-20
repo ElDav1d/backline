@@ -71,6 +71,8 @@ export const texts = {
       date: 'Día del concierto',
       venue: 'Sala',
       venueExample: 'Por ejemplo, la sala de siempre',
+      city: 'Ciudad',
+      cityExample: 'Por ejemplo, Vitoria-Gasteiz',
       address: 'Dirección',
       addressExample: 'Por ejemplo, Calle Mayor, 12',
       contactSection: 'A quién llamar',
@@ -91,6 +93,7 @@ export const texts = {
       creating: 'Creando…',
       dateError: 'Elige el día del concierto.',
       venueError: 'Escribe el nombre de la sala.',
+      cityError: 'Escribe la ciudad.',
       bandError: 'Escribe al menos una banda.',
       failed:
         'No se ha podido crear la hoja. Lo escrito sigue aquí: vuelve a intentarlo.',

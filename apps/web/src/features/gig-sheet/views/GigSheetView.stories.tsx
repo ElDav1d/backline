@@ -44,6 +44,7 @@ const guitarCombo: PieceShown = {
 
 const withPieces = {
   venue: 'Venue A',
+  city: 'City A',
   day: 'Sábado 19 de diciembre',
   sentence: 'Falta 1 pieza de 3. Queda faena.',
   uncovered: [bassCabinet],

@@ -540,6 +540,8 @@ export interface components {
             address?: string | null;
             /** Bands */
             bands: string[];
+            /** City */
+            city: string;
             /** Contact Name */
             contact_name?: string | null;
             /** Contact Phone */
@@ -574,6 +576,8 @@ export interface components {
             address: string | null;
             /** Bands */
             bands: components["schemas"]["BandResponse"][];
+            /** City */
+            city: string | null;
             /** Contact Name */
             contact_name: string | null;
             /** Contact Phone */
