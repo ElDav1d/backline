@@ -458,7 +458,7 @@ Dentro de cada recorrido, cuatro papeles. Los nombres definitivos dependen del i
 |---|---|---|
 | Datos | Es el único que conoce la API: las llamadas con sus tipos generados, las claves de la caché y qué se guarda en el dispositivo | Pintar nada |
 | Modelo | TypeScript sin React: convierte el dato de la API en lo que enseña la pantalla, y valida los formularios | Importar React o llamar a la red |
-| Vistas | Componentes que lo reciben todo por propiedades, con una historia de Storybook por estado | Pedir datos |
+| Vistas | Componentes que lo reciben todo por propiedades. Sin historias de Storybook: las cubre la prueba de la página (pregunta 207) | Pedir datos |
 | Pantalla | Junta los otros tres. Es el único sitio con hooks de datos | Tener lógica propia |
 
 - **Las carpetas del router quedan finas:** leen la dirección, eligen la pantalla y, en las páginas públicas, piden el dato en el servidor y pintan la misma vista.
@@ -522,7 +522,7 @@ Dónde vive cada estado:
 Cómo se prueba, sin interfaces escritas a mano:
 
 - **El modelo,** con tests unitarios puros.
-- **Las vistas,** en Storybook y por propiedades: cada estado es una historia, sin simular la red.
+- **Las vistas,** con la prueba de la página. No tienen historias de Storybook (pregunta 207).
 - **Las pantallas,** con la red simulada a nivel de HTTP, contra el contrato.
 
 Lo que queda fuera: puertos, casos de uso, entidades y objetos de valor en el front, traductores entre el dato de la API y una entidad propia, y un almacén global.
@@ -550,7 +550,7 @@ Las pruebas de fuera adentro, en los dos lados:
 | Sistema | Unas pocas pruebas de Playwright sobre lo desplegado, con el guion de la demo | |
 
 - **No hay tests por capa por sistema.** Una capa tiene tests propios cuando la prueba de fuera no alcanza a cubrir sus combinaciones.
-- **Storybook prueba piezas; la prueba de fuera adentro prueba recorridos.** Los componentes UI y las vistas tienen su historia por estado, con accesibilidad e interacción. La página tiene su prueba de fuera.
+- **Storybook prueba piezas; la prueba de fuera adentro prueba recorridos.** Solo los componentes UI de `packages/ui` tienen su historia por estado, con accesibilidad e interacción; las vistas no (pregunta 207). La página tiene su prueba de fuera.
 - **Localizar por rol hace de la accesibilidad un requisito de las pruebas.** Lo que no es accesible no se puede probar como lo usa una persona.
 - **Cómo se obliga a un agente a escribir primero la prueba, y a localizar por rol,** se decide en el bloque 7.
 
@@ -1286,7 +1286,7 @@ Es lo que queda en el repositorio de cada cosa diseñada, y es lo que lee un age
 |---|---|
 | Los tokens | Un solo fichero JSON para todo el producto, con las dos capas y los dos temas, sacado de la herramienta de diseño. De él salen las propiedades de CSS |
 | La ficha | Un fichero por componente UI o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos y lo que no hace |
-| Las capturas | Una imagen por estado, en cada tema |
+| Las capturas | Solo de los componentes UI de `packages/ui`: una imagen por estado, de día. Se sacan cuando el componente llega al paquete, no en la sesión de diseño (pregunta 207) |
 | Los pictogramas | En SVG |
 | Los correos del trato | El texto de cada correo: asunto, cuerpo, quién lo recibe y cuándo se envía. Una ficha, `contract-photo/deal-emails/`, sin capturas: no hay diseño de interfaz que fotografiar (pregunta 199) |
 
@@ -1294,7 +1294,7 @@ Es lo que queda en el repositorio de cada cosa diseñada, y es lo que lee un age
 - **Aprobarla es fusionar su PR.** Esa PR solo toca la carpeta de diseño. Es un ticket de David, y bloquea el ticket de interfaz que la necesita: sin prototipo no hay código.
 - **Un agente no puede cambiarla.** Tiene la misma protección que las especificaciones.
 - **Cada historia de Storybook tiene su estado en la ficha.** Una comprobación compara las dos listas por nombre y falla si una historia no está en la ficha. Los estados de la ficha que aún no tienen historia los lista sin fallar. El detalle es del bloque 7.
-- **La comparación visual la hace David,** en la PR de interfaz, con la captura de la historia junto a la de la foto. No se automatiza: la herramienta de diseño y el navegador no pintan igual, píxel a píxel.
+- **La comparación visual la hace David,** en la PR que lleva un componente al paquete o lo cambia, con la captura de la historia junto a la de la foto. Las capturas solo están para eso: que David no salte entre GitHub y la herramienta de diseño (pregunta 207). No se automatiza: la herramienta de diseño y el navegador no pintan igual, píxel a píxel.
 
 ### La evaluación de Penpot
 

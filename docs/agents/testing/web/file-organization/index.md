@@ -104,7 +104,6 @@ Cada página que existe hoy en `apps/web/app/`, con la carpeta de sus pruebas y 
 | Lo que hace una `layout.tsx`, como la de `(session)` | En el `__tests__/` de la carpeta de esa `layout.tsx`: `app/(session)/__tests__/`. Pinta `../layout`, que el lint deja pasar. La primera prueba de un layout añade a `apps/web/eslint.testing.test.ts` el caso que lo comprueba, porque hoy no lo cubre ninguno (PR #286) |
 | El dato que una página pública pide en el servidor | En el `__tests__/` de su página. Cómo se pinta, en [../patterns/render.md](../patterns/render.md) |
 | La prueba unitaria de un fichero del modelo, cuando le toca tenerla: [../model-unit-tests.md](../model-unit-tests.md) | A su lado: `model/deadline.test.ts` |
-| La historia de una vista | A su lado: `views/PieceList.stories.tsx` |
 | La prueba unitaria de un componente UI del paquete: [../ui-component-unit-tests.md](../ui-component-unit-tests.md) | En el `__tests__/` del componente, con su `helpers.ts` |
 
 ## Cuándo se parte un fichero

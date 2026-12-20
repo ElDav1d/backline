@@ -56,8 +56,8 @@ Un componente UI tiene dos límites: nada que ninguna pantalla use, y nada que s
 - **Toda acción va a `helpers.ts`,** igual que en la prueba de una página. La prueba no llama a `userEvent`. Está en [patterns/interaction-helpers.md](patterns/interaction-helpers.md).
 - **Le aplican las diez reglas de estilo** de [style-rules/index.md](style-rules/index.md).
 
-## Lo que está en `ui/` no tiene pruebas unitarias ni historias
+## Las vistas y lo que está en `ui/` no tienen pruebas unitarias ni historias
 
 Una vista sale de una pantalla al reordenar, cuando la prueba de la página ya la cubre. Lo mismo vale para un componente que vive en el `ui/` de su recorrido: darle una prueba propia sería comprobar lo mismo dos veces.
 
-Lo que llega al paquete de componentes UI pasa a ser librería: lo usan al menos dos pantallas, y las siguientes lo usarán sin que nadie pueda ver todos sus usos. Por eso recibe sus pruebas unitarias y sus historias al llegar.
+Lo que llega al paquete de componentes UI pasa a ser librería: lo usan al menos dos pantallas, y las siguientes lo usarán sin que nadie pueda ver todos sus usos. Por eso recibe sus pruebas unitarias y sus historias al llegar. Solo los componentes del paquete tienen historias (pregunta 207 del plan).

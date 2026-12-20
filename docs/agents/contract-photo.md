@@ -10,7 +10,7 @@ Es lo que queda en el repositorio de cada cosa diseñada: un componente UI o una
 |---|---|
 | Los tokens | Un solo fichero para todo el producto, con las dos capas y los dos temas. De él salen las propiedades de CSS |
 | La ficha | Un fichero por componente UI o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos, sus requisitos propios, lo que no hace y el registro de sus nodos en la herramienta de diseño |
-| Las capturas | Una imagen por estado, en cada tema |
+| Las capturas | Solo de los componentes UI de `packages/ui`: una imagen por estado, de día. Se sacan cuando el componente llega al paquete |
 | Los pictogramas | En SVG |
 
 ## Las reglas
@@ -56,14 +56,23 @@ Decidido por David el 19 de diciembre de 2026, a partir de las métricas de la s
 
 **Al terminar**
 
-- **Las capturas se hacen con un script, en lote.** El subagente lo lanza una vez por página y comprueba el resultado. No se exporta tablero a tablero.
-- **Las métricas van al ticket,** medidas con `session-metrics.py`, siempre con las mismas tres cifras: lo que lee la sesión principal en cada respuesta, el coste por tablero y el coste por captura.
+- **No se sacan capturas.** La sesión termina con la lámina aprobada y la ficha con su registro de nodos (pregunta 207 del plan).
+- **Las métricas van al ticket,** medidas con `session-metrics.py`, siempre con las mismas dos cifras: lo que lee la sesión principal en cada respuesta y el coste por tablero.
 
 **Dos de estas reglas eran nuevas y se probaron en el #273.** El resultado, medido el 19 de diciembre de 2026, está en su ticket.
 
-- **Las capturas por script se quedan.** Bajaron de 0,25 M a menos de 0,1 M por captura: las 12 del #273 salieron con una llamada a la herramienta de diseño y otra al navegador.
+- **Las capturas por script se quedaron hasta la pregunta 207,** que las sacó de las sesiones de diseño. Bajaron de 0,25 M a menos de 0,1 M por captura: las 12 del #273 salieron con una llamada a la herramienta de diseño y otra al navegador. El script sigue sirviendo para las capturas de un componente que llega al paquete.
 - **El umbral de 150 k sigue en prueba:** la sesión del #273 no llegó a él, con unos 120 k por respuesta. La prueba termina con las tres sesiones de dibujo siguientes, la del #271, la del #272 y la del #274. Si ninguna llega a los 150 k, la regla se quita. Si alguna llega, se mide lo que se lee en cada respuesta antes y después del traspaso, y se comprueba que no se pierde ninguna decisión.
-- **Las métricas van al ticket de cada sesión.** Las capturas las saca un subagente que no hace nada más, para que su coste se mida aparte y no se estime. Al cerrar la tercera sesión, una tabla junta las cuatro, y David decide.
+- **Las métricas van al ticket de cada sesión.** Al cerrar la tercera sesión, una tabla junta las cuatro, y David decide.
+
+## Las capturas
+
+Decidido por David el 20 de diciembre de 2026, en la pregunta 207 del plan.
+
+- **Solo sirven para revisar la PR** sin saltar entre GitHub y la herramienta de diseño. No son la fuente ni protegen de nada: quien implementa lee los nodos del registro.
+- **Se sacan solo cuando va a hacer falta la comparación:** cuando un componente UI llega a `packages/ui` y recibe sus historias. Una pantalla y un componente del `ui/` de un recorrido no tienen historias, así que no tienen capturas.
+- **Solo de día:** es el tema que compara la CI.
+- **Las saca una sesión local de David,** con el script en lote, en una PR que solo toca la carpeta de diseño. Ese ticket bloquea al que lleva el componente al paquete, que es el de la segunda pantalla que lo usa (pregunta 146). Quien escribe ese ticket abre también el de las capturas.
 
 ## Los tres anchos
 
