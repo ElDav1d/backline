@@ -20,7 +20,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 |---|---|
 | La barra de arriba | `PageBar`, `top`. Quien organiza lleva `back`, con el nombre de la sala; quien alquila, `no-back` |
 | El aviso | `Notice` de tipo `error`. Solo en `supplier-failed`. Va lo primero |
-| La etiqueta | `StatusLabel`, «Reconfirmado». No hay palabra de estado nueva |
+| La etiqueta | `StatusLabel`: «Reconfirmado», en `solved`, o «Sin reconfirmar», en `none`. No hay palabra de estado nueva |
 | Lo que fue el concierto | Un párrafo `body` con el día, la sala y el trato. Quien organiza lo lleva con la primera frase en `strong` |
 | La pregunta | Un título de sección: «¿Cumplió el cartel con lo acordado?» o «¿Cumplió Juan con lo acordado?» |
 | Qué es cumplir | Un párrafo `body`, distinto para cada parte |
@@ -50,12 +50,15 @@ La columna «Quién» dice quién lo ve.
 | `supplier-marked` | Alquila | Marcado, cumplió | Ya marcó | Una frase en `strong`: «Marcaste que el cartel cumplió, el domingo 20 de diciembre.» Sin botón |
 | `supplier-reasons` | Alquila | Falló, con motivos | Marcó «No, falló» | Debajo aparecen los motivos, casillas, uno o varios, y un texto opcional |
 | `supplier-reasons-error` | Alquila | Falló, sin motivo marcado | Envía sin marcar ninguno | Las casillas en error y, debajo, «Marca al menos un motivo.». El texto no basta |
+| `supplier-unconfirmed-to-mark` | Alquila | Por marcar, sin reconfirmar | El día después del concierto, si no reconfirmó una hora cambiada (preguntas 186 y 197) | Como `supplier-to-mark`, con la etiqueta «Sin reconfirmar» en calma. Lo demás, igual |
 | `supplier-marked-failed` | Alquila | Marcado, falló | Ya marcó | «Marcaste que el cartel falló, el domingo 20 de diciembre» y el motivo marcado. Sin botón |
 | `organizer-to-mark` | Organiza | Por marcar | El día después del concierto | La pregunta sobre quien alquila. Elegido, sin elegir, guardando y fallo: como en quien alquila, sin dibujar |
 | `organizer-reasons` | Organiza | Falló, con motivos | Marcó «No, falló» | Lo mismo, con la lista de lo que puede fallar a quien alquila |
 | `organizer-marked` | Organiza | Marcado | Ya marcó | «Marcaste que Juan cumplió, el domingo 20 de diciembre.» Sin botón |
 | `supplier-to-mark-tablet` | Alquila | Por marcar | | El de móvil, en tablet |
 | `supplier-to-mark-desktop` | Alquila | Por marcar | | El de móvil, en escritorio |
+| `supplier-unconfirmed-to-mark-tablet` | Alquila | Por marcar, sin reconfirmar | | El de móvil, en tablet |
+| `supplier-unconfirmed-to-mark-desktop` | Alquila | Por marcar, sin reconfirmar | | El de móvil, en escritorio |
 
 - **Si la página no carga, es el estado `failed` u `organizer-failed` de `contract-photo/deal/deal.md`:** es la misma página y se carga igual. No se dibuja otra vez.
 - **La promesa es de la pregunta 192:** la otra parte no lo ve, ni nadie de fuera. David aprobó esa frase el 18 de diciembre. Los motivos siguen la misma promesa (pregunta 193).
@@ -69,6 +72,7 @@ La columna «Quién» dice quién lo ve.
 - **Al menos un motivo es obligatorio.** El texto, «Si quieres, cuenta qué pasó», es opcional: la lista cerrada es una hipótesis y el texto libre dice qué motivos faltan.
 - **No se pregunta por qué falló al cancelar,** «de momento»: queda como decisión abierta (pregunta 193).
 - **Las cancelaciones y los tratos cancelados no pasan por aquí.**
+- **Un trato que sigue «Sin reconfirmar» se marca como uno reconfirmado** (pregunta 205). Las dos partes, con la misma pregunta, los mismos motivos y la misma frase del resultado. Vale la última hora que puso quien organiza, la de «Todo lo acordado». Solo cambia la etiqueta: dice «Sin reconfirmar», en calma, porque pasado el concierto ya no hay nada que hacer con la reconfirmación. Solo se dibuja `supplier-unconfirmed-to-mark`; los demás estados, de las dos partes, son los del trato reconfirmado con esa etiqueta.
 
 ## Los tres anchos
 
@@ -80,7 +84,7 @@ La columna «Quién» dice quién lo ve.
 
 - **Solo hay un punto de corte.** Los anchos de 390, 768 y 1280 px son los de las capturas, no puntos de corte.
 - **La columna no cambia de orden ni de estructura** de un ancho a otro.
-- **Los tres anchos están dibujados en un solo estado:** `supplier-to-mark`. Los demás se construyen igual.
+- **Los tres anchos están dibujados en dos estados:** `supplier-to-mark` y `supplier-unconfirmed-to-mark`. Los demás se construyen igual.
 - **En móvil y en tablet no lleva la cabecera con la marca.** En escritorio sí. Ver `contract-photo/page-header/page-header.md`.
 
 ## Con teclado y con lector de pantalla
@@ -120,17 +124,18 @@ La columna «Quién» dice quién lo ve.
 ## Lo que no hace
 
 - No lleva pantalla de confirmar (pregunta 192).
-- No tiene palabra de estado nueva: la etiqueta sigue en «Reconfirmado».
+- No tiene palabra de estado nueva: la etiqueta sigue en «Reconfirmado» o en «Sin reconfirmar» (pregunta 205).
 - No dibuja lo de quien organiza en elegido, sin elegir, guardando y fallo: son los de quien alquila con su texto.
 - No dice cómo se compone la frase del resultado cuando se marcan varios motivos ni cuando se escribe texto: el dibujo enseña un solo motivo.
-- No dice qué pasa el día después con un trato que no se reconfirmó o ya estaba cancelado: no está dibujado. Lo del trato que sigue sin reconfirmar se decide en el #272.
+- No explica en la página que el trato no se reconfirmó: la etiqueta basta (pregunta 205).
+- No dibuja el día después de un trato cancelado: no pasa por aquí.
 - No cambia de estructura en escritorio: no hay segunda columna.
 - No lleva animación.
 - No tiene más estados que los de esta ficha. Si hace falta otro, falta en la foto y se dice en el ticket.
 
 ## Registro de nodos
 
-Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-8009-1aecb5d4d4ed`, lámina «10 · Marcar el resultado», del archivo de Penpot que dice `contract-photo/README.md`. Cada tablero se llama `outcome / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`. Los de los motivos son la fila 4 de la lámina.
+Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-8009-1aecb5d4d4ed`, lámina «10 · Marcar el resultado», del archivo de Penpot que dice `contract-photo/README.md`. Cada tablero se llama `outcome / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`. Los de los motivos son la fila 4 de la lámina. Los de `supplier-unconfirmed-to-mark` están en la página «Sesión 9 · #272 · el trato que sigue sin reconfirmar», `7e2dd792-bb9e-8068-8009-204557706de4`, lámina «1 · El resultado de un trato que sigue sin reconfirmar».
 
 | Estado | Ancho | Nombre del tablero | Identificador del nodo | De día | De noche |
 |---|---|---|---|---|---|
@@ -148,6 +153,9 @@ Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-800
 | `organizer-marked` | Móvil, 390 px | `outcome / organizer-marked` | `bc8d00ff-0fd3-8012-8009-1d80284f2b40` | ![](captures/organizer-marked.light.png) | ![](captures/organizer-marked.dark.png) |
 | `supplier-to-mark-tablet` | Tablet, 768 px | `outcome / supplier-to-mark / tablet` | `bc8d00ff-0fd3-8012-8009-1d81034c22dc` | ![](captures/supplier-to-mark-tablet.light.png) | ![](captures/supplier-to-mark-tablet.dark.png) |
 | `supplier-to-mark-desktop` | Escritorio, 1280 px | `outcome / supplier-to-mark / desktop` | `bc8d00ff-0fd3-8012-8009-1d814c64ec12` | ![](captures/supplier-to-mark-desktop.light.png) | ![](captures/supplier-to-mark-desktop.dark.png) |
+| `supplier-unconfirmed-to-mark` | Móvil, 390 px | `outcome / supplier-unconfirmed-to-mark` | `7e2dd792-bb9e-8068-8009-204b2db17187` | ![](captures/supplier-unconfirmed-to-mark.light.png) | ![](captures/supplier-unconfirmed-to-mark.dark.png) |
+| `supplier-unconfirmed-to-mark-tablet` | Tablet, 768 px | `outcome / supplier-unconfirmed-to-mark / tablet` | `7e2dd792-bb9e-8068-8009-204b2db171ac` | ![](captures/supplier-unconfirmed-to-mark-tablet.light.png) | ![](captures/supplier-unconfirmed-to-mark-tablet.dark.png) |
+| `supplier-unconfirmed-to-mark-desktop` | Escritorio, 1280 px | `outcome / supplier-unconfirmed-to-mark / desktop` | `7e2dd792-bb9e-8068-8009-204b2db171d1` | ![](captures/supplier-unconfirmed-to-mark-desktop.light.png) | ![](captures/supplier-unconfirmed-to-mark-desktop.dark.png) |
 
 - **El desplegable de los tableros es un tablero suelto,** «Disclosure / closed (propuesta)», no una copia del componente. Se construye con `contract-photo/disclosure/disclosure.md`.
 - **La etiqueta es una copia desligada de `StatusLabel`:** el componente no deja cambiar el color ni el pictograma en una copia.
