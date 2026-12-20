@@ -31,6 +31,8 @@ export const bassCabinetMock = {
   band: null,
   specs: '4×10, a 8 Ω',
   decisions: [],
+  wanted: null,
+  actions: ['set_who_provides', 'publish_wanted'],
 } satisfies PieceResponse
 
 export const guitarComboMock = {
@@ -48,6 +50,8 @@ export const guitarComboMock = {
       declared_at: '2026-12-12T10:00:00Z',
     },
   ],
+  wanted: null,
+  actions: ['set_who_provides', 'publish_wanted'],
 } satisfies PieceResponse
 
 export const drumKitMock = {
@@ -57,6 +61,8 @@ export const drumKitMock = {
   band: 1,
   specs: null,
   decisions: [],
+  wanted: null,
+  actions: ['set_who_provides', 'publish_wanted'],
 } satisfies PieceResponse
 
 export const stageMonitorsMock = {
@@ -66,6 +72,8 @@ export const stageMonitorsMock = {
   band: null,
   specs: null,
   decisions: [],
+  wanted: null,
+  actions: ['set_who_provides', 'publish_wanted'],
 } satisfies PieceResponse
 
 export const microphoneStandMock = {
@@ -75,6 +83,8 @@ export const microphoneStandMock = {
   band: null,
   specs: null,
   decisions: [],
+  wanted: null,
+  actions: ['set_who_provides', 'publish_wanted'],
 } satisfies PieceResponse
 
 // A gig sheet the person may add pieces to and say who provides them.
@@ -89,3 +99,16 @@ export const gigSheetWithPiecesMock = {
   ],
   actions: ['read_gig_sheet', 'edit_piece', 'set_who_provides'],
 } satisfies GigSheetResponse
+
+// A piece that is asked for: the link alone cannot change who provides it.
+export const askedBassCabinetMock = {
+  ...bassCabinetMock,
+  wanted: {
+    id: 7,
+    state: 'open',
+    deadline: '2026-12-12T22:59:00Z',
+    tense: false,
+    plan_b: { provided_by: 'venue', band: null, played_with: null },
+  },
+  actions: [],
+} satisfies PieceResponse

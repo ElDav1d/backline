@@ -1,10 +1,11 @@
 import styles from './Button.module.css'
 
 // The main action sends the form it is in; the secondary one does what it is
-// told when pressed.
+// told when pressed. The one of danger confirms what cannot be undone, in its
+// own screen, and sends the form it is in as the main one does.
 type ButtonProps = { children: string } & (
   | {
-      variant: 'primary'
+      variant: 'primary' | 'danger'
       type: 'button' | 'submit'
       waiting: boolean
       waitingLabel: string
@@ -46,7 +47,7 @@ export function Button(props: ButtonProps) {
       <button
         type={type}
         className={styles.root}
-        data-variant="primary"
+        data-variant={props.variant}
         // `aria-disabled` keeps the focus on the button; it does not stop the
         // click, so the handler does.
         aria-disabled={waiting ? 'true' : undefined}

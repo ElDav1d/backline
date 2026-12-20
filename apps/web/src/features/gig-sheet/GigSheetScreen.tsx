@@ -4,17 +4,30 @@ import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
 import { defaultLocale } from '@/shared/texts/locale'
-import { formatDayOfWeek } from '@/shared/texts/format'
+import { formatDayAndMonth, formatDayOfWeek } from '@/shared/texts/format'
 import { texts } from '@/shared/texts/es'
 import { useGigSheet, type GigSheet } from './data/gig-sheet'
 import { recallIdentity } from './data/identity'
 import { dayOf } from './model/gig-sheet-form'
-import { countUncovered, statusOf } from './model/pieces'
+import { admitsReplies, countUncovered, statusOf } from './model/pieces'
 import {
   GigSheetView,
   type GigSheetShown,
   type PieceShown,
 } from './views/GigSheetView'
+
+type PlanB = NonNullable<GigSheet['pieces'][number]['wanted']>['plan_b']
+
+function planBShown(
+  planB: PlanB,
+  bandName: (id: number | null) => string,
+): string {
+  const t = texts.gigSheet.pieces.planB
+  if (planB === null) return t.none
+  if (planB.provided_by === 'band') return t.providedBy(bandName(planB.band))
+  if (planB.provided_by === 'venue') return t.providedByVenue
+  return t.playedWith(planB.played_with ?? '')
+}
 
 function shownOf(sheet: GigSheet): GigSheetShown {
   const t = texts.gigSheet.pieces
@@ -24,23 +37,38 @@ function shownOf(sheet: GigSheet): GigSheetShown {
     const bringsOwn = piece.decisions.find(
       ({ decision }) => decision === 'brings_own',
     )
+    const asked = admitsReplies(piece.wanted?.state)
     const status = statusOf({
       provided: piece.provided_by !== null,
       someoneBringsOwn: bringsOwn !== undefined,
+      asked,
     })
+    // Once the deadline passed with no deal, the plan B enters.
+    const planBEnters =
+      piece.provided_by === null && piece.wanted?.state === 'expired'
     const datum =
       piece.provided_by === 'venue'
         ? t.providedByVenue
         : piece.provided_by === 'band'
           ? t.providedBy(bandName(piece.band))
-          : bringsOwn === undefined
-            ? t.nobodyYet
-            : t.bringsOwn(bandName(bringsOwn.band))
+          : asked && piece.wanted !== null
+            ? t.until(
+                formatDayAndMonth(
+                  new Date(piece.wanted.deadline),
+                  defaultLocale,
+                ),
+              )
+            : planBEnters && piece.wanted !== null
+              ? t.planBEnters(planBShown(piece.wanted.plan_b, bandName))
+              : bringsOwn === undefined
+                ? t.nobodyYet
+                : t.bringsOwn(bandName(bringsOwn.band))
     return {
       id: piece.id,
       name: piece.name,
       datum,
       status,
+      tense: piece.wanted?.tense ?? false,
       href: `/hojas/${sheet.link}/piezas/${String(piece.id)}`,
     }
   })
@@ -54,8 +82,12 @@ function shownOf(sheet: GigSheet): GigSheetShown {
         : missing === 0
           ? t.allSolved
           : t.missing(missing, pieces.length),
-    uncovered: pieces.filter(({ status }) => status === 'uncovered'),
-    solved: pieces.filter(({ status }) => status !== 'uncovered'),
+    uncovered: pieces.filter(
+      ({ status }) => status === 'uncovered' || status === 'wanted',
+    ),
+    solved: pieces.filter(
+      ({ status }) => status !== 'uncovered' && status !== 'wanted',
+    ),
     dayHref: `/hojas/${sheet.link}/dia`,
     loadListHref: `/hojas/${sheet.link}/lista-de-carga`,
     chooseHref: `/hojas/${sheet.link}/nos-vale`,

@@ -7,6 +7,8 @@ interface SelectProps {
   onChange: (value: string) => void
   options: { value: string; label: string }[]
   error?: string
+  // The person cannot change it, as a field that the API would refuse.
+  disabled?: boolean
   ref?: Ref<HTMLSelectElement>
 }
 
@@ -56,6 +58,7 @@ export function Select({
   onChange,
   options,
   error,
+  disabled = false,
   ref,
 }: SelectProps) {
   const id = useId()
@@ -71,6 +74,7 @@ export function Select({
           id={id}
           className={styles.box}
           value={value}
+          disabled={disabled}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? messageId : undefined}
           onChange={(event) => {

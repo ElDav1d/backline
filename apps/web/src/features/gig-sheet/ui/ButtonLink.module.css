@@ -36,3 +36,15 @@
   background: var(--color-surface);
   color: var(--color-ink);
 }
+
+/* A link that cannot be followed yet: no fill, and the border and the label in
+   the colour of disabled. */
+.root[data-variant='disabled'] {
+  border-color: var(--color-disabled);
+  color: var(--color-disabled);
+}
+
+.root[data-variant='disabled']:active {
+  background: transparent;
+  color: var(--color-disabled);
+}

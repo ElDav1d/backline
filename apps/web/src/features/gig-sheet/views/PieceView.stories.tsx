@@ -16,6 +16,8 @@ const meta = {
       { value: 'venue', label: 'La sala' },
     ],
     back: { href: '/hojas/link-a', name: 'Venue A', onGo: fn() },
+    whoDisabled: false,
+    search: null,
     unavailable: null,
     nameMissing: false,
     waiting: false,
@@ -71,4 +73,43 @@ export const Opening: Story = {
 
 export const NotOpened: Story = {
   args: { title: 'Añadir una pieza', unavailable: 'failed' },
+}
+
+// A piece the sheet has and nobody provides: it can be asked for outside.
+export const Uncovered: Story = {
+  args: {
+    title: 'Bass cabinet',
+    name: 'Bass cabinet',
+    specs: '4×10, a 8\u00A0Ω',
+    search: {
+      href: '/hojas/link-a/piezas/1/se-busca',
+      unsaved: false,
+      onGo: fn(),
+    },
+  },
+}
+
+// With changes that are not saved yet, it waits for them.
+export const UncoveredUnsaved: Story = {
+  args: {
+    title: 'Bass cabinet',
+    name: 'Bass cabinet 4×10',
+    specs: '4×10, a 8\u00A0Ω',
+    search: {
+      href: '/hojas/link-a/piezas/1/se-busca',
+      unsaved: true,
+      onGo: fn(),
+    },
+  },
+}
+
+// A piece that is asked for: whoever has only the link cannot change who
+// provides it.
+export const WhoNotChangeable: Story = {
+  args: {
+    title: 'Bass cabinet',
+    name: 'Bass cabinet',
+    specs: '4×10, a 8\u00A0Ω',
+    whoDisabled: true,
+  },
 }

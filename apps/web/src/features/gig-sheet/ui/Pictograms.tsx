@@ -59,3 +59,22 @@ export function Clock() {
     </svg>
   )
 }
+
+// The pictogram of contract-photo/pictograms/megaphone.svg.
+export function Megaphone() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none">
+      <path
+        fill="currentColor"
+        fillRule="evenodd"
+        d="M13.22 2.12 2.25 10.42 3.49 14.22 17.24 14.48zM4.95 12.25 4.59 11.16 12.19 5.41 14.47 12.43z"
+      />
+      <path
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        d="M7.22 14.37 8.45 18.18"
+      />
+    </svg>
+  )
+}

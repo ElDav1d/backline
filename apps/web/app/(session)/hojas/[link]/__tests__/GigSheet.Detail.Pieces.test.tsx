@@ -2,9 +2,17 @@ import { navigation, server } from './setupTests'
 import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
+import type { components } from '@/shared/api/schema'
 import { render, screen, within } from '@/testing/render'
 import Page from '../page'
-import { gigSheetMock, gigSheetWithPiecesMock, linkMock } from './mocks'
+import {
+  bassCabinetMock,
+  drumKitMock,
+  gigSheetMock,
+  gigSheetWithPiecesMock,
+  linkMock,
+  microphoneStandMock,
+} from './mocks'
 
 function withTheLink() {
   navigation.params = { link: linkMock }
@@ -145,4 +153,107 @@ it('does not offer adding a piece to whoever cannot', async () => {
   await screen.findByRole('heading', { level: 1, name: 'Venue A' })
   const add = screen.queryByRole('link', { name: 'Añadir una pieza' })
   expect(add).not.toBeInTheDocument()
+})
+
+type PieceResponse = components['schemas']['PieceResponse']
+
+function withWantedPieces(pieces: PieceResponse[]) {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () =>
+      HttpResponse.json({ ...gigSheetWithPiecesMock, pieces }),
+    ),
+  )
+}
+
+const askedMock = {
+  ...bassCabinetMock,
+  wanted: {
+    id: 7,
+    state: 'open',
+    deadline: '2026-12-12T12:00:00Z',
+    tense: false,
+    plan_b: { provided_by: 'band', band: 1, played_with: null },
+  },
+} satisfies PieceResponse
+
+it('says a piece that is asked for is wanted, until when, and still counts it as missing', async () => {
+  withTheLink()
+  withWantedPieces([askedMock, drumKitMock])
+  render(<Page />)
+
+  const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
+  const rows = within(uncovered).getAllByRole('listitem')
+  expect(rows.map((row) => row.textContent)).toEqual([
+    'Bass cabinetHasta el 12 de diciembreSe busca',
+  ])
+  const sentence = screen.getByText('Falta 1 pieza de 2. Queda faena.')
+  expect(sentence).toBeInTheDocument()
+})
+
+it('puts tension on a wanted only when its deadline is near', async () => {
+  withTheLink()
+  withWantedPieces([
+    askedMock,
+    {
+      ...microphoneStandMock,
+      wanted: { ...askedMock.wanted, id: 8, tense: true },
+    },
+  ])
+  render(<Page />)
+
+  await screen.findByRole('list', { name: 'Sin cubrir' })
+  const [far, near] = screen.getAllByText('Se busca')
+  expect(far?.parentElement).toHaveAttribute('data-level', 'none')
+  expect(near?.parentElement).toHaveAttribute('data-level', 'pending')
+})
+
+it.each([
+  {
+    planB: { provided_by: 'band', band: 1, played_with: null },
+    said: 'Entra el plan B: la pone Band A.',
+  },
+  {
+    planB: { provided_by: 'venue', band: null, played_with: null },
+    said: 'Entra el plan B: la pone la sala.',
+  },
+  {
+    planB: {
+      provided_by: null,
+      band: null,
+      played_with: 'el combo de la sala',
+    },
+    said: 'Entra el plan B: se toca con el combo de la sala.',
+  },
+] as const)(
+  'says the plan B enters when the deadline passed with no deal: $said',
+  async ({ planB, said }) => {
+    withTheLink()
+    withWantedPieces([
+      {
+        ...askedMock,
+        wanted: { ...askedMock.wanted, state: 'expired', plan_b: planB },
+      },
+    ])
+    render(<Page />)
+
+    const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
+    const [row] = within(uncovered).getAllByRole('listitem')
+    expect(row).toHaveTextContent(said)
+    const wantedWord = within(uncovered).queryByText('Se busca')
+    expect(wantedWord).not.toBeInTheDocument()
+  },
+)
+
+it('does not speak of a wanted that was closed', async () => {
+  withTheLink()
+  withWantedPieces([
+    { ...askedMock, wanted: { ...askedMock.wanted, state: 'closed' } },
+  ])
+  render(<Page />)
+
+  const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
+  const rows = within(uncovered).getAllByRole('listitem')
+  expect(rows.map((row) => row.textContent)).toEqual([
+    'Bass cabinetNadie la pone todavíaSin cubrir',
+  ])
 })

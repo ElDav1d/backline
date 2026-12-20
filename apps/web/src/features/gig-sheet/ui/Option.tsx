@@ -1,19 +1,51 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode, type Ref } from 'react'
 import styles from './Option.module.css'
 
 interface OptionGroupProps {
   // What is chosen, said so that a screen reader announces it.
   question: string
+  // What is wrong with the choice, said under the group.
+  error?: string
   children: ReactNode
+}
+
+// The pictogram of contract-photo/pictograms/cross.svg. It takes the colour of
+// the text around it.
+function Cross() {
+  return (
+    <svg
+      className={styles.pictogram}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2.5"
+      aria-hidden="true"
+    >
+      <path d="M5 5l10 10M15 5 5 15" />
+    </svg>
+  )
 }
 
 // A group of options of which one is chosen: a `fieldset` with its question,
 // which a screen reader says.
-export function OptionGroup({ question, children }: OptionGroupProps) {
+export function OptionGroup({ question, error, children }: OptionGroupProps) {
+  const messageId = `${useId()}-message`
   return (
-    <fieldset className={styles.group}>
+    <fieldset
+      className={styles.group}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? messageId : undefined}
+    >
       <legend className={styles.question}>{question}</legend>
       {children}
+      {error ? (
+        <p id={messageId} className={styles.message}>
+          <Cross />
+          <span>{error}</span>
+        </p>
+      ) : null}
     </fieldset>
   )
 }
@@ -23,14 +55,16 @@ interface OptionProps {
   label: string
   checked: boolean
   onChoose: () => void
+  ref?: Ref<HTMLInputElement>
 }
 
 // One of the options of a group, pressed in the whole row. A native radio:
 // the arrows move through the group.
-export function Option({ group, label, checked, onChoose }: OptionProps) {
+export function Option({ group, label, checked, onChoose, ref }: OptionProps) {
   return (
     <label className={styles.root}>
       <input
+        ref={ref}
         className={styles.input}
         type="radio"
         name={group}

@@ -16,6 +16,14 @@ const primary = {
   children: 'Enviar',
 } as const
 
+const danger = {
+  variant: 'danger',
+  type: 'button',
+  waiting: false,
+  waitingLabel: 'Cerrando…',
+  children: 'Cerrar el «se busca»',
+} as const
+
 const secondary = {
   variant: 'secondary',
   onPress: fn(),
@@ -74,6 +82,28 @@ export const SecondaryWaitingFocus: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab()
     const button = canvas.getByRole('button', { name: 'Enviando…' })
+    await expect(button).toHaveFocus()
+  },
+}
+
+export const DangerRest: Story = { args: danger }
+
+export const DangerFocus: Story = {
+  args: danger,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab()
+    const button = canvas.getByRole('button', { name: 'Cerrar el «se busca»' })
+    await expect(button).toHaveFocus()
+  },
+}
+
+export const DangerWaiting: Story = { args: { ...danger, waiting: true } }
+
+export const DangerWaitingFocus: Story = {
+  args: { ...danger, waiting: true },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab()
+    const button = canvas.getByRole('button', { name: 'Cerrando…' })
     await expect(button).toHaveFocus()
   },
 }

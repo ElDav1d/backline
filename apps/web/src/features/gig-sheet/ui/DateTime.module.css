@@ -38,6 +38,9 @@
   align-items: flex-start;
   gap: var(--space-field-pictogram);
   margin: 0;
+  /* The same gap under the message as over it, so that it does not stick to
+     what comes next (contract-photo/date-time/date-time.md). */
+  padding-block-end: var(--space-field-message);
 }
 
 .pictogram {

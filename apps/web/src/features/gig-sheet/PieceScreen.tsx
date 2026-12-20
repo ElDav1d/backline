@@ -9,6 +9,7 @@ import {
   useSaveNewPiece,
   useSaveChangedPiece,
 } from './data/gig-sheet'
+import { admitsReplies } from './model/pieces'
 import {
   NOBODY,
   VENUE,
@@ -65,6 +66,20 @@ export function PieceScreen() {
     name: written.name ?? existing?.name ?? '',
     specs: written.specs ?? existing?.specs ?? '',
   }
+  // Who provides it changes only if the person chose someone else.
+  const whoChanged = who !== current
+  // A piece that is asked for, covered by someone, closes its wanted: the
+  // person confirms it before anything of that is saved.
+  const covers =
+    existing !== undefined &&
+    whoChanged &&
+    who !== NOBODY &&
+    admitsReplies(existing.wanted?.state)
+  const unsaved =
+    existing !== undefined &&
+    (whoChanged ||
+      form.name !== existing.name ||
+      form.specs !== (existing.specs ?? ''))
   const waiting = saveNew.isPending || saveChanged.isPending || read.isPending
   const back = `/hojas/${link}`
 
@@ -91,9 +106,15 @@ export function PieceScreen() {
       : await saveChanged.mutateAsync({
           piece: existing?.id ?? 0,
           change: { name: form.name, specs: form.specs, who: whoOf(who) },
+          // When it covers a wanted, who provides it waits for the confirmation.
+          whoChanged: whoChanged && !covers,
         })
     if (outcome.kind === 'saved') {
-      router.push(back)
+      router.push(
+        covers
+          ? `${back}/piezas/${String(existing.id)}/cerrar-se-busca?quien=${encodeURIComponent(who)}`
+          : back,
+      )
       return
     }
     if (outcome.added !== null) added.current = outcome.added
@@ -112,6 +133,22 @@ export function PieceScreen() {
         ...bands,
         { value: VENUE, label: t.venue },
       ]}
+      whoDisabled={
+        existing !== undefined && !existing.actions.includes('set_who_provides')
+      }
+      search={
+        existing !== undefined &&
+        current === NOBODY &&
+        existing.actions.includes('publish_wanted')
+          ? {
+              href: `${back}/piezas/${String(existing.id)}/se-busca`,
+              unsaved,
+              onGo: () => {
+                router.push(`${back}/piezas/${String(existing.id)}/se-busca`)
+              },
+            }
+          : null
+      }
       back={{
         href: back,
         name: sheet?.venue ?? texts.gigSheet.open.title,
