@@ -28,4 +28,5 @@ Los tickets están en un tablero de GitHub Projects, [«backline»](https://gith
 - **La fecha de un ticket** es el día de su sección «Fecha», si es un día concreto; si no, la del hito de GitHub que tiene asignado. Si no tiene ninguna de las dos, se queda vacía y el ticket va al final de su columna. Cómo se pone está en `docs/agents/issue-tracker.md`.
 - **Lo que GitHub no ordena son los bloqueos:** un ticket bloqueado puede salir arriba. El lanzador solo arranca los libres.
 - **Lo que hace el tablero solo lo hacen los flujos de serie de GitHub Projects,** que se configuran en su web. Lo de Bloqueado no viene de serie: lo hace el hook. Lo de En curso, tampoco: lo hace el lanzador.
+- **Un ticket que no se va a hacer** se cierra como «no planificado» (`gh issue close <n> --reason "not planned"`), se le quita el Status y se archiva en el tablero (`gh project item-archive 1 --owner ElDav1d --id <tarjeta>`). No pasa por Hecho. Decidido por David el 20 de diciembre de 2026.
 - **Un ticket devuelto no avisa a David.** Lo ve en la columna Bloqueado. Por qué, y hasta cuándo, en la pregunta 89 del plan.
