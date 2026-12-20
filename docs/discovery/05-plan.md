@@ -522,7 +522,7 @@ Dónde vive cada estado:
 Cómo se prueba, sin interfaces escritas a mano:
 
 - **El modelo,** con tests unitarios puros.
-- **Las vistas,** en Storybook y por propiedades: cada estado es una historia, sin simular la red.
+- **Las vistas,** en Storybook y por propiedades: cada estado es una historia, sin simular la red. De momento: se quitarán cuando el producto arranque en local con su base de datos de desarrollo (pregunta 208).
 - **Las pantallas,** con la red simulada a nivel de HTTP, contra el contrato.
 
 Lo que queda fuera: puertos, casos de uso, entidades y objetos de valor en el front, traductores entre el dato de la API y una entidad propia, y un almacén global.
@@ -1286,7 +1286,7 @@ Es lo que queda en el repositorio de cada cosa diseñada, y es lo que lee un age
 |---|---|
 | Los tokens | Un solo fichero JSON para todo el producto, con las dos capas y los dos temas, sacado de la herramienta de diseño. De él salen las propiedades de CSS |
 | La ficha | Un fichero por componente UI o por pantalla: para qué sirve, su anatomía, sus variantes y estados, a qué token va cada propiedad, cómo se usa con teclado y con lector de pantalla, sus textos y lo que no hace |
-| Las capturas | Una imagen por estado, en cada tema |
+| Las capturas | Una imagen por estado, de día. No se sacan en la sesión de diseño: se sacan al implementar la vista, o cuando el componente llega a `packages/ui` (pregunta 208) |
 | Los pictogramas | En SVG |
 | Los correos del trato | El texto de cada correo: asunto, cuerpo, quién lo recibe y cuándo se envía. Una ficha, `contract-photo/deal-emails/`, sin capturas: no hay diseño de interfaz que fotografiar (pregunta 199) |
 
@@ -1294,7 +1294,7 @@ Es lo que queda en el repositorio de cada cosa diseñada, y es lo que lee un age
 - **Aprobarla es fusionar su PR.** Esa PR solo toca la carpeta de diseño. Es un ticket de David, y bloquea el ticket de interfaz que la necesita: sin prototipo no hay código.
 - **Un agente no puede cambiarla.** Tiene la misma protección que las especificaciones.
 - **Cada historia de Storybook tiene su estado en la ficha.** Una comprobación compara las dos listas por nombre y falla si una historia no está en la ficha. Los estados de la ficha que aún no tienen historia los lista sin fallar. El detalle es del bloque 7.
-- **La comparación visual la hace David,** en la PR de interfaz, con la captura de la historia junto a la de la foto. No se automatiza: la herramienta de diseño y el navegador no pintan igual, píxel a píxel.
+- **La comparación visual la hace David,** en la PR de interfaz, con la captura de la historia junto a la de la foto. Las capturas solo están para eso: que David no salte entre GitHub y la herramienta de diseño. Cuando el producto arranque en local con su base de datos de desarrollo, las capturas de la PR saldrán de él y las vistas dejarán de tener historias (pregunta 208). No se automatiza: la herramienta de diseño y el navegador no pintan igual, píxel a píxel.
 
 ### La evaluación de Penpot
 
