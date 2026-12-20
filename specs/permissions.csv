@@ -17,7 +17,7 @@ anyone,edit_piece,any,no,Sin el enlace no es nadie para la hoja
 organizer,set_who_provides,no_wanted,yes,"Es del cartel, y lo que pone la sala lo apunta él"
 organizer,set_who_provides,open,yes,"Cubrir la pieza cierra su «se busca», y cerrarlo es cosa suya. Antes se le pide confirmar"
 organizer,set_who_provides,replied,yes,"Cubrirla cierra el «se busca», y quienes respondieron reciben el mismo correo que al cerrarlo sin elegir"
-organizer,set_who_provides,chosen,yes,"Como al cerrarlo: mientras el trato no esté cerrado puede echarse atrás, y la elección queda retirada"
+organizer,set_who_provides,chosen,yes,"Como al cerrarlo: mientras el trato no esté cerrado puede echarse atrás. La elección queda retirada, y quienes respondieron reciben el mismo correo"
 organizer,set_who_provides,expired,yes,"Vencido ya no hay nada que cerrar. Es del cartel, y puede cambiar lo que fijó como plan B"
 organizer,set_who_provides,closed,yes,"Cerrado ya no hay nada que cerrar. Es del cartel, como en una pieza sin «se busca». Si lo cerró un trato, el trato no cambia: se revisa antes de abrir el producto a desconocidos (#137)"
 sheet_link,set_who_provides,no_wanted,yes,"«Unos bultos por otros» se acuerda entre las bandas, sin pasar por una sola persona"
