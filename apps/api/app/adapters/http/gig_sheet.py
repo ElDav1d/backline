@@ -72,6 +72,8 @@ class PieceWantedResponse(BaseModel):
     id: int
     state: State
     deadline: datetime
+    # Whether it admits replies and its deadline is near.
+    tense: bool
     # `None` in a wanted from before the plan B was asked.
     plan_b: PlanBResponse | None
 
@@ -160,6 +162,7 @@ def piece_wanted(asked: PieceAsked) -> PieceWantedResponse | None:
         id=asked.wanted.id,
         state=asked.state,
         deadline=asked.wanted.deadline,
+        tense=asked.tense,
         plan_b=None
         if plan_b is None
         else PlanBResponse(

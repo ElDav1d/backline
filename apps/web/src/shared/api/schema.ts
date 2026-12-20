@@ -640,6 +640,8 @@ export interface components {
         };
         /** PieceResponse */
         PieceResponse: {
+            /** Actions */
+            actions: components["schemas"]["Action"][];
             /** Band */
             band: number | null;
             /** Decisions */
@@ -651,6 +653,44 @@ export interface components {
             provided_by: components["schemas"]["Provider"] | null;
             /** Specs */
             specs: string | null;
+            wanted: components["schemas"]["PieceWantedResponse"] | null;
+        };
+        /**
+         * PieceWantedResponse
+         * @description The latest wanted of a piece, as the gig sheet tells it.
+         */
+        PieceWantedResponse: {
+            /**
+             * Deadline
+             * Format: date-time
+             */
+            deadline: string;
+            /** Id */
+            id: number;
+            plan_b: components["schemas"]["PlanBResponse"] | null;
+            state: components["schemas"]["State"];
+            /** Tense */
+            tense: boolean;
+        };
+        /**
+         * PlanBBody
+         * @description What happens with the piece if there is no deal: exactly one of a band
+         *     of the lineup, the venue, or what it is played with.
+         */
+        PlanBBody: {
+            /** Band */
+            band?: number | null;
+            /** Played With */
+            played_with?: string | null;
+            provided_by?: components["schemas"]["Provider"] | null;
+        };
+        /** PlanBResponse */
+        PlanBResponse: {
+            /** Band */
+            band: number | null;
+            /** Played With */
+            played_with: string | null;
+            provided_by: components["schemas"]["Provider"] | null;
         };
         /**
          * Provider
@@ -698,10 +738,12 @@ export interface components {
         /**
          * State
          * @description The state of a wanted, for the actions on it and on its replies, or of
-         *     a deal. `wanted_state` and `deal_state` work it out.
+         *     a deal. `wanted_state` and `deal_state` work it out. Of a piece, for
+         *     `set_who_provides` and `publish_wanted`, it is that of its latest wanted,
+         *     or `no_wanted`.
          * @enum {string}
          */
-        State: "open" | "replied" | "chosen" | "expired" | "closed" | "choice_withdrawn" | "times_set" | "reconfirmed" | "gig_day" | "after_gig" | "outcome_marked" | "cancelled";
+        State: "no_wanted" | "open" | "replied" | "chosen" | "expired" | "closed" | "choice_withdrawn" | "times_set" | "reconfirmed" | "gig_day" | "after_gig" | "outcome_marked" | "cancelled";
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -735,6 +777,7 @@ export interface components {
              * Format: date-time
              */
             deadline: string;
+            plan_b: components["schemas"]["PlanBBody"];
         };
         /** WantedResponse */
         WantedResponse: {

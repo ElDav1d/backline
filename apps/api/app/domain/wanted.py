@@ -2,12 +2,16 @@
 public, and the state it is in at each moment."""
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from app.domain.deal import Deal
-from app.domain.permissions import State
+from app.domain.permissions import ADMITS_REPLIES, State
 from app.domain.refusal import Refused
+
+# How long before its deadline a wanted that still admits replies carries
+# tension. Provisional: no document says how near is near.
+NEAR_DEADLINE = timedelta(days=3)
 
 
 @dataclass(frozen=True)
@@ -86,3 +90,8 @@ def check_deadline(
     today = now.astimezone(zone).date()
     if not today <= deadline.astimezone(zone).date() <= gig_date:
         raise Refused("deadline_out_of_range")
+
+
+def deadline_is_near(wanted: Wanted, state: State, now: datetime) -> bool:
+    """Whether a wanted that admits replies is close to its deadline."""
+    return state in ADMITS_REPLIES and now >= wanted.deadline - NEAR_DEADLINE

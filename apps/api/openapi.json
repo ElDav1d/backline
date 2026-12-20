@@ -756,12 +756,17 @@
           },
           "state": {
             "$ref": "#/components/schemas/State"
+          },
+          "tense": {
+            "title": "Tense",
+            "type": "boolean"
           }
         },
         "required": [
           "id",
           "state",
           "deadline",
+          "tense",
           "plan_b"
         ],
         "title": "PieceWantedResponse",

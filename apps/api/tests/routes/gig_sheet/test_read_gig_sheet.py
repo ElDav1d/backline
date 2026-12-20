@@ -87,6 +87,7 @@ def test_tells_each_piece_what_it_asks_for_and_what_whoever_asks_may_do(
         "id": saved.wanted.id,
         "state": "open",
         "deadline": "2030-01-20T00:00:00Z",
+        "tense": False,
         "plan_b": None,
     }
     assert asked["actions"] == []
@@ -108,3 +109,25 @@ def test_a_piece_whose_wanted_ran_out_goes_back_to_whoever_has_the_link(
 
     assert read.json()["pieces"][0]["wanted"]["state"] == "expired"
     assert read.json()["pieces"][0]["actions"] == ["set_who_provides"]
+
+
+def test_the_wanted_of_a_piece_carries_tension_when_its_deadline_is_near(
+    client: TestClient, clock: FixedClock
+) -> None:
+    saved = (
+        WantedBuilder()
+        .of(GigSheetBuilder())
+        .with_deadline(datetime(2030, 1, 20, tzinfo=UTC))
+        .save()
+    )
+    link = saved.gig_sheet.link
+    far = client.get(f"/gig-sheets/{link}").json()["pieces"][0]["wanted"]
+    clock.set(datetime(2030, 1, 17, 0, 0, tzinfo=UTC))
+
+    near = client.get(f"/gig-sheets/{link}").json()["pieces"][0]["wanted"]
+
+    assert far["tense"] is False
+    assert near["tense"] is True
+    clock.set(datetime(2030, 1, 20, 0, 0, tzinfo=UTC))
+    expired = client.get(f"/gig-sheets/{link}").json()["pieces"][0]["wanted"]
+    assert (expired["state"], expired["tense"]) == ("expired", False)

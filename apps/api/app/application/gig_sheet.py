@@ -40,7 +40,7 @@ from app.domain.permissions import (
     who_asks,
 )
 from app.domain.refusal import Refused
-from app.domain.wanted import PlanB, Wanted, check_deadline
+from app.domain.wanted import PlanB, Wanted, check_deadline, deadline_is_near
 
 
 @dataclass(frozen=True)
@@ -51,6 +51,8 @@ class PieceAsked:
     # Its latest wanted, if it has had one.
     wanted: Wanted | None
     state: State
+    # Whether it admits replies and its deadline is near.
+    tense: bool
     actions: list[Action]
 
 
@@ -386,7 +388,7 @@ def _view(
     latest = latest_wanted_of_each_piece(
         gig_sheet.id, wanted=wanted, deals=deals, clock=clock
     )
-    return _build(gig_sheet, whos, gig_sheets, latest)
+    return _build(gig_sheet, whos, gig_sheets, latest, clock.now())
 
 
 def _build(
@@ -394,12 +396,18 @@ def _build(
     whos: frozenset[Who],
     gig_sheets: GigSheetRepository,
     latest: dict[int, tuple[Wanted, State]],
+    now: datetime | None = None,
 ) -> GigSheetView:
     pieces = gig_sheets.pieces_of(gig_sheet.id)
     asked: dict[int, PieceAsked] = {}
     for piece in pieces:
         found, state = latest.get(piece.id, (None, State.NO_WANTED))
-        asked[piece.id] = PieceAsked(found, state, allowed_on_piece(whos, state))
+        tense = (
+            found is not None
+            and now is not None
+            and deadline_is_near(found, state, now)
+        )
+        asked[piece.id] = PieceAsked(found, state, tense, allowed_on_piece(whos, state))
     return GigSheetView(
         gig_sheet=gig_sheet,
         bands=gig_sheets.bands_of(gig_sheet.id),
