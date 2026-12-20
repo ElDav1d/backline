@@ -12,6 +12,8 @@ El plazo no trae valor por defecto. Debajo dice para qué sirve: el último día
 
 Al cambiar una hora después de reconfirmar, se usa el mismo formulario sin el campo del plazo. El cambio devuelve el trato a «Sin reconfirmar», pero no cancela por silencio (pregunta 186). El día del concierto es igual: no hay excepción (pregunta 197).
 
+Al cambiar los horarios antes de que quien alquila reconfirme, se usa el formulario de fijarlos con los tres campos rellenos con lo que hay, plazo incluido. El plazo se puede mover y sigue contando: si quien alquila no reconfirma a tiempo, el trato se cancela. Pregunta 204.
+
 ## Anatomía
 
 De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un estilo de `contract-photo/text/text.md`.
@@ -22,7 +24,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | El aviso | `Notice` de tipo `error`. Solo en `failed`. Va lo primero |
 | La frase | Un párrafo `body` con el trato en sus términos |
 | Las dos horas | Dos `DateTime` de tipo `time`, «Entrega a las» y «Recogida a las», juntos en una fila |
-| El plazo | Un `DateTime` de tipo `date`, «Reconfirmar hasta el», y debajo un párrafo `body` que dice para qué sirve. No está al cambiar una hora |
+| El plazo | Un `DateTime` de tipo `date`, «Reconfirmar hasta el», y debajo un párrafo `body` que dice para qué sirve. No está al cambiar una hora ya reconfirmada |
 | La consecuencia | Un párrafo `body` bajo el formulario |
 | La acción | `PageBar`, `bottom` / `one-action`, «Fijar los horarios» o «Cambiar los horarios» |
 
@@ -40,13 +42,17 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | `errors` | Con errores | Se envía y falta algo | Falta una hora y el plazo no cae entre hoy y el día del concierto. El mensaje va bajo su campo, con `DateTime` en error |
 | `waiting` | Enviando | Tras pulsar el botón | El botón espera y dice «Fijando…» |
 | `failed` | No se ha podido | Falla al guardar | El aviso arriba. Lo escrito sigue en su sitio y se puede reintentar |
+| `change-to-reconfirm` | Cambiar, sin reconfirmar | Quien alquila todavía no ha reconfirmado | El formulario de `filled`, con los tres campos rellenos con lo que hay. «Cambiar los horarios» |
 | `change-reconfirmed` | Cambiar, ya reconfirmado | Quien alquila ya reconfirmó | El mismo formulario con las horas puestas y sin plazo. «Cambiar los horarios» |
 | `filled-tablet` | Relleno | | El de móvil, en tablet |
 | `filled-desktop` | Relleno | | El de móvil, en escritorio |
+| `change-to-reconfirm-tablet` | Cambiar, sin reconfirmar | | El de móvil, en tablet |
+| `change-to-reconfirm-desktop` | Cambiar, sin reconfirmar | | El de móvil, en escritorio |
 
 - **El error de un campo se dice debajo de su campo,** y el fallo al guardar, en el aviso de arriba, como en el resto de formularios (pregunta 190).
 - **Al fijar los horarios, a quien alquila le llega un correo para que reconfirme.** El correo es texto, sin diseño (pregunta 199).
-- **Al cambiar una hora,** quien alquila recibe un correo y tiene que reconfirmar la nueva. A quien organiza se le dice que, si no contesta, el trato no se cancela: lo verá «Sin reconfirmar» y le tocará llamar.
+- **Al cambiar una hora ya reconfirmada,** quien alquila recibe un correo y tiene que reconfirmar la nueva. A quien organiza se le dice que, si no contesta, el trato no se cancela: lo verá «Sin reconfirmar» y le tocará llamar.
+- **Al cambiar los horarios antes de reconfirmar,** a quien alquila le llega otra vez el correo «Toca reconfirmar», con las horas y el plazo nuevos. Ver `contract-photo/deal-emails/deal-emails.md`.
 - **Al enviar, vuelve a la página del trato.**
 
 ## Los tres anchos
@@ -60,7 +66,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 - **Solo hay un punto de corte.** Los anchos de 390, 768 y 1280 px son los de las capturas, no puntos de corte.
 - **En tablet los dos campos de hora van juntos,** no uno en cada media columna. Corrección de David el 18 de diciembre, en la pregunta 189.
 - **La columna no cambia de orden ni de estructura** de un ancho a otro.
-- **Los tres anchos están dibujados en `filled`.** En el dibujo, en tablet y en escritorio los campos conservan el ancho del componente (`contract-photo/date-time/date-time.md`): la fecha, 200 px, y las dos horas juntas, 142 px cada una. No se estiran a la columna ni a media columna: lo que dice el nodo es lo que se construye.
+- **Los tres anchos están dibujados en `filled` y en `change-to-reconfirm`.** En el dibujo, en tablet y en escritorio los campos conservan el ancho del componente (`contract-photo/date-time/date-time.md`): la fecha, 200 px, y las dos horas juntas, 142 px cada una. No se estiran a la columna ni a media columna: lo que dice el nodo es lo que se construye.
 - **En móvil y en tablet no lleva la cabecera con la marca.** En escritorio sí. Ver `contract-photo/page-header/page-header.md`.
 
 ## Con teclado y con lector de pantalla
@@ -80,8 +86,8 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Rótulos | «Entrega a las», «Recogida a las» y «Reconfirmar hasta el» |
 | Formatos | «hh:mm» y «dd/mm/aaaa» |
 | Para qué sirve el plazo | «El último día en que el plan B todavía puede entrar. Si ese día Juan no ha reconfirmado, el trato se cancela y entra el plan B: tocar con la pantalla que hay en la sala.» |
-| Consecuencia | «Al fijarlos, a Juan le llega un correo para que reconfirme.» |
-| Al cambiar | «Juan ya reconfirmó estas horas. Si cambias alguna, le llega un correo y tiene que reconfirmar la nueva.» y «Si no contesta, el trato no se cancela: lo verás «Sin reconfirmar» y te tocará llamarlo.» |
+| Consecuencia | «Al fijarlos, a Juan le llega un correo para que reconfirme.» y, al cambiar antes de reconfirmar, «Al cambiarlos, a Juan le llega otra vez el correo para que reconfirme, con las horas y el plazo nuevos.» |
+| Al cambiar, ya reconfirmado | «Juan ya reconfirmó estas horas. Si cambias alguna, le llega un correo y tiene que reconfirmar la nueva.» y «Si no contesta, el trato no se cancela: lo verás «Sin reconfirmar» y te tocará llamarlo.» |
 | Errores | «Pon la hora de recogida.» y «Elige un día entre hoy y el sábado 19, el del concierto.» |
 | Acción | «Fijar los horarios» o «Cambiar los horarios»; mientras espera, «Fijando…» |
 | Aviso si no se guarda | «No se han podido fijar los horarios. Lo escrito sigue aquí: vuelve a intentarlo.» |
@@ -98,7 +104,6 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 - No pide prueba de sonido, concierto ni final.
 - No da valor por defecto al plazo.
 - No pide el plazo al cambiar una hora ya reconfirmada.
-- No dibuja el cambio de una hora cuando todavía no hay reconfirmación: no está dibujado si el formulario lleva entonces el plazo, ni qué correo le llega a quien alquila. Se decide en el #271.
 - No dibuja los errores, la espera ni el fallo de «Cambiar los horarios»: son los de «Fijar los horarios».
 - No cambia de estructura en escritorio: no hay segunda columna.
 - No lleva animación.
@@ -121,3 +126,11 @@ Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-800
 
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.
+
+Los tres de `change-to-reconfirm` son de otra página, «Sesión 8 · #271 · cambiar los horarios antes de reconfirmar», `15972f73-5460-8090-8009-201145709d76`, lámina «1 · Cambiar los horarios antes de reconfirmar». Son copias de los tableros de `filled`, con los textos cambiados.
+
+| Estado | Ancho | Nombre del tablero | Identificador del nodo | De día | De noche |
+|---|---|---|---|---|---|
+| `change-to-reconfirm` | Móvil, 390 px | `times / change-to-reconfirm` | `2bc230ce-e62d-805f-8009-20153a25bd4b` | ![](captures/change-to-reconfirm.light.png) | ![](captures/change-to-reconfirm.dark.png) |
+| `change-to-reconfirm-tablet` | Tablet, 768 px | `times / change-to-reconfirm / tablet` | `2bc230ce-e62d-805f-8009-20153a25bd6d` | ![](captures/change-to-reconfirm-tablet.light.png) | ![](captures/change-to-reconfirm-tablet.dark.png) |
+| `change-to-reconfirm-desktop` | Escritorio, 1280 px | `times / change-to-reconfirm / desktop` | `2bc230ce-e62d-805f-8009-20153a25bd8f` | ![](captures/change-to-reconfirm-desktop.light.png) | ![](captures/change-to-reconfirm-desktop.dark.png) |
