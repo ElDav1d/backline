@@ -11,7 +11,7 @@ Las reglas vienen de un método de pruebas de otro repositorio, rehecho para est
 | Una página, como la usa una persona: entra en su dirección, encuentra unas cosas, hace otras y espera un resultado | Vitest, Testing Library y la red simulada con MSW, pintando la página de su carpeta | Todas |
 | Un componente UI del paquete | Pruebas unitarias y, además, una historia por estado con su prueba de interacción y su comprobación de accesibilidad. Se escriben al llegar al paquete |
 | Un componente UI en el `ui/` de su recorrido | Ninguna: lo cubre la prueba de la página | [ui-component-unit-tests.md](ui-component-unit-tests.md) |
-| Una vista | Ni historias ni pruebas unitarias: la cubre la prueba de la página (pregunta 208 del plan) | [ui-component-unit-tests.md](ui-component-unit-tests.md) |
+| Una vista | Una historia por estado. Sin pruebas unitarias: la cubre la prueba de la página | [ui-component-unit-tests.md](ui-component-unit-tests.md) |
 | El modelo, solo en tres casos: fechas y plazos, validaciones y la tabla de estados | Pruebas unitarias puras | [model-unit-tests.md](model-unit-tests.md) |
 
 ## Antes de afirmar una convención

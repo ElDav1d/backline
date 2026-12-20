@@ -37,7 +37,7 @@ Lo que no se rompe:
 - **La red se simula a nivel de HTTP,** contra el contrato de la API. No se sustituye un hook ni un módulo nuestro.
 - **Antes de afirmar una convención de pruebas, se lee la guía.** No se deduce de las pruebas que ya existen.
 - **El modelo tiene pruebas unitarias solo en tres casos:** fechas y plazos, validaciones de un formulario y la tabla de estados. Lo demás lo cubre la prueba de la página. Está a prueba: se revisa al terminar el primer recorrido.
-- **Las vistas no tienen historias ni pruebas unitarias:** las cubre la prueba de la página. Las historias de Storybook son solo de los componentes UI de `packages/ui` (pregunta 208 del plan).
+- **Las vistas se prueban por propiedades,** con una historia por estado. No tienen pruebas unitarias: las cubre la prueba de la página.
 - **Un componente UI nace en una vista y se extrae al `ui/` de su recorrido,** con la prueba de la página en verde. Llega al paquete cuando lo usa una segunda pantalla, y entonces recibe sus pruebas unitarias.
 - **Cada componente UI** tiene sus pruebas unitarias y, además, una historia por cada estado que tiene, con su prueba de interacción y su comprobación de accesibilidad.
 
