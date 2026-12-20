@@ -88,12 +88,12 @@ const BASH: Record<Key, Entry | string> = {
 // The `Read` and `Edit` rules for a secret: every `.env` and `.env.*` except
 // `.env.example`. A `!` rule carves out of the rules listed before it.
 const FILE_RULES = [
-  'Read(.env)',
-  'Read(.env.*)',
-  'Read(!.env.example)',
-  'Edit(.env)',
-  'Edit(.env.*)',
-  'Edit(!.env.example)',
+  'Read(**/.env)',
+  'Read(**/.env.*)',
+  'Read(!**/.env.example)',
+  'Edit(**/.env)',
+  'Edit(**/.env.*)',
+  'Edit(!**/.env.example)',
 ]
 
 const SETTINGS = JSON.parse(
@@ -126,7 +126,10 @@ function fileDenied(tool: 'Read' | 'Edit', name: string): boolean {
     const negated = pattern.startsWith('!')
     const glob = negated ? pattern.slice(1) : pattern
     const matches = new RegExp(
-      `^${glob.replace(/\./g, '\\.').replace(/\*/g, '[^/]*')}$`,
+      `^${glob
+        .replace(/\./g, '\\.')
+        .replace(/\*/g, '[^/]*')
+        .replace(/^\[\^\/\]\*\[\^\/\]\*\//, '(.*/)?')}$`,
     ).test(name)
     if (matches) denied = !negated
   }
@@ -207,6 +210,10 @@ describe('the deny rules, second layer of what the hook refuses', () => {
   describe('for a secret', () => {
     const names = [
       '.env',
+      'apps/api/.env',
+      'apps/web/.env.local',
+      '.vercel/.env.production.local',
+      'apps/api/.env.example',
       '.env.local',
       '.env.production',
       '.env.example',

@@ -16,12 +16,12 @@
       "Bash(git push --no-verify *)",
       "Bash(git commit -n *)",
       "Bash(git config core.hooksPath *)",
-      "Read(.env)",
-      "Read(.env.*)",
-      "Read(!.env.example)",
-      "Edit(.env)",
-      "Edit(.env.*)",
-      "Edit(!.env.example)"
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(!**/.env.example)",
+      "Edit(**/.env)",
+      "Edit(**/.env.*)",
+      "Edit(!**/.env.example)"
     ]
   },
   "hooks": {
