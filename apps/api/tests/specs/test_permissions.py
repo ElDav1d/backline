@@ -24,8 +24,8 @@ depend on the state, and the runner asks it once with each member of `State`.
 
 Who is who
 
-Every who is relative to the thing the action is on: a gig sheet, or a wanted,
-a reply or a deal of that gig sheet.
+Every who is relative to the thing the action is on: a gig sheet, or a piece,
+a wanted, a reply or a deal of that gig sheet.
 
     organizer   Identified. The one who created the gig sheet.
     sheet_link  Asks through the link of the gig sheet. Not identified, or
