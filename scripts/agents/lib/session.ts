@@ -16,6 +16,9 @@ interface Config {
   // How long the launcher waits for it once the CI is green: the review's
   // time, and what the cloud needs before and after it.
   reviewWaitMinutes: number
+  // The most a session may spend, in dollars, by model: about three times
+  // what the record shows a run of that model costs on average.
+  budgetUsd: Record<string, number>
 }
 
 // `scripts/agents/config.json`, or the file BACKLINE_AGENTS_CONFIG names,
@@ -25,6 +28,16 @@ export function config(): Config {
     process.env.BACKLINE_AGENTS_CONFIG ??
     join(import.meta.dirname, '../config.json')
   return JSON.parse(readFileSync(file, 'utf8')) as Config
+}
+
+// The ceiling of a model, the value of `--max-budget-usd`. The only place
+// that reads it, so that every headless session gets it from the same file.
+// A resumed session reports the cost of the whole session, so each round gets
+// the whole ceiling on top of what the session has already spent.
+export function budgetFor(model: string, spent = 0): string {
+  const budget = config().budgetUsd[model]
+  if (budget === undefined) throw new Error(`No hay techo de gasto para ${model}.`)
+  return String(Math.round((budget + spent) * 100) / 100)
 }
 
 // The model and effort for each starting model a ticket's notes can name

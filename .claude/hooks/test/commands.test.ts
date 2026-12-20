@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { dirname } from 'node:path'
 import { before, describe, it } from 'node:test'
+import { REASONS } from '../lib/commands.ts'
 import {
   environment,
   git,
@@ -140,6 +141,13 @@ describe('before a shell command runs', () => {
 
       assert.equal(result.status, 2)
       assert.match(result.stderr, reason)
+      // A refusal says one of the reasons of `REASONS`, the ones the deny
+      // rules of settings.json repeat. A new refusal with its text written in
+      // place fails here.
+      assert.ok(
+        Object.values<string>(REASONS).includes(result.stderr.trim()),
+        `el motivo no está en REASONS: ${result.stderr}`,
+      )
     })
   }
 
