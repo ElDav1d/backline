@@ -193,7 +193,7 @@ const session = spawnSync(
     '--effort',
     run.effort,
     '--max-budget-usd',
-    budgetFor(run.model),
+    budgetFor(run.model, spentBefore),
     '--output-format',
     'json',
     '--permission-mode',

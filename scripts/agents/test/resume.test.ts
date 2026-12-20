@@ -68,6 +68,20 @@ describe('resuming an agent with the review of its PR', () => {
     assert.equal(second?.cwd, first?.cwd)
   })
 
+  it('gives each round the whole ceiling on top of what the session has already spent', () => {
+    const repo = launched()
+
+    repo.resume('7')
+    repo.finished(7, 1)
+    repo.resume('7')
+    repo.finished(7, 2)
+
+    const [first, second, third] = repo.sessions()
+    assert.equal(option(first, '--max-budget-usd'), '10')
+    assert.equal(option(second, '--max-budget-usd'), '10.5')
+    assert.equal(option(third, '--max-budget-usd'), '10.75')
+  })
+
   it('asks for what the review says, on the same branch and PR', () => {
     const repo = launched()
 
