@@ -59,7 +59,11 @@ Decidido por David el 19 de diciembre de 2026, a partir de las métricas de la s
 - **Las capturas se hacen con un script, en lote.** El subagente lo lanza una vez por página y comprueba el resultado. No se exporta tablero a tablero.
 - **Las métricas van al ticket,** medidas con `session-metrics.py`, siempre con las mismas tres cifras: lo que lee la sesión principal en cada respuesta, el coste por tablero y el coste por captura.
 
-**Dos de estas reglas son nuevas y se prueban en el #273.** Si las capturas por script no bajan claramente de 0,25 M por captura, se abandonan. Si cortar a los 150 k no baja lo que se lee en cada respuesta, o el traspaso hace perder decisiones, se revisa el umbral.
+**Dos de estas reglas eran nuevas y se probaron en el #273.** El resultado, medido el 19 de diciembre de 2026, está en su ticket.
+
+- **Las capturas por script se quedan.** Bajaron de 0,25 M a menos de 0,1 M por captura: las 12 del #273 salieron con una llamada a la herramienta de diseño y otra al navegador.
+- **El umbral de 150 k sigue en prueba:** la sesión del #273 no llegó a él, con unos 120 k por respuesta. La prueba termina con las tres sesiones de dibujo siguientes, la del #271, la del #272 y la del #274. Si ninguna llega a los 150 k, la regla se quita. Si alguna llega, se mide lo que se lee en cada respuesta antes y después del traspaso, y se comprueba que no se pierde ninguna decisión.
+- **Las métricas van al ticket de cada sesión.** Las capturas las saca un subagente que no hace nada más, para que su coste se mida aparte y no se estime. Al cerrar la tercera sesión, una tabla junta las cuatro, y David decide.
 
 ## Los tres anchos
 
