@@ -64,16 +64,19 @@ it('has no problems with everything said', () => {
   expect(hasWantedProblems(problems)).toBe(false)
 })
 
-it('writes today as the day of the local clock', () => {
-  expect(todayOf(new Date(2030, 0, 5, 23, 59))).toBe('2030-01-05')
+it('writes today as the day at the venue, whatever the clock of the device', () => {
+  expect(todayOf(new Date('2030-01-05T23:30:00Z'))).toBe('2030-01-06')
+  expect(todayOf(new Date('2030-01-05T22:30:00Z'))).toBe('2030-01-05')
 })
 
-it('puts the deadline at the end of the chosen day', () => {
-  const deadline = new Date(deadlineOf('2030-01-20'))
-
-  expect([
-    deadline.getDate(),
-    deadline.getHours(),
-    deadline.getMinutes(),
-  ]).toEqual([20, 23, 59])
-})
+it.each([
+  { day: '2030-01-20', deadline: '2030-01-20T22:59:00.000Z' },
+  { day: '2030-07-20', deadline: '2030-07-20T21:59:00.000Z' },
+  { day: '2030-03-31', deadline: '2030-03-31T21:59:00.000Z' },
+  { day: '2030-10-27', deadline: '2030-10-27T22:59:00.000Z' },
+])(
+  'puts the deadline on $day at the end of that day at the venue',
+  ({ day, deadline }) => {
+    expect(deadlineOf(day)).toBe(deadline)
+  },
+)

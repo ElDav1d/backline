@@ -25,11 +25,37 @@ export interface WantedProblems {
   playedWith: boolean
 }
 
-// Today as `2030-01-01`, in the local clock.
+// Every gig is in the clock of its venue, and for now that is Madrid's, as in
+// the API: what the device's clock says never decides a day.
+const VENUE_TIME_ZONE = 'Europe/Madrid'
+
+// The parts of an instant on the venue's clock.
+function partsInVenue(instant: Date): Record<string, number> {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: VENUE_TIME_ZONE,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).formatToParts(instant)
+  return Object.fromEntries(
+    parts.map((part) => [part.type, Number(part.value)]),
+  )
+}
+
+// The day of an instant at the venue, as `2030-01-01`.
+export function dayInVenue(instant: Date): string {
+  const parts = partsInVenue(instant)
+  const month = String(parts.month).padStart(2, '0')
+  const day = String(parts.day).padStart(2, '0')
+  return `${String(parts.year)}-${month}-${day}`
+}
+
+// Today as `2030-01-01`, at the venue.
 export function todayOf(now: Date): string {
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${String(now.getFullYear())}-${month}-${day}`
+  return dayInVenue(now)
 }
 
 // What is missing or wrong when the person publishes. The deadline goes from
@@ -61,10 +87,24 @@ export function hasWantedProblems(problems: WantedProblems): boolean {
   )
 }
 
-// The deadline is the end of the chosen day, so that whoever replies that day
-// is still in time. Every gig is in the clock of its venue, and for now that
-// is the one of whoever publishes.
+// The deadline is the end of the chosen day at the venue, so that whoever
+// replies that day is still in time.
 export function deadlineOf(day: string): string {
   const [year, month, date] = day.split('-').map(Number)
-  return new Date(year ?? 0, (month ?? 1) - 1, date ?? 1, 23, 59).toISOString()
+  const wanted = Date.UTC(year ?? 0, (month ?? 1) - 1, date ?? 1, 23, 59)
+  // The venue's offset at that moment, found twice so that a day on which the
+  // clocks change does not move it.
+  let instant = wanted
+  for (let turn = 0; turn < 2; turn += 1) {
+    const parts = partsInVenue(new Date(instant))
+    const shown = Date.UTC(
+      parts.year ?? 0,
+      (parts.month ?? 1) - 1,
+      parts.day ?? 1,
+      parts.hour ?? 0,
+      parts.minute ?? 0,
+    )
+    instant -= shown - wanted
+  }
+  return new Date(instant).toISOString()
 }

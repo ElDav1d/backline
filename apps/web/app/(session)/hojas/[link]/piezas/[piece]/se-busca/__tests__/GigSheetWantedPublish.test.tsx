@@ -19,7 +19,7 @@ beforeEach(() => {
   navigation.params = { link: linkMock, piece: '1' }
   // Today is 10 December 2026; the gig is on the 19th.
   vi.useFakeTimers({ toFake: ['Date'] })
-  vi.setSystemTime(new Date(2026, 11, 10, 12, 0))
+  vi.setSystemTime(new Date('2026-12-10T12:00:00Z'))
 })
 
 afterEach(() => {
@@ -111,7 +111,7 @@ it('sends a plan B in which a band provides the piece', async () => {
     {
       piece: '1',
       body: {
-        deadline: new Date(2026, 11, 12, 23, 59).toISOString(),
+        deadline: '2026-12-12T22:59:00.000Z',
         plan_b: { provided_by: 'band', band: 2 },
       },
     },

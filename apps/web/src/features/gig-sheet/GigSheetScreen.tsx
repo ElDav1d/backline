@@ -9,6 +9,7 @@ import { texts } from '@/shared/texts/es'
 import { useGigSheet, type GigSheet } from './data/gig-sheet'
 import { recallIdentity } from './data/identity'
 import { dayOf } from './model/gig-sheet-form'
+import { dayInVenue } from './model/wanted-form'
 import { admitsReplies, countUncovered, statusOf } from './model/pieces'
 import {
   GigSheetView,
@@ -54,7 +55,7 @@ function shownOf(sheet: GigSheet): GigSheetShown {
           : asked && piece.wanted !== null
             ? t.until(
                 formatDayAndMonth(
-                  new Date(piece.wanted.deadline),
+                  dayOf(dayInVenue(new Date(piece.wanted.deadline))),
                   defaultLocale,
                 ),
               )

@@ -83,6 +83,9 @@ def reply(
 ) -> WantedView:
     """Replies to the wanted, with an address to be told if the reply is
     chosen. Nobody else sees it."""
+    # Closing holds the same lock, so a reply is saved before the wanted closes
+    # and is told about it, or finds it closed.
+    wanted.lock(wanted_id)
     asked = _by_id(wanted_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.REPLY, lambda _: asked.state)
     wanted.add_reply(wanted_id, normalize_email(reply_email))
