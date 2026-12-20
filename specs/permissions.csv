@@ -90,7 +90,7 @@ organizer,close_wanted,chosen,yes,"Mientras el trato no esté cerrado puede echa
 organizer,close_wanted,expired,no,Ya no admite respuestas ni elección: no queda nada que cerrar
 organizer,close_wanted,closed,no,"Ya está cerrado. Si lo cerró un trato, lo que cabe es cancelar el trato"
 sheet_link,close_wanted,any,no,Retirar una petición pública del cartel exige identidad
-replier,close_wanted,any,no,"Si ya no le interesa, le basta con no aceptar el trato"
+replier,close_wanted,any,no,"El «se busca» es del cartel. Si ya no le interesa, dice que no puede y el cartel elige otra respuesta"
 supplier,close_wanted,any,no,Su «se busca» ya lo cerró su trato
 anyone,close_wanted,any,no,"Puede leerlo y responder, no cerrarlo"
 organizer,reply,open,yes,"Responder no exige identificarse, así que el servidor no puede impedírselo: le bastaría con cerrar la sesión. Lo frena que el cartel ve la respuesta y que se paga en mano. Se revisa cuando haya usuarios autenticados en la plataforma"
@@ -130,7 +130,7 @@ anyone,choose_reply,any,no,Elige el cartel
 organizer,withdraw_choice,chosen,yes,Hasta que el trato se cierra puede quedarse sin elegir a nadie
 organizer,withdraw_choice,closed,no,"Con el trato cerrado ya no se retira la elección: se cancela el trato, y queda escrito"
 sheet_link,withdraw_choice,any,no,Deshacer una elección del cartel exige la misma identidad que hacerla
-replier,withdraw_choice,any,no,"Si no quiere el trato, le basta con no aceptarlo"
+replier,withdraw_choice,any,no,"La elección la retira el cartel. Si no quiere el trato, dice que no puede"
 supplier,withdraw_choice,any,no,Su trato ya está cerrado: lo que cabe es cancelarlo
 anyone,withdraw_choice,any,no,Elige el cartel
 organizer,read_deal,any,yes,Es una de las dos partes
@@ -149,8 +149,8 @@ supplier,accept_deal,any,no,Ya lo aceptó: un trato se cierra una sola vez
 anyone,accept_deal,any,no,Un trato sin identidad comprobada no tiene a nadie detrás (ADR 0001)
 organizer,set_final_times,closed,yes,"Los horarios se conocen la semana anterior y los fija el cartel, junto con el plazo para reconfirmar: el último momento en que el plan B aún puede entrar"
 organizer,set_final_times,times_set,yes,Puede corregirlos antes de que se reconfirmen
-organizer,set_final_times,reconfirmed,yes,"Un horario puede cambiar después, y quien alquila recibe un correo"
-organizer,set_final_times,gig_day,yes,"Un horario se mueve por causas de fuera, también el mismo día: el trato tiene que decir la verdad, y quien alquila recibe un correo"
+organizer,set_final_times,reconfirmed,yes,Un horario puede cambiar después: el trato vuelve a «Sin reconfirmar» y el correo pide a quien alquila reconfirmar la nueva hora
+organizer,set_final_times,gig_day,yes,"Un horario se mueve por causas de fuera, también el mismo día, y el trato tiene que decir la verdad. Como cualquier otro día, vuelve a «Sin reconfirmar» y el correo pide a quien alquila reconfirmar la nueva hora"
 organizer,set_final_times,cancelled,no,Un trato cancelado no se va a cumplir
 organizer,set_final_times,after_gig,no,El concierto ya ha pasado
 sheet_link,set_final_times,any,no,No es parte del trato
@@ -162,7 +162,7 @@ sheet_link,reconfirm,any,no,No es parte del trato
 replier,reconfirm,any,no,Sin trato cerrado no hay nada que reconfirmar
 supplier,reconfirm,closed,no,Todavía no tiene delante los horarios definitivos
 supplier,reconfirm,times_set,yes,"Con los horarios definitivos delante, repite que va a cumplir"
-supplier,reconfirm,reconfirmed,no,"Ya lo hizo. Si cambia un horario, le llega un correo"
+supplier,reconfirm,reconfirmed,no,"Ya lo hizo. Si cambia un horario, el trato vuelve a «Sin reconfirmar» y puede reconfirmar otra vez"
 supplier,reconfirm,cancelled,no,"Un trato cancelado no vuelve: si queda margen, el cartel publica otro «se busca»"
 supplier,reconfirm,after_gig,no,El concierto ya ha pasado
 anyone,reconfirm,any,no,No es parte del trato
@@ -172,7 +172,7 @@ organizer,cancel_deal,gig_day,yes,El mismo día todavía sirve: la hoja y la lis
 organizer,cancel_deal,cancelled,no,"Ya está cancelado, y quién lo canceló no se reescribe"
 organizer,cancel_deal,after_gig,no,Desde el día siguiente lo que toca es marcar el resultado
 sheet_link,cancel_deal,any,no,Un tercero no cancela un trato: solo sus dos partes
-replier,cancel_deal,any,no,Sin trato cerrado no hay nada que cancelar: le basta con no aceptarlo
+replier,cancel_deal,any,no,Sin trato cerrado no hay nada que cancelar: su salida es decir que no puede
 supplier,cancel_deal,closed,yes,"Si no puede cumplir, que lo diga cuanto antes: el plan B entra en ese momento y queda escrito quién y cuándo"
 supplier,cancel_deal,reconfirmed,yes,"Reconfirmar no le quita la salida: prohibírsela no haría que apareciera, y el cartel se enteraría más tarde"
 supplier,cancel_deal,gig_day,yes,Pasado el plazo se le deja y consta como tardía: la banda se entera en el acto y le quedan horas para improvisar ante la sala y el público
@@ -194,3 +194,13 @@ supplier,mark_outcome,cancelled,no,"La cancelación ya guarda, como hecho, quié
 anyone,mark_outcome,any,no,"El resultado lo marcan las dos partes del trato, y no se enseña a terceros"
 organizer,cancel_deal,times_set,yes,"Cancelar se puede en cualquier fase hasta el día del concierto, y esta es una más"
 supplier,cancel_deal,times_set,yes,"Cancelar se puede en cualquier fase hasta el día del concierto, y esta es una más"
+organizer,decline_deal,any,no,Quien organiza no dice que no puede: su salida es retirar la elección
+sheet_link,decline_deal,any,no,No es parte del trato
+replier,decline_deal,chosen,yes,"Entre responder y que lo elijan puede cambiarle la situación, y en el trato ve condiciones que no vio al responder. Quien organiza recibe un correo y elige otra respuesta, en vez de esperar en silencio"
+replier,decline_deal,choice_withdrawn,no,El cartel ya retiró la elección: no queda nada a lo que decir que no
+replier,decline_deal,expired,no,Pasada la fecha límite ya ha entrado el plan B
+replier,decline_deal,declined,no,"Ya lo dijo, y no se deshace"
+supplier,decline_deal,any,no,Ya aceptó: su salida es cancelar el trato
+anyone,decline_deal,any,no,No es parte del trato
+replier,read_deal,declined,no,"Dijo que no puede: su enlace deja de valer, como cuando el cartel retira la elección"
+replier,accept_deal,declined,no,"Decir que no puede no se deshace. Si cambia de idea, responde otra vez al «se busca», que sigue abierto"

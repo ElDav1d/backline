@@ -62,11 +62,15 @@ Of a deal:
 
     chosen            Proposed to the chosen replier, not yet accepted by both.
     choice_withdrawn  The organizer withdrew the choice, or chose another reply.
+    declined          The chosen replier said they cannot bring it. Its wanted
+                      goes back to `replied`.
     expired           The deadline of its wanted passed before it was closed.
     closed            Accepted by both parties, without final times.
-    times_set         With final times, not reconfirmed.
+    times_set         With final times, not reconfirmed: also on the day of
+                      the gig, when a time changes after the reconfirmation.
     reconfirmed       Reconfirmed, before the day of the gig.
-    gig_day           Closed and not cancelled, on the day of the gig.
+    gig_day           Closed and not cancelled, on the day of the gig, with
+                      no reconfirmation pending.
     after_gig         Not cancelled, from the day after the gig, no outcome
                       marked by whoever asks.
     outcome_marked    Whoever asks has already marked the outcome.
@@ -101,6 +105,7 @@ where a row needs an identity, the session.
     reply             POST   /wanted/{wanted}/replies
     read_deal         GET    /deals/{deal}
     accept_deal       POST   /deals/{deal}/acceptance
+    decline_deal      POST   /deals/{deal}/decline
     set_final_times   PUT    /deals/{deal}/times
     reconfirm         POST   /deals/{deal}/reconfirmation
     cancel_deal       POST   /deals/{deal}/cancellation
