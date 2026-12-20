@@ -91,6 +91,7 @@ class GigSheetRepository(Protocol):
         organizer: str,
         gig_date: date,
         venue: str | None = None,
+        city: str | None = None,
         address: str | None = None,
         contact_name: str | None = None,
         contact_phone: str | None = None,

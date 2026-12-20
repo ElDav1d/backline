@@ -10,7 +10,8 @@ import type { FormProblems, GigSheetForm } from '../model/gig-sheet-form'
 import styles from './gig-sheet-page.module.css'
 
 // What a field of the form can change.
-type TextFieldName = 'venue' | 'address' | 'contactName' | 'contactPhone'
+type TextFieldName =
+  'venue' | 'city' | 'address' | 'contactName' | 'contactPhone'
 type TimeFieldName = 'soundcheckTime' | 'gigTime' | 'endTime'
 
 interface CreateGigSheetViewProps {
@@ -31,6 +32,7 @@ interface CreateGigSheetViewProps {
   failedRef: Ref<HTMLDivElement>
   dateRef: Ref<HTMLInputElement>
   venueRef: Ref<HTMLInputElement>
+  cityRef: Ref<HTMLInputElement>
   // The field of each band, by position, so that the screen can move the focus
   // to the first one or to the last one added.
   bandRefs: RefObject<(HTMLInputElement | null)[]>
@@ -67,6 +69,7 @@ export function CreateGigSheetView({
   failedRef,
   dateRef,
   venueRef,
+  cityRef,
   bandRefs,
 }: CreateGigSheetViewProps) {
   const t = texts.gigSheet.create
@@ -105,6 +108,17 @@ export function CreateGigSheetView({
               }}
               error={problems.venue ? t.venueError : undefined}
               ref={venueRef}
+            />
+            <TextField
+              label={t.city}
+              autoComplete="address-level2"
+              placeholder={t.cityExample}
+              value={form.city}
+              onChange={(value) => {
+                onFieldChange('city', value)
+              }}
+              error={problems.city ? t.cityError : undefined}
+              ref={cityRef}
             />
             <TextField
               label={t.address}

@@ -84,6 +84,7 @@ it('sends what was written and opens the gig sheet by its link', async () => {
 
   await typeDay('2026-12-19')
   await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^ciudad$/i, 'City A')
   await typeIn(/^dirección$/i, 'Calle Mayor, 12')
   await typeIn(/^nombre$/i, 'Contact A')
   await typeIn(/^teléfono$/i, '600000000')
@@ -100,6 +101,7 @@ it('sends what was written and opens the gig sheet by its link', async () => {
     {
       gig_date: '2026-12-19',
       venue: 'Venue A',
+      city: 'City A',
       address: 'Calle Mayor, 12',
       contact_name: 'Contact A',
       contact_phone: '600000000',
@@ -118,6 +120,7 @@ it('does not send what was left empty', async () => {
 
   await typeDay('2026-12-19')
   await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^ciudad$/i, 'City A')
   await typeIn(/^banda 1$/i, 'Band A')
   await clickCreate()
 
@@ -132,6 +135,7 @@ it('creates it with the Enter key', async () => {
 
   await typeDay('2026-12-19')
   await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^ciudad$/i, 'City A')
   await typeIn(/^banda 1$/i, 'Band A')
   await pressEnterIn(/^sala$/i)
 
@@ -147,6 +151,7 @@ it('says next to each field what is missing and how to fix it', async () => {
 
   const dayField = await screen.findByLabelText(/día del concierto/i)
   const venueField = screen.getByRole('textbox', { name: /^sala$/i })
+  const cityField = screen.getByRole('textbox', { name: /^ciudad$/i })
   const bandField = screen.getByRole('textbox', { name: 'Banda 1' })
   expect(dayField).toBeInvalid()
   expect(dayField).toHaveAccessibleDescription('Elige el día del concierto.')
@@ -154,6 +159,8 @@ it('says next to each field what is missing and how to fix it', async () => {
   expect(venueField).toHaveAccessibleDescription(
     'Escribe el nombre de la sala.',
   )
+  expect(cityField).toBeInvalid()
+  expect(cityField).toHaveAccessibleDescription('Escribe la ciudad.')
   expect(bandField).toBeInvalid()
   expect(bandField).toHaveAccessibleDescription('Escribe al menos una banda.')
 })
@@ -164,12 +171,33 @@ it('sends nothing while something required is missing', async () => {
   render(<Page />)
 
   await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^ciudad$/i, 'City A')
   await clickCreate()
 
   const dayField = await screen.findByLabelText(/día del concierto/i)
   await waitFor(() => {
     expect(dayField).toBeInvalid()
   })
+  expect(sent).toEqual([])
+  expect(navigation.replace).not.toHaveBeenCalled()
+})
+
+it('sends nothing and points at the city when only the city is missing', async () => {
+  const sent: unknown[] = []
+  withTheBodySentTo(sent)
+  render(<Page />)
+
+  await typeDay('2026-12-19')
+  await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^banda 1$/i, 'Band A')
+  await clickCreate()
+
+  const cityField = await screen.findByRole('textbox', { name: /^ciudad$/i })
+  await waitFor(() => {
+    expect(cityField).toHaveFocus()
+  })
+  expect(cityField).toBeInvalid()
+  expect(cityField).toHaveAccessibleDescription('Escribe la ciudad.')
   expect(sent).toEqual([])
   expect(navigation.replace).not.toHaveBeenCalled()
 })
@@ -214,6 +242,7 @@ it('says it is creating, and does not let it be pressed again', async () => {
 
   await typeDay('2026-12-19')
   await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^ciudad$/i, 'City A')
   await typeIn(/^banda 1$/i, 'Band A')
   await clickCreate()
 
@@ -232,6 +261,7 @@ it('says it could not create it, with the focus on the notice and what was writt
 
   await typeDay('2026-12-19')
   await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^ciudad$/i, 'City A')
   await typeIn(/^banda 1$/i, 'Band A')
   await clickCreate()
 
