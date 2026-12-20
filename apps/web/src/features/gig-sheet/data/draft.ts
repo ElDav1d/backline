@@ -1,5 +1,5 @@
 import { GIG_SHEET_DRAFT_KEY } from '@/shared/data-cache/data-cache-key'
-import type { GigSheetForm } from '../model/gig-sheet-form'
+import { emptyForm, type GigSheetForm } from '../model/gig-sheet-form'
 
 // What was written in the form when the person had to identify themselves, kept
 // on the device: the link of the email may open in another tab. It carries a
@@ -15,7 +15,8 @@ export function recallDraft(): GigSheetForm | null {
   const saved = localStorage.getItem(DRAFT_KEY)
   if (saved === null) return null
   try {
-    return JSON.parse(saved) as GigSheetForm
+    // A draft kept by an earlier version lacks the fields added since.
+    return { ...emptyForm(), ...(JSON.parse(saved) as Partial<GigSheetForm>) }
   } catch {
     return null
   }

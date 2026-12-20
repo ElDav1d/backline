@@ -84,6 +84,32 @@ it('creates the gig sheet with what was written when the person comes back ident
   ])
 })
 
+it('sends what a draft from before the city was asked had, without breaking', async () => {
+  localStorage.setItem(
+    'gig-sheet-draft',
+    JSON.stringify({
+      gigDate: '2026-12-19',
+      venue: 'Venue A',
+      address: '',
+      contactName: '',
+      contactPhone: '',
+      soundcheckTime: '',
+      gigTime: '',
+      endTime: '',
+      bands: ['Band A'],
+    }),
+  )
+  const sent: unknown[] = []
+  withTheBodySentTo(sent)
+  comingBackIdentified()
+
+  render(<Page />)
+
+  await waitFor(() => {
+    expect(sent).toMatchObject([{ venue: 'Venue A', city: '' }])
+  })
+})
+
 it('shows what was written, and sends no more trips to identify, when it still could not be created', async () => {
   await writeAndCreateWithNobodySignedIn()
   navigation.push.mockClear()
