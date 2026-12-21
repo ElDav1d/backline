@@ -878,14 +878,14 @@ interface Syntax {
 }
 
 // Whether an expression is `null` or `undefined`: nothing, not a value.
-function isNothing(node: Syntax | undefined): boolean {
-  if (node === undefined) return false
+function isNothing(node: Syntax | null | undefined): boolean {
+  if (!node) return false
   if (node.type === 'Literal') return node.value === null
   return node.type === 'Identifier' && node.name === 'undefined'
 }
 
 // Whether an expression is made with `??`, `||` or `&&`.
-function isLogical(node: Syntax | undefined): boolean {
+function isLogical(node: Syntax | null | undefined): boolean {
   return node?.type === 'LogicalExpression'
 }
 
