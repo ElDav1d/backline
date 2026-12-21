@@ -866,16 +866,18 @@ Los que salen de un hecho entran. Los dispara algo que alguien acaba de hacer, y
 | Cambio de horario | A quien alquila | Quien organiza cambia un horario después de la reconfirmación. El trato vuelve a «Sin reconfirmar» y el correo pide reconfirmar la nueva hora (pregunta 186). También el día del concierto: no hay excepción (pregunta 197) |
 | Trato cancelado | A la otra parte | Una de las dos cancela el trato. Entró con la pregunta 38 |
 
+- **La fecha límite vencida entra, y es el único aviso que sale de una fecha.** Cuando vence la fecha límite de un «se busca» sin trato, quien organiza recibe un solo correo, «Sin trato, entra el plan B», una vez por «se busca». Vale igual si nadie respondió que si hubo respuestas y no se cerró trato. Dice el hecho, qué plan B entra y un enlace a la hoja. Lo envía una pasada al día, no la apertura de la hoja: llega aunque nadie abra nada. Su único canal es el correo: ni push, ni pantalla nueva, ni recordatorios, ni preferencias, ni reintentos propios. Su texto es el correo 11 de `contract-photo/deal-emails/deal-emails.md`. Decidido por David el 21 de diciembre de 2026, en el #311, al revisar la PR #310 del #65. La pasada diaria la construye el ticket del servidor que envía el correo.
+
 Los que salen de una fecha siguen fuera. Nadie los dispara: hace falta un programador de tareas, y la API gratuita se duerme.
 
 | Aviso | El sustituto |
 |---|---|
 | El día del concierto | La hoja y el trato se leen en el móvil, también sin cobertura |
 | El día después, para marcar el resultado | La lista de conciertos enseña lo que queda por marcar |
-| La fecha límite ha vencido, o nadie ha reconfirmado | El estado se calcula al abrir, con la fecha del momento, y la pantalla dice que entra el plan B. Y hay un mensaje con enlace para enviarlo a mano |
+| Nadie ha reconfirmado. La fecha límite vencida sin trato ya tiene su correo, arriba | El estado se calcula al abrir, con la fecha del momento, y la pantalla dice que entra el plan B. Y hay un mensaje con enlace para enviarlo a mano |
 
 - **Lo que cuesta.** No es un ticket aparte: cada aviso va dentro del ticket del paso que lo dispara, que crece un poco. Los textos los revisa David con el resto de la voz. Estimación de Fable.
-- **Decisión abierta:** los avisos por fecha. **Fecha tope:** antes de que haya un trato con alguien que no sea David, porque sin recordatorio la reconfirmación depende de que alguien se acuerde. El camino está visto: una llamada programada una vez al día, uno o dos tickets. Está en el #137.
+- **Decisión abierta:** los avisos por fecha. **Fecha tope:** antes de que haya un trato con alguien que no sea David, porque sin recordatorio la reconfirmación depende de que alguien se acuerde. El camino está visto: una llamada programada una vez al día, uno o dos tickets. Está en el #137. Con el #311 ya entró el correo de la fecha límite vencida, y la pasada diaria que necesita la construye el ticket del servidor que lo envía: lo que queda abierto es el recordatorio de la reconfirmación.
 
 ### Cuando una parte no puede cumplir
 
