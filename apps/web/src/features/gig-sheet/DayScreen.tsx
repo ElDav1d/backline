@@ -26,53 +26,75 @@ function whenOf(updated: Date, now: Date): string {
   return t.on(formatDayAndMonth(updated, defaultLocale))
 }
 
+function nothingToCarryOf(list: ReturnType<typeof loadListOf>): string | null {
+  if (list.carry.length === 0 && list.uncovered === 0) {
+    return texts.gigSheet.loadList.nothing
+  }
+  return null
+}
+
+function soundcheckOf(sheet: GigSheet): string | null {
+  if (sheet.soundcheck_time === null) return null
+  return hourAndMinute(sheet.soundcheck_time)
+}
+
+function gigOf(sheet: GigSheet): string | null {
+  if (sheet.gig_time === null) return null
+  return hourAndMinute(sheet.gig_time)
+}
+
+function addressOf(sheet: GigSheet): DayShown['address'] {
+  if (sheet.address === null) return null
+  return { text: sheet.address, mapHref: mapLink(sheet.address) }
+}
+
+function phoneOf(sheet: GigSheet): string | null {
+  if (sheet.contact_phone === null) return null
+  return phoneInGroups(sheet.contact_phone)
+}
+
+function callHrefOf(sheet: GigSheet): string | null {
+  if (sheet.contact_phone === null) return null
+  return phoneLink(sheet.contact_phone)
+}
+
+// Nobody is called without a number to call.
+function contactOf(sheet: GigSheet): DayShown['contact'] {
+  const lines = [sheet.contact_name, phoneOf(sheet)].filter(
+    (part): part is string => part !== null && part !== '',
+  )
+  if (lines.length === 0) return null
+  return { lines, callHref: callHrefOf(sheet) }
+}
+
+function noticeOf(offline: boolean, updated: Date): DayShown['notice'] {
+  const t = texts.gigSheet.day
+  const time = formatTime(updated, defaultLocale)
+  if (offline) {
+    return {
+      kind: 'tension',
+      text: t.offline(whenOf(updated, new Date()), time),
+    }
+  }
+  return { kind: 'info', text: t.upToDate(time) }
+}
+
 function shownOf(
   sheet: GigSheet,
   band: number,
   updatedAt: number,
   offline: boolean,
 ): DayShown {
-  const t = texts.gigSheet.day
-  const updated = new Date(updatedAt)
-  const time = formatTime(updated, defaultLocale)
   const list = loadListOf(sheet.pieces, band)
-  const contact = [
-    sheet.contact_name,
-    sheet.contact_phone === null ? null : phoneInGroups(sheet.contact_phone),
-  ].filter((part): part is string => part !== null && part !== '')
   return {
     carry: list.carry.map(({ piece }) => piece.name),
-    nothingToCarry:
-      list.carry.length === 0 && list.uncovered === 0
-        ? texts.gigSheet.loadList.nothing
-        : null,
+    nothingToCarry: nothingToCarryOf(list),
     loadListHref: `/hojas/${sheet.link}/lista-de-carga`,
-    soundcheck:
-      sheet.soundcheck_time === null
-        ? null
-        : hourAndMinute(sheet.soundcheck_time),
-    gig: sheet.gig_time === null ? null : hourAndMinute(sheet.gig_time),
-    address:
-      sheet.address === null
-        ? null
-        : { text: sheet.address, mapHref: mapLink(sheet.address) },
-    // Nobody is called without a number to call.
-    contact:
-      contact.length === 0
-        ? null
-        : {
-            lines: contact,
-            callHref:
-              sheet.contact_phone === null
-                ? null
-                : phoneLink(sheet.contact_phone),
-          },
-    notice: offline
-      ? {
-          kind: 'tension',
-          text: t.offline(whenOf(updated, new Date()), time),
-        }
-      : { kind: 'info', text: t.upToDate(time) },
+    soundcheck: soundcheckOf(sheet),
+    gig: gigOf(sheet),
+    address: addressOf(sheet),
+    contact: contactOf(sheet),
+    notice: noticeOf(offline, new Date(updatedAt)),
   }
 }
 
@@ -104,23 +126,20 @@ export function DayScreen() {
     (sheet !== undefined &&
       !isSameDay(new Date(read.dataUpdatedAt), new Date()))
 
+  const title = () => {
+    if (sheet === undefined) return texts.gigSheet.open.toDay
+    const weekday = formatDayOfWeek(dayOf(sheet.gig_date), defaultLocale)
+    return texts.gigSheet.day.title(weekday.toLocaleLowerCase(defaultLocale))
+  }
+  const day = () => {
+    if (sheet === undefined || identity === null) return null
+    return shownOf(sheet, identity.band, read.dataUpdatedAt, kept)
+  }
+
   return (
     <DayView
-      title={
-        sheet === undefined
-          ? texts.gigSheet.open.toDay
-          : texts.gigSheet.day.title(
-              formatDayOfWeek(
-                dayOf(sheet.gig_date),
-                defaultLocale,
-              ).toLocaleLowerCase(defaultLocale),
-            )
-      }
-      day={
-        sheet === undefined || identity === null
-          ? null
-          : shownOf(sheet, identity.band, read.dataUpdatedAt, kept)
-      }
+      title={title()}
+      day={day()}
       loading={(read.isPending && !withoutSignal) || identity === null}
       failed={sheet === undefined && withoutSignal}
       back={{

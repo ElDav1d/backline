@@ -32,20 +32,29 @@ function Cross() {
 // which a screen reader says.
 export function OptionGroup({ question, error, children }: OptionGroupProps) {
   const messageId = `${useId()}-message`
+  const hasError = Boolean(error)
+  const invalid = () => {
+    if (!hasError) return undefined
+    return true
+  }
+  const describedBy = () => {
+    if (!hasError) return undefined
+    return messageId
+  }
   return (
     <fieldset
       className={styles.group}
-      aria-invalid={error ? true : undefined}
-      aria-describedby={error ? messageId : undefined}
+      aria-invalid={invalid()}
+      aria-describedby={describedBy()}
     >
       <legend className={styles.question}>{question}</legend>
       {children}
-      {error ? (
+      {hasError && (
         <p id={messageId} className={styles.message}>
           <Cross />
           <span>{error}</span>
         </p>
-      ) : null}
+      )}
     </fieldset>
   )
 }

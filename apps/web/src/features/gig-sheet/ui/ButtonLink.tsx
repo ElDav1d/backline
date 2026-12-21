@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react'
 import styles from './ButtonLink.module.css'
 
 interface ButtonLinkProps {
@@ -36,19 +37,20 @@ export function ButtonLink({
       </a>
     )
   }
+  const variant = primary ? 'primary' : 'secondary'
+  const followWith = () => {
+    if (onGo === undefined) return undefined
+    return (event: MouseEvent<HTMLAnchorElement>) => {
+      event.preventDefault()
+      onGo()
+    }
+  }
   return (
     <a
       className={styles.root}
-      data-variant={primary ? 'primary' : 'secondary'}
+      data-variant={variant}
       href={href}
-      onClick={
-        onGo === undefined
-          ? undefined
-          : (event) => {
-              event.preventDefault()
-              onGo()
-            }
-      }
+      onClick={followWith()}
     >
       {children}
     </a>

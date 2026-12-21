@@ -26,6 +26,14 @@ const NO_PROBLEMS: FormProblems = {
 // is what they wrote used.
 const COMING_BACK = '/hojas/nueva?identificado=1'
 
+// The bands, with the one at `position` called `name`.
+function renamed(bands: string[], position: number, name: string): string[] {
+  return bands.map((band, at) => {
+    if (at === position) return name
+    return band
+  })
+}
+
 export function CreateGigSheetScreen() {
   const router = useRouter()
   const identified = useSearchParams().get('identificado') === '1'
@@ -47,14 +55,13 @@ export function CreateGigSheetScreen() {
 
   useEffect(() => {
     if (attempts === 0) return
-    const first = problems.gigDate
-      ? dateRef
-      : problems.venue
-        ? venueRef
-        : problems.city
-          ? cityRef
-          : { current: bandRefs.current[0] ?? null }
-    first.current?.focus()
+    const firstWithProblem = () => {
+      if (problems.gigDate) return dateRef
+      if (problems.venue) return venueRef
+      if (problems.city) return cityRef
+      return { current: bandRefs.current[0] ?? null }
+    }
+    firstWithProblem().current?.focus()
     // Only when the person tries again: the problems are read as they were then.
   }, [attempts])
 
@@ -115,9 +122,7 @@ export function CreateGigSheetScreen() {
       onBandChange={(position, name) => {
         setForm((current) => ({
           ...current,
-          bands: current.bands.map((band, at) =>
-            at === position ? name : band,
-          ),
+          bands: renamed(current.bands, position, name),
         }))
       }}
       onAddBand={() => {

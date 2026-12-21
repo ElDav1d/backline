@@ -50,13 +50,16 @@ export function PieceScreen() {
   const t = texts.gigSheet.piece
   const sheet = read.data
   const isNew = piece === undefined
-  const existing = isNew
-    ? undefined
-    : sheet?.pieces.find(({ id }) => String(id) === piece)
-  const current =
-    existing === undefined
-      ? NOBODY
-      : selectedWho(existing.provided_by, existing.band)
+  const pieceBeingEdited = () => {
+    if (isNew) return undefined
+    return sheet?.pieces.find(({ id }) => String(id) === piece)
+  }
+  const existing = pieceBeingEdited()
+  const currentWho = () => {
+    if (existing === undefined) return NOBODY
+    return selectedWho(existing.provided_by, existing.band)
+  }
+  const current = currentWho()
   const who = chosen ?? current
   const bands = (sheet?.bands ?? []).map((band) => ({
     value: whoOfBand(band.id),
@@ -98,28 +101,51 @@ export function PieceScreen() {
     }
     setNameMissing(false)
     setFailed(false)
-    const outcome = isNew
-      ? await saveNew.mutateAsync({
+    const saveThePiece = () => {
+      if (isNew) {
+        return saveNew.mutateAsync({
           piece: { name: form.name, specs: form.specs, who: whoOf(who) },
           added: added.current,
         })
-      : await saveChanged.mutateAsync({
-          piece: existing?.id ?? 0,
-          change: { name: form.name, specs: form.specs, who: whoOf(who) },
-          // When it covers a wanted, who provides it waits for the confirmation.
-          whoChanged: whoChanged && !covers,
-        })
+      }
+      return saveChanged.mutateAsync({
+        piece: existing?.id ?? 0,
+        change: { name: form.name, specs: form.specs, who: whoOf(who) },
+        // When it covers a wanted, who provides it waits for the confirmation.
+        whoChanged: whoChanged && !covers,
+      })
+    }
+    const outcome = await saveThePiece()
     if (outcome.kind === 'saved') {
-      router.push(
-        covers
-          ? `${back}/piezas/${String(existing.id)}/cerrar-se-busca?quien=${encodeURIComponent(who)}`
-          : back,
-      )
+      const whereTo = () => {
+        if (!covers) return back
+        return `${back}/piezas/${String(existing.id)}/cerrar-se-busca?quien=${encodeURIComponent(who)}`
+      }
+      router.push(whereTo())
       return
     }
     if (outcome.added !== null) added.current = outcome.added
     setFailed(true)
     setFailures((count) => count + 1)
+  }
+
+  const search = () => {
+    if (existing === undefined) return null
+    if (current !== NOBODY) return null
+    if (!existing.actions.includes('publish_wanted')) return null
+    const href = `${back}/piezas/${String(existing.id)}/se-busca`
+    return {
+      href,
+      unsaved,
+      onGo: () => {
+        router.push(href)
+      },
+    }
+  }
+  const unavailable = (): 'failed' | 'loading' | null => {
+    if (isNew || existing !== undefined) return null
+    if (read.isError || sheet !== undefined) return 'failed'
+    return 'loading'
   }
 
   return (
@@ -136,19 +162,7 @@ export function PieceScreen() {
       whoDisabled={
         existing !== undefined && !existing.actions.includes('set_who_provides')
       }
-      search={
-        existing !== undefined &&
-        current === NOBODY &&
-        existing.actions.includes('publish_wanted')
-          ? {
-              href: `${back}/piezas/${String(existing.id)}/se-busca`,
-              unsaved,
-              onGo: () => {
-                router.push(`${back}/piezas/${String(existing.id)}/se-busca`)
-              },
-            }
-          : null
-      }
+      search={search()}
       back={{
         href: back,
         name: sheet?.venue ?? texts.gigSheet.open.title,
@@ -156,13 +170,7 @@ export function PieceScreen() {
           router.push(back)
         },
       }}
-      unavailable={
-        isNew || existing !== undefined
-          ? null
-          : read.isError || sheet !== undefined
-            ? 'failed'
-            : 'loading'
-      }
+      unavailable={unavailable()}
       nameMissing={nameMissing}
       waiting={waiting}
       failed={failed}
