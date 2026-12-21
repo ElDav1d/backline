@@ -204,3 +204,4 @@ supplier,decline_deal,any,no,Ya aceptó: su salida es cancelar el trato
 anyone,decline_deal,any,no,No es parte del trato
 replier,read_deal,declined,no,"Dijo que no puede: su enlace deja de valer, como cuando el cartel retira la elección"
 replier,accept_deal,declined,no,"Decir que no puede no se deshace. Si cambia de idea y el «se busca» sigue abierto, responde otra vez"
+supplier,reconfirm,gig_day,no,"Ese día no le queda nada pendiente: o ya reconfirmó, o no hay horarios. Si le cambian una hora, el trato vuelve a «Sin reconfirmar» y entonces sí puede"
