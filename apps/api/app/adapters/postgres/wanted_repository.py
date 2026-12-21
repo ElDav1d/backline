@@ -1,4 +1,5 @@
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 from psycopg import Connection
@@ -10,6 +11,9 @@ WANTED = (
     "id, gig_sheet_id, piece_id, name, deadline, closed_at, plan_b_band_id,"
     " plan_b_venue, plan_b_played_with"
 )
+# A reply from before they were asked has no piece, specs or price, and did not
+# say whether anybody vouched for it.
+REPLY = "id, wanted_id, email, piece, specs, price, coalesce(vouched, false) as vouched"
 
 
 class PostgresWantedRepository:
@@ -84,12 +88,21 @@ class PostgresWantedRepository:
             "update wanted set closed_at = %s where id = %s", (closed_at, wanted_id)
         )
 
-    def add_reply(self, wanted_id: int, email: str) -> Reply:
+    def add_reply(
+        self,
+        wanted_id: int,
+        email: str,
+        *,
+        piece: str,
+        specs: str,
+        price: Decimal,
+        vouched: bool,
+    ) -> Reply:
         with self._connection.cursor(row_factory=class_row(Reply)) as cursor:
             added = cursor.execute(
-                "insert into reply (wanted_id, email) values (%s, %s)"
-                " returning id, wanted_id, email",
-                (wanted_id, email),
+                "insert into reply (wanted_id, email, piece, specs, price, vouched)"
+                f" values (%s, %s, %s, %s, %s, %s) returning {REPLY}",
+                (wanted_id, email, piece, specs, price, vouched),
             ).fetchone()
         assert added is not None
         return added
@@ -97,8 +110,7 @@ class PostgresWantedRepository:
     def replies_of(self, wanted_id: int) -> list[Reply]:
         with self._connection.cursor(row_factory=class_row(Reply)) as cursor:
             return cursor.execute(
-                "select id, wanted_id, email from reply where wanted_id = %s"
-                " order by id",
+                f"select {REPLY} from reply where wanted_id = %s order by id",
                 (wanted_id,),
             ).fetchall()
 

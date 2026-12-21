@@ -86,3 +86,51 @@ it.each(['email', 'tel'] as const)(
     expect(field.getAttribute('type')).toBe(type)
   },
 )
+
+it('writes a long text in an area of text', async () => {
+  const onChange = vi.fn()
+  render(
+    <TextField label="Notas" variant="textarea" value="" onChange={onChange} />,
+  )
+
+  await typeInField('Notas', 'ab')
+
+  expect(onChange.mock.calls).toEqual([['a'], ['b']])
+})
+
+it('asks for an amount with the keyboard of numbers, and says its currency', () => {
+  render(
+    <TextField
+      label="Importe"
+      variant="amount"
+      suffix="€"
+      value="40"
+      onChange={vi.fn()}
+    />,
+  )
+
+  const field = screen.getByRole<HTMLInputElement>('textbox', {
+    name: 'Importe',
+  })
+  const currency = screen.getByText('€')
+  expect(field.inputMode).toBe('decimal')
+  expect(currency).toBeTruthy()
+})
+
+it('links the help under the box to the field, together with its error', () => {
+  render(
+    <TextField
+      label="Correo"
+      help="Solo es para avisarte."
+      error="Escríbelo entero."
+      value=""
+      onChange={vi.fn()}
+    />,
+  )
+
+  const field = screen.queryByRole('textbox', {
+    name: 'Correo',
+    description: 'Solo es para avisarte. Escríbelo entero.',
+  })
+  expect(field).toBeTruthy()
+})

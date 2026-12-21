@@ -283,6 +283,45 @@ export const texts = {
         'No se ha podido cerrar el «se busca». Sigue abierto: vuelve a intentarlo.',
     },
   },
+  reply: {
+    title: 'Responder',
+    // «Para el sábado 19 de diciembre, en La sala, Vitoria-Gasteiz. Piden: 4×10, a 8 Ω.»
+    whatFor: (day: string, where: string | null, specs: string | null) =>
+      `Para el ${day}${where === null ? '' : `, en ${where}`}.${
+        specs === null
+          ? ''
+          : ` Piden: ${specs}${specs.endsWith('.') ? '' : '.'}`
+      }`,
+    piece: 'Qué pieza tienes',
+    pieceExample: 'Por ejemplo, pantalla de bajo 4×10',
+    specs: 'Especificaciones',
+    specsExample: 'Modelo, medidas y estado',
+    price: 'Cuánto pides',
+    priceExample: '40',
+    currency: '€',
+    email: 'Tu correo',
+    emailExample: 'Por ejemplo, ana@correo.es',
+    emailWhy: 'Solo es para avisarte si te eligen. No se lo enseñamos a nadie.',
+    vouchQuestion: '¿Te conocen?',
+    vouch: 'Sí, alguien del cartel me conoce',
+    pieceMissing: 'Escribe qué pieza tienes.',
+    specsMissing: 'Escribe cómo es: modelo, medidas y estado.',
+    priceMissing: 'Escribe cuánto pides, en euros.',
+    emailMissing:
+      'A ese correo le falta algo. Escríbelo entero, como nombre@correo.es.',
+    send: 'Enviar la respuesta',
+    sending: 'Enviando…',
+    failed:
+      'No se ha podido enviar la respuesta. Lo escrito sigue aquí: vuelve a intentarlo.',
+    sent: {
+      title: 'Respuesta enviada',
+      thanks: 'Gracias por echar un cable.',
+      whatNext:
+        'Quien organiza el concierto la verá junto a las demás. Si te eligen, te avisamos en',
+      meanwhile: 'Hasta entonces no tienes que hacer nada.',
+      back: 'Volver al «se busca»',
+    },
+  },
   wantedPublic: {
     // Written in capitals by the style, so that a screen reader does not spell
     // it.

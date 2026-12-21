@@ -3,6 +3,7 @@ ports of the repositories, into the database of this working copy's tests."""
 
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from decimal import Decimal
 
 import psycopg
 
@@ -105,7 +106,7 @@ class WantedBuilder:
         self._piece = "combo"
         self._specs: str | None = None
         self._deadline = datetime(2030, 1, 20, tzinfo=UTC)
-        self._replies: list[str] = []
+        self._replies: list[tuple[str, str, str, str, bool]] = []
         self._closed_at: datetime | None = None
 
     def of(self, gig_sheet: GigSheetBuilder) -> WantedBuilder:
@@ -125,8 +126,16 @@ class WantedBuilder:
         self._deadline = deadline
         return self
 
-    def replied_by(self, email: str) -> WantedBuilder:
-        self._replies.append(email)
+    def replied_by(
+        self,
+        email: str,
+        *,
+        piece: str = "combo",
+        specs: str = "Modelo y medidas",
+        price: str = "40.00",
+        vouched: bool = False,
+    ) -> WantedBuilder:
+        self._replies.append((email, piece, specs, price, vouched))
         return self
 
     def save(self) -> SavedWanted:
@@ -144,7 +153,17 @@ class WantedBuilder:
             name=self._piece,
             deadline=self._deadline,
         )
-        replies = [wanted.add_reply(published.id, email) for email in self._replies]
+        replies = [
+            wanted.add_reply(
+                published.id,
+                email,
+                piece=piece,
+                specs=specs,
+                price=Decimal(price),
+                vouched=vouched,
+            )
+            for email, piece, specs, price, vouched in self._replies
+        ]
         if self._closed_at is not None:
             wanted.close(published.id, self._closed_at)
         found = wanted.find(published.id)

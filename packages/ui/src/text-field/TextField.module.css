@@ -6,6 +6,8 @@
 
 .label,
 .box,
+.help,
+.suffix,
 .message {
   color: var(--color-ink);
   font-family: var(--font-family-work);
@@ -13,6 +15,12 @@
   font-weight: var(--font-weight-regular);
   line-height: var(--font-leading-body);
   word-spacing: var(--font-word-spacing-regular);
+}
+
+.control {
+  position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
 .box {
@@ -36,6 +44,40 @@
 
 .box[aria-invalid='true'] {
   border-color: var(--color-tension);
+}
+
+.help {
+  margin: 0;
+}
+
+/* The currency sits inside the box, on the right, and does not take the
+   pointer: whoever presses it is pressing the box. */
+.suffix {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--space-field-inline);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+/* The area of text grows downwards with what is written. */
+.root[data-variant='textarea'] .box {
+  field-sizing: content;
+  resize: none;
+}
+
+/* The amount: one box for a short figure, with the currency inside. The photo
+   measures it 160px and there is no token for it. */
+.root[data-variant='amount'] .control {
+  /* stylelint-disable-next-line unit-disallowed-list -- the photo gives the box 160px and there is no token for it */
+  inline-size: 160px;
+  max-inline-size: 100%;
+}
+
+.root[data-variant='amount'] .box {
+  /* Room for the currency, which is a short sign, and the gap on both sides. */
+  padding-inline-end: calc(var(--space-field-inline) * 3);
 }
 
 .message {

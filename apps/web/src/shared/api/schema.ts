@@ -716,16 +716,39 @@ export interface components {
         ReplyBody: {
             /** Email */
             email: string;
+            /** Piece */
+            piece: string;
+            /** Price */
+            price: number | string;
+            /** Specs */
+            specs: string;
+            /**
+             * Vouched
+             * @default false
+             */
+            vouched: boolean;
         };
         /** ReplyChoice */
         ReplyChoice: {
             /** Reply */
             reply: number;
         };
-        /** ReplyResponse */
+        /**
+         * ReplyResponse
+         * @description A reply as whoever organizes reads it. Never the address of whoever
+         *     replied. A reply from before the rest was asked has none of it.
+         */
         ReplyResponse: {
             /** Id */
             id: number;
+            /** Piece */
+            piece: string | null;
+            /** Price */
+            price: string | null;
+            /** Specs */
+            specs: string | null;
+            /** Vouched */
+            vouched: boolean;
         };
         /** SessionResponse */
         SessionResponse: {
@@ -2225,6 +2248,15 @@ export interface operations {
             };
             /** @description Unprocessable Content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

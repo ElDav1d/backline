@@ -1,23 +1,26 @@
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Annotated, Self
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from app.adapters.http.asker import Email
+from app.adapters.http.dependencies import get_web_url
 from app.adapters.http.errors import errors
 from app.adapters.http.gig_sheet import (
     Deals,
     GigSheets,
     Link,
     Name,
+    Specs,
     TheClock,
     TheMailer,
     WantedStore,
     Written,
 )
 from app.application import gig_sheet, wanted
-from app.application.wanted import WantedPage, WantedView
+from app.application.wanted import ReplyData, WantedPage, WantedView
 from app.domain.gig_sheet import Provider
 from app.domain.permissions import Action, State
 from app.domain.wanted import PlanB
@@ -52,7 +55,14 @@ class WantedPageResponse(BaseModel):
 
 
 class ReplyResponse(BaseModel):
+    """A reply as whoever organizes reads it. Never the address of whoever
+    replied. A reply from before the rest was asked has none of it."""
+
     id: int
+    piece: str | None
+    specs: str | None
+    price: Decimal | None
+    vouched: bool
 
 
 class RepliesResponse(BaseModel):
@@ -102,6 +112,11 @@ class WantedDeadlineEdit(BaseModel):
 class ReplyBody(BaseModel):
     # Only to tell them if their reply is chosen. Nobody else sees it.
     email: Address
+    piece: Written
+    specs: Specs
+    # In euros, to the cent.
+    price: Annotated[Decimal, Field(gt=0, max_digits=9, decimal_places=2)]
+    vouched: bool = False
 
 
 class ReplyChoice(BaseModel):
@@ -247,7 +262,16 @@ def read_replies(
         clock=clock,
     )
     return RepliesResponse(
-        replies=[ReplyResponse(id=one.id) for one in view.replies],
+        replies=[
+            ReplyResponse(
+                id=one.id,
+                piece=one.piece,
+                specs=one.specs,
+                price=one.price,
+                vouched=one.vouched,
+            )
+            for one in view.replies
+        ],
         actions=view.actions,
     )
 
@@ -345,7 +369,7 @@ def read_wanted(
 
 @router.post(
     "/wanted/{wanted_id}/replies",
-    responses=errors(403, 404, 422),
+    responses=errors(403, 404, 422, 503),
     response_model_exclude_none=True,
 )
 def reply(
@@ -355,16 +379,26 @@ def reply(
     gig_sheets: GigSheets,
     wanted_store: WantedStore,
     deals: Deals,
+    mailer: TheMailer,
     clock: TheClock,
+    web_url: Annotated[str, Depends(get_web_url)],
 ) -> WantedPageResponse:
     return page(
         wanted.reply(
             wanted_id,
             email,
-            body.email,
+            ReplyData(
+                email=body.email,
+                piece=body.piece,
+                specs=body.specs,
+                price=body.price,
+                vouched=body.vouched,
+            ),
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,
+            mailer=mailer,
             clock=clock,
+            web_url=web_url,
         )
     )

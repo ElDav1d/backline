@@ -7,6 +7,7 @@ and replying to it go by its id, and need no link."""
 
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Decimal
 
 from app.application.ports import (
     Clock,
@@ -16,7 +17,7 @@ from app.application.ports import (
     WantedRepository,
 )
 from app.application.time_zone import gig_time_zone
-from app.application.wanted_emails import no_longer_wanted
+from app.application.wanted_emails import new_reply, no_longer_wanted
 from app.domain.deal import Deal
 from app.domain.gig_sheet import GigSheet
 from app.domain.permissions import (
@@ -97,24 +98,55 @@ def read_wanted(
     return _page(asked, gig_sheets)
 
 
+@dataclass(frozen=True)
+class ReplyData:
+    """What whoever replies says, as they wrote it."""
+
+    # To be told if the reply is chosen. Nobody else sees it.
+    email: str
+    piece: str
+    specs: str
+    price: Decimal
+    # Whether somebody of the lineup knows them.
+    vouched: bool
+
+
 def reply(
     wanted_id: int,
     email: str | None,
-    reply_email: str,
+    data: ReplyData,
     *,
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
     deals: DealRepository,
+    mailer: Mailer,
     clock: Clock,
+    web_url: str,
 ) -> WantedPage:
-    """Replies to the wanted, with an address to be told if the reply is
-    chosen. Nobody else sees it."""
+    """Replies to the wanted, and tells whoever organizes. If they cannot be
+    told, the reply is not kept: whoever replies sends it again."""
     # Closing holds the same lock, so a reply is saved before the wanted closes
     # and is told about it, or finds it closed.
     wanted.lock(wanted_id)
     asked = _by_id(wanted_id, email, gig_sheets, wanted, deals, clock)
     _check_public(asked, Action.REPLY)
-    wanted.add_reply(wanted_id, normalize_email(reply_email))
+    added = wanted.add_reply(
+        wanted_id,
+        normalize_email(data.email),
+        piece=data.piece,
+        specs=data.specs,
+        price=data.price,
+        vouched=data.vouched,
+    )
+    mailer.send(
+        new_reply(
+            asked.wanted,
+            asked.gig_sheet,
+            added,
+            web_url=web_url,
+            zone=gig_time_zone(asked.gig_sheet),
+        )
+    )
     return _page(_by_id(wanted_id, email, gig_sheets, wanted, deals, clock), gig_sheets)
 
 

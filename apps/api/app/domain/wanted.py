@@ -3,6 +3,7 @@ public, and the state it is in at each moment."""
 
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from app.domain.deal import Deal
@@ -53,6 +54,13 @@ class Reply:
     wanted_id: int
     # Whose it is. Nobody else sees it.
     email: str
+    # What whoever replied says: the piece they have, how it is, what they ask
+    # for it in euros, and whether somebody of the lineup knows them. A reply
+    # from before they were asked has none of them.
+    piece: str | None = None
+    specs: str | None = None
+    price: Decimal | None = None
+    vouched: bool = False
 
 
 def plan_b_of(wanted: Wanted) -> PlanB | None:
