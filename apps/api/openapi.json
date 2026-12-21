@@ -290,6 +290,12 @@
             "title": "Bands",
             "type": "array"
           },
+          "city": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "City",
+            "type": "string"
+          },
           "contact_name": {
             "anyOf": [
               {
@@ -367,6 +373,7 @@
         "required": [
           "gig_date",
           "venue",
+          "city",
           "bands"
         ],
         "title": "GigSheetCreation",
@@ -412,6 +419,17 @@
             },
             "title": "Bands",
             "type": "array"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
           },
           "contact_name": {
             "anyOf": [
@@ -503,6 +521,7 @@
           "link",
           "gig_date",
           "venue",
+          "city",
           "address",
           "contact_name",
           "contact_phone",

@@ -7,6 +7,7 @@ const filled = {
   ...emptyForm(),
   gigDate: '2026-12-19',
   venue: 'Venue A',
+  city: 'City A',
   address: 'Calle Mayor, 12',
   contactName: 'Contact A',
   contactPhone: '600000000',
@@ -24,13 +25,14 @@ const meta = {
     onBandChange: fn(),
     onAddBand: fn(),
     onCreate: fn(),
-    problems: { gigDate: false, venue: false, firstBand: false },
+    problems: { gigDate: false, venue: false, city: false, firstBand: false },
     waiting: false,
     failed: false,
     titleRef: { current: null },
     failedRef: { current: null },
     dateRef: { current: null },
     venueRef: { current: null },
+    cityRef: { current: null },
     bandRefs: { current: [] },
   },
   parameters: { layout: 'fullscreen' },
@@ -45,7 +47,9 @@ export const Empty: Story = {}
 export const Filled: Story = { args: { form: filled } }
 
 export const Error: Story = {
-  args: { problems: { gigDate: true, venue: true, firstBand: true } },
+  args: {
+    problems: { gigDate: true, venue: true, city: true, firstBand: true },
+  },
 }
 
 export const Waiting: Story = { args: { form: filled, waiting: true } }

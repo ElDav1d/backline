@@ -15,6 +15,7 @@ export type GigSheet = Pick<
   | 'link'
   | 'gig_date'
   | 'venue'
+  | 'city'
   | 'address'
   | 'contact_name'
   | 'contact_phone'
@@ -41,6 +42,7 @@ function bodyOf(form: GigSheetForm) {
   return {
     gig_date: form.gigDate,
     venue: form.venue.trim(),
+    city: form.city.trim(),
     address: orNothing(form.address),
     contact_name: orNothing(form.contactName),
     contact_phone: orNothing(form.contactPhone),

@@ -58,6 +58,7 @@ class GigSheetResponse(BaseModel):
     # `None` when it was not written: the venue only in a gig sheet from before
     # it was asked.
     venue: str | None
+    city: str | None
     address: str | None
     contact_name: str | None
     contact_phone: str | None
@@ -72,6 +73,7 @@ class GigSheetResponse(BaseModel):
 class GigSheetCreation(BaseModel):
     gig_date: date
     venue: Written
+    city: Written
     address: Written | None = None
     contact_name: Written | None = None
     contact_phone: Written | None = None
@@ -118,6 +120,7 @@ def answer(view: GigSheetView) -> GigSheetResponse:
         link=view.gig_sheet.link,
         gig_date=view.gig_sheet.gig_date,
         venue=view.gig_sheet.venue,
+        city=view.gig_sheet.city,
         address=view.gig_sheet.address,
         contact_name=view.gig_sheet.contact_name,
         contact_phone=view.gig_sheet.contact_phone,
@@ -159,6 +162,7 @@ def create_gig_sheet(
             email,
             body.gig_date,
             body.venue,
+            body.city,
             body.address,
             body.contact_name,
             body.contact_phone,

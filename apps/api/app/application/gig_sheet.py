@@ -44,6 +44,7 @@ def create_gig_sheet(
     email: str | None,
     gig_date: date,
     venue: str,
+    city: str,
     address: str | None,
     contact_name: str | None,
     contact_phone: str | None,
@@ -64,6 +65,7 @@ def create_gig_sheet(
         organizer=email,
         gig_date=gig_date,
         venue=venue,
+        city=city,
         address=address,
         contact_name=contact_name,
         contact_phone=contact_phone,
@@ -187,11 +189,14 @@ def copy_gig_sheet(
     *,
     gig_sheets: GigSheetRepository,
 ) -> GigSheetView:
-    """A new gig sheet of the same organizer, for another date, with the bands
-    and the pieces of this one and who provides each piece."""
+    """A new gig sheet of the same organizer, for another date, with the city,
+    the bands and the pieces of this one and who provides each piece."""
     gig_sheet, _ = _open(link, email, Action.COPY_GIG_SHEET, gig_sheets)
     copy = gig_sheets.add(
-        link=new_token(), organizer=gig_sheet.organizer, gig_date=gig_date
+        link=new_token(),
+        organizer=gig_sheet.organizer,
+        gig_date=gig_date,
+        city=gig_sheet.city,
     )
     bands = {
         band.id: gig_sheets.add_band(copy.id, band.name).id

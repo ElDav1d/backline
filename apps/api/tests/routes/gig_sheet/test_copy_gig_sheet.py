@@ -33,6 +33,25 @@ def test_copies_the_bands_and_who_provides_each_piece_to_another_date(
     ] == [("drum_kit", "band", read["bands"][0]["id"])]
 
 
+def test_copies_the_city_of_the_gig_sheet(client: TestClient, outbox: Outbox) -> None:
+    sign_in(client, outbox, "organizer@example.test")
+    link = client.post(
+        "/gig-sheets",
+        json={
+            "gig_date": "2030-02-01",
+            "venue": "Venue A",
+            "city": "City A",
+            "bands": ["Band A"],
+        },
+    ).json()["link"]
+
+    copied = client.post(f"/gig-sheets/{link}/copies", json={"gig_date": "2030-04-02"})
+
+    assert copied.status_code == 201
+    read = client.get(f"/gig-sheets/{copied.json()['link']}").json()
+    assert read["city"] == "City A"
+
+
 def test_gives_the_copy_its_own_link_that_cannot_be_guessed(
     client: TestClient, outbox: Outbox
 ) -> None:

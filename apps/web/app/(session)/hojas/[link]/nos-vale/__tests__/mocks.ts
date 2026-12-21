@@ -9,6 +9,7 @@ export const gigSheetMock = {
   link: linkMock,
   gig_date: '2026-12-19',
   venue: 'Venue A',
+  city: 'City A',
   address: 'Calle Mayor, 12',
   contact_name: 'Contact A',
   contact_phone: '600000000',

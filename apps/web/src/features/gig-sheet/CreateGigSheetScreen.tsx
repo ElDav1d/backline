@@ -17,6 +17,7 @@ import { CreateGigSheetView } from './views/CreateGigSheetView'
 const NO_PROBLEMS: FormProblems = {
   gigDate: false,
   venue: false,
+  city: false,
   firstBand: false,
 }
 
@@ -39,6 +40,7 @@ export function CreateGigSheetScreen() {
   const failedRef = useRef<HTMLDivElement>(null)
   const dateRef = useRef<HTMLInputElement>(null)
   const venueRef = useRef<HTMLInputElement>(null)
+  const cityRef = useRef<HTMLInputElement>(null)
   const bandRefs = useRef<(HTMLInputElement | null)[]>([])
   useFocusOnMount(titleRef)
   useFocusWhen(failedRef, failures)
@@ -49,7 +51,9 @@ export function CreateGigSheetScreen() {
       ? dateRef
       : problems.venue
         ? venueRef
-        : { current: bandRefs.current[0] ?? null }
+        : problems.city
+          ? cityRef
+          : { current: bandRefs.current[0] ?? null }
     first.current?.focus()
     // Only when the person tries again: the problems are read as they were then.
   }, [attempts])
@@ -128,6 +132,7 @@ export function CreateGigSheetScreen() {
       failedRef={failedRef}
       dateRef={dateRef}
       venueRef={venueRef}
+      cityRef={cityRef}
       bandRefs={bandRefs}
     />
   )
