@@ -23,6 +23,8 @@ STATUS = {
     "band_not_found": 404,
     "wanted_not_found": 404,
     "reply_not_found": 404,
+    "deadline_out_of_range": 422,
+    "piece_covered": 409,
     "deal_not_found": 404,
     "too_many_requests": 429,
 }

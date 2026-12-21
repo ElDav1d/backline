@@ -179,14 +179,16 @@ export function useSaveNewPiece(link: string) {
   })
 }
 
-// A piece the sheet has: what it is called, what is known of it and who
-// provides it, all of it sent.
+// A piece the sheet has: what it is called and what is known of it, and who
+// provides it only if that changed: the API refuses it to whoever has only the
+// link while the piece is asked for, and saying it again changes nothing.
 export function useSaveChangedPiece(link: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: async (attempt: {
       piece: number
       change: PieceToSave
+      whoChanged: boolean
     }): Promise<SaveOutcome> => {
       const changed = await send(
         `/gig-sheets/${link}/pieces/${String(attempt.piece)}`,
@@ -198,6 +200,7 @@ export function useSaveChangedPiece(link: string) {
       )
       if (changed === null) return { kind: 'failed', added: null }
       client.setQueryData(gigSheetKey(link), changed.sheet)
+      if (!attempt.whoChanged) return { kind: 'saved' }
       const sheet = await provide(link, attempt.piece, attempt.change.who)
       if (sheet === null) return { kind: 'failed', added: null }
       client.setQueryData(gigSheetKey(link), sheet)
@@ -233,6 +236,87 @@ export function useSaveChoices(link: string) {
         client.setQueryData(gigSheetKey(link), said.sheet)
       }
       return { kind: 'saved' }
+    },
+  })
+}
+
+export type PublishOutcome = { kind: 'published' } | { kind: 'failed' }
+
+export interface WantedToPublish {
+  // The end of the last day that admits replies, as an instant.
+  deadline: string
+  planB: { kind: 'provides'; who: Who } | { kind: 'other'; playedWith: string }
+}
+
+function planBBody(planB: WantedToPublish['planB']) {
+  if (planB.kind === 'other') {
+    return { played_with: planB.playedWith.trim() }
+  }
+  const { who } = planB
+  return {
+    provided_by: who.kind === 'band' ? ('band' as const) : ('venue' as const),
+    band: who.kind === 'band' ? who.band : null,
+  }
+}
+
+// Asks in public for a piece, with its deadline and its plan B. No price: it is
+// whoever replies who puts it.
+export function usePublishWanted(link: string, piece: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (wanted: WantedToPublish): Promise<PublishOutcome> => {
+      try {
+        const response = await fetch(
+          `${API_BASE}/gig-sheets/${link}/pieces/${String(piece)}/wanted`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              deadline: wanted.deadline,
+              plan_b: planBBody(wanted.planB),
+            } satisfies components['schemas']['WantedPublication']),
+          },
+        )
+        if (!response.ok) return { kind: 'failed' }
+      } catch {
+        return { kind: 'failed' }
+      }
+      await client.invalidateQueries({ queryKey: gigSheetKey(link) })
+      return { kind: 'published' }
+    },
+  })
+}
+
+// How many people replied to a wanted, for whoever organizes to know whom
+// closing it tells.
+export function useReplies(link: string, wanted: number | null) {
+  return useQuery({
+    queryKey: ['replies', link, wanted],
+    enabled: wanted !== null,
+    queryFn: async () => {
+      const response = await fetch(
+        `${API_BASE}/gig-sheets/${link}/wanted/${String(wanted)}/replies`,
+      )
+      if (!response.ok) throw new Error('The replies could not be read')
+      const body =
+        (await response.json()) as components['schemas']['RepliesResponse']
+      return body.replies.length
+    },
+  })
+}
+
+export type CoverOutcome = { kind: 'covered' } | { kind: 'failed' }
+
+// Says who provides a piece that is asked for: the API closes its wanted and
+// tells whoever replied, in one go.
+export function useCoverPiece(link: string, piece: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (who: Who): Promise<CoverOutcome> => {
+      const sheet = await provide(link, piece, who)
+      if (sheet === null) return { kind: 'failed' }
+      client.setQueryData(gigSheetKey(link), sheet)
+      return { kind: 'covered' }
     },
   })
 }

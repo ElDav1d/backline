@@ -2,10 +2,16 @@
 public, and the state it is in at each moment."""
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from app.domain.deal import Deal
-from app.domain.permissions import State
+from app.domain.permissions import ADMITS_REPLIES, State
+from app.domain.refusal import Refused
+
+# How long before its deadline a wanted that still admits replies carries
+# tension. Provisional: no document says how near is near.
+NEAR_DEADLINE = timedelta(days=3)
 
 
 @dataclass(frozen=True)
@@ -18,6 +24,27 @@ class Wanted:
     name: str
     deadline: datetime
     closed_at: datetime | None
+    # The plan B: a band of the lineup provides the piece, or the venue does,
+    # or it is played with something else. One of the three, and a wanted
+    # from before it was asked has none.
+    plan_b_band_id: int | None = None
+    plan_b_venue: bool | None = None
+    plan_b_played_with: str | None = None
+
+
+@dataclass(frozen=True)
+class PlanB:
+    """What happens with the piece if there is no deal: a band of the lineup
+    provides it, or the venue does, or it is played with something else.
+    Exactly one of the three."""
+
+    band_id: int | None = None
+    venue: bool = False
+    played_with: str | None = None
+
+    def __post_init__(self) -> None:
+        said = [self.band_id is not None, self.venue, self.played_with is not None]
+        assert sum(said) == 1, "A plan B says exactly one thing"
 
 
 @dataclass(frozen=True)
@@ -26,6 +53,17 @@ class Reply:
     wanted_id: int
     # Whose it is. Nobody else sees it.
     email: str
+
+
+def plan_b_of(wanted: Wanted) -> PlanB | None:
+    """Its plan B, or `None` in a wanted from before it was asked."""
+    if wanted.plan_b_band_id is not None:
+        return PlanB(band_id=wanted.plan_b_band_id)
+    if wanted.plan_b_venue:
+        return PlanB(venue=True)
+    if wanted.plan_b_played_with is not None:
+        return PlanB(played_with=wanted.plan_b_played_with)
+    return None
 
 
 def wanted_state(
@@ -42,3 +80,18 @@ def wanted_state(
     if replied:
         return State.REPLIED
     return State.OPEN
+
+
+def check_deadline(
+    deadline: datetime, *, gig_date: date, zone: ZoneInfo, now: datetime
+) -> None:
+    """Refuses a deadline that has already passed, or whose day, at the venue,
+    is after the day of the gig."""
+    today = now.astimezone(zone).date()
+    if deadline <= now or not today <= deadline.astimezone(zone).date() <= gig_date:
+        raise Refused("deadline_out_of_range")
+
+
+def deadline_is_near(wanted: Wanted, state: State, now: datetime) -> bool:
+    """Whether a wanted that admits replies is close to its deadline."""
+    return state in ADMITS_REPLIES and now >= wanted.deadline - NEAR_DEADLINE

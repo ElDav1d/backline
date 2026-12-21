@@ -1,6 +1,6 @@
 import pytest
 
-from app.domain.permissions import Who, who_asks
+from app.domain.permissions import Action, State, Who, is_allowed, who_asks
 
 ORGANIZER = "organizer@example.test"
 SUPPLIER = "supplier@example.test"
@@ -39,3 +39,30 @@ def test_whoever_asks_is_everyone_they_are_or_else_anyone(
         )
         == expected
     )
+
+
+@pytest.mark.parametrize("state", list(State))
+@pytest.mark.parametrize(
+    ("who", "action", "allowed"),
+    [
+        (Who.ORGANIZER, Action.SET_WHO_PROVIDES, set(State)),
+        (
+            Who.SHEET_LINK,
+            Action.SET_WHO_PROVIDES,
+            {State.NO_WANTED, State.EXPIRED, State.CLOSED},
+        ),
+        (
+            Who.ORGANIZER,
+            Action.PUBLISH_WANTED,
+            {State.NO_WANTED, State.EXPIRED, State.CLOSED},
+        ),
+        (Who.SHEET_LINK, Action.PUBLISH_WANTED, set()),
+        (Who.REPLIER, Action.SET_WHO_PROVIDES, set()),
+        (Who.SUPPLIER, Action.PUBLISH_WANTED, set()),
+        (Who.ANYONE, Action.SET_WHO_PROVIDES, set()),
+    ],
+)
+def test_who_provides_a_piece_and_publishing_go_by_the_state_of_its_wanted(
+    who: Who, action: Action, allowed: set[State], state: State
+) -> None:
+    assert is_allowed(who, action, state) == (state in allowed)

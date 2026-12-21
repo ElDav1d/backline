@@ -5,13 +5,26 @@ from fastapi import APIRouter, Depends, Path, Response
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.adapters.http.asker import Email
-from app.adapters.http.dependencies import get_clock, get_gig_sheet_repository
+from app.adapters.http.dependencies import (
+    get_clock,
+    get_deal_repository,
+    get_gig_sheet_repository,
+    get_mailer,
+    get_wanted_repository,
+)
 from app.adapters.http.errors import errors
 from app.application import gig_sheet
-from app.application.gig_sheet import GigSheetView
-from app.application.ports import Clock, GigSheetRepository
+from app.application.gig_sheet import GigSheetView, PieceAsked
+from app.application.ports import (
+    Clock,
+    DealRepository,
+    GigSheetRepository,
+    Mailer,
+    WantedRepository,
+)
 from app.domain.gig_sheet import Decision, Provider
-from app.domain.permissions import Action
+from app.domain.permissions import Action, State
+from app.domain.wanted import plan_b_of
 
 router = APIRouter(tags=["gig_sheet"])
 
@@ -26,7 +39,10 @@ Specs = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)
 ]
 GigSheets = Annotated[GigSheetRepository, Depends(get_gig_sheet_repository)]
+WantedStore = Annotated[WantedRepository, Depends(get_wanted_repository)]
+Deals = Annotated[DealRepository, Depends(get_deal_repository)]
 TheClock = Annotated[Clock, Depends(get_clock)]
+TheMailer = Annotated[Mailer, Depends(get_mailer)]
 
 
 class BandResponse(BaseModel):
@@ -43,6 +59,27 @@ class DecisionResponse(BaseModel):
     declared_at: datetime | None
 
 
+class PlanBResponse(BaseModel):
+    # One of the three: a band of the lineup, the venue, or something else.
+    provided_by: Provider | None
+    band: int | None
+    played_with: str | None
+
+
+class PieceWantedResponse(BaseModel):
+    """The latest wanted of a piece, as the gig sheet tells it."""
+
+    id: int
+    state: State
+    deadline: datetime
+    # Whether anybody replied to it.
+    replied: bool
+    # Whether it admits replies and its deadline is near.
+    tense: bool
+    # `None` in a wanted from before the plan B was asked.
+    plan_b: PlanBResponse | None
+
+
 class PieceResponse(BaseModel):
     id: int
     name: str
@@ -50,6 +87,10 @@ class PieceResponse(BaseModel):
     band: int | None
     specs: str | None
     decisions: list[DecisionResponse]
+    # `None` when it has never been asked for.
+    wanted: PieceWantedResponse | None
+    # What whoever asks may do with the piece, which goes by its wanted.
+    actions: list[Action]
 
 
 class GigSheetResponse(BaseModel):
@@ -115,6 +156,30 @@ class GigSheetCopy(BaseModel):
     gig_date: date
 
 
+def piece_wanted(asked: PieceAsked) -> PieceWantedResponse | None:
+    if asked.wanted is None:
+        return None
+    plan_b = plan_b_of(asked.wanted)
+    return PieceWantedResponse(
+        id=asked.wanted.id,
+        state=asked.state,
+        deadline=asked.wanted.deadline,
+        replied=asked.replied,
+        tense=asked.tense,
+        plan_b=None
+        if plan_b is None
+        else PlanBResponse(
+            provided_by=Provider.BAND
+            if plan_b.band_id is not None
+            else Provider.VENUE
+            if plan_b.venue
+            else None,
+            band=plan_b.band_id,
+            played_with=plan_b.played_with,
+        ),
+    )
+
+
 def answer(view: GigSheetView) -> GigSheetResponse:
     return GigSheetResponse(
         link=view.gig_sheet.link,
@@ -146,6 +211,8 @@ def answer(view: GigSheetView) -> GigSheetResponse:
                     for decision in view.decisions
                     if decision.piece_id == piece.id
                 ],
+                wanted=piece_wanted(view.asked[piece.id]),
+                actions=view.asked[piece.id].actions,
             )
             for piece in view.pieces
         ],
@@ -176,16 +243,41 @@ def create_gig_sheet(
 
 
 @router.get("/gig-sheets/{link}", responses=errors(403, 404))
-def read_gig_sheet(link: Link, email: Email, gig_sheets: GigSheets) -> GigSheetResponse:
-    return answer(gig_sheet.read_gig_sheet(link, email, gig_sheets=gig_sheets))
+def read_gig_sheet(
+    link: Link,
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted: WantedStore,
+    deals: Deals,
+    clock: TheClock,
+) -> GigSheetResponse:
+    return answer(
+        gig_sheet.read_gig_sheet(
+            link, email, gig_sheets=gig_sheets, wanted=wanted, deals=deals, clock=clock
+        )
+    )
 
 
 @router.patch("/gig-sheets/{link}", responses=errors(403, 404, 422))
 def edit_gig_sheet(
-    link: Link, body: GigSheetEdit, email: Email, gig_sheets: GigSheets
+    link: Link,
+    body: GigSheetEdit,
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted: WantedStore,
+    deals: Deals,
+    clock: TheClock,
 ) -> GigSheetResponse:
     return answer(
-        gig_sheet.edit_gig_sheet(link, email, body.gig_date, gig_sheets=gig_sheets)
+        gig_sheet.edit_gig_sheet(
+            link,
+            email,
+            body.gig_date,
+            gig_sheets=gig_sheets,
+            wanted=wanted,
+            deals=deals,
+            clock=clock,
+        )
     )
 
 
@@ -208,10 +300,20 @@ def edit_piece(
     body: PieceAddition,
     email: Email,
     gig_sheets: GigSheets,
+    wanted: WantedStore,
+    deals: Deals,
+    clock: TheClock,
     response: Response,
 ) -> GigSheetResponse:
     view, piece = gig_sheet.edit_piece(
-        link, email, body.name, body.specs, gig_sheets=gig_sheets
+        link,
+        email,
+        body.name,
+        body.specs,
+        gig_sheets=gig_sheets,
+        wanted=wanted,
+        deals=deals,
+        clock=clock,
     )
     response.headers["Location"] = f"/gig-sheets/{link}/pieces/{piece.id}"
     return answer(view)
@@ -219,11 +321,26 @@ def edit_piece(
 
 @router.patch("/gig-sheets/{link}/pieces/{piece}", responses=errors(403, 404, 422))
 def change_piece(
-    link: Link, piece: int, body: PieceChange, email: Email, gig_sheets: GigSheets
+    link: Link,
+    piece: int,
+    body: PieceChange,
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted: WantedStore,
+    deals: Deals,
+    clock: TheClock,
 ) -> GigSheetResponse:
     return answer(
         gig_sheet.change_piece(
-            link, email, piece, body.name, body.specs, gig_sheets=gig_sheets
+            link,
+            email,
+            piece,
+            body.name,
+            body.specs,
+            gig_sheets=gig_sheets,
+            wanted=wanted,
+            deals=deals,
+            clock=clock,
         )
     )
 
@@ -232,11 +349,28 @@ def change_piece(
     "/gig-sheets/{link}/pieces/{piece}/provider", responses=errors(403, 404, 422)
 )
 def set_who_provides(
-    link: Link, piece: int, body: ProviderChoice, email: Email, gig_sheets: GigSheets
+    link: Link,
+    piece: int,
+    body: ProviderChoice,
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted: WantedStore,
+    deals: Deals,
+    mailer: TheMailer,
+    clock: TheClock,
 ) -> GigSheetResponse:
     return answer(
         gig_sheet.set_who_provides(
-            link, email, piece, body.provided_by, body.band, gig_sheets=gig_sheets
+            link,
+            email,
+            piece,
+            body.provided_by,
+            body.band,
+            gig_sheets=gig_sheets,
+            wanted=wanted,
+            deals=deals,
+            mailer=mailer,
+            clock=clock,
         )
     )
 
@@ -252,6 +386,8 @@ def say_accepts_shared_or_brings_own(
     body: BandDecisionBody,
     email: Email,
     gig_sheets: GigSheets,
+    wanted: WantedStore,
+    deals: Deals,
     clock: TheClock,
 ) -> GigSheetResponse:
     return answer(
@@ -264,6 +400,8 @@ def say_accepts_shared_or_brings_own(
             body.declared_by,
             body.declared_role,
             gig_sheets=gig_sheets,
+            wanted=wanted,
+            deals=deals,
             clock=clock,
         )
     )

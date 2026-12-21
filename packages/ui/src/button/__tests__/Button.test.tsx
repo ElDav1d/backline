@@ -137,3 +137,31 @@ it('does not call what it was given while the secondary button waits', async () 
 
   expect(onPress).not.toHaveBeenCalled()
 })
+
+it('sends the form it is in when the button of danger is pressed', async () => {
+  const onSubmit = vi.fn((submitted: React.SyntheticEvent) => {
+    submitted.preventDefault()
+  })
+  render(
+    <form onSubmit={onSubmit}>
+      <Button variant="danger" type="submit" waiting={false} waitingLabel="…">
+        Cerrar
+      </Button>
+    </form>,
+  )
+
+  await clickButton('Cerrar')
+
+  expect(onSubmit).toHaveBeenCalledOnce()
+})
+
+it('says what is happening instead of its label while the button of danger waits', () => {
+  render(
+    <Button variant="danger" type="submit" waiting waitingLabel="Cerrando…">
+      Cerrar
+    </Button>,
+  )
+
+  const button = screen.getByRole('button', { name: 'Cerrando…' })
+  expect(button.getAttribute('aria-disabled')).toBe('true')
+})

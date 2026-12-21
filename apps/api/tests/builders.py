@@ -48,6 +48,8 @@ class GigSheetBuilder:
         self._gig_date = date(2030, 2, 1)
         self._bands: list[str] = []
         self._pieces: list[str] = []
+        self._contact: str | None = None
+        self._venue: tuple[str, str] | None = None
 
     def organized_by(self, email: str) -> GigSheetBuilder:
         self._organizer = email
@@ -55,6 +57,14 @@ class GigSheetBuilder:
 
     def on(self, gig_date: date) -> GigSheetBuilder:
         self._gig_date = gig_date
+        return self
+
+    def with_contact(self, name: str) -> GigSheetBuilder:
+        self._contact = name
+        return self
+
+    def with_venue(self, venue: str, city: str) -> GigSheetBuilder:
+        self._venue = (venue, city)
         return self
 
     def with_band(self, name: str) -> GigSheetBuilder:
@@ -70,8 +80,14 @@ class GigSheetBuilder:
             return self._save(PostgresGigSheetRepository(connection))
 
     def _save(self, gig_sheets: PostgresGigSheetRepository) -> SavedGigSheet:
+        venue, city = self._venue or (None, None)
         gig_sheet = gig_sheets.add(
-            link=new_token(), organizer=self._organizer, gig_date=self._gig_date
+            link=new_token(),
+            organizer=self._organizer,
+            gig_date=self._gig_date,
+            venue=venue,
+            city=city,
+            contact_name=self._contact,
         )
         return SavedGigSheet(
             gig_sheet,

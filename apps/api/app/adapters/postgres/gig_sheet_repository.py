@@ -156,3 +156,8 @@ class PostgresGigSheetRepository:
         self._connection.execute(
             "delete from band_decision where piece_id = %s", (piece_id,)
         )
+
+    def lock_piece(self, piece_id: int) -> None:
+        self._connection.execute(
+            "select id from piece where id = %s for update", (piece_id,)
+        )

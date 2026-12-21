@@ -25,6 +25,7 @@ const bassCabinet: PieceShown = {
   name: 'Bass cabinet',
   datum: 'Nadie la pone todavía',
   status: 'uncovered',
+  tense: false,
   href: '/hojas/link-a/piezas/1',
 }
 const drumKit: PieceShown = {
@@ -32,6 +33,7 @@ const drumKit: PieceShown = {
   name: 'Drum kit',
   datum: 'La pone Band A',
   status: 'covered',
+  tense: false,
   href: '/hojas/link-a/piezas/2',
 }
 const guitarCombo: PieceShown = {
@@ -39,7 +41,20 @@ const guitarCombo: PieceShown = {
   name: 'Guitar combo',
   datum: 'Band B trae el suyo',
   status: 'travels',
+  tense: false,
   href: '/hojas/link-a/piezas/3',
+}
+
+const wantedFar: PieceShown = {
+  ...bassCabinet,
+  datum: 'Hasta el 12 de diciembre',
+  status: 'wanted',
+}
+const wantedNear: PieceShown = { ...wantedFar, tense: true }
+const planBEnters: PieceShown = {
+  ...bassCabinet,
+  datum: 'Entra el plan B: la pone Band A.',
+  status: 'unanswered',
 }
 
 const withPieces = {
@@ -91,3 +106,30 @@ export const ManyPieces: Story = {
 }
 
 export const Failed: Story = { args: { failed: true } }
+
+export const Wanted: Story = {
+  args: {
+    sheet: {
+      ...withPieces,
+      uncovered: [wantedFar],
+    },
+  },
+}
+
+export const WantedNearItsDeadline: Story = {
+  args: {
+    sheet: {
+      ...withPieces,
+      uncovered: [wantedNear],
+    },
+  },
+}
+
+export const PlanBEnters: Story = {
+  args: {
+    sheet: {
+      ...withPieces,
+      uncovered: [planBEnters],
+    },
+  },
+}

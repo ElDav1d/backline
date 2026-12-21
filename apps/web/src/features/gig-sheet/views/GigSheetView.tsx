@@ -8,7 +8,7 @@ import type { PieceStatus } from '../model/pieces'
 import { ButtonLink } from '../ui/ButtonLink'
 import { Link } from 'ui/link'
 import { ListRow } from '../ui/ListRow'
-import { Check, Dash, Van } from '../ui/Pictograms'
+import { Check, Dash, Megaphone, Van } from '../ui/Pictograms'
 import { StatusLabel } from '../ui/StatusLabel'
 import styles from './gig-sheet-page.module.css'
 
@@ -18,6 +18,8 @@ export interface PieceShown {
   // Who provides it, already written for the screen.
   datum: string
   status: PieceStatus
+  // A wanted whose deadline is near.
+  tense: boolean
   href: string
 }
 
@@ -49,9 +51,21 @@ interface GigSheetViewProps {
   failedRef: Ref<HTMLDivElement>
 }
 
-function label(status: PieceStatus) {
+function label(status: PieceStatus, tense: boolean) {
   const t = texts.gigSheet.pieces.status
   switch (status) {
+    case 'unanswered':
+      return (
+        <StatusLabel level="pending" pictogram={<Dash />} word={t.unanswered} />
+      )
+    case 'wanted':
+      return (
+        <StatusLabel
+          level={tense ? 'pending' : 'none'}
+          pictogram={<Megaphone />}
+          word={t.wanted}
+        />
+      )
     case 'uncovered':
       return (
         <StatusLabel level="pending" pictogram={<Dash />} word={t.uncovered} />
@@ -88,7 +102,7 @@ function PieceList({ id, title, pieces, onGo }: PieceListProps) {
               onGo(piece.href)
             }}
             datum={piece.datum}
-            label={label(piece.status)}
+            label={label(piece.status, piece.tense)}
           />
         ))}
       </ul>

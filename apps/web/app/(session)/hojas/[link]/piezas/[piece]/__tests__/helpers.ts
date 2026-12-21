@@ -21,3 +21,11 @@ export const clickSave = async () => {
   const saveButton = await screen.findByRole('button', { name: /^guardar$/i })
   await user.click(saveButton)
 }
+
+export const clickPublishWanted = async () => {
+  const user = userEvent.setup()
+  const publishLink = await screen.findByRole('link', {
+    name: /publicar un «se busca»/i,
+  })
+  await user.click(publishLink)
+}

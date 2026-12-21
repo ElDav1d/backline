@@ -68,3 +68,8 @@
   height: calc(var(--font-size-body) * var(--font-leading-body));
   color: var(--color-tension);
 }
+
+.box:disabled {
+  border-color: var(--color-disabled);
+  color: var(--color-disabled);
+}

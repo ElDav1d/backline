@@ -1,23 +1,45 @@
-// The state of a piece of the gig sheet, from who provides it and what the
-// bands said about it.
-export type PieceStatus = 'uncovered' | 'covered' | 'travels'
+// The state of a piece of the gig sheet, from who provides it, what the bands
+// said about it and whether it is asked for in public.
+export type PieceStatus =
+  'uncovered' | 'wanted' | 'unanswered' | 'covered' | 'travels'
 
 export interface PieceFacts {
   // Whether a band of the lineup or the venue provides it.
   provided: boolean
   // Whether a band said it brings its own.
   someoneBringsOwn: boolean
+  // Whether its wanted still admits replies.
+  asked: boolean
+  // Whether its wanted ran out and nobody replied.
+  unanswered: boolean
 }
 
-// A piece somebody provides is covered. One nobody provides is covered too,
-// in its own way, when a band brings its own: it travels. Anything else is
-// uncovered.
-export function statusOf({ provided, someoneBringsOwn }: PieceFacts) {
+// A piece somebody provides is covered. One nobody provides is asked for while
+// its wanted admits replies. Else it is covered too, in its own way, when a
+// band brings its own: it travels. Anything else is uncovered.
+export function statusOf({
+  provided,
+  someoneBringsOwn,
+  asked,
+  unanswered,
+}: PieceFacts) {
   if (provided) return 'covered' satisfies PieceStatus
+  if (asked) return 'wanted' satisfies PieceStatus
+  if (unanswered) return 'unanswered' satisfies PieceStatus
   if (someoneBringsOwn) return 'travels' satisfies PieceStatus
   return 'uncovered' satisfies PieceStatus
 }
 
+// What is asked for is still missing.
 export function countUncovered(statuses: PieceStatus[]): number {
-  return statuses.filter((status) => status === 'uncovered').length
+  return statuses.filter(
+    (status) =>
+      status === 'uncovered' || status === 'wanted' || status === 'unanswered',
+  ).length
+}
+
+// Whether the wanted of a piece still admits replies, from the state the API
+// gives it.
+export function admitsReplies(state: string | undefined): boolean {
+  return state === 'open' || state === 'replied' || state === 'chosen'
 }

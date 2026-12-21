@@ -5,8 +5,7 @@ from pydantic import AwareDatetime, BaseModel
 
 from app.adapters.http.asker import Email
 from app.adapters.http.errors import errors
-from app.adapters.http.gig_sheet import GigSheets
-from app.adapters.http.wanted import Deals, TheClock, WantedStore
+from app.adapters.http.gig_sheet import Deals, GigSheets, TheClock, WantedStore
 from app.application import deal
 from app.application.deal import DealView
 from app.domain.deal import Outcome
