@@ -136,3 +136,11 @@ it('shares no card once what was saved is past its deadline', async () => {
 
   expect(metadata.openGraph).toBeUndefined()
 })
+
+it('sends nothing of the wanted to the browser when what was saved is past its deadline', async () => {
+  const page = await openThePage(new Date('2026-12-12T22:59:00Z'))
+
+  // What the page hands to the browser goes inside its HTML.
+  const sent = JSON.stringify(page.props)
+  expect(sent).not.toMatch(/pantalla de bajo|la sala|vitoria|4×10|diciembre/i)
+})

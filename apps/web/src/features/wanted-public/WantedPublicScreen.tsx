@@ -2,19 +2,17 @@
 
 import { useRef } from 'react'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
-import { pageOf, type Found } from './model/wanted-page'
+import type { PageShown } from './model/wanted-page'
 import { WantedPublicView } from './views/WantedPublicView'
 
 interface WantedPublicScreenProps {
-  found: Found
-  // When the page is served, as an instant.
-  now: string
+  // Only what the page shows, worked out on the server: a wanted that no
+  // longer admits replies never reaches the browser.
+  page: PageShown
 }
 
-export function WantedPublicScreen({ found, now }: WantedPublicScreenProps) {
+export function WantedPublicScreen({ page }: WantedPublicScreenProps) {
   const titleRef = useRef<HTMLHeadingElement>(null)
   useFocusOnMount(titleRef)
-  return (
-    <WantedPublicView {...pageOf(found, new Date(now))} titleRef={titleRef} />
-  )
+  return <WantedPublicView {...page} titleRef={titleRef} />
 }

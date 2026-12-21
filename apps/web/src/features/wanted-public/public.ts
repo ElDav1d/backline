@@ -4,5 +4,5 @@
 export { WantedPublicScreen } from './WantedPublicScreen'
 export { readWantedOnServer, wantedPageTag } from './data/wanted-on-server'
 export { generateWantedPage } from './data/generate'
-export { cardOf, titleOf } from './model/wanted-page'
+export { cardOf, pageOf, titleOf } from './model/wanted-page'
 export { wantedCardImage } from './WantedCardImage'

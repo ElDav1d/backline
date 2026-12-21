@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import {
   WantedPublicScreen,
   cardOf,
+  pageOf,
   readWantedOnServer,
   titleOf,
 } from '@/features/wanted-public/public'
@@ -58,5 +59,7 @@ export default async function WantedPublicPage({
   params,
 }: WantedPublicPageProps) {
   const { found, now } = await foundOf(params)
-  return <WantedPublicScreen found={found} now={now.toISOString()} />
+  // Worked out here, so that a wanted past its deadline is not sent in the
+  // page at all.
+  return <WantedPublicScreen page={pageOf(found, now)} />
 }
