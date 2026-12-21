@@ -66,6 +66,32 @@ def no_longer_wanted(to: str, wanted: Wanted, gig_sheet: GigSheet) -> Email:
     )
 
 
+def deadline_passed(
+    wanted: Wanted, gig_sheet: GigSheet, plan_b: str | None, *, web_url: str
+) -> Email:
+    """To whoever organizes, when the deadline of their wanted passes with no
+    deal. `plan_b` says what happens with the piece, if it was asked."""
+    where = [part for part in (gig_sheet.venue, gig_sheet.city) if part]
+    in_the_venue = f" en {', '.join(where)}," if where else ""
+    subject_where = f", {gig_sheet.venue}" if gig_sheet.venue else ""
+    enters = f"Entra el plan B: {plan_b}." if plan_b else "Entra el plan B."
+    return Email(
+        to=gig_sheet.organizer,
+        subject=(
+            f"bookliner - Sin trato, entra el plan B · {wanted.name}"
+            f"{subject_where}, {_short_day(gig_sheet.gig_date)}"
+        ),
+        body=(
+            f"Tu «se busca» de {wanted.name} para el "
+            f"{_long_day(gig_sheet.gig_date)}{in_the_venue} ha llegado a su "
+            "fecha límite sin trato. Ya no admite respuestas.\n\n"
+            f"{enters} La hoja y las listas de carga ya lo dicen; avisa a las "
+            "bandas del cartel.\n\n"
+            f"La hoja del concierto:\n{web_url}/hojas/{gig_sheet.link}"
+        ),
+    )
+
+
 def _euros(price: Decimal) -> str:
     """«40 €» or «40,50 €»."""
     whole = price == price.to_integral_value()

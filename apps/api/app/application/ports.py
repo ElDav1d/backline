@@ -169,6 +169,14 @@ class WantedRepository(Protocol):
 
     def close(self, wanted_id: int, closed_at: datetime) -> None: ...
 
+    def past_deadline_not_noticed(self, now: datetime) -> list[Wanted]:
+        """The wanted not closed whose deadline has passed and whose organizer
+        was not told of it, the oldest first. Until the operation ends, no
+        other one takes them."""
+        ...
+
+    def mark_deadline_noticed(self, wanted_id: int, noticed_at: datetime) -> None: ...
+
     def add_reply(
         self,
         wanted_id: int,

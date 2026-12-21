@@ -59,6 +59,10 @@ class Outbox:
         """From now on, behaves as a provider that does not answer in time."""
         self._answering = False
 
+    def start_answering(self) -> None:
+        """From now on, behaves as a provider that answers again."""
+        self._answering = True
+
     def sent_to(self, address: str) -> list[Email]:
         return [email for email in self._sent if email.to == address]
 

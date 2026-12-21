@@ -13,7 +13,7 @@ from app.adapters.postgres.wanted_repository import PostgresWantedRepository
 from app.application.tokens import new_token
 from app.domain.deal import Deal
 from app.domain.gig_sheet import Band, GigSheet, Piece
-from app.domain.wanted import Reply, Wanted
+from app.domain.wanted import PlanB, Reply, Wanted
 from tools.database import database_name, database_url
 
 
@@ -108,6 +108,7 @@ class WantedBuilder:
         self._deadline = datetime(2030, 1, 20, tzinfo=UTC)
         self._replies: list[tuple[str, str, str, str, bool]] = []
         self._closed_at: datetime | None = None
+        self._plan_b: PlanB | None = None
 
     def of(self, gig_sheet: GigSheetBuilder) -> WantedBuilder:
         self._gig_sheet = gig_sheet
@@ -120,6 +121,10 @@ class WantedBuilder:
 
     def closed_at(self, closed_at: datetime) -> WantedBuilder:
         self._closed_at = closed_at
+        return self
+
+    def with_plan_b(self, plan_b: PlanB) -> WantedBuilder:
+        self._plan_b = plan_b
         return self
 
     def with_deadline(self, deadline: datetime) -> WantedBuilder:
@@ -152,6 +157,7 @@ class WantedBuilder:
             piece_id=saved.pieces[-1].id,
             name=self._piece,
             deadline=self._deadline,
+            plan_b=self._plan_b,
         )
         replies = [
             wanted.add_reply(

@@ -12,12 +12,13 @@ from decimal import Decimal
 from app.application.ports import (
     Clock,
     DealRepository,
+    EmailNotSent,
     GigSheetRepository,
     Mailer,
     WantedRepository,
 )
 from app.application.time_zone import gig_time_zone
-from app.application.wanted_emails import new_reply, no_longer_wanted
+from app.application.wanted_emails import deadline_passed, new_reply, no_longer_wanted
 from app.domain.deal import Deal
 from app.domain.gig_sheet import GigSheet
 from app.domain.permissions import (
@@ -38,6 +39,7 @@ from app.domain.wanted import (
     Wanted,
     check_deadline,
     closed_reason,
+    plan_b_of,
     wanted_state,
 )
 
@@ -242,6 +244,47 @@ def close_and_tell(
     for replied in wanted.replies_of(found.id):
         mailer.send(no_longer_wanted(replied.email, found, gig_sheet))
     wanted.forget_addresses(found.id)
+
+
+def notify_expired_wanted(
+    *,
+    gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    mailer: Mailer,
+    clock: Clock,
+    web_url: str,
+) -> int:
+    """Tells whoever organizes each wanted whose deadline passed with no deal,
+    once, and says how many it told. A wanted whose email is not sent stays
+    untold, for the next call."""
+    now = clock.now()
+    told = 0
+    for found in wanted.past_deadline_not_noticed(now):
+        # The replies do not change the state of an expired wanted.
+        state = wanted_state(
+            found, replied=False, deal=deals.chosen_of(found.id), now=now
+        )
+        if state != State.EXPIRED:
+            continue
+        gig_sheet = gig_sheets.find(found.gig_sheet_id)
+        plan_b = plan_b_of(found)
+        what = None
+        if plan_b is not None:
+            bands = {band.id: band.name for band in gig_sheets.bands_of(gig_sheet.id)}
+            if plan_b.band_id is not None:
+                what = f"la pone {bands[plan_b.band_id]}"
+            elif plan_b.venue:
+                what = "la pone la sala"
+            else:
+                what = f"se toca con {plan_b.played_with}"
+        try:
+            mailer.send(deadline_passed(found, gig_sheet, what, web_url=web_url))
+        except EmailNotSent:
+            continue
+        wanted.mark_deadline_noticed(found.id, now)
+        told += 1
+    return told
 
 
 def latest_wanted_of_each_piece(
