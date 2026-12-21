@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react'
+import type { MouseEvent, ReactNode, Ref } from 'react'
 import styles from './PageBar.module.css'
 
 interface PageBarTopProps {
@@ -33,25 +33,21 @@ function Back() {
 }
 
 export function PageBarTop({ title, titleRef, back }: PageBarTopProps) {
+  const go = () => {
+    if (back?.onGo === undefined) return undefined
+    return (event: MouseEvent) => {
+      event.preventDefault()
+      back.onGo?.()
+    }
+  }
   return (
     <div className={styles.top}>
-      {back ? (
-        <a
-          className={styles.back}
-          href={back.href}
-          onClick={
-            back.onGo === undefined
-              ? undefined
-              : (event) => {
-                  event.preventDefault()
-                  back.onGo?.()
-                }
-          }
-        >
+      {back !== undefined && (
+        <a className={styles.back} href={back.href} onClick={go()}>
           <Back />
           <span className={styles.name}>{back.name}</span>
         </a>
-      ) : null}
+      )}
       {/* `tabIndex={-1}` lets the screen move the focus here from code. */}
       <h1 className={styles.title} ref={titleRef} tabIndex={-1}>
         {title}
