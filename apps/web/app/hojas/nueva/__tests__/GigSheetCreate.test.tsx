@@ -279,3 +279,58 @@ it('says it could not create it, with the focus on the notice and what was writt
   expect(venueField).toHaveValue('Venue A')
   expect(createButton).not.toHaveAttribute('aria-disabled', 'true')
 })
+
+it('does not send times when none was written', async () => {
+  const sent: unknown[] = []
+  withTheBodySentTo(sent)
+  render(<Page />)
+
+  await typeDay('2026-12-19')
+  await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^ciudad$/i, 'City A')
+  await typeIn(/^banda 1$/i, 'Band A')
+  await clickCreate()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalled()
+  })
+  expect(sent).toMatchObject([
+    { soundcheck_time: null, gig_time: null, end_time: null },
+  ])
+})
+
+it('sends nothing when only the day is missing', async () => {
+  const sent: unknown[] = []
+  withTheBodySentTo(sent)
+  render(<Page />)
+
+  await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^ciudad$/i, 'City A')
+  await typeIn(/^banda 1$/i, 'Band A')
+  await clickCreate()
+
+  const dayField = await screen.findByLabelText(/día del concierto/i)
+  await waitFor(() => {
+    expect(dayField).toBeInvalid()
+  })
+  expect(sent).toEqual([])
+  expect(navigation.replace).not.toHaveBeenCalled()
+})
+
+it('sends nothing when only the venue is missing', async () => {
+  const sent: unknown[] = []
+  withTheBodySentTo(sent)
+  render(<Page />)
+
+  await typeDay('2026-12-19')
+  await typeIn(/^ciudad$/i, 'City A')
+  await typeIn(/^banda 1$/i, 'Band A')
+  await clickCreate()
+
+  const venueField = await screen.findByRole('textbox', { name: /^sala$/i })
+  await waitFor(() => {
+    expect(venueField).toBeInvalid()
+  })
+  expect(sent).toEqual([])
+  expect(navigation.replace).not.toHaveBeenCalled()
+})

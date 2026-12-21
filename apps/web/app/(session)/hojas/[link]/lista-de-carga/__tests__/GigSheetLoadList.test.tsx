@@ -193,3 +193,106 @@ it('says it could not load the list, and tries again when asked', async () => {
   const carry = await screen.findByRole('list', { name: 'Cargáis' })
   expect(carry).toBeVisible()
 })
+
+it('does not take a piece of the venue for one the band provides', async () => {
+  asAnaOfBandA()
+  withTheSheet({ ...gigSheetMock, pieces: [{ ...stageMonitorsMock, band: 1 }] })
+  render(<Page />)
+
+  const dontCarry = await screen.findByRole('list', { name: 'No cargáis' })
+
+  expect(names(dontCarry)).toEqual(['Stage monitorsLo pone la salaCubierta'])
+})
+
+it('leaves out a piece that nobody provides even when it has a band', async () => {
+  asAnaOfBandA()
+  withTheSheet({ ...gigSheetMock, pieces: [{ ...bassCabinetMock, band: 2 }] })
+  render(<Page />)
+
+  await screen.findByRole('combobox', { name: 'De qué banda' })
+
+  const bassCabinet = screen.queryByText('Bass cabinet')
+  expect(bassCabinet).not.toBeInTheDocument()
+})
+
+it('does not load a piece the band said it accepts to share', async () => {
+  asAnaOfBandA()
+  withTheSheet({
+    ...gigSheetMock,
+    pieces: [
+      {
+        ...bassCabinetMock,
+        decisions: [
+          {
+            band: 1,
+            decision: 'accepts_shared',
+            declared_by: 'Ana',
+            declared_role: 'batería',
+            declared_at: '2026-12-12T10:00:00Z',
+          },
+        ],
+      },
+    ],
+  })
+  render(<Page />)
+
+  await screen.findByRole('combobox', { name: 'De qué banda' })
+
+  const bassCabinet = screen.queryByText('Bass cabinet')
+  expect(bassCabinet).not.toBeInTheDocument()
+})
+
+it('says nothing is loaded when the only piece left is brought by another band', async () => {
+  asAnaOfBandA()
+  withTheSheet({
+    ...gigSheetMock,
+    pieces: [
+      {
+        ...bassCabinetMock,
+        decisions: [
+          {
+            band: 2,
+            decision: 'brings_own',
+            declared_by: 'Declarer A',
+            declared_role: 'Role A',
+            declared_at: '2026-12-12T10:00:00Z',
+          },
+        ],
+      },
+    ],
+  })
+  render(<Page />)
+
+  const sentence = await screen.findByText(
+    'Nada. Todo lo que usáis lo pone otra banda o la sala.',
+  )
+
+  expect(sentence).toBeVisible()
+})
+
+it('does not say that nothing is loaded when another band only accepts to share the piece nobody provides', async () => {
+  asAnaOfBandA()
+  withTheSheet({
+    ...gigSheetMock,
+    pieces: [
+      {
+        ...bassCabinetMock,
+        decisions: [
+          {
+            band: 2,
+            decision: 'accepts_shared',
+            declared_by: 'Declarer A',
+            declared_role: 'Role A',
+            declared_at: '2026-12-12T10:00:00Z',
+          },
+        ],
+      },
+    ],
+  })
+  render(<Page />)
+
+  await screen.findByRole('combobox', { name: 'De qué banda' })
+
+  const nothing = screen.queryByText(/^Nada\. Todo lo que usáis/)
+  expect(nothing).not.toBeInTheDocument()
+})

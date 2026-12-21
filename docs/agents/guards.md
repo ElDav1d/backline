@@ -132,8 +132,11 @@ Miden si las pruebas detectan un cambio en el código: las del dominio del servi
 - **Vivo es el que sobrevive o el que ninguna prueba ejecuta.** Muerto es el que mata una prueba, el que agota el tiempo y el que rechaza TypeScript, con `@stryker-mutator/typescript-checker`.
 - **Corren en procesos aparte (`pool: forks`),** no en hilos: así una prueba que cambia `process.env.TZ` para probar una fecha cambia de verdad el reloj, y mata el mutante que quita la zona horaria del lugar.
 - **Cambian los ficheros en su sitio,** `inPlace`, y los restauran al terminar: el Vitest de la web lee `packages/ui` y el contrato fuera de `apps/web`, y en una copia aparte no los encuentra. La copia de seguridad está en `node_modules/.stryker-tmp`, para que Vitest no la tome por pruebas. Si se corta la ejecución a medias y quedan ficheros cambiados, `git checkout` los deja como estaban.
-- **Corren de noche y no en la PR:** tardan más de un minuto. Lo medido el 21 de diciembre: unos 4 minutos y 20 segundos en local con los 577 mutantes de once ficheros, con 2 procesos, y 320 segundos (5 minutos y 20) en la CI, medidos en la ejecución de la PR #322 con un disparador temporal que ya no está.
-- **Uno sobrevive y no se puede matar con una prueba:** `turn < 2` en `deadlineOf` (`wanted-form.ts`), que con `<= 2` da una vuelta más. La segunda vuelta ya deja el instante quieto, y una tercera lo deja igual: medido con cada día de 2020 a 2045, las dos dan el mismo instante. Nadie lo ha aceptado: lo decide David, y hasta entonces sale cada noche en el ticket de los mutantes de la web.
+- **Corren de noche y no en la PR:** tardan más de un minuto. Lo medido el 21 de diciembre: unos 5 minutos y 50 segundos en local con los 577 mutantes de once ficheros, con 2 procesos, y en la CI, MEDIDA_CI.
+- **Cinco sobreviven y no se pueden matar con la prueba de una página.** Ninguno está aceptado: salen cada noche en el ticket de los mutantes de la web hasta que David decida.
+  - `list.uncovered += 1` mutado a `-= 1` en `load-list.ts`: las pantallas solo miran si vale cero, y un contador que solo sube o solo baja nunca vuelve a cero.
+  - Las dos cadenas vacías de `emptyPieceForm` en `piece-form.ts`: ninguna pantalla la usa, solo su prueba del modelo.
+  - `return '/'` de la dirección que no se puede leer, y `return '/'` de la que empieza por dos barras, en `returnPathOf` de `sign-in.ts`: la pantalla vuelve a pasar el resultado por `returnPathOf`, y una cadena vacía sale de ahí como `/`.
 - **mutmut y Stryker no cuentan igual:** la lista de aceptados vale solo para la API. En la web un vivo nuevo se mata con una prueba, o se comenta en el ticket.
 
 ### Los vivos que se aceptan

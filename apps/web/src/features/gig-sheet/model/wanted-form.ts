@@ -92,19 +92,16 @@ export function hasWantedProblems(problems: WantedProblems): boolean {
 export function deadlineOf(day: string): string {
   const [year, month, date] = day.split('-').map(Number)
   const wanted = Date.UTC(year ?? 0, (month ?? 1) - 1, date ?? 1, 23, 59)
-  // The venue's offset at that moment, found twice so that a day on which the
-  // clocks change does not move it.
-  let instant = wanted
-  for (let turn = 0; turn < 2; turn += 1) {
-    const parts = partsInVenue(new Date(instant))
-    const shown = Date.UTC(
-      parts.year ?? 0,
-      (parts.month ?? 1) - 1,
-      parts.day ?? 1,
-      parts.hour ?? 0,
-      parts.minute ?? 0,
-    )
-    instant -= shown - wanted
-  }
+  // The venue's offset at that moment. One pass is enough at 23:59: the clocks
+  // change around three in the morning, never on the way to that time.
+  const parts = partsInVenue(new Date(wanted))
+  const shown = Date.UTC(
+    parts.year ?? 0,
+    (parts.month ?? 1) - 1,
+    parts.day ?? 1,
+    parts.hour ?? 0,
+    parts.minute ?? 0,
+  )
+  const instant = wanted - (shown - wanted)
   return new Date(instant).toISOString()
 }

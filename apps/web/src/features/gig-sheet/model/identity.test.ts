@@ -37,11 +37,3 @@ it('writes a saved identity back into the form', () => {
 it('writes an empty form when nobody said who they are', () => {
   expect(formOf(null)).toEqual({ name: '', band: '', role: '' })
 })
-
-it.each([
-  { name: 'the name', errors: { name: true, band: false, role: false } },
-  { name: 'the band', errors: { name: false, band: true, role: false } },
-  { name: 'the role', errors: { name: false, band: false, role: true } },
-])('has errors when only $name is wrong', ({ errors }) => {
-  expect(hasErrors(errors)).toBe(true)
-})

@@ -19,7 +19,7 @@ Este fichero es un índice.
 - **Para arreglar el formato:** `pnpm prettier --write .` dentro de la web o del paquete, y `uv run ruff format` dentro de la API.
 - **Para ver los componentes UI:** `pnpm --filter ui storybook`. Cómo se escribe una historia, en `docs/agents/contract-photo.md`.
 - **Cómo lanzar una sola prueba** está en la guía de pruebas de cada lado.
-- **Para lanzar los mutantes:** `pnpm mutants:permissions` o `pnpm mutants:domain` en el servidor, y `pnpm mutants:web` en el modelo de la web (unos 4 minutos). Cuándo corren en la CI, en `docs/agents/guards.md`.
+- **Para lanzar los mutantes:** `pnpm mutants:permissions` o `pnpm mutants:domain` en el servidor, y `pnpm mutants:web` en el modelo de la web (unos 6 minutos). Cuándo corren en la CI, en `docs/agents/guards.md`.
 - **Para arrancar la API en local, y cómo se despliega:** `docs/agents/server.md`.
 - **Para lanzar un agente de fondo sobre un ticket:** `pnpm agents:launch <número> [resumen-en-ingles]`. `pnpm agents:summary` resume el registro de ejecuciones en los tres números de cada semana. Cómo funcionan, en `docs/agents/guards.md`.
 

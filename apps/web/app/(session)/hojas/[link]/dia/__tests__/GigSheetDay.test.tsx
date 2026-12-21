@@ -1,6 +1,6 @@
 import { navigation, server } from './setupTests'
 import { delay, http, HttpResponse } from 'msw'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { DATA_CACHE_KEY } from '@/shared/data-cache/data-cache-key'
 import { render, screen, waitFor } from '@/testing/render'
@@ -62,7 +62,12 @@ function withTheSheetKeptSinceYesterday() {
   const yesterday = new Date()
   yesterday.setDate(yesterday.getDate() - 1)
   yesterday.setHours(19, 10, 0, 0)
-  const updatedAt = yesterday.getTime()
+  withTheSheetKeptSince(yesterday)
+}
+
+// What the device kept of the sheet at that moment.
+function withTheSheetKeptSince(since: Date) {
+  const updatedAt = since.getTime()
   localStorage.setItem(
     DATA_CACHE_KEY,
     JSON.stringify({
@@ -296,4 +301,142 @@ it('goes back to the sheet', async () => {
   const back = await screen.findByRole('link', { name: /venue a/i })
 
   expect(back).toHaveAttribute('href', `/hojas/${linkMock}`)
+})
+
+// Today is 21 December 2026, for a device that kept the sheet at 19:10 on
+// another day.
+function todayIs21December2026() {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 21, 12, 0))
+}
+
+it('says the day of what the device kept when it is the 21st of another month', async () => {
+  asAnaOfBandA()
+  todayIs21December2026()
+  withTheSheetKeptSince(new Date(2026, 10, 21, 19, 10))
+  withoutSignal()
+  render(<Page />)
+
+  const notice = await screen.findByText(/^Sin conexión\. Esto es lo que había/)
+
+  expect(notice).toHaveTextContent(
+    'Sin conexión. Esto es lo que había el 21 de noviembre a las 19:10; puede haber cambiado.',
+  )
+  vi.useRealTimers()
+})
+
+it('says the day of what the device kept when it is the 21st of December of another year', async () => {
+  asAnaOfBandA()
+  todayIs21December2026()
+  withTheSheetKeptSince(new Date(2025, 11, 21, 19, 10))
+  withoutSignal()
+  render(<Page />)
+
+  const notice = await screen.findByText(/^Sin conexión\. Esto es lo que había/)
+
+  expect(notice).toHaveTextContent(
+    'Sin conexión. Esto es lo que había el 21 de diciembre a las 19:10; puede haber cambiado.',
+  )
+  vi.useRealTimers()
+})
+
+it('does not say "ayer" of what the device kept on the 20th of the month before', async () => {
+  asAnaOfBandA()
+  todayIs21December2026()
+  withTheSheetKeptSince(new Date(2026, 10, 20, 19, 10))
+  withoutSignal()
+  render(<Page />)
+
+  const notice = await screen.findByText(/^Sin conexión\. Esto es lo que había/)
+
+  expect(notice).toHaveTextContent(
+    'Sin conexión. Esto es lo que había el 20 de noviembre a las 19:10; puede haber cambiado.',
+  )
+  vi.useRealTimers()
+})
+
+it('does not say "ayer" of what the device kept on the 20th of December a year before', async () => {
+  asAnaOfBandA()
+  todayIs21December2026()
+  withTheSheetKeptSince(new Date(2025, 11, 20, 19, 10))
+  withoutSignal()
+  render(<Page />)
+
+  const notice = await screen.findByText(/^Sin conexión\. Esto es lo que había/)
+
+  expect(notice).toHaveTextContent(
+    'Sin conexión. Esto es lo que había el 20 de diciembre a las 19:10; puede haber cambiado.',
+  )
+  vi.useRealTimers()
+})
+
+it('does not say "ayer" of what the device kept some days before in the same month', async () => {
+  asAnaOfBandA()
+  todayIs21December2026()
+  withTheSheetKeptSince(new Date(2026, 11, 10, 19, 10))
+  withoutSignal()
+  render(<Page />)
+
+  const notice = await screen.findByText(/^Sin conexión\. Esto es lo que había/)
+
+  expect(notice).toHaveTextContent(
+    'Sin conexión. Esto es lo que había el 10 de diciembre a las 19:10; puede haber cambiado.',
+  )
+  vi.useRealTimers()
+})
+
+it('calls a number written with blanks before its prefix', async () => {
+  asAnaOfBandA()
+  withTheSheet({ ...gigSheetMock, contact_phone: ' +44 20 7946 0958' })
+  render(<Page />)
+
+  const call = await screen.findByRole('link', { name: 'Llamar' })
+
+  const number = screen.getByText('+442 079 460 958')
+  expect(call).toHaveAttribute('href', 'tel:+442079460958')
+  expect(number).toBeVisible()
+})
+
+it('calls a number of another country that has eleven digits', async () => {
+  asAnaOfBandA()
+  withTheSheet({ ...gigSheetMock, contact_phone: '+1 202 555 0123' })
+  render(<Page />)
+
+  const call = await screen.findByRole('link', { name: 'Llamar' })
+
+  const number = screen.getByText('+120 255 501 23')
+  expect(call).toHaveAttribute('href', 'tel:+12025550123')
+  expect(number).toBeVisible()
+})
+
+it('writes a short number that starts with the prefix of Spain as it is', async () => {
+  asAnaOfBandA()
+  withTheSheet({ ...gigSheetMock, contact_phone: '+34 12345' })
+  render(<Page />)
+
+  await screen.findByRole('link', { name: 'Llamar' })
+
+  const number = screen.getByText('+341 234 5')
+  expect(number).toBeVisible()
+})
+
+it('offers no call when the contact only wrote the international prefix', async () => {
+  asAnaOfBandA()
+  withTheSheet({ ...gigSheetMock, contact_phone: '00' })
+  render(<Page />)
+
+  await screen.findByRole('link', { name: 'Abrir en el mapa' })
+
+  const call = screen.queryByRole('link', { name: 'Llamar' })
+  expect(call).not.toBeInTheDocument()
+})
+
+it('shows what the contact wrote without the blanks around it when it has no digits', async () => {
+  asAnaOfBandA()
+  withTheSheet({ ...gigSheetMock, contact_phone: '  sin móvil ' })
+  render(<Page />)
+
+  const written = await screen.findByText('sin móvil')
+
+  expect(written.textContent).toBe('sin móvil')
 })

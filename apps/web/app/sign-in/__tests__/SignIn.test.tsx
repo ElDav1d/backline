@@ -212,3 +212,29 @@ it('does not write in the screen the name an address brings', async () => {
   const invented = screen.queryByText(/pulsa aquí para cobrar/i)
   expect(invented).not.toBeInTheDocument()
 })
+
+it('does not take as an email one with more written after a space', async () => {
+  render(<Page />)
+
+  await typeEmail('ana@correo.es más')
+  await clickSend()
+
+  const emailField = await screen.findByRole('textbox', { name: /tu correo/i })
+  await waitFor(() => {
+    expect(emailField).toBeInvalid()
+  })
+  expect(emailField).toHaveValue('ana@correo.es más')
+})
+
+it('does not take as an email one with more written before a space', async () => {
+  render(<Page />)
+
+  await typeEmail('mi correo ana@correo.es')
+  await clickSend()
+
+  const emailField = await screen.findByRole('textbox', { name: /tu correo/i })
+  await waitFor(() => {
+    expect(emailField).toBeInvalid()
+  })
+  expect(emailField).toHaveValue('mi correo ana@correo.es')
+})

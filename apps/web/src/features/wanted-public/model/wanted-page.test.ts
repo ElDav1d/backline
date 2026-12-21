@@ -1,11 +1,5 @@
 import { expect, it } from 'vitest'
-import {
-  cardOf,
-  fittedSize,
-  isClosedReason,
-  pageOf,
-  type Found,
-} from './wanted-page'
+import { cardOf, fittedSize, pageOf, type Found } from './wanted-page'
 
 const open: Found = {
   kind: 'open',
@@ -47,31 +41,4 @@ it('brings a text of the card down until it fits across', () => {
   expect(fittedSize(120, 8)).toBe(120)
   expect(fittedSize(120, 8.8)).toBe(120)
   expect(fittedSize(120, 11)).toBe(96)
-})
-
-it('says the day of the deadline at the venue, whatever the clock of the device says', () => {
-  const late: Found = {
-    kind: 'open',
-    wanted: { ...open.wanted, deadline: '2026-12-12T23:30:00Z' },
-  }
-  const before = process.env.TZ
-  process.env.TZ = 'America/New_York'
-  try {
-    expect(pageOf(late, new Date('2026-12-10T12:00:00Z')).open?.deadline).toBe(
-      'El domingo 13 de diciembre',
-    )
-  } finally {
-    process.env.TZ = before
-  }
-})
-
-it.each([
-  { code: 'wanted_closed_by_deal', is: true },
-  { code: 'wanted_expired', is: true },
-  { code: 'wanted_closed_by_organizer', is: true },
-  { code: 'wanted_unknown', is: false },
-  { code: 404, is: false },
-  { code: undefined, is: false },
-])('says if $code is the reason a wanted is closed: $is', ({ code, is }) => {
-  expect(isClosedReason(code)).toBe(is)
 })

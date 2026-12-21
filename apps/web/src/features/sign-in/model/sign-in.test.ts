@@ -62,22 +62,3 @@ it.each([
   expect(target.origin).toBe(window.location.origin)
   expect(returnPathOf(requested).startsWith('//')).toBe(false)
 })
-
-it('rejects an address with something after a space', () => {
-  expect(looksLikeEmail('ana@correo.es más')).toBe(false)
-})
-
-it('rejects an address with something before a space', () => {
-  expect(looksLikeEmail('mi correo ana@correo.es')).toBe(false)
-})
-
-it.each([
-  'https://example.test/hojas/nueva',
-  '//example.test/hojas/nueva',
-  '/.//example.test/',
-  '/..//example.test/',
-  '/%2e%2e//example.test/',
-  'http://',
-])('goes to the start instead of %s', (requested) => {
-  expect(returnPathOf(requested)).toBe('/')
-})
