@@ -107,6 +107,7 @@ export const askedBassCabinetMock = {
     id: 7,
     state: 'open',
     deadline: '2026-12-12T22:59:00Z',
+    replied: false,
     tense: false,
     plan_b: { provided_by: 'venue', band: null, played_with: null },
   },

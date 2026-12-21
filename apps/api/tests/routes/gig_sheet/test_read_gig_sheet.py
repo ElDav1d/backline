@@ -87,6 +87,7 @@ def test_tells_each_piece_what_it_asks_for_and_what_whoever_asks_may_do(
         "id": saved.wanted.id,
         "state": "open",
         "deadline": "2030-01-20T00:00:00Z",
+        "replied": False,
         "tense": False,
         "plan_b": None,
     }
@@ -131,3 +132,18 @@ def test_the_wanted_of_a_piece_carries_tension_when_its_deadline_is_near(
     clock.set(datetime(2030, 1, 20, 0, 0, tzinfo=UTC))
     expired = client.get(f"/gig-sheets/{link}").json()["pieces"][0]["wanted"]
     assert (expired["state"], expired["tense"]) == ("expired", False)
+
+
+def test_tells_whether_anybody_replied_to_the_wanted_of_a_piece(
+    client: TestClient,
+) -> None:
+    saved = (
+        WantedBuilder().of(GigSheetBuilder()).replied_by("replier@example.test").save()
+    )
+    nobody = WantedBuilder().of(GigSheetBuilder()).save()
+
+    replied = client.get(f"/gig-sheets/{saved.gig_sheet.link}")
+    not_replied = client.get(f"/gig-sheets/{nobody.gig_sheet.link}")
+
+    assert replied.json()["pieces"][0]["wanted"]["replied"] is True
+    assert not_replied.json()["pieces"][0]["wanted"]["replied"] is False

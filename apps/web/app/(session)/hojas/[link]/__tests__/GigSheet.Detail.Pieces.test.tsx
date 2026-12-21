@@ -171,6 +171,7 @@ const askedMock = {
     id: 7,
     state: 'open',
     deadline: '2026-12-12T12:00:00Z',
+    replied: false,
     tense: false,
     plan_b: { provided_by: 'band', band: 1, played_with: null },
   },
@@ -239,6 +240,7 @@ it.each([
     const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
     const [row] = within(uncovered).getAllByRole('listitem')
     expect(row).toHaveTextContent(said)
+    expect(row).toHaveTextContent('Nadie respondió')
     const wantedWord = within(uncovered).queryByText('Se busca')
     expect(wantedWord).not.toBeInTheDocument()
   },
@@ -255,5 +257,22 @@ it('does not speak of a wanted that was closed', async () => {
   const rows = within(uncovered).getAllByRole('listitem')
   expect(rows.map((row) => row.textContent)).toEqual([
     'Bass cabinetNadie la pone todavíaSin cubrir',
+  ])
+})
+
+it('keeps saying uncovered for a wanted that ran out with replies', async () => {
+  withTheLink()
+  withWantedPieces([
+    {
+      ...askedMock,
+      wanted: { ...askedMock.wanted, state: 'expired', replied: true },
+    },
+  ])
+  render(<Page />)
+
+  const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
+  const rows = within(uncovered).getAllByRole('listitem')
+  expect(rows.map((row) => row.textContent)).toEqual([
+    'Bass cabinetEntra el plan B: la pone Band A.Sin cubrir',
   ])
 })

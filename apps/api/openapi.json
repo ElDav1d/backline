@@ -754,6 +754,10 @@
               }
             ]
           },
+          "replied": {
+            "title": "Replied",
+            "type": "boolean"
+          },
           "state": {
             "$ref": "#/components/schemas/State"
           },
@@ -766,6 +770,7 @@
           "id",
           "state",
           "deadline",
+          "replied",
           "tense",
           "plan_b"
         ],
@@ -2188,6 +2193,16 @@
               }
             },
             "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
           },
           "422": {
             "content": {

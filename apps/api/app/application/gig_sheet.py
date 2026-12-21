@@ -51,6 +51,8 @@ class PieceAsked:
     # Its latest wanted, if it has had one.
     wanted: Wanted | None
     state: State
+    # Whether anybody replied to it.
+    replied: bool
     # Whether it admits replies and its deadline is near.
     tense: bool
     actions: list[Action]
@@ -197,6 +199,8 @@ def set_who_provides(
     latest = wanted.latest_of_piece(piece_id)
     if latest is not None:
         wanted.lock(latest.id)
+        # Read again now that it is locked: it may have closed meanwhile.
+        latest = wanted.find(latest.id)
     state = _state_of_piece(latest, wanted, deals, clock)
     check(whos, Action.SET_WHO_PROVIDES, lambda _: state)
     if provided_by == Provider.BAND:
@@ -300,6 +304,8 @@ def publish_wanted(
     gig_sheets.lock_piece(piece_id)
     state = _state_of_piece(wanted.latest_of_piece(piece_id), wanted, deals, clock)
     check(whos, Action.PUBLISH_WANTED, lambda _: state)
+    if piece.provided_by is not None:
+        raise Refused("piece_covered")
     check_deadline(
         deadline,
         gig_date=gig_sheet.gig_date,
@@ -395,19 +401,21 @@ def _build(
     gig_sheet: GigSheet,
     whos: frozenset[Who],
     gig_sheets: GigSheetRepository,
-    latest: dict[int, tuple[Wanted, State]],
+    latest: dict[int, tuple[Wanted, State, bool]],
     now: datetime | None = None,
 ) -> GigSheetView:
     pieces = gig_sheets.pieces_of(gig_sheet.id)
     asked: dict[int, PieceAsked] = {}
     for piece in pieces:
-        found, state = latest.get(piece.id, (None, State.NO_WANTED))
+        found, state, replied = latest.get(piece.id, (None, State.NO_WANTED, False))
         tense = (
             found is not None
             and now is not None
             and deadline_is_near(found, state, now)
         )
-        asked[piece.id] = PieceAsked(found, state, tense, allowed_on_piece(whos, state))
+        asked[piece.id] = PieceAsked(
+            found, state, replied, tense, allowed_on_piece(whos, state)
+        )
     return GigSheetView(
         gig_sheet=gig_sheet,
         bands=gig_sheets.bands_of(gig_sheet.id),

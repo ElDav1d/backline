@@ -6,18 +6,64 @@ it.each([
     provided: false,
     someoneBringsOwn: false,
     asked: false,
+    unanswered: false,
     status: 'uncovered',
   },
-  { provided: true, someoneBringsOwn: false, asked: false, status: 'covered' },
-  { provided: false, someoneBringsOwn: true, asked: false, status: 'travels' },
-  { provided: true, someoneBringsOwn: true, asked: false, status: 'covered' },
-  { provided: false, someoneBringsOwn: false, asked: true, status: 'wanted' },
-  { provided: false, someoneBringsOwn: true, asked: true, status: 'wanted' },
-  { provided: true, someoneBringsOwn: false, asked: true, status: 'covered' },
+  {
+    provided: true,
+    someoneBringsOwn: false,
+    asked: false,
+    unanswered: false,
+    status: 'covered',
+  },
+  {
+    provided: false,
+    someoneBringsOwn: true,
+    asked: false,
+    unanswered: false,
+    status: 'travels',
+  },
+  {
+    provided: true,
+    someoneBringsOwn: true,
+    asked: false,
+    unanswered: false,
+    status: 'covered',
+  },
+  {
+    provided: false,
+    someoneBringsOwn: false,
+    asked: true,
+    unanswered: false,
+    status: 'wanted',
+  },
+  {
+    provided: false,
+    someoneBringsOwn: true,
+    asked: true,
+    unanswered: false,
+    status: 'wanted',
+  },
+  {
+    provided: true,
+    someoneBringsOwn: false,
+    asked: true,
+    unanswered: false,
+    status: 'covered',
+  },
+  {
+    provided: false,
+    someoneBringsOwn: false,
+    asked: false,
+    unanswered: true,
+    status: 'unanswered',
+  },
 ])(
   'is $status when provided is $provided, a band bringing its own is $someoneBringsOwn and asked is $asked',
-  ({ provided, someoneBringsOwn, asked, status }) => {
-    expect(statusOf({ provided, someoneBringsOwn, asked })).toBe(status)
+  ({ provided, someoneBringsOwn, asked, unanswered, status }) => {
+    expect(statusOf({ provided, someoneBringsOwn, asked, unanswered })).toBe(
+      status,
+    )
   },
 )
 
@@ -27,10 +73,11 @@ it('counts the uncovered ones and the ones that are asked for', () => {
     'covered',
     'travels',
     'wanted',
+    'unanswered',
     'uncovered',
   ])
 
-  expect(count).toBe(3)
+  expect(count).toBe(4)
 })
 
 it.each([

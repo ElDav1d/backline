@@ -1,11 +1,13 @@
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
+from zoneinfo import ZoneInfo
 
 import pytest
 
 from app.domain.deal import Deal
 from app.domain.permissions import State
-from app.domain.wanted import Wanted, wanted_state
+from app.domain.refusal import Refused
+from app.domain.wanted import Wanted, check_deadline, wanted_state
 
 DEADLINE = datetime(2030, 1, 10, tzinfo=UTC)
 BEFORE = datetime(2030, 1, 9, 23, 59, tzinfo=UTC)
@@ -53,3 +55,30 @@ def test_a_wanted_admits_replies_until_its_deadline_or_until_it_is_closed(
     wanted = replace(WANTED, closed_at=closed_at)
 
     assert wanted_state(wanted, replied=replied, deal=deal, now=now) == expected
+
+
+MADRID = ZoneInfo("Europe/Madrid")
+NOW = datetime(2030, 1, 1, 12, 0, tzinfo=UTC)
+
+
+@pytest.mark.parametrize(
+    ("deadline", "refused"),
+    [
+        (datetime(2030, 1, 1, 10, 0, tzinfo=UTC), True),
+        (datetime(2030, 1, 1, 12, 0, tzinfo=UTC), True),
+        (datetime(2029, 12, 31, 22, 0, tzinfo=UTC), True),
+        (datetime(2030, 1, 1, 22, 59, tzinfo=UTC), False),
+        (datetime(2030, 2, 1, 22, 59, tzinfo=UTC), False),
+        (datetime(2030, 2, 1, 23, 30, tzinfo=UTC), True),
+    ],
+)
+def test_a_deadline_is_from_now_to_the_day_of_the_gig_at_the_venue(
+    deadline: datetime, refused: bool
+) -> None:
+    gig_date = date(2030, 2, 1)
+
+    if refused:
+        with pytest.raises(Refused):
+            check_deadline(deadline, gig_date=gig_date, zone=MADRID, now=NOW)
+    else:
+        check_deadline(deadline, gig_date=gig_date, zone=MADRID, now=NOW)

@@ -319,3 +319,26 @@ def test_the_public_answer_does_not_carry_the_plan_b(
 
     assert "Con el combo de la sala" not in read.text
     assert "plan_b" not in read.text
+
+
+def test_returns_409_when_the_piece_is_already_covered(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        GigSheetBuilder()
+        .organized_by("organizer@example.test")
+        .with_piece("cabinet")
+        .save()
+    )
+    sign_in(client, outbox, "organizer@example.test")
+    link, piece = saved.gig_sheet.link, saved.pieces[0].id
+    client.put(
+        f"/gig-sheets/{link}/pieces/{piece}/provider", json={"provided_by": "venue"}
+    )
+
+    published = publish(client, link, piece)
+
+    assert published.status_code == 409
+    assert published.json() == {"code": "piece_covered"}
+    pieces = client.get(f"/gig-sheets/{link}").json()["pieces"]
+    assert pieces[0]["wanted"] is None

@@ -39,14 +39,15 @@ function shownOf(sheet: GigSheet): GigSheetShown {
       ({ decision }) => decision === 'brings_own',
     )
     const asked = admitsReplies(piece.wanted?.state)
+    // Once the deadline passed with no deal, the plan B enters.
+    const planBEnters =
+      piece.provided_by === null && piece.wanted?.state === 'expired'
     const status = statusOf({
       provided: piece.provided_by !== null,
       someoneBringsOwn: bringsOwn !== undefined,
       asked,
+      unanswered: planBEnters && piece.wanted?.replied === false,
     })
-    // Once the deadline passed with no deal, the plan B enters.
-    const planBEnters =
-      piece.provided_by === null && piece.wanted?.state === 'expired'
     const datum =
       piece.provided_by === 'venue'
         ? t.providedByVenue
@@ -84,10 +85,16 @@ function shownOf(sheet: GigSheet): GigSheetShown {
           ? t.allSolved
           : t.missing(missing, pieces.length),
     uncovered: pieces.filter(
-      ({ status }) => status === 'uncovered' || status === 'wanted',
+      ({ status }) =>
+        status === 'uncovered' ||
+        status === 'wanted' ||
+        status === 'unanswered',
     ),
     solved: pieces.filter(
-      ({ status }) => status !== 'uncovered' && status !== 'wanted',
+      ({ status }) =>
+        status !== 'uncovered' &&
+        status !== 'wanted' &&
+        status !== 'unanswered',
     ),
     dayHref: `/hojas/${sheet.link}/dia`,
     loadListHref: `/hojas/${sheet.link}/lista-de-carga`,

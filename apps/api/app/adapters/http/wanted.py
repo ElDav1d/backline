@@ -105,7 +105,7 @@ def answer(view: WantedView) -> WantedResponse:
 @router.post(
     "/gig-sheets/{link}/pieces/{piece}/wanted",
     status_code=201,
-    responses=errors(403, 404, 422),
+    responses=errors(403, 404, 409, 422),
 )
 def publish_wanted(
     link: Link,

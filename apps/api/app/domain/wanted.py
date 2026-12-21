@@ -85,10 +85,10 @@ def wanted_state(
 def check_deadline(
     deadline: datetime, *, gig_date: date, zone: ZoneInfo, now: datetime
 ) -> None:
-    """Refuses a deadline whose day, at the venue, is before today or after the
-    day of the gig."""
+    """Refuses a deadline that has already passed, or whose day, at the venue,
+    is after the day of the gig."""
     today = now.astimezone(zone).date()
-    if not today <= deadline.astimezone(zone).date() <= gig_date:
+    if deadline <= now or not today <= deadline.astimezone(zone).date() <= gig_date:
         raise Refused("deadline_out_of_range")
 
 

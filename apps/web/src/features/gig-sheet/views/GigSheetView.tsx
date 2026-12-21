@@ -54,6 +54,10 @@ interface GigSheetViewProps {
 function label(status: PieceStatus, tense: boolean) {
   const t = texts.gigSheet.pieces.status
   switch (status) {
+    case 'unanswered':
+      return (
+        <StatusLabel level="pending" pictogram={<Dash />} word={t.unanswered} />
+      )
     case 'wanted':
       return (
         <StatusLabel

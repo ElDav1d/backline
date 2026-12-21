@@ -130,6 +130,7 @@ export const texts = {
         covered: 'Cubierta',
         travels: 'Viaja',
         wanted: 'Se busca',
+        unanswered: 'Nadie respondió',
       },
       // «Hasta el martes 15 de diciembre»: how long a wanted admits replies.
       until: (day: string) => `Hasta el ${day}`,

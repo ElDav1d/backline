@@ -54,6 +54,7 @@ const wantedNear: PieceShown = { ...wantedFar, tense: true }
 const planBEnters: PieceShown = {
   ...bassCabinet,
   datum: 'Entra el plan B: la pone Band A.',
+  status: 'unanswered',
 }
 
 const withPieces = {

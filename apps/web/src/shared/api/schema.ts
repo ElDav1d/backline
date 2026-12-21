@@ -668,6 +668,8 @@ export interface components {
             /** Id */
             id: number;
             plan_b: components["schemas"]["PlanBResponse"] | null;
+            /** Replied */
+            replied: boolean;
             state: components["schemas"]["State"];
             /** Tense */
             tense: boolean;
@@ -1556,6 +1558,15 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

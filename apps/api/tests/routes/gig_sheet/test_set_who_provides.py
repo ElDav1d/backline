@@ -196,7 +196,7 @@ def test_covering_a_piece_whose_choice_is_not_closed_withdraws_the_choice(
     assert len(outbox.sent_to("replier@example.test")) == 1
 
 
-def test_saying_nobody_does_not_close_the_wanted_nor_tell_anyone(
+def test_saying_nobody_again_does_not_close_the_wanted_nor_tell_anyone(
     client: TestClient, outbox: Outbox
 ) -> None:
     saved = asked_sheet(["replier@example.test"]).save()
@@ -210,33 +210,6 @@ def test_saying_nobody_does_not_close_the_wanted_nor_tell_anyone(
 
     assert nobody.status_code == 200
     assert nobody.json()["pieces"][0]["wanted"]["state"] == "replied"
-    assert outbox.sent_to("replier@example.test") == []
-
-
-def test_saying_the_same_as_before_does_not_close_the_wanted_nor_tell_anyone(
-    client: TestClient, outbox: Outbox
-) -> None:
-    saved = GigSheetBuilder().organized_by(ORGANIZER).with_piece("combo").save()
-    sign_in(client, outbox, ORGANIZER)
-    link, piece = saved.gig_sheet.link, saved.pieces[0].id
-    path = f"/gig-sheets/{link}/pieces/{piece}"
-    client.put(f"{path}/provider", json={"provided_by": "venue"})
-    wanted = client.post(
-        f"{path}/wanted",
-        json={
-            "deadline": "2030-01-20T18:00:00Z",
-            "plan_b": {"played_with": "Con otro combo"},
-        },
-    )
-    client.post(
-        f"/wanted/{wanted.json()['id']}/replies",
-        json={"email": "replier@example.test"},
-    )
-
-    again = client.put(f"{path}/provider", json={"provided_by": "venue"})
-
-    assert again.status_code == 200
-    assert again.json()["pieces"][0]["wanted"]["state"] == "replied"
     assert outbox.sent_to("replier@example.test") == []
 
 
