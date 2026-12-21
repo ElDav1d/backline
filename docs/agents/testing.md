@@ -10,7 +10,7 @@ Cómo se prueba en este repositorio. La estrategia se decidió en `docs/discover
 
 | Lado | La prueba de fuera | La prueba de dentro, solo donde la lógica es densa |
 |---|---|---|
-| Web | La de la página, usada como la usa una persona | Pruebas unitarias del modelo: plazos, estados y validaciones |
+| Web | La de la página, usada como la usa una persona | Ninguna en el modelo. Solo los componentes UI del paquete tienen pruebas unitarias |
 | Servidor | La de la ruta HTTP contra un PostgreSQL de verdad | Pruebas unitarias de las reglas del dominio |
 | Sistema | El guion de la demo sobre lo desplegado | |
 
@@ -36,7 +36,7 @@ Lo que no se rompe:
 - **El código de producto no se toca para poder probarlo.** La única excepción es darle nombre accesible a un elemento que no lo tiene.
 - **La red se simula a nivel de HTTP,** contra el contrato de la API. No se sustituye un hook ni un módulo nuestro.
 - **Antes de afirmar una convención de pruebas, se lee la guía.** No se deduce de las pruebas que ya existen.
-- **El modelo tiene pruebas unitarias solo en tres casos:** fechas y plazos, validaciones de un formulario y la tabla de estados. Lo demás lo cubre la prueba de la página. Está a prueba: se revisa al terminar el primer recorrido.
+- **El modelo no tiene pruebas unitarias,** tampoco las fechas, las validaciones ni la tabla de estados: lo cubre la prueba de la página, aunque salgan pruebas casi iguales (pregunta 220 del plan).
 - **Las vistas se prueban por propiedades,** con una historia por estado. No tienen pruebas unitarias: las cubre la prueba de la página.
 - **Un componente UI nace en una vista y se extrae al `ui/` de su recorrido,** con la prueba de la página en verde. Llega al paquete cuando lo usa una segunda pantalla, y entonces recibe sus pruebas unitarias.
 - **Cada componente UI** tiene sus pruebas unitarias y, además, una historia por cada estado que tiene, con su prueba de interacción y su comprobación de accesibilidad.
