@@ -66,8 +66,9 @@ Of a deal:
                       goes back to `replied`.
     expired           The deadline of its wanted passed before it was closed.
     closed            Accepted by both parties, without final times.
-    times_set         With final times, not reconfirmed: also on the day of
-                      the gig, when a time changes after the reconfirmation.
+    times_set         With final times, not reconfirmed, up to the day of
+                      the gig included: also on that day, when a time changes
+                      after the reconfirmation.
     reconfirmed       Reconfirmed, before the day of the gig.
     gig_day           Closed and not cancelled, on the day of the gig, with
                       no reconfirmation pending.
