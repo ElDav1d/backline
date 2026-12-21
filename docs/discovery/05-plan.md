@@ -352,7 +352,7 @@ Qué se hace con esa duda:
 
 #### Lo que dio la prueba temprana
 
-Está en `docs/agents/offline.md`. Aquí queda lo que comprueba David.
+Está en `docs/agents/offline.md`. Aquí queda lo que comprueba David. El caso 3 sobre lo desplegado lo comprobó el 15 de diciembre y funciona. El caso 4 queda sin probar: no hay iPhone, ni lo habrá a corto ni a medio plazo (pregunta 214), y está en el #137.
 
 **Lo que comprueba David: el caso 4, y el 3 sobre lo desplegado.** En el iPhone, con Safari, después de que se despliegue esta PR:
 
@@ -1582,7 +1582,7 @@ Ordenados por lo que pueden costar.
 | Riesgo | De dónde sale | Qué hay previsto |
 |---|---|---|
 | El camino crítico no tiene más holgura que los tres días de congelación | La estimación del bloque 2 | El orden de recorte: el tablón ya cayó, el lunes 21 (pregunta 212). Si algo más tiene que caer, cae antes la gira que el trato (pregunta 156) |
-| Leer sin cobertura con Next.js está sin comprobar sobre lo desplegado | Depende de una librería de terceros con esta combinación de versiones. En local, sobre una compilación de producción, funcionan los tres primeros casos con dos ajustes a Serwist (#43, el 14 de diciembre) | Las pruebas de extremo a extremo de los casos 1 y 2 tras cada despliegue, el caso 3 y el iPhone en manos de David, y la salida de la página estática. Ver «Lo que dio la prueba temprana» |
+| Leer sin cobertura con Next.js está sin comprobar sobre lo desplegado | Depende de una librería de terceros con esta combinación de versiones. En local, sobre una compilación de producción, funcionan los tres primeros casos con dos ajustes a Serwist (#43, el 14 de diciembre) | Las pruebas de extremo a extremo de los casos 1 y 2 tras cada despliegue, el caso 3 comprobado por David el 15 de diciembre, y la salida de la página estática. El iPhone queda sin probar (pregunta 214). Ver «Lo que dio la prueba temprana» |
 | Las pantallas se diseñan y se construyen en tres anchos, y el alcance se midió con uno | La pregunta 138, del 14 de diciembre | Sin medir. Lo primero que se sabrá es cuánto crece la sesión de diseño del #33 |
 | La sesión de diseño pide más criterio de David del previsto, y la revisión externa encuentra arreglos en cada PR de agente | El checkpoint del 15 de diciembre: los agentes fusionan de 7 a 12 PR al día, las horas de David que quedan hasta el 27 son unas 50 y lo que tiene con fecha suma unas 53 | El camino de Alicante primero, D16 partido en dos y la revisión externa antes de David, E19. Pregunta 156 |
 | La semana del 14 es la más cargada para David | Diseño casi a diario, tres especificaciones y una defensa | Las defensas no bloquean la demo, y las consultas de eventos son lo primero que se aplaza |
