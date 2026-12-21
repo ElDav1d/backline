@@ -97,6 +97,15 @@ export function withTheWantedClosed() {
   )
 }
 
+// The API says the wanted was closed while the person was writing.
+export function withTheWantedClosedWhileWriting() {
+  server.use(
+    http.post(`${API_BASE}/wanted/:wanted/replies`, () =>
+      HttpResponse.json({ code: 'wanted_expired' }, { status: 403 }),
+    ),
+  )
+}
+
 // The API says there is no such wanted.
 export function withNoWanted() {
   server.use(

@@ -211,3 +211,18 @@ def test_a_closed_wanted_takes_no_reply_and_tells_nobody(
 
     assert replied.status_code == 403
     assert outbox.sent_to(ORGANIZER) == []
+
+
+def test_a_wanted_takes_no_more_replies_than_a_person_can_choose_among(
+    client: TestClient, outbox: Outbox
+) -> None:
+    full = organized_wanted()
+    for number in range(20):
+        full = full.replied_by(f"replier{number}@example.test")
+    saved = full.save()
+
+    replied = client.post(f"/wanted/{saved.wanted.id}/replies", json=reply_body())
+
+    assert replied.status_code == 429
+    assert replied.json() == {"code": "too_many_requests"}
+    assert outbox.sent_to(ORGANIZER) == []

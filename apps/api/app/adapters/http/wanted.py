@@ -369,7 +369,7 @@ def read_wanted(
 
 @router.post(
     "/wanted/{wanted_id}/replies",
-    responses=errors(403, 404, 422, 503),
+    responses=errors(403, 404, 422, 429, 503),
     response_model_exclude_none=True,
 )
 def reply(

@@ -8,6 +8,7 @@ import {
   withNoWanted,
   withTheSendWorkingAgain,
   withTheWantedClosed,
+  withTheWantedClosedWhileWriting,
   withTheSendFailing,
   withTheSendPending,
   withWhatIsSentNotedIn,
@@ -254,4 +255,18 @@ it('is not found if the wanted does not exist', async () => {
   withNoWanted()
 
   await expect(openThePage(today)).rejects.toThrow('NEXT_NOT_FOUND')
+})
+
+it('leads to the page of the wanted, which says why, if it closes while the person writes', async () => {
+  withTheWantedClosedWhileWriting()
+  render(await openThePage(today))
+  await writeEverything()
+
+  await clickSend()
+
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledWith('/se-busca/7')
+  })
+  const notice = screen.queryByRole('alert')
+  expect(notice).toBeEmptyDOMElement()
 })

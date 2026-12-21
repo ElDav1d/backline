@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { useSendReply } from './data/reply'
@@ -22,6 +23,7 @@ interface ReplyScreenProps {
 // Replies to a wanted without identifying oneself. What is written stays in
 // the form while it is sent, and if it cannot be, too.
 export function ReplyScreen({ wanted }: ReplyScreenProps) {
+  const router = useRouter()
   const { send, pending } = useSendReply(wanted.id)
   const [form, setForm] = useState<ReplyForm>(emptyReplyForm)
   // What is wrong, once the person has tried to send.
@@ -65,6 +67,11 @@ export function ReplyScreen({ wanted }: ReplyScreenProps) {
     const outcome = await send(form)
     if (outcome.kind === 'sent') {
       setSentTo(form.email.trim())
+      return
+    }
+    if (outcome.kind === 'closed') {
+      // Its public page says why it no longer admits replies.
+      router.push(shown.backHref)
       return
     }
     setFailed(true)

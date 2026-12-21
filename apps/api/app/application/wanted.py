@@ -98,6 +98,11 @@ def read_wanted(
     return _page(asked, gig_sheets)
 
 
+# How many replies a wanted takes. Provisional: no document says how many are
+# enough for whoever organizes to choose among them.
+MAX_REPLIES = 20
+
+
 @dataclass(frozen=True)
 class ReplyData:
     """What whoever replies says, as they wrote it."""
@@ -130,6 +135,11 @@ def reply(
     wanted.lock(wanted_id)
     asked = _by_id(wanted_id, email, gig_sheets, wanted, deals, clock)
     _check_public(asked, Action.REPLY)
+    # Nobody has to identify themselves to reply, and each reply sends an
+    # email: a wanted takes no more than this many, so that nobody fills the
+    # inbox of whoever organizes or runs the email provider out of its quota.
+    if len(wanted.replies_of(wanted_id)) >= MAX_REPLIES:
+        raise Refused("too_many_requests")
     added = wanted.add_reply(
         wanted_id,
         normalize_email(data.email),

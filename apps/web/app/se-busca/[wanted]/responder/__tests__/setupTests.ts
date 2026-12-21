@@ -18,6 +18,7 @@ const hoisted = vi.hoisted(() => ({
   redirect: vi.fn((address: string) => {
     throw new Error(`NEXT_REDIRECT ${address}`)
   }),
+  push: vi.fn(),
 }))
 
 export const navigation = hoisted
@@ -27,6 +28,7 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND')
   },
   redirect: navigation.redirect,
+  useRouter: () => ({ push: navigation.push }),
 }))
 
 export const server = setupServer(...handlers)
@@ -39,6 +41,7 @@ afterEach(() => {
   cleanup()
   server.resetHandlers()
   navigation.redirect.mockClear()
+  navigation.push.mockClear()
   vi.useRealTimers()
 })
 
