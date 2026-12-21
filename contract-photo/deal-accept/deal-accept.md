@@ -59,14 +59,15 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Ancho | Desde | Cómo se ve |
 |---|---|---|
 | Móvil | 0 | La columna ocupa todo el ancho, con `space.page.inline` a cada lado. «Aceptar el trato» va en la barra de abajo, fija. «No puedo llevarla» sigue en la columna, bajo la frase de lo que firma |
-| Tablet | 0, es el mismo diseño | Igual que en móvil: la columna no tiene tope. La barra, fija, con «Aceptar el trato» |
-| Escritorio | `size.breakpoint.desktop`, 1024 px | La cabecera con la marca y la columna de `size.column`, 576 px, centrada. No hay barra: las dos acciones van juntas bajo la frase de lo que firma, a la izquierda, la principal primero. Las condiciones siguen a la vista |
+| Tablet | 0, es el mismo diseño | Igual que en móvil: la columna no tiene tope. La barra, fija, con «Aceptar el trato». En `missing-name`, «No puedo llevarla» sigue en la columna |
+| Escritorio | `size.breakpoint.desktop`, 1024 px | La cabecera con la marca y la columna de `size.column`, 576 px, centrada. No hay barra: las dos acciones van juntas bajo la frase de lo que firma, a la izquierda, la principal primero, también en `missing-name`. Las condiciones siguen a la vista |
 
 - **Solo hay un punto de corte.** Los anchos de 390, 768 y 1280 px son los de las capturas, no puntos de corte.
 - **La columna no cambia de orden ni de estructura** de un ancho a otro.
 - **En móvil y en tablet no lleva la cabecera con la marca:** es una pantalla con tarea en curso. En escritorio sí. Ver `contract-photo/page-header/page-header.md`.
 - **Las condiciones no se pliegan en ningún ancho.** Está dibujado así en escritorio, a la vista; es la pregunta 168 del plan, según la lámina.
-- **Dibujado en tablet y escritorio, solo `open`.** Los demás estados se colocan igual.
+- **Dibujados en tablet y escritorio, `open` y el estado de #274, `missing-name`.** Los demás estados se colocan igual.
+- **Un estado nuevo se dibuja en los tres anchos aunque se espere que se vea igual:** no se da por hecho. Decidido por David el 21 de diciembre de 2026.
 
 ## Con teclado y con lector de pantalla
 
@@ -130,10 +131,12 @@ Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-800
 | `failed` | Móvil, 390 px | `bc5b3f23-b53a-8049-8009-1c1e0dabba8d` | ![](captures/failed.light.png) | ![](captures/failed.dark.png) |
 | `declined` | Móvil, 390 px | `bc8d00ff-0fd3-8012-8009-1c3ea5eff57c` | ![](captures/declined.light.png) | ![](captures/declined.dark.png) |
 | `open` | Tablet, 768 px | `bc8d00ff-0fd3-8012-8009-1c87af09b5dc` | ![](captures/open-tablet.light.png) | ![](captures/open-tablet.dark.png) |
+| `missing-name` | Tablet, 768 px | `a8eafb66-84d8-80e0-8009-219c50fb8265` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 | `open` | Escritorio, 1280 px | `bc8d00ff-0fd3-8012-8009-1c88441be329` | ![](captures/open-desktop.light.png) | ![](captures/open-desktop.dark.png) |
+| `missing-name` | Escritorio, 1280 px | `a8eafb66-84d8-80e0-8009-219c945530b9` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
-- **Los tres anchos están dibujados en un solo estado,** `open`.
-- **`missing-name` está en la página «Sesión · #274»,** `1842b3ae-03d7-807a-8009-216bf2a44e54`, en la lámina «2 · Aceptar el trato: falta el nombre», rotulada «PROPUESTA» hasta que la PR se fusione. Es de móvil, 390 px; no cambia la disposición y no se dibuja en tablet ni en escritorio. Es una copia de `missing-phone`: «Tu nombre» en `TextField` `error`, con el placeholder «Cómo quieres que te llamen» y el mensaje, y «Tu teléfono» en `TextField` `filled`, con «622 222 222» de muestra.
+- **Los tres anchos están dibujados en dos estados,** `open` y `missing-name`.
+- **`missing-name` está en la página «Sesión · #274»,** `1842b3ae-03d7-807a-8009-216bf2a44e54`, en la lámina «2 · Aceptar el trato: falta el nombre», rotulada «PROPUESTA» hasta que la PR se fusione. Está en móvil, tablet y escritorio, en la misma lámina, y se dibujó sin dar por hecho que se ve igual (decidido por David el 21 de diciembre de 2026). Es una copia de `missing-phone`: «Tu nombre» en `TextField` `error`, con el placeholder «Cómo quieres que te llamen» y el mensaje, y «Tu teléfono» en `TextField` `filled`, con «622 222 222» de muestra.
 - **Los tableros de confirmar «No puedo llevarla»** (`deal-accept / decline-confirm`, `decline-waiting` y `decline-failed`) son de `contract-photo/deal-decline/deal-decline.md`.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.

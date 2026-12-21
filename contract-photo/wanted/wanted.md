@@ -49,12 +49,13 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Ancho | Desde | Cómo se ve |
 |---|---|---|
 | Móvil | 0 | La columna ocupa todo el ancho, con `space.page.inline` a cada lado. No hay barra de abajo: solo se lee |
-| Tablet | 0, es el mismo diseño | Igual que en móvil: la columna no tiene tope. No hay barra de abajo: solo se lee |
-| Escritorio | `size.breakpoint.desktop`, 1024 px | La columna mide `size.column`, 576 px, y va centrada. Tampoco hay barra |
+| Tablet | 0, es el mismo diseño | Igual que en móvil: la columna no tiene tope. No hay barra de abajo: solo se lee. En `with-chosen`, la etiqueta «Elegida» cabe junto al dato y vuelve a su línea: el dato a la izquierda, la etiqueta a la derecha |
+| Escritorio | `size.breakpoint.desktop`, 1024 px | La columna mide `size.column`, 576 px, y va centrada. Tampoco hay barra. En `with-chosen`, la etiqueta «Elegida» va en la línea del dato, como en tablet |
 
 - **Solo hay un punto de corte.** Los anchos de 390, 768 y 1280 px son los de las capturas, no puntos de corte.
 - **La columna no cambia de orden ni de estructura** de un ancho a otro.
 - **En móvil y en tablet no lleva la cabecera con la marca:** es una pantalla con tarea en curso. En escritorio sí. Ver `contract-photo/page-header/page-header.md`.
+- **Un estado nuevo se dibuja en los tres anchos aunque se espere que se vea igual:** no se da por hecho. Decidido por David el 21 de diciembre de 2026.
 
 ## Con teclado y con lector de pantalla
 
@@ -113,10 +114,12 @@ Tableros de la página «Sesión 5 · #41 · el «se busca», la respuesta y la 
 | `failed` | Móvil, 390 px | `03a46d67-49b0-8045-8009-19f970d76eb2` | ![](captures/failed.light.png) | ![](captures/failed.dark.png) |
 | `with-chosen` | Móvil, 390 px | `a8eafb66-84d8-80e0-8009-218d46b0b79f` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 | `with-replies` | Tablet, 768 px | `03a46d67-49b0-8045-8009-19b17fe73ba2` | ![](captures/with-replies-tablet.light.png) | ![](captures/with-replies-tablet.dark.png) |
+| `with-chosen` | Tablet, 768 px | `a8eafb66-84d8-80e0-8009-21982ff2097f` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 | `with-replies` | Escritorio, 1280 px | `03a46d67-49b0-8045-8009-19b18c59e4c6` | ![](captures/with-replies-desktop.light.png) | ![](captures/with-replies-desktop.dark.png) |
+| `with-chosen` | Escritorio, 1280 px | `a8eafb66-84d8-80e0-8009-219b2245c3e6` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
 - **Los cinco tableros que llevan el botón de cerrar** (`no-replies`, `with-replies`, sus dos anchos y `close-failed`) se redibujaron en su sitio el 18 de diciembre, por la pregunta 184, y conservan sus identificadores.
-- **Los tres anchos están dibujados en un solo estado.** Los demás estados se construyen igual en los tres.
-- **`with-chosen` está en la página «Sesión · #274»,** `1842b3ae-03d7-807a-8009-216bf2a44e54`, en la lámina «1 · Elegir una respuesta y el «se busca» con una elegida», rotulada «PROPUESTA» hasta que la PR se fusione. Es de móvil, 390 px; no cambia la disposición y no se dibuja en tablet ni en escritorio. Es una copia de `with-replies` con la etiqueta «Elegida» en la primera fila de respuesta.
+- **Los tres anchos están dibujados en dos estados:** `with-replies` y `with-chosen`. Los demás estados se construyen igual en los tres.
+- **`with-chosen` está en la página «Sesión · #274»,** `1842b3ae-03d7-807a-8009-216bf2a44e54`, en la lámina «1 · Elegir una respuesta y el «se busca» con una elegida», rotulada «PROPUESTA» hasta que la PR se fusione. Está en móvil, tablet y escritorio, en la misma lámina, y se dibujó sin dar por hecho que se ve igual (decidido por David el 21 de diciembre de 2026). Es una copia de `with-replies` con la etiqueta «Elegida» en la primera fila de respuesta. En móvil la etiqueta baja a su línea propia, y esa fila es una copia desligada de `ListRow`. En tablet y escritorio cabe junto al dato y vuelve a la línea del dato; ahí la fila sigue siendo una copia desligada, sin `line 3`.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.

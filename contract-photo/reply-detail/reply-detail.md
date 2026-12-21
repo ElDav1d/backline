@@ -55,13 +55,14 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Ancho | Desde | Cómo se ve |
 |---|---|---|
 | Móvil | 0 | La columna ocupa todo el ancho, con `space.page.inline` a cada lado. En `open`, `failed`, `withdrawn` y `open-other-chosen`, la acción va en la barra de abajo, fija. En `chosen`, `expired` y `declined`, no hay barra |
-| Tablet | 0, es el mismo diseño | Igual que en móvil: la columna no tiene tope. La barra, fija, en `open`; sin barra en `chosen` |
-| Escritorio | `size.breakpoint.desktop`, 1024 px | La cabecera con la marca y la columna de `size.column`, 576 px, centrada. No hay barra: «Elegir esta respuesta» va bajo el texto, a la izquierda, y mide lo que su texto más su relleno. En `chosen`, «Retirar la elección» va donde en móvil |
+| Tablet | 0, es el mismo diseño | Igual que en móvil: la columna no tiene tope. La barra, fija, en `open`, `withdrawn` y `open-other-chosen`; sin barra en `chosen` |
+| Escritorio | `size.breakpoint.desktop`, 1024 px | La cabecera con la marca y la columna de `size.column`, 576 px, centrada. No hay barra: «Elegir esta respuesta» va bajo el texto, a la izquierda, y mide lo que su texto más su relleno. En `chosen`, «Retirar la elección» va donde en móvil. En `withdrawn`, el aviso `info` queda arriba; en `open-other-chosen`, la frase nueva queda justo encima del botón |
 
 - **Solo hay un punto de corte.** Los anchos de 390, 768 y 1280 px son los de las capturas, no puntos de corte.
 - **La columna no cambia de orden ni de estructura** de un ancho a otro.
 - **En móvil y en tablet no lleva la cabecera con la marca:** es una pantalla con tarea en curso. En escritorio sí. Ver `contract-photo/page-header/page-header.md`.
-- **Dibujados en tablet y escritorio, solo `open` y `chosen`:** son los dos donde cambia la disposición. Los demás estados se colocan igual, también `withdrawn` y `open-other-chosen`, que solo están dibujados en móvil.
+- **Dibujados en tablet y escritorio, `open` y `chosen`, y los estados de #274, `withdrawn` y `open-other-chosen`.** Los demás estados se colocan igual.
+- **Un estado nuevo se dibuja en los tres anchos aunque se espere que se vea igual:** no se da por hecho. Decidido por David el 21 de diciembre de 2026.
 
 ## Con teclado y con lector de pantalla
 
@@ -127,12 +128,16 @@ Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-800
 | `open-other-chosen` | Móvil, 390 px | `a8eafb66-84d8-80e0-8009-218d8dbeb447` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 | `open` | Tablet, 768 px | `bc8d00ff-0fd3-8012-8009-1c7c29c83743` | ![](captures/open-tablet.light.png) | ![](captures/open-tablet.dark.png) |
 | `chosen` | Tablet, 768 px | `bc8d00ff-0fd3-8012-8009-1c80374c39ae` | ![](captures/chosen-tablet.light.png) | ![](captures/chosen-tablet.dark.png) |
+| `withdrawn` | Tablet, 768 px | `a8eafb66-84d8-80e0-8009-21981cb0b915` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+| `open-other-chosen` | Tablet, 768 px | `a8eafb66-84d8-80e0-8009-219826803cec` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 | `open` | Escritorio, 1280 px | `bc8d00ff-0fd3-8012-8009-1c80cc05bdb8` | ![](captures/open-desktop.light.png) | ![](captures/open-desktop.dark.png) |
 | `chosen` | Escritorio, 1280 px | `bc8d00ff-0fd3-8012-8009-1c84b766a2fa` | ![](captures/chosen-desktop.light.png) | ![](captures/chosen-desktop.dark.png) |
+| `withdrawn` | Escritorio, 1280 px | `a8eafb66-84d8-80e0-8009-2198e5fa0efd` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+| `open-other-chosen` | Escritorio, 1280 px | `a8eafb66-84d8-80e0-8009-21998fe8fd29` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 
 - **Cada nodo está hecho con copias de los componentes del fichero,** menos el aviso de `declined`, que es una copia desligada. Lo que mide cada parte sale de la ficha de su componente.
-- **Los tres anchos están dibujados en dos estados,** `open` y `chosen`. Los dos estados nuevos, solo en móvil.
-- **`withdrawn` y `open-other-chosen` están en la página «Sesión · #274»,** `1842b3ae-03d7-807a-8009-216bf2a44e54`, en la lámina «1 · Elegir una respuesta y el «se busca» con una elegida», rotulada «PROPUESTA» hasta que la PR se fusione. Los dos son de móvil, 390 px, y ninguno cambia la disposición: no se dibujan en tablet ni en escritorio.
+- **Los tres anchos están dibujados en cuatro estados:** `open`, `chosen`, `withdrawn` y `open-other-chosen`.
+- **`withdrawn` y `open-other-chosen` están en la página «Sesión · #274»,** `1842b3ae-03d7-807a-8009-216bf2a44e54`, en la lámina «1 · Elegir una respuesta y el «se busca» con una elegida», rotulada «PROPUESTA» hasta que la PR se fusione. Cada uno está en móvil, tablet y escritorio, en la misma lámina, y se dibujaron sin dar por hecho que se ven igual (decidido por David el 21 de diciembre de 2026).
 - **`withdrawn` es una copia de `open`** con una copia de `Notice` de tipo `info` como primer hijo de `content`. **`open-other-chosen` es una copia de `open`** con un párrafo `body` más, el último de `content`, encima de la barra con el botón.
 - **Los tableros de la confirmación de retirar** (`reply-detail / withdraw-confirm` y `withdraw-waiting`) son de `contract-photo/reply-withdraw/reply-withdraw.md`.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.
