@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { ReplyScreen } from '@/features/reply'
-import { readWantedOnServer } from '@/features/wanted-public/public'
+import { pageOf, readWantedOnServer } from '@/features/wanted-public/public'
 
 // Nobody with a session is needed to reply, and the screen is nobody's but
 // whoever writes in it: it is not left in the search engines.
@@ -25,10 +25,7 @@ export default async function ReplyPage({ params }: ReplyPageProps) {
   if (found === null) notFound()
   // One that no longer admits replies says why on its own public page, which
   // is also where it is told to the person.
-  if (
-    found.kind === 'closed' ||
-    new Date().getTime() >= new Date(found.wanted.deadline).getTime()
-  )
+  if (found.kind === 'closed' || pageOf(found, new Date()).open === null)
     redirect(`/se-busca/${wanted}`)
   return <ReplyScreen wanted={found.wanted} />
 }

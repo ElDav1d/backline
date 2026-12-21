@@ -4,6 +4,7 @@ import { render, screen, waitFor } from '@/testing/render'
 import {
   clickSend,
   openThePage,
+  paste,
   tickThatTheyKnowMe,
   withNoWanted,
   withTheSendWorkingAgain,
@@ -269,4 +270,16 @@ it('leads to the page of the wanted, which says why, if it closes while the pers
   })
   const notice = screen.queryByRole('alert')
   expect(notice).toBeEmptyDOMElement()
+})
+
+it('does not let more be written in the piece and the specs than the API takes', async () => {
+  render(await openThePage(today))
+
+  await paste(/qué pieza tienes/i, 'a'.repeat(250))
+  await paste(/especificaciones/i, 'b'.repeat(1100))
+
+  const piece = screen.getByRole('textbox', { name: /qué pieza tienes/i })
+  const specs = screen.getByRole('textbox', { name: /especificaciones/i })
+  expect(piece).toHaveValue('a'.repeat(200))
+  expect(specs).toHaveValue('b'.repeat(1000))
 })

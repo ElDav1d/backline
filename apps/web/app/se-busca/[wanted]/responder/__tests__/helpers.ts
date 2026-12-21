@@ -69,6 +69,13 @@ export async function writeEverything() {
   await user.type(email, 'ana@correo.es')
 }
 
+export async function paste(name: RegExp, text: string) {
+  const user = userEvent.setup()
+  const field = await screen.findByRole('textbox', { name })
+  await user.click(field)
+  await user.paste(text)
+}
+
 export async function tickThatTheyKnowMe() {
   const user = userEvent.setup()
   const option = await screen.findByRole('checkbox', {

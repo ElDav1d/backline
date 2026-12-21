@@ -5,7 +5,12 @@ import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import { TextField } from 'ui/text-field'
-import type { ReplyForm, ReplyProblems } from '../model/reply-form'
+import {
+  PIECE_MAX_LENGTH,
+  SPECS_MAX_LENGTH,
+  type ReplyForm,
+  type ReplyProblems,
+} from '../model/reply-form'
 import type { ReplyWantedShown } from '../model/reply-wanted'
 import { Option, OptionGroup } from '../ui/Option'
 import styles from './reply.module.css'
@@ -77,6 +82,7 @@ export function ReplyFormView({
           <TextField
             label={t.piece}
             placeholder={t.pieceExample}
+            maxLength={PIECE_MAX_LENGTH}
             value={form.piece}
             onChange={onPieceChange}
             error={problems?.piece ? t.pieceMissing : undefined}
@@ -86,6 +92,7 @@ export function ReplyFormView({
             label={t.specs}
             variant="textarea"
             placeholder={t.specsExample}
+            maxLength={SPECS_MAX_LENGTH}
             value={form.specs}
             onChange={onSpecsChange}
             error={problems?.specs ? t.specsMissing : undefined}

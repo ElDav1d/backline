@@ -7,6 +7,8 @@ interface CommonProps {
   onChange: (value: string) => void
   error?: string
   placeholder?: string
+  // The most it lets be written.
+  maxLength?: number
   type?: 'email' | 'tel'
   autoComplete?: string
   // A line under the box that says what the field is for.
@@ -49,6 +51,7 @@ export function TextField(props: TextFieldProps) {
     onChange,
     error,
     placeholder,
+    maxLength,
     type,
     autoComplete,
     help,
@@ -66,6 +69,7 @@ export function TextField(props: TextFieldProps) {
     id,
     className: styles.box,
     placeholder,
+    maxLength,
     value,
     'aria-invalid': error ? true : undefined,
     'aria-describedby': describedBy === '' ? undefined : describedBy,

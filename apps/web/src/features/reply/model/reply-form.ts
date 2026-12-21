@@ -1,5 +1,9 @@
 // What is written in the form that replies to a wanted.
 
+// The most the API takes of each text.
+export const PIECE_MAX_LENGTH = 200
+export const SPECS_MAX_LENGTH = 1000
+
 export interface ReplyForm {
   piece: string
   specs: string
