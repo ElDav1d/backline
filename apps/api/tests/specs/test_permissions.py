@@ -74,7 +74,9 @@ Of a deal:
     after_gig         Not cancelled, from the day after the gig, no outcome
                       marked by whoever asks.
     outcome_marked    Whoever asks has already marked the outcome.
-    cancelled         Cancelled by a party, or not reconfirmed in time.
+    cancelled         Cancelled by a party, or never reconfirmed by its
+                      deadline. A time change after a reconfirmation asks to
+                      reconfirm again without a deadline: it never cancels.
 
 What depends on a date comes from the clock, which the tests set.
 
