@@ -17,6 +17,7 @@ const meta = {
       back: { href: '/hojas/link-a/se-busca/7', name: 'Pantalla de bajo' },
     },
     unavailable: null,
+    onTryAgain: fn(),
     onGo: fn(),
     titleRef: { current: null },
   },

@@ -48,6 +48,10 @@ export function ReplyDetailScreen() {
       }
       reply={shown}
       unavailable={unavailableOf()}
+      onTryAgain={() => {
+        void read.refetch()
+        void replies.refetch()
+      }}
       onGo={(href) => {
         router.push(href)
       }}

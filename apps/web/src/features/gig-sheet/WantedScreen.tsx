@@ -1,7 +1,7 @@
 'use client'
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { texts } from '@/shared/texts/es'
 import { useGigSheet, useReplies } from './data/gig-sheet'
@@ -20,7 +20,12 @@ export function WantedScreen() {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const failedRef = useRef<HTMLDivElement>(null)
   // Closing it failed in the screen that confirms it, and sent here.
-  const closeFailed = searchParams.get('cierre') === 'fallido'
+  const [closeFailed] = useState(() => searchParams.get('cierre') === 'fallido')
+  // Once it is said, the address forgets it: reloading or coming back does not
+  // say it again.
+  useEffect(() => {
+    if (closeFailed) router.replace(`/hojas/${link}/se-busca/${wanted}`)
+  }, [closeFailed, router, link, wanted])
   useFocusOnMount(titleRef)
   useFocusWhen(failedRef, closeFailed ? 1 : 0)
 

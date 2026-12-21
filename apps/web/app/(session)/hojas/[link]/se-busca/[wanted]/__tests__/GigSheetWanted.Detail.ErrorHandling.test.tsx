@@ -92,3 +92,17 @@ it('does not show a wanted that was closed as if it were open', async () => {
   const share = screen.queryByRole('button', { name: 'Compartir el enlace' })
   expect(share).not.toBeInTheDocument()
 })
+
+it('takes the closing failure out of the address once it is said, without a new entry in the history', async () => {
+  navigation.searchParams = new URLSearchParams({ cierre: 'fallido' })
+  render(<Page />)
+
+  const notice = await screen.findByRole('alert')
+  await waitFor(() => {
+    expect(notice).toHaveTextContent(/no se ha podido cerrar/i)
+  })
+  expect(navigation.replace).toHaveBeenCalledWith(
+    `/hojas/${linkMock}/se-busca/7`,
+  )
+  expect(navigation.push).not.toHaveBeenCalled()
+})

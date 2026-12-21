@@ -1,5 +1,6 @@
 import type { Ref } from 'react'
 import { texts } from '@/shared/texts/es'
+import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
 import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
@@ -15,6 +16,7 @@ interface ReplyDetailViewProps {
   reply: ReplyShown | null
   // The reply cannot be shown until it is read.
   unavailable: 'loading' | 'failed' | null
+  onTryAgain: () => void
   onGo: (href: string) => void
   titleRef: Ref<HTMLHeadingElement>
 }
@@ -44,12 +46,22 @@ function Read({ reply }: { reply: ReplyShown }) {
   )
 }
 
+// The notice is always in the page, empty, and gets its text when it fails: a
+// screen reader only says what arrives in a region that was already there.
+function failedText(
+  unavailable: ReplyDetailViewProps['unavailable'],
+): string | undefined {
+  if (unavailable === 'failed') return texts.gigSheet.open.failed
+  return undefined
+}
+
 // The reply of a wanted, read by whoever organizes. Choosing it is not here.
 export function ReplyDetailView({
   title,
   back,
   reply,
   unavailable,
+  onTryAgain,
   onGo,
   titleRef,
 }: ReplyDetailViewProps) {
@@ -70,8 +82,15 @@ export function ReplyDetailView({
         {unavailable === 'loading' && (
           <p className={styles.text}>{texts.gigSheet.open.loading}</p>
         )}
+        <div className={styles.notice}>
+          <Notice kind="error">{failedText(unavailable)}</Notice>
+        </div>
         {unavailable === 'failed' && (
-          <Notice kind="error">{texts.gigSheet.open.failed}</Notice>
+          <div className={styles.actions}>
+            <Button variant="secondary" onPress={onTryAgain}>
+              {texts.gigSheet.open.tryAgain}
+            </Button>
+          </div>
         )}
         {reply !== null && <Read reply={reply} />}
       </div>
