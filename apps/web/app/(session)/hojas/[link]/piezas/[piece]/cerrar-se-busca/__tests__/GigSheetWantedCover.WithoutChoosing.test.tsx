@@ -5,7 +5,7 @@ import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
 import { clickClose } from './helpers'
-import { linkMock } from './mocks'
+import { coveredSheetMock, linkMock } from './mocks'
 
 beforeEach(() => {
   navigation.params = { link: linkMock, piece: '1' }
@@ -32,6 +32,14 @@ function withTheWantedClosingIn(closed: string[]) {
           actions: [],
         })
       },
+    ),
+  )
+}
+
+function withTheWantedClosed() {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () =>
+      HttpResponse.json(coveredSheetMock),
     ),
   )
 }
@@ -109,4 +117,25 @@ it('says it is closing, and does not let it be pressed again', async () => {
     name: /cerrando…/i,
   })
   expect(closingButton).toHaveAttribute('aria-disabled', 'true')
+})
+
+it('goes back to the wanted, not to the piece, when it was reached from the wanted', async () => {
+  render(<Page />)
+
+  const back = await screen.findByRole('link', { name: 'Bass cabinet' })
+  expect(back).toHaveAttribute('href', `/hojas/${linkMock}/se-busca/7`)
+})
+
+it('does not offer to close a wanted that is already closed', async () => {
+  withTheWantedClosed()
+  render(<Page />)
+
+  const notice = await screen.findByRole('alert')
+  const closeButton = screen.queryByRole('button', {
+    name: /cerrar el «se busca»/i,
+  })
+  await waitFor(() => {
+    expect(notice).toHaveTextContent(/no se ha podido cargar/i)
+  })
+  expect(closeButton).not.toBeInTheDocument()
 })

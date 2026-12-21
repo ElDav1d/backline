@@ -5,7 +5,7 @@ import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
 import { clickTryAgain } from './helpers'
-import { linkMock, noRepliesMock } from './mocks'
+import { closedSheetMock, linkMock, noRepliesMock } from './mocks'
 
 beforeEach(() => {
   navigation.params = { link: linkMock, wanted: '7' }
@@ -19,6 +19,17 @@ function withTheRepliesFailingOnce() {
       failing = false
       return new HttpResponse(null, { status: 503 })
     }),
+  )
+}
+
+function withTheWantedClosed() {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () =>
+      HttpResponse.json(closedSheetMock),
+    ),
+    http.get(`${API_BASE}/gig-sheets/:link/wanted/:wanted/replies`, () =>
+      HttpResponse.json({ replies: [], actions: ['read_replies'] }),
+    ),
   )
 }
 
@@ -68,4 +79,16 @@ it('says it could not be closed when it comes back from closing it', async () =>
       'No se ha podido cerrar. Sigue abierto: vuelve a intentarlo.',
     )
   })
+})
+
+it('does not show a wanted that was closed as if it were open', async () => {
+  withTheWantedClosed()
+  render(<Page />)
+
+  const notice = await screen.findByRole('alert')
+  await waitFor(() => {
+    expect(notice).toHaveTextContent(/no se ha podido cargar el «se busca»/i)
+  })
+  const share = screen.queryByRole('button', { name: 'Compartir el enlace' })
+  expect(share).not.toBeInTheDocument()
 })

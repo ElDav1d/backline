@@ -33,11 +33,16 @@ export function CoverPieceScreen() {
   const asked = sheet?.pieces.find(({ id }) => String(id) === piece)
   const who = whoOf(searchParams.get('quien') ?? '')
   const replies = useReplies(link, asked?.wanted?.id ?? null)
-  const back = `/hojas/${link}/piezas/${piece}`
-
   const closeWanted = useCloseWanted(link, asked?.wanted?.id ?? null)
   // Without who provides it, it closes the wanted and nothing else.
   const choosing = who.kind !== 'nobody'
+  // Where it was left: the wanted when closing it without choosing, else the
+  // piece.
+  const back = choosing
+    ? `/hojas/${link}/piezas/${piece}`
+    : `/hojas/${link}/se-busca/${String(asked?.wanted?.id)}`
+  // A wanted that no longer admits replies has nothing to close.
+  const nothingToClose = !choosing && asked?.wanted?.state === 'closed'
 
   const providerOf = () => {
     if (who.kind === 'venue') return t.providedByVenue
@@ -90,6 +95,7 @@ export function CoverPieceScreen() {
         },
       }}
       unavailable={
+        nothingToClose ||
         read.isError ||
         replies.isError ||
         (sheet !== undefined && asked === undefined)

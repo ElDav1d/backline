@@ -118,7 +118,10 @@ export function wantedShown(
 ): WantedShown | null {
   const piece = sheet.pieces.find(({ wanted: asked }) => asked?.id === wanted)
   const asked = piece?.wanted ?? null
-  if (piece === undefined || asked === null) return null
+  // A closed one is not drawn: its replies went with it.
+  if (piece === undefined || asked === null || asked.state === 'closed') {
+    return null
+  }
   const t = texts.gigSheet.wanted
   const expired = asked.state === 'expired'
   const day = deadlineDay(asked.deadline)

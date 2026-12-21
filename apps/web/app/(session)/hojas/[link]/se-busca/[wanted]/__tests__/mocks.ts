@@ -118,3 +118,14 @@ export const expiredNoRepliesMock = {
   replies: [],
   actions: ['read_replies'],
 } satisfies RepliesResponse
+
+// The same piece once its wanted was closed: its replies went with it.
+export const closedSheetMock = {
+  ...gigSheetMock,
+  pieces: [
+    {
+      ...askedPieceMock,
+      wanted: { ...askedPieceMock.wanted, state: 'closed' },
+    },
+  ],
+} satisfies GigSheetResponse
