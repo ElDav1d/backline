@@ -109,7 +109,7 @@ it('keeps the filters when the user tries again', ...)
 ❌ Board.filterPosts.test.tsx
 ```
 
-La prueba de una página describe lo que hace la persona, no la estructura interna. La lógica densa del modelo tiene sus pruebas unitarias, junto al modelo.
+La prueba de una página describe lo que hace la persona, no la estructura interna. El modelo no tiene pruebas propias: [../model-unit-tests.md](../model-unit-tests.md).
 
 **Partir por cada resultado:**
 
