@@ -515,7 +515,7 @@ it('rejects a className that is not an access to the styles module', async () =>
     )
 
     expect(
-      broken.filter((rule) => rule.startsWith('backline/')),
+      broken.filter((rule) => rule === 'backline/class-name-is-styles'),
       attribute,
     ).toEqual(['backline/class-name-is-styles'])
   }
@@ -529,3 +529,145 @@ it('accepts a className that reads a class of the styles module', async () => {
 
   expect(broken).toEqual([])
 })
+
+const TERNARY = 'backline/readable-ternaries'
+
+async function ternariesBroken(path: string, code: string): Promise<number> {
+  const broken = await rulesBroken(path, code)
+  return broken.filter((rule) => rule === TERNARY).length
+}
+
+const WITH_PROPS = 'const a = 1\nconst b = 2\nconst c = 3\n'
+
+it('rejects a ternary inside another, whatever the circumstance', async () => {
+  const wrong = [
+    'const x = a ? (b ? 1 : 2) : 3\n',
+    'const x = a ? 1 : b ? 2 : 3\n',
+    'const x = (a ? b : c) ? 1 : 2\n',
+    'const x = a ? [b].map((item) => (item ? 1 : 2)) : []\n',
+  ]
+
+  for (const code of wrong) {
+    const count = await ternariesBroken(VIEW, WITH_PROPS + code)
+
+    expect(count, code).toBeGreaterThan(0)
+  }
+})
+
+it('rejects a ternary with a branch that is undefined or null', async () => {
+  const wrong = [
+    'const x = a ? 1 : undefined\n',
+    'const x = a ? undefined : 1\n',
+    'const x = a ? 1 : null\n',
+    'const x = a ? null : 1\n',
+  ]
+
+  for (const code of wrong) {
+    const count = await ternariesBroken(VIEW, WITH_PROPS + code)
+
+    expect(count, code).toBe(1)
+  }
+})
+
+it('rejects a ternary mixed with ??, || or &&, in either direction', async () => {
+  const wrong = [
+    'const x = (a ?? b) ? 1 : 2\n',
+    'const x = a ? (b ?? c) : 2\n',
+    'const x = a ? 1 : (b || c)\n',
+    'const x = a && b ? 1 : 2\n',
+    'const x = (a ? 1 : 2) ?? 3\n',
+    'const x = a || (b ? 1 : 2)\n',
+    'const x = a && (b ? 1 : 2)\n',
+  ]
+
+  for (const code of wrong) {
+    const count = await ternariesBroken(VIEW, WITH_PROPS + code)
+
+    expect(count, code).toBe(1)
+  }
+})
+
+it('rejects a ternary inside a JSX attribute, even a simple one', async () => {
+  const wrong = [
+    '<input value={a ? b : c} />',
+    '<input onChange={() => (a ? b : c)} />',
+    '<input {...(a ? { value: b } : { value: c })} />',
+  ]
+
+  for (const attribute of wrong) {
+    const count = await ternariesBroken(
+      VIEW,
+      `${WITH_PROPS}export const A = () => ${attribute}\n`,
+    )
+
+    expect(count, attribute).toBe(1)
+  }
+})
+
+it('leaves a simple ternary alone, between two short things', async () => {
+  const right = [
+    'export const A = () => <p>{a ? b : c}</p>\n',
+    "export const B = () => <p>{a > 0 ? 'one' : 'many'}</p>\n",
+    "export const x = a === b ? 'yes' : 'no'\n",
+    "export const y = [a, b].map((item) => (item > 1 ? 'big' : 'small'))\n",
+  ]
+
+  for (const code of right) {
+    const count = await ternariesBroken(VIEW, WITH_PROPS + code)
+
+    expect(count, code).toBe(0)
+  }
+})
+
+it('says in each message where the rule is written', async () => {
+  const [linted] = await eslint.lintText(
+    `${WITH_PROPS}const x = a ? (b ? 1 : 2) : undefined\nconst y = a ? 1 : null\nconst z = (a ?? b) ? 1 : 2\nexport const A = () => <i title={a ? 'b' : 'c'} />\n`,
+    { filePath: VIEW },
+  )
+  const messages = (linted?.messages ?? [])
+    .filter(({ ruleId }) => ruleId === TERNARY)
+    .map(({ message }) => message)
+
+  expect(messages.length).toBeGreaterThanOrEqual(4)
+  for (const message of messages)
+    expect(message).toContain('docs/agents/web.md, «Los ternarios»')
+})
+
+// The rule of the `&&` needs the types: it is checked with the web's own
+// configuration, in a file that exists only while the test runs.
+it('rejects an && that paints with a left side that is not a boolean, and lets a boolean through', async () => {
+  const folder = join(import.meta.dirname, 'src/features/lint-probe')
+  const file = join(folder, 'views/Probe.tsx')
+  const typed = new ESLint({ cwd: import.meta.dirname })
+  const header =
+    'export function Probe({ items, name, flag }: { items: string[]; name: string; flag: boolean | undefined }) {\n  const hasItems = items.length > 0\n'
+  const paint = async (expression: string): Promise<string[]> => {
+    writeFileSync(file, `${header}  return <p>{${expression}}</p>\n}\n`)
+    const [linted] = await typed.lintFiles([file])
+    return (linted?.messages ?? [])
+      .map(({ ruleId }) => ruleId ?? 'parsing')
+      .filter((rule) => rule === 'backline/jsx-and-needs-boolean')
+  }
+  mkdirSync(join(folder, 'views'), { recursive: true })
+  try {
+    const wrong = [
+      'items.length && <b />',
+      'name && <b />',
+      'items[0] && <b />',
+    ]
+    for (const expression of wrong)
+      expect(await paint(expression), expression).toEqual([
+        'backline/jsx-and-needs-boolean',
+      ])
+
+    const right = [
+      'hasItems && <b />',
+      'items.length > 0 && <b />',
+      '!name && <b />',
+    ]
+    for (const expression of right)
+      expect(await paint(expression), expression).toEqual([])
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+}, 60_000)

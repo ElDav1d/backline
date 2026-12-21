@@ -892,7 +892,8 @@ function isLogical(node: Syntax | undefined): boolean {
 // Whether a node is inside a JSX attribute, at any depth.
 function isInAttribute(node: Syntax): boolean {
   for (let up = node.parent; up; up = up.parent)
-    if (up.type === 'JSXAttribute') return true
+    if (up.type === 'JSXAttribute' || up.type === 'JSXSpreadAttribute')
+      return true
   return false
 }
 
@@ -973,8 +974,7 @@ const jsxAndNeedsBoolean: Rule.RuleModule = {
         )
           return
         if (logical.left === undefined) return
-        if (isBoolean(checker.getTypeAtLocation(map.get(logical.left))))
-          return
+        if (isBoolean(checker.getTypeAtLocation(map.get(logical.left)))) return
         context.report({
           node,
           message: `El lado izquierdo de un \`&&\` que pinta es un booleano: un número o un texto pintarían \`0\` o una cadena vacía. Se compara, como \`items.length > 0\`, o se le da nombre. ${TERNARIES}.`,

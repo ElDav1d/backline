@@ -234,3 +234,81 @@ it('lints with the package configuration in the check, even in a folder that bri
     rmSync(folder, { recursive: true, force: true })
   }
 }, 60_000)
+
+const TERNARY = 'backline/readable-ternaries'
+const COMPONENT = 'src/button/Button.tsx'
+const WITH_PROPS = 'const a = 1\nconst b = 2\nconst c = 3\n'
+
+async function ternariesBroken(code: string): Promise<number> {
+  const broken = await rulesBroken(COMPONENT, WITH_PROPS + code)
+  return broken.filter((rule) => rule === TERNARY).length
+}
+
+it('rejects a ternary inside another, with an undefined or null branch, mixed with ??, || or &&, or inside an attribute', async () => {
+  const wrong = [
+    'const x = a ? (b ? 1 : 2) : 3\n',
+    'const x = a ? 1 : undefined\n',
+    'const x = a ? null : 1\n',
+    'const x = (a ?? b) ? 1 : 2\n',
+    'const x = a ? 1 : (b || c)\n',
+    'const x = a && b ? 1 : 2\n',
+    'const x = a && (b ? 1 : 2)\n',
+    'export const A = () => <input value={a ? b : c} />\n',
+  ]
+
+  for (const code of wrong) {
+    const count = await ternariesBroken(code)
+
+    expect(count, code).toBeGreaterThan(0)
+  }
+})
+
+it('says where the rule of the ternaries is written', async () => {
+  const [linted] = await eslint.lintText(
+    `${WITH_PROPS}const x = a ? 1 : undefined\n`,
+    { filePath: COMPONENT },
+  )
+  const messages = (linted?.messages ?? [])
+    .filter(({ ruleId }) => ruleId === TERNARY)
+    .map(({ message }) => message)
+
+  expect(messages).toHaveLength(1)
+  expect(messages[0]).toContain('docs/agents/web.md, «Los ternarios»')
+})
+
+it('leaves a simple ternary alone, between two short things', async () => {
+  const count = await ternariesBroken(
+    "export const x = a === b ? 'yes' : 'no'\nexport const A = () => <p>{a ? b : c}</p>\n",
+  )
+
+  expect(count).toBe(0)
+})
+
+// The rule of the `&&` needs the types: it is checked with the package's own
+// configuration, in a file that exists only while the test runs.
+it('rejects an && that paints with a left side that is not a boolean, and lets a boolean through', async () => {
+  const folder = join(import.meta.dirname, 'lint-probe')
+  const file = join(folder, 'Probe.tsx')
+  const typed = new ESLint({ cwd: join(import.meta.dirname, '..') })
+  const header =
+    'export function Probe({ list, name }: { list: string[]; name: string }) {\n  const hasList = list.length > 0\n'
+  const paint = async (expression: string): Promise<string[]> => {
+    writeFileSync(file, `${header}  return <p>{${expression}}</p>\n}\n`)
+    const [linted] = await typed.lintFiles([file])
+    return (linted?.messages ?? [])
+      .map(({ ruleId }) => ruleId ?? 'parsing')
+      .filter((rule) => rule === 'backline/jsx-and-needs-boolean')
+  }
+  mkdirSync(folder, { recursive: true })
+  try {
+    for (const expression of ['list.length && <b />', 'name && <b />'])
+      expect(await paint(expression), expression).toEqual([
+        'backline/jsx-and-needs-boolean',
+      ])
+
+    for (const expression of ['hasList && <b />', 'list.length > 0 && <b />'])
+      expect(await paint(expression), expression).toEqual([])
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+}, 60_000)
