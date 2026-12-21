@@ -30,7 +30,9 @@ class SmtpMailer:
                 smtp.starttls()
                 smtp.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])
                 smtp.send_message(message)
-        except TimeoutError as error:
+        except (OSError, smtplib.SMTPException) as error:
+            # Any failure of the provider, not only its silence: a different
+            # error would undo the marks of the emails already sent.
             raise EmailNotSent from error
 
 
