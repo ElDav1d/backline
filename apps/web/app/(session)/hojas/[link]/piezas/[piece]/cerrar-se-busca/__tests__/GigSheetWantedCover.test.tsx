@@ -54,6 +54,17 @@ function withClosePending() {
   )
 }
 
+// Notes in `regenerated` the wanted whose public page the web is asked to
+// generate again.
+function withThePublicPageRegeneratedIn(regenerated: string[]) {
+  server.use(
+    http.post('/se-busca/:wanted/regenerar', ({ params }) => {
+      regenerated.push(String(params.wanted))
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+}
+
 function withTheSheetFailing() {
   server.use(
     http.get(
@@ -176,4 +187,16 @@ it('says it could not open the sheet when it does not arrive, and offers nothing
     expect(notice).toHaveTextContent(/no se ha podido cargar la hoja/i)
   })
   expect(closeButton).not.toBeInTheDocument()
+})
+
+it('has the public page of the wanted generated again once it is closed', async () => {
+  const regenerated: string[] = []
+  withThePublicPageRegeneratedIn(regenerated)
+  render(<Page />)
+
+  await clickClose()
+
+  await waitFor(() => {
+    expect(regenerated).toEqual(['7'])
+  })
 })

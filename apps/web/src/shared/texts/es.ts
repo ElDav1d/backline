@@ -283,4 +283,29 @@ export const texts = {
         'No se ha podido cerrar el «se busca». Sigue abierto: vuelve a intentarlo.',
     },
   },
+  wantedPublic: {
+    // Written in capitals by the style, so that a screen reader does not spell
+    // it.
+    wanted: 'Se busca',
+    // «Sábado 19 de diciembre, en La sala.»
+    dayAndVenue: (day: string, venue: string) => `${day}, en ${venue}.`,
+    specs: 'Especificaciones',
+    deadline: 'Se puede responder hasta',
+    // «El sábado 12 de diciembre»
+    deadlineDay: (day: string) => `El ${day}`,
+    whatToDo:
+      'Si tienes una y puedes llevarla a la sala, di cuál es y cuánto pides. No hace falta darse de alta.',
+    reply: 'Responder',
+    closedDeal: 'Ya hay trato. Este «se busca» está cerrado.',
+    closedExpired: 'Se acabó el plazo para responder.',
+    closedWithdrawn: 'Ya no se busca esta pieza.',
+    // The title of the page, and what the card says to whoever cannot see it:
+    // «Se busca Pantalla de bajo».
+    title: (piece: string) => `Se busca ${piece}`,
+    // «Se busca Pantalla de bajo, en Vitoria-Gasteiz, el sábado 19 de diciembre»
+    cardAlt: (piece: string, city: string | null, day: string) =>
+      city === null
+        ? `Se busca ${piece}, el ${day}`
+        : `Se busca ${piece}, en ${city}, el ${day}`,
+  },
 }

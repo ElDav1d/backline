@@ -5,6 +5,7 @@ import type { GigSheetForm } from '../model/gig-sheet-form'
 import type { Choice } from '../model/choices'
 import type { Identity } from '../model/identity'
 import type { Who } from '../model/piece-form'
+import { regenerateWantedPage } from '@/features/wanted-public'
 
 type GigSheetResponse = components['schemas']['GigSheetResponse']
 type ErrorBody = components['schemas']['ErrorResponse']
@@ -140,7 +141,11 @@ async function provide(
       band: who.kind === 'band' ? who.band : null,
     } satisfies components['schemas']['ProviderChoice'],
   )
-  return sent === null ? null : sent.sheet
+  if (sent === null) return null
+  // Saying who provides a piece closes the wanted that asks for it.
+  const wanted = sent.sheet.pieces.find((one) => one.id === piece)?.wanted
+  if (wanted) regenerateWantedPage(wanted.id)
+  return sent.sheet
 }
 
 // The number of the piece the API says it added, at the end of its address.
@@ -278,6 +283,9 @@ export function usePublishWanted(link: string, piece: number) {
           },
         )
         if (!response.ok) return { kind: 'failed' }
+        const published =
+          (await response.json()) as components['schemas']['WantedResponse']
+        regenerateWantedPage(published.id)
       } catch {
         return { kind: 'failed' }
       }
