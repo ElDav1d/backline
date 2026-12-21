@@ -612,7 +612,7 @@ Los mutantes, repartidos por el trabajo que hacen:
 |---|---|---|
 | Los del módulo de permisos | En la PR, solo si toca ese módulo o sus pruebas | La PR no se fusiona |
 | Los del resto del dominio del servidor | De noche, sobre `main`, fuera del despliegue | Se abre un ticket. No se deshace nada |
-| Los de `model/` en la web | Igual, de noche. Entra si cabe después del hito del martes 22; si no, queda como deuda | Se abre un ticket |
+| Los de `model/` en la web | Entran, por la pregunta 213, con el #315, que mide primero cuánto tardan. Si en la CI tardan menos de un minuto, en cada PR que toca un `model/` de la web o sus pruebas; si no, de noche | En la PR, no se fusiona. De noche, se abre un ticket |
 
 Cómo queda el orden:
 
@@ -1515,7 +1515,6 @@ Con ellos se decide si un tipo de ticket baja de modelo, y si una guía falta o 
 
 | No entra | Qué se pierde | Cuándo se revisa |
 |---|---|---|
-| Mutantes en el modelo de la web | Saber si sus pruebas detectan un cambio | Entra si cabe después del martes 22 |
 | Comprobar con un programa que la prueba se escribió antes que el código | Hoy se pide en `AGENTS.md` y se mira por muestreo en el registro | Si el muestreo enseña que no se cumple |
 | Comparar capturas de Storybook entre versiones | Un cambio visual sin querer solo lo ve David | Cuando haya más de un recorrido terminado |
 | Pruebas de extremo a extremo antes de fusionar | Un recorrido roto se ve después de desplegar | Antes de que lo use otra persona |
