@@ -33,12 +33,15 @@ export function writingDown(
 for (const { specifier } of entriesOf(join(WEB, '..', '..', 'packages', 'ui')))
   vi.doMock(specifier, async () => {
     const actual = await vi.importActual<Record<string, unknown>>(specifier)
+    const exportedAs = (name: string, exported: unknown) => {
+      if (typeof exported === 'function' && /^[A-Z]/.test(name))
+        return writingDown(exported as Component, renders)
+      return exported
+    }
     return Object.fromEntries(
       Object.entries(actual).map(([name, exported]) => [
         name,
-        typeof exported === 'function' && /^[A-Z]/.test(name)
-          ? writingDown(exported as Component, renders)
-          : exported,
+        exportedAs(name, exported),
       ]),
     )
   })
