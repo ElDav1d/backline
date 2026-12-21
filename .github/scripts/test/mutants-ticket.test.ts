@@ -5,6 +5,7 @@ import { workingCopy, write } from '../../../.claude/hooks/test/helpers.ts'
 import { github, runScript, type Call, type Ticket } from './helpers.ts'
 
 const TITLE = 'Mutantes vivos nuevos en el dominio del servidor'
+const WEB_TITLE = 'Mutantes vivos nuevos en el modelo de la web'
 const EXPIRED =
   'Sobrevive:\n\n`app.domain.deal.deal_state`\n\n```diff\n- now >= deadline\n+ now > deadline\n```'
 const MARKED =
@@ -15,6 +16,7 @@ const MARKED =
 function night(
   found: string[] | null,
   tickets: Record<string, Ticket> = {},
+  extra: string[] = [],
 ): Call[] {
   const root = workingCopy()
   const gitHub = github(root, tickets)
@@ -22,7 +24,7 @@ function night(
   const result = runScript(
     'mutants-ticket.ts',
     root,
-    [join(root, 'report.json')],
+    [join(root, 'report.json'), ...extra],
     gitHub.env,
   )
   assert.equal(result.status, 0, result.stdout)
@@ -50,7 +52,9 @@ describe('after the mutants of the night', () => {
   })
 
   it('adds to the open ticket only the mutants it does not list yet', () => {
-    const calls = night([EXPIRED, MARKED], { 9: { title: TITLE, body: EXPIRED } })
+    const calls = night([EXPIRED, MARKED], {
+      9: { title: TITLE, body: EXPIRED },
+    })
 
     assert.deepEqual(calls, [
       ['issue', 'edit', '9', '--body', `${EXPIRED}\n\n---\n\n${MARKED}`],
@@ -69,5 +73,33 @@ describe('after the mutants of the night', () => {
 
   it('does nothing without a report, when the run failed before judging', () => {
     assert.deepEqual(night(null), [])
+  })
+
+  it('opens its own ticket for the mutants of the web, and does not add them to the one of the server', () => {
+    const [create = [], ...others] = night(
+      [EXPIRED],
+      { 3: { title: TITLE, body: '' } },
+      ['web'],
+    )
+
+    assert.deepEqual(create.slice(0, 4), [
+      'issue',
+      'create',
+      '--title',
+      WEB_TITLE,
+    ])
+    assert.deepEqual(others, [])
+  })
+
+  it('adds to the open ticket of the web only the mutants it does not list yet', () => {
+    const calls = night(
+      [EXPIRED, MARKED],
+      { 9: { title: WEB_TITLE, body: EXPIRED } },
+      ['web'],
+    )
+
+    assert.deepEqual(calls, [
+      ['issue', 'edit', '9', '--body', `${EXPIRED}\n\n---\n\n${MARKED}`],
+    ])
   })
 })

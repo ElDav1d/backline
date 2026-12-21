@@ -77,6 +77,9 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: 'apps/api/tools/vocabulary.py', what: 'el lint', guard: true },
   { path: 'apps/api/tools/lint_comments.py', what: 'el lint', guard: true },
   { path: 'apps/api/tools/mutants.py', what: 'los mutantes', guard: true },
+  { path: 'apps/web/mutants.ts', what: 'los mutantes', guard: true },
+  { path: 'apps/web/mutants-report.ts', what: 'los mutantes', guard: true },
+  { path: 'apps/web/stryker.config.json', what: 'los mutantes', guard: true },
   // The lint of the web and the API reads the forbidden synonyms from the
   // glossary, and the root package.json runs the API's guards in check:api.
   { path: 'GLOSSARY.md', what: 'el glosario, que leen las guardas', guard: true },

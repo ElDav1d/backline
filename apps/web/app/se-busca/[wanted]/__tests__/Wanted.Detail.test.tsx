@@ -1,4 +1,5 @@
-import './setupTests'
+import { server } from './setupTests'
+import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { render, screen } from '@/testing/render'
 import Page from '../page'
@@ -145,4 +146,41 @@ it('sends nothing of the wanted to the browser when what was saved is past its d
   expect(sent).not.toMatch(
     /pantalla de bajo|la sala|vitoria|4×10|2026-12-19|diciembre/i,
   )
+})
+
+// The API gives a deadline that is already the next day at the venue.
+function withTheDeadlineAtHalfPastEleven() {
+  server.use(
+    http.get('http://api.test/wanted/:wanted', () =>
+      HttpResponse.json({
+        id: 7,
+        piece: 'Combo',
+        gig_date: '2026-12-19',
+        deadline: '2026-12-12T23:30:00Z',
+        actions: ['read_wanted', 'reply'],
+      }),
+    ),
+  )
+}
+
+it('fails when the API closes a wanted for a reason nobody knows', async () => {
+  withTheWantedClosed('wanted_unknown')
+
+  await expect(openThePage(today)).rejects.toThrow('GET /wanted/7: 403')
+})
+
+it('says the day of the deadline at the venue, whatever the clock of the device says', async () => {
+  withTheDeadlineAtHalfPastEleven()
+  const before = process.env.TZ
+  process.env.TZ = 'America/New_York'
+  try {
+    render(await openThePage(today))
+  } finally {
+    process.env.TZ = before
+  }
+
+  const deadline = screen.getByRole('definition', {
+    name: /se puede responder hasta/i,
+  })
+  expect(deadline).toHaveTextContent('El domingo 13 de diciembre')
 })

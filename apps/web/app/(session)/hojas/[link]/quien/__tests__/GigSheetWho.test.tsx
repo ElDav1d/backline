@@ -84,3 +84,44 @@ it('remembers who they said they were the next time it opens', async () => {
   expect(band).toHaveDisplayValue('Band A')
   expect(role).toHaveValue('batería')
 })
+
+it('does not go on when only the name is missing', async () => {
+  withTheLink()
+  render(<Page />)
+  await chooseBand(/band a/i)
+  await typeIn(/tu papel en la banda/i, 'batería')
+
+  await clickSeeTheSheet()
+
+  const name = await screen.findByRole('textbox', { name: /tu nombre/i })
+  expect(name).toHaveAccessibleDescription('Escribe tu nombre.')
+  expect(navigation.push).not.toHaveBeenCalled()
+})
+
+it('does not go on when only the band is missing', async () => {
+  withTheLink()
+  render(<Page />)
+  await typeIn(/tu nombre/i, 'Ana')
+  await typeIn(/tu papel en la banda/i, 'batería')
+
+  await clickSeeTheSheet()
+
+  const band = await screen.findByRole('combobox', { name: /tu banda/i })
+  expect(band).toHaveAccessibleDescription('Elige tu banda.')
+  expect(navigation.push).not.toHaveBeenCalled()
+})
+
+it('does not go on when only the role is missing', async () => {
+  withTheLink()
+  render(<Page />)
+  await typeIn(/tu nombre/i, 'Ana')
+  await chooseBand(/band a/i)
+
+  await clickSeeTheSheet()
+
+  const role = await screen.findByRole('textbox', {
+    name: /tu papel en la banda/i,
+  })
+  expect(role).toHaveAccessibleDescription('Escribe qué haces en la banda.')
+  expect(navigation.push).not.toHaveBeenCalled()
+})

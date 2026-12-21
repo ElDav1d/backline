@@ -1,6 +1,6 @@
 import { navigation, server } from './setupTests'
 import { http, HttpResponse } from 'msw'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
 import { cleanup, render, screen, waitFor, within } from '@/testing/render'
@@ -220,4 +220,70 @@ it('says it could not save and keeps what was marked', async () => {
   expect(notice.parentElement).toHaveFocus()
   expect(radioOf(group, 'Nos vale')).toBeChecked()
   expect(navigation.push).not.toHaveBeenCalled()
+})
+
+it('asks about a piece of the venue even when it has a band number', async () => {
+  asAnaOfBandA()
+  withASheetThatKeepsWhatIsSaid([{ ...stageMonitorsMock, band: 1 }])
+  render(<Page />)
+
+  const monitors = await screen.findByRole('group', { name: 'Stage monitors' })
+
+  expect(monitors).toBeVisible()
+})
+
+it('says the day, not "hoy", of what was said on the 21st of another month', async () => {
+  asAnaOfBandA()
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 21, 12, 0))
+  withASheetThatKeepsWhatIsSaid([
+    {
+      ...bassCabinetMock,
+      decisions: [
+        {
+          band: 1,
+          decision: 'brings_own',
+          declared_by: 'Luis',
+          declared_role: 'bajo',
+          declared_at: new Date(2026, 10, 21, 10, 0).toISOString(),
+        },
+      ],
+    },
+  ])
+  render(<Page />)
+
+  const said = await screen.findByText(
+    'Lo dijo Luis, bajo, el 21 de noviembre.',
+  )
+
+  expect(said).toBeInTheDocument()
+  vi.useRealTimers()
+})
+
+it('says the day, not "hoy", of what was said on the 21st of December a year before', async () => {
+  asAnaOfBandA()
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 21, 12, 0))
+  withASheetThatKeepsWhatIsSaid([
+    {
+      ...bassCabinetMock,
+      decisions: [
+        {
+          band: 1,
+          decision: 'brings_own',
+          declared_by: 'Luis',
+          declared_role: 'bajo',
+          declared_at: new Date(2025, 11, 21, 10, 0).toISOString(),
+        },
+      ],
+    },
+  ])
+  render(<Page />)
+
+  const said = await screen.findByText(
+    'Lo dijo Luis, bajo, el 21 de diciembre.',
+  )
+
+  expect(said).toBeInTheDocument()
+  vi.useRealTimers()
 })
