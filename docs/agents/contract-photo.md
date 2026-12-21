@@ -50,6 +50,7 @@ Decidido por David el 19 de diciembre de 2026, a partir de las métricas de la s
 **Durante**
 
 - **Se dibuja copiando una pantalla ya aprobada siempre que la haya.** Lo nuevo se construye en piezas pequeñas, no un formulario entero de una vez: esas llamadas agotaban el tiempo.
+- **Copiar un tablero de una página a otra no se puede por código.** Penpot responde «Cannot modify a page that is not currently active» al clonarlo, y lo mismo al moverlo. Dentro de una misma página sí se clona. Para copiar de una página aprobada a la nueva, la sesión deja seleccionados los originales en su página, David pulsa Cmd+C, abre la página nueva y pulsa Cmd+V en una zona vacía, y después un Haiku coloca lo pegado en su lámina. Una ronda por página de origen. Medido en el #274, donde hicieron falta tres pegados.
 - **La sesión principal no toca la herramienta de diseño,** salvo para encuadrar la captura de revisión. Dibuja un subagente Haiku, con el código exacto y, en cada paso, cómo saber si ya se aplicó. Las fichas y las decisiones las escribe un subagente Sonnet.
 - **Nada ajeno al diseño dentro de la sesión.** Un conflicto de una PR, renumerar preguntas o un hook que falla van a otra sesión o a un subagente.
 - **Si la conversación pasa de unos 150 k, se hace un traspaso y se sigue en una sesión nueva.** Se ve con `/context`.
@@ -62,8 +63,11 @@ Decidido por David el 19 de diciembre de 2026, a partir de las métricas de la s
 **Dos de estas reglas eran nuevas y se probaron en el #273.** El resultado, medido el 19 de diciembre de 2026, está en su ticket.
 
 - **Las capturas por script se quedaron hasta la pregunta 208,** que las sacó de las sesiones de diseño. Bajaron de 0,25 M a menos de 0,1 M por captura: las 12 del #273 salieron con una llamada a la herramienta de diseño y otra al navegador. El script sigue sirviendo para las capturas que se sacan al implementar.
-- **El umbral de 150 k sigue en prueba:** la sesión del #273 no llegó a él, con unos 120 k por respuesta. La prueba termina con las tres sesiones de dibujo siguientes, la del #271, la del #272 y la del #274. Si ninguna llega a los 150 k, la regla se quita. Si alguna llega, se mide lo que se lee en cada respuesta antes y después del traspaso, y se comprueba que no se pierde ninguna decisión.
-- **Las métricas van al ticket de cada sesión.** Al cerrar la tercera sesión, una tabla junta las cuatro, y David decide.
+- **El umbral de 150 k se mantiene, y la prueba sigue abierta.** Decidido por David el 21 de diciembre de 2026, en la pregunta 224 del plan, con la tabla de las cuatro sesiones en el #274. La sesión principal leyó de media 120 k por respuesta en el #273, 127 k en el #271, 163 k en el #272 y 211 k en el #274, con máximos de 245 k y 340 k. Las dos últimas pasaron de 150 k y ninguna hizo traspaso, así que no hay medida de antes y después.
+- **De momento, todas las sesiones de diseño prueban el umbral.** Decidido por David el 21 de diciembre de 2026. En cada una, al llegar a 150 k se hace el traspaso, se mide lo que se lee en cada respuesta antes y después, y se comprueba que no se pierde ninguna decisión. La sesión mira `/context` al terminar cada lámina: el #274 cruzó los 150 k en la respuesta 29 y nadie lo vio hasta medir al final. Las cifras van al ticket de la sesión, como siempre.
+- **Cuándo termina la prueba queda abierto.** Fecha tope: la primera sesión que haga el traspaso y lo mida. Con esa medición David decide si se queda en 150 k, se sube o se quita.
+- **El número queda abierto** hasta esa medición. Si 150 k deja muy poco margen sobre el suelo de unos 80 a 110 k que ya lleva cada sesión, se sube. Lo decide David con los datos del traspaso.
+- **Las métricas van al ticket de cada sesión.**
 
 ## Las capturas
 

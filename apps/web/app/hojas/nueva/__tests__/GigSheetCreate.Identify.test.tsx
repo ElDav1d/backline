@@ -164,3 +164,65 @@ it('does not send what was written when the person opens the screen without comi
   expect(againVenueField).toHaveValue('')
   expect(sent).toEqual([])
 })
+
+// What was written before identifying, kept as a draft, and a create that
+// still fails when the person comes back: the posts it receives are written
+// down in `sent`.
+function withTheCreateFailingAndWrittenDown(sent: unknown[]) {
+  server.use(
+    http.post(`${API_BASE}/gig-sheets`, async ({ request }) => {
+      sent.push(await request.json())
+      return new HttpResponse(null, { status: 503 })
+    }),
+  )
+}
+
+it('sends nothing the second time when the draft that came back had no first band', async () => {
+  localStorage.setItem(
+    'gig-sheet-draft',
+    JSON.stringify({
+      gigDate: '2026-12-19',
+      venue: 'Venue A',
+      city: 'City A',
+      bands: [],
+    }),
+  )
+  const sent: unknown[] = []
+  withTheCreateFailingAndWrittenDown(sent)
+  comingBackIdentified()
+  render(<Page />)
+  await screen.findByRole('alert')
+
+  await clickCreate()
+
+  const dayField = await screen.findByLabelText(/día del concierto/i)
+  await waitFor(() => {
+    expect(dayField).toBeValid()
+  })
+  expect(sent).toHaveLength(1)
+})
+
+it('sends nothing the second time when the draft that came back had a day of only blanks', async () => {
+  localStorage.setItem(
+    'gig-sheet-draft',
+    JSON.stringify({
+      gigDate: '  ',
+      venue: 'Venue A',
+      city: 'City A',
+      bands: ['Band A'],
+    }),
+  )
+  const sent: unknown[] = []
+  withTheCreateFailingAndWrittenDown(sent)
+  comingBackIdentified()
+  render(<Page />)
+  await screen.findByRole('alert')
+
+  await clickCreate()
+
+  const dayField = await screen.findByLabelText(/día del concierto/i)
+  await waitFor(() => {
+    expect(dayField).toBeInvalid()
+  })
+  expect(sent).toHaveLength(1)
+})

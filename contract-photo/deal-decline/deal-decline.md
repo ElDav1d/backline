@@ -1,4 +1,4 @@
-# ¿No puedes llevar la pantalla?
+# ¿No puedes llevar tu pantalla de bajo?
 
 Identificador: `deal-decline`. Es una pantalla, no un componente UI.
 
@@ -63,14 +63,14 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 | Qué | Texto |
 |---|---|
-| Título | «¿No puedes llevar la pantalla?» |
+| Título | «¿No puedes llevar tu pantalla de bajo?» |
 | Vuelta | «Te han elegido» |
 | Consecuencia | «Le avisaremos a Ana, que organiza, para que elija otra respuesta. Este trato dejará de valer para ti.» |
 | Aviso final | «No se puede deshacer.» |
 | Acción | «No puedo llevarla»; mientras espera, «Avisando…» |
 | Aviso `failed` | «No se ha podido avisar a Ana. Vuelve a intentarlo.» |
 
-- **El título nombra la pieza de muestra, «la pantalla».** Cómo se escribe con otra pieza no está dibujado: se decide en el #274.
+- **El título nombra la pieza con «tu», sin artículo.** Ningún texto fijo pone artículo, «otra» ni un adjetivo concordado delante del nombre de la pieza: se usa «tu», «su» o «tu «se busca» de…». Los pronombres de «la pieza» y el plan B, «tocar con la pantalla que hay en la sala», se quedan como están. Decidido en la pregunta 219 del plan.
 - **Los nombres de personas, bandas y salas, el correo, el teléfono, la dirección y las fechas de las capturas son de muestra.**
 
 ## Requisitos propios
@@ -99,5 +99,6 @@ Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-800
 | `confirm` | Escritorio, 1280 px | `bc8d00ff-0fd3-8012-8009-1c893fea1df9` | ![](captures/confirm-desktop.light.png) | ![](captures/confirm-desktop.dark.png) |
 
 - **Cada nodo está hecho con copias de los componentes del fichero.** El botón de peligro es el `Button` con su caja y su rótulo en `color.danger-fill` y `color.on-danger`. Lo que mide cada parte sale de la ficha de su componente.
+- **Los textos del título cambiaron en los cinco tableros,** `confirm`, `waiting`, `failed` y `confirm` en tablet y escritorio, pero no sus identificadores.
 - **Los tres anchos están dibujados en un solo estado,** `confirm`. `waiting` y `failed` se construyen igual en los tres.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.

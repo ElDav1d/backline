@@ -209,3 +209,12 @@ it('puts who provides it on the piece that was added, not on one added meanwhile
     { piece: '3', provider: { provided_by: 'band', band: 2 } },
   ])
 })
+
+it('starts with nobody chosen to provide it', async () => {
+  onNewPiece()
+  render(<Page />)
+
+  const who = await screen.findByRole('combobox', { name: /quién la pone/i })
+
+  expect(who).toHaveValue('')
+})

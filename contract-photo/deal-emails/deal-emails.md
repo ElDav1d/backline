@@ -46,7 +46,7 @@ Decidido por David el 19 de diciembre, en la pregunta 199: **los correos entran 
 
 El asunto y el cuerpo, palabra por palabra. Las líneas con saltos son líneas del correo.
 
-**El artículo sigue a la pieza de muestra.** «La pantalla» y «otra» concuerdan con «pantalla de bajo»: cómo se escriben con otra pieza, «Bombo» o «Ampli», se decide en el #274.
+**Ningún texto fijo pone artículo, «otra» ni un adjetivo concordado delante del nombre de la pieza:** se usa «tu», «su» o «tu «se busca» de…». Los pronombres de «la pieza» y el plan B, «tocar con la pantalla que hay en la sala», se quedan como están. Decidido en la pregunta 219 del plan.
 
 ### 1 · Respuesta nueva
 
@@ -57,7 +57,7 @@ De: bookliner
 Para: el correo de quien organiza
 Asunto: bookliner - Respuesta nueva · pantalla de bajo, La sala, sábado 19
 
-Alguien tiene la pantalla de bajo que buscas para el sábado 19 de diciembre en La sala, Vitoria-Gasteiz. Pide 40 €, y le conoce alguien del cartel.
+Alguien ha respondido a tu «se busca» de pantalla de bajo para el sábado 19 de diciembre en La sala, Vitoria-Gasteiz. Pide 40 €, y le conoce alguien del cartel.
 
 Mírala, y elígela si te vale:
 [enlace a la respuesta]
@@ -93,7 +93,7 @@ De: bookliner
 Para: el correo de quien organiza
 Asunto: bookliner - No puede llevarla · pantalla de bajo, La sala, sábado 19
 
-Quien respondió con la pantalla de bajo 4×10 no puede llevarla al concierto del sábado 19 de diciembre en La sala.
+La persona que elegiste para tu «se busca» de pantalla de bajo no puede llevar su pieza al concierto del sábado 19 de diciembre en La sala.
 
 Puedes elegir otra respuesta hasta el martes 15 de diciembre:
 [enlace a tu «se busca»]
@@ -312,6 +312,8 @@ Doce tarjetas, todas del tablero `correo`, en la lámina «6 · Los correos del 
 | 8 | Trato cancelado, a quien alquila | `bc8d00ff-0fd3-8012-8009-1c9909b06bc6` |
 | 9 | Trato con otra persona | `bc8d00ff-0fd3-8012-8009-1c975d9bd880` |
 | 10 | Ya no se busca | `bc8d00ff-0fd3-8012-8009-1c97af8cf2bc` |
+
+Los textos de los cuerpos de los correos 1 y 3 cambiaron por la pregunta 219, pero no sus identificadores ni sus asuntos.
 
 La tarjeta del correo 6 tras un cambio es de otra página, «Sesión 8 · #271 · cambiar los horarios antes de reconfirmar», `15972f73-5460-8090-8009-201145709d76`, lámina «1 · Cambiar los horarios antes de reconfirmar». Es una copia de la del 6, con los textos cambiados.
 
