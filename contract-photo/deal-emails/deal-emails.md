@@ -1,10 +1,10 @@
 # Los correos del trato
 
-Identificador: `deal-emails`. No es un componente ni una pantalla: son diez correos de texto, con doce textos porque «Trato cerrado» y «Trato cancelado» llevan uno para cada parte.
+Identificador: `deal-emails`. No es un componente ni una pantalla: son once correos de texto, con trece textos porque «Trato cerrado» y «Trato cancelado» llevan uno para cada parte.
 
 ## Para qué sirve
 
-Dicen a cada parte lo que ha pasado en el trato cuando no está mirando el producto, y le dan la vía para seguir: un enlace. Los de «Trato cerrado» son además la copia de lo acordado fuera del producto. Entran como aviso porque salen de un hecho que alguien acaba de hacer (`docs/discovery/05-plan.md`, «Identidad y avisos», «Qué avisos entran»; preguntas 37 y 38). Los diez son de las preguntas 37, 38, 152 y 181.
+Dicen a cada parte lo que ha pasado en el trato cuando no está mirando el producto, y le dan la vía para seguir: un enlace. Los de «Trato cerrado» son además la copia de lo acordado fuera del producto. Entran como aviso porque salen de un hecho que alguien acaba de hacer (`docs/discovery/05-plan.md`, «Identidad y avisos», «Qué avisos entran»; preguntas 37 y 38). Los diez primeros son de las preguntas 37, 38, 152 y 181. El 11 sale de una fecha y no de un hecho: lo decidió David el 21 de diciembre de 2026, en el #311.
 
 ## No hay capturas
 
@@ -18,12 +18,12 @@ Decidido por David el 19 de diciembre, en la pregunta 199: **los correos entran 
 - **De:** `bookliner`, el nombre provisional del producto. **Para:** el correo de la parte a la que va.
 - **El asunto** dice el trato y su etapa. Decidido en la pregunta 187: `bookliner - `, el nombre de la otra parte, dos puntos, la etapa y, tras « · », la pieza, la sala y el día. La etapa va delante para que se lea en el móvil, donde el asunto se corta.
   - **A quien alquila y a quien respondió,** el nombre es el de la persona de contacto de la hoja.
-  - **A quien organiza,** el de quien alquila, desde que acepta. Antes no se sabe y el asunto va sin nombre: `bookliner - Respuesta nueva · …`. Son «Respuesta nueva» y «No puede llevarla».
+  - **A quien organiza,** el de quien alquila, desde que acepta. Antes no se sabe y el asunto va sin nombre: `bookliner - Respuesta nueva · …`. Son «Respuesta nueva», «No puede llevarla» y «Sin trato, entra el plan B».
 - **Lo que lee quien alquila no nombra el plan B.** Dice la fecha límite y que, si no reconfirma, el trato se cancela. Decidido en la pregunta 188. Quien organiza sí lo lee.
 - **Los nombres, la sala, la pieza, las fechas, los precios y los teléfonos son de muestra.** Los textos de abajo son el contrato en la forma y en las palabras; los datos se sustituyen por los del trato.
 - **El texto de cada correo está en el nodo, en este orden:** las tres líneas de cabecera, `De`, `Para` y `Asunto`, y debajo el cuerpo, un párrafo por bloque. En el nodo, el asunto va en `strong` y lo demás en `body`.
 
-## Los diez correos
+## Los once correos
 
 | Nº | Correo | Para quién | Cuándo se envía | Nodo |
 |---|---|---|---|---|
@@ -37,10 +37,11 @@ Decidido por David el 19 de diciembre, en la pregunta 199: **los correos entran 
 | 8 | Trato cancelado | La otra parte, un texto para cada una | Una de las dos cancela el trato ya cerrado (pregunta 38) | Quien organiza, porque cancela quien alquila: `bc8d00ff-0fd3-8012-8009-1c96645c6193`. Quien alquila, porque cancela quien organiza: `bc8d00ff-0fd3-8012-8009-1c9909b06bc6` |
 | 9 | Trato con otra persona | Quien respondió y no fue elegido | Se cierra el trato con otra respuesta (pregunta 152) | `bc8d00ff-0fd3-8012-8009-1c975d9bd880` |
 | 10 | Ya no se busca | Quien respondió | Quien organiza cierra el «se busca» sin elegir (pregunta 152) | `bc8d00ff-0fd3-8012-8009-1c97af8cf2bc` |
+| 11 | Sin trato, entra el plan B | Quien organiza | Vence la fecha límite de su «se busca» sin trato, haya respuestas o no. Una sola vez por «se busca». Lo envía una pasada diaria, aunque nadie abra la hoja (#311) | `a8eafb66-84d8-80e0-8009-21ab85d82562` |
 
 - **El que dice «horario» en el plan es el 7,** pero el correo no usa la palabra: su etapa es «Nueva hora, reconfírmala» y su cuerpo habla de «la hora de entrega».
 - **Los dos de «Trato cancelado» no son el mismo texto:** a quien organiza le dice que entra el plan B y que avise a las bandas del cartel; a quien alquila, que no tiene que hacer nada.
-- **No hay correo de fecha vencida ni de recordatorio:** los avisos que salen de una fecha siguen fuera (pregunta 37).
+- **El 11 es el único que sale de una fecha.** Lo decidió David el 21 de diciembre de 2026, en el #311. Sirve igual si nadie respondió que si respondieron y no hubo trato. Sigue sin haber correo de recordatorio (pregunta 37).
 
 ## Los textos
 
@@ -287,10 +288,27 @@ Gracias por responder al «se busca» de pantalla de bajo para el sábado 19 de 
 Quien organiza ha cerrado el «se busca» sin elegir ninguna respuesta: ya no necesita la pieza. No tienes que hacer nada.
 ```
 
+### 11 · Sin trato, entra el plan B
+
+A quien organiza. Nodo `a8eafb66-84d8-80e0-8009-21ab85d82562`.
+
+```
+De: bookliner
+Para: el correo de quien organiza
+Asunto: bookliner - Sin trato, entra el plan B · pantalla de bajo, La sala, sábado 19
+
+Tu «se busca» de pantalla de bajo para el sábado 19 de diciembre en La sala, Vitoria-Gasteiz, ha llegado a su fecha límite sin trato. Ya no admite respuestas.
+
+Entra el plan B: tocar con la pantalla que hay en la sala. La hoja y las listas de carga ya lo dicen; avisa a las bandas del cartel.
+
+La hoja del concierto:
+[enlace a la hoja]
+```
+
 ## Lo que no hace
 
 - No lleva imágenes, botones, tema ni saludo ni firma.
-- No hay correo de recordatorio ni de plazo vencido. Es una decisión abierta, con su fecha tope, en el #137.
+- No hay correo de recordatorio. Es una decisión abierta, con su fecha tope, en el #137.
 - No hay correo de resultado: no está dibujado.
 - No dice cómo se ven en un programa de correo concreto: no está dibujado.
 
@@ -320,3 +338,9 @@ La tarjeta del correo 6 tras un cambio es de otra página, «Sesión 8 · #271 �
 | Nº | Correo | Identificador del nodo |
 |---|---|---|
 | 6 | Toca reconfirmar, tras un cambio | `2bc230ce-e62d-805f-8009-20153a254219` |
+
+La tarjeta del correo 11 es de otra página, «Sesión 11 · #311 · el correo cuando vence un «se busca»», `a8eafb66-84d8-80e0-8009-21aa4afad8d6`. Es una copia de la del 10, con los textos cambiados y un párrafo más, el del enlace. Junto a ella está el «Léeme» de la página.
+
+| Nº | Correo | Identificador del nodo |
+|---|---|---|
+| 11 | Sin trato, entra el plan B | `a8eafb66-84d8-80e0-8009-21ab85d82562` |
