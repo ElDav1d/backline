@@ -8,7 +8,7 @@ Es lo que ve quien alquila al abrir el enlace del correo «Te han elegido». Le 
 
 Tiene tres niveles de lectura, por este orden: primero el trato en una frase; después las condiciones, a la vista y en texto normal, porque lo que compromete no se esconde antes de aceptar; y, al final, sus datos para el día, que solo verá quien organiza.
 
-- **Quien alquila escribe su nombre y su teléfono al aceptar.** Quien organiza no escribe nada: el trato usa el «A quién llamar» de la hoja. El teléfono es obligatorio, porque el día del concierto quien organiza lo necesita. Decidido en la pregunta 180 del plan.
+- **Quien alquila escribe su nombre y su teléfono al aceptar.** Quien organiza no escribe nada: el trato usa el «A quién llamar» de la hoja. El teléfono es obligatorio, porque el día del concierto quien organiza lo necesita, y el nombre también, para saber a quién llamar. Decidido en las preguntas 180 y 218 del plan.
 - **«No puedo llevarla» avisa a quien organiza** para que elija otra respuesta. Es la salida de quien alquila entre que lo eligen y acepta. Decidido en la pregunta 181 del plan.
 - **Un «no» va en texto suelto, sin aviso ni visto.** Vale para `withdrawn`, `expired` y `declined`. Decidido en la pregunta 182 del plan.
 
@@ -38,14 +38,17 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 |---|---|---|---|
 | `open` | Abierto | Se abre el enlace del correo y el trato sigue vigente | El trato, las condiciones, los dos campos vacíos, «No puedo llevarla» y, aparte, «Aceptar el trato» |
 | `missing-phone` | Falta el teléfono | Se pulsa «Aceptar el trato» sin teléfono | Ese campo, en `error`, con «Escribe tu teléfono: quien organiza lo necesita para el día.» El nombre, rellenado, se conserva |
+| `missing-name` | Falta el nombre | Se pulsa «Aceptar el trato» sin nombre | Ese campo, en `error`, con «Escribe tu nombre: así sabrá quien organiza a quién llamar.» El teléfono, rellenado, se conserva |
 | `withdrawn` | Ya no está disponible | Quien organiza retiró la elección o eligió otra, y a quien alquila le llegó un correo | Texto suelto, sin visto: es un no. El día, la sala y la pieza. Sin acción |
 | `expired` | Plazo vencido | Pasó la fecha límite del «se busca» sin aceptarlo | Texto suelto, sin visto. El día, la sala y la pieza. Sin acción |
 | `failed` | No se ha podido aceptar | Falla el aceptar | El aviso de error, arriba. Lo escrito se conserva y «Aceptar el trato» sigue ahí para reintentar |
 | `declined` | Ha dicho que no puede | Quien alquila ha confirmado «No puedo llevarla» | Texto suelto, sin visto: es un no. A quien organiza le llega un correo. Sin acción |
 
 - **Se comprueba al pulsar la acción, no antes.** Como en el resto de formularios de la foto: pregunta 137 del plan.
-- **El mensaje de error del campo lleva debajo el mismo hueco que encima,** `space.field.message`, como dice la pregunta 198. La captura de `missing-phone` lo muestra.
+- **El mensaje de error del campo lleva debajo el mismo hueco que encima,** `space.field.message`, como dice la pregunta 198. La captura de `missing-phone` lo muestra, y también `missing-name`.
 - **Con errores, el foco va al campo con error,** y lo escrito sigue en su sitio.
+- **El nombre es obligatorio, y su error se ve igual que el del teléfono.** Decidido en la pregunta 218 del plan.
+- **Si faltan los dos datos, cada campo lleva su error y el foco va al primero,** el del nombre. Decidido en la pregunta 218 del plan.
 - **«Aceptar el trato» cierra el trato.** Qué pantalla ve quien alquila al aceptar no está dibujado en esta lámina; la página del trato está en `contract-photo/deal/deal.md`.
 - **«No puedo llevarla» lleva a su pantalla de confirmar,** `contract-photo/deal-decline/deal-decline.md`. No avisa a nadie por sí mismo. `declined` es cómo queda esta pantalla cuando se vuelve de confirmar con éxito. Decidido en la pregunta 184 del plan: es un botón secundario, no un enlace.
 - **El fallo de «No puedo llevarla» no se dice aquí,** sino en su pantalla de confirmar. Excepción de la pregunta 185.
@@ -86,6 +89,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Para el día | «Para el día», «Tu nombre» («Cómo quieres que te llamen») y «Tu teléfono» («600 000 000»), y «Solo lo verá Ana, que organiza, para el día del concierto.» |
 | Lo que firma | «Al aceptar, el trato queda registrado a tu nombre, con tu correo juan@correo.es y la fecha de hoy.» |
 | Acciones | «Aceptar el trato» y «No puedo llevarla» |
+| Error del nombre | «Escribe tu nombre: así sabrá quien organiza a quién llamar.» |
 | Error del teléfono | «Escribe tu teléfono: quien organiza lo necesita para el día.» |
 | Ya no está disponible | «Este trato ya no está disponible: quien organiza ha elegido otra respuesta o ha retirado su elección. Gracias por echar un cable.» |
 | Plazo vencido | «Se acabó el plazo para aceptar este trato. Ya no hace falta que hagas nada.» |
@@ -98,13 +102,13 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 ## Requisitos propios
 
 - Solo lo hace quien alquila, con el enlace del correo «Te han elegido». El enlace deja de valer si quien organiza retira la elección o elige otra.
-- El teléfono es obligatorio (pregunta 180). Si el nombre lo es también no está dicho: el dibujo solo enseña el error del teléfono.
+- El teléfono (pregunta 180) y el nombre (pregunta 218) son obligatorios.
 - El nombre y el teléfono los ve solo quien organiza, y solo para el día del concierto.
 - Los correos que salen de aquí («Te han elegido» y el aviso de «No puedo llevarla») son texto, sin captura: pregunta 199 del plan.
 
 ## Lo que no hace
 
-- No dibuja el error del nombre ni dice si es obligatorio: se decide en el #274.
+- No dibuja el caso de que falten el nombre y el teléfono a la vez: cada campo lleva su error y el foco va al primero, pero no está dibujado.
 - No deja aceptar con el plazo vencido, ni cuando la elección ya no vale.
 - No lleva aviso con visto en los estados que dicen «no». Pregunta 182.
 - No dice qué ve quien alquila al aceptar: no está dibujado aquí.
@@ -120,6 +124,7 @@ Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-800
 |---|---|---|---|---|
 | `open` | Móvil, 390 px | `bc5b3f23-b53a-8049-8009-1c1d50511886` | ![](captures/open.light.png) | ![](captures/open.dark.png) |
 | `missing-phone` | Móvil, 390 px | `bc5b3f23-b53a-8049-8009-1c1dca8959cf` | ![](captures/missing-phone.light.png) | ![](captures/missing-phone.dark.png) |
+| `missing-name` | Móvil, 390 px | `a8eafb66-84d8-80e0-8009-218b29826122` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 | `withdrawn` | Móvil, 390 px | `bc5b3f23-b53a-8049-8009-1c1de5cb2547` | ![](captures/withdrawn.light.png) | ![](captures/withdrawn.dark.png) |
 | `expired` | Móvil, 390 px | `bc5b3f23-b53a-8049-8009-1c1df8b00d6a` | ![](captures/expired.light.png) | ![](captures/expired.dark.png) |
 | `failed` | Móvil, 390 px | `bc5b3f23-b53a-8049-8009-1c1e0dabba8d` | ![](captures/failed.light.png) | ![](captures/failed.dark.png) |
@@ -129,5 +134,6 @@ Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-800
 
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
 - **Los tres anchos están dibujados en un solo estado,** `open`.
+- **`missing-name` está en la página «Sesión · #274»,** `1842b3ae-03d7-807a-8009-216bf2a44e54`, en la lámina «2 · Aceptar el trato: falta el nombre», rotulada «PROPUESTA» hasta que la PR se fusione. Es de móvil, 390 px; no cambia la disposición y no se dibuja en tablet ni en escritorio. Es una copia de `missing-phone`: «Tu nombre» en `TextField` `error`, con el placeholder «Cómo quieres que te llamen» y el mensaje, y «Tu teléfono» en `TextField` `filled`, con «622 222 222» de muestra.
 - **Los tableros de confirmar «No puedo llevarla»** (`deal-accept / decline-confirm`, `decline-waiting` y `decline-failed`) son de `contract-photo/deal-decline/deal-decline.md`.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.
