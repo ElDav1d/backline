@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { ReplyFormView } from './ReplyFormView'
+import { ReplyView } from './ReplyView'
 
 const meta = {
-  component: ReplyFormView,
+  component: ReplyView,
   args: {
     wanted: {
       back: 'Se busca Pantalla de bajo',
@@ -29,7 +29,7 @@ const meta = {
     emailRef: { current: null },
   },
   parameters: { layout: 'fullscreen' },
-} satisfies Meta<typeof ReplyFormView>
+} satisfies Meta<typeof ReplyView>
 
 export default meta
 

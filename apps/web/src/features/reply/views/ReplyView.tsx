@@ -15,7 +15,7 @@ import type { ReplyWantedShown } from '../model/reply-wanted'
 import { Option, OptionGroup } from '../ui/Option'
 import styles from './reply.module.css'
 
-interface ReplyFormViewProps {
+interface ReplyViewProps {
   wanted: ReplyWantedShown
   form: ReplyForm
   // What is wrong, once the person tried to send.
@@ -39,7 +39,7 @@ interface ReplyFormViewProps {
 // The screen of contract-photo/reply/reply.md: whoever has the piece says
 // which it is, how it is, what they ask and where to tell them, without
 // identifying themselves.
-export function ReplyFormView({
+export function ReplyView({
   wanted,
   form,
   problems,
@@ -57,7 +57,7 @@ export function ReplyFormView({
   specsRef,
   priceRef,
   emailRef,
-}: ReplyFormViewProps) {
+}: ReplyViewProps) {
   const t = texts.reply
   return (
     <div className={styles.screen}>

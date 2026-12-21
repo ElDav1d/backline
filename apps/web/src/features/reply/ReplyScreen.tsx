@@ -12,7 +12,7 @@ import {
   type ReplyProblems,
 } from './model/reply-form'
 import { replyWantedShown, type RepliedWanted } from './model/reply-wanted'
-import { ReplyFormView } from './views/ReplyFormView'
+import { ReplyView } from './views/ReplyView'
 import { ReplySentView } from './views/ReplySentView'
 
 interface ReplyScreenProps {
@@ -87,7 +87,7 @@ export function ReplyScreen({ wanted }: ReplyScreenProps) {
       />
     )
   return (
-    <ReplyFormView
+    <ReplyView
       wanted={shown}
       form={form}
       problems={problems}
