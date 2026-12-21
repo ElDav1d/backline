@@ -13,7 +13,7 @@ interface LinkProps {
 // A link on its own line. It is a native link: it leads to another page, to
 // the phone or to the map.
 export function Link({ children, href, onGo, describedBy }: LinkProps) {
-  const go = () => {
+  const followWith = () => {
     if (onGo === undefined) return undefined
     return (event: MouseEvent) => {
       event.preventDefault()
@@ -25,7 +25,7 @@ export function Link({ children, href, onGo, describedBy }: LinkProps) {
       className={styles.root}
       href={href}
       aria-describedby={describedBy}
-      onClick={go()}
+      onClick={followWith()}
     >
       {children}
     </a>

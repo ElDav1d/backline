@@ -33,7 +33,7 @@ function Back() {
 }
 
 export function PageBarTop({ title, titleRef, back }: PageBarTopProps) {
-  const go = () => {
+  const followWith = () => {
     if (back?.onGo === undefined) return undefined
     return (event: MouseEvent) => {
       event.preventDefault()
@@ -43,7 +43,7 @@ export function PageBarTop({ title, titleRef, back }: PageBarTopProps) {
   return (
     <div className={styles.top}>
       {back !== undefined && (
-        <a className={styles.back} href={back.href} onClick={go()}>
+        <a className={styles.back} href={back.href} onClick={followWith()}>
           <Back />
           <span className={styles.name}>{back.name}</span>
         </a>
