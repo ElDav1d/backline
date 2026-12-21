@@ -931,6 +931,10 @@ Lo que cambia en tickets que ya existían:
 - **Quien alquila reconfirma también el día del concierto,** si tiene una reconfirmación pendiente. Un trato así sigue «Sin reconfirmar» ese día, y no se cancela por silencio si ya había reconfirmado antes del cambio (pregunta 210). Toca el #74.
 - **Quien dijo «No puedo llevarla» queda fuera.** Quien organiza no vuelve a elegir esa respuesta, y al cerrarse el trato con otra persona no le llega ningún correo (pregunta 211). Toca el #72.
 - **Decisión abierta:** qué ve quien responde al volver a abrir el enlace del correo cuando ya no puede leer el trato, porque se retiró la elección, venció el plazo o dijo que no puede (pregunta 211). **Fecha tope:** antes de lanzar el #72.
+- **Tras retirar la elección, quien organiza vuelve a la respuesta,** que vuelve a poder elegirse y dice que se ha retirado y avisado (pregunta 216). Toca el #72.
+- **En el «se busca», la respuesta elegida lleva la etiqueta «Elegida».** Para elegir otra se abre y se elige, sin confirmar: el texto avisa de que la primera se retira (pregunta 217). Toca el #72.
+- **El nombre de quien alquila es obligatorio al aceptar,** como el teléfono (pregunta 218). Toca el #72.
+- **Ningún texto fijo pone artículo ni «otra» delante del nombre de una pieza:** es texto libre y no se sabe su género. Se usa «tu», «su» o «tu «se busca» de…» (pregunta 219). Toca el #72 y el #73.
 - **Un «se busca» cerrado o vencido deja de ser público.** Su página ya no se ve, y solo lo sigue viendo quien organiza. Toca el #67 y el #71.
 - **Quien tiene el enlace de la hoja** describe el equipo, dice quién pone cada pieza y dice «nos vale» o «traemos lo nuestro», de cualquier banda. Ve las respuestas, pero no elige. No cambia los datos del concierto.
 - **Mientras el «se busca» de una pieza admite respuestas, solo quien organiza dice quién la pone.** Cubrirla cierra el «se busca», y cerrarlo es suyo: con una respuesta elegida y el trato sin cerrar también puede, y la elección queda retirada. Vencido o cerrado, quien tiene el enlace vuelve a poder. Preguntas 157 y 206. Toca el #65.
