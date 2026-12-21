@@ -1,0 +1,89 @@
+/* The column of the reply screens. Under the desktop breakpoint it takes the
+   whole width and the action goes in the bar at the bottom; from there it is
+   size.column, centred, and the action goes under the content. The breakpoint
+   is written as a number: a media query cannot read a property. */
+.screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* The form is only the owner of the submit: its body and its bar are laid out
+   by the screen, so that the bar, which sticks to the bottom of the window,
+   always comes after the whole body. */
+.screen > form {
+  display: contents;
+}
+
+/* The brand goes only on the desktop: under it, the person has a task in
+   hand. */
+.screen > header {
+  display: none;
+}
+
+/* The screen that has no task in hand keeps it at every width. */
+.brandedScreen {
+  composes: screen;
+}
+
+.brandedScreen > header {
+  display: flex;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-page-gap);
+  padding: var(--space-text-gap) var(--space-page-inline) var(--space-page-gap);
+}
+
+/* The region of the notice is always in the page, empty, and an empty one
+   must not leave a hole. */
+.body > .notice:not(:has([data-kind])) {
+  display: none;
+}
+
+.notice:focus {
+  outline: none;
+}
+
+.text {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-leading-body);
+  word-spacing: var(--font-word-spacing-regular);
+}
+
+.lead {
+  composes: text;
+  font-weight: var(--font-weight-strong);
+  word-spacing: var(--font-word-spacing-strong);
+}
+
+/* The address is read whole, even if it has to break across two lines. */
+.email {
+  overflow-wrap: anywhere;
+}
+
+.links {
+  display: flex;
+  align-items: flex-start;
+}
+
+@media (width >= 1024px) {
+  .screen > header {
+    display: flex;
+  }
+
+  .body {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--size-column);
+    margin-inline: auto;
+  }
+}

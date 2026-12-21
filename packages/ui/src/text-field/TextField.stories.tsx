@@ -56,3 +56,20 @@ export const CodeFilled: Story = {
     placeholder: undefined,
   },
 }
+
+export const TextareaFilled: Story = {
+  args: {
+    label: 'Notas para las otras bandas',
+    variant: 'textarea',
+    value: 'Con ruedas, lleva funda.',
+  },
+}
+
+export const AmountFilled: Story = {
+  args: {
+    label: 'Importe',
+    variant: 'amount',
+    value: '40',
+    suffix: '€',
+  },
+}

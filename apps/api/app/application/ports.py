@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import date, datetime, time
+from decimal import Decimal
 from typing import Protocol
 
 from app.domain.deal import Deal, Outcome
@@ -168,7 +169,16 @@ class WantedRepository(Protocol):
 
     def close(self, wanted_id: int, closed_at: datetime) -> None: ...
 
-    def add_reply(self, wanted_id: int, email: str) -> Reply: ...
+    def add_reply(
+        self,
+        wanted_id: int,
+        email: str,
+        *,
+        piece: str,
+        specs: str,
+        price: Decimal,
+        vouched: bool,
+    ) -> Reply: ...
 
     def replies_of(self, wanted_id: int) -> list[Reply]: ...
 

@@ -3,6 +3,7 @@ public, and the state it is in at each moment."""
 
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from app.domain.deal import Deal
@@ -12,6 +13,12 @@ from app.domain.refusal import Refused
 # How long before its deadline a wanted that still admits replies carries
 # tension. Provisional: no document says how near is near.
 NEAR_DEADLINE = timedelta(days=3)
+
+# How many replies a wanted takes, so that nobody fills the inbox of whoever
+# organizes or runs the email provider out of its quota. Provisional: 20 for
+# now, decided on 21 December (question 222 of the plan); reviewed before the
+# product opens to strangers (#137).
+MAX_REPLIES = 20
 
 
 @dataclass(frozen=True)
@@ -53,6 +60,13 @@ class Reply:
     wanted_id: int
     # Whose it is. Nobody else sees it.
     email: str
+    # What whoever replied says: the piece they have, how it is, what they ask
+    # for it in euros, and whether somebody of the lineup knows them. A reply
+    # from before they were asked has none of them.
+    piece: str | None = None
+    specs: str | None = None
+    price: Decimal | None = None
+    vouched: bool = False
 
 
 def plan_b_of(wanted: Wanted) -> PlanB | None:

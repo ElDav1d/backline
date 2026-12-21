@@ -8,6 +8,12 @@ from tests.builders import DealBuilder, GigSheetBuilder, WantedBuilder
 from tests.session import sign_in
 
 DEADLINE = datetime(2030, 1, 20, tzinfo=UTC)
+REPLY = {
+    "email": "replier@example.test",
+    "piece": "Pantalla de bajo",
+    "specs": "4x10, a 8 ohmios",
+    "price": 40,
+}
 
 
 def public_sheet() -> GigSheetBuilder:
@@ -122,9 +128,7 @@ def test_tells_whoever_replies_the_same_as_anyone(client: TestClient) -> None:
     saved = WantedBuilder().of(public_sheet()).save()
     before = client.get(f"/wanted/{saved.wanted.id}").json()
 
-    replied = client.post(
-        f"/wanted/{saved.wanted.id}/replies", json={"email": "replier@example.test"}
-    )
+    replied = client.post(f"/wanted/{saved.wanted.id}/replies", json=REPLY)
 
     assert replied.status_code == 200
     assert replied.json() == before
@@ -188,9 +192,7 @@ def test_a_reply_to_one_that_no_longer_admits_them_is_told_why(
         .save()
     )
 
-    replied = client.post(
-        f"/wanted/{saved.wanted.id}/replies", json={"email": "replier@example.test"}
-    )
+    replied = client.post(f"/wanted/{saved.wanted.id}/replies", json=REPLY)
 
     assert replied.status_code == 403
     assert replied.json() == {"code": "wanted_closed_by_organizer"}

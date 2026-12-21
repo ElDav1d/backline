@@ -2,10 +2,12 @@
 `contract-photo/deal-emails/deal-emails.md`."""
 
 from datetime import date
+from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 from app.application.ports import Email
 from app.domain.gig_sheet import GigSheet
-from app.domain.wanted import Wanted
+from app.domain.wanted import Reply, Wanted
 
 WEEKDAYS = (
     "lunes",
@@ -60,5 +62,46 @@ def no_longer_wanted(to: str, wanted: Wanted, gig_sheet: GigSheet) -> Email:
             f"{_long_day(gig_sheet.gig_date)}{in_the_venue}.\n\n"
             "Quien organiza ha cerrado el «se busca» sin elegir ninguna "
             "respuesta: ya no necesita la pieza. No tienes que hacer nada."
+        ),
+    )
+
+
+def _euros(price: Decimal) -> str:
+    """«40 €» or «40,50 €»."""
+    whole = price == price.to_integral_value()
+    return f"{price:.0f} €" if whole else f"{price:.2f}".replace(".", ",") + " €"
+
+
+def new_reply(
+    wanted: Wanted,
+    gig_sheet: GigSheet,
+    reply: Reply,
+    *,
+    web_url: str,
+    zone: ZoneInfo,
+) -> Email:
+    """To whoever organizes, when somebody replies to their wanted. It says
+    nothing of whoever replied but what they ask and whether somebody of the
+    lineup knows them: they have not identified themselves."""
+    assert reply.price is not None, "A reply that was just made has its price"
+    where = [part for part in (gig_sheet.venue, gig_sheet.city) if part]
+    in_the_venue = f" en {', '.join(where)}" if where else ""
+    subject_where = f", {gig_sheet.venue}" if gig_sheet.venue else ""
+    asks = f"Pide {_euros(reply.price)}"
+    asks += ", y le conoce alguien del cartel." if reply.vouched else "."
+    until = wanted.deadline.astimezone(zone)
+    return Email(
+        to=gig_sheet.organizer,
+        subject=(
+            f"bookliner - Respuesta nueva · {wanted.name}{subject_where}, "
+            f"{_short_day(gig_sheet.gig_date)}"
+        ),
+        body=(
+            f"Alguien ha respondido a tu «se busca» de {wanted.name} para el "
+            f"{_long_day(gig_sheet.gig_date)}{in_the_venue}. {asks}\n\n"
+            "Mírala, y elígela si te vale:\n"
+            f"{web_url}/hojas/{gig_sheet.link}/piezas/{wanted.piece_id}\n\n"
+            "Puedes esperar a que lleguen más: se puede responder hasta el "
+            f"{_long_day(until.date())}."
         ),
     )

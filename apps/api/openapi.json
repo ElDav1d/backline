@@ -930,10 +930,42 @@
             "pattern": "^[^@\\s]+@[^@\\s]+$",
             "title": "Email",
             "type": "string"
+          },
+          "piece": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Piece",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Price"
+          },
+          "specs": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Specs",
+            "type": "string"
+          },
+          "vouched": {
+            "default": false,
+            "title": "Vouched",
+            "type": "boolean"
           }
         },
         "required": [
-          "email"
+          "email",
+          "piece",
+          "specs",
+          "price"
         ],
         "title": "ReplyBody",
         "type": "object"
@@ -952,14 +984,56 @@
         "type": "object"
       },
       "ReplyResponse": {
+        "description": "A reply as whoever organizes reads it. Never the address of whoever\nreplied. A reply from before the rest was asked has none of it.",
         "properties": {
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "piece": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Piece"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "specs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specs"
+          },
+          "vouched": {
+            "title": "Vouched",
+            "type": "boolean"
           }
         },
         "required": [
-          "id"
+          "id",
+          "piece",
+          "specs",
+          "price",
+          "vouched"
         ],
         "title": "ReplyResponse",
         "type": "object"
@@ -3105,6 +3179,26 @@
               }
             },
             "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "summary": "Reply",

@@ -58,6 +58,12 @@ export const coveredSheetMock = {
 
 export const repliesMock = (count: number) =>
   ({
-    replies: Array.from({ length: count }, (_, index) => ({ id: index + 1 })),
+    replies: Array.from({ length: count }, (_, index) => ({
+      id: index + 1,
+      piece: 'Pantalla de bajo',
+      specs: '4×10, a 8 Ω',
+      price: '40.00',
+      vouched: false,
+    })),
     actions: ['read_wanted'],
   }) satisfies components['schemas']['RepliesResponse']
