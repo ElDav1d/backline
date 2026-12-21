@@ -11,6 +11,7 @@ on:
     # 02:30 UTC is 03:30 in Madrid in winter and 04:30 in summer.
     - cron: '30 2 * * *'
   workflow_dispatch:
+  pull_request: # TEMPORAL: mide los de la web en esta PR
 
 permissions:
   contents: read
@@ -18,6 +19,7 @@ permissions:
 
 jobs:
   domain:
+    if: github.event_name != 'pull_request' # TEMPORAL
     runs-on: ubuntu-latest
     # The whole domain takes about 90 seconds: a run that hangs stops here.
     timeout-minutes: 15
@@ -59,7 +61,7 @@ jobs:
           pnpm mutants:web --report "$RUNNER_TEMP/mutants-web.json" || status=$?
           echo "The mutants of the web took $(( $(date +%s) - start )) seconds." | tee -a "$GITHUB_STEP_SUMMARY"
           exit $status
-      - if: failure()
+      - if: failure() && github.event_name != 'pull_request' # TEMPORAL
         run: node .github/scripts/mutants-ticket.ts "$RUNNER_TEMP/mutants-web.json" web
         env:
           GH_TOKEN: ${{ github.token }}
