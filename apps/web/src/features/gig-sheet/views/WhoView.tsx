@@ -38,6 +38,18 @@ export function WhoView({
   roleRef,
 }: WhoViewProps) {
   const t = texts.gigSheet.who
+  const nameError = () => {
+    if (!errors.name) return undefined
+    return t.nameError
+  }
+  const bandError = () => {
+    if (!errors.band) return undefined
+    return t.bandError
+  }
+  const roleError = () => {
+    if (!errors.role) return undefined
+    return t.roleError
+  }
   return (
     <div className={styles.brandedScreen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
@@ -56,7 +68,7 @@ export function WhoView({
             placeholder={t.nameExample}
             value={form.name}
             onChange={onNameChange}
-            error={errors.name ? t.nameError : undefined}
+            error={nameError()}
             autoComplete="name"
             ref={nameRef}
           />
@@ -65,7 +77,7 @@ export function WhoView({
             value={form.band}
             onChange={onBandChange}
             options={[{ value: '', label: t.chooseBand }, ...bands]}
-            error={errors.band ? t.bandError : undefined}
+            error={bandError()}
             ref={bandRef}
           />
           <TextField
@@ -73,7 +85,7 @@ export function WhoView({
             placeholder={t.roleExample}
             value={form.role}
             onChange={onRoleChange}
-            error={errors.role ? t.roleError : undefined}
+            error={roleError()}
             ref={roleRef}
           />
         </div>
