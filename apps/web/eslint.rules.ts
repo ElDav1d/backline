@@ -3,7 +3,7 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
-import type { Rule } from 'eslint'
+import type { Rule, SourceCode } from 'eslint'
 import ts from 'typescript'
 
 const ROOT = import.meta.dirname
@@ -884,9 +884,45 @@ function isNothing(node: Syntax | null | undefined): boolean {
   return node.type === 'Identifier' && node.name === 'undefined'
 }
 
-// Whether an expression is made with `??`, `||` or `&&`.
-function isLogical(node: Syntax | null | undefined): boolean {
-  return node?.type === 'LogicalExpression'
+// Where one expression ends: a function, or a piece of JSX, has its own.
+const OWN_EXPRESSION = new Set([
+  'ArrowFunctionExpression',
+  'FunctionExpression',
+  'FunctionDeclaration',
+  'JSXElement',
+  'JSXFragment',
+  'JSXExpressionContainer',
+])
+
+// Whether a node holds a `??`, `||` or `&&` in its own expression, at any
+// depth.
+function holdsLogical(
+  node: Syntax | null | undefined,
+  keys: SourceCode.VisitorKeys,
+): boolean {
+  if (!node) return false
+  if (node.type === 'LogicalExpression') return true
+  if (OWN_EXPRESSION.has(node.type)) return false
+  return (keys[node.type] ?? []).some((key) => {
+    const child = (node as unknown as Record<string, unknown>)[key]
+    const children = Array.isArray(child) ? child : [child]
+    return children.some(
+      (one) =>
+        typeof one === 'object' &&
+        one !== null &&
+        holdsLogical(one as Syntax, keys),
+    )
+  })
+}
+
+// Whether a ternary is inside a `??`, `||` or `&&` of its own expression.
+function isInLogical(node: Syntax): boolean {
+  for (let up = node.parent; up; up = up.parent) {
+    if (up.type === 'LogicalExpression') return true
+    if (OWN_EXPRESSION.has(up.type) || up.type.endsWith('Statement'))
+      return false
+  }
+  return false
 }
 
 // Whether a node is inside a JSX attribute, at any depth.
@@ -897,37 +933,48 @@ function isInAttribute(node: Syntax): boolean {
   return false
 }
 
-// Whether a node is inside another ternary, at any depth.
-function isInTernary(node: Syntax): boolean {
-  for (let up = node.parent; up; up = up.parent)
-    if (up.type === 'ConditionalExpression') return true
-  return false
+// A ternary is never inside another one. There is no way out: the rule
+// cannot be turned off with a comment, see `no-restricted-disable` in the
+// configuration.
+const noNestedTernary: Rule.RuleModule = {
+  meta: { type: 'problem', schema: [] },
+  create(context) {
+    return {
+      ConditionalExpression(node: Rule.Node) {
+        for (let up = node.parent as Syntax | null; up; up = up.parent ?? null)
+          if (up.type === 'ConditionalExpression') {
+            context.report({
+              node,
+              message: `Un ternario no se anida, y esta regla no se salta con un comentario: lo decide una función con \`if\` y \`return\` temprano. ${TERNARIES}.`,
+            })
+            return
+          }
+      },
+    }
+  },
 }
 
-// The four ways to write a ternary that is hard to read. A simple one,
-// between two short things and on one line, is left alone.
+// The other three ways to write a ternary that is hard to read. A simple
+// one, between two short things and on one line, is left alone.
 const readableTernaries: Rule.RuleModule = {
   meta: { type: 'problem', schema: [] },
   create(context) {
+    const keys = context.sourceCode.visitorKeys
     return {
       ConditionalExpression(node: Rule.Node) {
         const ternary = node as unknown as Syntax
         const report = (message: string) => {
           context.report({ node, message: `${message} ${TERNARIES}.` })
         }
-        if (isInTernary(ternary))
-          report(
-            'Un ternario no se anida: lo decide una función con `if` y `return` temprano.',
-          )
-        else if (isNothing(ternary.consequent) || isNothing(ternary.alternate))
+        if (isNothing(ternary.consequent) || isNothing(ternary.alternate))
           report(
             'Un ternario no elige entre algo y nada: para pintar o no, `&&` con un booleano a la izquierda, y para un valor, una función con `if` y `return` temprano.',
           )
         else if (
-          isLogical(ternary.parent) ||
-          isLogical(ternary.test) ||
-          isLogical(ternary.consequent) ||
-          isLogical(ternary.alternate)
+          isInLogical(ternary) ||
+          holdsLogical(ternary.test, keys) ||
+          holdsLogical(ternary.consequent, keys) ||
+          holdsLogical(ternary.alternate, keys)
         )
           report(
             'Un ternario no se mezcla con `??`, `||` ni `&&`: se parte en pasos con nombre, o lo decide una función.',
@@ -945,6 +992,17 @@ const readableTernaries: Rule.RuleModule = {
 function isBoolean(type: ts.Type): boolean {
   if (type.isUnion()) return type.types.every(isBoolean)
   return (type.flags & ts.TypeFlags.BooleanLike) !== 0
+}
+
+// Whether an `&&` decides what the JSX paints: it sits between the braces of
+// the JSX, or its right side is an element, as in a `map` or a `return`.
+function paints(logical: Syntax): boolean {
+  if (logical.right?.type === 'JSXElement') return true
+  if (logical.right?.type === 'JSXFragment') return true
+  return (
+    logical.parent?.type === 'JSXExpressionContainer' &&
+    logical.parent.parent?.type !== 'JSXAttribute'
+  )
 }
 
 // An `&&` that decides what the JSX paints needs a boolean on its left: a
@@ -967,12 +1025,7 @@ const jsxAndNeedsBoolean: Rule.RuleModule = {
       LogicalExpression(node: Rule.Node) {
         const logical = node as unknown as Syntax
         if (logical.operator !== '&&') return
-        const container = logical.parent
-        if (
-          container?.type !== 'JSXExpressionContainer' ||
-          container.parent?.type === 'JSXAttribute'
-        )
-          return
+        if (!paints(logical)) return
         if (logical.left === undefined) return
         if (isBoolean(checker.getTypeAtLocation(map.get(logical.left)))) return
         context.report({
@@ -1075,6 +1128,7 @@ export const backline = {
     'tests-stand-alone': testsStandAlone,
     'no-class-libraries': noClassLibraries,
     'class-name-is-styles': classNameIsStyles,
+    'no-nested-ternary': noNestedTernary,
     'readable-ternaries': readableTernaries,
     'jsx-and-needs-boolean': jsxAndNeedsBoolean,
   },

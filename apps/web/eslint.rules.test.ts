@@ -100,6 +100,7 @@ it('rejects a comment that turns a rule off without saying why, and lets one tha
   ])
   expect(withoutRule).toEqual([
     '@eslint-community/eslint-comments/no-unlimited-disable',
+    '@eslint-community/eslint-comments/no-restricted-disable',
   ])
   expect(withWhy).toEqual([])
 })
@@ -531,10 +532,11 @@ it('accepts a className that reads a class of the styles module', async () => {
 })
 
 const TERNARY = 'backline/readable-ternaries'
+const NESTED = 'backline/no-nested-ternary'
 
 async function ternariesBroken(path: string, code: string): Promise<number> {
   const broken = await rulesBroken(path, code)
-  return broken.filter((rule) => rule === TERNARY).length
+  return broken.filter((rule) => rule === TERNARY || rule === NESTED).length
 }
 
 const WITH_PROPS = 'const a = 1\nconst b = 2\nconst c = 3\n'
@@ -578,6 +580,11 @@ it('rejects a ternary mixed with ??, || or &&, in either direction', async () =>
     'const x = (a ? 1 : 2) ?? 3\n',
     'const x = a || (b ? 1 : 2)\n',
     'const x = a && (b ? 1 : 2)\n',
+    'const x = (a ?? 0) > 0 ? 1 : 2\n',
+    'const x = !(a && b) ? 1 : 2\n',
+    'const x = a ? `the ${b ?? c}` : 2\n',
+    'const x = a ? String(b ?? c) : 2\n',
+    'const x = a && String(b ? 1 : 2)\n',
   ]
 
   for (const code of wrong) {
@@ -625,12 +632,40 @@ it('says in each message where the rule is written', async () => {
     { filePath: VIEW },
   )
   const messages = (linted?.messages ?? [])
-    .filter(({ ruleId }) => ruleId === TERNARY)
+    .filter(({ ruleId }) => ruleId === TERNARY || ruleId === NESTED)
     .map(({ message }) => message)
 
   expect(messages.length).toBeGreaterThanOrEqual(4)
   for (const message of messages)
     expect(message).toContain('docs/agents/web.md, «Los ternarios»')
+})
+
+it('does not let a comment turn off the rule of the nested ternaries, and lets one turn off the others', async () => {
+  const code = (rule: string, line: string) =>
+    `${WITH_PROPS}// eslint-disable-next-line ${rule} -- a reason\n${line}\n`
+
+  const aboutTernaries = (broken: string[]) =>
+    broken.filter((rule) => /ternar|eslint-comments/.test(rule))
+  const nested = aboutTernaries(
+    await rulesBroken(
+      VIEW,
+      code(
+        'backline/no-nested-ternary',
+        'export const x = a ? (b ? 1 : 2) : 3',
+      ),
+    ),
+  )
+  const other = aboutTernaries(
+    await rulesBroken(
+      VIEW,
+      code('backline/readable-ternaries', 'export const x = a ? 1 : undefined'),
+    ),
+  )
+
+  expect(nested).toEqual([
+    '@eslint-community/eslint-comments/no-restricted-disable',
+  ])
+  expect(other).toEqual([])
 })
 
 // The rule of the `&&` needs the types: it is checked with the web's own
@@ -640,9 +675,9 @@ it('rejects an && that paints with a left side that is not a boolean, and lets a
   const file = join(folder, 'views/Probe.tsx')
   const typed = new ESLint({ cwd: import.meta.dirname })
   const header =
-    'export function Probe({ items, name, flag }: { items: string[]; name: string; flag: boolean | undefined }) {\n  const hasItems = items.length > 0\n'
-  const paint = async (expression: string): Promise<string[]> => {
-    writeFileSync(file, `${header}  return <p>{${expression}}</p>\n}\n`)
+    'export function Probe({ items, name }: { items: string[]; name: string }) {\n  const hasItems = items.length > 0\n'
+  const paint = async (body: string): Promise<string[]> => {
+    writeFileSync(file, `${header}  ${body}\n}\n`)
     const [linted] = await typed.lintFiles([file])
     return (linted?.messages ?? [])
       .map(({ ruleId }) => ruleId ?? 'parsing')
@@ -651,22 +686,26 @@ it('rejects an && that paints with a left side that is not a boolean, and lets a
   mkdirSync(join(folder, 'views'), { recursive: true })
   try {
     const wrong = [
-      'items.length && <b />',
-      'name && <b />',
-      'items[0] && <b />',
+      'return <p>{items.length && <b />}</p>',
+      'return <p>{name && <b />}</p>',
+      'return <p>{items[0] && <b />}</p>',
+      'return <ul>{items.map((item) => item.length && <li />)}</ul>',
+      'return items.length && <p />',
+      'const painted = name && <b />\n  return <p>{painted}</p>',
     ]
-    for (const expression of wrong)
-      expect(await paint(expression), expression).toEqual([
+    for (const body of wrong)
+      expect(await paint(body), body).toEqual([
         'backline/jsx-and-needs-boolean',
       ])
 
     const right = [
-      'hasItems && <b />',
-      'items.length > 0 && <b />',
-      '!name && <b />',
+      'return <p>{hasItems && <b />}</p>',
+      'return <p>{items.length > 0 && <b />}</p>',
+      'return <p>{!name && <b />}</p>',
+      'return <ul>{items.map((item) => item.length > 0 && <li />)}</ul>',
+      'return hasItems && <p />',
     ]
-    for (const expression of right)
-      expect(await paint(expression), expression).toEqual([])
+    for (const body of right) expect(await paint(body), body).toEqual([])
   } finally {
     rmSync(folder, { recursive: true, force: true })
   }

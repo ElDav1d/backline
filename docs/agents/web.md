@@ -136,7 +136,7 @@ const hasReplies = replies.length > 0
 {hasReplies && <ReplyList replies={replies} />}
 ```
 
-- **Lo comprueba ESLint, en la web y en el paquete,** con las reglas `backline/readable-ternaries`, que rechaza los cuatro casos de arriba, y `backline/jsx-and-needs-boolean`, que rechaza un `&&` dentro del JSX cuyo lado izquierdo no es un booleano. La segunda necesita los tipos: se compara (`items.length > 0`) o se le da nombre. Cada mensaje dice dónde está la regla. Los ternarios de una prueba o de una historia valen igual.
+- **Lo comprueba ESLint, en la web y en el paquete,** con las reglas `backline/no-nested-ternary`, que rechaza el ternario anidado y que ningún comentario puede saltarse (lo impide `no-restricted-disable`), `backline/readable-ternaries`, que rechaza los otros tres casos de arriba, también cuando el `??`, `||` o `&&` va más adentro de la misma expresión, y `backline/jsx-and-needs-boolean`, que rechaza un `&&` que pinta, entre las llaves del JSX o con un elemento a su derecha, como en un `map` o un `return`, cuyo lado izquierdo no es un booleano. La segunda necesita los tipos: se compara (`items.length > 0`) o se le da nombre. Cada mensaje dice dónde está la regla. Los ternarios de una prueba o de una historia valen igual.
 
 ## Lo que vigila la CI en el paquete de componentes UI
 

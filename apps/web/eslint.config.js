@@ -47,6 +47,11 @@ export default defineConfig(
     rules: {
       '@eslint-community/eslint-comments/require-description': 'error',
       '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
+      // A nested ternary has no way out, not even with a comment.
+      '@eslint-community/eslint-comments/no-restricted-disable': [
+        'error',
+        'backline/no-nested-ternary',
+      ],
     },
   },
   {
@@ -79,6 +84,7 @@ export default defineConfig(
       'backline/presentation-only': 'error',
       'backline/no-class-libraries': 'error',
       'backline/class-name-is-styles': 'error',
+      'backline/no-nested-ternary': 'error',
       'backline/readable-ternaries': 'error',
       'backline/jsx-and-needs-boolean': 'error',
     },
