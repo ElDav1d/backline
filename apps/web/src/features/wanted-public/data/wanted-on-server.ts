@@ -20,7 +20,9 @@ export function wantedPageTag(wanted: number): string {
 export async function readWantedOnServer(
   wanted: number,
 ): Promise<Found | null> {
-  'use cache'
+  // The shared cache: the default one lives in the memory of each process of
+  // the server, and where the web runs a process is shut down with no traffic.
+  'use cache: remote'
   cacheTag(wantedPageTag(wanted))
   const response = await fetch(`${apiUrl()}/wanted/${String(wanted)}`)
   if (response.ok) {
