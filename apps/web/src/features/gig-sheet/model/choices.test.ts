@@ -73,3 +73,17 @@ it('says who said it with the role when there is one', () => {
   )
   expect(declaredAs({ declared_by: 'Ana', declared_role: null })).toBe('Ana')
 })
+
+it('leaves out only a piece that a band provides, not one of the venue', () => {
+  const venueOfBand = { ...venue, band: 1 }
+
+  expect(piecesToAnswer([venueOfBand], 1)).toEqual([venueOfBand])
+})
+
+it.each([
+  { name: 'the year', other: new Date(2025, 11, 18, 9, 0) },
+  { name: 'the month', other: new Date(2026, 10, 18, 9, 0) },
+  { name: 'the day', other: new Date(2026, 11, 19, 9, 0) },
+])('does not take for the same day one that differs in $name', ({ other }) => {
+  expect(isSameDay(other, new Date(2026, 11, 18, 9, 0))).toBe(false)
+})

@@ -82,7 +82,7 @@ Son seis workflows, en `.github/workflows/`. Sus scripts están en `.github/scri
 | `ci.yml` | En cada PR, con el código de la PR | Lanza `pnpm check:<parte>` de cada parte que la PR toca, y de ninguna otra. Después, si toca los permisos, sus mutantes. Si toca una historia de `packages/ui/src` o de `apps/web/src`, saca las capturas (véase abajo) |
 | `pr-rules.yml` | En cada PR, con la copia de `main` | Falla si la PR cambia una ruta protegida fuera de su tipo de ticket, si es de especificación y ninguno de sus commits que cambian `specs/` se hizo fuera de una sesión de agente, o si deja una prueba desactivada. Dice qué fichero y por qué. Aparte, pone la etiqueta `contract-changed` a la PR que cambia el contrato guardado de la API |
 | `deploy.yml` | Al fusionarse una PR, en cada push a `main` | Aplica las migraciones, despliega la API y la web, y lanza contra lo desplegado las pruebas de extremo a extremo. Si falla, `main` queda en rojo. Cómo funciona y cómo se vuelve atrás está en `docs/agents/server.md`, «El despliegue» |
-| `mutants.yml` | Cada noche sobre `main`, y a mano desde la pestaña Actions | Lanza los mutantes de todo el dominio del servidor. Si sobrevive uno nuevo, o uno aceptado ya no sobrevive, abre un ticket para David |
+| `mutants.yml` | Cada noche sobre `main`, y a mano desde la pestaña Actions | Lanza los mutantes de todo el dominio del servidor y, en otro trabajo, los del modelo de la web. Si sobrevive uno nuevo, o uno aceptado ya no sobrevive, abre un ticket para David |
 | `captures-cleanup.yml` | Al cerrarse o fusionarse una PR de una rama de este repositorio | Borra de la rama `story-captures` la carpeta de las capturas de esa PR |
 | `criteria.yml` | Al fusionarse una PR | Marca en el ticket cada criterio que la descripción trae como `- [x]` y que coincide letra por letra con uno sin marcar. Los que no coinciden con ninguno los lista en un comentario de la PR |
 
@@ -104,12 +104,13 @@ Son seis workflows, en `.github/workflows/`. Sus scripts están en `.github/scri
 
 ## Los mutantes
 
-Miden si las pruebas del dominio del servidor detectan un cambio en su código. Los lanza `apps/api/tools/mutants.py` con mutmut, y su razonamiento está en `docs/discovery/05-plan.md`, «El orden de la CI y dónde corren los mutantes».
+Miden si las pruebas detectan un cambio en el código: las del dominio del servidor, y las del modelo de la web. Los del servidor los lanza `apps/api/tools/mutants.py` con mutmut, los de la web `apps/web/mutants.ts` con Stryker, y su razonamiento está en `docs/discovery/05-plan.md`, «El orden de la CI y dónde corren los mutantes».
 
 | Cuáles | Cuándo | Qué pasa si sobrevive uno nuevo | A mano |
 |---|---|---|---|
 | Los del módulo de permisos | En la PR que toca el código de la API o sus pruebas, la matriz de los permisos, la herramienta o la lista de aceptados, tras la comprobación de la API en verde | La PR falla | `pnpm mutants:permissions` |
 | Los de todo el dominio, permisos incluidos | Cada noche, sobre `main` | Se abre un ticket con `ready-for-human`. No se deshace nada | `pnpm mutants:domain` |
+| Los del modelo de la web: las carpetas `model/` de `apps/web/src/features/` | Cada noche, sobre `main`, en su propio trabajo de `mutants.yml` | Se abre un ticket con `ready-for-human`, «Mutantes vivos nuevos en el modelo de la web». No se deshace nada | `pnpm mutants:web` |
 
 - **De noche corren también los de los permisos,** que cuestan segundos: así sale el que deja vivo una PR que no los lanzaba.
 - **Una prueba de ruta también mata mutantes de los permisos.** Por eso los lanza la PR que toca cualquier prueba de la API, o su código, y no solo el módulo y sus pruebas.
@@ -121,6 +122,16 @@ Miden si las pruebas del dominio del servidor detectan un cambio en su código. 
 - **Lo que tardan, medido el 14 de diciembre:** los 70 de los permisos, unos 50 segundos en local y 52 en la CI de la PR #178; los 126 de todo el dominio, unos 90 segundos en local. Crecen con el dominio y con sus pruebas de ruta.
 - **Vivo es todo lo que no muere:** uno que sobrevive, uno sin pruebas, uno sospechoso o uno sin comprobar. Muerto es el que mata una prueba, el que agota el tiempo y el que rechazan los tipos.
 - **mutmut no muta lo que está fuera de una función,** como la tabla `ALLOWED` de los permisos. Y hasta el #116 nada comprueba esa tabla: el ejecutor de la matriz aún no está conectado al código, y una fila cambiada en ella pasa toda la CI.
+
+### Los de la web
+
+- **Los lanza Stryker con su lanzador de Vitest,** que funciona con el Vitest 5.1.2 de la web. La configuración está en `apps/web/stryker.config.json`, y `apps/web/mutants.ts` lo ejecuta y dice cuáles sobreviven. Con `--report <fichero>` los escribe en un JSON, que lee `.github/scripts/mutants-ticket.ts` con el argumento `web`.
+- **Corren contra todas las pruebas de la web,** las unitarias del modelo y las de las páginas: una página también mata mutantes del modelo. Un mutante que ninguna prueba ejecuta cuenta como vivo.
+- **Vivo es el que sobrevive o el que ninguna prueba ejecuta.** Muerto es el que mata una prueba, el que agota el tiempo y el que rechaza TypeScript, con `@stryker-mutator/typescript-checker`.
+- **Cambian los ficheros en su sitio,** `inPlace`, y los restauran al terminar: el Vitest de la web lee `packages/ui` y el contrato fuera de `apps/web`, y en una copia aparte no los encuentra. La copia de seguridad está en `node_modules/.stryker-tmp`, para que Vitest no la tome por pruebas. Si se corta la ejecución a medias y quedan ficheros cambiados, `git checkout` los deja como estaban.
+- **Corren de noche y no en la PR:** tardan más de un minuto. Lo medido: unos 4 minutos y 20 segundos en local con 374 mutantes, 3 minutos y 45 con 2 procesos, y en la CI, MEDIDA_CI.
+- **Una prueba unitaria nueva del modelo de la web** que mata un mutante vivo no sale de las tres razones de `testing.md` (fechas, validaciones y tabla de estados): es la prueba que el mutante pedía, y la escribe quien lo ve sobrevivir.
+- **mutmut y Stryker no cuentan igual:** la lista de aceptados vale solo para la API. En la web un vivo nuevo se mata con una prueba, o se comenta en el ticket.
 
 ### Los vivos que se aceptan
 

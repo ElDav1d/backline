@@ -1,6 +1,7 @@
 # Every night, on main: runs the mutants of the whole domain of the server and,
 # if one survives that is not accepted, or an accepted one no longer survives,
-# opens a ticket for David. It undoes nothing and blocks nothing: a mutant
+# opens a ticket for David. Runs also those of the model of the web, and opens
+# another one if one survives. It undoes nothing and blocks nothing: a mutant
 # that survives does not mean production is broken.
 
 name: Mutants
@@ -36,5 +37,29 @@ jobs:
           UV_LOCKED: 1
       - if: failure()
         run: node .github/scripts/mutants-ticket.ts "$RUNNER_TEMP/mutants.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # They take minutes, so they do not run in each pull request.
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: mutants
+        run: |
+          start=$(date +%s)
+          status=0
+          pnpm mutants:web --report "$RUNNER_TEMP/mutants-web.json" || status=$?
+          echo "The mutants of the web took $(( $(date +%s) - start )) seconds." | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $status
+      - if: failure()
+        run: node .github/scripts/mutants-ticket.ts "$RUNNER_TEMP/mutants-web.json" web
         env:
           GH_TOKEN: ${{ github.token }}

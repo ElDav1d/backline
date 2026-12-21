@@ -46,3 +46,42 @@ it('reads the day as the one of the local clock', () => {
 it('writes a time without its seconds', () => {
   expect(hourAndMinute('21:30:00')).toBe('21:30')
 })
+
+it('arrives with nothing written in any field and two bands', () => {
+  expect(emptyForm()).toEqual({
+    gigDate: '',
+    venue: '',
+    address: '',
+    contactName: '',
+    contactPhone: '',
+    soundcheckTime: '',
+    gigTime: '',
+    endTime: '',
+    bands: ['', ''],
+  })
+})
+
+it('takes a day of only blanks as not written', () => {
+  expect(problemsOf({ ...emptyForm(), gigDate: '  ' }).gigDate).toBe(true)
+})
+
+it('takes a missing first band as a problem', () => {
+  expect(problemsOf({ ...emptyForm(), bands: [] }).firstBand).toBe(true)
+})
+
+it.each([
+  {
+    name: 'the day',
+    problems: { gigDate: true, venue: false, firstBand: false },
+  },
+  {
+    name: 'the venue',
+    problems: { gigDate: false, venue: true, firstBand: false },
+  },
+  {
+    name: 'the first band',
+    problems: { gigDate: false, venue: false, firstBand: true },
+  },
+])('says there are problems when only $name is wrong', ({ problems }) => {
+  expect(hasProblems(problems)).toBe(true)
+})
