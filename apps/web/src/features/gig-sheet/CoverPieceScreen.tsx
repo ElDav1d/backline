@@ -4,7 +4,12 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { texts } from '@/shared/texts/es'
-import { useCoverPiece, useGigSheet, useReplies } from './data/gig-sheet'
+import {
+  useCloseWanted,
+  useCoverPiece,
+  useGigSheet,
+  useReplies,
+} from './data/gig-sheet'
 import { whoOf } from './model/piece-form'
 import { CoverPieceView } from './views/CoverPieceView'
 
@@ -30,19 +35,37 @@ export function CoverPieceScreen() {
   const replies = useReplies(link, asked?.wanted?.id ?? null)
   const back = `/hojas/${link}/piezas/${piece}`
 
-  const provider =
-    who.kind === 'venue'
-      ? t.providedByVenue
-      : who.kind === 'band'
-        ? t.providedBy(
-            sheet?.bands.find((band) => band.id === who.band)?.name ?? '',
-          )
-        : null
-  const count = replies.data ?? 0
+  const closeWanted = useCloseWanted(link, asked?.wanted?.id ?? null)
+  // Without who provides it, it closes the wanted and nothing else.
+  const choosing = who.kind !== 'nobody'
+
+  const providerOf = () => {
+    if (who.kind === 'venue') return t.providedByVenue
+    if (who.kind === 'band') {
+      return t.providedBy(
+        sheet?.bands.find((band) => band.id === who.band)?.name ?? '',
+      )
+    }
+    return t.uncovered
+  }
+  const provider = providerOf()
+  const count = replies.data?.replies.length ?? 0
 
   async function close() {
-    if (cover.isPending) return
+    if (cover.isPending || closeWanted.isPending) return
     setFailed(false)
+    if (!choosing) {
+      const closing = await closeWanted.mutateAsync()
+      if (closing.kind === 'closed') {
+        router.push(`/hojas/${link}`)
+        return
+      }
+      // It is not said here: it is said in the wanted, which stays open.
+      router.push(
+        `/hojas/${link}/se-busca/${String(asked?.wanted?.id)}?cierre=fallido`,
+      )
+      return
+    }
     const outcome = await cover.mutateAsync(who)
     if (outcome.kind === 'covered') {
       router.push(`/hojas/${link}`)
@@ -54,6 +77,7 @@ export function CoverPieceScreen() {
 
   return (
     <CoverPieceView
+      title={choosing ? t.title : t.titleWithoutChoosing}
       provider={provider}
       replies={
         count === 0 ? null : count === 1 ? t.repliedOne : t.repliedMany(count)
@@ -74,7 +98,7 @@ export function CoverPieceScreen() {
             ? 'loading'
             : null
       }
-      waiting={cover.isPending}
+      waiting={cover.isPending || closeWanted.isPending}
       failed={failed}
       onClose={() => void close()}
       titleRef={titleRef}

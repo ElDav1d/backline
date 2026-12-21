@@ -11,24 +11,12 @@ import { recallIdentity } from './data/identity'
 import { dayOf } from './model/gig-sheet-form'
 import { dayInVenue } from './model/wanted-form'
 import { admitsReplies, countUncovered, statusOf } from './model/pieces'
+import { planBShown } from './model/plan-b'
 import {
   GigSheetView,
   type GigSheetShown,
   type PieceShown,
 } from './views/GigSheetView'
-
-type PlanB = NonNullable<GigSheet['pieces'][number]['wanted']>['plan_b']
-
-function planBShown(
-  planB: PlanB,
-  bandName: (id: number | null) => string,
-): string {
-  const t = texts.gigSheet.pieces.planB
-  if (planB === null) return t.none
-  if (planB.provided_by === 'band') return t.providedBy(bandName(planB.band))
-  if (planB.provided_by === 'venue') return t.providedByVenue
-  return t.playedWith(planB.played_with ?? '')
-}
 
 function shownOf(sheet: GigSheet): GigSheetShown {
   const t = texts.gigSheet.pieces

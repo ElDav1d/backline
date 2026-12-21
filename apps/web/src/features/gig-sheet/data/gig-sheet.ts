@@ -306,8 +306,8 @@ export function usePublishWanted(link: string, piece: number) {
   })
 }
 
-// How many people replied to a wanted, for whoever organizes to know whom
-// closing it tells.
+// What was replied to a wanted, for whoever organizes to read it and to know
+// whom closing it tells.
 export function useReplies(link: string, wanted: number | null) {
   return useQuery({
     queryKey: ['replies', link, wanted],
@@ -317,9 +317,7 @@ export function useReplies(link: string, wanted: number | null) {
         `${API_BASE}/gig-sheets/${link}/wanted/${String(wanted)}/replies`,
       )
       if (!response.ok) throw new Error('The replies could not be read')
-      const body =
-        (await response.json()) as components['schemas']['RepliesResponse']
-      return body.replies.length
+      return (await response.json()) as components['schemas']['RepliesResponse']
     },
   })
 }
@@ -336,6 +334,29 @@ export function useCoverPiece(link: string, piece: number) {
       if (sheet === null) return { kind: 'failed' }
       client.setQueryData(gigSheetKey(link), sheet)
       return { kind: 'covered' }
+    },
+  })
+}
+
+export type CloseOutcome = { kind: 'closed' } | { kind: 'failed' }
+
+// Closes a wanted without choosing a reply: the API tells whoever replied.
+export function useCloseWanted(link: string, wanted: number | null) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (): Promise<CloseOutcome> => {
+      try {
+        const response = await fetch(
+          `${API_BASE}/gig-sheets/${link}/wanted/${String(wanted)}/closure`,
+          { method: 'POST' },
+        )
+        if (!response.ok) return { kind: 'failed' }
+      } catch {
+        return { kind: 'failed' }
+      }
+      if (wanted !== null) regenerateWantedPage(wanted)
+      await client.invalidateQueries({ queryKey: gigSheetKey(link) })
+      return { kind: 'closed' }
     },
   })
 }

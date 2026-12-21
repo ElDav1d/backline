@@ -1,0 +1,71 @@
+import { navigation, server } from './setupTests'
+import { http, HttpResponse } from 'msw'
+import { beforeEach, expect, it } from 'vitest'
+import { API_BASE } from '@/shared/api/api-base'
+import { render, screen, waitFor } from '@/testing/render'
+import Page from '../page'
+import { clickTryAgain } from './helpers'
+import { linkMock, noRepliesMock } from './mocks'
+
+beforeEach(() => {
+  navigation.params = { link: linkMock, wanted: '7' }
+})
+
+function withTheRepliesFailingOnce() {
+  let failing = true
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link/wanted/:wanted/replies`, () => {
+      if (!failing) return HttpResponse.json(noRepliesMock)
+      failing = false
+      return new HttpResponse(null, { status: 503 })
+    }),
+  )
+}
+
+function withTheSheetFailing() {
+  server.use(
+    http.get(
+      `${API_BASE}/gig-sheets/:link`,
+      () => new HttpResponse(null, { status: 503 }),
+    ),
+  )
+}
+
+it('says it could not load, and tries again when asked', async () => {
+  withTheRepliesFailingOnce()
+  render(<Page />)
+  const notice = await screen.findByRole('alert')
+  await waitFor(() => {
+    expect(notice).toHaveTextContent(/no se ha podido cargar el «se busca»/i)
+  })
+
+  await clickTryAgain()
+
+  const heading = await screen.findByRole('heading', {
+    level: 1,
+    name: 'Pantalla de bajo',
+  })
+  expect(heading).toBeInTheDocument()
+})
+
+it('says it could not load when the sheet does not come', async () => {
+  withTheSheetFailing()
+  render(<Page />)
+
+  const notice = await screen.findByRole('alert')
+  await waitFor(() => {
+    expect(notice).toHaveTextContent(/no se ha podido cargar el «se busca»/i)
+  })
+})
+
+it('says it could not be closed when it comes back from closing it', async () => {
+  navigation.searchParams = new URLSearchParams({ cierre: 'fallido' })
+  render(<Page />)
+
+  const notice = await screen.findByRole('alert')
+  await waitFor(() => {
+    expect(notice).toHaveTextContent(
+      'No se ha podido cerrar. Sigue abierto: vuelve a intentarlo.',
+    )
+  })
+})

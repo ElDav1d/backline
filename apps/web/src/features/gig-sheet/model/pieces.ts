@@ -43,3 +43,9 @@ export function countUncovered(statuses: PieceStatus[]): number {
 export function admitsReplies(state: string | undefined): boolean {
   return state === 'open' || state === 'replied' || state === 'chosen'
 }
+
+// Whether there is a wanted of the piece for whoever organizes to read: one
+// that admits replies, or whose deadline passed with no deal.
+export function hasAWantedToRead(state: string | undefined): boolean {
+  return admitsReplies(state) || state === 'expired'
+}

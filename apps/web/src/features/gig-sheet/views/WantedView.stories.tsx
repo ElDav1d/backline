@@ -1,0 +1,94 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
+import type { WantedShown } from '../model/wanted-shown'
+import { WantedView } from './WantedView'
+
+const replies = [
+  {
+    id: 1,
+    title: 'Pantalla de bajo 4×10, a 8\u00A0Ω',
+    datum: '40 €. Le conoce alguien del cartel',
+    href: '/hojas/link-a/se-busca/7/respuestas/1',
+  },
+  {
+    id: 2,
+    title: 'Pantalla de bajo 1×15, a 4\u00A0Ω',
+    datum: '30 €',
+    href: '/hojas/link-a/se-busca/7/respuestas/2',
+  },
+]
+
+const open = {
+  title: 'Pantalla de bajo',
+  expired: false,
+  deadline: 'Hasta el sábado 12 de diciembre.',
+  planB: 'Plan B: la pone La segunda banda.',
+  replies,
+  repliesTitle: '2 respuestas',
+  publicPath: '/se-busca/7',
+  canClose: true,
+  closeHref: '/hojas/link-a/piezas/1/cerrar-se-busca',
+  canPublishAgain: false,
+  publishAgainHref: '/hojas/link-a/piezas/1/se-busca',
+  back: { href: '/hojas/link-a', name: 'La sala' },
+} satisfies WantedShown
+
+const meta = {
+  component: WantedView,
+  args: {
+    title: 'Pantalla de bajo',
+    back: { href: '/hojas/link-a', name: 'La sala' },
+    wanted: open,
+    unavailable: null,
+    closeFailed: false,
+    copied: false,
+    onShare: fn(),
+    onTryAgain: fn(),
+    onGo: fn(),
+    titleRef: { current: null },
+    failedRef: { current: null },
+  },
+  parameters: { layout: 'fullscreen' },
+} satisfies Meta<typeof WantedView>
+
+export default meta
+
+type Story = StoryObj<typeof meta>
+
+export const NoReplies: Story = {
+  args: { wanted: { ...open, replies: [], repliesTitle: 'Respuestas' } },
+}
+
+export const WithReplies: Story = {}
+
+export const ExpiredNoReplies: Story = {
+  args: {
+    wanted: {
+      ...open,
+      expired: true,
+      deadline: 'El plazo acabó el sábado 12 de diciembre.',
+      planB: 'Entra el plan B: la pone La segunda banda.',
+      replies: [],
+      repliesTitle: 'Respuestas',
+      canClose: false,
+      canPublishAgain: true,
+    },
+  },
+}
+
+export const ExpiredWithReplies: Story = {
+  args: {
+    wanted: {
+      ...open,
+      expired: true,
+      deadline: 'El plazo acabó el sábado 12 de diciembre.',
+      planB: 'Entra el plan B: la pone La segunda banda.',
+      canClose: false,
+      canPublishAgain: true,
+    },
+  },
+}
+
+export const CloseFailed: Story = { args: { closeFailed: true } }
+
+export const Failed: Story = { args: { wanted: null, unavailable: 'failed' } }

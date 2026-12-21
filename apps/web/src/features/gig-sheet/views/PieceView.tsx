@@ -20,6 +20,8 @@ interface PieceViewProps {
   // Where to publish a wanted for it, or `null` when the piece cannot be asked
   // for. It waits for what is written to be saved.
   search: { href: string; unsaved: boolean; onGo: () => void } | null
+  // Where to read the wanted that asks for it, when whoever organizes may.
+  wanted: { visible: boolean; href: string; onGo: () => void }
   back: { href: string; name: string; onGo: () => void }
   // A piece the sheet has cannot be shown until the sheet is read.
   unavailable: 'loading' | 'failed' | null
@@ -43,6 +45,7 @@ export function PieceView({
   whoOptions,
   whoDisabled,
   search,
+  wanted,
   back,
   unavailable,
   nameMissing,
@@ -109,6 +112,13 @@ export function PieceView({
                     {t.publishWanted}
                   </ButtonLink>
                 </div>
+              </div>
+            )}
+            {wanted.visible && (
+              <div className={styles.actions}>
+                <ButtonLink href={wanted.href} onGo={wanted.onGo}>
+                  {texts.gigSheet.wanted.see}
+                </ButtonLink>
               </div>
             )}
           </div>

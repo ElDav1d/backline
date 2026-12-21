@@ -18,6 +18,7 @@ const meta = {
     back: { href: '/hojas/link-a', name: 'Venue A', onGo: fn() },
     whoDisabled: false,
     search: null,
+    wanted: { visible: false, href: '/hojas/link-a/se-busca/7', onGo: fn() },
     unavailable: null,
     nameMissing: false,
     waiting: false,
