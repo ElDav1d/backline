@@ -50,6 +50,7 @@ Decidido por David el 19 de diciembre de 2026, a partir de las métricas de la s
 **Durante**
 
 - **Se dibuja copiando una pantalla ya aprobada siempre que la haya.** Lo nuevo se construye en piezas pequeñas, no un formulario entero de una vez: esas llamadas agotaban el tiempo.
+- **Copiar un tablero de una página a otra no se puede por código.** Penpot responde «Cannot modify a page that is not currently active» al clonarlo, y lo mismo al moverlo. Dentro de una misma página sí se clona. Para copiar de una página aprobada a la nueva, la sesión deja seleccionados los originales en su página, David pulsa Cmd+C, abre la página nueva y pulsa Cmd+V en una zona vacía, y después un Haiku coloca lo pegado en su lámina. Una ronda por página de origen. Medido en el #274, donde hicieron falta tres pegados.
 - **La sesión principal no toca la herramienta de diseño,** salvo para encuadrar la captura de revisión. Dibuja un subagente Haiku, con el código exacto y, en cada paso, cómo saber si ya se aplicó. Las fichas y las decisiones las escribe un subagente Sonnet.
 - **Nada ajeno al diseño dentro de la sesión.** Un conflicto de una PR, renumerar preguntas o un hook que falla van a otra sesión o a un subagente.
 - **Si la conversación pasa de unos 150 k, se hace un traspaso y se sigue en una sesión nueva.** Se ve con `/context`.
