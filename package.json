@@ -17,6 +17,7 @@
     "check:e2e": "pnpm --filter e2e check",
     "mutants:permissions": "cd apps/api && docker compose up -d --wait && uv run python -m tools.mutants permissions",
     "mutants:domain": "cd apps/api && docker compose up -d --wait && uv run python -m tools.mutants domain",
+    "mutants:web": "pnpm --filter web mutants",
     "contract:api": "cd apps/api && uv run python -m tools.contract && pnpm --filter web types:api",
     "agents:launch": "node scripts/agents/launch.ts",
     "agents:resume": "node scripts/agents/resume.ts",

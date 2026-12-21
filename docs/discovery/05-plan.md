@@ -521,7 +521,7 @@ Dónde vive cada estado:
 
 Cómo se prueba, sin interfaces escritas a mano:
 
-- **El modelo,** con tests unitarios puros.
+- **El modelo,** sin pruebas propias: lo cubre la prueba de la pantalla (pregunta 220).
 - **Las vistas,** en Storybook y por propiedades: cada estado es una historia, sin simular la red. De momento: se quitarán cuando el producto arranque en local con su base de datos de desarrollo (pregunta 208).
 - **Las pantallas,** con la red simulada a nivel de HTTP, contra el contrato.
 
@@ -545,7 +545,7 @@ Las pruebas de fuera adentro, en los dos lados:
 
 | Lado | La prueba de fuera, que se escribe antes que el código | La prueba de dentro, solo donde la lógica es densa |
 |---|---|---|
-| Web | La de la página, como la usa una persona: vive junto a la página de su dirección y la pinta (pregunta 201). Se localiza por rol y nombre accesible, con la red simulada a nivel de HTTP. Vitest, Testing Library y MSW | Tests unitarios de `model/`: plazos, estados y validaciones |
+| Web | La de la página, como la usa una persona: vive junto a la página de su dirección y la pinta (pregunta 201). Se localiza por rol y nombre accesible, con la red simulada a nivel de HTTP. Vitest, Testing Library y MSW | Ninguna en `model/` (pregunta 220). Los componentes UI del paquete tienen las suyas |
 | Servidor | La de la ruta HTTP contra un PostgreSQL de verdad. Las especificaciones ejecutables son de este tipo | Tests unitarios de las reglas del dominio |
 | Sistema | Unas pocas pruebas de Playwright sobre lo desplegado, con el guion de la demo | |
 

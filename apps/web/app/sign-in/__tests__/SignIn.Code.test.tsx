@@ -402,3 +402,41 @@ it('forgets the saved code step when it goes back to the email step', async () =
   })
   expect(emailTitle).toBeInTheDocument()
 })
+
+it('goes to the start when what the person was doing is on another site', async () => {
+  navigation.searchParams = new URLSearchParams(
+    'volver=https://example.test/hojas/nueva',
+  )
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/')
+  })
+})
+
+it('goes to the start when what the person was doing is not an address', async () => {
+  navigation.searchParams = new URLSearchParams('volver=http://')
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/')
+  })
+})
+
+it('goes to the start when what the person was doing would be read as another site', async () => {
+  navigation.searchParams = new URLSearchParams('volver=/.//example.test/')
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/')
+  })
+})

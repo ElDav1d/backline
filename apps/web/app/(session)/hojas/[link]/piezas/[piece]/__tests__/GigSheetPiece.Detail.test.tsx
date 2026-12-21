@@ -11,6 +11,7 @@ import {
   drumKitMock,
   gigSheetWithPiecesMock,
   linkMock,
+  stageMonitorsMock,
 } from './mocks'
 
 type GigSheetResponse = components['schemas']['GigSheetResponse']
@@ -196,4 +197,24 @@ it('says it could not open a piece when the sheet does not arrive, and offers no
   })
   const save = screen.queryByRole('button', { name: 'Guardar' })
   expect(save).not.toBeInTheDocument()
+})
+
+it('shows the venue as who provides a piece the venue provides', async () => {
+  onThePieceOf(4)
+  withASheetThatKeepsWhatIsSaid([stageMonitorsMock])
+  render(<Page />)
+
+  const who = await screen.findByRole('combobox', { name: /quién la pone/i })
+
+  expect(who).toHaveDisplayValue('La sala')
+})
+
+it('shows nobody as who provides a piece that nobody provides, even if it has a band', async () => {
+  onThePieceOf(1)
+  withASheetThatKeepsWhatIsSaid([{ ...bassCabinetMock, band: 2 }])
+  render(<Page />)
+
+  const who = await screen.findByRole('combobox', { name: /quién la pone/i })
+
+  expect(who).toHaveDisplayValue('Nadie todavía')
 })

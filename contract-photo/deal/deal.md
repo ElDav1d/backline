@@ -133,7 +133,7 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 | El día | «Para el día», «Dirección» y «Abrir en el mapa», «Ana, que organiza» y «Llamar»; para quien organiza, «Juan, que alquila» y «Llamar» |
 | El desplegable | «Todo lo acordado» y, cerrado, «La pieza, el dinero, la recogida y quién aceptó» |
 | Cancelado por no reconfirmar, alquila | «No reconfirmaste hasta el jueves 17 de diciembre y el trato se canceló: ya no hace falta que lleves tu pantalla de bajo.» |
-| Cancelado por no reconfirmar, organiza | «Juan no reconfirmó hasta el jueves 17 de diciembre y el trato se canceló. Entra el plan B: tocar con la pantalla que hay en la sala.» y «La hoja y las listas de carga ya lo dicen. Avisa a las bandas del cartel. Si te da tiempo, puedes buscar otra pantalla.» |
+| Cancelado por no reconfirmar, organiza | «Juan no reconfirmó hasta el jueves 17 de diciembre y el trato se canceló. Entra el plan B: tocar con la pantalla que hay en la sala.» y «La hoja y las listas de carga ya lo dicen. Avisa a las bandas del cartel. Si te da tiempo, puedes publicar otro «se busca».» |
 | Cancelado por la otra parte | «Ana canceló el trato el martes 15 de diciembre: ya no hace falta que lleves tu pantalla de bajo.» y, para quien organiza, «Juan canceló el trato el martes 15 de diciembre. Entra el plan B: tocar con la pantalla que hay en la sala.» con la misma segunda frase |
 | Cancelado por quien lo mira | «Cancelaste el trato el martes 15 de diciembre y Ana ya lo sabe: no hace falta que lleves tu pantalla de bajo.» y, para quien organiza, «Cancelaste el trato el martes 15 de diciembre y Juan ya lo sabe. Entra el plan B: tocar con la pantalla que hay en la sala.» |
 | Acciones | «Reconfirmar», «Fijar los horarios», «Cambiar los horarios», «Cancelar el trato», «Publicar otro «se busca»», «Volver a intentarlo» |
@@ -157,7 +157,7 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 - La página de quien alquila no lleva vuelta atrás, y no está dibujado a dónde se va desde ella.
 - No cambia de estructura en escritorio: no hay segunda columna.
 - No lleva animación.
-- **Los textos con «la pantalla» y «otra pantalla» siguen la pieza de muestra:** el artículo concuerda con «pantalla». Cómo se escriben con otra pieza, «Bombo» o «Ampli», se decide en el #274.
+- **Ningún texto fijo pone artículo, «otra» ni un adjetivo concordado delante del nombre de la pieza:** se usa «tu», «su» o «tu «se busca» de…». Los pronombres de «la pieza» y el plan B, «tocar con la pantalla que hay en la sala», se quedan como están. Decidido en la pregunta 219 del plan.
 - No tiene más estados que los de esta ficha. Si hace falta otro, falta en la foto y se dice en el ticket.
 
 ## Registro de nodos
@@ -197,6 +197,7 @@ Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-800
 - **El botón de la barra de `organizer-to-reconfirm` es secundario,** dentro de una barra de una acción. La ficha de `PageBar` dice que esa barra lleva el botón principal: es lo que dibuja la foto, y lo decide la pregunta 189.
 - **Los seis «Cancelado» de móvil, tres por parte,** son distintos: cambia la frase, según quién canceló o si no se reconfirmó. Ninguno repite a otro, y se registran todos. Los de la lámina 9 (`supplier-done` y `organizer-done`) se comparan con `cancelled` y `organizer-cancelled`, de la lámina 5: la estructura es la misma y la frase dice que cancelaste tú, no la otra parte.
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
+- **El texto de `organizer-not-reconfirmed` cambió** por la pregunta 219 («Si te da tiempo, puedes publicar otro «se busca».»), pero no su identificador.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.
 
 
