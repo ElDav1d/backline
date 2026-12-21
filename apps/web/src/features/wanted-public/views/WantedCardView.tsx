@@ -81,7 +81,7 @@ export function WantedCardView({
       >
         {piece}
       </div>
-      {city === null ? null : (
+      {city !== null && (
         <div
           style={{
             ...at(72, 268),
