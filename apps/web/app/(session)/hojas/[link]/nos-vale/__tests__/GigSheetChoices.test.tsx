@@ -50,25 +50,24 @@ function withASheetThatKeepsWhatIsSaid(pieces: GigSheetResponse['pieces']) {
           (await request.json()) as components['schemas']['BandDecisionBody']
         sheet = {
           ...sheet,
-          pieces: sheet.pieces.map((piece) =>
-            String(piece.id) === params.piece
-              ? {
-                  ...piece,
-                  decisions: [
-                    ...piece.decisions.filter(
-                      ({ band }) => String(band) !== params.band,
-                    ),
-                    {
-                      band: Number(params.band),
-                      decision: body.decision,
-                      declared_by: body.declared_by,
-                      declared_role: body.declared_role,
-                      declared_at: new Date().toISOString(),
-                    },
-                  ],
-                }
-              : piece,
-          ),
+          pieces: sheet.pieces.map((piece) => {
+            if (String(piece.id) !== params.piece) return piece
+            return {
+              ...piece,
+              decisions: [
+                ...piece.decisions.filter(
+                  ({ band }) => String(band) !== params.band,
+                ),
+                {
+                  band: Number(params.band),
+                  decision: body.decision,
+                  declared_by: body.declared_by,
+                  declared_role: body.declared_role,
+                  declared_at: new Date().toISOString(),
+                },
+              ],
+            }
+          }),
         }
         return HttpResponse.json(sheet)
       },
