@@ -8,7 +8,7 @@ from app.domain.deal import Deal, Outcome
 from app.domain.gig_sheet import Band, BandDecision, GigSheet, Piece, Provider
 from app.domain.session import Session
 from app.domain.sign_in import SignInCode
-from app.domain.wanted import Reply, Wanted
+from app.domain.wanted import PlanB, Reply, Wanted
 
 
 class HealthRepository(Protocol):
@@ -91,6 +91,7 @@ class GigSheetRepository(Protocol):
         organizer: str,
         gig_date: date,
         venue: str | None = None,
+        city: str | None = None,
         address: str | None = None,
         contact_name: str | None = None,
         contact_phone: str | None = None,
@@ -129,13 +130,32 @@ class GigSheetRepository(Protocol):
         """Forgets what the bands said about the piece."""
         ...
 
+    def lock_piece(self, piece_id: int) -> None:
+        """Until the operation ends, no other one publishes a wanted for the
+        piece or changes who provides it."""
+        ...
+
 
 class WantedRepository(Protocol):
     def add(
-        self, *, gig_sheet_id: int, piece_id: int, name: str, deadline: datetime
+        self,
+        *,
+        gig_sheet_id: int,
+        piece_id: int,
+        name: str,
+        deadline: datetime,
+        plan_b: PlanB | None = None,
     ) -> Wanted: ...
 
     def find(self, wanted_id: int) -> Wanted | None: ...
+
+    def latest_of_piece(self, piece_id: int) -> Wanted | None:
+        """The wanted of the piece that was published last."""
+        ...
+
+    def of_gig_sheet(self, gig_sheet_id: int) -> list[Wanted]:
+        """All the wanted of the gig sheet, the oldest first."""
+        ...
 
     def lock(self, wanted_id: int) -> None:
         """Until the operation ends, no other one changes the choice or the
@@ -151,6 +171,11 @@ class WantedRepository(Protocol):
     def add_reply(self, wanted_id: int, email: str) -> Reply: ...
 
     def replies_of(self, wanted_id: int) -> list[Reply]: ...
+
+    def forget_addresses(self, wanted_id: int) -> None:
+        """Forgets the address of every reply of the wanted, which nobody
+        needs once it is closed."""
+        ...
 
 
 class DealRepository(Protocol):

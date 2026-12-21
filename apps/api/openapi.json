@@ -290,6 +290,12 @@
             "title": "Bands",
             "type": "array"
           },
+          "city": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "City",
+            "type": "string"
+          },
           "contact_name": {
             "anyOf": [
               {
@@ -367,6 +373,7 @@
         "required": [
           "gig_date",
           "venue",
+          "city",
           "bands"
         ],
         "title": "GigSheetCreation",
@@ -412,6 +419,17 @@
             },
             "title": "Bands",
             "type": "array"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
           },
           "contact_name": {
             "anyOf": [
@@ -503,6 +521,7 @@
           "link",
           "gig_date",
           "venue",
+          "city",
           "address",
           "contact_name",
           "contact_phone",
@@ -635,6 +654,13 @@
       },
       "PieceResponse": {
         "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
           "band": {
             "anyOf": [
               {
@@ -681,6 +707,16 @@
               }
             ],
             "title": "Specs"
+          },
+          "wanted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PieceWantedResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -689,9 +725,140 @@
           "provided_by",
           "band",
           "specs",
-          "decisions"
+          "decisions",
+          "wanted",
+          "actions"
         ],
         "title": "PieceResponse",
+        "type": "object"
+      },
+      "PieceWantedResponse": {
+        "description": "The latest wanted of a piece, as the gig sheet tells it.",
+        "properties": {
+          "deadline": {
+            "format": "date-time",
+            "title": "Deadline",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "plan_b": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanBResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replied": {
+            "title": "Replied",
+            "type": "boolean"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "tense": {
+            "title": "Tense",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "deadline",
+          "replied",
+          "tense",
+          "plan_b"
+        ],
+        "title": "PieceWantedResponse",
+        "type": "object"
+      },
+      "PlanBBody": {
+        "description": "What happens with the piece if there is no deal: exactly one of a band\nof the lineup, the venue, or what it is played with.",
+        "properties": {
+          "band": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band"
+          },
+          "played_with": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Played With"
+          },
+          "provided_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Provider"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "PlanBBody",
+        "type": "object"
+      },
+      "PlanBResponse": {
+        "properties": {
+          "band": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band"
+          },
+          "played_with": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Played With"
+          },
+          "provided_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Provider"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "provided_by",
+          "band",
+          "played_with"
+        ],
+        "title": "PlanBResponse",
         "type": "object"
       },
       "Provider": {
@@ -826,8 +993,9 @@
         "type": "object"
       },
       "State": {
-        "description": "The state of a wanted, for the actions on it and on its replies, or of\na deal. `wanted_state` and `deal_state` work it out.",
+        "description": "The state of a wanted, for the actions on it and on its replies, or of\na deal. `wanted_state` and `deal_state` work it out. Of a piece, for\n`set_who_provides` and `publish_wanted`, it is that of its latest wanted,\nor `no_wanted`.",
         "enum": [
+          "no_wanted",
           "open",
           "replied",
           "chosen",
@@ -898,6 +1066,88 @@
         "title": "WantedDeadlineEdit",
         "type": "object"
       },
+      "WantedPageResponse": {
+        "description": "What the public page of a wanted shows. A field without a value does\nnot come out.",
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "deadline": {
+            "format": "date-time",
+            "title": "Deadline",
+            "type": "string"
+          },
+          "gig_date": {
+            "format": "date",
+            "title": "Gig Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "piece": {
+            "title": "Piece",
+            "type": "string"
+          },
+          "specs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specs"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/State"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue"
+          }
+        },
+        "required": [
+          "id",
+          "piece",
+          "gig_date",
+          "deadline",
+          "actions"
+        ],
+        "title": "WantedPageResponse",
+        "type": "object"
+      },
       "WantedPieceEdit": {
         "properties": {
           "name": {
@@ -919,10 +1169,14 @@
             "format": "date-time",
             "title": "Deadline",
             "type": "string"
+          },
+          "plan_b": {
+            "$ref": "#/components/schemas/PlanBBody"
           }
         },
         "required": [
-          "deadline"
+          "deadline",
+          "plan_b"
         ],
         "title": "WantedPublication",
         "type": "object"
@@ -2022,6 +2276,16 @@
             },
             "description": "Not Found"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2734,7 +2998,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WantedResponse"
+                  "$ref": "#/components/schemas/WantedPageResponse"
                 }
               }
             },
@@ -2806,7 +3070,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WantedResponse"
+                  "$ref": "#/components/schemas/WantedPageResponse"
                 }
               }
             },

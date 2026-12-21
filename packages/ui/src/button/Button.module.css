@@ -26,6 +26,16 @@
   color: var(--color-surface);
 }
 
+/* The one of danger keeps its colour pressed and waiting: only the frame
+   shows it. */
+.root[data-variant='danger'],
+.root[data-variant='danger']:active,
+.root[data-variant='danger'][aria-disabled='true'] {
+  border-color: var(--color-danger-fill);
+  background: var(--color-danger-fill);
+  color: var(--color-on-danger);
+}
+
 /* The pressed frame, inside the box, with a border so that it also shows in
    the high contrast mode of the system. */
 .root:active::after,

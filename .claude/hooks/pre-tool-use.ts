@@ -3,7 +3,7 @@
 
 import { statSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { isSecretPath, refusal } from './lib/commands.ts'
+import { isSecretPath, REASONS, refusal } from './lib/commands.ts'
 import { currentBranch } from './lib/git.ts'
 import { readInput } from './lib/input.ts'
 import { fileWriteRefusal } from './lib/protected.ts'
@@ -29,10 +29,7 @@ if (input.tool_name === 'Bash') {
   const target = tool.file_path ?? tool.notebook_path
   if (target) {
     const file = resolve(input.cwd, target)
-    if (isSecretPath(file))
-      refuse(
-        'Un agente no lee ni escribe secretos: ese fichero `.env` no se toca.',
-      )
+    if (isSecretPath(file)) refuse(REASONS.secret)
     if (input.tool_name !== 'Read') {
       const reason = fileWriteRefusal(file, process.env)
       if (reason) refuse(reason)

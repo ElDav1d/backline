@@ -265,6 +265,7 @@ function summary(runs: Run[]): string {
     const returned = new Set(
       ofWeek.filter((run) => run.returned).map(({ ticket }) => ticket),
     ).size
+    const atCeiling = ofWeek.filter((run) => run.budgetReached).length
     return [
       `Semana del ${week}`,
       `- PR verdes a la primera: ${green} de ${withPr.length}`,
@@ -272,6 +273,11 @@ function summary(runs: Run[]): string {
       `- Coste por ticket de cada tipo: ${costByKind(ofWeek)}`,
       `- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: ${findingsByTicket(ofWeek)}`,
       `- Precisión de la revisión externa, reales/falsos/sin juzgar y % de reales sobre los juzgados: ${precisionOf(ofWeek)}`,
+      ...(atCeiling > 0
+        ? [
+            `- Ejecuciones que llegaron al techo de gasto, aparte de los atascos: ${atCeiling} de ${ofWeek.length}`,
+          ]
+        : []),
       `- Frenos de los hooks, por hook y motivo: ${blocksByHookAndReason(ofWeek)}`,
     ].join('\n')
   })

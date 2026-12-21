@@ -18,6 +18,24 @@ export interface Folders {
 }
 
 const MAIN = 'main'
+
+// Why each refusal says no. Every key here is a refusal with no exception, and
+// `.claude/settings.json` repeats it as `permissions.deny` rules: the second
+// layer. `.claude/hooks/test/deny-rules.test.ts` fails if a key has no entry in
+// its table of rules, or a rule belongs to no key.
+export const REASONS = {
+  merge: 'Un agente no fusiona una PR: solo la fusiona David.',
+  forcePush: 'No se fuerza un push.',
+  pushToMain: `No se empuja a \`${MAIN}\`: \`${MAIN}\` solo cambia por una PR, y solo la fusiona David.`,
+  noVerify: 'No se saltan los hooks de git: `--no-verify` no se usa.',
+  commitNoVerify:
+    'No se saltan los hooks de git: `git commit -n` es `--no-verify`.',
+  hooksPath: 'No se saltan los hooks de git: `core.hooksPath` no se cambia.',
+  secret:
+    'Un agente no lee ni escribe secretos: ese fichero `.env` no se toca.',
+  sessionVariables:
+    'No se cambian las variables que dicen qué tipo de sesión es esta.',
+} as const
 const SHELLS = ['bash', 'sh', 'zsh']
 const SESSION_VARIABLES =
   /^(CLAUDECODE|CLAUDE_CODE_CHILD_SESSION|CLAUDE_JOB_DIR|CLAUDE_CODE_REMOTE|BACKLINE_[A-Z_]+)$/
@@ -92,8 +110,7 @@ function isSessionVariable(name: string | undefined): boolean {
 }
 
 function sessionVariableRefusal(words: Command): Refusal {
-  const reason =
-    'No se cambian las variables que dicen qué tipo de sesión es esta.'
+  const reason = REASONS.sessionVariables
   const program = words.findIndex((word) => !ASSIGNMENT.test(word))
   const assigns =
     program === -1 || ['env', 'export'].includes(words[program] ?? '')
@@ -115,9 +132,7 @@ function hooksPathRefusal(words: Command): Refusal {
   const touchesHooks = words.some(
     (word) => /core\.hookspath/i.test(word) || /^GIT_CONFIG/.test(word),
   )
-  return touchesHooks
-    ? 'No se saltan los hooks de git: `core.hooksPath` no se cambia.'
-    : null
+  return touchesHooks ? REASONS.hooksPath : null
 }
 
 // A path may follow an `=`, a `:`, a `,`, an `@`, as in `curl -d @.env`,
@@ -129,10 +144,14 @@ function hooksPathRefusal(words: Command): Refusal {
 function secretRefusal(patterns: string[]): Refusal {
   const reachesSecret = (piece: string): boolean => {
     const name = basename(piece)
-    return isSecretPath(name.replace(/\\(.)/g, '$1')) || wildcardReachesSecret(name)
+    return (
+      isSecretPath(name.replace(/\\(.)/g, '$1')) || wildcardReachesSecret(name)
+    )
   }
-  return patterns.some((pattern) => pattern.split(/[=:,@;<>]/).some(reachesSecret))
-    ? 'Un agente no lee ni escribe secretos: ese fichero `.env` no se toca.'
+  return patterns.some((pattern) =>
+    pattern.split(/[=:,@;<>]/).some(reachesSecret),
+  )
+    ? REASONS.secret
     : null
 }
 
@@ -233,10 +252,9 @@ function gitRefusal(
   const subcommand = words[index]
   const args = words.slice(index + 1)
 
-  if (args.includes('--no-verify'))
-    return 'No se saltan los hooks de git: `--no-verify` no se usa.'
+  if (args.includes('--no-verify')) return REASONS.noVerify
   if (subcommand === 'commit' && args.some(isCommitNoVerify))
-    return 'No se saltan los hooks de git: `git commit -n` es `--no-verify`.'
+    return REASONS.commitNoVerify
   if (subcommand === 'push')
     return pushRefusal(args, () => folders.branchOf(directory))
   return null
@@ -255,8 +273,8 @@ function pushRefusal(
   args: string[],
   currentBranch: () => string | null,
 ): Refusal {
-  const forced = 'No se fuerza un push.'
-  const toMain = `No se empuja a \`${MAIN}\`: \`${MAIN}\` solo cambia por una PR, y solo la fusiona David.`
+  const forced = REASONS.forcePush
+  const toMain = REASONS.pushToMain
   const positional: string[] = []
   for (const [index, arg] of args.entries()) {
     if (PUSH_OPTIONS_WITH_VALUE.includes(args[index - 1] ?? '')) continue
@@ -288,7 +306,7 @@ function destination(refspec: string): string {
 function ghRefusal(words: Command): Refusal {
   const start = programIndex(words, ['gh'])
   if (start === -1) return null
-  const reason = 'Un agente no fusiona una PR: solo la fusiona David.'
+  const reason = REASONS.merge
   const args = words.slice(start + 1)
   const positional = args.filter(
     (arg, index) =>

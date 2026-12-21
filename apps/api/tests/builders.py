@@ -47,7 +47,9 @@ class GigSheetBuilder:
         self._organizer = "organizer@example.test"
         self._gig_date = date(2030, 2, 1)
         self._bands: list[str] = []
-        self._pieces: list[str] = []
+        self._pieces: list[tuple[str, str | None]] = []
+        self._contact: str | None = None
+        self._venue: tuple[str, str] | None = None
 
     def organized_by(self, email: str) -> GigSheetBuilder:
         self._organizer = email
@@ -57,12 +59,20 @@ class GigSheetBuilder:
         self._gig_date = gig_date
         return self
 
+    def with_contact(self, name: str) -> GigSheetBuilder:
+        self._contact = name
+        return self
+
+    def with_venue(self, venue: str, city: str) -> GigSheetBuilder:
+        self._venue = (venue, city)
+        return self
+
     def with_band(self, name: str) -> GigSheetBuilder:
         self._bands.append(name)
         return self
 
-    def with_piece(self, name: str) -> GigSheetBuilder:
-        self._pieces.append(name)
+    def with_piece(self, name: str, specs: str | None = None) -> GigSheetBuilder:
+        self._pieces.append((name, specs))
         return self
 
     def save(self) -> SavedGigSheet:
@@ -70,13 +80,22 @@ class GigSheetBuilder:
             return self._save(PostgresGigSheetRepository(connection))
 
     def _save(self, gig_sheets: PostgresGigSheetRepository) -> SavedGigSheet:
+        venue, city = self._venue or (None, None)
         gig_sheet = gig_sheets.add(
-            link=new_token(), organizer=self._organizer, gig_date=self._gig_date
+            link=new_token(),
+            organizer=self._organizer,
+            gig_date=self._gig_date,
+            venue=venue,
+            city=city,
+            contact_name=self._contact,
         )
         return SavedGigSheet(
             gig_sheet,
             [gig_sheets.add_band(gig_sheet.id, name) for name in self._bands],
-            [gig_sheets.add_piece(gig_sheet.id, name, None) for name in self._pieces],
+            [
+                gig_sheets.add_piece(gig_sheet.id, name, specs)
+                for name, specs in self._pieces
+            ],
         )
 
 
@@ -84,11 +103,22 @@ class WantedBuilder:
     def __init__(self) -> None:
         self._gig_sheet = GigSheetBuilder()
         self._piece = "combo"
+        self._specs: str | None = None
         self._deadline = datetime(2030, 1, 20, tzinfo=UTC)
         self._replies: list[str] = []
+        self._closed_at: datetime | None = None
 
     def of(self, gig_sheet: GigSheetBuilder) -> WantedBuilder:
         self._gig_sheet = gig_sheet
+        return self
+
+    def for_piece(self, name: str, specs: str | None = None) -> WantedBuilder:
+        self._piece = name
+        self._specs = specs
+        return self
+
+    def closed_at(self, closed_at: datetime) -> WantedBuilder:
+        self._closed_at = closed_at
         return self
 
     def with_deadline(self, deadline: datetime) -> WantedBuilder:
@@ -104,7 +134,7 @@ class WantedBuilder:
             return self._save(connection)
 
     def _save(self, connection: psycopg.Connection) -> SavedWanted:
-        saved = self._gig_sheet.with_piece(self._piece)._save(
+        saved = self._gig_sheet.with_piece(self._piece, self._specs)._save(
             PostgresGigSheetRepository(connection)
         )
         wanted = PostgresWantedRepository(connection)
@@ -114,11 +144,12 @@ class WantedBuilder:
             name=self._piece,
             deadline=self._deadline,
         )
-        return SavedWanted(
-            saved.gig_sheet,
-            published,
-            [wanted.add_reply(published.id, email) for email in self._replies],
-        )
+        replies = [wanted.add_reply(published.id, email) for email in self._replies]
+        if self._closed_at is not None:
+            wanted.close(published.id, self._closed_at)
+        found = wanted.find(published.id)
+        assert found is not None
+        return SavedWanted(saved.gig_sheet, found, replies)
 
 
 class DealBuilder:

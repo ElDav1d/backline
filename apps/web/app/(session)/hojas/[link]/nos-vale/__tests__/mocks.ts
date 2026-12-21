@@ -9,6 +9,7 @@ export const gigSheetMock = {
   link: linkMock,
   gig_date: '2026-12-19',
   venue: 'Venue A',
+  city: 'City A',
   address: 'Calle Mayor, 12',
   contact_name: 'Contact A',
   contact_phone: '600000000',
@@ -30,6 +31,8 @@ export const bassCabinetMock = {
   band: null,
   specs: '4×10, a 8 Ω',
   decisions: [],
+  wanted: null,
+  actions: ['set_who_provides', 'publish_wanted'],
 } satisfies PieceResponse
 
 export const guitarComboMock = {
@@ -47,6 +50,8 @@ export const guitarComboMock = {
       declared_at: '2026-12-12T10:00:00Z',
     },
   ],
+  wanted: null,
+  actions: ['set_who_provides', 'publish_wanted'],
 } satisfies PieceResponse
 
 export const drumKitMock = {
@@ -56,6 +61,8 @@ export const drumKitMock = {
   band: 1,
   specs: null,
   decisions: [],
+  wanted: null,
+  actions: ['set_who_provides', 'publish_wanted'],
 } satisfies PieceResponse
 
 export const stageMonitorsMock = {
@@ -65,4 +72,6 @@ export const stageMonitorsMock = {
   band: null,
   specs: null,
   decisions: [],
+  wanted: null,
+  actions: ['set_who_provides', 'publish_wanted'],
 } satisfies PieceResponse

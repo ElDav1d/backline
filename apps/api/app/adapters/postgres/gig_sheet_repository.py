@@ -7,7 +7,7 @@ from psycopg.rows import class_row
 from app.domain.gig_sheet import Band, BandDecision, GigSheet, Piece, Provider
 
 GIG_SHEET = (
-    "id, link, organizer, gig_date, venue, address, contact_name, contact_phone,"
+    "id, link, organizer, gig_date, venue, city, address, contact_name, contact_phone,"
     " soundcheck_time, gig_time, end_time"
 )
 PIECE = "id, name, provided_by, band_id, specs"
@@ -24,6 +24,7 @@ class PostgresGigSheetRepository:
         organizer: str,
         gig_date: date,
         venue: str | None = None,
+        city: str | None = None,
         address: str | None = None,
         contact_name: str | None = None,
         contact_phone: str | None = None,
@@ -34,13 +35,14 @@ class PostgresGigSheetRepository:
         with self._connection.cursor(row_factory=class_row(GigSheet)) as cursor:
             added = cursor.execute(
                 f"insert into gig_sheet ({GIG_SHEET.removeprefix('id, ')})"
-                " values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+                " values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
                 f" returning {GIG_SHEET}",
                 (
                     link,
                     organizer,
                     gig_date,
                     venue,
+                    city,
                     address,
                     contact_name,
                     contact_phone,
@@ -153,4 +155,9 @@ class PostgresGigSheetRepository:
     def clear_decisions(self, piece_id: int) -> None:
         self._connection.execute(
             "delete from band_decision where piece_id = %s", (piece_id,)
+        )
+
+    def lock_piece(self, piece_id: int) -> None:
+        self._connection.execute(
+            "select id from piece where id = %s for update", (piece_id,)
         )

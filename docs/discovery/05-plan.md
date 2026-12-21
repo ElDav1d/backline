@@ -220,7 +220,7 @@ David los aceptó «como punto de partida» en la pregunta 24. Si caben lo dice 
 
 - **El margen son tres días.** Del 28 al 30 se arregla, no se construye.
 - **El 24 y el 25 no cuentan.** Si un hito anterior se retrasa, no se recupera en esos dos días.
-- **El camino de Alicante va primero (pregunta 156, 15 de diciembre).** Lo que hace falta para reconstruir Alicante de la hoja al resultado, el criterio 2 de `03-solucion.md`, va antes que el resto: la identidad (#59), la hoja (#61, #62, #63 y #66), el «se busca» (#65, #67 y #70), el trato (#72, #73, #74 y #75) y la consulta sin cobertura (#76). Quedan detrás copiar una hoja (#64), la lista de conciertos y la gira (#68), el tablón (#71), cancelar un trato (#78), no perder lo escrito (#79), el mensaje a mano (#84) y el concierto de ejemplo (#80). Si algo más tiene que caer, cae antes la gira, el criterio 4, que el trato. Aceptado «de momento»: se revisa el martes 22, con el hito «Del «se busca» al trato».
+- **El camino de Alicante va primero (pregunta 156, 15 de diciembre).** Lo que hace falta para reconstruir Alicante de la hoja al resultado, el criterio 2 de `03-solucion.md`, va antes que el resto: la identidad (#59), la hoja (#61, #62, #63 y #66), el «se busca» (#65, #67 y #70), el trato (#72, #73, #74 y #75) y la consulta sin cobertura (#76). Quedan detrás copiar una hoja (#64), la lista de conciertos y la gira (#68), el tablón (#71), cancelar un trato (#78), no perder lo escrito (#79), el mensaje a mano (#84) y el concierto de ejemplo (#80). Si algo más tiene que caer, cae antes la gira, el criterio 4, que el trato. Aceptado «de momento»: se revisa el martes 22, con el hito «Del «se busca» al trato». El tablón cayó el lunes 21 (pregunta 212).
 
 ### Doble vía, primer reparto
 
@@ -300,7 +300,7 @@ Aceptada por David en la pregunta 27: «de momento sí». Se revisa al cumplirse
 |---|---|---|
 | Las ocho piezas del núcleo | Entran | |
 | 1. El aval visible | Entra, como un campo | |
-| 2. El tablón por ciudad | Entra en su versión mínima: una lista por ciudad, sin buscador ni mapa. Cae si el martes 22 no se ha cumplido el hito «del «se busca» al trato» | Cada «se busca» sigue teniendo su página pública y su enlace |
+| 2. El tablón por ciudad | Cayó el lunes 21 de diciembre, por la pregunta 212: el hito «del «se busca» al trato» no llegaba cumplido al martes 22. No entra en la entrega del 31 y es condición para abrir el producto a desconocidos (#137) | Cada «se busca» sigue teniendo su página pública y su enlace |
 | 3. Agrupar las hojas en una gira | Entra en su versión mínima: un rótulo en la lista de conciertos | La lista, sin agrupar |
 | 4. El equipo guardado y reutilizable | Cae | Copiar una hoja anterior, que entra como un ticket pequeño |
 | 5. Los avisos automáticos | Cambió en la pregunta 37. Entran los que salen de un hecho, por correo. Siguen fuera los que salen de una fecha | El estado se calcula al abrir y hay un mensaje con enlace para enviarlo a mano |
@@ -352,7 +352,7 @@ Qué se hace con esa duda:
 
 #### Lo que dio la prueba temprana
 
-Está en `docs/agents/offline.md`. Aquí queda lo que comprueba David.
+Está en `docs/agents/offline.md`. Aquí queda lo que comprueba David. El caso 3 sobre lo desplegado lo comprobó el 15 de diciembre y funciona. El caso 4 queda sin probar: no hay iPhone, ni lo habrá a corto ni a medio plazo (pregunta 214), y está en el #137.
 
 **Lo que comprueba David: el caso 4, y el 3 sobre lo desplegado.** En el iPhone, con Safari, después de que se despliegue esta PR:
 
@@ -612,7 +612,7 @@ Los mutantes, repartidos por el trabajo que hacen:
 |---|---|---|
 | Los del módulo de permisos | En la PR, solo si toca ese módulo o sus pruebas | La PR no se fusiona |
 | Los del resto del dominio del servidor | De noche, sobre `main`, fuera del despliegue | Se abre un ticket. No se deshace nada |
-| Los de `model/` en la web | Igual, de noche. Entra si cabe después del hito del martes 22; si no, queda como deuda | Se abre un ticket |
+| Los de `model/` en la web | Entran, por la pregunta 213, con el #315, que mide primero cuánto tardan. Si en la CI tardan menos de un minuto, en cada PR que toca un `model/` de la web o sus pruebas; si no, de noche | En la PR, no se fusiona. De noche, se abre un ticket |
 
 Cómo queda el orden:
 
@@ -928,6 +928,13 @@ Lo que cambia en tickets que ya existían:
 - **Quien organiza puede retirar su elección y elegir otra respuesta** hasta que el trato se cierre. El enlace que recibió el primero deja de valer. Pasada la fecha límite ya no elige. Toca el #72.
 - **Un «se busca» publicado se cambia según tenga respuestas.** Sin ellas, todo. Con ellas, solo la fecha límite y el plan B. Y quien organiza puede cerrarlo sin elegir a nadie mientras no haya trato cerrado. Toca el #65.
 - **Quien organiza puede corregir un horario también el día del concierto.** Quien alquila recibe el correo, que pide reconfirmar como cualquier otro cambio (pregunta 197). Toca el #74.
+- **Quien alquila reconfirma también el día del concierto,** si tiene una reconfirmación pendiente. Un trato así sigue «Sin reconfirmar» ese día, y no se cancela por silencio si ya había reconfirmado antes del cambio (pregunta 210). Toca el #74.
+- **Quien dijo «No puedo llevarla» queda fuera.** Quien organiza no vuelve a elegir esa respuesta, y al cerrarse el trato con otra persona no le llega ningún correo (pregunta 211). Toca el #72.
+- **Decisión abierta:** qué ve quien responde al volver a abrir el enlace del correo cuando ya no puede leer el trato, porque se retiró la elección, venció el plazo o dijo que no puede (pregunta 211). **Fecha tope:** antes de lanzar el #72.
+- **Tras retirar la elección, quien organiza vuelve a la respuesta,** que vuelve a poder elegirse y dice que se ha retirado y avisado (pregunta 216). Toca el #72.
+- **En el «se busca», la respuesta elegida lleva la etiqueta «Elegida».** Para elegir otra se abre y se elige, sin confirmar: el texto avisa de que la primera se retira (pregunta 217). Toca el #72.
+- **El nombre de quien alquila es obligatorio al aceptar,** como el teléfono (pregunta 218). Toca el #72.
+- **Ningún texto fijo pone artículo ni «otra» delante del nombre de una pieza:** es texto libre y no se sabe su género. Se usa «tu», «su» o «tu «se busca» de…» (pregunta 219). Toca el #72 y el #73.
 - **Un «se busca» cerrado o vencido deja de ser público.** Su página ya no se ve, y solo lo sigue viendo quien organiza. Toca el #67 y el #71.
 - **Quien tiene el enlace de la hoja** describe el equipo, dice quién pone cada pieza y dice «nos vale» o «traemos lo nuestro», de cualquier banda. Ve las respuestas, pero no elige. No cambia los datos del concierto.
 - **Mientras el «se busca» de una pieza admite respuestas, solo quien organiza dice quién la pone.** Cubrirla cierra el «se busca», y cerrarlo es suyo: con una respuesta elegida y el trato sin cerrar también puede, y la elección queda retirada. Vencido o cerrado, quien tiene el enlace vuelve a poder. Preguntas 157 y 206. Toca el #65.
@@ -1490,13 +1497,14 @@ Con qué modelo, para empezar. David pidió el ajuste más barato que no pierda 
 |---|---|---|
 | Sesiones de primer plano con David: diseño, especificaciones y los tres primeros tickets del entorno | Fable 5.2 | Alto |
 | Tickets de la puerta de riesgo: permisos, identidad, migraciones y página pública | Fable 5.2 | Alto |
-| El resto de tickets marcados «el más capaz»: entorno, despliegue y consulta sin cobertura | Opus 5.5 | Alto |
-| Tickets marcados «el intermedio»: recorridos, con los componentes UI que nacen en ellos | Sonnet 5.5 | Medio |
+| El resto de tickets marcados «el más capaz»: despliegue y consulta sin cobertura | Opus 5.5 | Alto |
+| Tickets marcados «el intermedio»: recorridos, con los componentes UI que nacen en ellos, y el entorno desde el 20 de diciembre | Sonnet 5.5 | Medio |
 | Textos, documentación y tareas menores | Haiku 5.5 | Medio |
 
 - **De dónde sale.** De la guía de modelos que acompaña a Claude Code, con fecha de 3 de noviembre de 2026: en Fable 5.2 recomienda empezar en esfuerzo alto y subir solo donde se mida una mejora, y en Sonnet 5.5, empezar en medio para programar con agentes. Qué modelo rinde mejor en cada tipo de ticket de este proyecto no está medido: lo dirá el registro.
 - **Cuánto gasta cada uno.** Por precio de la API, Fable 5.2 cuesta el doble que Opus 5.5 y cuatro veces lo que Sonnet 5.5. Sin comprobar cómo pesa cada modelo en los límites de la suscripción de David.
 - **La regla para bajar:** si un tipo de ticket sale verde a la primera varias veces seguidas, baja un escalón. Si vuelve a David, sube.
+- **Lo que el registro ha corregido.** El 20 de diciembre (D25, #37), «Entorno:» bajó a El intermedio: con Opus, 16 ejecuciones a 3,86 $ y 16 PR verdes a la primera; con Sonnet, 21 a 0,59 $ y 21 verdes, un atasco con cada uno. La revisión externa pide más arreglos a las PR de Sonnet, pero cada vuelta cuesta menos de 0,30 $.
 
 ### El registro de ejecuciones
 
@@ -1514,7 +1522,6 @@ Con ellos se decide si un tipo de ticket baja de modelo, y si una guía falta o 
 
 | No entra | Qué se pierde | Cuándo se revisa |
 |---|---|---|
-| Mutantes en el modelo de la web | Saber si sus pruebas detectan un cambio | Entra si cabe después del martes 22 |
 | Comprobar con un programa que la prueba se escribió antes que el código | Hoy se pide en `AGENTS.md` y se mira por muestreo en el registro | Si el muestreo enseña que no se cumple |
 | Comparar capturas de Storybook entre versiones | Un cambio visual sin querer solo lo ve David | Cuando haya más de un recorrido terminado |
 | Pruebas de extremo a extremo antes de fusionar | Un recorrido roto se ve después de desplegar | Antes de que lo use otra persona |
@@ -1551,7 +1558,7 @@ Hecha el 7 de diciembre, con la skill de configuración.
 |---|---|---|---|
 | Del martes 8 al domingo 13 | Evaluar Penpot. Los tres primeros tickets del entorno. Las tres sesiones de diseño de los componentes UI. Las cuentas. La matriz de permisos. El diseño de la identidad y de la hoja | En cuanto se fusiona el primer ticket: los esqueletos de la API, la web y el paquete de componentes UI. Después, el resto del entorno, el despliegue y la prueba de la consulta sin cobertura | Entorno listo el jueves 10. Esqueleto desplegado el sábado 12 |
 | Del lunes 14 al domingo 20 | El diseño del «se busca», del trato y del resto. Las especificaciones de la página pública, las migraciones y los eventos. La defensa de los permisos | La identidad y los permisos. La hoja entera. El «se busca», su página pública y la respuesta. La lista de conciertos | La hoja cabe el jueves 17 |
-| Del lunes 21 al domingo 27, con el 24 y el 25 libres | Las defensas de la página pública y de las migraciones. Las decisiones del martes 22. La revisión manual de accesibilidad. La prueba en dos móviles | El trato entero. El tablón. La consulta sin cobertura. El concierto de ejemplo y el guion de la demo. Los eventos. Las pasadas de accesibilidad y de peso | Del «se busca» al trato el martes 22. Núcleo completo el domingo 27 |
+| Del lunes 21 al domingo 27, con el 24 y el 25 libres | Las defensas de la página pública y de las migraciones. Las decisiones del martes 22. La revisión manual de accesibilidad. La prueba en dos móviles | El trato entero. La consulta sin cobertura. El concierto de ejemplo y el guion de la demo. Los eventos. Las pasadas de accesibilidad y de peso | Del «se busca» al trato el martes 22. Núcleo completo el domingo 27 |
 | Del lunes 28 al jueves 31 | El ensayo de la demo. La decisión sobre el plan de pago de la API. La defensa de los eventos | Solo arreglos | Congelación el lunes 28. Demo el jueves 31 |
 
 En todo momento hay trabajo de fondo que no depende del primer plano, salvo la mañana del martes 8, hasta que se fusione el primer ticket del entorno.
@@ -1578,8 +1585,8 @@ Ordenados por lo que pueden costar.
 
 | Riesgo | De dónde sale | Qué hay previsto |
 |---|---|---|
-| El camino crítico no tiene más holgura que los tres días de congelación | La estimación del bloque 2 | El orden de recorte: primero cae el tablón, el martes 22 |
-| Leer sin cobertura con Next.js está sin comprobar sobre lo desplegado | Depende de una librería de terceros con esta combinación de versiones. En local, sobre una compilación de producción, funcionan los tres primeros casos con dos ajustes a Serwist (#43, el 14 de diciembre) | Las pruebas de extremo a extremo de los casos 1 y 2 tras cada despliegue, el caso 3 y el iPhone en manos de David, y la salida de la página estática. Ver «Lo que dio la prueba temprana» |
+| El camino crítico no tiene más holgura que los tres días de congelación | La estimación del bloque 2 | El orden de recorte: el tablón ya cayó, el lunes 21 (pregunta 212). Si algo más tiene que caer, cae antes la gira que el trato (pregunta 156) |
+| Leer sin cobertura con Next.js está sin comprobar sobre lo desplegado | Depende de una librería de terceros con esta combinación de versiones. En local, sobre una compilación de producción, funcionan los tres primeros casos con dos ajustes a Serwist (#43, el 14 de diciembre) | Las pruebas de extremo a extremo de los casos 1 y 2 tras cada despliegue, el caso 3 comprobado por David el 15 de diciembre, y la salida de la página estática. El iPhone queda sin probar (pregunta 214). Ver «Lo que dio la prueba temprana» |
 | Las pantallas se diseñan y se construyen en tres anchos, y el alcance se midió con uno | La pregunta 138, del 14 de diciembre | Sin medir. Lo primero que se sabrá es cuánto crece la sesión de diseño del #33 |
 | La sesión de diseño pide más criterio de David del previsto, y la revisión externa encuentra arreglos en cada PR de agente | El checkpoint del 15 de diciembre: los agentes fusionan de 7 a 12 PR al día, las horas de David que quedan hasta el 27 son unas 50 y lo que tiene con fecha suma unas 53 | El camino de Alicante primero, D16 partido en dos y la revisión externa antes de David, E19. Pregunta 156 |
 | La semana del 14 es la más cargada para David | Diseño casi a diario, tres especificaciones y una defensa | Las defensas no bloquean la demo, y las consultas de eventos son lo primero que se aplaza |

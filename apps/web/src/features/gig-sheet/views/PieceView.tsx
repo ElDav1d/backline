@@ -5,6 +5,7 @@ import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import { TextField } from 'ui/text-field'
+import { ButtonLink } from '../ui/ButtonLink'
 import { Select } from '../ui/Select'
 import styles from './gig-sheet-page.module.css'
 
@@ -14,6 +15,11 @@ interface PieceViewProps {
   specs: string
   who: string
   whoOptions: { value: string; label: string }[]
+  // Whoever asks may not change who provides the piece: the API would refuse.
+  whoDisabled: boolean
+  // Where to publish a wanted for it, or `null` when the piece cannot be asked
+  // for. It waits for what is written to be saved.
+  search: { href: string; unsaved: boolean; onGo: () => void } | null
   back: { href: string; name: string; onGo: () => void }
   // A piece the sheet has cannot be shown until the sheet is read.
   unavailable: 'loading' | 'failed' | null
@@ -35,6 +41,8 @@ export function PieceView({
   specs,
   who,
   whoOptions,
+  whoDisabled,
+  search,
   back,
   unavailable,
   nameMissing,
@@ -84,7 +92,25 @@ export function PieceView({
               value={who}
               onChange={onWhoChange}
               options={whoOptions}
+              disabled={whoDisabled}
             />
+            {search === null ? null : (
+              <div className={styles.section}>
+                <p id="piece-search" className={styles.text}>
+                  {search.unsaved ? t.saveFirst : t.searchOutside}
+                </p>
+                <div className={styles.actions}>
+                  <ButtonLink
+                    href={search.href}
+                    disabled={search.unsaved}
+                    describedBy="piece-search"
+                    onGo={search.onGo}
+                  >
+                    {t.publishWanted}
+                  </ButtonLink>
+                </div>
+              </div>
+            )}
           </div>
           <PageBarBottom label={texts.pageBar.actions}>
             <Button

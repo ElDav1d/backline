@@ -540,6 +540,8 @@ export interface components {
             address?: string | null;
             /** Bands */
             bands: string[];
+            /** City */
+            city: string;
             /** Contact Name */
             contact_name?: string | null;
             /** Contact Phone */
@@ -574,6 +576,8 @@ export interface components {
             address: string | null;
             /** Bands */
             bands: components["schemas"]["BandResponse"][];
+            /** City */
+            city: string | null;
             /** Contact Name */
             contact_name: string | null;
             /** Contact Phone */
@@ -636,6 +640,8 @@ export interface components {
         };
         /** PieceResponse */
         PieceResponse: {
+            /** Actions */
+            actions: components["schemas"]["Action"][];
             /** Band */
             band: number | null;
             /** Decisions */
@@ -647,6 +653,46 @@ export interface components {
             provided_by: components["schemas"]["Provider"] | null;
             /** Specs */
             specs: string | null;
+            wanted: components["schemas"]["PieceWantedResponse"] | null;
+        };
+        /**
+         * PieceWantedResponse
+         * @description The latest wanted of a piece, as the gig sheet tells it.
+         */
+        PieceWantedResponse: {
+            /**
+             * Deadline
+             * Format: date-time
+             */
+            deadline: string;
+            /** Id */
+            id: number;
+            plan_b: components["schemas"]["PlanBResponse"] | null;
+            /** Replied */
+            replied: boolean;
+            state: components["schemas"]["State"];
+            /** Tense */
+            tense: boolean;
+        };
+        /**
+         * PlanBBody
+         * @description What happens with the piece if there is no deal: exactly one of a band
+         *     of the lineup, the venue, or what it is played with.
+         */
+        PlanBBody: {
+            /** Band */
+            band?: number | null;
+            /** Played With */
+            played_with?: string | null;
+            provided_by?: components["schemas"]["Provider"] | null;
+        };
+        /** PlanBResponse */
+        PlanBResponse: {
+            /** Band */
+            band: number | null;
+            /** Played With */
+            played_with: string | null;
+            provided_by: components["schemas"]["Provider"] | null;
         };
         /**
          * Provider
@@ -694,10 +740,12 @@ export interface components {
         /**
          * State
          * @description The state of a wanted, for the actions on it and on its replies, or of
-         *     a deal. `wanted_state` and `deal_state` work it out.
+         *     a deal. `wanted_state` and `deal_state` work it out. Of a piece, for
+         *     `set_who_provides` and `publish_wanted`, it is that of its latest wanted,
+         *     or `no_wanted`.
          * @enum {string}
          */
-        State: "open" | "replied" | "chosen" | "expired" | "closed" | "choice_withdrawn" | "times_set" | "reconfirmed" | "gig_day" | "after_gig" | "outcome_marked" | "cancelled";
+        State: "no_wanted" | "open" | "replied" | "chosen" | "expired" | "closed" | "choice_withdrawn" | "times_set" | "reconfirmed" | "gig_day" | "after_gig" | "outcome_marked" | "cancelled";
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -719,6 +767,36 @@ export interface components {
              */
             deadline: string;
         };
+        /**
+         * WantedPageResponse
+         * @description What the public page of a wanted shows. A field without a value does
+         *     not come out.
+         */
+        WantedPageResponse: {
+            /** Actions */
+            actions: components["schemas"]["Action"][];
+            /** City */
+            city?: string | null;
+            /**
+             * Deadline
+             * Format: date-time
+             */
+            deadline: string;
+            /**
+             * Gig Date
+             * Format: date
+             */
+            gig_date: string;
+            /** Id */
+            id: number;
+            /** Piece */
+            piece: string;
+            /** Specs */
+            specs?: string | null;
+            state?: components["schemas"]["State"] | null;
+            /** Venue */
+            venue?: string | null;
+        };
         /** WantedPieceEdit */
         WantedPieceEdit: {
             /** Name */
@@ -731,6 +809,7 @@ export interface components {
              * Format: date-time
              */
             deadline: string;
+            plan_b: components["schemas"]["PlanBBody"];
         };
         /** WantedResponse */
         WantedResponse: {
@@ -1516,6 +1595,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Unprocessable Content */
             422: {
                 headers: {
@@ -2061,7 +2149,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WantedResponse"];
+                    "application/json": components["schemas"]["WantedPageResponse"];
                 };
             };
             /** @description Forbidden */
@@ -2114,7 +2202,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WantedResponse"];
+                    "application/json": components["schemas"]["WantedPageResponse"];
                 };
             };
             /** @description Forbidden */

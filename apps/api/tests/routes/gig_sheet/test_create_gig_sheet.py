@@ -8,6 +8,7 @@ from tests.session import sign_in
 GIG: dict[str, Any] = {
     "gig_date": "2030-02-01",
     "venue": "Venue A",
+    "city": "City A",
     "address": "Calle Mayor, 12",
     "contact_name": "Contact A",
     "contact_phone": "600000000",
@@ -33,6 +34,7 @@ def test_creates_the_gig_sheet_of_whoever_is_signed_in(
     read = client.get(f"/gig-sheets/{link}").json()
     assert read["gig_date"] == "2030-02-01"
     assert read["venue"] == "Venue A"
+    assert read["city"] == "City A"
     assert read["address"] == "Calle Mayor, 12"
     assert read["contact_name"] == "Contact A"
     assert read["contact_phone"] == "600000000"
@@ -56,10 +58,8 @@ def test_the_organizer_may_change_what_they_created(
         "read_gig_sheet",
         "edit_gig_sheet",
         "edit_piece",
-        "set_who_provides",
         "say_accepts_shared_or_brings_own",
         "copy_gig_sheet",
-        "publish_wanted",
     ]
     assert client.get(f"/gig-sheets/{link}").json()["gig_date"] == "2030-03-15"
 
@@ -88,7 +88,12 @@ def test_creates_it_with_only_what_is_required(
 
     created = client.post(
         "/gig-sheets",
-        json={"gig_date": "2030-02-01", "venue": "Venue A", "bands": ["Band A"]},
+        json={
+            "gig_date": "2030-02-01",
+            "venue": "Venue A",
+            "city": "City A",
+            "bands": ["Band A"],
+        },
     )
 
     assert created.status_code == 201
@@ -120,6 +125,20 @@ def test_returns_422_when_the_venue_is_missing(
 
     assert created.status_code == 422
     assert created.json() == {"code": "validation_failed"}
+    assert client.get("/session").status_code == 200
+
+
+def test_returns_422_when_the_city_is_missing(
+    client: TestClient, outbox: Outbox
+) -> None:
+    sign_in(client, outbox, "organizer@example.test")
+
+    without = {key: value for key, value in GIG.items() if key != "city"}
+    for body in (without, {**GIG, "city": "  "}):
+        created = client.post("/gig-sheets", json=body)
+
+        assert created.status_code == 422
+        assert created.json() == {"code": "validation_failed"}
     assert client.get("/session").status_code == 200
 
 

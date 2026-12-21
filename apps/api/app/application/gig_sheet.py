@@ -8,10 +8,18 @@ from app.application.ports import (
     Clock,
     DealRepository,
     GigSheetRepository,
+    Mailer,
     WantedRepository,
 )
+from app.application.time_zone import gig_time_zone
 from app.application.tokens import new_token
-from app.application.wanted import WantedView, wanted_view
+from app.application.wanted import (
+    WantedView,
+    close_and_tell,
+    latest_wanted_of_each_piece,
+    state_of,
+    wanted_view,
+)
 from app.domain.gig_sheet import (
     Band,
     BandDecision,
@@ -21,13 +29,33 @@ from app.domain.gig_sheet import (
     Provider,
 )
 from app.domain.permissions import (
+    ADMITS_REPLIES,
     Action,
+    State,
     Who,
     allowed_on_gig_sheet,
+    allowed_on_piece,
+    check,
     check_on_gig_sheet,
     who_asks,
 )
 from app.domain.refusal import Refused
+from app.domain.wanted import PlanB, Wanted, check_deadline, deadline_is_near
+
+
+@dataclass(frozen=True)
+class PieceAsked:
+    """What a piece asks for in public, and what whoever asks may do with the
+    piece because of it."""
+
+    # Its latest wanted, if it has had one.
+    wanted: Wanted | None
+    state: State
+    # Whether anybody replied to it.
+    replied: bool
+    # Whether it admits replies and its deadline is near.
+    tense: bool
+    actions: list[Action]
 
 
 @dataclass(frozen=True)
@@ -36,6 +64,8 @@ class GigSheetView:
     bands: list[Band]
     pieces: list[Piece]
     decisions: list[BandDecision]
+    # By the id of each piece.
+    asked: dict[int, PieceAsked]
     # What whoever asks may do with it.
     actions: list[Action]
 
@@ -44,6 +74,7 @@ def create_gig_sheet(
     email: str | None,
     gig_date: date,
     venue: str,
+    city: str,
     address: str | None,
     contact_name: str | None,
     contact_phone: str | None,
@@ -64,6 +95,7 @@ def create_gig_sheet(
         organizer=email,
         gig_date=gig_date,
         venue=venue,
+        city=city,
         address=address,
         contact_name=contact_name,
         contact_phone=contact_phone,
@@ -74,14 +106,20 @@ def create_gig_sheet(
     for name in bands:
         gig_sheets.add_band(gig_sheet.id, name)
     whos = who_asks(email=email, organizer=gig_sheet.organizer, through_link=True)
-    return _view(gig_sheet, whos, gig_sheets)
+    return _new_view(gig_sheet, whos, gig_sheets)
 
 
 def read_gig_sheet(
-    link: str, email: str | None, *, gig_sheets: GigSheetRepository
+    link: str,
+    email: str | None,
+    *,
+    gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    clock: Clock,
 ) -> GigSheetView:
     gig_sheet, whos = _open(link, email, Action.READ_GIG_SHEET, gig_sheets)
-    return _view(gig_sheet, whos, gig_sheets)
+    return _view(gig_sheet, whos, gig_sheets, wanted, deals, clock)
 
 
 def edit_gig_sheet(
@@ -90,10 +128,13 @@ def edit_gig_sheet(
     gig_date: date,
     *,
     gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    clock: Clock,
 ) -> GigSheetView:
     gig_sheet, whos = _open(link, email, Action.EDIT_GIG_SHEET, gig_sheets)
     gig_sheets.set_gig_date(gig_sheet.id, gig_date)
-    return _view(gig_sheets.find(gig_sheet.id), whos, gig_sheets)
+    return _view(gig_sheets.find(gig_sheet.id), whos, gig_sheets, wanted, deals, clock)
 
 
 def edit_piece(
@@ -103,11 +144,14 @@ def edit_piece(
     specs: str | None,
     *,
     gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    clock: Clock,
 ) -> tuple[GigSheetView, Piece]:
     """Adds a piece to the gig sheet, and says which one it is."""
     gig_sheet, whos = _open(link, email, Action.EDIT_PIECE, gig_sheets)
     piece = gig_sheets.add_piece(gig_sheet.id, name, specs)
-    return _view(gig_sheet, whos, gig_sheets), piece
+    return _view(gig_sheet, whos, gig_sheets, wanted, deals, clock), piece
 
 
 def change_piece(
@@ -118,6 +162,9 @@ def change_piece(
     specs: str | None,
     *,
     gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    clock: Clock,
 ) -> GigSheetView:
     """Changes the name and the specs of a piece the gig sheet has. If either
     changes, what the bands said about the piece no longer holds."""
@@ -126,7 +173,7 @@ def change_piece(
     if (piece.name, piece.specs) != (name, specs):
         gig_sheets.change_piece(piece_id, name, specs)
         gig_sheets.clear_decisions(piece_id)
-    return _view(gig_sheet, whos, gig_sheets)
+    return _view(gig_sheet, whos, gig_sheets, wanted, deals, clock)
 
 
 def set_who_provides(
@@ -137,12 +184,25 @@ def set_who_provides(
     band_id: int | None,
     *,
     gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    mailer: Mailer,
+    clock: Clock,
 ) -> GigSheetView:
     """A band of the lineup provides the piece, or the venue does, or nobody
     does yet. If that changes, what the bands said about the piece no longer
-    holds."""
-    gig_sheet, whos = _open(link, email, Action.SET_WHO_PROVIDES, gig_sheets)
+    holds. If it covers a piece that is being asked for, the wanted closes."""
+    gig_sheet = _find(link, gig_sheets)
+    whos = who_asks(email=email, organizer=gig_sheet.organizer, through_link=True)
     piece = _piece(gig_sheet, piece_id, gig_sheets)
+    gig_sheets.lock_piece(piece_id)
+    latest = wanted.latest_of_piece(piece_id)
+    if latest is not None:
+        wanted.lock(latest.id)
+        # Read again now that it is locked: it may have closed meanwhile.
+        latest = wanted.find(latest.id)
+    state = _state_of_piece(latest, wanted, deals, clock)
+    check(whos, Action.SET_WHO_PROVIDES, lambda _: state)
     if provided_by == Provider.BAND:
         _band(gig_sheet, band_id, gig_sheets)
     else:
@@ -150,7 +210,16 @@ def set_who_provides(
     if (piece.provided_by, piece.band_id) != (provided_by, band_id):
         gig_sheets.set_provider(piece_id, provided_by, band_id)
         gig_sheets.clear_decisions(piece_id)
-    return _view(gig_sheet, whos, gig_sheets)
+        if latest is not None and provided_by is not None and state in ADMITS_REPLIES:
+            close_and_tell(
+                latest,
+                gig_sheet,
+                wanted=wanted,
+                deals=deals,
+                mailer=mailer,
+                now=clock.now(),
+            )
+    return _view(gig_sheet, whos, gig_sheets, wanted, deals, clock)
 
 
 def say_accepts_shared_or_brings_own(
@@ -163,6 +232,8 @@ def say_accepts_shared_or_brings_own(
     declared_role: str,
     *,
     gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
     clock: Clock,
 ) -> GigSheetView:
     """What a band says about a piece, with the name and the role whoever says
@@ -177,7 +248,7 @@ def say_accepts_shared_or_brings_own(
             piece_id, band_id, decision, declared_by, declared_role, clock.now()
         )
     )
-    return _view(gig_sheet, whos, gig_sheets)
+    return _view(gig_sheet, whos, gig_sheets, wanted, deals, clock)
 
 
 def copy_gig_sheet(
@@ -187,11 +258,14 @@ def copy_gig_sheet(
     *,
     gig_sheets: GigSheetRepository,
 ) -> GigSheetView:
-    """A new gig sheet of the same organizer, for another date, with the bands
-    and the pieces of this one and who provides each piece."""
+    """A new gig sheet of the same organizer, for another date, with the city,
+    the bands and the pieces of this one and who provides each piece."""
     gig_sheet, _ = _open(link, email, Action.COPY_GIG_SHEET, gig_sheets)
     copy = gig_sheets.add(
-        link=new_token(), organizer=gig_sheet.organizer, gig_date=gig_date
+        link=new_token(),
+        organizer=gig_sheet.organizer,
+        gig_date=gig_date,
+        city=gig_sheet.city,
     )
     bands = {
         band.id: gig_sheets.add_band(copy.id, band.name).id
@@ -206,7 +280,7 @@ def copy_gig_sheet(
                 None if piece.band_id is None else bands[piece.band_id],
             )
     whos = who_asks(email=email, organizer=copy.organizer, through_link=True)
-    return _view(copy, whos, gig_sheets)
+    return _new_view(copy, whos, gig_sheets)
 
 
 def publish_wanted(
@@ -214,20 +288,38 @@ def publish_wanted(
     email: str | None,
     piece_id: int,
     deadline: datetime,
+    plan_b: PlanB,
     *,
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
     deals: DealRepository,
     clock: Clock,
 ) -> WantedView:
-    """Asks in public for a piece of the gig sheet."""
-    gig_sheet, _ = _open(link, email, Action.PUBLISH_WANTED, gig_sheets)
+    """Asks in public for a piece of the gig sheet, until a day and with a plan
+    B."""
+    gig_sheet = _find(link, gig_sheets)
+    whos = who_asks(email=email, organizer=gig_sheet.organizer, through_link=True)
     piece = _piece(gig_sheet, piece_id, gig_sheets)
+    # Two at once would otherwise both find the piece without a wanted.
+    gig_sheets.lock_piece(piece_id)
+    state = _state_of_piece(wanted.latest_of_piece(piece_id), wanted, deals, clock)
+    check(whos, Action.PUBLISH_WANTED, lambda _: state)
+    if piece.provided_by is not None:
+        raise Refused("piece_covered")
+    check_deadline(
+        deadline,
+        gig_date=gig_sheet.gig_date,
+        zone=gig_time_zone(gig_sheet),
+        now=clock.now(),
+    )
+    if plan_b.band_id is not None:
+        _band(gig_sheet, plan_b.band_id, gig_sheets)
     published = wanted.add(
         gig_sheet_id=gig_sheet.id,
         piece_id=piece.id,
         name=piece.name,
         deadline=deadline,
+        plan_b=plan_b,
     )
     return wanted_view(
         published,
@@ -240,14 +332,30 @@ def publish_wanted(
     )
 
 
+def _state_of_piece(
+    latest: Wanted | None,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    clock: Clock,
+) -> State:
+    if latest is None:
+        return State.NO_WANTED
+    return state_of(latest, wanted=wanted, deals=deals, clock=clock)
+
+
+def _find(link: str, gig_sheets: GigSheetRepository) -> GigSheet:
+    gig_sheet = gig_sheets.find_by_link(link)
+    if gig_sheet is None:
+        raise Refused("gig_sheet_not_found")
+    return gig_sheet
+
+
 def _open(
     link: str, email: str | None, action: Action, gig_sheets: GigSheetRepository
 ) -> tuple[GigSheet, frozenset[Who]]:
     """The gig sheet the link opens, and who whoever asks is for it, once the
     permissions let them do `action`."""
-    gig_sheet = gig_sheets.find_by_link(link)
-    if gig_sheet is None:
-        raise Refused("gig_sheet_not_found")
+    gig_sheet = _find(link, gig_sheets)
     whos = who_asks(email=email, organizer=gig_sheet.organizer, through_link=True)
     check_on_gig_sheet(whos, action)
     return gig_sheet, whos
@@ -267,13 +375,52 @@ def _band(
         raise Refused("band_not_found")
 
 
-def _view(
+def _new_view(
     gig_sheet: GigSheet, whos: frozenset[Who], gig_sheets: GigSheetRepository
 ) -> GigSheetView:
+    """A gig sheet that has just been created: none of its pieces is asked
+    for."""
+    return _build(gig_sheet, whos, gig_sheets, {})
+
+
+def _view(
+    gig_sheet: GigSheet,
+    whos: frozenset[Who],
+    gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    clock: Clock,
+) -> GigSheetView:
+    latest = latest_wanted_of_each_piece(
+        gig_sheet.id, wanted=wanted, deals=deals, clock=clock
+    )
+    return _build(gig_sheet, whos, gig_sheets, latest, clock.now())
+
+
+def _build(
+    gig_sheet: GigSheet,
+    whos: frozenset[Who],
+    gig_sheets: GigSheetRepository,
+    latest: dict[int, tuple[Wanted, State, bool]],
+    now: datetime | None = None,
+) -> GigSheetView:
+    pieces = gig_sheets.pieces_of(gig_sheet.id)
+    asked: dict[int, PieceAsked] = {}
+    for piece in pieces:
+        found, state, replied = latest.get(piece.id, (None, State.NO_WANTED, False))
+        tense = (
+            found is not None
+            and now is not None
+            and deadline_is_near(found, state, now)
+        )
+        asked[piece.id] = PieceAsked(
+            found, state, replied, tense, allowed_on_piece(whos, state)
+        )
     return GigSheetView(
         gig_sheet=gig_sheet,
         bands=gig_sheets.bands_of(gig_sheet.id),
-        pieces=gig_sheets.pieces_of(gig_sheet.id),
+        pieces=pieces,
         decisions=gig_sheets.decisions_of(gig_sheet.id),
+        asked=asked,
         actions=allowed_on_gig_sheet(whos),
     )

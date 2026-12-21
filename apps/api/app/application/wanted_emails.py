@@ -1,0 +1,64 @@
+"""The emails about a wanted. Their text is the one of the contract photo,
+`contract-photo/deal-emails/deal-emails.md`."""
+
+from datetime import date
+
+from app.application.ports import Email
+from app.domain.gig_sheet import GigSheet
+from app.domain.wanted import Wanted
+
+WEEKDAYS = (
+    "lunes",
+    "martes",
+    "miércoles",
+    "jueves",
+    "viernes",
+    "sábado",
+    "domingo",
+)
+MONTHS = (
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre",
+)
+
+
+def _short_day(day: date) -> str:
+    """«sábado 19»."""
+    return f"{WEEKDAYS[day.weekday()]} {day.day}"
+
+
+def _long_day(day: date) -> str:
+    """«sábado 19 de diciembre»."""
+    return f"{_short_day(day)} de {MONTHS[day.month - 1]}"
+
+
+def no_longer_wanted(to: str, wanted: Wanted, gig_sheet: GigSheet) -> Email:
+    """To whoever replied, when whoever organizes closes the wanted without
+    choosing their reply or any other, or covers the piece."""
+    who = f" - {gig_sheet.contact_name}:" if gig_sheet.contact_name else " -"
+    where = [part for part in (gig_sheet.venue, gig_sheet.city) if part]
+    in_the_venue = f" en {', '.join(where)}" if where else ""
+    subject_where = f", {gig_sheet.venue}" if gig_sheet.venue else ""
+    return Email(
+        to=to,
+        subject=(
+            f"bookliner{who} Ya no se busca · {wanted.name}{subject_where}, "
+            f"{_short_day(gig_sheet.gig_date)}"
+        ),
+        body=(
+            f"Gracias por responder al «se busca» de {wanted.name} para el "
+            f"{_long_day(gig_sheet.gig_date)}{in_the_venue}.\n\n"
+            "Quien organiza ha cerrado el «se busca» sin elegir ninguna "
+            "respuesta: ya no necesita la pieza. No tienes que hacer nada."
+        ),
+    )

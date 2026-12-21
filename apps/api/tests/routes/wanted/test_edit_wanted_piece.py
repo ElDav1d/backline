@@ -21,4 +21,4 @@ def test_changes_the_piece_the_wanted_asks_for(
     )
 
     assert edited.status_code == 200
-    assert client.get(f"/wanted/{saved.wanted.id}").json()["name"] == "amp_head"
+    assert client.get(f"/wanted/{saved.wanted.id}").json()["piece"] == "amp_head"

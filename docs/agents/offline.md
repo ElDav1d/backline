@@ -18,7 +18,7 @@ S5, #43, el 14 de diciembre. Serwist 9.6 sobre Next.js 16.5, con Turbopack y Cac
 - **Sobre una compilación de producción en local,** con `next build` y `next start`, en Chromium con Playwright. Antes de cada lectura se corta la red y se vacía la caché propia del navegador. Sin vaciarla, el navegador sirve por su cuenta ficheros que el service worker ya no tiene, y el caso 3 parecía funcionar por suerte.
 - **Con un control.** Sin red, una dirección que nunca se abrió falla, y una llamada a la API también. Si la prueba no cortara de verdad la red, el control pasaría.
 - **Sobre lo desplegado, solo el punto de partida.** Sin service worker, recargar sin red falla, como dice la guía de Next.js.
-- **Lo que falta sobre lo desplegado.** Un agente no puede desplegar. Los casos 1 y 2 quedan como pruebas de extremo a extremo, `e2e/tests/offline-reading.test.ts`, y corren sobre lo desplegado al fusionar la PR. El 3 necesita dos despliegues seguidos con el mismo navegador: lo comprueba David, con los pasos de `docs/discovery/05-plan.md`, «Lo que dio la prueba temprana».
+- **Lo que falta sobre lo desplegado.** Un agente no puede desplegar. Los casos 1 y 2 quedan como pruebas de extremo a extremo, `e2e/tests/offline-reading.test.ts`, y corren sobre lo desplegado al fusionar la PR. El 3 necesita dos despliegues seguidos con el mismo navegador: lo comprobó David el 15 de diciembre, en Safari 18.4 de macOS con un iPhone emulado, sobre producción, y funciona.
 
 ### Caso a caso
 
@@ -27,7 +27,7 @@ S5, #43, el 14 de diciembre. Serwist 9.6 sobre Next.js 16.5, con Turbopack y Cac
 | 1. Recargar sin señal una pantalla ya abierta | Falla si la pantalla solo se abrió una vez. La primera visita llega antes de que el service worker esté instalado y no se guarda. A partir de la segunda, funciona | Funciona, también tras la primera visita |
 | 2. Pasar de una pantalla ya abierta a otra | Funciona entre pantallas abiertas con el service worker ya instalado, por el enlace y por la barra de direcciones. Falla hacia la pantalla de la primera visita | Funciona en los dos sentidos, por el enlace y por la barra de direcciones |
 | 3. Abrir lo guardado después de un despliegue nuevo | Si no hubo señal desde el despliegue, funciona: sigue mandando el service worker anterior. Si la hubo y se abrió otra pantalla, el service worker nuevo borra los ficheros del despliegue anterior, y la pantalla guardada antes ya no se pinta | Funciona en los dos casos, también en una pestaña abierta desde antes del despliegue. Vale para las dos pantallas de ejemplo, no para el producto entero: ver los topes, en «Los dos ajustes» |
-| 4. El navegador de un iPhone | Sin probar | Sin probar. Lo comprueba David, con los pasos de `docs/discovery/05-plan.md`, «Lo que dio la prueba temprana» |
+| 4. El navegador de un iPhone | Sin probar | Sin probar, y sin fecha: no hay iPhone (pregunta 214 del plan). La emulación de Safari en macOS no lo sustituye. Es condición para abrir el producto a desconocidos (#137). Los pasos, en `docs/discovery/05-plan.md`, «Lo que dio la prueba temprana» |
 
 Una pantalla que nunca se abrió, pero a la que lleva un enlace de una abierta, se pinta sin sus datos: Next.js la había pedido por adelantado, y la caché de datos no tiene nada suyo.
 

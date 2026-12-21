@@ -177,6 +177,43 @@ describe('launching an agent on a ticket', () => {
     assert.equal(option(session, '--effort'), 'medium')
   })
 
+  it('gives each session the spending ceiling of its model, read from the config', () => {
+    const opus = repository({}, { budgetUsd: { opus: 12, sonnet: 4 } })
+    const sonnet = repository({}, { budgetUsd: { opus: 12, sonnet: 4 } })
+    opus.ticket(7, READY)
+    sonnet.ticket(7, { body: '- **Modelo de partida:** El intermedio\n' })
+
+    opus.launch('7')
+    sonnet.launch('7')
+
+    opus.finished(7)
+    sonnet.finished(7)
+    assert.equal(option(opus.sessions()[0], '--max-budget-usd'), '12')
+    assert.equal(option(sonnet.sessions()[0], '--max-budget-usd'), '4')
+  })
+
+  it('records a session that reached its ceiling with that cause, apart from a stuck one', () => {
+    const repo = repository({ BUDGET_REACHED: '1' })
+    repo.ticket(7, READY)
+
+    repo.launch('7')
+
+    const run = repo.finished(7)
+    assert.equal(run.budgetReached, true)
+    assert.equal(run.returned, false)
+    assert.match(repo.summary(), /techo de gasto, aparte de los atascos: 1 de 1/)
+  })
+
+  it('does not record the ceiling for a session that ended under it', () => {
+    const repo = repository()
+    repo.ticket(7, READY)
+
+    repo.launch('7')
+
+    assert.equal(repo.finished(7).budgetReached, undefined)
+    assert.doesNotMatch(repo.summary(), /techo de gasto/)
+  })
+
   it('refuses a ticket whose starting model it does not know', () => {
     const repo = repository()
     repo.ticket(7, { body: 'Sin notas.' })

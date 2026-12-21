@@ -22,7 +22,13 @@ STATUS = {
     "piece_not_found": 404,
     "band_not_found": 404,
     "wanted_not_found": 404,
+    # A wanted that no longer admits replies: why, and nothing else.
+    "wanted_closed_by_deal": 403,
+    "wanted_expired": 403,
+    "wanted_closed_by_organizer": 403,
     "reply_not_found": 404,
+    "deadline_out_of_range": 422,
+    "piece_covered": 409,
     "deal_not_found": 404,
     "too_many_requests": 429,
 }

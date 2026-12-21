@@ -3,6 +3,7 @@
 export interface GigSheetForm {
   gigDate: string
   venue: string
+  city: string
   address: string
   contactName: string
   contactPhone: string
@@ -18,6 +19,7 @@ export function emptyForm(): GigSheetForm {
   return {
     gigDate: '',
     venue: '',
+    city: '',
     address: '',
     contactName: '',
     contactPhone: '',
@@ -31,21 +33,25 @@ export function emptyForm(): GigSheetForm {
 export interface FormProblems {
   gigDate: boolean
   venue: boolean
+  city: boolean
   // The first band is the one that is required.
   firstBand: boolean
 }
 
-// Only the day, the venue and the first band are required.
+// Only the day, the venue, the city and the first band are required.
 export function problemsOf(form: GigSheetForm): FormProblems {
   return {
     gigDate: form.gigDate.trim() === '',
     venue: form.venue.trim() === '',
+    city: form.city.trim() === '',
     firstBand: (form.bands[0] ?? '').trim() === '',
   }
 }
 
 export function hasProblems(problems: FormProblems): boolean {
-  return problems.gigDate || problems.venue || problems.firstBand
+  return (
+    problems.gigDate || problems.venue || problems.city || problems.firstBand
+  )
 }
 
 // The day written as `2030-02-01`, as the day of that date in the local clock,

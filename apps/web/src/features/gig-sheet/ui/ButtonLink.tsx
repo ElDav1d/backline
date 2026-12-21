@@ -6,6 +6,10 @@ interface ButtonLinkProps {
   // The main action looks like the primary button; the default, like the
   // secondary one.
   primary?: boolean
+  // A link that cannot be followed yet, and says why: whoever uses it points
+  // its reason to it with `describedBy`.
+  disabled?: boolean
+  describedBy?: string
   onGo?: () => void
 }
 
@@ -15,8 +19,23 @@ export function ButtonLink({
   children,
   href,
   primary = false,
+  disabled = false,
+  describedBy,
   onGo,
 }: ButtonLinkProps) {
+  if (disabled) {
+    return (
+      <a
+        className={styles.root}
+        data-variant="disabled"
+        role="link"
+        aria-disabled="true"
+        aria-describedby={describedBy}
+      >
+        {children}
+      </a>
+    )
+  }
   return (
     <a
       className={styles.root}

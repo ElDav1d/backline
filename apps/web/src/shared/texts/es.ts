@@ -71,6 +71,8 @@ export const texts = {
       date: 'Día del concierto',
       venue: 'Sala',
       venueExample: 'Por ejemplo, la sala de siempre',
+      city: 'Ciudad',
+      cityExample: 'Por ejemplo, Vitoria-Gasteiz',
       address: 'Dirección',
       addressExample: 'Por ejemplo, Calle Mayor, 12',
       contactSection: 'A quién llamar',
@@ -91,6 +93,7 @@ export const texts = {
       creating: 'Creando…',
       dateError: 'Elige el día del concierto.',
       venueError: 'Escribe el nombre de la sala.',
+      cityError: 'Escribe la ciudad.',
       bandError: 'Escribe al menos una banda.',
       failed:
         'No se ha podido crear la hoja. Lo escrito sigue aquí: vuelve a intentarlo.',
@@ -126,6 +129,19 @@ export const texts = {
         uncovered: 'Sin cubrir',
         covered: 'Cubierta',
         travels: 'Viaja',
+        wanted: 'Se busca',
+        unanswered: 'Nadie respondió',
+      },
+      // «Hasta el martes 15 de diciembre»: how long a wanted admits replies.
+      until: (day: string) => `Hasta el ${day}`,
+      // «Entra el plan B: la pone Band A.»
+      planBEnters: (what: string) => `Entra el plan B: ${what}.`,
+      planB: {
+        providedBy: (band: string) => `la pone ${band}`,
+        providedByVenue: 'la pone la sala',
+        playedWith: (what: string) => `se toca con ${what}`,
+        // A wanted from before the plan B was asked.
+        none: 'sin plan B',
       },
     },
     loadList: {
@@ -219,6 +235,77 @@ export const texts = {
       saving: 'Guardando…',
       failed:
         'No se ha podido guardar la pieza. Lo escrito sigue aquí: vuelve a intentarlo.',
+      searchOutside: 'Si nadie del cartel la tiene, búscala fuera.',
+      saveFirst: 'Guarda los cambios y podrás publicar el «se busca».',
+      publishWanted: 'Publicar un «se busca»',
     },
+    publish: {
+      title: 'Publicar un «se busca»',
+      whatSection: 'Lo que se busca',
+      // «sábado 19 de diciembre, La sala, Vitoria-Gasteiz»
+      where: (day: string, place: string) =>
+        place === '' ? day : `${day}, ${place}`,
+      whoSees:
+        'Es lo que verá cualquiera que tenga el enlace. Nunca nombres ni teléfonos.',
+      untilSection: 'Hasta cuándo',
+      deadline: 'Fecha límite',
+      deadlineHelp: 'Si ese día no hay trato, entra el plan B.',
+      planBSection: 'Plan B',
+      planBQuestion: '¿Qué pasa con la pieza si no hay trato?',
+      planBProvides: 'La pone alguien del cartel o la sala',
+      planBOther: 'Se toca con otra cosa',
+      who: 'Quién la pone',
+      chooseWho: 'Elige quién la pone',
+      playedWith: 'Con qué se toca',
+      deadlineMissing: 'Elige hasta cuándo se puede responder.',
+      deadlineOutOfRange: 'Elige un día entre hoy y el del concierto.',
+      planBMissing: 'Elige el plan B.',
+      whoMissing: 'Elige quién pone la pieza.',
+      playedWithMissing: 'Escribe con qué se toca.',
+      publish: 'Publicar',
+      publishing: 'Publicando…',
+      failed:
+        'No se ha podido publicar. Lo escrito sigue aquí: vuelve a intentarlo.',
+    },
+    cover: {
+      // «¿Dar la pieza por cubierta y cerrar el «se busca»?»
+      title: '¿Dar la pieza por cubierta y cerrar el «se busca»?',
+      providedBy: (band: string) => `La pone ${band}.`,
+      providedByVenue: 'La pone la sala.',
+      repliedOne:
+        'La persona que respondió recibirá un correo que dice que ya no se busca.',
+      repliedMany: (count: number) =>
+        `Las ${String(count)} personas que respondieron recibirán un correo que dice que ya no se busca.`,
+      irreversible: 'No se puede deshacer.',
+      close: 'Cerrar el «se busca»',
+      closing: 'Cerrando…',
+      failed:
+        'No se ha podido cerrar el «se busca». Sigue abierto: vuelve a intentarlo.',
+    },
+  },
+  wantedPublic: {
+    // Written in capitals by the style, so that a screen reader does not spell
+    // it.
+    wanted: 'Se busca',
+    // «Sábado 19 de diciembre, en La sala.»
+    dayAndVenue: (day: string, venue: string) => `${day}, en ${venue}.`,
+    specs: 'Especificaciones',
+    deadline: 'Se puede responder hasta',
+    // «El sábado 12 de diciembre»
+    deadlineDay: (day: string) => `El ${day}`,
+    whatToDo:
+      'Si tienes una y puedes llevarla a la sala, di cuál es y cuánto pides. No hace falta darse de alta.',
+    reply: 'Responder',
+    closedDeal: 'Ya hay trato. Este «se busca» está cerrado.',
+    closedExpired: 'Se acabó el plazo para responder.',
+    closedWithdrawn: 'Ya no se busca esta pieza.',
+    // The title of the page, and what the card says to whoever cannot see it:
+    // «Se busca Pantalla de bajo».
+    title: (piece: string) => `Se busca ${piece}`,
+    // «Se busca Pantalla de bajo, en Vitoria-Gasteiz, el sábado 19 de diciembre»
+    cardAlt: (piece: string, city: string | null, day: string) =>
+      city === null
+        ? `Se busca ${piece}, el ${day}`
+        : `Se busca ${piece}, en ${city}, el ${day}`,
   },
 }
