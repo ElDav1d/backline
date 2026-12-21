@@ -1066,6 +1066,88 @@
         "title": "WantedDeadlineEdit",
         "type": "object"
       },
+      "WantedPageResponse": {
+        "description": "What the public page of a wanted shows. A field without a value does\nnot come out.",
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "deadline": {
+            "format": "date-time",
+            "title": "Deadline",
+            "type": "string"
+          },
+          "gig_date": {
+            "format": "date",
+            "title": "Gig Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "piece": {
+            "title": "Piece",
+            "type": "string"
+          },
+          "specs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specs"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/State"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue"
+          }
+        },
+        "required": [
+          "id",
+          "piece",
+          "gig_date",
+          "deadline",
+          "actions"
+        ],
+        "title": "WantedPageResponse",
+        "type": "object"
+      },
       "WantedPieceEdit": {
         "properties": {
           "name": {
@@ -2916,7 +2998,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WantedResponse"
+                  "$ref": "#/components/schemas/WantedPageResponse"
                 }
               }
             },
@@ -2988,7 +3070,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WantedResponse"
+                  "$ref": "#/components/schemas/WantedPageResponse"
                 }
               }
             },

@@ -82,6 +82,20 @@ def wanted_state(
     return State.OPEN
 
 
+def closed_reason(wanted: Wanted, *, deal: Deal | None, now: datetime) -> str | None:
+    """Why a wanted no longer admits replies, as the code of the refusal that
+    tells it to whoever may no longer read it, or `None` while it admits them.
+    It is the first that holds of a closed deal, closed by its organizer and
+    its deadline passed. `deal` is its deal whose choice was not withdrawn."""
+    if deal is not None and deal.closed:
+        return "wanted_closed_by_deal"
+    if wanted.closed_at is not None:
+        return "wanted_closed_by_organizer"
+    if now >= wanted.deadline:
+        return "wanted_expired"
+    return None
+
+
 def check_deadline(
     deadline: datetime, *, gig_date: date, zone: ZoneInfo, now: datetime
 ) -> None:

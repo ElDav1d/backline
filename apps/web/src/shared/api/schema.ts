@@ -767,6 +767,36 @@ export interface components {
              */
             deadline: string;
         };
+        /**
+         * WantedPageResponse
+         * @description What the public page of a wanted shows. A field without a value does
+         *     not come out.
+         */
+        WantedPageResponse: {
+            /** Actions */
+            actions: components["schemas"]["Action"][];
+            /** City */
+            city?: string | null;
+            /**
+             * Deadline
+             * Format: date-time
+             */
+            deadline: string;
+            /**
+             * Gig Date
+             * Format: date
+             */
+            gig_date: string;
+            /** Id */
+            id: number;
+            /** Piece */
+            piece: string;
+            /** Specs */
+            specs?: string | null;
+            state?: components["schemas"]["State"] | null;
+            /** Venue */
+            venue?: string | null;
+        };
         /** WantedPieceEdit */
         WantedPieceEdit: {
             /** Name */
@@ -2119,7 +2149,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WantedResponse"];
+                    "application/json": components["schemas"]["WantedPageResponse"];
                 };
             };
             /** @description Forbidden */
@@ -2172,7 +2202,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WantedResponse"];
+                    "application/json": components["schemas"]["WantedPageResponse"];
                 };
             };
             /** @description Forbidden */

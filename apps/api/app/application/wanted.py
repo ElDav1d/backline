@@ -17,6 +17,7 @@ from app.application.ports import (
 )
 from app.application.time_zone import gig_time_zone
 from app.application.wanted_emails import no_longer_wanted
+from app.domain.deal import Deal
 from app.domain.gig_sheet import GigSheet
 from app.domain.permissions import (
     WANTED_ACTIONS,
@@ -25,11 +26,18 @@ from app.domain.permissions import (
     Who,
     allowed_actions,
     check,
+    may,
     who_asks,
 )
 from app.domain.refusal import Refused
 from app.domain.sign_in import normalize_email
-from app.domain.wanted import Reply, Wanted, check_deadline, wanted_state
+from app.domain.wanted import (
+    Reply,
+    Wanted,
+    check_deadline,
+    closed_reason,
+    wanted_state,
+)
 
 
 @dataclass(frozen=True)
@@ -38,6 +46,21 @@ class WantedView:
     state: State
     # What whoever asks may do with it.
     actions: list[Action]
+
+
+@dataclass(frozen=True)
+class WantedPage:
+    """The wanted as its public page shows it. It says nothing of its replies,
+    unless whoever asks may read them."""
+
+    wanted: Wanted
+    gig_sheet: GigSheet
+    # The specs of the piece it asks for, if they were written.
+    specs: str | None
+    actions: list[Action]
+    # Only for whoever may read its replies: the state tells whether it has
+    # any, or one chosen.
+    state: State | None
 
 
 @dataclass(frozen=True)
@@ -55,6 +78,9 @@ class _Asked:
     gig_sheet: GigSheet
     whos: frozenset[Who]
     state: State
+    # Its deal whose choice was not withdrawn, if it has one.
+    deal: Deal | None
+    now: datetime
 
 
 def read_wanted(
@@ -65,10 +91,10 @@ def read_wanted(
     wanted: WantedRepository,
     deals: DealRepository,
     clock: Clock,
-) -> WantedView:
+) -> WantedPage:
     asked = _by_id(wanted_id, email, gig_sheets, wanted, deals, clock)
-    check(asked.whos, Action.READ_WANTED, lambda _: asked.state)
-    return _view(asked)
+    _check_public(asked, Action.READ_WANTED)
+    return _page(asked, gig_sheets)
 
 
 def reply(
@@ -80,16 +106,16 @@ def reply(
     wanted: WantedRepository,
     deals: DealRepository,
     clock: Clock,
-) -> WantedView:
+) -> WantedPage:
     """Replies to the wanted, with an address to be told if the reply is
     chosen. Nobody else sees it."""
     # Closing holds the same lock, so a reply is saved before the wanted closes
     # and is told about it, or finds it closed.
     wanted.lock(wanted_id)
     asked = _by_id(wanted_id, email, gig_sheets, wanted, deals, clock)
-    check(asked.whos, Action.REPLY, lambda _: asked.state)
+    _check_public(asked, Action.REPLY)
     wanted.add_reply(wanted_id, normalize_email(reply_email))
-    return _view(_by_id(wanted_id, email, gig_sheets, wanted, deals, clock))
+    return _page(_by_id(wanted_id, email, gig_sheets, wanted, deals, clock), gig_sheets)
 
 
 def edit_wanted_piece(
@@ -334,13 +360,37 @@ def _ask(
         reply_author=None if chosen is None else chosen.reply_author,
         deal_closed=chosen is not None and chosen.closed,
     )
+    now = clock.now()
     state = wanted_state(
         found,
         replied=bool(wanted.replies_of(found.id)),
         deal=chosen,
-        now=clock.now(),
+        now=now,
     )
-    return _Asked(found, gig_sheet, whos, state)
+    return _Asked(found, gig_sheet, whos, state, chosen, now)
+
+
+def _check_public(asked: _Asked, action: Action) -> None:
+    """Refuses an action of the public page unless whoever asks may do it. A
+    wanted that no longer admits replies says why, and nothing else."""
+    if not may(asked.whos, action, lambda _: asked.state):
+        reason = closed_reason(asked.wanted, deal=asked.deal, now=asked.now)
+        raise Refused(reason or "not_allowed")
+
+
+def _page(asked: _Asked, gig_sheets: GigSheetRepository) -> WantedPage:
+    pieces = gig_sheets.pieces_of(asked.gig_sheet.id)
+    specs = next(
+        (piece.specs for piece in pieces if piece.id == asked.wanted.piece_id), None
+    )
+    actions = _view(asked).actions
+    return WantedPage(
+        wanted=asked.wanted,
+        gig_sheet=asked.gig_sheet,
+        specs=specs,
+        actions=actions,
+        state=asked.state if Action.READ_REPLIES in actions else None,
+    )
 
 
 def _view(asked: _Asked) -> WantedView:

@@ -50,6 +50,17 @@ function withTheSheet(
   )
 }
 
+// Notes in `regenerated` the wanted whose public page the web is asked to
+// generate again.
+function withThePublicPageRegeneratedIn(regenerated: string[]) {
+  server.use(
+    http.post('/se-busca/:wanted/regenerar', ({ params }) => {
+      regenerated.push(String(params.wanted))
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+}
+
 const publishLinkName = /publicar un «se busca»/i
 
 it('offers to look for a piece nobody provides outside, once it is saved', async () => {
@@ -225,5 +236,21 @@ it('covers a piece that is not asked for without asking to confirm', async () =>
   })
   expect(sent).toContainEqual({
     provider: { provided_by: 'venue', band: null },
+  })
+})
+
+it('has the public page of the wanted generated again once the specs of its piece change', async () => {
+  onThePieceOf(1)
+  withTheSheet([askedBassCabinetMock])
+  const regenerated: string[] = []
+  withThePublicPageRegeneratedIn(regenerated)
+  render(<Page />)
+  await screen.findByRole('heading', { level: 1, name: 'Bass cabinet' })
+  await replaceIn(/especificaciones/i, '4×10, a 4 Ω')
+
+  await clickSave()
+
+  await waitFor(() => {
+    expect(regenerated).toEqual(['7'])
   })
 })

@@ -1,0 +1,103 @@
+/* The public page of a wanted: one column at every width. Under the desktop
+   breakpoint it takes the whole width and the action goes in the bar at the
+   bottom; from there it is size.column, centred, and the action goes under
+   the content. The breakpoint is written as a number: a media query cannot
+   read a property. */
+.screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-page-gap);
+  padding: var(--space-text-gap) var(--space-page-inline) var(--space-page-gap);
+}
+
+/* «Se busca» and the piece are the title of the page. */
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-text-gap);
+  margin: 0;
+  color: var(--color-ink);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.label {
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--font-leading-body);
+  text-transform: uppercase;
+  word-spacing: var(--font-word-spacing-strong);
+}
+
+.piece {
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--font-leading-heading);
+  word-spacing: var(--font-word-spacing-strong);
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.where {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-text-gap);
+  color: var(--color-ink);
+}
+
+.city {
+  margin: 0;
+  font-family: var(--font-family-city), sans-serif;
+  font-size: var(--font-size-city);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--font-leading-city);
+  overflow-wrap: anywhere;
+}
+
+.day {
+  margin: 0;
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--font-leading-body);
+  word-spacing: var(--font-word-spacing-strong);
+  overflow-wrap: anywhere;
+}
+
+.data {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-page-gap);
+  margin: 0;
+}
+
+.text {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-leading-body);
+  word-spacing: var(--font-word-spacing-regular);
+}
+
+@media (width >= 1024px) {
+  .body {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--size-column);
+    margin-inline: auto;
+  }
+}

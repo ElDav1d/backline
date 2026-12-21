@@ -5,6 +5,7 @@ import type { GigSheetForm } from '../model/gig-sheet-form'
 import type { Choice } from '../model/choices'
 import type { Identity } from '../model/identity'
 import type { Who } from '../model/piece-form'
+import { regenerateWantedPage } from '@/features/wanted-public'
 
 type GigSheetResponse = components['schemas']['GigSheetResponse']
 type ErrorBody = components['schemas']['ErrorResponse']
@@ -140,7 +141,17 @@ async function provide(
       band: who.kind === 'band' ? who.band : null,
     } satisfies components['schemas']['ProviderChoice'],
   )
-  return sent === null ? null : sent.sheet
+  if (sent === null) return null
+  // Saying who provides a piece closes the wanted that asks for it.
+  regenerateThePageOf(sent.sheet, piece)
+  return sent.sheet
+}
+
+// The public page of the latest wanted of a piece shows what the sheet says of
+// it: it is generated again when that changes.
+function regenerateThePageOf(sheet: GigSheetResponse, piece: number): void {
+  const wanted = sheet.pieces.find((one) => one.id === piece)?.wanted
+  if (wanted) regenerateWantedPage(wanted.id)
 }
 
 // The number of the piece the API says it added, at the end of its address.
@@ -200,7 +211,12 @@ export function useSaveChangedPiece(link: string) {
       )
       if (changed === null) return { kind: 'failed', added: null }
       client.setQueryData(gigSheetKey(link), changed.sheet)
-      if (!attempt.whoChanged) return { kind: 'saved' }
+      if (!attempt.whoChanged) {
+        // Its specs are the ones the public page of its wanted shows. Saying
+        // who provides it generates the page again on its own.
+        regenerateThePageOf(changed.sheet, attempt.piece)
+        return { kind: 'saved' }
+      }
       const sheet = await provide(link, attempt.piece, attempt.change.who)
       if (sheet === null) return { kind: 'failed', added: null }
       client.setQueryData(gigSheetKey(link), sheet)
@@ -278,6 +294,9 @@ export function usePublishWanted(link: string, piece: number) {
           },
         )
         if (!response.ok) return { kind: 'failed' }
+        const published =
+          (await response.json()) as components['schemas']['WantedResponse']
+        regenerateWantedPage(published.id)
       } catch {
         return { kind: 'failed' }
       }

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Self
 
 from fastapi import APIRouter
@@ -17,7 +17,7 @@ from app.adapters.http.gig_sheet import (
     Written,
 )
 from app.application import gig_sheet, wanted
-from app.application.wanted import WantedView
+from app.application.wanted import WantedPage, WantedView
 from app.domain.gig_sheet import Provider
 from app.domain.permissions import Action, State
 from app.domain.wanted import PlanB
@@ -33,6 +33,22 @@ class WantedResponse(BaseModel):
     deadline: datetime
     state: State
     actions: list[Action]
+
+
+class WantedPageResponse(BaseModel):
+    """What the public page of a wanted shows. A field without a value does
+    not come out."""
+
+    id: int
+    piece: str
+    specs: str | None = None
+    gig_date: date
+    venue: str | None = None
+    city: str | None = None
+    deadline: datetime
+    actions: list[Action]
+    # Only for whoever may read its replies.
+    state: State | None = None
 
 
 class ReplyResponse(BaseModel):
@@ -288,7 +304,25 @@ def withdraw_choice(
     )
 
 
-@router.get("/wanted/{wanted_id}", responses=errors(403, 404))
+def page(found: WantedPage) -> WantedPageResponse:
+    return WantedPageResponse(
+        id=found.wanted.id,
+        piece=found.wanted.name,
+        specs=found.specs,
+        gig_date=found.gig_sheet.gig_date,
+        venue=found.gig_sheet.venue,
+        city=found.gig_sheet.city,
+        deadline=found.wanted.deadline,
+        actions=found.actions,
+        state=found.state,
+    )
+
+
+@router.get(
+    "/wanted/{wanted_id}",
+    responses=errors(403, 404),
+    response_model_exclude_none=True,
+)
 def read_wanted(
     wanted_id: int,
     email: Email,
@@ -296,8 +330,8 @@ def read_wanted(
     wanted_store: WantedStore,
     deals: Deals,
     clock: TheClock,
-) -> WantedResponse:
-    return answer(
+) -> WantedPageResponse:
+    return page(
         wanted.read_wanted(
             wanted_id,
             email,
@@ -309,7 +343,11 @@ def read_wanted(
     )
 
 
-@router.post("/wanted/{wanted_id}/replies", responses=errors(403, 404, 422))
+@router.post(
+    "/wanted/{wanted_id}/replies",
+    responses=errors(403, 404, 422),
+    response_model_exclude_none=True,
+)
 def reply(
     wanted_id: int,
     body: ReplyBody,
@@ -318,8 +356,8 @@ def reply(
     wanted_store: WantedStore,
     deals: Deals,
     clock: TheClock,
-) -> WantedResponse:
-    return answer(
+) -> WantedPageResponse:
+    return page(
         wanted.reply(
             wanted_id,
             email,
