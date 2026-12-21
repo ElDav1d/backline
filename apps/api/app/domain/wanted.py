@@ -14,6 +14,12 @@ from app.domain.refusal import Refused
 # tension. Provisional: no document says how near is near.
 NEAR_DEADLINE = timedelta(days=3)
 
+# How many replies a wanted takes, so that nobody fills the inbox of whoever
+# organizes or runs the email provider out of its quota. Provisional: 20 for
+# now, decided on 21 December (question 221 of the plan); reviewed before the
+# product opens to strangers (#137).
+MAX_REPLIES = 20
+
 
 @dataclass(frozen=True)
 class Wanted:

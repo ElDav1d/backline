@@ -33,6 +33,7 @@ from app.domain.permissions import (
 from app.domain.refusal import Refused
 from app.domain.sign_in import normalize_email
 from app.domain.wanted import (
+    MAX_REPLIES,
     Reply,
     Wanted,
     check_deadline,
@@ -96,11 +97,6 @@ def read_wanted(
     asked = _by_id(wanted_id, email, gig_sheets, wanted, deals, clock)
     _check_public(asked, Action.READ_WANTED)
     return _page(asked, gig_sheets)
-
-
-# How many replies a wanted takes. Provisional: no document says how many are
-# enough for whoever organizes to choose among them.
-MAX_REPLIES = 20
 
 
 @dataclass(frozen=True)
