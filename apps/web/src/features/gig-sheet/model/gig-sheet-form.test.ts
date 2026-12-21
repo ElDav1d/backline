@@ -66,6 +66,7 @@ it('arrives with nothing written in any field and two bands', () => {
   expect(emptyForm()).toEqual({
     gigDate: '',
     venue: '',
+    city: '',
     address: '',
     contactName: '',
     contactPhone: '',
@@ -80,6 +81,10 @@ it('takes a day of only blanks as not written', () => {
   expect(problemsOf({ ...emptyForm(), gigDate: '  ' }).gigDate).toBe(true)
 })
 
+it('takes a city of only blanks as not written', () => {
+  expect(problemsOf({ ...emptyForm(), city: '  ' }).city).toBe(true)
+})
+
 it('takes a missing first band as a problem', () => {
   expect(problemsOf({ ...emptyForm(), bands: [] }).firstBand).toBe(true)
 })
@@ -87,15 +92,19 @@ it('takes a missing first band as a problem', () => {
 it.each([
   {
     name: 'the day',
-    problems: { gigDate: true, venue: false, firstBand: false },
+    problems: { gigDate: true, venue: false, city: false, firstBand: false },
   },
   {
     name: 'the venue',
-    problems: { gigDate: false, venue: true, firstBand: false },
+    problems: { gigDate: false, venue: true, city: false, firstBand: false },
+  },
+  {
+    name: 'the city',
+    problems: { gigDate: false, venue: false, city: true, firstBand: false },
   },
   {
     name: 'the first band',
-    problems: { gigDate: false, venue: false, firstBand: true },
+    problems: { gigDate: false, venue: false, city: false, firstBand: true },
   },
 ])('says there are problems when only $name is wrong', ({ problems }) => {
   expect(hasProblems(problems)).toBe(true)

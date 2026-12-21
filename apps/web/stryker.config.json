@@ -8,7 +8,7 @@
   "checkers": ["typescript"],
   "tsconfigFile": "tsconfig.json",
   "mutate": ["src/features/*/model/*.ts", "!src/features/*/model/*.test.ts"],
-  "vitest": { "configFile": "vitest.config.ts" },
+  "vitest": { "configFile": "vitest.config.ts", "pool": "forks" },
   "coverageAnalysis": "perTest",
   "reporters": ["clear-text", "json"],
   "jsonReporter": { "fileName": "node_modules/.stryker-tmp/mutation.json" },
