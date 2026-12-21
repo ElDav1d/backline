@@ -4,6 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import type { Rule } from 'eslint'
+import ts from 'typescript'
 
 const ROOT = import.meta.dirname
 const REPOSITORY = join(ROOT, '..', '..')
@@ -13,6 +14,7 @@ const ROLES = 'docs/agents/web.md, «Los cuatro papeles de un recorrido»'
 const PRESENTS = 'docs/agents/web.md, «La web solo presenta»'
 const NAMES = 'GLOSSARY.md, «En el código»'
 const STYLES = 'docs/agents/web.md, «Los estilos»'
+const TERNARIES = 'docs/agents/web.md, «Los ternarios»'
 
 // A path relative to the web's root, with `/` on every system.
 function fromRoot(file: string): string {
@@ -861,6 +863,127 @@ const classNameIsStyles: Rule.RuleModule = {
   },
 }
 
+// The nodes of the syntax tree, as far as the ternary rules read them.
+interface Syntax {
+  type: string
+  parent?: Syntax | null
+  operator?: string
+  name?: string
+  value?: unknown
+  test?: Syntax
+  consequent?: Syntax
+  alternate?: Syntax
+  left?: Syntax
+  right?: Syntax
+}
+
+// Whether an expression is `null` or `undefined`: nothing, not a value.
+function isNothing(node: Syntax | undefined): boolean {
+  if (node === undefined) return false
+  if (node.type === 'Literal') return node.value === null
+  return node.type === 'Identifier' && node.name === 'undefined'
+}
+
+// Whether an expression is made with `??`, `||` or `&&`.
+function isLogical(node: Syntax | undefined): boolean {
+  return node?.type === 'LogicalExpression'
+}
+
+// Whether a node is inside a JSX attribute, at any depth.
+function isInAttribute(node: Syntax): boolean {
+  for (let up = node.parent; up; up = up.parent)
+    if (up.type === 'JSXAttribute') return true
+  return false
+}
+
+// Whether a node is inside another ternary, at any depth.
+function isInTernary(node: Syntax): boolean {
+  for (let up = node.parent; up; up = up.parent)
+    if (up.type === 'ConditionalExpression') return true
+  return false
+}
+
+// The four ways to write a ternary that is hard to read. A simple one,
+// between two short things and on one line, is left alone.
+const readableTernaries: Rule.RuleModule = {
+  meta: { type: 'problem', schema: [] },
+  create(context) {
+    return {
+      ConditionalExpression(node: Rule.Node) {
+        const ternary = node as unknown as Syntax
+        const report = (message: string) => {
+          context.report({ node, message: `${message} ${TERNARIES}.` })
+        }
+        if (isInTernary(ternary))
+          report(
+            'Un ternario no se anida: lo decide una función con `if` y `return` temprano.',
+          )
+        else if (isNothing(ternary.consequent) || isNothing(ternary.alternate))
+          report(
+            'Un ternario no elige entre algo y nada: para pintar o no, `&&` con un booleano a la izquierda, y para un valor, una función con `if` y `return` temprano.',
+          )
+        else if (
+          isLogical(ternary.parent) ||
+          isLogical(ternary.test) ||
+          isLogical(ternary.consequent) ||
+          isLogical(ternary.alternate)
+        )
+          report(
+            'Un ternario no se mezcla con `??`, `||` ni `&&`: se parte en pasos con nombre, o lo decide una función.',
+          )
+        else if (isInAttribute(ternary))
+          report(
+            'Dentro de un atributo no se decide: el valor llega ya decidido, con nombre.',
+          )
+      },
+    }
+  },
+}
+
+// Whether a type is a boolean, or a union of booleans.
+function isBoolean(type: ts.Type): boolean {
+  if (type.isUnion()) return type.types.every(isBoolean)
+  return (type.flags & ts.TypeFlags.BooleanLike) !== 0
+}
+
+// An `&&` that decides what the JSX paints needs a boolean on its left: a
+// number or a text would paint `0` or an empty string. It needs the types,
+// so it does nothing where the lint has none.
+const jsxAndNeedsBoolean: Rule.RuleModule = {
+  meta: { type: 'problem', schema: [] },
+  create(context) {
+    const services = context.sourceCode.parserServices as
+      | {
+          program?: ts.Program | null
+          esTreeNodeToTSNodeMap?: { get(node: unknown): ts.Node }
+        }
+      | undefined
+    const program = services?.program
+    const map = services?.esTreeNodeToTSNodeMap
+    if (!program || !map) return {}
+    const checker = program.getTypeChecker()
+    return {
+      LogicalExpression(node: Rule.Node) {
+        const logical = node as unknown as Syntax
+        if (logical.operator !== '&&') return
+        const container = logical.parent
+        if (
+          container?.type !== 'JSXExpressionContainer' ||
+          container.parent?.type === 'JSXAttribute'
+        )
+          return
+        if (logical.left === undefined) return
+        if (isBoolean(checker.getTypeAtLocation(map.get(logical.left))))
+          return
+        context.report({
+          node,
+          message: `El lado izquierdo de un \`&&\` que pinta es un booleano: un número o un texto pintarían \`0\` o una cadena vacía. Se compara, como \`items.length > 0\`, o se le da nombre. ${TERNARIES}.`,
+        })
+      },
+    }
+  },
+}
+
 const ORGANIZATION = `${GUIDE}/file-organization/index.md`
 
 // The `__tests__/` folder a path is in, as a path, or null.
@@ -952,5 +1075,7 @@ export const backline = {
     'tests-stand-alone': testsStandAlone,
     'no-class-libraries': noClassLibraries,
     'class-name-is-styles': classNameIsStyles,
+    'readable-ternaries': readableTernaries,
+    'jsx-and-needs-boolean': jsxAndNeedsBoolean,
   },
 }

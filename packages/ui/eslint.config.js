@@ -78,6 +78,16 @@ export default defineConfig(
     },
   },
   {
+    // What the JSX paints is decided in plain sight: no hard ternary, and an
+    // `&&` that paints has a boolean on its left.
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: { backline },
+    rules: {
+      'backline/readable-ternaries': 'error',
+      'backline/jsx-and-needs-boolean': 'error',
+    },
+  },
+  {
     // A UI component knows nothing of the data: it never calls the network.
     files: ['src/**/*.{ts,tsx}'],
     rules: {

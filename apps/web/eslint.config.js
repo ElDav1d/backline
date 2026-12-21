@@ -79,6 +79,8 @@ export default defineConfig(
       'backline/presentation-only': 'error',
       'backline/no-class-libraries': 'error',
       'backline/class-name-is-styles': 'error',
+      'backline/readable-ternaries': 'error',
+      'backline/jsx-and-needs-boolean': 'error',
     },
   },
   {
