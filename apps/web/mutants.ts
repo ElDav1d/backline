@@ -14,39 +14,9 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 
-interface Position {
-  line: number
-  column: number
-}
-
-interface Mutant {
-  status: string
-  mutatorName: string
-  replacement?: string
-  location: { start: Position; end: Position }
-}
-
-interface Report {
-  files: Record<string, { source: string; mutants: Mutant[] }>
-}
+import { aliveIn, type Report } from './mutants-report.ts'
 
 const REPORT = 'node_modules/.stryker-tmp/mutation.json'
-const ALIVE = new Set(['Survived', 'NoCoverage'])
-
-// The line of the mutant before and after, as the ticket shows it.
-function describe(file: string, source: string, mutant: Mutant): string {
-  const { start, end } = mutant.location
-  const lines = source.split('\n')
-  const before = lines[start.line - 1] ?? ''
-  const stop = end.line === start.line ? end.column - 1 : before.length
-  const after =
-    before.slice(0, start.column - 1) +
-    (mutant.replacement ?? '') +
-    before.slice(stop) +
-    (end.line === start.line ? '' : ' …')
-  const name = `\`${file}:${String(start.line)}\` (${mutant.mutatorName})`
-  return `${name}\n\n\`\`\`diff\n- ${before.trim()}\n+ ${after.trim()}\n\`\`\``
-}
 
 const rest = process.argv.slice(2)
 const report = rest[0] === '--report' ? rest[1] : undefined
@@ -57,12 +27,7 @@ const run = spawnSync('pnpm', ['exec', 'stryker', 'run'], {
 if (run.status === null) process.exit(1)
 
 const outcome = JSON.parse(readFileSync(REPORT, 'utf8')) as Report
-const alive = Object.entries(outcome.files).flatMap(
-  ([file, { source, mutants }]) =>
-    mutants
-      .filter(({ status }) => ALIVE.has(status))
-      .map((mutant) => describe(file, source, mutant)),
-)
+const alive = aliveIn(outcome)
 
 if (report !== undefined) writeFileSync(report, JSON.stringify(alive))
 
