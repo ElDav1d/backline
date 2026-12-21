@@ -283,3 +283,190 @@ it('does not let more be written in the piece and the specs than the API takes',
   expect(piece).toHaveValue('a'.repeat(200))
   expect(specs).toHaveValue('b'.repeat(1000))
 })
+
+it('does not take a price of zero', async () => {
+  const sent: unknown[] = []
+  withWhatIsSentNotedIn(sent)
+  render(await openThePage(today))
+  await write(/qué pieza tienes/i, 'Pantalla')
+  await write(/especificaciones/i, 'Ampeg')
+  await write(/cuánto pides/i, '0')
+  await write(/tu correo/i, 'ana@correo.es')
+
+  await clickSend()
+
+  const field = await screen.findByRole('textbox', {
+    name: /cuánto pides/i,
+    description: /escribe cuánto pides/i,
+  })
+  expect(field).toBeInTheDocument()
+  expect(sent).toEqual([])
+})
+
+it('does not take a price with more than two decimals', async () => {
+  const sent: unknown[] = []
+  withWhatIsSentNotedIn(sent)
+  render(await openThePage(today))
+  await write(/qué pieza tienes/i, 'Pantalla')
+  await write(/especificaciones/i, 'Ampeg')
+  await write(/cuánto pides/i, '40,123')
+  await write(/tu correo/i, 'ana@correo.es')
+
+  await clickSend()
+
+  const field = await screen.findByRole('textbox', {
+    name: /cuánto pides/i,
+    description: /escribe cuánto pides/i,
+  })
+  expect(field).toBeInTheDocument()
+  expect(sent).toEqual([])
+})
+
+it('does not take a price with a currency written in it', async () => {
+  const sent: unknown[] = []
+  withWhatIsSentNotedIn(sent)
+  render(await openThePage(today))
+  await write(/qué pieza tienes/i, 'Pantalla')
+  await write(/especificaciones/i, 'Ampeg')
+  await write(/cuánto pides/i, '40 €')
+  await write(/tu correo/i, 'ana@correo.es')
+
+  await clickSend()
+
+  const field = await screen.findByRole('textbox', {
+    name: /cuánto pides/i,
+    description: /escribe cuánto pides/i,
+  })
+  expect(field).toBeInTheDocument()
+  expect(sent).toEqual([])
+})
+
+it('takes a piece of only blanks as nothing written', async () => {
+  const sent: unknown[] = []
+  withWhatIsSentNotedIn(sent)
+  render(await openThePage(today))
+  await write(/qué pieza tienes/i, '  ')
+  await write(/especificaciones/i, 'Ampeg')
+  await write(/cuánto pides/i, '40')
+  await write(/tu correo/i, 'ana@correo.es')
+
+  await clickSend()
+
+  const field = await screen.findByRole('textbox', {
+    name: /qué pieza tienes/i,
+    description: /escribe qué pieza tienes/i,
+  })
+  expect(field).toBeInTheDocument()
+  expect(sent).toEqual([])
+})
+
+it('takes specs of only blanks as nothing written', async () => {
+  const sent: unknown[] = []
+  withWhatIsSentNotedIn(sent)
+  render(await openThePage(today))
+  await write(/qué pieza tienes/i, 'Pantalla')
+  await write(/especificaciones/i, '  ')
+  await write(/cuánto pides/i, '40')
+  await write(/tu correo/i, 'ana@correo.es')
+
+  await clickSend()
+
+  const field = await screen.findByRole('textbox', {
+    name: /especificaciones/i,
+    description: /escribe cómo es/i,
+  })
+  expect(field).toBeInTheDocument()
+  expect(sent).toEqual([])
+})
+
+it('does not take an address without anything after the at sign', async () => {
+  const sent: unknown[] = []
+  withWhatIsSentNotedIn(sent)
+  render(await openThePage(today))
+  await write(/qué pieza tienes/i, 'Pantalla')
+  await write(/especificaciones/i, 'Ampeg')
+  await write(/cuánto pides/i, '40')
+  await write(/tu correo/i, 'ana@')
+
+  await clickSend()
+
+  const field = await screen.findByRole('textbox', {
+    name: /tu correo/i,
+    description: /le falta algo/i,
+  })
+  expect(field).toBeInTheDocument()
+  expect(sent).toEqual([])
+})
+
+it('does not take an address without anything before the at sign', async () => {
+  const sent: unknown[] = []
+  withWhatIsSentNotedIn(sent)
+  render(await openThePage(today))
+  await write(/qué pieza tienes/i, 'Pantalla')
+  await write(/especificaciones/i, 'Ampeg')
+  await write(/cuánto pides/i, '40')
+  await write(/tu correo/i, '@correo.es')
+
+  await clickSend()
+
+  const field = await screen.findByRole('textbox', {
+    name: /tu correo/i,
+    description: /le falta algo/i,
+  })
+  expect(field).toBeInTheDocument()
+  expect(sent).toEqual([])
+})
+
+it('does not take an address without a point after the at sign', async () => {
+  const sent: unknown[] = []
+  withWhatIsSentNotedIn(sent)
+  render(await openThePage(today))
+  await write(/qué pieza tienes/i, 'Pantalla')
+  await write(/especificaciones/i, 'Ampeg')
+  await write(/cuánto pides/i, '40')
+  await write(/tu correo/i, 'ana@correo')
+
+  await clickSend()
+
+  const field = await screen.findByRole('textbox', {
+    name: /tu correo/i,
+    description: /le falta algo/i,
+  })
+  expect(field).toBeInTheDocument()
+  expect(sent).toEqual([])
+})
+
+it('does not take an address with a blank in it', async () => {
+  const sent: unknown[] = []
+  withWhatIsSentNotedIn(sent)
+  render(await openThePage(today))
+  await write(/qué pieza tienes/i, 'Pantalla')
+  await write(/especificaciones/i, 'Ampeg')
+  await write(/cuánto pides/i, '40')
+  await write(/tu correo/i, 'a na@correo.es')
+
+  await clickSend()
+
+  const field = await screen.findByRole('textbox', {
+    name: /tu correo/i,
+    description: /le falta algo/i,
+  })
+  expect(field).toBeInTheDocument()
+  expect(sent).toEqual([])
+})
+
+it('sends a whole price as it was written', async () => {
+  const sent: unknown[] = []
+  withWhatIsSentNotedIn(sent)
+  render(await openThePage(today))
+  await write(/qué pieza tienes/i, 'Pantalla')
+  await write(/especificaciones/i, 'Ampeg')
+  await write(/cuánto pides/i, '40')
+  await write(/tu correo/i, 'ana@correo.es')
+
+  await clickSend()
+
+  await waitFor(() => {
+    expect(sent).toMatchObject([{ body: { price: '40' } }])
+  })
+})
