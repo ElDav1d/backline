@@ -110,7 +110,7 @@ Después se reordena:
 - Lo que se pinta sale a las vistas.
 - Lo que es un componente UI sale al `ui/` de su recorrido, y al paquete cuando lo usa una segunda pantalla. El ciclo está en [ui-component-unit-tests.md](ui-component-unit-tests.md).
 
-Las pruebas de la página siguen pasando sin tocarlas. Si al reordenar sale al modelo uno de los tres casos de [model-unit-tests.md](model-unit-tests.md), recibe su prueba unitaria en este paso.
+Las pruebas de la página siguen pasando sin tocarlas. Lo que sale al modelo no recibe prueba unitaria: [model-unit-tests.md](model-unit-tests.md).
 
 ## Depuración
 

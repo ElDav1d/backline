@@ -12,7 +12,7 @@ Las reglas vienen de un método de pruebas de otro repositorio, rehecho para est
 | Un componente UI del paquete | Pruebas unitarias y, además, una historia por estado con su prueba de interacción y su comprobación de accesibilidad. Se escriben al llegar al paquete |
 | Un componente UI en el `ui/` de su recorrido | Ninguna: lo cubre la prueba de la página | [ui-component-unit-tests.md](ui-component-unit-tests.md) |
 | Una vista | Una historia por estado. Sin pruebas unitarias: la cubre la prueba de la página | [ui-component-unit-tests.md](ui-component-unit-tests.md) |
-| El modelo, solo en tres casos: fechas y plazos, validaciones y la tabla de estados | Pruebas unitarias puras | [model-unit-tests.md](model-unit-tests.md) |
+| El modelo | Ninguna prueba propia: lo cubre la prueba de la página | [model-unit-tests.md](model-unit-tests.md) |
 
 ## Antes de afirmar una convención
 
@@ -33,7 +33,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas de este rep
 | | [style-rules/async-waitfor.md](style-rules/async-waitfor.md) | Cómo se espera | Escrita |
 | | [style-rules/mock-restore.md](style-rules/mock-restore.md) | Espías, dobles y limpieza | Escrita |
 | Los componentes UI | [ui-component-unit-tests.md](ui-component-unit-tests.md) | El ciclo de un componente UI, sus pruebas unitarias, el reparto con sus historias, y por qué una vista o un componente de `ui/` no las tiene | Escrita |
-| El modelo | [model-unit-tests.md](model-unit-tests.md) | Cuándo tiene pruebas unitarias una función del modelo, y cuándo no. A prueba | Escrita |
+| El modelo | [model-unit-tests.md](model-unit-tests.md) | Por qué el modelo no tiene pruebas unitarias | Escrita |
 | Organización | [file-organization/index.md](file-organization/index.md) | Dónde vive cada fichero de prueba, cómo se llama y la tabla de las rutas de hoy | Escrita |
 | | [file-organization/split-when.md](file-organization/split-when.md) | Cuándo se parte un fichero | Escrita |
 | Patrones | [patterns/index.md](patterns/index.md) | La tabla de patrones y dónde va cada cosa | Escrita |
