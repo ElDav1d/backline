@@ -45,9 +45,9 @@ def test_publishes_an_open_wanted_for_the_piece(
     read = client.get(f"/wanted/{published.json()['id']}")
     assert read.json() == {
         "id": published.json()["id"],
-        "name": "amp_head",
+        "piece": "amp_head",
+        "gig_date": "2030-02-01",
         "deadline": "2030-01-20T18:00:00Z",
-        "state": "open",
         "actions": ["read_wanted", "reply"],
     }
 
