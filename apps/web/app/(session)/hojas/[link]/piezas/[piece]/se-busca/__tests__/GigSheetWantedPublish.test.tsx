@@ -57,6 +57,17 @@ function withPublishPending() {
   )
 }
 
+// Notes in `regenerated` the wanted whose public page the web is asked to
+// generate again.
+function withThePublicPageRegeneratedIn(regenerated: string[]) {
+  server.use(
+    http.post('/se-busca/:wanted/regenerar', ({ params }) => {
+      regenerated.push(String(params.wanted))
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+}
+
 function withTheSheetFailing() {
   server.use(
     http.get(
@@ -336,4 +347,19 @@ it('says it could not open the sheet when it does not arrive, and offers nothing
     expect(notice).toHaveTextContent(/no se ha podido cargar la hoja/i)
   })
   expect(publishButton).not.toBeInTheDocument()
+})
+
+it('has the public page of the wanted generated once it is published', async () => {
+  const generated: string[] = []
+  withThePublicPageRegeneratedIn(generated)
+  render(<Page />)
+  await typeDeadline('2026-12-19')
+  await chooseOption(/la pone alguien del cartel o la sala/i)
+  await chooseWhoProvides(/la sala/i)
+
+  await clickPublish()
+
+  await waitFor(() => {
+    expect(generated).toEqual(['7'])
+  })
 })

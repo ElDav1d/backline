@@ -7,7 +7,7 @@ import pytest
 from app.domain.deal import Deal
 from app.domain.permissions import State
 from app.domain.refusal import Refused
-from app.domain.wanted import Wanted, check_deadline, wanted_state
+from app.domain.wanted import Wanted, check_deadline, closed_reason, wanted_state
 
 DEADLINE = datetime(2030, 1, 10, tzinfo=UTC)
 BEFORE = datetime(2030, 1, 9, 23, 59, tzinfo=UTC)
@@ -82,3 +82,28 @@ def test_a_deadline_is_from_now_to_the_day_of_the_gig_at_the_venue(
             check_deadline(deadline, gig_date=gig_date, zone=MADRID, now=NOW)
     else:
         check_deadline(deadline, gig_date=gig_date, zone=MADRID, now=NOW)
+
+
+@pytest.mark.parametrize(
+    ("closed_at", "deal", "now", "expected"),
+    [
+        (None, None, BEFORE, None),
+        (None, CHOSEN, BEFORE, None),
+        (None, None, DEADLINE, "wanted_expired"),
+        (None, CHOSEN, DEADLINE, "wanted_expired"),
+        (BEFORE, None, BEFORE, "wanted_closed_by_organizer"),
+        (BEFORE, None, DEADLINE, "wanted_closed_by_organizer"),
+        (None, CLOSED, BEFORE, "wanted_closed_by_deal"),
+        (None, CLOSED, DEADLINE, "wanted_closed_by_deal"),
+        (BEFORE, CLOSED, DEADLINE, "wanted_closed_by_deal"),
+    ],
+)
+def test_a_wanted_that_no_longer_admits_replies_says_why(
+    closed_at: datetime | None,
+    deal: Deal | None,
+    now: datetime,
+    expected: str | None,
+) -> None:
+    wanted = replace(WANTED, closed_at=closed_at)
+
+    assert closed_reason(wanted, deal=deal, now=now) == expected
