@@ -9,7 +9,7 @@ import {
   useSaveNewPiece,
   useSaveChangedPiece,
 } from './data/gig-sheet'
-import { admitsReplies } from './model/pieces'
+import { admitsReplies, hasAWantedToRead } from './model/pieces'
 import {
   NOBODY,
   VENUE,
@@ -85,6 +85,11 @@ export function PieceScreen() {
       form.specs !== (existing.specs ?? ''))
   const waiting = saveNew.isPending || saveChanged.isPending || read.isPending
   const back = `/hojas/${link}`
+  // Whoever organizes reads the wanted of the piece: the sheet says who can.
+  const wantedHref = `${back}/se-busca/${String(existing?.wanted?.id)}`
+  const seesWanted =
+    sheet?.actions.includes('edit_gig_sheet') === true &&
+    hasAWantedToRead(existing?.wanted?.state)
 
   async function save() {
     if (waiting) return
@@ -163,6 +168,13 @@ export function PieceScreen() {
         existing !== undefined && !existing.actions.includes('set_who_provides')
       }
       search={search()}
+      wanted={{
+        visible: seesWanted,
+        href: wantedHref,
+        onGo: () => {
+          router.push(wantedHref)
+        },
+      }}
       back={{
         href: back,
         name: sheet?.venue ?? texts.gigSheet.open.title,

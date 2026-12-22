@@ -7,8 +7,10 @@ import { PageHeader } from 'ui/page-header'
 import styles from './gig-sheet-page.module.css'
 
 interface CoverPieceViewProps {
-  // Who provides the piece, already written: «La pone Band A.»
-  provider: string | null
+  title: string
+  // What happens to the piece, already written: «La pone Band A.», or «La
+  // pieza se queda sin cubrir.»
+  provider: string
   // The sentence about whoever replied, or `null` when nobody did.
   replies: string | null
   back: { href: string; name: string; onGo: () => void }
@@ -21,9 +23,11 @@ interface CoverPieceViewProps {
   failedRef: Ref<HTMLDivElement>
 }
 
-// Confirms that the piece is covered and its wanted closes. It is the screen of
-// contract-photo/wanted-close/wanted-close.md in its `covered` state.
+// Confirms that its wanted closes: with the piece covered by someone, or
+// without choosing. It is the screen of contract-photo/wanted-close/wanted-close.md
+// in its `covered` and `default` states.
 export function CoverPieceView({
+  title,
   provider,
   replies,
   back,
@@ -50,7 +54,7 @@ export function CoverPieceView({
     return <p className={styles.text}>{texts.gigSheet.open.loading}</p>
   }
   const screenBody = () => {
-    if (unavailable !== null || provider === null) {
+    if (unavailable !== null) {
       return <div className={styles.body}>{unavailableBody()}</div>
     }
     return (
@@ -84,7 +88,7 @@ export function CoverPieceView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={t.title} titleRef={titleRef} back={back} />
+      <PageBarTop title={title} titleRef={titleRef} back={back} />
       {screenBody()}
     </div>
   )

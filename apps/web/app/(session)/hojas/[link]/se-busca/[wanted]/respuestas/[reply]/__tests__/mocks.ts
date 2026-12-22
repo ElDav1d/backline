@@ -1,0 +1,120 @@
+import type { components } from '@/shared/api/schema'
+
+type GigSheetResponse = components['schemas']['GigSheetResponse']
+type PieceResponse = components['schemas']['PieceResponse']
+type RepliesResponse = components['schemas']['RepliesResponse']
+type ReplyResponse = components['schemas']['ReplyResponse']
+
+// A reply as the API gives it, with an address it never gives: the page must not
+// show it even if it arrived.
+function leaking(reply: ReplyResponse, email: string) {
+  return { ...reply, email }
+}
+
+export const linkMock = 'Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9v'
+
+// A piece that is asked for, with two replies. Its deadline is the end of
+// Saturday the 12th at the venue.
+export const askedPieceMock = {
+  id: 1,
+  name: 'Pantalla de bajo',
+  provided_by: null,
+  band: null,
+  specs: '4×10, a 8 Ω',
+  decisions: [],
+  wanted: {
+    id: 7,
+    state: 'replied',
+    deadline: '2026-12-12T22:59:00Z',
+    replied: true,
+    tense: false,
+    plan_b: { provided_by: 'band', band: 2, played_with: null },
+  },
+  actions: ['set_who_provides'],
+} satisfies PieceResponse
+
+export const gigSheetMock = {
+  link: linkMock,
+  gig_date: '2026-12-19',
+  venue: 'Venue A',
+  city: 'City A',
+  address: null,
+  contact_name: null,
+  contact_phone: null,
+  soundcheck_time: null,
+  gig_time: null,
+  end_time: null,
+  bands: [
+    { id: 1, name: 'Band A' },
+    { id: 2, name: 'Band B' },
+  ],
+  pieces: [askedPieceMock],
+  actions: ['read_gig_sheet', 'edit_gig_sheet', 'edit_piece'],
+} satisfies GigSheetResponse
+
+// The same piece once its deadline passed with no deal. Whoever organizes may
+// ask again.
+export const expiredSheetMock = {
+  ...gigSheetMock,
+  pieces: [
+    {
+      ...askedPieceMock,
+      wanted: { ...askedPieceMock.wanted, state: 'expired' },
+      actions: ['set_who_provides', 'publish_wanted'],
+    },
+  ],
+} satisfies GigSheetResponse
+
+export const expiredWithoutRepliesSheetMock = {
+  ...gigSheetMock,
+  pieces: [
+    {
+      ...askedPieceMock,
+      wanted: { ...askedPieceMock.wanted, state: 'expired', replied: false },
+      actions: ['set_who_provides', 'publish_wanted'],
+    },
+  ],
+} satisfies GigSheetResponse
+
+// What the API gives whoever organizes.
+export const repliesMock = {
+  replies: [
+    leaking(
+      {
+        id: 1,
+        piece: 'Pantalla de bajo 4×10, a 8 Ω',
+        specs: '4×10, a 8 Ω. Con ruedas.',
+        price: '40.00',
+        vouched: true,
+      },
+      'replier-one@mail.test',
+    ),
+    leaking(
+      {
+        id: 2,
+        piece: 'Pantalla de bajo 1×15, a 4 Ω',
+        specs: '1×15, a 4 Ω.',
+        price: '30.50',
+        vouched: false,
+      },
+      'replier-two@mail.test',
+    ),
+  ],
+  actions: ['read_replies', 'close_wanted'],
+} satisfies RepliesResponse
+
+export const noRepliesMock = {
+  replies: [],
+  actions: ['read_replies', 'close_wanted'],
+} satisfies RepliesResponse
+
+// Once the deadline passed, the replies are read and nothing else.
+export const expiredRepliesMock = {
+  ...repliesMock,
+  actions: ['read_replies'],
+} satisfies RepliesResponse
+
+export const expiredNoRepliesMock = {
+  replies: [],
+  actions: ['read_replies'],
+} satisfies RepliesResponse

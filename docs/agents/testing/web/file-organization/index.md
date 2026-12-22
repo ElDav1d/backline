@@ -89,6 +89,8 @@ Cada página que existe hoy en `apps/web/app/`, con la carpeta de sus pruebas y 
 | `/hojas/[link]/lista-de-carga` | Las piezas que carga la banda de quien mira | `(session)/hojas/[link]/lista-de-carga/__tests__/` | `GigSheetLoadList.test.tsx` |
 | `/hojas/[link]/piezas/nueva` | Añadir una pieza a la hoja | `(session)/hojas/[link]/piezas/nueva/__tests__/` | `GigSheetPieceCreate.test.tsx` |
 | `/hojas/[link]/piezas/[piece]` | Una pieza de la hoja, para cambiarla | `(session)/hojas/[link]/piezas/[piece]/__tests__/` | `GigSheetPiece.Detail.test.tsx` |
+| `/hojas/[link]/se-busca/[wanted]` | El «se busca» publicado, visto por quien organiza | `(session)/hojas/[link]/se-busca/[wanted]/__tests__/` | `GigSheetWanted.Detail.test.tsx` |
+| `/hojas/[link]/se-busca/[wanted]/respuestas/[reply]` | Una respuesta a un «se busca», leída por quien organiza | `(session)/hojas/[link]/se-busca/[wanted]/respuestas/[reply]/__tests__/` | `GigSheetWantedReply.Detail.test.tsx` |
 | `/se-busca/[wanted]/responder` | Responder a un «se busca» sin identificarse | `se-busca/[wanted]/responder/__tests__/` | `Reply.Detail.test.tsx` |
 | `/sign-in` | Identificarse con el correo | `sign-in/__tests__/` | `SignIn.test.tsx` |
 

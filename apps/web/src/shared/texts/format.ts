@@ -40,3 +40,16 @@ export function formatDayOfWeek(date: Date, locale: Locale): string {
     .replace(',', '')
   return written.charAt(0).toLocaleUpperCase(locale) + written.slice(1)
 }
+
+// «40 €» or «30,50 €»: a price in euros, as the API gives it, with its cents
+// only when it has them.
+export function formatPrice(amount: string, locale: Locale): string {
+  const value = Number(amount)
+  const whole = Number.isInteger(value)
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(value)
+}

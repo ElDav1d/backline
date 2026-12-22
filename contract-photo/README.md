@@ -75,6 +75,29 @@ Las capturas de una pantalla se llaman `<estado>.<tema>.png`. Son del ancho de m
 - **Un punto de corte no se puede leer de una propiedad de CSS dentro de una consulta de medios:** `size.breakpoint.desktop` está en el fichero para que el valor tenga un solo sitio, y se escribe en la consulta como número.
 - **Cada ficha de pantalla** dice qué lleva en cada ancho. Está decidido en «Los tres anchos», en `docs/discovery/05-plan.md`.
 
+## Leer sin cobertura
+
+Un solo aviso, `Notice`, igual en las cuatro pantallas que se leen sin cobertura: la hoja (`gig-sheet`), la vista del día (`gig-sheet-day`), la lista de carga (`gig-sheet-load-list`) y el trato (`deal`), con su resultado (`deal-outcome`). Decidido en las preguntas 226 a 231 del plan.
+
+| Qué pasa | Tipo | Texto |
+|---|---|---|
+| Los datos acaban de llegar | `info` | «Actualizado hoy a las 12:40.» |
+| Se ve lo guardado mientras llega lo nuevo | `info` | «Actualizado ayer a las 19:10.» Con «hoy», «ayer» o el día |
+| No hay conexión y hay algo guardado | `tension` | «Sin conexión. Esto es lo que había ayer a las 19:10; puede haber cambiado.» Con «hoy», «ayer» o el día |
+| No hay conexión ni nada guardado | `error` | El «No se ha podido cargar» que ya tiene cada pantalla. No cambia |
+
+- **El día** es «hoy», «ayer» o, si es anterior, la fecha sin el día de la semana: «Actualizado el 17 de diciembre a las 19:10.» y «Sin conexión. Esto es lo que había el 17 de diciembre a las 19:10; puede haber cambiado.»
+- **El aviso va siempre arriba, también con conexión:** lo primero, bajo la barra. Debajo, hasta lo siguiente, `space.page.gap`.
+- **El de tensión lleva el pictograma de sin cobertura,** `pictograms/offline.svg`, en `color.tension`. El de información lleva el visto, `pictograms/check.svg`.
+- **Sin conexión, el resto de la pantalla no cambia.** Las acciones siguen. Qué pasa al pulsarlas es del #79.
+- **Al pasar de información a tensión, la caja y el texto empiezan en el mismo sitio,** y el aviso crece hacia abajo con su texto. Lo de debajo baja: está aceptado (pregunta 229).
+- **Lo que mide en los tableros:** a 390 px, 50 px en información y 100 px en tensión, que son tres líneas. En tablet, 50 px los dos. En escritorio, 75 px en tensión. «Actualizado el 17 de diciembre a las 19:10.» parte en dos líneas a 390 px.
+- **En escritorio,** en la hoja, la lista de carga y el trato, ocupa la columna de 576 px, bajo la cabecera y la barra. En tablet, igual que en móvil.
+- **Un lector de pantalla anuncia el paso a «Sin conexión» y la vuelta,** no cada cambio de hora. Cuando cambia el tipo, se anuncia el texto entero del aviso. Cuando solo cambia la hora, el texto cambia en la pantalla y no se anuncia: lo permite `contract-photo/notice/notice.md`.
+- **Los casos de la tabla están dibujados sueltos** en la lámina «1 · El aviso de la última actualización (aprobado)», `a8eafb66-84d8-80e0-8009-21cb848cc61b`, de la página de la sesión de diseño 12.
+
+**Guardar sin conexión.** Cuando se sabe que no hay conexión, el aviso de error que ya tiene cada formulario dice «Sin conexión. Lo escrito sigue aquí: guárdalo cuando vuelva la conexión.», en lugar de «No se ha podido guardar…». Es el mismo texto en todos, lo escrito no se pierde y no tiene tableros nuevos. Lo construye el #79. Decidido en las preguntas 227 y 228.
+
 ## De dónde sale
 
 Del archivo de Penpot «Sistema de diseño».
@@ -87,10 +110,16 @@ Del archivo de Penpot «Sistema de diseño».
 | La página de la sesión de diseño 4, la de las pantallas | `19d0d958-8dfb-80ae-8009-18a79594153e` |
 | La página de la sesión de diseño 5, la del «se busca» | `03a46d67-49b0-8045-8009-19a89d5d1e3a` |
 | La página de la sesión de diseño 6, «Sesión 6 · #57 · el trato» | `1a083b3a-2ed7-8051-8009-1aecb5d4d4ed` |
+| La página de la sesión de diseño 12, «Sesión 12 · #60 · leer sin cobertura» | `a8eafb66-84d8-80e0-8009-21c78d69cf6d` |
 
 Cada ficha registra sus nodos, y dice en qué página están. Los del campo de texto, el selector, la opción, la fecha y la hora, la barra de página y los seis pictogramas nuevos están en la página de la sesión de diseño 3; los demás, en la primera. Los de las pantallas y los de la cabecera de producto, en la página de la sesión de diseño 4. Los del «se busca», los dos estados nuevos de la pieza, el botón de peligro, el título grande y la fila sin etiqueta, en la de la sesión de diseño 5. Los del trato, es decir, las pantallas de `reply-detail/`, `reply-withdraw/`, `deal-accept/`, `deal-decline/`, `deal/`, `deal-outcome/`, `deal-times/` y `deal-cancel/`, las tarjetas de los correos de `deal-emails/` y los seis tableros del desplegable están en la página de la sesión de diseño 6. Los tres nodos nuevos de la fecha y la hora (`date` con `error`, y `time` con `empty` y con `error`, preguntas 190 y 198) están en la página de la sesión de diseño 3, dentro del contenedor `DateTime`. Solo esos nodos son contrato.
 
 Los de `identify-code/`, menos uno, están en la página de la sesión de diseño 5, `03a46d67-49b0-8045-8009-19a89d5d1e3a`: se volvieron a dibujar allí.
+
+Los nueve tableros `offline` de `gig-sheet/`, `gig-sheet-load-list/` y `deal/` están en la página de la sesión de diseño 12.
+
+- **El aviso de tensión de esos nueve tableros y el de `gig-sheet-day / offline` es una copia desligada de `Notice`:** la herramienta de diseño no deja cambiar el pictograma en una copia del componente. Al construir es el mismo aviso.
+- **Las dos pantallas `muestra / gig-sheet-day / …`** de la lámina 1 de esa página no son contrato.
 
 ## Los tokens
 
@@ -161,7 +190,7 @@ Los cuatro tokens `color.inverse.*` son los colores del otro tema. Los usa lo qu
 | Compartir | `pictograms/share.svg` | Todavía ninguno |
 | Llamar | `pictograms/call.svg` | Todavía ninguno: el dato con su rótulo dejó sitio para él |
 | Dirección | `pictograms/address.svg` | Todavía ninguno: el dato con su rótulo dejó sitio para él |
-| Sin cobertura | `pictograms/offline.svg` | Todavía ninguno |
+| Sin cobertura | `pictograms/offline.svg` | El aviso de tensión de sin conexión |
 
 - **Son propios.** Trazos de 2 px en una rejilla de 20 px. En un trazo abierto, los extremos y las esquinas son redondos. En una forma cerrada, el trazo va por dentro y las esquinas son vivas. El visto, el aspa y la raya van a 2,5 px. El visto en círculo y las ruedas de la furgoneta son formas rellenas.
 - **Cada fichero sale de su nodo:** lleva su misma geometría.
