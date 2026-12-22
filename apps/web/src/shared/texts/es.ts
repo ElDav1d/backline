@@ -292,6 +292,7 @@ export const texts = {
       share: 'Compartir el enlace',
       copied: 'Enlace copiado.',
       repliesTitle: 'Respuestas',
+      chosenLabel: 'Elegida',
       repliesOne: '1 respuesta',
       repliesMany: (count: number) => `${String(count)} respuestas`,
       nobodyReplied: 'Todavía no ha respondido nadie.',
@@ -315,6 +316,33 @@ export const texts = {
       theirPiece: 'Su pieza',
       vouched: 'Le conoce alguien del cartel.',
       expired: 'Se acabó el plazo sin trato. Ya no se puede elegir ninguna.',
+      // «Le enviaremos el trato a su correo. Cuando lo acepte, verá a quién
+      // llamar de tu hoja: Ana, 611 111 111.»
+      whatHappens: (whoToCall: string) =>
+        `Le enviaremos el trato a su correo. Cuando lo acepte, verá a quién llamar de tu hoja: ${whoToCall}.`,
+      youAccept: (email: string) =>
+        `Al elegirla, aceptas el trato por el cartel: queda registrado a tu nombre, con tu correo ${email} y la fecha de hoy.`,
+      choose: 'Elegir esta respuesta',
+      choosing: 'Eligiendo…',
+      chosen:
+        'La has elegido. Le hemos enviado el trato a su correo, y se cierra cuando lo acepte. Hasta entonces puedes retirar la elección o elegir otra; si lo haces, le avisaremos.',
+      withdraw: 'Retirar la elección',
+      declined: 'Quien respondió ya no puede llevarla. Elige otra respuesta.',
+      failed:
+        'No se ha podido elegir. Lo escrito sigue aquí: vuelve a intentarlo.',
+      withdrawn: 'Has retirado la elección. Le hemos avisado por correo.',
+      otherChosen:
+        'Al elegirla, retiramos tu elección de la otra respuesta y se lo decimos por correo.',
+    },
+    replyWithdraw: {
+      title: '¿Retirar la elección?',
+      // «…de que ya no hace falta su pantalla de bajo, …»: «su», without an
+      // article (question 219 of the plan).
+      consequence: (piece: string) =>
+        `Le avisaremos por correo de que ya no hace falta su ${piece}, y el enlace que le llegó dejará de valer. Después podrás elegir otra respuesta.`,
+      withdraw: 'Retirar la elección',
+      withdrawing: 'Retirando…',
+      failed: 'No se ha podido retirar la elección. Vuelve a intentarlo.',
     },
     cover: {
       // «¿Cerrar el «se busca» sin elegir a nadie?»
@@ -333,6 +361,85 @@ export const texts = {
       closing: 'Cerrando…',
       failed:
         'No se ha podido cerrar el «se busca». Sigue abierto: vuelve a intentarlo.',
+    },
+  },
+  deal: {
+    accept: {
+      title: 'Te han elegido',
+      // «Llevas tu pantalla de bajo a La sala, en Vitoria-Gasteiz, el sábado
+      // 19 de diciembre. Cobras 40 € en mano.»
+      deal: (
+        piece: string,
+        where: string | null,
+        day: string,
+        price: string,
+      ) =>
+        where === null
+          ? `Llevas tu ${piece} el ${day}. Cobras ${price} en mano.`
+          : `Llevas tu ${piece} a ${where}, el ${day}. Cobras ${price} en mano.`,
+      piece: 'La pieza',
+      handOver: 'Entrega y recogida',
+      // «En La sala, Calle Mayor, 12, Vitoria-Gasteiz. Se entrega antes de la
+      // prueba de sonido y se recoge al acabar. Las horas se fijan unos días
+      // antes.»
+      handOverWhere: (where: string) =>
+        `En ${where}. Se entrega antes de la prueba de sonido y se recoge al acabar. Las horas se fijan unos días antes.`,
+      money: 'El dinero',
+      // «40 €, en mano al entregar.»
+      inHand: (price: string) => `${price}, en mano al entregar.`,
+      // «Lo pagan La primera banda y La segunda banda, que la usan: 20 € cada
+      // una.»
+      paidByMany: (bands: string, share: string) =>
+        `Lo pagan ${bands}, que la usan: ${share} cada una.`,
+      // One band that pays is not drawn: said as the photo says many.
+      paidByOne: (band: string) => `Lo paga ${band}, que la usa.`,
+      broken: 'Si algo se rompe, lo paga quien lo rompe.',
+      forTheDay: 'Para el día',
+      name: 'Tu nombre',
+      nameExample: 'Cómo quieres que te llamen',
+      phone: 'Tu teléfono',
+      phoneExample: '600 000 000',
+      // «Solo lo verá Ana, que organiza, para el día del concierto.»
+      onlyOrganizer: (name: string) =>
+        `Solo lo verá ${name}, que organiza, para el día del concierto.`,
+      signs: (email: string) =>
+        `Al aceptar, el trato queda registrado a tu nombre, con tu correo ${email} y la fecha de hoy.`,
+      accept: 'Aceptar el trato',
+      accepting: 'Aceptando…',
+      decline: 'No puedo llevarla',
+      nameMissing:
+        'Escribe tu nombre: así sabrá quien organiza a quién llamar.',
+      phoneMissing:
+        'Escribe tu teléfono: quien organiza lo necesita para el día.',
+      withdrawn:
+        'Este trato ya no está disponible: quien organiza ha elegido otra respuesta o ha retirado su elección. Gracias por echar un cable.',
+      expired:
+        'Se acabó el plazo para aceptar este trato. Ya no hace falta que hagas nada.',
+      // «Le hemos dicho a Ana que no puedes llevarla. …»
+      declined: (name: string) =>
+        `Le hemos dicho a ${name} que no puedes llevarla. Ya no hace falta que hagas nada. Gracias por avisar.`,
+      // «Sábado 19 de diciembre, en La sala, Vitoria-Gasteiz.»
+      dayAndPlace: (day: string, where: string | null) =>
+        where === null ? `${day}.` : `${day}, en ${where}.`,
+      failed:
+        'No se ha podido aceptar el trato. Lo escrito sigue aquí: vuelve a intentarlo.',
+      // The one of contract-photo/deal/deal.md, «Aviso si no carga».
+      loadFailed:
+        'No se ha podido cargar el trato. Comprueba la conexión y vuelve a intentarlo.',
+      tryAgain: 'Volver a intentarlo',
+    },
+    decline: {
+      // «¿No puedes llevar tu pantalla de bajo?»: «tu», without an article
+      // (question 219 of the plan).
+      title: (piece: string) => `¿No puedes llevar tu ${piece}?`,
+      back: 'Te han elegido',
+      consequence: (name: string) =>
+        `Le avisaremos a ${name}, que organiza, para que elija otra respuesta. Este trato dejará de valer para ti.`,
+      irreversible: 'No se puede deshacer.',
+      decline: 'No puedo llevarla',
+      declining: 'Avisando…',
+      failed: (name: string) =>
+        `No se ha podido avisar a ${name}. Vuelve a intentarlo.`,
     },
   },
   reply: {

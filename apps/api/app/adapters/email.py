@@ -51,15 +51,21 @@ class Outbox:
     def __init__(self) -> None:
         self._sent: list[Email] = []
         self._answering = True
+        self._not_answering_to: set[str] = set()
 
     def send(self, email: Email) -> None:
-        if not self._answering:
+        if not self._answering or email.to in self._not_answering_to:
             raise EmailNotSent
         self._sent.append(email)
 
     def stop_answering(self) -> None:
         """From now on, behaves as a provider that does not answer in time."""
         self._answering = False
+
+    def stop_answering_to(self, address: str) -> None:
+        """From now on, the emails to `address` are not sent, and the rest
+        are."""
+        self._not_answering_to.add(address)
 
     def start_answering(self) -> None:
         """From now on, behaves as a provider that answers again."""

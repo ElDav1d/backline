@@ -1,11 +1,24 @@
 from dataclasses import replace
 from datetime import UTC, date, datetime
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 import pytest
 
-from app.domain.deal import Deal, Outcome, deal_state
+from app.domain.deal import (
+    Deal,
+    Outcome,
+    check_choices_left,
+    check_choosable,
+    check_whom_to_call,
+    deal_state,
+    gone_code,
+    names_the_organizer,
+    opens_session,
+    share_of,
+)
 from app.domain.permissions import State, Who
+from app.domain.refusal import Refused
 
 MADRID = ZoneInfo("Europe/Madrid")
 DEADLINE = datetime(2030, 1, 10, tzinfo=UTC)
@@ -44,6 +57,18 @@ MARKED_BY_SUPPLIER = replace(RECONFIRMED, supplier_outcome=Outcome.FAILED)
             State.CHOSEN,
         ),
         (CHOSEN, DEADLINE, Who.REPLIER, State.EXPIRED),
+        (
+            replace(CHOSEN, withdrawn_at=EARLIER, declined_at=EARLIER),
+            EARLIER,
+            Who.REPLIER,
+            State.DECLINED,
+        ),
+        (
+            replace(CHOSEN, withdrawn_at=EARLIER, declined_at=EARLIER),
+            DEADLINE,
+            Who.REPLIER,
+            State.DECLINED,
+        ),
         (
             replace(CHOSEN, withdrawn_at=EARLIER),
             EARLIER,
@@ -172,3 +197,104 @@ def test_the_day_of_the_gig_runs_from_midnight_to_midnight_at_the_venue(
         )
         == expected
     )
+
+
+def test_a_reply_whose_author_said_they_cannot_bring_it_is_not_chosen_again() -> None:
+    with pytest.raises(Refused) as refused:
+        check_choosable(2, [1, 2])
+
+    assert refused.value.code == "reply_declined"
+
+
+def test_any_other_reply_may_be_chosen() -> None:
+    check_choosable(3, [1, 2])
+
+
+@pytest.mark.parametrize(
+    ("state", "expected"),
+    [
+        (State.CHOICE_WITHDRAWN, "deal_choice_withdrawn"),
+        (State.EXPIRED, "deal_expired"),
+        (State.DECLINED, "deal_declined"),
+        (State.CHOSEN, None),
+        (State.CLOSED, None),
+        (State.CANCELLED, None),
+    ],
+)
+def test_the_chosen_replier_is_told_why_the_deal_went(
+    state: State, expected: str | None
+) -> None:
+    assert gone_code(state) == expected
+
+
+@pytest.mark.parametrize(
+    ("state", "expected"),
+    [
+        (State.DECLINED, True),
+        (State.CHOICE_WITHDRAWN, False),
+        (State.EXPIRED, False),
+    ],
+)
+def test_the_organizer_is_named_only_to_whoever_said_they_cannot_bring_it(
+    state: State, expected: bool
+) -> None:
+    assert names_the_organizer(state) is expected
+
+
+def test_a_wanted_is_chosen_up_to_20_times() -> None:
+    check_choices_left(19)
+
+
+def test_a_wanted_chosen_20_times_is_not_chosen_again() -> None:
+    with pytest.raises(Refused) as refused:
+        check_choices_left(20)
+
+    assert refused.value.code == "too_many_requests"
+
+
+@pytest.mark.parametrize(
+    ("state", "expected"),
+    [
+        (State.CHOSEN, True),
+        (State.CLOSED, False),
+        (State.EXPIRED, False),
+        (State.CHOICE_WITHDRAWN, False),
+        (State.DECLINED, False),
+    ],
+)
+def test_the_link_of_the_email_signs_in_only_while_the_deal_waits(
+    state: State, expected: bool
+) -> None:
+    assert opens_session(state) is expected
+
+
+@pytest.mark.parametrize(
+    ("name", "phone"),
+    [(None, "611 111 111"), ("Ana", None), ("", "611 111 111"), ("Ana", "")],
+)
+def test_a_reply_is_not_chosen_without_whom_to_call(
+    name: str | None, phone: str | None
+) -> None:
+    with pytest.raises(Refused) as refused:
+        check_whom_to_call(name, phone)
+
+    assert refused.value.code == "gig_sheet_without_whom_to_call"
+
+
+def test_a_reply_is_chosen_with_whom_to_call() -> None:
+    check_whom_to_call("Ana", "611 111 111")
+
+
+@pytest.mark.parametrize(
+    ("price", "payers", "expected"),
+    [
+        (Decimal(40), 2, Decimal("20.00")),
+        (Decimal(40), 3, Decimal("13.33")),
+        (Decimal("0.05"), 2, Decimal("0.03")),
+        (Decimal(40), 1, Decimal("40.00")),
+    ],
+)
+def test_each_band_that_pays_puts_in_its_share_to_the_cent(
+    price: Decimal, payers: int, expected: Decimal
+) -> None:
+    assert share_of(price, payers) == expected

@@ -83,6 +83,8 @@ export const otherSheetMock = {
 export const repliesMock = {
   replies: [],
   actions: ['read_replies', 'edit_wanted_deadline', 'close_wanted'],
+  chosen: null,
+  declined: [],
 } satisfies components['schemas']['RepliesResponse']
 
 export const closedSheetMock = {

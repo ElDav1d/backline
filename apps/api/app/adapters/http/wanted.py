@@ -10,6 +10,7 @@ from app.adapters.http.asker import Email
 from app.adapters.http.dependencies import get_deadline_notice_secret, get_web_url
 from app.adapters.http.errors import errors
 from app.adapters.http.gig_sheet import (
+    Codes,
     Deals,
     GigSheets,
     Link,
@@ -69,6 +70,11 @@ class ReplyResponse(BaseModel):
 class RepliesResponse(BaseModel):
     replies: list[ReplyResponse]
     actions: list[Action]
+    # The reply chosen whose deal is not closed, if there is one.
+    chosen: int | None
+    # The replies whose author said they cannot bring the piece: they are not
+    # chosen again.
+    declined: list[int]
 
 
 class PlanBBody(BaseModel):
@@ -285,11 +291,14 @@ def read_replies(
             for one in view.replies
         ],
         actions=view.actions,
+        chosen=view.chosen,
+        declined=view.declined,
     )
 
 
 @router.put(
-    "/gig-sheets/{link}/wanted/{wanted_id}/choice", responses=errors(403, 404, 409, 422)
+    "/gig-sheets/{link}/wanted/{wanted_id}/choice",
+    responses=errors(403, 404, 409, 422, 503),
 )
 def choose_reply(
     link: Link,
@@ -299,7 +308,10 @@ def choose_reply(
     gig_sheets: GigSheets,
     wanted_store: WantedStore,
     deals: Deals,
+    codes: Codes,
+    mailer: TheMailer,
     clock: TheClock,
+    web_url: Annotated[str, Depends(get_web_url)],
 ) -> WantedResponse:
     return answer(
         wanted.choose_reply(
@@ -310,13 +322,16 @@ def choose_reply(
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,
+            codes=codes,
+            mailer=mailer,
             clock=clock,
+            web_url=web_url,
         )
     )
 
 
 @router.delete(
-    "/gig-sheets/{link}/wanted/{wanted_id}/choice", responses=errors(403, 404)
+    "/gig-sheets/{link}/wanted/{wanted_id}/choice", responses=errors(403, 404, 503)
 )
 def withdraw_choice(
     link: Link,
@@ -325,6 +340,7 @@ def withdraw_choice(
     gig_sheets: GigSheets,
     wanted_store: WantedStore,
     deals: Deals,
+    mailer: TheMailer,
     clock: TheClock,
 ) -> WantedResponse:
     return answer(
@@ -335,6 +351,7 @@ def withdraw_choice(
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,
+            mailer=mailer,
             clock=clock,
         )
     )

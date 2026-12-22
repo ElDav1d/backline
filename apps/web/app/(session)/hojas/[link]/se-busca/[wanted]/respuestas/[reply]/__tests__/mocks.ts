@@ -101,20 +101,55 @@ export const repliesMock = {
     ),
   ],
   actions: ['read_replies', 'close_wanted'],
+  chosen: null,
+  declined: [],
 } satisfies RepliesResponse
 
 export const noRepliesMock = {
   replies: [],
   actions: ['read_replies', 'close_wanted'],
+  chosen: null,
+  declined: [],
 } satisfies RepliesResponse
 
 // Once the deadline passed, the replies are read and nothing else.
 export const expiredRepliesMock = {
   ...repliesMock,
   actions: ['read_replies'],
+  chosen: null,
+  declined: [],
 } satisfies RepliesResponse
 
 export const expiredNoRepliesMock = {
   replies: [],
   actions: ['read_replies'],
+  chosen: null,
+  declined: [],
 } satisfies RepliesResponse
+
+// The sheet with whom to call, which whoever rents the piece will see.
+export const contactSheetMock = {
+  ...gigSheetMock,
+  contact_name: 'Person A',
+  contact_phone: '611 111 111',
+} satisfies GigSheetResponse
+
+// Whoever organizes may choose any of them.
+export const choosableRepliesMock = {
+  ...repliesMock,
+  actions: ['read_replies', 'choose_reply', 'withdraw_choice', 'close_wanted'],
+} satisfies RepliesResponse
+
+// The first one is chosen, and its author has not accepted yet.
+export const chosenRepliesMock = {
+  ...choosableRepliesMock,
+  chosen: 1,
+} satisfies RepliesResponse
+
+// Whoever was chosen said they cannot bring it.
+export const declinedRepliesMock = {
+  ...choosableRepliesMock,
+  declined: [1],
+} satisfies RepliesResponse
+
+export const sessionMock = { email: 'organizer@mail.test' }

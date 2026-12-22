@@ -116,8 +116,24 @@ def _open_session(
     sessions: SessionRepository,
     clock: Clock,
 ) -> str:
-    now = clock.now()
-    codes.mark_used(code.id, now)
+    codes.mark_used(code.id, clock.now())
+    return open_session(code.email, sessions=sessions, clock=clock)
+
+
+def open_session(email: str, *, sessions: SessionRepository, clock: Clock) -> str:
+    """Opens a session for an address already proven, and returns its token."""
     token = new_token()
-    sessions.add(digest(token), Session(email=code.email, last_used_at=now))
+    sessions.add(digest(token), Session(email=email, last_used_at=clock.now()))
+    return token
+
+
+def add_deal_link(
+    email: str, deal_id: int, *, codes: SignInCodeRepository, clock: Clock
+) -> str:
+    """Keeps the link of the "you have been chosen" email, which proves the
+    address for that deal only, and returns its token."""
+    token = new_token()
+    codes.add_deal_link(
+        email=email, deal_id=deal_id, link_digest=digest(token), created_at=clock.now()
+    )
     return token

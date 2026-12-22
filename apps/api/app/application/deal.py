@@ -2,17 +2,41 @@
 state the deal is in for them, asks the permissions, and only then does it."""
 
 from collections.abc import Callable
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Decimal
 
 from app.application.ports import (
     Clock,
     DealRepository,
+    EmailNotSent,
     GigSheetRepository,
+    Mailer,
+    SessionRepository,
+    SignInCodeRepository,
     WantedRepository,
 )
+from app.application.sign_in import open_session
 from app.application.time_zone import gig_time_zone
-from app.domain.deal import Deal, Outcome, deal_state
+from app.application.tokens import digest
+from app.application.wanted_emails import (
+    Agreed,
+    closed_to_organizer,
+    closed_to_supplier,
+    deal_with_someone_else,
+    declined,
+)
+from app.domain.deal import (
+    Deal,
+    Outcome,
+    deal_state,
+    gone_code,
+    names_the_organizer,
+    opens_session,
+    share_of,
+)
+from app.domain.gig_sheet import Decision, GigSheet
 from app.domain.permissions import (
     DEAL_ACTIONS,
     Action,
@@ -23,7 +47,8 @@ from app.domain.permissions import (
     is_allowed,
     who_asks,
 )
-from app.domain.refusal import Refused
+from app.domain.refusal import DealGone, Refused
+from app.domain.wanted import Reply, Wanted, plan_b_of
 
 
 @dataclass(frozen=True)
@@ -33,6 +58,16 @@ class DealView:
     state: State
     # What whoever asks may do with it.
     actions: list[Action]
+    wanted: Wanted
+    gig_sheet: GigSheet
+    # The chosen reply.
+    reply: Reply
+    # The bands that pay for the piece, and what each one puts in.
+    payers: list[str]
+    share: Decimal | None
+    # Whether whoever asks is whoever replied: only they read their own
+    # address.
+    by_replier: bool
 
 
 @dataclass(frozen=True)
@@ -40,6 +75,10 @@ class _Asked:
     """A deal as whoever asks finds it."""
 
     deal: Deal
+    wanted: Wanted
+    gig_sheet: GigSheet
+    reply: Reply
+    payers: list[str]
     whos: frozenset[Who]
     state_for: Callable[[Who], State]
 
@@ -58,24 +97,175 @@ def read_deal(
     return _view(asked)
 
 
+@dataclass(frozen=True)
+class WhomToCall:
+    """What whoever rents the piece writes when they accept: the name and the
+    phone that whoever organizes calls on the day of the gig."""
+
+    name: str
+    phone: str
+
+
 def accept_deal(
+    deal_id: int,
+    email: str | None,
+    whom_to_call: WhomToCall | None,
+    *,
+    gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    mailer: Mailer,
+    clock: Clock,
+    web_url: str,
+) -> DealView:
+    """Accepts the deal for each party whoever asks is. Whoever rents the
+    piece accepts it with whom to call. It is closed once both have accepted
+    it: each party gets what was agreed, whoever replied and was not chosen
+    is told, and then their addresses are forgotten. The deal is closed
+    first: an email that is not sent does not undo it, and is not sent again
+    (question 240 of the plan)."""
+    _lock(deal_id, wanted, deals)
+    asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
+    check(asked.whos, Action.ACCEPT_DEAL, asked.state_for)
+    now = clock.now()
+    if _may(asked, Who.ORGANIZER, Action.ACCEPT_DEAL):
+        deals.accept_as_organizer(deal_id, now)
+    if _may(asked, Who.REPLIER, Action.ACCEPT_DEAL):
+        if whom_to_call is None:
+            raise Refused("whom_to_call_missing")
+        deals.accept_as_supplier(
+            deal_id, now, name=whom_to_call.name, phone=whom_to_call.phone
+        )
+    accepted = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
+    if accepted.deal.closed and not asked.deal.closed:
+        _tell_closed(accepted, gig_sheets, wanted, deals, mailer, now, web_url)
+    return _view(accepted)
+
+
+def _tell_closed(
+    asked: _Asked,
+    gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    mailer: Mailer,
+    now: datetime,
+    web_url: str,
+) -> None:
+    deal = asked.deal
+    assert deal.supplier_name is not None and deal.supplier_phone is not None, (
+        "A closed deal has whom to call of whoever rents the piece"
+    )
+    replies = wanted.replies_of(asked.wanted.id)
+    reply = asked.reply
+    agreed = Agreed(
+        wanted=asked.wanted,
+        gig_sheet=asked.gig_sheet,
+        reply=reply,
+        supplier_name=deal.supplier_name,
+        supplier_phone=deal.supplier_phone,
+        payers=asked.payers,
+        share=_share(asked),
+        closed_on=now.astimezone(gig_time_zone(asked.gig_sheet)).date(),
+        deal_link=f"{web_url}/tratos/{deal.id}",
+    )
+    emails = [closed_to_supplier(agreed), closed_to_organizer(agreed)]
+    declined_replies = set(deals.declined_replies_of(asked.wanted.id))
+    told: set[str] = set()
+    for each in replies:
+        if each.id == reply.id or each.id in declined_replies or not each.email:
+            continue
+        if each.email in told or each.email == reply.email:
+            continue
+        told.add(each.email)
+        emails.append(deal_with_someone_else(each.email, asked.wanted, asked.gig_sheet))
+    for email in emails:
+        with suppress(EmailNotSent):
+            mailer.send(email)
+    wanted.forget_addresses(asked.wanted.id, keep=reply.id)
+
+
+def _payers(
+    found: Wanted, gig_sheet: GigSheet, gig_sheets: GigSheetRepository
+) -> list[str]:
+    """The bands that said the piece is good for them: they share its price."""
+    sharing = {
+        decision.band_id
+        for decision in gig_sheets.decisions_of(gig_sheet.id)
+        if decision.piece_id == found.piece_id
+        and decision.decision == Decision.ACCEPTS_SHARED
+    }
+    return [
+        band.name for band in gig_sheets.bands_of(gig_sheet.id) if band.id in sharing
+    ]
+
+
+def _share(asked: _Asked) -> Decimal | None:
+    if not asked.payers or asked.reply.price is None:
+        return None
+    return share_of(asked.reply.price, len(asked.payers))
+
+
+def open_deal_link(
+    deal_id: int,
+    token: str,
+    *,
+    codes: SignInCodeRepository,
+    sessions: SessionRepository,
+    gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    clock: Clock,
+) -> tuple[DealView, str]:
+    """Opens the link of the "you have been chosen" email, which is good for
+    its deal only. It proves the address of whoever replied: while they may
+    read the deal, it opens a session for them and returns its token. Once
+    they may not, it says why, with the day, the venue and the piece, also
+    after the wanted closed and their address was forgotten."""
+    deal = deals.find(deal_id)
+    if deal is None:
+        raise Refused("deal_not_found")
+    found = codes.find_deal_link(digest(token))
+    if found is None or found.deal_id != deal_id:
+        raise Refused("link_expired")
+    asked = _ask(deal_id, found.email or None, gig_sheets, wanted, deals, clock)
+    if Who.REPLIER not in asked.whos or not opens_session(asked.state_for(Who.REPLIER)):
+        raise _gone(asked, gig_sheets)
+    return _view(asked), open_session(found.email, sessions=sessions, clock=clock)
+
+
+def decline_deal(
     deal_id: int,
     email: str | None,
     *,
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
     deals: DealRepository,
+    mailer: Mailer,
     clock: Clock,
+    web_url: str,
 ) -> DealView:
-    """Accepts the deal for each party whoever asks is. It is closed once both
-    have accepted it."""
+    """Says, for whoever was chosen, that they cannot bring the piece. Whoever
+    organizes is told, and may choose another reply."""
     _lock(deal_id, wanted, deals)
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
-    check(asked.whos, Action.ACCEPT_DEAL, asked.state_for)
-    if _may(asked, Who.ORGANIZER, Action.ACCEPT_DEAL):
-        deals.accept_as_organizer(deal_id, clock.now())
-    if _may(asked, Who.REPLIER, Action.ACCEPT_DEAL):
-        deals.accept_as_supplier(deal_id, clock.now())
+    check(asked.whos, Action.DECLINE_DEAL, asked.state_for)
+    deals.decline(deal_id, clock.now())
+    plan_b = plan_b_of(asked.wanted)
+    band_names = (
+        {band.id: band.name for band in gig_sheets.bands_of(asked.gig_sheet.id)}
+        if plan_b is not None
+        else {}
+    )
+    mailer.send(
+        declined(
+            asked.wanted,
+            asked.gig_sheet,
+            plan_b,
+            band_names,
+            web_url=web_url,
+            zone=gig_time_zone(asked.gig_sheet),
+        )
+    )
     return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
 
 
@@ -191,7 +381,36 @@ def _ask(
             asked_by=who,
         )
 
-    return _Asked(deal, whos, state_for)
+    reply = next(
+        each for each in wanted.replies_of(its_wanted.id) if each.id == deal.reply_id
+    )
+    payers = _payers(its_wanted, gig_sheet, gig_sheets)
+    return _Asked(deal, its_wanted, gig_sheet, reply, payers, whos, state_for)
+
+
+def _gone(asked: _Asked, gig_sheets: GigSheetRepository) -> Refused:
+    """Why the chosen replier may not read the deal, with what they may still
+    read of it."""
+    state = asked.state_for(Who.REPLIER)
+    code = gone_code(state)
+    if code is None:
+        # Closed: whoever rents the piece signs in with their code.
+        return Refused("link_expired")
+    pieces = gig_sheets.pieces_of(asked.gig_sheet.id)
+    specs = next(
+        (piece.specs for piece in pieces if piece.id == asked.wanted.piece_id), None
+    )
+    return DealGone(
+        code,
+        gig_date=asked.gig_sheet.gig_date,
+        venue=asked.gig_sheet.venue,
+        city=asked.gig_sheet.city,
+        piece=asked.wanted.name,
+        specs=specs,
+        organizer_name=(
+            asked.gig_sheet.contact_name if names_the_organizer(state) else None
+        ),
+    )
 
 
 def _may(asked: _Asked, who: Who, action: Action) -> bool:
@@ -209,4 +428,10 @@ def _view(asked: _Asked) -> DealView:
         deal=asked.deal,
         state=asked.state_for(party),
         actions=allowed_actions(asked.whos, DEAL_ACTIONS, asked.state_for),
+        wanted=asked.wanted,
+        gig_sheet=asked.gig_sheet,
+        reply=asked.reply,
+        payers=asked.payers,
+        share=_share(asked),
+        by_replier=bool(asked.whos & {Who.REPLIER, Who.SUPPLIER}),
     )

@@ -94,6 +94,9 @@ Cada página que existe hoy en `apps/web/app/`, con la carpeta de sus pruebas y 
 | `/hojas/[link]/se-busca/[wanted]` | El «se busca» publicado, visto por quien organiza | `(session)/hojas/[link]/se-busca/[wanted]/__tests__/` | `GigSheetWanted.Detail.test.tsx` |
 | `/hojas/[link]/se-busca/[wanted]/cambiar` | Cambiar la fecha límite o el plan B de un «se busca» publicado | `(session)/hojas/[link]/se-busca/[wanted]/cambiar/__tests__/` | `GigSheetWantedEdit.test.tsx` |
 | `/hojas/[link]/se-busca/[wanted]/respuestas/[reply]` | Una respuesta a un «se busca», leída por quien organiza | `(session)/hojas/[link]/se-busca/[wanted]/respuestas/[reply]/__tests__/` | `GigSheetWantedReply.Detail.test.tsx` |
+| `/hojas/[link]/se-busca/[wanted]/respuestas/[reply]/retirar` | Confirmar que quien organiza retira la elección de una respuesta | `(session)/hojas/[link]/se-busca/[wanted]/respuestas/[reply]/retirar/__tests__/` | `GigSheetWantedReplyWithdraw.test.tsx` |
+| `/tratos/[deal]` | El trato, abierto con el enlace del correo «Te han elegido»: aceptarlo, o lo que pasó con él | `(session)/tratos/[deal]/__tests__/` | `Deal.Detail.test.tsx` |
+| `/tratos/[deal]/no-puedo` | Confirmar que quien fue elegido no puede llevar la pieza | `(session)/tratos/[deal]/no-puedo/__tests__/` | `DealDecline.test.tsx` |
 | `/se-busca/[wanted]/responder` | Responder a un «se busca» sin identificarse | `se-busca/[wanted]/responder/__tests__/` | `Reply.Detail.test.tsx` |
 | `/sign-in` | Identificarse con el correo | `sign-in/__tests__/` | `SignIn.test.tsx` |
 

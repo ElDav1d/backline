@@ -114,6 +114,12 @@
     align-self: start;
   }
 
+  /* Without the bar, the action of the body is the only one: it starts where
+     the column does. */
+  .main:not(:has(> [role='group'])) > .body > .actions {
+    grid-column: 1 / -1;
+  }
+
   .main > [role='group'] {
     grid-column: 1;
     inline-size: auto;

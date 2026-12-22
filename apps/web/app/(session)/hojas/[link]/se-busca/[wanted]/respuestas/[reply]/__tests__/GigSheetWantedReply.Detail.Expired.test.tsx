@@ -33,3 +33,14 @@ it('keeps showing the reply once the deadline is over', async () => {
   const specs = await screen.findByText('4×10, a 8 Ω. Con ruedas.')
   expect(specs).toBeInTheDocument()
 })
+
+it('does not offer to choose it once the deadline is over', async () => {
+  render(<Page />)
+
+  await screen.findByRole('heading', {
+    level: 1,
+    name: 'Pantalla de bajo 4×10, a 8 Ω',
+  })
+  const choose = screen.queryByRole('button', { name: 'Elegir esta respuesta' })
+  expect(choose).not.toBeInTheDocument()
+})

@@ -66,3 +66,13 @@ def code_usable(code: SignInCode, now: datetime) -> bool:
         and code.attempts < CODE_ATTEMPTS
         and now < code.created_at + CODE_LIFETIME
     )
+
+
+@dataclass(frozen=True)
+class DealLink:
+    """The link of a "you have been chosen" email: it proves `email` for the
+    deal `deal_id` only. Once the wanted closes, its address is forgotten, and
+    it still says what became of the deal."""
+
+    email: str
+    deal_id: int
