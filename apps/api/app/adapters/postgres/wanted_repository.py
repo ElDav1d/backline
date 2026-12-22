@@ -88,6 +88,21 @@ class PostgresWantedRepository:
             "update wanted set closed_at = %s where id = %s", (closed_at, wanted_id)
         )
 
+    def past_deadline_not_noticed(self, now: datetime) -> list[Wanted]:
+        with self._connection.cursor(row_factory=class_row(Wanted)) as cursor:
+            return cursor.execute(
+                f"select {WANTED} from wanted where deadline <= %s"
+                " and closed_at is null and deadline_noticed_at is null"
+                " order by id for update skip locked",
+                (now,),
+            ).fetchall()
+
+    def mark_deadline_noticed(self, wanted_id: int, noticed_at: datetime) -> None:
+        self._connection.execute(
+            "update wanted set deadline_noticed_at = %s where id = %s",
+            (noticed_at, wanted_id),
+        )
+
     def add_reply(
         self,
         wanted_id: int,
