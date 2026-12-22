@@ -13,7 +13,7 @@ import {
   typeDeadline,
   typePlayedWith,
 } from './helpers'
-import { linkMock } from './mocks'
+import { gigSheetMock, linkMock } from './mocks'
 
 beforeEach(() => {
   navigation.params = { link: linkMock, piece: '1' }
@@ -362,4 +362,124 @@ it('has the public page of the wanted generated once it is published', async () 
   await waitFor(() => {
     expect(generated).toEqual(['7'])
   })
+})
+
+// The gig is on `day`, and today is the first of that month, at noon.
+function withTheGigOn(day: string) {
+  vi.setSystemTime(new Date(`${day.slice(0, 8)}01T12:00:00Z`))
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () =>
+      HttpResponse.json({ ...gigSheetMock, gig_date: day }),
+    ),
+  )
+}
+
+it('does not publish when what it is played with is only blanks', async () => {
+  const sent: unknown[] = []
+  withWhatIsPublishedSentTo(sent)
+  render(<Page />)
+  await typeDeadline('2026-12-12')
+  await chooseOption(/se toca con otra cosa/i)
+  await typePlayedWith('   ')
+
+  await clickPublish()
+
+  const playedWithField = await screen.findByRole('textbox', {
+    name: /con qué se toca/i,
+  })
+  await waitFor(() => {
+    expect(playedWithField).toBeInvalid()
+  })
+  expect(sent).toEqual([])
+})
+
+it('puts the deadline in summer at the end of that day at the venue', async () => {
+  const sent: unknown[] = []
+  withWhatIsPublishedSentTo(sent)
+  withTheGigOn('2030-07-20')
+  render(<Page />)
+  await typeDeadline('2030-07-20')
+  await chooseOption(/la pone alguien del cartel o la sala/i)
+  await chooseWhoProvides(/la sala/i)
+
+  await clickPublish()
+
+  await waitFor(() => {
+    expect(sent).toMatchObject([
+      { body: { deadline: '2030-07-20T21:59:00.000Z' } },
+    ])
+  })
+})
+
+it('puts the deadline on the last day of winter time at the end of that day at the venue', async () => {
+  const sent: unknown[] = []
+  withWhatIsPublishedSentTo(sent)
+  withTheGigOn('2030-03-31')
+  render(<Page />)
+  await typeDeadline('2030-03-31')
+  await chooseOption(/la pone alguien del cartel o la sala/i)
+  await chooseWhoProvides(/la sala/i)
+
+  await clickPublish()
+
+  await waitFor(() => {
+    expect(sent).toMatchObject([
+      { body: { deadline: '2030-03-31T21:59:00.000Z' } },
+    ])
+  })
+})
+
+it('puts the deadline on the last day of summer time at the end of that day at the venue', async () => {
+  const sent: unknown[] = []
+  withWhatIsPublishedSentTo(sent)
+  withTheGigOn('2030-10-27')
+  render(<Page />)
+  await typeDeadline('2030-10-27')
+  await chooseOption(/la pone alguien del cartel o la sala/i)
+  await chooseWhoProvides(/la sala/i)
+
+  await clickPublish()
+
+  await waitFor(() => {
+    expect(sent).toMatchObject([
+      { body: { deadline: '2030-10-27T22:59:00.000Z' } },
+    ])
+  })
+})
+
+it('takes today as the day at the venue, which is already the next one late at night', async () => {
+  const sent: unknown[] = []
+  withWhatIsPublishedSentTo(sent)
+  vi.setSystemTime(new Date('2026-12-09T23:30:00Z'))
+  render(<Page />)
+  await typeDeadline('2026-12-09')
+  await chooseOption(/se toca con otra cosa/i)
+  await typePlayedWith('El combo de la sala')
+
+  await clickPublish()
+
+  const deadlineField = await screen.findByLabelText(/fecha límite/i)
+  await waitFor(() => {
+    expect(deadlineField).toHaveAccessibleDescription(
+      'Elige un día entre hoy y el del concierto.',
+    )
+  })
+  expect(sent).toEqual([])
+})
+
+it('takes today as the day at the venue, which is still the same one at half past ten at night', async () => {
+  const sent: unknown[] = []
+  withWhatIsPublishedSentTo(sent)
+  vi.setSystemTime(new Date('2026-12-09T22:30:00Z'))
+  render(<Page />)
+  await typeDeadline('2026-12-09')
+  await chooseOption(/se toca con otra cosa/i)
+  await typePlayedWith('El combo de la sala')
+
+  await clickPublish()
+
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}`)
+  })
+  expect(sent).toHaveLength(1)
 })
