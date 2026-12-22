@@ -916,7 +916,7 @@ export interface components {
             /** Share */
             share: string | null;
             /** Supplier Email */
-            supplier_email: string;
+            supplier_email: string | null;
             /** Venue */
             venue: string | null;
         };

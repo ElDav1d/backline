@@ -1330,8 +1330,15 @@
             "title": "Share"
           },
           "supplier_email": {
-            "title": "Supplier Email",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Email"
           },
           "venue": {
             "anyOf": [

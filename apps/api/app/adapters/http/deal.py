@@ -45,8 +45,9 @@ class TermsResponse(BaseModel):
     # The bands that pay for the piece, and what each one puts in.
     payers: list[str]
     share: Decimal | None
-    # The address in whose name whoever rents the piece accepts.
-    supplier_email: str
+    # The address in whose name whoever rents the piece accepts. Only to
+    # them: nobody else reads it, whoever organizes neither.
+    supplier_email: str | None
 
 
 class DealResponse(BaseModel):
@@ -107,7 +108,7 @@ def answer(view: DealView) -> DealResponse:
             organizer_name=view.gig_sheet.contact_name,
             payers=view.payers,
             share=view.share,
-            supplier_email=view.reply.email,
+            supplier_email=view.reply.email if view.by_replier else None,
         ),
     )
 

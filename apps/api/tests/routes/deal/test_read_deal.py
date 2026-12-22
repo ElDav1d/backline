@@ -49,3 +49,22 @@ def test_returns_the_terms_whoever_was_chosen_reads_before_accepting(
     assert terms["address"] == "Calle Mayor, 12"
     assert terms["organizer_name"] == "Ana"
     assert terms["supplier_email"] == "replier@example.test"
+
+
+def test_does_not_give_the_organizer_the_address_of_whoever_replied(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        DealBuilder()
+        .of(
+            WantedBuilder().of(GigSheetBuilder().organized_by("organizer@example.test"))
+        )
+        .with_supplier("replier@example.test")
+        .save()
+    )
+    sign_in(client, outbox, "organizer@example.test")
+
+    read = client.get(f"/deals/{saved.deal.id}")
+
+    assert read.status_code == 200
+    assert "replier@example.test" not in read.text

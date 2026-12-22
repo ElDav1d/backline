@@ -16,7 +16,7 @@ export interface DealTerms {
   organizer_name: string | null
   payers: string[]
   share: string | null
-  supplier_email: string
+  supplier_email: string | null
 }
 
 // What may still be read of a deal its replier may no longer read.
@@ -104,7 +104,7 @@ export function dealShown(terms: DealTerms): DealShown {
     where: `${joined([terms.venue, terms.address, terms.city]) ?? ''}.`,
     money: moneyOf(terms),
     organizer: terms.organizer_name ?? '',
-    email: terms.supplier_email,
+    email: terms.supplier_email ?? '',
   }
 }
 

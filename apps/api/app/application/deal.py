@@ -63,6 +63,9 @@ class DealView:
     # The bands that pay for the piece, and what each one puts in.
     payers: list[str]
     share: Decimal | None
+    # Whether whoever asks is whoever replied: only they read their own
+    # address.
+    by_replier: bool
 
 
 @dataclass(frozen=True)
@@ -424,4 +427,5 @@ def _view(asked: _Asked) -> DealView:
         reply=asked.reply,
         payers=asked.payers,
         share=_share(asked),
+        by_replier=bool(asked.whos & {Who.REPLIER, Who.SUPPLIER}),
     )
