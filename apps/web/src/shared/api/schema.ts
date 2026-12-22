@@ -589,15 +589,29 @@ export interface components {
         DealResponse: {
             /** Actions */
             actions: components["schemas"]["Action"][];
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Gig Sheet Link */
+            gig_sheet_link: string | null;
             /** Id */
             id: number;
             /** Organizer Accepted At */
             organizer_accepted_at: string | null;
+            /** Organizer Phone */
+            organizer_phone: string | null;
+            /** Piece Id */
+            piece_id: number | null;
             /** Reconfirm By */
             reconfirm_by: string | null;
+            /** Reconfirmed At */
+            reconfirmed_at: string | null;
             state: components["schemas"]["State"];
             /** Supplier Accepted At */
             supplier_accepted_at: string | null;
+            /** Supplier Name */
+            supplier_name: string | null;
+            /** Supplier Phone */
+            supplier_phone: string | null;
             terms: components["schemas"]["TermsResponse"];
         };
         /**

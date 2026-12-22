@@ -12,6 +12,13 @@ export const dealMock = {
   organizer_accepted_at: '2026-12-10T10:00:00Z',
   supplier_accepted_at: null,
   reconfirm_by: null,
+  reconfirmed_at: null,
+  cancelled_at: null,
+  supplier_name: null,
+  supplier_phone: null,
+  organizer_phone: null,
+  gig_sheet_link: null,
+  piece_id: null,
   actions: ['read_deal', 'accept_deal', 'decline_deal'],
   terms: {
     piece: 'Pantalla de bajo',

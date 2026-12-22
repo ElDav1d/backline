@@ -13,7 +13,8 @@
     "./option": "./src/option/Option.tsx",
     "./page-bar": "./src/page-bar/PageBar.tsx",
     "./page-header": "./src/page-header/PageHeader.tsx",
-    "./pictograms": "./src/pictograms/Pictograms.tsx"
+    "./pictograms": "./src/pictograms/Pictograms.tsx",
+    "./status-label": "./src/status-label/StatusLabel.tsx"
   },
   "scripts": {
     "build:tokens": "node src/tokens/write-css.ts",

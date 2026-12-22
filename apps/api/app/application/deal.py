@@ -68,6 +68,9 @@ class DealView:
     # Whether whoever asks is whoever replied: only they read their own
     # address.
     by_replier: bool
+    # Whether whoever asks is whoever organizes: only they read the link of
+    # their gig sheet.
+    by_organizer: bool
 
 
 @dataclass(frozen=True)
@@ -434,4 +437,5 @@ def _view(asked: _Asked) -> DealView:
         payers=asked.payers,
         share=_share(asked),
         by_replier=bool(asked.whos & {Who.REPLIER, Who.SUPPLIER}),
+        by_organizer=Who.ORGANIZER in asked.whos,
     )

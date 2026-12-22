@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
@@ -62,6 +62,20 @@ export function useDealLink(deal: number, token: string) {
       mutate()
     },
   }
+}
+
+async function read(deal: number): Promise<DealResponse> {
+  const response = await fetch(`${API_BASE}/deals/${String(deal)}`)
+  if (!response.ok) throw new Error('The deal could not be read')
+  return (await response.json()) as DealResponse
+}
+
+// The deal, for whoever is one of its two parties.
+export function useDeal(deal: number) {
+  return useQuery({
+    queryKey: ['deal', deal],
+    queryFn: () => read(deal),
+  })
 }
 
 export type DealActionOutcome = { kind: 'done' } | { kind: 'failed' }

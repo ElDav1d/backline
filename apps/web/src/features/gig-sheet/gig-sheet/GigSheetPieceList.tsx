@@ -4,7 +4,7 @@ import type { PieceShown } from '../model/gig-sheet-shown'
 import type { PieceStatus } from '../model/pieces'
 import { ListRow } from '../ui/ListRow'
 import { Megaphone, Van } from '../ui/Pictograms'
-import { StatusLabel } from '../ui/StatusLabel'
+import { StatusLabel } from 'ui/status-label'
 import styles from '../views/gig-sheet-page.module.css'
 
 function wantedLevel(tense: boolean) {
