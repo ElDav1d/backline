@@ -1,6 +1,7 @@
 import { useId, type Ref } from 'react'
 import { Cross } from '../pictograms/Pictograms'
 import styles from './TextField.module.css'
+import { InputBox, TextArea } from './TextControl'
 
 interface CommonProps {
   label: string
@@ -80,45 +81,25 @@ export function TextField(props: TextFieldProps) {
     'aria-describedby': describedByShown(),
   }
 
-  const control = () => {
-    if (props.variant === 'textarea')
-      return (
-        <textarea
-          {...shared}
-          ref={props.ref}
-          rows={3}
-          onChange={(event) => {
-            onChange(event.target.value)
-          }}
-        />
-      )
-    return (
-      <div className={styles.control}>
-        <input
-          {...shared}
-          ref={props.ref}
-          type={inputType()}
-          inputMode={inputMode()}
-          autoComplete={autoCompleteShown()}
-          onChange={(event) => {
-            onChange(event.target.value)
-          }}
-        />
-        {suffix !== undefined && (
-          <span className={styles.suffix} aria-hidden="true">
-            {suffix}
-          </span>
-        )}
-      </div>
-    )
-  }
-
   return (
     <div className={styles.root} data-variant={variant}>
       <label htmlFor={id} className={styles.label}>
         {label}
       </label>
-      {control()}
+      {props.variant === 'textarea' && (
+        <TextArea shared={shared} inputRef={props.ref} onChange={onChange} />
+      )}
+      {props.variant !== 'textarea' && (
+        <InputBox
+          shared={shared}
+          inputRef={props.ref}
+          type={inputType()}
+          inputMode={inputMode()}
+          autoComplete={autoCompleteShown()}
+          suffix={suffix}
+          onChange={onChange}
+        />
+      )}
       {hasHelp && (
         <p id={helpId} className={styles.help}>
           {help}

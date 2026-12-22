@@ -4,13 +4,10 @@ import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
 import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
-import type { LoadedRowShown, LoadListShown } from '../model/load-list-shown'
-import { ListRow } from '../ui/ListRow'
-import { Check } from 'ui/pictograms'
-import { Van } from '../ui/Pictograms'
+import type { LoadListShown } from '../model/load-list-shown'
 import { Select } from '../ui/Select'
-import { StatusLabel } from '../ui/StatusLabel'
 import styles from './gig-sheet-page.module.css'
+import { LoadListLists } from './LoadListLists'
 
 interface LoadListViewProps {
   // `null` while it is read or when it could not be.
@@ -22,48 +19,6 @@ interface LoadListViewProps {
   onTryAgain: () => void
   titleRef: Ref<HTMLHeadingElement>
   failedRef: Ref<HTMLDivElement>
-}
-
-interface RowsProps {
-  id: string
-  title: string
-  rows: LoadedRowShown[]
-  // What is said when there are no rows.
-  empty?: string
-  label: 'carry' | 'dontCarry'
-}
-
-function Rows({ id, title, rows, empty, label }: RowsProps) {
-  const t = texts.gigSheet.pieces.status
-  const rowLabel = () => {
-    if (label === 'carry') {
-      return <StatusLabel level="solved" pictogram={<Van />} word={t.travels} />
-    }
-    return <StatusLabel level="solved" pictogram={<Check />} word={t.covered} />
-  }
-  const body = () => {
-    if (rows.length === 0) return <p className={styles.text}>{empty}</p>
-    return (
-      <ul className={styles.rows} aria-labelledby={id}>
-        {rows.map((row) => (
-          <ListRow
-            key={row.id}
-            title={row.name}
-            datum={row.datum}
-            label={rowLabel()}
-          />
-        ))}
-      </ul>
-    )
-  }
-  return (
-    <div className={styles.section}>
-      <h2 id={id} className={styles.sectionTitle}>
-        {title}
-      </h2>
-      {body()}
-    </div>
-  )
 }
 
 export function LoadListView({
@@ -80,49 +35,6 @@ export function LoadListView({
   const failedMessage = () => {
     if (!failed) return undefined
     return t.failed
-  }
-  const lists = (shown: LoadListShown) => {
-    if (shown.noPieces) return <p className={styles.text}>{t.noPieces}</p>
-    const hasCarry = shown.carry.length > 0 || shown.nothing !== null
-    const hasDontCarry = shown.dontCarry.length > 0
-    return (
-      <>
-        {hasCarry && (
-          <Rows
-            id="load-list-carry"
-            title={t.carry}
-            rows={shown.carry}
-            empty={shown.nothing ?? undefined}
-            label="carry"
-          />
-        )}
-        {hasDontCarry && (
-          <Rows
-            id="load-list-dont-carry"
-            title={t.dontCarry}
-            rows={shown.dontCarry}
-            label="dontCarry"
-          />
-        )}
-      </>
-    )
-  }
-  const listBody = (shown: LoadListShown | null) => {
-    if (shown === null) return null
-    return (
-      <>
-        <Select
-          label={t.band}
-          value={shown.band}
-          onChange={onChooseBand}
-          options={shown.bands}
-        />
-        {/* The lists change when the band does: a screen reader says it. */}
-        <div className={styles.lists} aria-live="polite">
-          {lists(shown)}
-        </div>
-      </>
-    )
   }
   return (
     <div className={styles.screen}>
@@ -142,7 +54,20 @@ export function LoadListView({
             </Button>
           </div>
         )}
-        {listBody(list)}
+        {list !== null && (
+          <>
+            <Select
+              label={t.band}
+              value={list.band}
+              onChange={onChooseBand}
+              options={list.bands}
+            />
+            {/* The lists change when the band does: a screen reader says it. */}
+            <div className={styles.lists} aria-live="polite">
+              <LoadListLists shown={list} />
+            </div>
+          </>
+        )}
       </div>
     </div>
   )

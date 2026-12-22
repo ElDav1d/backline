@@ -5,6 +5,7 @@ import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import styles from './gig-sheet-page.module.css'
+import { Unavailable } from './Unavailable'
 
 interface CoverPieceViewProps {
   title: string
@@ -47,49 +48,43 @@ export function CoverPieceView({
     if (replies === null) return provider
     return `${provider} ${replies}`
   }
-  const unavailableBody = () => {
-    if (unavailable === 'failed') {
-      return <Notice kind="error">{texts.gigSheet.open.failed}</Notice>
-    }
-    return <p className={styles.text}>{texts.gigSheet.open.loading}</p>
-  }
-  const screenBody = () => {
-    if (unavailable !== null) {
-      return <div className={styles.body}>{unavailableBody()}</div>
-    }
-    return (
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          onClose()
-        }}
-      >
-        <div className={styles.body}>
-          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">{failedMessage()}</Notice>
-          </div>
-          <p className={styles.text}>{sentence(provider)}</p>
-          <p className={styles.lead}>{t.irreversible}</p>
-        </div>
-        <PageBarBottom label={texts.pageBar.actions}>
-          <Button
-            variant="danger"
-            type="submit"
-            waiting={waiting}
-            waitingLabel={t.closing}
-          >
-            {t.close}
-          </Button>
-        </PageBarBottom>
-      </form>
-    )
-  }
+  const isUnavailable = unavailable !== null
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={title} titleRef={titleRef} back={back} />
-      {screenBody()}
+      {isUnavailable && (
+        <div className={styles.body}>
+          <Unavailable failed={unavailable === 'failed'} />
+        </div>
+      )}
+      {!isUnavailable && (
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            onClose()
+          }}
+        >
+          <div className={styles.body}>
+            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+              <Notice kind="error">{failedMessage()}</Notice>
+            </div>
+            <p className={styles.text}>{sentence(provider)}</p>
+            <p className={styles.lead}>{t.irreversible}</p>
+          </div>
+          <PageBarBottom label={texts.pageBar.actions}>
+            <Button
+              variant="danger"
+              type="submit"
+              waiting={waiting}
+              waitingLabel={t.closing}
+            >
+              {t.close}
+            </Button>
+          </PageBarBottom>
+        </form>
+      )}
     </div>
   )
 }

@@ -7,6 +7,7 @@ import { PageHeader } from 'ui/page-header'
 import type { PlanBKind, WantedProblems } from '../model/wanted-form'
 import { WantedTerms } from './WantedTerms'
 import styles from './gig-sheet-page.module.css'
+import { Unavailable } from './Unavailable'
 
 interface WantedEditViewProps {
   back: { href: string; name: string; onGo: () => void }
@@ -62,68 +63,56 @@ export function WantedEditView({
     if (!failed) return undefined
     return t.failed
   }
-  const screenBody = () => {
-    if (unavailable === 'failed') {
-      return (
-        <div className={styles.body}>
-          <Notice kind="error">{texts.gigSheet.open.failed}</Notice>
-        </div>
-      )
-    }
-    if (unavailable === 'loading') {
-      return (
-        <div className={styles.body}>
-          <p className={styles.text}>{texts.gigSheet.open.loading}</p>
-        </div>
-      )
-    }
-    return (
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          onSave()
-        }}
-      >
-        <div className={styles.body}>
-          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">{failedMessage()}</Notice>
-          </div>
-          <WantedTerms
-            deadline={deadline}
-            planB={planB}
-            who={who}
-            whoOptions={whoOptions}
-            playedWith={playedWith}
-            problems={problems}
-            onDeadlineChange={onDeadlineChange}
-            onPlanBChange={onPlanBChange}
-            onWhoChange={onWhoChange}
-            onPlayedWithChange={onPlayedWithChange}
-            deadlineRef={deadlineRef}
-            planBRef={planBRef}
-            whoRef={whoRef}
-            playedWithRef={playedWithRef}
-          />
-        </div>
-        <PageBarBottom label={texts.pageBar.actions}>
-          <Button
-            variant="primary"
-            type="submit"
-            waiting={waiting}
-            waitingLabel={t.saving}
-          >
-            {t.save}
-          </Button>
-        </PageBarBottom>
-      </form>
-    )
-  }
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={t.title} titleRef={titleRef} back={back} />
-      {screenBody()}
+      {unavailable !== null && (
+        <div className={styles.body}>
+          <Unavailable failed={unavailable === 'failed'} />
+        </div>
+      )}
+      {unavailable === null && (
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            onSave()
+          }}
+        >
+          <div className={styles.body}>
+            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+              <Notice kind="error">{failedMessage()}</Notice>
+            </div>
+            <WantedTerms
+              deadline={deadline}
+              planB={planB}
+              who={who}
+              whoOptions={whoOptions}
+              playedWith={playedWith}
+              problems={problems}
+              onDeadlineChange={onDeadlineChange}
+              onPlanBChange={onPlanBChange}
+              onWhoChange={onWhoChange}
+              onPlayedWithChange={onPlayedWithChange}
+              deadlineRef={deadlineRef}
+              planBRef={planBRef}
+              whoRef={whoRef}
+              playedWithRef={playedWithRef}
+            />
+          </div>
+          <PageBarBottom label={texts.pageBar.actions}>
+            <Button
+              variant="primary"
+              type="submit"
+              waiting={waiting}
+              waitingLabel={t.saving}
+            >
+              {t.save}
+            </Button>
+          </PageBarBottom>
+        </form>
+      )}
     </div>
   )
 }

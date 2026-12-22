@@ -1,12 +1,11 @@
 import type { Ref } from 'react'
 import { Button } from 'ui/button'
-import { Clock } from 'ui/pictograms'
-import { Check } from 'ui/pictograms'
 import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import { TextField } from 'ui/text-field'
 import { texts } from '@/shared/texts/es'
+import { CodeNoticePictogram } from './CodeNoticePictogram'
 import styles from './sign-in-page.module.css'
 
 interface IdentifyCodeViewProps {
@@ -77,10 +76,6 @@ export function IdentifyCodeView({
     return undefined
   }
   const note = noteShown()
-  const pictogramShown = () => {
-    if (resent) return <Check />
-    return <Clock />
-  }
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
@@ -97,7 +92,10 @@ export function IdentifyCodeView({
         }}
       >
         <div className={styles.body}>
-          <Notice kind="info" pictogram={pictogramShown()}>
+          <Notice
+            kind="info"
+            pictogram={<CodeNoticePictogram resent={resent} />}
+          >
             {note}
           </Notice>
           <div className={styles.notice} ref={failedRef} tabIndex={-1}>

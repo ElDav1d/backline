@@ -15,14 +15,11 @@ export function Notice({ kind, pictogram, children }: NoticeProps) {
   // before the text arrives. Only the one of the kind carries the box.
   const isError = kind === 'error'
   const hasText = Boolean(children)
-  const pictogramShown = () => {
-    if (isError) return <Cross />
-    return pictogram
-  }
   const box = hasText && (
     <div className={styles.root} data-kind={kind}>
       <span className={styles.pictogram} aria-hidden="true">
-        {pictogramShown()}
+        {isError && <Cross />}
+        {!isError && pictogram}
       </span>
       <p className={styles.text}>{children}</p>
     </div>

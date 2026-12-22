@@ -23,23 +23,22 @@ export function ListRow({ title, href, onGo, datum, label }: ListRowProps) {
       onGo()
     }
   }
-  const heading = () => {
-    if (href === undefined)
-      return <span className={styles.plainTitle}>{title}</span>
-    return (
-      <>
-        <a className={styles.title} href={href} onClick={followWith()}>
-          {title}
-        </a>
-        <span className={styles.chevron}>
-          <Chevron />
-        </span>
-      </>
-    )
-  }
+  const isLink = href !== undefined
   return (
     <li className={styles.root}>
-      <div className={styles.line}>{heading()}</div>
+      <div className={styles.line}>
+        {!isLink && <span className={styles.plainTitle}>{title}</span>}
+        {isLink && (
+          <>
+            <a className={styles.title} href={href} onClick={followWith()}>
+              {title}
+            </a>
+            <span className={styles.chevron}>
+              <Chevron />
+            </span>
+          </>
+        )}
+      </div>
       <div className={styles.line}>
         <span className={styles.datum}>{datum}</span>
         {label}

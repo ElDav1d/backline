@@ -7,6 +7,7 @@ import { PageHeader } from 'ui/page-header'
 import type { PlanBKind, WantedProblems } from '../model/wanted-form'
 import { WantedTerms } from './WantedTerms'
 import styles from './gig-sheet-page.module.css'
+import { Unavailable } from './Unavailable'
 
 // What the sheet already knows of the piece, shown and not asked again.
 export interface WantedPieceShown {
@@ -72,73 +73,72 @@ export function PublishWantedView({
     if (!failed) return undefined
     return t.failed
   }
-  const unavailableBody = () => {
-    if (unavailable === 'failed') {
-      return <Notice kind="error">{texts.gigSheet.open.failed}</Notice>
-    }
-    return <p className={styles.text}>{texts.gigSheet.open.loading}</p>
+  const readPiece = () => {
+    if (unavailable !== null) return null
+    return piece
   }
-  const screenBody = () => {
-    if (unavailable !== null || piece === null) {
-      return <div className={styles.body}>{unavailableBody()}</div>
-    }
-    const hasSpecs = piece.specs !== null
-    return (
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          onPublish()
-        }}
-      >
-        <div className={styles.body}>
-          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">{failedMessage()}</Notice>
-          </div>
-          <section className={styles.section} aria-labelledby="wanted-what">
-            <h2 id="wanted-what" className={styles.sectionTitle}>
-              {t.whatSection}
-            </h2>
-            <p className={styles.lead}>{piece.name}</p>
-            {hasSpecs && <p className={styles.text}>{piece.specs}</p>}
-            <p className={styles.text}>{piece.where}</p>
-            <p className={styles.text}>{t.whoSees}</p>
-          </section>
-          <WantedTerms
-            deadline={deadline}
-            planB={planB}
-            who={who}
-            whoOptions={whoOptions}
-            playedWith={playedWith}
-            problems={problems}
-            onDeadlineChange={onDeadlineChange}
-            onPlanBChange={onPlanBChange}
-            onWhoChange={onWhoChange}
-            onPlayedWithChange={onPlayedWithChange}
-            deadlineRef={deadlineRef}
-            planBRef={planBRef}
-            whoRef={whoRef}
-            playedWithRef={playedWithRef}
-          />
-        </div>
-        <PageBarBottom label={texts.pageBar.actions}>
-          <Button
-            variant="primary"
-            type="submit"
-            waiting={waiting}
-            waitingLabel={t.publishing}
-          >
-            {t.publish}
-          </Button>
-        </PageBarBottom>
-      </form>
-    )
-  }
+  const shownPiece = readPiece()
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={t.title} titleRef={titleRef} back={back} />
-      {screenBody()}
+      {shownPiece === null && (
+        <div className={styles.body}>
+          <Unavailable failed={unavailable === 'failed'} />
+        </div>
+      )}
+      {shownPiece !== null && (
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            onPublish()
+          }}
+        >
+          <div className={styles.body}>
+            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+              <Notice kind="error">{failedMessage()}</Notice>
+            </div>
+            <section className={styles.section} aria-labelledby="wanted-what">
+              <h2 id="wanted-what" className={styles.sectionTitle}>
+                {t.whatSection}
+              </h2>
+              <p className={styles.lead}>{shownPiece.name}</p>
+              {shownPiece.specs !== null && (
+                <p className={styles.text}>{shownPiece.specs}</p>
+              )}
+              <p className={styles.text}>{shownPiece.where}</p>
+              <p className={styles.text}>{t.whoSees}</p>
+            </section>
+            <WantedTerms
+              deadline={deadline}
+              planB={planB}
+              who={who}
+              whoOptions={whoOptions}
+              playedWith={playedWith}
+              problems={problems}
+              onDeadlineChange={onDeadlineChange}
+              onPlanBChange={onPlanBChange}
+              onWhoChange={onWhoChange}
+              onPlayedWithChange={onPlayedWithChange}
+              deadlineRef={deadlineRef}
+              planBRef={planBRef}
+              whoRef={whoRef}
+              playedWithRef={playedWithRef}
+            />
+          </div>
+          <PageBarBottom label={texts.pageBar.actions}>
+            <Button
+              variant="primary"
+              type="submit"
+              waiting={waiting}
+              waitingLabel={t.publishing}
+            >
+              {t.publish}
+            </Button>
+          </PageBarBottom>
+        </form>
+      )}
     </div>
   )
 }

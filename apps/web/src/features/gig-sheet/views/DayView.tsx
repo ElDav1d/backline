@@ -4,9 +4,8 @@ import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
 import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
-import { Datum } from 'ui/datum'
-import { Check, Clock } from 'ui/pictograms'
 import type { DayShown } from '../model/day-shown'
+import { DayBody } from './DayBody'
 import styles from './gig-sheet-page.module.css'
 
 interface DayViewProps {
@@ -19,14 +18,6 @@ interface DayViewProps {
   onTryAgain: () => void
   titleRef: Ref<HTMLHeadingElement>
   failedRef: Ref<HTMLDivElement>
-}
-
-function lines(written: string[]) {
-  return written.map((line, position) => (
-    <span key={position} className={styles.line}>
-      {line}
-    </span>
-  ))
 }
 
 export function DayView({
@@ -44,80 +35,6 @@ export function DayView({
   const failedMessage = () => {
     if (!failed) return undefined
     return t.failed
-  }
-  const noticePictogram = (kind: 'info' | 'tension') => {
-    if (kind === 'info') return <Check />
-    return <Clock />
-  }
-  const carryValue = (shown: DayShown) => {
-    if (shown.carry.length === 0) return shown.nothingToCarry
-    return lines(shown.carry)
-  }
-  const callLink = (contact: { callHref: string | null }) => {
-    if (contact.callHref === null) return undefined
-    return { label: t.toCall, href: contact.callHref }
-  }
-  const carryBlock = (shown: DayShown) => {
-    if (shown.carry.length === 0 && shown.nothingToCarry === null) return null
-    return (
-      <dl className={styles.data}>
-        <Datum
-          label={t.whatToCarry}
-          value={carryValue(shown)}
-          link={{
-            label: t.toLoadList,
-            href: shown.loadListHref,
-            onGo: () => {
-              onGo(shown.loadListHref)
-            },
-          }}
-        />
-      </dl>
-    )
-  }
-  const addressBlock = (shown: DayShown) => {
-    if (shown.address === null) return null
-    return (
-      <dl className={styles.data}>
-        <Datum
-          label={t.whereToGo}
-          value={shown.address.text}
-          link={{ label: t.toMap, href: shown.address.mapHref }}
-        />
-      </dl>
-    )
-  }
-  const contactBlock = (shown: DayShown) => {
-    if (shown.contact === null) return null
-    return (
-      <dl className={styles.data}>
-        <Datum
-          label={t.whoToCall}
-          value={lines(shown.contact.lines)}
-          link={callLink(shown.contact)}
-        />
-      </dl>
-    )
-  }
-  const dayBody = (shown: DayShown | null) => {
-    if (shown === null) return null
-    return (
-      <>
-        <Notice
-          kind={shown.notice.kind}
-          pictogram={noticePictogram(shown.notice.kind)}
-        >
-          {shown.notice.text}
-        </Notice>
-        {carryBlock(shown)}
-        <dl className={styles.times}>
-          <Datum label={t.soundcheckAt} value={shown.soundcheck ?? t.noTime} />
-          <Datum label={t.gigAt} value={shown.gig ?? t.noTime} />
-        </dl>
-        {addressBlock(shown)}
-        {contactBlock(shown)}
-      </>
-    )
   }
   return (
     <div className={styles.screen}>
@@ -137,7 +54,7 @@ export function DayView({
             </Button>
           </div>
         )}
-        {dayBody(day)}
+        {day !== null && <DayBody shown={day} onGo={onGo} />}
       </div>
     </div>
   )
