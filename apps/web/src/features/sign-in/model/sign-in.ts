@@ -1,3 +1,4 @@
+import { texts } from '@/shared/texts/es'
 // The same shape the API asks of an address: something, an at sign, something.
 const EMAIL_SHAPE = /^[^@\s]+@[^@\s]+$/
 
@@ -37,4 +38,10 @@ export function whatWasBeingDone(path: string): 'create-sheet' | null {
   const { pathname } = new URL(path, 'http://localhost')
   if (pathname === '/hojas/nueva') return 'create-sheet'
   return null
+}
+
+// What the person is told after a wrong code.
+export function wrongCodeMessage(attemptsLeft: number) {
+  if (attemptsLeft === 0) return texts.signIn.code.expired
+  return texts.signIn.code.wrong(attemptsLeft)
 }

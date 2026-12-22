@@ -90,6 +90,30 @@ export default defineConfig(
     },
   },
   {
+    // The folders of the journeys: a screen has its own, and the root of a
+    // journey holds only folders and its entries. A screen declares its
+    // component and nothing else.
+    files: ['src/features/**/*.{ts,tsx}'],
+    plugins: { backline },
+    rules: {
+      'backline/journey-root-only-folders': 'error',
+      'backline/screen-declares-only-its-component': 'error',
+    },
+  },
+  {
+    // A function inside a component does not return JSX: what draws a part of
+    // a view is a component with a name, in its file.
+    files: ['app/**/*.tsx', 'src/**/*.tsx'],
+    ignores: [
+      '**/*.test.tsx',
+      '**/*.stories.tsx',
+      '**/__tests__/**',
+      'src/testing/**',
+    ],
+    plugins: { backline },
+    rules: { 'backline/no-jsx-function-in-component': 'error' },
+  },
+  {
     // Every name in the code is the glossary's. The types generated from the
     // contract carry the names of OpenAPI, not ours.
     files: ['*.{ts,tsx,js,mjs,cjs}', 'app/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}'],

@@ -1,4 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react'
+import { Chevron } from './Pictograms'
 import styles from './ListRow.module.css'
 
 interface ListRowProps {
@@ -12,24 +13,6 @@ interface ListRowProps {
   label: ReactNode
 }
 
-// The pictogram of contract-photo/pictograms/chevron.svg.
-function Chevron() {
-  return (
-    <svg
-      className={styles.chevron}
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2"
-      aria-hidden="true"
-    >
-      <path d="m7.5 4 6 6-6 6" />
-    </svg>
-  )
-}
-
 // A row of a list that leads to another page. The list is the `ul` of whoever
 // uses it.
 export function ListRow({ title, href, onGo, datum, label }: ListRowProps) {
@@ -40,21 +23,22 @@ export function ListRow({ title, href, onGo, datum, label }: ListRowProps) {
       onGo()
     }
   }
-  const heading = () => {
-    if (href === undefined)
-      return <span className={styles.plainTitle}>{title}</span>
-    return (
-      <>
-        <a className={styles.title} href={href} onClick={followWith()}>
-          {title}
-        </a>
-        <Chevron />
-      </>
-    )
-  }
+  const isLink = href !== undefined
   return (
     <li className={styles.root}>
-      <div className={styles.line}>{heading()}</div>
+      <div className={styles.line}>
+        {!isLink && <span className={styles.plainTitle}>{title}</span>}
+        {isLink && (
+          <>
+            <a className={styles.title} href={href} onClick={followWith()}>
+              {title}
+            </a>
+            <span className={styles.chevron}>
+              <Chevron />
+            </span>
+          </>
+        )}
+      </div>
       <div className={styles.line}>
         <span className={styles.datum}>{datum}</span>
         {label}

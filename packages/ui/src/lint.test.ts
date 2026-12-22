@@ -38,6 +38,24 @@ it('rejects a component that calls the network through window or globalThis', as
   ])
 })
 
+it('rejects a function that returns JSX declared inside a component', async () => {
+  const broken = await rulesBroken(
+    'src/notice/Notice.tsx',
+    'export function Notice() {\n  const block = () => <p>a</p>\n  return block()\n}\n',
+  )
+
+  expect(broken).toContain('backline/no-jsx-function-in-component')
+})
+
+it('lets a callback that returns JSX and a component of its own through', async () => {
+  const broken = await rulesBroken(
+    'src/notice/Notice.tsx',
+    'export function Notice({ items }: { items: string[] }) {\n  return items.map((item) => <p key={item}>{item}</p>)\n}\n',
+  )
+
+  expect(broken).not.toContain('backline/no-jsx-function-in-component')
+})
+
 it('rejects a comment that turns a rule off without saying why, and lets one that says why through', async () => {
   const code = (comment: string) =>
     `export function Button() {\n  ${comment}\n  void fetch('/api/health')\n  return null\n}\n`

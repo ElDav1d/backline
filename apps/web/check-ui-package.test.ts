@@ -105,8 +105,8 @@ it('checks the UI package right after the web tests measure it', () => {
 it('accepts a UI package whose button two journeys import, every test runs and a screen renders like its story', () => {
   const web = repositoryWith({
     web: {
-      'src/features/sign-in/views/IdentifyEmailView.tsx': IMPORTS_BUTTON,
-      'src/features/gig-sheet/views/GigSheetView.tsx': IMPORTS_BUTTON,
+      'src/features/sign-in/identify/IdentifyEmailView.tsx': IMPORTS_BUTTON,
+      'src/features/gig-sheet/gig-sheet/GigSheetView.tsx': IMPORTS_BUTTON,
       'coverage/coverage-final.json': COVERED,
       'coverage/ui-renders/one.json': RENDERED_PRIMARY,
     },
@@ -121,9 +121,10 @@ it('accepts a UI package whose button two journeys import, every test runs and a
 it('rejects a button that only one journey imports in its code, whatever its tests and stories import', () => {
   const web = repositoryWith({
     web: {
-      'src/features/sign-in/views/IdentifyEmailView.tsx': IMPORTS_BUTTON,
+      'src/features/sign-in/identify/IdentifyEmailView.tsx': IMPORTS_BUTTON,
       'src/features/gig-sheet/__tests__/GigSheet.test.tsx': IMPORTS_BUTTON,
-      'src/features/gig-sheet/views/GigSheetView.stories.tsx': IMPORTS_BUTTON,
+      'src/features/gig-sheet/gig-sheet/GigSheetView.stories.tsx':
+        IMPORTS_BUTTON,
       'coverage/coverage-final.json': COVERED,
       'coverage/ui-renders/one.json': RENDERED_PRIMARY,
     },
@@ -135,11 +136,51 @@ it('rejects a button that only one journey imports in its code, whatever its tes
   expect(checked.status).toBe(1)
 }, 60_000)
 
+it('rejects a component with the same name in the ui of two journeys', () => {
+  const web = repositoryWith({
+    web: {
+      'src/features/sign-in/identify/IdentifyEmailView.tsx': IMPORTS_BUTTON,
+      'src/features/gig-sheet/gig-sheet/GigSheetView.tsx': IMPORTS_BUTTON,
+      'src/features/sign-in/ui/Datum.tsx':
+        'export function Datum() {\n  return null\n}\n',
+      'src/features/gig-sheet/ui/Datum.tsx':
+        'export function Datum() {\n  return null\n}\n',
+      'coverage/coverage-final.json': COVERED,
+      'coverage/ui-renders/one.json': RENDERED_PRIMARY,
+    },
+  })
+
+  const checked = check(web)
+
+  expect(checked.stderr).toContain('  Datum: gig-sheet, sign-in.')
+  expect(checked.status).toBe(1)
+}, 60_000)
+
+it('lets ButtonLink be in the ui of two journeys', () => {
+  const web = repositoryWith({
+    web: {
+      'src/features/sign-in/identify/IdentifyEmailView.tsx': IMPORTS_BUTTON,
+      'src/features/gig-sheet/gig-sheet/GigSheetView.tsx': IMPORTS_BUTTON,
+      'src/features/sign-in/ui/ButtonLink.tsx':
+        'export function ButtonLink() {\n  return null\n}\n',
+      'src/features/gig-sheet/ui/ButtonLink.tsx':
+        'export function ButtonLink() {\n  return null\n}\n',
+      'coverage/coverage-final.json': COVERED,
+      'coverage/ui-renders/one.json': RENDERED_PRIMARY,
+    },
+  })
+
+  const checked = check(web)
+
+  expect(checked.stderr).toBe('')
+  expect(checked.status).toBe(0)
+}, 60_000)
+
 it('rejects the UI package when the web tests have not measured it', () => {
   const web = repositoryWith({
     web: {
-      'src/features/sign-in/views/IdentifyEmailView.tsx': IMPORTS_BUTTON,
-      'src/features/gig-sheet/views/GigSheetView.tsx': IMPORTS_BUTTON,
+      'src/features/sign-in/identify/IdentifyEmailView.tsx': IMPORTS_BUTTON,
+      'src/features/gig-sheet/gig-sheet/GigSheetView.tsx': IMPORTS_BUTTON,
       'coverage/ui-renders/one.json': RENDERED_PRIMARY,
     },
   })
@@ -153,8 +194,8 @@ it('rejects the UI package when the web tests have not measured it', () => {
 it('rejects a story of the button that the web tests write down no render like', () => {
   const web = repositoryWith({
     web: {
-      'src/features/sign-in/views/IdentifyEmailView.tsx': IMPORTS_BUTTON,
-      'src/features/gig-sheet/views/GigSheetView.tsx': IMPORTS_BUTTON,
+      'src/features/sign-in/identify/IdentifyEmailView.tsx': IMPORTS_BUTTON,
+      'src/features/gig-sheet/gig-sheet/GigSheetView.tsx': IMPORTS_BUTTON,
       'coverage/coverage-final.json': COVERED,
       'coverage/ui-renders/one.json': JSON.stringify([
         {
@@ -174,8 +215,8 @@ it('rejects a story of the button that the web tests write down no render like',
 it('rejects a button that accepts className, and says where the rule is', () => {
   const web = repositoryWith({
     web: {
-      'src/features/sign-in/views/IdentifyEmailView.tsx': IMPORTS_BUTTON,
-      'src/features/gig-sheet/views/GigSheetView.tsx': IMPORTS_BUTTON,
+      'src/features/sign-in/identify/IdentifyEmailView.tsx': IMPORTS_BUTTON,
+      'src/features/gig-sheet/gig-sheet/GigSheetView.tsx': IMPORTS_BUTTON,
       'coverage/coverage-final.json': COVERED,
       'coverage/ui-renders/one.json': RENDERED_PRIMARY,
     },

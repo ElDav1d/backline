@@ -1581,7 +1581,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 | Componentes UI | Sin tickets: se cerraron el 8 de diciembre. B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
 | Identidad y permisos | I1 #29, I2 #59, I3 #55 |
 | Hoja | H1 #61, H2 #62, H3 #63, H4 #66, H5 #64, H6 #362 |
-| «Se busca» | Q1 #65, Q2 #67, Q3 #70, Q4 #71, Q5 #327, Q6 #332, Q7 #344 |
+| «Se busca» | Q1 #65, Q2 #67, Q3 #70, Q4 #71, Q5 #327, Q6 #332, Q7 #344, Q8 #374 |
 | Trato | T1 #72, T2 #73, T3 #74, T4 #78, T5 #75, T6 #84 |
 | Lo demás | L1 #68, O1 #76, O2 #79, X1 #80, V1 #81, A1 #85, A2 #86 |
 | De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17, D32 #95, D33 #96, D34 #99, D35 #102, D36 #116, D37 #117, D38 #118, D39 #145, D40 #151, D42 #193 |

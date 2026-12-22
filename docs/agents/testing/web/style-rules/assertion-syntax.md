@@ -66,6 +66,8 @@ expect(option).toHaveAttribute('data-state', 'checked')
 
 Si un estado solo se puede comprobar por su clase, la persona que usa un lector de pantalla tampoco lo percibe. Es un fallo del componente.
 
+Esto vale para la prueba de una página y para la prueba unitaria. La excepción es la historia de un componente de `packages/ui`, que sí comprueba sus colores contra su token: está en `docs/agents/contract-photo.md`, «Una historia por estado».
+
 ## La negación
 
 ```tsx

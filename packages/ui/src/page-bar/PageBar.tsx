@@ -1,4 +1,5 @@
 import type { MouseEvent, ReactNode, Ref } from 'react'
+import { Back } from '../pictograms/Pictograms'
 import styles from './PageBar.module.css'
 
 interface PageBarTopProps {
@@ -13,25 +14,6 @@ interface PageBarBottomProps {
   children: ReactNode
 }
 
-// The pictogram of contract-photo/pictograms/back.svg. It takes the colour of
-// the text around it.
-function Back() {
-  return (
-    <svg
-      className={styles.pictogram}
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2"
-      aria-hidden="true"
-    >
-      <path d="M9 4 3 10l6 6M3.5 10H17" />
-    </svg>
-  )
-}
-
 export function PageBarTop({ title, titleRef, back }: PageBarTopProps) {
   const followWith = () => {
     if (back?.onGo === undefined) return undefined
@@ -44,7 +26,9 @@ export function PageBarTop({ title, titleRef, back }: PageBarTopProps) {
     <div className={styles.top}>
       {back !== undefined && (
         <a className={styles.back} href={back.href} onClick={followWith()}>
-          <Back />
+          <span className={styles.pictogram}>
+            <Back />
+          </span>
           <span className={styles.name}>{back.name}</span>
         </a>
       )}

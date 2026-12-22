@@ -118,6 +118,9 @@ Vale para los componentes UI que están en `packages/ui`: la historia se escribe
 - **La historia termina en el estado que nombra.** Si su prueba de interacción deja el foco puesto y el estado no es de foco, lo quita al acabar.
 - **No se escribe una historia por tema.** Cada historia se prueba de día y de noche, y en Storybook el tema se cambia en la barra.
 - **La prueba de interacción va en `play`,** y localiza por rol y nombre accesible, como cualquier prueba.
+- **La historia comprueba contra su token cada color que la ficha da a su variante y a su estado:** el del borde, el del fondo, el del rótulo o el texto, el del anillo de foco y el del pictograma, los que la pieza tenga. Lo dice la tabla «A qué token va cada propiedad» de la ficha, y donde dice «Ninguno» se comprueba que no hay fondo. Decidido por David el 22 de diciembre de 2026: el aspecto de un estado no se da por comprobado mirando una tabla de capturas. Es la excepción a «no se comprueba el color» de la prueba de una página y de la unitaria, que se queda como está.
+- **Se compara con el token, nunca con un valor escrito a mano,** con `assertColors` de `src/storybook/token-color.ts`: el valor calculado de la propiedad contra el del token en el tema activo, así que vale de día y de noche. Solo colores: tamaños, huecos, radios y letra quedan fuera.
+- **Un estado que ninguna interacción real puede poner** (hoy, el pulsado, que los eventos sintéticos no activan en `:active`) no se simula: su historia no comprueba esos colores.
 
 ```tsx
 const meta = {
@@ -141,13 +144,14 @@ export const Rest: Story = {
 }
 ```
 
-`pnpm check:ui` falla en tres casos:
+`pnpm check:ui` falla en cuatro casos:
 
 | Qué falla | Qué mira |
 |---|---|
 | Una historia sin su estado en una ficha | Los nombres. Los estados que aún no tienen historia los lista, sin fallar. Solo la lista, con `pnpm --filter ui check:states` |
 | La accesibilidad de una historia, en cualquiera de los dos temas | Las reglas de axe, con el contraste del texto a 7:1 |
 | Un elemento interactivo de menos de 44 por 44 px | Su tamaño en el navegador |
+| Un color que no es el de su token en la ficha | El valor calculado en el navegador, en cada historia que lo comprueba |
 
 **Lo que no mide ninguna comprobación** se revisa a mano: el contraste de 3:1 de las formas y los bordes, el texto al 200 % y el ancho de 320 px.
 
