@@ -53,6 +53,8 @@ Las reglas de lo guardado son propias, en `apps/web/src/shared/offline/service-w
 - **La hoja, su vista del día y su lista de carga se guardan.** Antes no: su dirección es el enlace de la hoja, y se tomaba por secreta. El enlace ya está en el dispositivo, en la caché de datos y en quién dijo ser cada uno. Sigue sin guardarse lo que lleva un secreto de verdad: el enlace del correo y lo que lleva un código.
 - **La caché de datos guarda también una lectura que falló,** con los datos que tenía. Antes, la primera lectura que fallaba con señal a medias borraba la hoja guardada, y la pantalla siguiente ya no tenía nada que enseñar.
 - **La caché de datos arranca sabiendo si hay señal.** Una página abierta sin señal no oye que se va, y sin esto intentaba leer, y fallaba, durante unos 7 segundos antes de decir «Sin conexión».
+- **El primer intento se hace siempre** (`networkMode: 'offlineFirst'`), y solo uno que falla espera a la señal: un navegador puede decir que no hay red cuando la hay. Sin red de verdad, el aviso sale igual enseguida.
+- **Lo guardado en el dispositivo lleva una versión,** `DATA_VERSION` en `apps/web/src/shared/data-cache/data-cache-key.ts`. Se sube a mano cuando cambia la forma de lo que contesta la API, y entonces el dispositivo descarta lo que guardó: una pantalla que pinta datos con la forma vieja puede fallar. No se sube en cada despliegue: lo guardado tiene que leerse después de uno.
 
 ### Los topes de lo guardado
 
@@ -76,9 +78,11 @@ Las reglas de lo guardado son propias, en `apps/web/src/shared/offline/service-w
 
 ### El tiempo máximo de espera
 
-- **Una página espera a la red 2 segundos;** después se enseña la guardada. La red sigue y, si contesta, renueva la copia. Una página nunca guardada sigue esperando a la red.
+- **Solo las pantallas que dicen de cuándo son sus datos** (la hoja, su día y su lista de carga, en `apps/web/src/shared/offline/dated-screens.ts`) esperan poco y guardan 30 días. Cualquier otra página, como la pública de un «se busca», lleva sus datos dentro sin decir de cuándo son: espera a la red sin límite, y su copia solo sirve sin red y dura 24 horas, como traía Serwist.
+- **Una de esas pantallas espera a la red 2 segundos;** después se enseña la guardada. La red sigue y, si contesta, renueva la copia. Una página nunca guardada sigue esperando a la red.
 - **Medido con una red que conecta y no contesta:** la hoja guardada aparece a los 4,3 segundos, porque se espera dos veces, a la página y al resto que pide Next.js. Con 3 segundos, a los 6,3. Sin tiempo máximo no aparece nunca. Mientras tanto la lectura de los datos sigue esperando, así que el aviso dice «Actualizado…», con la hora de lo guardado.
-- **La prueba que lo simula** está en `e2e/tests/offline-reading.test.ts`: un proxy en la propia prueba que, a la orden, acepta las conexiones y no contesta. Sin el tiempo máximo, falla.
+- **La prueba que lo simula** está en `e2e/tests/offline-reading.test.ts`, sobre la dirección de una hoja: un proxy en la propia prueba que, a la orden, acepta las conexiones y no contesta. Sin el tiempo máximo, falla.
+- **Otra prueba de ese fichero abre una hoja una sola vez y la vuelve a pintar sin señal.** Es la que falla si Next.js cambia las cabeceras con que pide el resto de la página, que `OfflineReading.tsx` imita. No necesita una hoja que exista: la pantalla se pinta igual y dice que no la ha podido cargar.
 
 ### Lo comprobado, caso a caso
 
@@ -88,7 +92,7 @@ Las reglas de lo guardado son propias, en `apps/web/src/shared/offline/service-w
 | Pasar sin señal de la hoja al día y a la lista por sus enlaces, y volver a la hoja por la barra de direcciones | Funciona |
 | La lista de carga sin señal y sin nada guardado | Dice que no se ha podido cargar. Antes se quedaba en «Abriendo la hoja» |
 | Leer el día guardado en un despliegue después de otro que cambia la web y el service worker, habiendo abierto otras pantallas con señal | Funciona |
-| Instalarla | Chromium no da ningún error de instalación. No hay icono: la foto del contrato no lo dibuja |
+| Instalarla | Chromium no da ningún error de instalación. El manifiesto abarca toda la web (`scope: '/'`): instalada desde el día, volver a la hoja no se sale de ella. No hay icono: lo dibuja el #379 |
 
 - **Sin conexión de verdad, «Sin conexión» sale al momento.** Playwright deja al navegador creyendo que hay red tras recargar con la red cortada, y entonces sale cuando la lectura falla, a los 7 segundos.
 - **La salida no hace falta:** con los ajustes de arriba se cumplen los casos sin ella.
