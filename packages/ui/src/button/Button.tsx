@@ -18,6 +18,11 @@ type ButtonProps = { children: string } & (
     }
 )
 
+function ariaDisabled(waiting: boolean | undefined) {
+  if (!waiting) return undefined
+  return 'true'
+}
+
 export function Button(props: ButtonProps) {
   const { children } = props
   if (props.variant === 'secondary') {
@@ -28,7 +33,7 @@ export function Button(props: ButtonProps) {
           type="button"
           className={styles.root}
           data-variant="secondary"
-          aria-disabled={waiting ? 'true' : undefined}
+          aria-disabled={ariaDisabled(waiting)}
           onClick={() => {
             if (!waiting) onPress()
           }}
@@ -50,7 +55,7 @@ export function Button(props: ButtonProps) {
         data-variant={props.variant}
         // `aria-disabled` keeps the focus on the button; it does not stop the
         // click, so the handler does.
-        aria-disabled={waiting ? 'true' : undefined}
+        aria-disabled={ariaDisabled(waiting)}
         onClick={(event) => {
           if (waiting) event.preventDefault()
         }}

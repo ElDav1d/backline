@@ -41,6 +41,15 @@ export function DateTime({
 }: DateTimeProps) {
   const id = useId()
   const messageId = `${id}-message`
+  const hasError = Boolean(error)
+  const invalid = () => {
+    if (!hasError) return undefined
+    return true
+  }
+  const describedBy = () => {
+    if (!hasError) return undefined
+    return messageId
+  }
 
   return (
     <div className={styles.root} data-kind={kind}>
@@ -56,15 +65,15 @@ export function DateTime({
         onChange={(event) => {
           onChange(event.target.value)
         }}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? messageId : undefined}
+        aria-invalid={invalid()}
+        aria-describedby={describedBy()}
       />
-      {error ? (
+      {hasError && (
         <p id={messageId} className={styles.message}>
           <Cross />
           <span>{error}</span>
         </p>
-      ) : null}
+      )}
     </div>
   )
 }

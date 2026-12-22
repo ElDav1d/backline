@@ -73,6 +73,27 @@ export function CreateGigSheetView({
   bandRefs,
 }: CreateGigSheetViewProps) {
   const t = texts.gigSheet.create
+  const failedMessage = () => {
+    if (!failed) return undefined
+    return t.failed
+  }
+  const dateError = () => {
+    if (!problems.gigDate) return undefined
+    return t.dateError
+  }
+  const venueError = () => {
+    if (!problems.venue) return undefined
+    return t.venueError
+  }
+  const cityError = () => {
+    if (!problems.city) return undefined
+    return t.cityError
+  }
+  const bandError = (position: number) => {
+    if (position !== 0) return undefined
+    if (!problems.firstBand) return undefined
+    return t.bandError
+  }
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
@@ -86,7 +107,7 @@ export function CreateGigSheetView({
       >
         <div className={styles.body}>
           <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">{failed ? t.failed : undefined}</Notice>
+            <Notice kind="error">{failedMessage()}</Notice>
           </div>
           <Section title={t.gigSection}>
             <DateTime
@@ -96,7 +117,7 @@ export function CreateGigSheetView({
               onChange={(value) => {
                 onFieldChange('gigDate', value)
               }}
-              error={problems.gigDate ? t.dateError : undefined}
+              error={dateError()}
               ref={dateRef}
             />
             <TextField
@@ -106,7 +127,7 @@ export function CreateGigSheetView({
               onChange={(value) => {
                 onFieldChange('venue', value)
               }}
-              error={problems.venue ? t.venueError : undefined}
+              error={venueError()}
               ref={venueRef}
             />
             <TextField
@@ -117,7 +138,7 @@ export function CreateGigSheetView({
               onChange={(value) => {
                 onFieldChange('city', value)
               }}
-              error={problems.city ? t.cityError : undefined}
+              error={cityError()}
               ref={cityRef}
             />
             <TextField
@@ -189,9 +210,7 @@ export function CreateGigSheetView({
                 onChange={(value) => {
                   onBandChange(position, value)
                 }}
-                error={
-                  position === 0 && problems.firstBand ? t.bandError : undefined
-                }
+                error={bandError(position)}
                 ref={(field) => {
                   bandRefs.current[position] = field
                 }}

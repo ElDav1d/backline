@@ -65,15 +65,11 @@ export function WantedPublicView({
           <span className={styles.piece}>{open.piece}</span>
         </h1>
         <div className={styles.where}>
-          {open.city === null ? null : (
-            <p className={styles.city}>{open.city}</p>
-          )}
+          {open.city !== null && <p className={styles.city}>{open.city}</p>}
           <p className={styles.day}>{open.dayAndVenue}</p>
         </div>
         <dl className={styles.data}>
-          {open.specs === null ? null : (
-            <Datum label={t.specs} value={open.specs} />
-          )}
+          {open.specs !== null && <Datum label={t.specs} value={open.specs} />}
           <Datum label={t.deadline} value={open.deadline} />
         </dl>
         <p className={styles.text}>{t.whatToDo}</p>

@@ -36,42 +36,43 @@ function shownOf(sheet: GigSheet): GigSheetShown {
       asked,
       unanswered: planBEnters && piece.wanted?.replied === false,
     })
-    const datum =
-      piece.provided_by === 'venue'
-        ? t.providedByVenue
-        : piece.provided_by === 'band'
-          ? t.providedBy(bandName(piece.band))
-          : asked && piece.wanted !== null
-            ? t.until(
-                formatDayAndMonth(
-                  dayOf(dayInVenue(new Date(piece.wanted.deadline))),
-                  defaultLocale,
-                ),
-              )
-            : planBEnters && piece.wanted !== null
-              ? t.planBEnters(planBShown(piece.wanted.plan_b, bandName))
-              : bringsOwn === undefined
-                ? t.nobodyYet
-                : t.bringsOwn(bandName(bringsOwn.band))
+    const datum = () => {
+      if (piece.provided_by === 'venue') return t.providedByVenue
+      if (piece.provided_by === 'band')
+        return t.providedBy(bandName(piece.band))
+      if (asked && piece.wanted !== null) {
+        const day = dayOf(dayInVenue(new Date(piece.wanted.deadline)))
+        return t.until(formatDayAndMonth(day, defaultLocale))
+      }
+      if (planBEnters && piece.wanted !== null) {
+        return t.planBEnters(planBShown(piece.wanted.plan_b, bandName))
+      }
+      if (bringsOwn === undefined) return t.nobodyYet
+      return t.bringsOwn(bandName(bringsOwn.band))
+    }
     return {
       id: piece.id,
       name: piece.name,
-      datum,
+      datum: datum(),
       status,
       tense: piece.wanted?.tense ?? false,
       href: `/hojas/${sheet.link}/piezas/${String(piece.id)}`,
     }
   })
   const missing = countUncovered(pieces.map(({ status }) => status))
+  const sentence = () => {
+    if (pieces.length === 0) return ''
+    if (missing === 0) return t.allSolved
+    return t.missing(missing, pieces.length)
+  }
+  const addHref = () => {
+    if (!sheet.actions.includes('edit_piece')) return null
+    return `/hojas/${sheet.link}/piezas/nueva`
+  }
   return {
     venue: sheet.venue ?? texts.gigSheet.open.title,
     day: formatDayOfWeek(dayOf(sheet.gig_date), defaultLocale),
-    sentence:
-      pieces.length === 0
-        ? ''
-        : missing === 0
-          ? t.allSolved
-          : t.missing(missing, pieces.length),
+    sentence: sentence(),
     uncovered: pieces.filter(
       ({ status }) =>
         status === 'uncovered' ||
@@ -87,9 +88,7 @@ function shownOf(sheet: GigSheet): GigSheetShown {
     dayHref: `/hojas/${sheet.link}/dia`,
     loadListHref: `/hojas/${sheet.link}/lista-de-carga`,
     chooseHref: `/hojas/${sheet.link}/nos-vale`,
-    addHref: sheet.actions.includes('edit_piece')
-      ? `/hojas/${sheet.link}/piezas/nueva`
-      : null,
+    addHref: addHref(),
   }
 }
 
@@ -108,11 +107,14 @@ export function GigSheetScreen() {
   const failedRef = useRef<HTMLDivElement>(null)
   useFocusOnMount(titleRef)
 
+  const shown = () => {
+    if (read.data === undefined || identity === null) return null
+    return shownOf(read.data)
+  }
+
   return (
     <GigSheetView
-      sheet={
-        read.data === undefined || identity === null ? null : shownOf(read.data)
-      }
+      sheet={shown()}
       loading={read.isPending || identity === null}
       failed={read.isError}
       onTryAgain={() => void read.refetch()}

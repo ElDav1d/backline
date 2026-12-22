@@ -54,39 +54,33 @@ interface RowsProps {
 
 function Rows({ id, title, rows, empty, label }: RowsProps) {
   const t = texts.gigSheet.pieces.status
+  const rowLabel = () => {
+    if (label === 'carry') {
+      return <StatusLabel level="solved" pictogram={<Van />} word={t.travels} />
+    }
+    return <StatusLabel level="solved" pictogram={<Check />} word={t.covered} />
+  }
+  const body = () => {
+    if (rows.length === 0) return <p className={styles.text}>{empty}</p>
+    return (
+      <ul className={styles.rows} aria-labelledby={id}>
+        {rows.map((row) => (
+          <ListRow
+            key={row.id}
+            title={row.name}
+            datum={row.datum}
+            label={rowLabel()}
+          />
+        ))}
+      </ul>
+    )
+  }
   return (
     <div className={styles.section}>
       <h2 id={id} className={styles.sectionTitle}>
         {title}
       </h2>
-      {rows.length === 0 ? (
-        <p className={styles.text}>{empty}</p>
-      ) : (
-        <ul className={styles.rows} aria-labelledby={id}>
-          {rows.map((row) => (
-            <ListRow
-              key={row.id}
-              title={row.name}
-              datum={row.datum}
-              label={
-                label === 'carry' ? (
-                  <StatusLabel
-                    level="solved"
-                    pictogram={<Van />}
-                    word={t.travels}
-                  />
-                ) : (
-                  <StatusLabel
-                    level="solved"
-                    pictogram={<Check />}
-                    word={t.covered}
-                  />
-                )
-              }
-            />
-          ))}
-        </ul>
-      )}
+      {body()}
     </div>
   )
 }
@@ -102,60 +96,72 @@ export function LoadListView({
   failedRef,
 }: LoadListViewProps) {
   const t = texts.gigSheet.loadList
+  const failedMessage = () => {
+    if (!failed) return undefined
+    return t.failed
+  }
+  const lists = (shown: LoadListShown) => {
+    if (shown.noPieces) return <p className={styles.text}>{t.noPieces}</p>
+    const hasCarry = shown.carry.length > 0 || shown.nothing !== null
+    const hasDontCarry = shown.dontCarry.length > 0
+    return (
+      <>
+        {hasCarry && (
+          <Rows
+            id="load-list-carry"
+            title={t.carry}
+            rows={shown.carry}
+            empty={shown.nothing ?? undefined}
+            label="carry"
+          />
+        )}
+        {hasDontCarry && (
+          <Rows
+            id="load-list-dont-carry"
+            title={t.dontCarry}
+            rows={shown.dontCarry}
+            label="dontCarry"
+          />
+        )}
+      </>
+    )
+  }
+  const listBody = (shown: LoadListShown | null) => {
+    if (shown === null) return null
+    return (
+      <>
+        <Select
+          label={t.band}
+          value={shown.band}
+          onChange={onChooseBand}
+          options={shown.bands}
+        />
+        {/* The lists change when the band does: a screen reader says it. */}
+        <div className={styles.lists} aria-live="polite">
+          {lists(shown)}
+        </div>
+      </>
+    )
+  }
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={t.title} titleRef={titleRef} back={back} />
       <div className={styles.body}>
         <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-          <Notice kind="error">{failed ? t.failed : undefined}</Notice>
+          <Notice kind="error">{failedMessage()}</Notice>
         </div>
-        {loading ? (
+        {loading && (
           <p className={styles.text}>{texts.gigSheet.open.loading}</p>
-        ) : null}
-        {failed ? (
+        )}
+        {failed && (
           <div className={styles.actions}>
             <Button variant="secondary" onPress={onTryAgain}>
               {t.tryAgain}
             </Button>
           </div>
-        ) : null}
-        {list === null ? null : (
-          <>
-            <Select
-              label={t.band}
-              value={list.band}
-              onChange={onChooseBand}
-              options={list.bands}
-            />
-            {/* The lists change when the band does: a screen reader says it. */}
-            <div className={styles.lists} aria-live="polite">
-              {list.noPieces ? (
-                <p className={styles.text}>{t.noPieces}</p>
-              ) : (
-                <>
-                  {list.carry.length === 0 && list.nothing === null ? null : (
-                    <Rows
-                      id="load-list-carry"
-                      title={t.carry}
-                      rows={list.carry}
-                      empty={list.nothing ?? undefined}
-                      label="carry"
-                    />
-                  )}
-                  {list.dontCarry.length === 0 ? null : (
-                    <Rows
-                      id="load-list-dont-carry"
-                      title={t.dontCarry}
-                      rows={list.dontCarry}
-                      label="dontCarry"
-                    />
-                  )}
-                </>
-              )}
-            </div>
-          </>
         )}
+        {listBody(list)}
       </div>
     </div>
   )

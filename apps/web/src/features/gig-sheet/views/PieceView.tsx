@@ -60,88 +60,108 @@ export function PieceView({
   nameRef,
 }: PieceViewProps) {
   const t = texts.gigSheet.piece
+  const failedMessage = () => {
+    if (!failed) return undefined
+    return t.failed
+  }
+  const nameError = () => {
+    if (!nameMissing) return undefined
+    return t.nameError
+  }
+  const unavailableBody = () => {
+    if (unavailable === 'loading') {
+      return <p className={styles.text}>{texts.gigSheet.open.loading}</p>
+    }
+    return <Notice kind="error">{texts.gigSheet.open.failed}</Notice>
+  }
+  const searchSentence = (unsaved: boolean) => {
+    if (unsaved) return t.saveFirst
+    return t.searchOutside
+  }
+  const searchBlock = () => {
+    if (search === null) return null
+    return (
+      <div className={styles.section}>
+        <p id="piece-search" className={styles.text}>
+          {searchSentence(search.unsaved)}
+        </p>
+        <div className={styles.actions}>
+          <ButtonLink
+            href={search.href}
+            disabled={search.unsaved}
+            describedBy="piece-search"
+            onGo={search.onGo}
+          >
+            {t.publishWanted}
+          </ButtonLink>
+        </div>
+      </div>
+    )
+  }
+  const screenBody = () => {
+    if (unavailable !== null) {
+      return <div className={styles.body}>{unavailableBody()}</div>
+    }
+    return (
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          onSave()
+        }}
+      >
+        <div className={styles.body}>
+          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+            <Notice kind="error">{failedMessage()}</Notice>
+          </div>
+          <TextField
+            label={t.name}
+            placeholder={t.nameExample}
+            value={name}
+            onChange={onNameChange}
+            error={nameError()}
+            ref={nameRef}
+          />
+          <TextField
+            label={t.specs}
+            placeholder={t.specsExample}
+            value={specs}
+            onChange={onSpecsChange}
+          />
+          <Select
+            label={t.who}
+            value={who}
+            onChange={onWhoChange}
+            options={whoOptions}
+            disabled={whoDisabled}
+          />
+          {searchBlock()}
+          {wanted.visible && (
+            <div className={styles.actions}>
+              <ButtonLink href={wanted.href} onGo={wanted.onGo}>
+                {texts.gigSheet.wanted.see}
+              </ButtonLink>
+            </div>
+          )}
+        </div>
+        <PageBarBottom label={texts.pageBar.actions}>
+          <Button
+            variant="primary"
+            type="submit"
+            waiting={waiting}
+            waitingLabel={t.saving}
+          >
+            {t.save}
+          </Button>
+        </PageBarBottom>
+      </form>
+    )
+  }
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={title} titleRef={titleRef} back={back} />
-      {unavailable === null ? (
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            onSave()
-          }}
-        >
-          <div className={styles.body}>
-            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-              <Notice kind="error">{failed ? t.failed : undefined}</Notice>
-            </div>
-            <TextField
-              label={t.name}
-              placeholder={t.nameExample}
-              value={name}
-              onChange={onNameChange}
-              error={nameMissing ? t.nameError : undefined}
-              ref={nameRef}
-            />
-            <TextField
-              label={t.specs}
-              placeholder={t.specsExample}
-              value={specs}
-              onChange={onSpecsChange}
-            />
-            <Select
-              label={t.who}
-              value={who}
-              onChange={onWhoChange}
-              options={whoOptions}
-              disabled={whoDisabled}
-            />
-            {search === null ? null : (
-              <div className={styles.section}>
-                <p id="piece-search" className={styles.text}>
-                  {search.unsaved ? t.saveFirst : t.searchOutside}
-                </p>
-                <div className={styles.actions}>
-                  <ButtonLink
-                    href={search.href}
-                    disabled={search.unsaved}
-                    describedBy="piece-search"
-                    onGo={search.onGo}
-                  >
-                    {t.publishWanted}
-                  </ButtonLink>
-                </div>
-              </div>
-            )}
-            {wanted.visible && (
-              <div className={styles.actions}>
-                <ButtonLink href={wanted.href} onGo={wanted.onGo}>
-                  {texts.gigSheet.wanted.see}
-                </ButtonLink>
-              </div>
-            )}
-          </div>
-          <PageBarBottom label={texts.pageBar.actions}>
-            <Button
-              variant="primary"
-              type="submit"
-              waiting={waiting}
-              waitingLabel={t.saving}
-            >
-              {t.save}
-            </Button>
-          </PageBarBottom>
-        </form>
-      ) : (
-        <div className={styles.body}>
-          {unavailable === 'loading' ? (
-            <p className={styles.text}>{texts.gigSheet.open.loading}</p>
-          ) : (
-            <Notice kind="error">{texts.gigSheet.open.failed}</Notice>
-          )}
-        </div>
-      )}
+      {screenBody()}
     </div>
   )
 }

@@ -45,6 +45,11 @@ export default defineConfig(
     rules: {
       '@eslint-community/eslint-comments/require-description': 'error',
       '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
+      // A nested ternary has no way out, not even with a comment.
+      '@eslint-community/eslint-comments/no-restricted-disable': [
+        'error',
+        'backline/no-nested-ternary',
+      ],
     },
   },
   {
@@ -75,6 +80,17 @@ export default defineConfig(
     rules: {
       'backline/no-class-libraries': 'error',
       'backline/class-name-is-styles': 'error',
+    },
+  },
+  {
+    // What the JSX paints is decided in plain sight: no hard ternary, and an
+    // `&&` that paints has a boolean on its left.
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: { backline },
+    rules: {
+      'backline/no-nested-ternary': 'error',
+      'backline/readable-ternaries': 'error',
+      'backline/jsx-and-needs-boolean': 'error',
     },
   },
   {

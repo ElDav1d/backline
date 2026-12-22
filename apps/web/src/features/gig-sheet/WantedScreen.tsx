@@ -31,10 +31,11 @@ export function WantedScreen() {
 
   const sheet = read.data
   const found = replies.data
-  const shown =
-    sheet === undefined || found === undefined
-      ? null
-      : wantedShown(sheet, Number(wanted), found)
+  const shownOf = () => {
+    if (sheet === undefined || found === undefined) return null
+    return wantedShown(sheet, Number(wanted), found)
+  }
+  const shown = shownOf()
   const piece = sheet?.pieces.find(
     ({ wanted: asked }) => String(asked?.id) === wanted,
   )

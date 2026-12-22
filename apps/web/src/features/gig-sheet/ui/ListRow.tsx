@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import styles from './ListRow.module.css'
 
 interface ListRowProps {
@@ -33,31 +33,28 @@ function Chevron() {
 // A row of a list that leads to another page. The list is the `ul` of whoever
 // uses it.
 export function ListRow({ title, href, onGo, datum, label }: ListRowProps) {
+  const followWith = () => {
+    if (onGo === undefined) return undefined
+    return (event: MouseEvent<HTMLAnchorElement>) => {
+      event.preventDefault()
+      onGo()
+    }
+  }
+  const heading = () => {
+    if (href === undefined)
+      return <span className={styles.plainTitle}>{title}</span>
+    return (
+      <>
+        <a className={styles.title} href={href} onClick={followWith()}>
+          {title}
+        </a>
+        <Chevron />
+      </>
+    )
+  }
   return (
     <li className={styles.root}>
-      <div className={styles.line}>
-        {href === undefined ? (
-          <span className={styles.plainTitle}>{title}</span>
-        ) : (
-          <>
-            <a
-              className={styles.title}
-              href={href}
-              onClick={
-                onGo === undefined
-                  ? undefined
-                  : (event) => {
-                      event.preventDefault()
-                      onGo()
-                    }
-              }
-            >
-              {title}
-            </a>
-            <Chevron />
-          </>
-        )}
-      </div>
+      <div className={styles.line}>{heading()}</div>
       <div className={styles.line}>
         <span className={styles.datum}>{datum}</span>
         {label}

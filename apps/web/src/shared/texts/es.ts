@@ -37,12 +37,14 @@ export const texts = {
       sentTo: 'Te hemos enviado un enlace y un código a:',
       useIt: 'Abre el enlace o escribe aquí el código. Valen 10 minutos.',
       label: 'Código de 6 cifras',
-      wrong: (attemptsLeft: number) =>
-        `Ese código no es. Míralo otra vez en el correo: ${
-          pluralCategory(attemptsLeft, 'es') === 'one'
-            ? `te queda ${String(attemptsLeft)} intento`
-            : `te quedan ${String(attemptsLeft)} intentos`
-        }.`,
+      wrong: (attemptsLeft: number) => {
+        const left = () => {
+          if (pluralCategory(attemptsLeft, 'es') === 'one')
+            return `te queda ${String(attemptsLeft)} intento`
+          return `te quedan ${String(attemptsLeft)} intentos`
+        }
+        return `Ese código no es. Míralo otra vez en el correo: ${left()}.`
+      },
       incomplete: 'Faltan cifras: el código tiene 6.',
       expired: 'Ese código ya no vale. Pide otro con «Enviar otro».',
       sendAnother: 'Enviar otro',
@@ -111,10 +113,11 @@ export const texts = {
     },
     pieces: {
       // The sentence that counts what is missing, read before the lists.
-      missing: (missing: number, total: number) =>
-        pluralCategory(missing, 'es') === 'one'
-          ? `Falta ${String(missing)} pieza de ${String(total)}. Queda faena.`
-          : `Faltan ${String(missing)} piezas de ${String(total)}. Queda faena.`,
+      missing: (missing: number, total: number) => {
+        if (pluralCategory(missing, 'es') === 'one')
+          return `Falta ${String(missing)} pieza de ${String(total)}. Queda faena.`
+        return `Faltan ${String(missing)} piezas de ${String(total)}. Queda faena.`
+      },
       allSolved: 'Todo resuelto. Mucha mierda.',
       noneTitle: 'Las piezas',
       none: 'Todavía no hay ninguna. Añade la primera: una pantalla de bajo, la batería, lo que vaya a compartirse. Comencemos ya.',
@@ -327,12 +330,18 @@ export const texts = {
   reply: {
     title: 'Responder',
     // «Para el sábado 19 de diciembre, en La sala, Vitoria-Gasteiz. Piden: 4×10, a 8 Ω.»
-    whatFor: (day: string, where: string | null, specs: string | null) =>
-      `Para el ${day}${where === null ? '' : `, en ${where}`}.${
-        specs === null
-          ? ''
-          : ` Piden: ${specs}${specs.endsWith('.') ? '' : '.'}`
-      }`,
+    whatFor: (day: string, where: string | null, specs: string | null) => {
+      const place = () => {
+        if (where === null) return ''
+        return `, en ${where}`
+      }
+      const asks = () => {
+        if (specs === null) return ''
+        const end = specs.endsWith('.') ? '' : '.'
+        return ` Piden: ${specs}${end}`
+      }
+      return `Para el ${day}${place()}.${asks()}`
+    },
     piece: 'Qué pieza tienes',
     pieceExample: 'Por ejemplo, pantalla de bajo 4×10',
     specs: 'Especificaciones',
@@ -383,9 +392,9 @@ export const texts = {
     // «Se busca Pantalla de bajo».
     title: (piece: string) => `Se busca ${piece}`,
     // «Se busca Pantalla de bajo, en Vitoria-Gasteiz, el sábado 19 de diciembre»
-    cardAlt: (piece: string, city: string | null, day: string) =>
-      city === null
-        ? `Se busca ${piece}, el ${day}`
-        : `Se busca ${piece}, en ${city}, el ${day}`,
+    cardAlt: (piece: string, city: string | null, day: string) => {
+      if (city === null) return `Se busca ${piece}, el ${day}`
+      return `Se busca ${piece}, en ${city}, el ${day}`
+    },
   },
 }

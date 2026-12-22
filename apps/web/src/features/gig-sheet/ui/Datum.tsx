@@ -22,7 +22,7 @@ export function Datum({ label, value, link }: DatumProps) {
       </dt>
       <dd className={styles.value}>
         {value}
-        {link === undefined ? null : (
+        {link !== undefined && (
           <span className={styles.link}>
             <Link href={link.href} onGo={link.onGo} describedBy={labelId}>
               {link.label}

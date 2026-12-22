@@ -44,17 +44,29 @@ export function CoverPieceScreen() {
   // A wanted that no longer admits replies has nothing to close.
   const nothingToClose = !choosing && asked?.wanted?.state === 'closed'
 
-  const providerOf = () => {
+  const provider = (): string => {
     if (who.kind === 'venue') return t.providedByVenue
     if (who.kind === 'band') {
-      return t.providedBy(
-        sheet?.bands.find((band) => band.id === who.band)?.name ?? '',
-      )
+      const name = sheet?.bands.find((band) => band.id === who.band)?.name
+      return t.providedBy(name ?? '')
     }
     return t.uncovered
   }
-  const provider = providerOf()
   const count = replies.data?.replies.length ?? 0
+  const repliesSaid = (): string | null => {
+    if (count === 0) return null
+    if (count === 1) return t.repliedOne
+    return t.repliedMany(count)
+  }
+  const unavailable = (): 'failed' | 'loading' | null => {
+    if (nothingToClose) return 'failed'
+    if (read.isError || replies.isError) return 'failed'
+    if (sheet !== undefined && asked === undefined) return 'failed'
+    if (asked === undefined || replies.isLoading) return 'loading'
+    return null
+  }
+
+  const title = choosing ? t.title : t.titleWithoutChoosing
 
   async function close() {
     if (cover.isPending || closeWanted.isPending) return
@@ -82,11 +94,9 @@ export function CoverPieceScreen() {
 
   return (
     <CoverPieceView
-      title={choosing ? t.title : t.titleWithoutChoosing}
-      provider={provider}
-      replies={
-        count === 0 ? null : count === 1 ? t.repliedOne : t.repliedMany(count)
-      }
+      title={title}
+      provider={provider()}
+      replies={repliesSaid()}
       back={{
         href: back,
         name: asked?.name ?? texts.gigSheet.open.title,
@@ -94,16 +104,7 @@ export function CoverPieceScreen() {
           router.push(back)
         },
       }}
-      unavailable={
-        nothingToClose ||
-        read.isError ||
-        replies.isError ||
-        (sheet !== undefined && asked === undefined)
-          ? 'failed'
-          : asked === undefined || replies.isLoading
-            ? 'loading'
-            : null
-      }
+      unavailable={unavailable()}
       waiting={cover.isPending || closeWanted.isPending}
       failed={failed}
       onClose={() => void close()}

@@ -39,47 +39,57 @@ export function CoverPieceView({
   failedRef,
 }: CoverPieceViewProps) {
   const t = texts.gigSheet.cover
+  const failedMessage = () => {
+    if (!failed) return undefined
+    return t.failed
+  }
+  const sentence = (provider: string) => {
+    if (replies === null) return provider
+    return `${provider} ${replies}`
+  }
+  const unavailableBody = () => {
+    if (unavailable === 'failed') {
+      return <Notice kind="error">{texts.gigSheet.open.failed}</Notice>
+    }
+    return <p className={styles.text}>{texts.gigSheet.open.loading}</p>
+  }
+  const screenBody = () => {
+    if (unavailable !== null) {
+      return <div className={styles.body}>{unavailableBody()}</div>
+    }
+    return (
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          onClose()
+        }}
+      >
+        <div className={styles.body}>
+          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+            <Notice kind="error">{failedMessage()}</Notice>
+          </div>
+          <p className={styles.text}>{sentence(provider)}</p>
+          <p className={styles.lead}>{t.irreversible}</p>
+        </div>
+        <PageBarBottom label={texts.pageBar.actions}>
+          <Button
+            variant="danger"
+            type="submit"
+            waiting={waiting}
+            waitingLabel={t.closing}
+          >
+            {t.close}
+          </Button>
+        </PageBarBottom>
+      </form>
+    )
+  }
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={title} titleRef={titleRef} back={back} />
-      {unavailable === null ? (
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            onClose()
-          }}
-        >
-          <div className={styles.body}>
-            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-              <Notice kind="error">{failed ? t.failed : undefined}</Notice>
-            </div>
-            <p className={styles.text}>
-              {replies === null ? provider : `${provider} ${replies}`}
-            </p>
-            <p className={styles.lead}>{t.irreversible}</p>
-          </div>
-          <PageBarBottom label={texts.pageBar.actions}>
-            <Button
-              variant="danger"
-              type="submit"
-              waiting={waiting}
-              waitingLabel={t.closing}
-            >
-              {t.close}
-            </Button>
-          </PageBarBottom>
-        </form>
-      ) : (
-        <div className={styles.body}>
-          {unavailable === 'failed' ? (
-            <Notice kind="error">{texts.gigSheet.open.failed}</Notice>
-          ) : (
-            <p className={styles.text}>{texts.gigSheet.open.loading}</p>
-          )}
-        </div>
-      )}
+      {screenBody()}
     </div>
   )
 }

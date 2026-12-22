@@ -24,10 +24,11 @@ export function ReplyDetailScreen() {
 
   const sheet = read.data
   const found = replies.data
-  const shown =
-    sheet === undefined || found === undefined
-      ? null
-      : replyShown(sheet, Number(wanted), Number(reply), found)
+  const shownOf = () => {
+    if (sheet === undefined || found === undefined) return null
+    return replyShown(sheet, Number(wanted), Number(reply), found)
+  }
+  const shown = shownOf()
 
   const unavailableOf = () => {
     if (shown !== null) return null

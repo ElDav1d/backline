@@ -33,12 +33,16 @@ export function replyWantedShown(wanted: RepliedWanted): ReplyWantedShown {
   const where = [wanted.venue, wanted.city]
     .filter((part) => part != null && part !== '')
     .join(', ')
+  const placeShown = () => {
+    if (where === '') return null
+    return where
+  }
   return {
     back: texts.wantedPublic.title(wanted.piece),
     backHref: `/se-busca/${String(wanted.id)}`,
     whatFor: texts.reply.whatFor(
       day.charAt(0).toLocaleLowerCase(defaultLocale) + day.slice(1),
-      where === '' ? null : where,
+      placeShown(),
       wanted.specs ?? null,
     ),
   }

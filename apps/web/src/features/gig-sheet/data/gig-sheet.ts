@@ -36,7 +36,20 @@ export type CreateOutcome =
 // What is left blank is not sent: the API takes it as not written.
 function orNothing(written: string): string | null {
   const trimmed = written.trim()
-  return trimmed === '' ? null : trimmed
+  if (trimmed === '') return null
+  return trimmed
+}
+
+// The band of a provider, when the provider is one.
+function bandOf(who: Who): number | null {
+  if (who.kind === 'band') return who.band
+  return null
+}
+
+// Who the API is told provides a piece: no one when nobody does.
+function providerKindOf(who: Who) {
+  if (who.kind === 'nobody') return null
+  return who.kind
 }
 
 function bodyOf(form: GigSheetForm) {
@@ -137,8 +150,8 @@ async function provide(
     `/gig-sheets/${link}/pieces/${String(piece)}/provider`,
     'PUT',
     {
-      provided_by: who.kind === 'nobody' ? null : who.kind,
-      band: who.kind === 'band' ? who.band : null,
+      provided_by: providerKindOf(who),
+      band: bandOf(who),
     } satisfies components['schemas']['ProviderChoice'],
   )
   if (sent === null) return null
@@ -157,7 +170,8 @@ function regenerateThePageOf(sheet: GigSheetResponse, piece: number): void {
 // The number of the piece the API says it added, at the end of its address.
 function pieceOf(location: string | null): number | null {
   const id = Number(location?.split('/').at(-1))
-  return Number.isInteger(id) && id > 0 ? id : null
+  if (!Number.isInteger(id) || id <= 0) return null
+  return id
 }
 
 export function useSaveNewPiece(link: string) {
@@ -271,7 +285,7 @@ function planBBody(planB: WantedToPublish['planB']) {
   const { who } = planB
   return {
     provided_by: who.kind === 'band' ? ('band' as const) : ('venue' as const),
-    band: who.kind === 'band' ? who.band : null,
+    band: bandOf(who),
   }
 }
 

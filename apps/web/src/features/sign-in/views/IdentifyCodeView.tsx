@@ -71,11 +71,16 @@ export function IdentifyCodeView({
       </div>
     )
   }
-  const note = resent
-    ? texts.signIn.code.resent
-    : slow
-      ? texts.signIn.slow
-      : undefined
+  const noteShown = () => {
+    if (resent) return texts.signIn.code.resent
+    if (slow) return texts.signIn.slow
+    return undefined
+  }
+  const note = noteShown()
+  const pictogramShown = () => {
+    if (resent) return <CheckPictogram />
+    return <ClockPictogram />
+  }
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
@@ -92,10 +97,7 @@ export function IdentifyCodeView({
         }}
       >
         <div className={styles.body}>
-          <Notice
-            kind="info"
-            pictogram={resent ? <CheckPictogram /> : <ClockPictogram />}
-          >
+          <Notice kind="info" pictogram={pictogramShown()}>
             {note}
           </Notice>
           <div className={styles.notice} ref={failedRef} tabIndex={-1}>
