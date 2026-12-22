@@ -13,6 +13,7 @@ import {
 } from 'serwist'
 import { API_BASE } from '@/shared/api/api-base'
 import { SAVED_FOR_SECONDS } from '@/shared/data-cache/saved-for'
+import { isDatedScreen } from './dated-screens'
 import { carriesASecret } from './secret-addresses'
 
 declare global {
@@ -34,11 +35,16 @@ const MOST_PAGES = 128
 const MOST_SCRIPTS = 256
 const MOST_STYLES = 64
 const MOST_OTHER_FILES = 32
+const MOST_OTHER_PAGES = 32
 
-// How long the network has to answer a page before the copy saved is shown. A
-// network that connects and does not answer, as in a basement with one bar,
-// would otherwise keep the page blank. A page never saved still waits for the
-// network.
+// How long a page that does not say from when it is stays saved: what Serwist
+// kept before.
+const OTHER_PAGES_SAVED_FOR_SECONDS = 24 * 60 * 60
+
+// How long the network has to answer a screen that says from when its data
+// are before the copy saved is shown. A network that connects and does not
+// answer, as in a basement with one bar, would otherwise keep the page blank.
+// A page never saved still waits for the network.
 const PAGE_WAIT_SECONDS = 2
 
 // What is saved is kept as long as the data the screens read, and the time
@@ -97,15 +103,32 @@ const serwist = new Serwist({
         plugins: [keptFor(MOST_OTHER_FILES)],
       }),
     },
-    // The pages, and what Next.js asks for to go from one to another. The
-    // network first, and the copy saved when it does not answer in time.
+    // The screens that say from when their data are, and what Next.js asks
+    // for to go from one to another. The network first, and the copy saved
+    // when it does not answer in time.
     {
-      matcher: ({ sameOrigin }) => sameOrigin,
+      matcher: ({ sameOrigin, url }) => sameOrigin && isDatedScreen(url),
       method: 'GET',
       handler: new NetworkFirst({
         cacheName: 'pages',
         networkTimeoutSeconds: PAGE_WAIT_SECONDS,
         plugins: [keptFor(MOST_PAGES)],
+      }),
+    },
+    // Any other page waits for the network, and its copy is only for when
+    // there is none, for a day: it does not say from when it is.
+    {
+      matcher: ({ sameOrigin }) => sameOrigin,
+      method: 'GET',
+      handler: new NetworkFirst({
+        cacheName: 'other-pages',
+        plugins: [
+          new ExpirationPlugin({
+            maxEntries: MOST_OTHER_PAGES,
+            maxAgeSeconds: OTHER_PAGES_SAVED_FOR_SECONDS,
+            purgeOnQuotaError: true,
+          }),
+        ],
       }),
     },
   ],
