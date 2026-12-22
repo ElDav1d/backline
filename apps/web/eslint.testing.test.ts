@@ -1,5 +1,7 @@
 // @vitest-environment node
 
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { ESLint } from 'eslint'
 import tseslint from 'typescript-eslint'
 import { expect, it } from 'vitest'
@@ -435,6 +437,53 @@ it('keeps the rules of the page tests in the test of a route', async () => {
   )
 
   expect(broken.map(({ rule }) => rule)).toContain('backline/flat-tests')
+})
+
+const ROUTE_TESTS_GUIDE = `${GUIDE}/patterns/test-route.md`
+
+it('lets the test of a route on the list import its route', async () => {
+  const broken = await brokenBy(
+    'app/se-busca/[wanted]/regenerar/__tests__/Regenerate.test.ts',
+    "import { POST } from '../route'\nexport { POST }\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
+it('rejects the test of a route that is not on the list, naming the guide', async () => {
+  const broken = await brokenBy(
+    'app/otra/[id]/__tests__/Other.test.ts',
+    "import { GET } from '../route'\nexport { GET }\n",
+  )
+
+  expect(broken.map(({ rule }) => rule)).toEqual([
+    'backline/page-renders-only-its-page',
+  ])
+  expect(broken[0]?.message).toContain(ROUTE_TESTS_GUIDE)
+  expect(broken[0]?.message).toContain('Entorno:')
+})
+
+it('rejects a file in the tests folder of a route that is not on the list, naming the guide', async () => {
+  const folder = 'app/route-outside-the-list'
+  mkdirSync(join(import.meta.dirname, folder), { recursive: true })
+  writeFileSync(
+    join(import.meta.dirname, folder, 'route.ts'),
+    'export const GET = () => new Response()\n',
+  )
+
+  try {
+    const broken = await brokenBy(
+      `${folder}/__tests__/helpers.ts`,
+      'export const answer = 1\n',
+    )
+
+    expect(broken.map(({ rule }) => rule)).toEqual([
+      'backline/page-renders-only-its-page',
+    ])
+    expect(broken[0]?.message).toContain(ROUTE_TESTS_GUIDE)
+  } finally {
+    rmSync(join(import.meta.dirname, folder), { recursive: true })
+  }
 })
 
 it('lets a page test import its page and the shared code of the tests', async () => {
