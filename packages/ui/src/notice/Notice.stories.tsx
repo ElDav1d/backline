@@ -1,27 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
+import { Clock } from '../pictograms/Pictograms'
 import { Notice } from './Notice'
-
-// The pictogram comes from outside, as the photo says: a clock, drawn here in
-// the colour of the text around it.
-const clock = (
-  <svg
-    viewBox="0 0 20 20"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <circle cx="10" cy="10" r="6.5" />
-    <path d="M10 5.5V10l3.5 2" />
-  </svg>
-)
 
 const meta = {
   component: Notice,
-  args: { kind: 'info', pictogram: clock, children: 'Un momento, por favor.' },
+  args: {
+    kind: 'info',
+    pictogram: <Clock />,
+    children: 'Un momento, por favor.',
+  },
   parameters: { layout: 'padded' },
 } satisfies Meta<typeof Notice>
 

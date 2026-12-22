@@ -1,8 +1,24 @@
 // The pictograms of contract-photo/pictograms/ that more than one journey, or
-// a component of this package, draws: check.svg, clock.svg, cross.svg and
-// dash.svg. They take the colour of the text around them and the size of
+// a component of this package, draws: back.svg, check.svg, clock.svg,
+// cross.svg and dash.svg. They take the colour of the text around them and the size of
 // whoever places them, and a screen reader skips them: what they say is
 // always written beside them.
+
+export function Back() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <path d="M9 4 3 10l6 6M3.5 10H17" />
+    </svg>
+  )
+}
 
 export function Check() {
   return (

@@ -48,7 +48,7 @@ La regla de importación, que comprueba la CI:
 - Las vistas importan al modelo, a los componentes UI del paquete y al `ui/` de su recorrido.
 - El `ui/` de un recorrido importa solo componentes de `packages/ui` y otros ficheros de su `ui/`.
 - El modelo no importa a nadie.
-- Un recorrido solo importa de otro a través de su índice. El `ui/` de un recorrido no cuenta: un componente que vive allí no se importa desde fuera, tampoco por el índice. Una segunda pantalla lo copia a su `ui/` hasta que sube al paquete.
+- Un recorrido solo importa de otro a través de su índice. El `ui/` de un recorrido no cuenta: un componente que vive allí no se importa desde fuera, tampoco por el índice. Una segunda pantalla lo copia a su `ui/` mientras trabaja, y el commit que termina ya lo ha subido al paquete: dos copias con el mismo nombre no pasan `pnpm check:web`.
 
 Los papeles aparecen cuando hacen falta: una pantalla sin datos no tiene papel de datos. La regla de importación vale siempre.
 

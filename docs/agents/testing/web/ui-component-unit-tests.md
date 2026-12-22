@@ -15,7 +15,7 @@ Un commit atómico por paso, con las comprobaciones en verde en cada uno.
 | Caso | Qué se hace |
 |---|---|
 | Ya está en `packages/ui` | Se usa desde el paquete. Si necesita ampliarse, se copia dentro de `ui/` del recorrido nuevo y se amplía hasta que pase la prueba de su página. Después la variante se lleva al paquete y pasan todas las pruebas |
-| Vive en `ui/` de otro recorrido | Nunca se importa desde fuera de ese recorrido, tampoco por su índice. Se copia al `ui/` del recorrido nuevo y se usa ahí, con el ciclo de la prueba de la página, hasta verde; se amplía en la copia si hace falta. Después, el DRY en `packages/ui`: una sola versión sube con sus pruebas unitarias y sus historias, los dos recorridos la importan del paquete, se borran las dos copias y pasan todas las pruebas |
+| Vive en `ui/` de otro recorrido | Nunca se importa desde fuera de ese recorrido, tampoco por su índice. Se copia al `ui/` del recorrido nuevo solo en la copia de trabajo, y se usa ahí, con el ciclo de la prueba de la página, hasta verde; se amplía en la copia si hace falta. Después, el DRY en `packages/ui`: una sola versión sube con sus pruebas unitarias y sus historias, los dos recorridos la importan del paquete, se borran las dos copias y pasan todas las pruebas. Todo en el mismo commit: con las dos copias, `pnpm check:web` sale en rojo |
 
 3. **Las pruebas unitarias y las historias se escriben al llegar a `packages/ui`,** no antes. En `ui/` no hay ni unas ni otras: lo cubre la prueba de la página.
 

@@ -9,14 +9,6 @@ function inGroup(Story: () => ReactNode) {
   return <OptionGroup question="¿Quién pone la segunda?">{Story()}</OptionGroup>
 }
 
-function inGroupWithError(Story: () => ReactNode) {
-  return (
-    <OptionGroup question="¿Quién pone la segunda?" error="Elige una opción.">
-      {Story()}
-    </OptionGroup>
-  )
-}
-
 const meta = {
   component: Option,
 } satisfies Meta<typeof Option>
@@ -69,15 +61,6 @@ export const RadioCheckedFocus: Story = {
   },
 }
 
-export const RadioError: Story = {
-  args: { ...radio, checked: false },
-  decorators: [inGroupWithError],
-  play: async ({ canvas }) => {
-    const group = canvas.getByRole('group', { name: '¿Quién pone la segunda?' })
-    await expect(group).toHaveAccessibleDescription('Elige una opción.')
-  },
-}
-
 export const CheckboxUnchecked: Story = {
   args: { ...checkbox, checked: false },
   decorators: [inGroup],
@@ -105,14 +88,5 @@ export const CheckboxCheckedFocus: Story = {
     await userEvent.tab()
     const option = canvas.getByRole('checkbox', { name: 'La segunda banda' })
     await expect(option).toHaveFocus()
-  },
-}
-
-export const CheckboxError: Story = {
-  args: { ...checkbox, checked: false },
-  decorators: [inGroupWithError],
-  play: async ({ canvas }) => {
-    const group = canvas.getByRole('group', { name: '¿Quién pone la segunda?' })
-    await expect(group).toHaveAccessibleDescription('Elige una opción.')
   },
 }

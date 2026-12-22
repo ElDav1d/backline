@@ -152,6 +152,22 @@ it('counts a component of the package that draws another as a journey', () => {
   expect(failing).toStrictEqual([])
 })
 
+it('accepts a component of the package that only another component of the package draws', () => {
+  const entries = [
+    { specifier: 'ui/button', file: '/ui/src/button/Button.tsx' },
+    { specifier: 'ui/notice', file: '/ui/src/notice/Notice.tsx' },
+  ]
+  const imports = importsInsidePackage(
+    '/ui/src/notice/Notice.tsx',
+    "import { Button } from '../button/Button'",
+    entries,
+  )
+
+  const failing = inFewerThanTwoJourneys([button], imports)
+
+  expect(failing).toStrictEqual([])
+})
+
 it('does not count what a component of the package imports from outside it', () => {
   const entries = [
     { specifier: 'ui/button', file: '/ui/src/button/Button.tsx' },

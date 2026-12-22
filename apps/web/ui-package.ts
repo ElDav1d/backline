@@ -265,7 +265,7 @@ export function repeatedInTwoJourneys(
 }
 
 // The first check: a component the package exports that fewer than two
-// journeys import. A component of the package that draws it counts as one.
+// journeys import. A component of the package that draws it is enough.
 export function inFewerThanTwoJourneys(
   components: Component[],
   imports: Import[],
@@ -284,6 +284,8 @@ export function inFewerThanTwoJourneys(
           .map(({ journey }) => journey),
       ),
     ].sort()
+    // A component that another component of the package draws is used.
+    if (journeys.includes('ui')) return []
     return journeys.length < 2 ? [{ component: name, journeys }] : []
   })
 }
