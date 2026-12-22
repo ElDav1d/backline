@@ -21,12 +21,10 @@ it('shows the piece, where and when, its specs and until when it can be replied 
   })
   const city = screen.getByText('Vitoria-Gasteiz')
   const dayAndVenue = screen.getByText('Sábado 19 de diciembre, en La sala.')
-  const specs = screen.getByRole('definition', {
-    name: /especificaciones/i,
-  })
-  const deadline = screen.getByRole('definition', {
-    name: /se puede responder hasta/i,
-  })
+  const specsLabel = screen.getByText(/^especificaciones/i)
+  const deadlineLabel = screen.getByText(/^se puede responder hasta/i)
+  const specs = specsLabel.nextElementSibling
+  const deadline = deadlineLabel.nextElementSibling
   const whatToDo = screen.getByText(/no hace falta darse de alta/i)
   expect(title).toBeInTheDocument()
   expect(city).toBeInTheDocument()
@@ -91,7 +89,7 @@ it('leaves out the specs, the venue and the city when they were not written', as
   render(await openThePage(today))
 
   const day = screen.getByText('Sábado 19 de diciembre.')
-  const specs = screen.queryByRole('definition', { name: /especificaciones/i })
+  const specs = screen.queryByText(/^especificaciones/i)
   expect(day).toBeInTheDocument()
   expect(specs).not.toBeInTheDocument()
 })
@@ -179,9 +177,8 @@ it('says the day of the deadline at the venue, whatever the clock of the device 
     process.env.TZ = before
   }
 
-  const deadline = screen.getByRole('definition', {
-    name: /se puede responder hasta/i,
-  })
+  const deadlineLabel = screen.getByText(/^se puede responder hasta/i)
+  const deadline = deadlineLabel.nextElementSibling
   expect(deadline).toHaveTextContent('El domingo 13 de diciembre')
 })
 

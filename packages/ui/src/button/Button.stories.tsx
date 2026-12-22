@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn } from 'storybook/test'
+import { assertColors } from '../storybook/token-color'
 import { Button } from './Button'
 
 const meta = { component: Button } satisfies Meta<typeof Button>
@@ -24,6 +25,26 @@ const danger = {
   children: 'Cerrar el «se busca»',
 } as const
 
+// The colours of the sheet, «A qué token va cada propiedad»: the primary and
+// every waiting button are filled with ink, the secondary has no fill, and the
+// danger one is of its own colour in all its states. The ring is ink.
+const filled = {
+  color: 'color.surface',
+  backgroundColor: 'color.ink',
+  borderTopColor: 'color.ink',
+}
+const outlined = {
+  color: 'color.ink',
+  backgroundColor: null,
+  borderTopColor: 'color.ink',
+}
+const dangerous = {
+  color: 'color.on-danger',
+  backgroundColor: 'color.danger-fill',
+  borderTopColor: 'color.danger-fill',
+}
+const ring = { outlineColor: 'color.ink' }
+
 const secondary = {
   variant: 'secondary',
   onPress: fn(),
@@ -32,7 +53,13 @@ const secondary = {
 
 // The focus ring is drawn when the keyboard puts the focus on the button: a
 // press with the mouse would not draw it.
-export const PrimaryRest: Story = { args: primary }
+export const PrimaryRest: Story = {
+  args: primary,
+  play: ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Enviar' })
+    assertColors(button, filled)
+  },
+}
 
 export const PrimaryFocus: Story = {
   args: primary,
@@ -40,10 +67,17 @@ export const PrimaryFocus: Story = {
     await userEvent.tab()
     const button = canvas.getByRole('button', { name: 'Enviar' })
     await expect(button).toHaveFocus()
+    assertColors(button, { ...filled, ...ring })
   },
 }
 
-export const PrimaryWaiting: Story = { args: { ...primary, waiting: true } }
+export const PrimaryWaiting: Story = {
+  args: { ...primary, waiting: true },
+  play: ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Enviando…' })
+    assertColors(button, filled)
+  },
+}
 
 export const PrimaryWaitingFocus: Story = {
   args: { ...primary, waiting: true },
@@ -51,6 +85,7 @@ export const PrimaryWaitingFocus: Story = {
     await userEvent.tab()
     const button = canvas.getByRole('button', { name: 'Enviando…' })
     await expect(button).toHaveFocus()
+    assertColors(button, { ...filled, ...ring })
   },
 }
 
@@ -61,6 +96,7 @@ export const SecondaryRest: Story = {
     await userEvent.click(button)
     await expect(secondary.onPress).toHaveBeenCalledOnce()
     button.blur()
+    assertColors(button, outlined)
   },
 }
 
@@ -70,11 +106,16 @@ export const SecondaryFocus: Story = {
     await userEvent.tab()
     const button = canvas.getByRole('button', { name: 'Añadir otra banda' })
     await expect(button).toHaveFocus()
+    assertColors(button, { ...outlined, ...ring })
   },
 }
 
 export const SecondaryWaiting: Story = {
   args: { ...secondary, waiting: true, waitingLabel: 'Enviando…' },
+  play: ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Enviando…' })
+    assertColors(button, filled)
+  },
 }
 
 export const SecondaryWaitingFocus: Story = {
@@ -83,10 +124,17 @@ export const SecondaryWaitingFocus: Story = {
     await userEvent.tab()
     const button = canvas.getByRole('button', { name: 'Enviando…' })
     await expect(button).toHaveFocus()
+    assertColors(button, { ...filled, ...ring })
   },
 }
 
-export const DangerRest: Story = { args: danger }
+export const DangerRest: Story = {
+  args: danger,
+  play: ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Cerrar el «se busca»' })
+    assertColors(button, dangerous)
+  },
+}
 
 export const DangerFocus: Story = {
   args: danger,
@@ -94,10 +142,17 @@ export const DangerFocus: Story = {
     await userEvent.tab()
     const button = canvas.getByRole('button', { name: 'Cerrar el «se busca»' })
     await expect(button).toHaveFocus()
+    assertColors(button, { ...dangerous, ...ring })
   },
 }
 
-export const DangerWaiting: Story = { args: { ...danger, waiting: true } }
+export const DangerWaiting: Story = {
+  args: { ...danger, waiting: true },
+  play: ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Cerrando…' })
+    assertColors(button, dangerous)
+  },
+}
 
 export const DangerWaitingFocus: Story = {
   args: { ...danger, waiting: true },
@@ -105,5 +160,6 @@ export const DangerWaitingFocus: Story = {
     await userEvent.tab()
     const button = canvas.getByRole('button', { name: 'Cerrando…' })
     await expect(button).toHaveFocus()
+    assertColors(button, { ...dangerous, ...ring })
   },
 }

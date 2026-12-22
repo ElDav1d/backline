@@ -7,9 +7,12 @@ import { join } from 'node:path'
 import {
   acceptingStyling,
   type Coverage,
+  entriesOf,
+  importsInsidePackage,
   importsOf,
   inFewerThanTwoJourneys,
   notRun,
+  repeatedInTwoJourneys,
   readComponents,
   readStories,
   type Render,
@@ -50,12 +53,38 @@ const imports = globSync('*/**/*.{ts,tsx}', { cwd: FEATURES })
   .flatMap((file) =>
     importsOf(file.split('/')[0] ?? '', read(join(FEATURES, file))),
   )
+const entries = entriesOf(UI)
+const insidePackage = globSync('src/**/*.{ts,tsx}', { cwd: UI })
+  .filter((file) => !/(^|\/)__tests__\/|\.(test|stories)\.tsx?$/.test(file))
+  .flatMap((file) =>
+    importsInsidePackage(join(UI, file), read(join(UI, file)), entries),
+  )
 fail(
   'Componentes del paquete que no importan dos recorridos',
-  inFewerThanTwoJourneys(components, imports).map(
+  inFewerThanTwoJourneys(components, [...imports, ...insidePackage]).map(
     ({ component, journeys }) =>
       `${component}: ${journeys.length > 0 ? journeys.join(', ') : 'ninguno'}`,
   ),
+)
+
+// Production code of the `ui/` folders of the journeys, with the journey of
+// each: a component with the same name in two of them is repeated.
+const REPEATED_GUIDE =
+  'docs/agents/testing/web/ui-component-unit-tests.md, «Un componente de `ui/` no se repite en dos recorridos»'
+fail(
+  'Componentes con el mismo nombre en el `ui/` de dos recorridos',
+  repeatedInTwoJourneys(
+    globSync('*/ui/*.tsx', { cwd: FEATURES })
+      .filter((file) => !/\.(test|stories)\.tsx$/.test(file))
+      .map((file) => ({
+        journey: file.split('/')[0] ?? '',
+        code: read(join(FEATURES, file)),
+      })),
+  ).map(
+    ({ component, journeys }) =>
+      `${component}: ${journeys.join(', ')}. Sube a \`packages/ui\`, como dice el ciclo de los componentes UI`,
+  ),
+  REPEATED_GUIDE,
 )
 
 if (existsSync(COVERAGE)) {

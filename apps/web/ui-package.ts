@@ -4,7 +4,7 @@
 // UI». `check-ui-package.ts` runs them after the web's tests.
 
 import { readFileSync } from 'node:fs'
-import { basename, join, relative } from 'node:path'
+import { basename, dirname, join, relative } from 'node:path'
 import ts from 'typescript'
 
 // What a component is rendered with, by a test or by a story. A string, a
@@ -191,8 +191,81 @@ export function importsOf(journey: string, code: string): Import[] {
   })
 }
 
+// What a file of the package imports from another file of the package that is
+// an entry, as the entry's specifier: a component that another component
+// draws is used, as if it were a journey called `ui`.
+export function importsInsidePackage(
+  file: string,
+  code: string,
+  entries: { specifier: string; file: string }[],
+): Import[] {
+  return importsOf('ui', code).flatMap((imported) => {
+    if (!imported.specifier.startsWith('.')) return []
+    const target = join(dirname(file), imported.specifier)
+    const entry = entries.find(
+      ({ file: entryFile }) =>
+        entryFile.replace(/\.tsx?$/, '') === target.replace(/\.tsx?$/, ''),
+    )
+    if (!entry) return []
+    return [{ ...imported, specifier: entry.specifier }]
+  })
+}
+
+// The components with this name are allowed in the `ui/` of two journeys,
+// until the sheet of the contract photo that the ticket #364 asks for lets
+// `ButtonLink` rise to the package.
+export const REPEATED_ALLOWED = ['ButtonLink']
+
+// The components a file exports: the functions with a capital letter.
+function componentsOf(code: string): string[] {
+  const source = ts.createSourceFile('file.tsx', code, ts.ScriptTarget.Latest)
+  return source.statements.flatMap((statement) => {
+    const exported =
+      ts.canHaveModifiers(statement) &&
+      ts
+        .getModifiers(statement)
+        ?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)
+    if (!exported) return []
+    if (ts.isFunctionDeclaration(statement) && statement.name)
+      return /^[A-Z]/.test(statement.name.text) ? [statement.name.text] : []
+    if (ts.isVariableStatement(statement))
+      return statement.declarationList.declarations.flatMap((declaration) =>
+        ts.isIdentifier(declaration.name) &&
+        /^[A-Z]/.test(declaration.name.text)
+          ? [declaration.name.text]
+          : [],
+      )
+    return []
+  })
+}
+
+// The fifth check: a component with the same name in the `ui/` of two
+// journeys. It is the sign that a second screen already uses it, and that its
+// turn has come to rise to the package.
+export function repeatedInTwoJourneys(
+  files: { journey: string; code: string }[],
+): { component: string; journeys: string[] }[] {
+  const journeysOf = new Map<string, Set<string>>()
+  for (const { journey, code } of files)
+    for (const component of componentsOf(code))
+      journeysOf.set(
+        component,
+        (journeysOf.get(component) ?? new Set<string>()).add(journey),
+      )
+  return [...journeysOf]
+    .filter(
+      ([component, journeys]) =>
+        journeys.size > 1 && !REPEATED_ALLOWED.includes(component),
+    )
+    .map(([component, journeys]) => ({
+      component,
+      journeys: [...journeys].sort(),
+    }))
+    .sort((one, other) => one.component.localeCompare(other.component))
+}
+
 // The first check: a component the package exports that fewer than two
-// journeys import.
+// journeys import. A component of the package that draws it is enough.
 export function inFewerThanTwoJourneys(
   components: Component[],
   imports: Import[],
@@ -211,6 +284,8 @@ export function inFewerThanTwoJourneys(
           .map(({ journey }) => journey),
       ),
     ].sort()
+    // A component that another component of the package draws is used.
+    if (journeys.includes('ui')) return []
     return journeys.length < 2 ? [{ component: name, journeys }] : []
   })
 }

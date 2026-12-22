@@ -173,3 +173,29 @@ export function acceptProblemsOf(form: AcceptForm): AcceptProblems {
 export function hasAcceptProblems(problems: AcceptProblems): boolean {
   return problems.name || problems.phone
 }
+
+// What opening the link gives, as the screen reads it.
+export type DealLinkFacts =
+  | { kind: 'open'; deal: { terms: DealTerms } }
+  | { kind: 'gone'; code: string; gone: DealGone }
+  | { kind: 'closed-link' }
+
+const GONE: Record<string, GoneCase> = {
+  deal_choice_withdrawn: 'withdrawn',
+  deal_expired: 'expired',
+  deal_declined: 'declined',
+}
+
+// The deal to accept, once the link opened it.
+export function dealOfLink(read: DealLinkFacts | undefined): DealShown | null {
+  if (read?.kind !== 'open') return null
+  return dealShown(read.deal.terms)
+}
+
+// What may still be read of a deal that is gone for whoever opened the link.
+export function goneOfLink(
+  read: DealLinkFacts | undefined,
+): DealGoneShown | null {
+  if (read?.kind !== 'gone') return null
+  return dealGoneShown(GONE[read.code] ?? 'withdrawn', read.gone)
+}

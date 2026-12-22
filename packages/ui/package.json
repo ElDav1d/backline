@@ -7,10 +7,13 @@
     "./fonts.css": "./src/fonts/fonts.css",
     "./button": "./src/button/Button.tsx",
     "./text-field": "./src/text-field/TextField.tsx",
+    "./datum": "./src/datum/Datum.tsx",
     "./link": "./src/link/Link.tsx",
     "./notice": "./src/notice/Notice.tsx",
+    "./option": "./src/option/Option.tsx",
     "./page-bar": "./src/page-bar/PageBar.tsx",
-    "./page-header": "./src/page-header/PageHeader.tsx"
+    "./page-header": "./src/page-header/PageHeader.tsx",
+    "./pictograms": "./src/pictograms/Pictograms.tsx"
   },
   "scripts": {
     "build:tokens": "node src/tokens/write-css.ts",

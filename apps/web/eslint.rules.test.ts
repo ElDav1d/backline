@@ -116,8 +116,8 @@ it('lets the data role call the API', async () => {
 
 it('rejects a journey that imports the insides of another', async () => {
   const broken = await rulesBroken(
-    'src/features/deal/DealScreen.tsx',
-    "import { stateOf } from '@/features/gig-sheet/model/gig-sheet'\nimport { GigSheetView } from '../gig-sheet/views/GigSheetView'\nexport { stateOf, GigSheetView }\n",
+    'src/features/deal/deal/DealScreen.tsx',
+    "import { stateOf } from '@/features/gig-sheet/model/gig-sheet'\nimport { GigSheetView } from '../../gig-sheet/views/GigSheetView'\nexport { stateOf, GigSheetView }\n",
   )
 
   expect(broken).toEqual(['backline/layers', 'backline/layers'])
@@ -147,8 +147,8 @@ it('rejects a model that imports a view, the screen or the data role', async () 
 
 it('rejects a view that imports the screen, the data role or another journey, even through its index', async () => {
   const broken = await rulesBroken(
-    'src/features/gig-sheet/views/GigSheetView.tsx',
-    "import { GigSheetScreen } from '../GigSheetScreen'\nimport { readGigSheet } from '../data/gig-sheet'\nimport { DealScreen } from '@/features/deal'\nexport { GigSheetScreen, readGigSheet, DealScreen }\n",
+    'src/features/gig-sheet/gig-sheet/GigSheetView.tsx',
+    "import { GigSheetScreen } from './GigSheetScreen'\nimport { readGigSheet } from '../data/gig-sheet'\nimport { DealScreen } from '@/features/deal'\nexport { GigSheetScreen, readGigSheet, DealScreen }\n",
   )
 
   expect(broken).toEqual([
@@ -171,8 +171,8 @@ it('rejects a shared file that imports a journey, unless it is a test', async ()
 
 it('lets the screen import the data role, the model and the views', async () => {
   const broken = await rulesBroken(
-    'src/features/gig-sheet/GigSheetScreen.tsx',
-    "import { useGigSheet } from './data/gig-sheet'\nimport { gigSheetOf } from './model/gig-sheet'\nimport { GigSheetView } from './views/GigSheetView'\nexport { useGigSheet, gigSheetOf, GigSheetView }\n",
+    'src/features/gig-sheet/gig-sheet/GigSheetScreen.tsx',
+    "import { useGigSheet } from '../data/gig-sheet'\nimport { gigSheetOf } from '../model/gig-sheet'\nimport { GigSheetView } from './GigSheetView'\nexport { useGigSheet, gigSheetOf, GigSheetView }\n",
   )
 
   expect(broken).toEqual([])
@@ -247,7 +247,7 @@ it.each([
 
 it('rejects a journey that imports the ui role of another, unless through its index', async () => {
   const broken = await rulesBroken(
-    'src/features/deal/DealScreen.tsx',
+    'src/features/deal/deal/DealScreen.tsx',
     "import { PieceBadge } from '@/features/gig-sheet/ui/PieceBadge'\nimport { GigSheetScreen } from '@/features/gig-sheet'\nexport { PieceBadge, GigSheetScreen }\n",
   )
 
@@ -497,6 +497,165 @@ it('leaves out the service worker that the build writes', async () => {
   const ignored = await eslint.isPathIgnored('public/sw.js')
 
   expect(ignored).toBe(true)
+})
+
+// What a rule of the folders, the screens and the components says, and no
+// other: the code of these tests is not written to pass them all.
+const OF_THE_SCREENS = new Set([
+  'backline/layers',
+  'backline/journey-root-only-folders',
+  'backline/screen-declares-only-its-component',
+  'backline/no-jsx-function-in-component',
+])
+
+async function screenRulesBroken(
+  path: string,
+  code: string,
+): Promise<string[]> {
+  const broken = await rulesBroken(path, code)
+  return broken.filter((rule) => OF_THE_SCREENS.has(rule))
+}
+
+// The folders of the screens: the name of a file says its role.
+it('rejects a view of a screen that imports the data role, and lets its screen import it', async () => {
+  const view = await screenRulesBroken(
+    'src/features/gig-sheet/day/DayView.tsx',
+    "import { useGigSheet } from '../data/gig-sheet'\nexport { useGigSheet }\n",
+  )
+  const screen = await screenRulesBroken(
+    'src/features/gig-sheet/day/DayScreen.tsx',
+    "import { useGigSheet } from '../data/gig-sheet'\nexport { useGigSheet }\n",
+  )
+
+  expect(view).toEqual(['backline/layers'])
+  expect(screen).toEqual([])
+})
+
+it('rejects a view of a screen that imports its screen, and lets it import the views next to it', async () => {
+  const screen = await screenRulesBroken(
+    'src/features/gig-sheet/day/DayCarry.tsx',
+    "import { DayScreen } from './DayScreen'\nexport { DayScreen }\n",
+  )
+  const view = await screenRulesBroken(
+    'src/features/gig-sheet/day/DayBody.tsx',
+    "import { DayCarry } from './DayCarry'\nexport { DayCarry }\n",
+  )
+
+  expect(screen).toEqual(['backline/layers'])
+  expect(view).toEqual([])
+})
+
+it('rejects a model that imports a view of a screen', async () => {
+  const broken = await screenRulesBroken(
+    'src/features/gig-sheet/model/day-shown.ts',
+    "import type { DayShown } from '../day/DayView'\nexport type { DayShown }\n",
+  )
+
+  expect(broken).toEqual(['backline/layers'])
+})
+
+it('rejects a hook of a screen that imports nothing from another journey but its index, and a view of its folder that asks for the data', async () => {
+  const hook = await screenRulesBroken(
+    'src/features/gig-sheet/day/useDay.ts',
+    "import { useGigSheet } from '../data/gig-sheet'\nimport { signedIn } from '@/features/sign-in/data/sign-in'\nexport { useGigSheet, signedIn }\n",
+  )
+
+  expect(hook).toEqual(['backline/layers'])
+})
+
+it('rejects a file loose in the root of a journey, and lets its index and its public entry through', async () => {
+  const loose = await screenRulesBroken(
+    'src/features/gig-sheet/DayScreen.tsx',
+    'export function DayScreen() {\n  return null\n}\n',
+  )
+  const index = await screenRulesBroken(
+    'src/features/gig-sheet/index.ts',
+    "export { DayScreen } from './day/DayScreen'\n",
+  )
+  const entry = await screenRulesBroken(
+    'src/features/gig-sheet/public.ts',
+    "export { DayScreen } from './day/DayScreen'\n",
+  )
+  const inside = await screenRulesBroken(
+    'src/features/gig-sheet/day/DayScreen.tsx',
+    'export function DayScreen() {\n  return null\n}\n',
+  )
+
+  expect(loose).toEqual(['backline/journey-root-only-folders'])
+  expect(index).toEqual([])
+  expect(entry).toEqual([])
+  expect(inside).toEqual([])
+})
+
+it('rejects a function declared outside the component of a screen, and lets its component and its types through', async () => {
+  const code = (declaration: string) =>
+    `${declaration}\nexport function DayScreen() {\n  return null\n}\n`
+  const wrong = [
+    'function whenOf(day: Date) {\n  return day\n}',
+    'export function whenOf(day: Date) {\n  return day\n}',
+    'const whenOf = (day: Date) => day',
+    'export const whenOf = function (day: Date) {\n  return day\n}',
+  ]
+
+  for (const declaration of wrong) {
+    const broken = await screenRulesBroken(
+      'src/features/gig-sheet/day/DayScreen.tsx',
+      code(declaration),
+    )
+
+    expect(broken, declaration).toEqual([
+      'backline/screen-declares-only-its-component',
+    ])
+  }
+  const types = await screenRulesBroken(
+    'src/features/gig-sheet/day/DayScreen.tsx',
+    code(
+      "interface Props {\n  day: string\n}\nconst WHEN = 'day'\nexport type { Props }\nexport { WHEN }",
+    ),
+  )
+  expect(types).toEqual([])
+})
+
+it('lets a file that is not a screen declare functions', async () => {
+  const broken = await screenRulesBroken(
+    'src/features/gig-sheet/day/DayView.tsx',
+    'function whenOf(day: Date) {\n  return day\n}\nexport function DayView() {\n  return whenOf(new Date())\n}\n',
+  )
+
+  expect(broken).toEqual([])
+})
+
+it('rejects a function that returns JSX declared inside a component, and lets a callback, a value and a function that decides through', async () => {
+  const code = (inside: string) =>
+    `export function DayView({ items }: { items: string[] }) {\n${inside}\n  return null\n}\n`
+  const wrong = [
+    '  const block = () => <p>a</p>',
+    '  const block = () => {\n    if (items.length === 0) return null\n    return <p>a</p>\n  }',
+    '  function block() {\n    return <p>a</p>\n  }',
+    '  const block = (flag: boolean) => flag && <p>a</p>',
+  ]
+
+  for (const inside of wrong) {
+    const broken = await screenRulesBroken(
+      'src/features/gig-sheet/day/DayView.tsx',
+      code(inside),
+    )
+
+    expect(broken, inside).toEqual(['backline/no-jsx-function-in-component'])
+  }
+  const allowed = [
+    '  const lines = items.map((item) => <p key={item}>{item}</p>)',
+    '  const header = <h1>a</h1>',
+    '  const label = () => {\n    if (items.length === 0) return undefined\n    return items[0]\n  }',
+  ]
+  for (const inside of allowed) {
+    const broken = await screenRulesBroken(
+      'src/features/gig-sheet/day/DayView.tsx',
+      code(inside),
+    )
+
+    expect(broken, inside).toEqual([])
+  }
 })
 
 const VIEW = 'src/features/gig-sheet/views/GigSheetView.tsx'
