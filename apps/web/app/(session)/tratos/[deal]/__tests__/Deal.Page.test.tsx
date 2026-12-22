@@ -4,7 +4,14 @@ import { beforeEach, expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, within } from '@/testing/render'
 import Page from '../page'
-import { notReconfirmedMock, reconfirmedMock, toReconfirmMock } from './mocks'
+import {
+  afterGigMock,
+  cancelledMock,
+  gigDayMock,
+  notReconfirmedMock,
+  reconfirmedMock,
+  toReconfirmMock,
+} from './mocks'
 
 function withDeal(deal: object) {
   server.use(http.get(`${API_BASE}/deals/:deal`, () => HttpResponse.json(deal)))
@@ -112,7 +119,7 @@ it('opens the address of the day in a map once reconfirmed', async () => {
   const map = within(section).getByRole('link', { name: 'Abrir en el mapa' })
   expect(map).toHaveAttribute(
     'href',
-    'https://www.google.com/maps/search/?api=1&query=Calle%20Mayor%2C%2012',
+    'https://www.google.com/maps/search/?api=1&query=Calle%20Mayor%2C%2012%2C%20Vitoria-Gasteiz',
   )
 })
 
@@ -178,4 +185,31 @@ it('does not offer a way to publish another wanted to whoever rents the piece', 
     name: 'Publicar otro «se busca»',
   })
   expect(publish).not.toBeInTheDocument()
+})
+
+it('gives the day of the gig, with its phone, on the day of the gig', async () => {
+  withDeal(gigDayMock)
+  render(<Page />)
+
+  const section = await screen.findByRole('region', { name: 'Para el día' })
+  const call = within(section).getByRole('link', { name: 'Llamar' })
+  expect(call).toHaveAttribute('href', 'tel:+34611111111')
+})
+
+it('says the deal sentence the day after the gig', async () => {
+  withDeal(afterGigMock)
+  render(<Page />)
+
+  const deal = await screen.findByText(
+    'Llevas tu pantalla de bajo a La sala, en Vitoria-Gasteiz, el sábado 19 de diciembre. Cobras 40 € en mano.',
+  )
+  expect(deal).toBeInTheDocument()
+})
+
+it('says the deal is cancelled when one of its parties cancelled it', async () => {
+  withDeal(cancelledMock)
+  render(<Page />)
+
+  const label = await screen.findByText('Cancelado')
+  expect(label).toBeInTheDocument()
 })

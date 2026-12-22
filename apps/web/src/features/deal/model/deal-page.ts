@@ -18,6 +18,7 @@ export interface DealFacts {
   // apart.
   gig_sheet_link: string | null
   piece_id: number | null
+  actions: string[]
   terms: DealTerms
 }
 
@@ -209,7 +210,10 @@ function addressOf(terms: DealTerms): { text: string; mapHref: string } | null {
     .filter((part) => part != null && part !== '')
     .join(', ')
   if (terms.address == null || terms.address === '') return null
-  return { text, mapHref: mapLink(terms.address) }
+  const where = [terms.address, terms.city].filter(
+    (part) => part != null && part !== '',
+  )
+  return { text, mapHref: mapLink(where.join(', ')) }
 }
 
 function dayOfSupplier(deal: DealFacts, stage: Stage) {
@@ -240,6 +244,7 @@ function actionOf(deal: DealFacts, stage: Stage) {
   if (!cancelled || deal.gig_sheet_link === null || deal.piece_id === null) {
     return null
   }
+  if (!deal.actions.includes('publish_wanted')) return null
   return {
     label: texts.deal.page.publishAnother,
     href: `/hojas/${deal.gig_sheet_link}/piezas/${String(deal.piece_id)}/se-busca`,

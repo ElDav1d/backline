@@ -64,8 +64,13 @@ export function useDealLink(deal: number, token: string) {
   }
 }
 
+// The API does not let whoever asks read the deal: they have no session, or
+// they are not one of its two parties.
+export class DealNotAllowed extends Error {}
+
 async function read(deal: number): Promise<DealResponse> {
   const response = await fetch(`${API_BASE}/deals/${String(deal)}`)
+  if (response.status === 403) throw new DealNotAllowed()
   if (!response.ok) throw new Error('The deal could not be read')
   return (await response.json()) as DealResponse
 }

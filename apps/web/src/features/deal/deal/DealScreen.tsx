@@ -1,9 +1,9 @@
 'use client'
 
-import { useParams, useRouter } from 'next/navigation'
-import { useRef } from 'react'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useRef } from 'react'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
-import { useDeal } from '../data/deal'
+import { DealNotAllowed, useDeal } from '../data/deal'
 import { dealPageOf } from '../model/deal-page'
 import { DealView } from './DealView'
 
@@ -13,7 +13,18 @@ export function DealScreen() {
   const router = useRouter()
   const read = useDeal(Number(deal))
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const searchParams = useSearchParams()
   useFocusOnMount(titleRef)
+  // Whoever is not allowed to read it may only lack a session: they identify
+  // themselves and come back. Back with one and still refused, they are not a
+  // party, and it is not tried again.
+  const comesIdentified = searchParams.has('identificado')
+  const mustIdentify = read.error instanceof DealNotAllowed && !comesIdentified
+  useEffect(() => {
+    if (!mustIdentify) return
+    const back = `/tratos/${deal}?identificado`
+    router.replace(`/sign-in?volver=${encodeURIComponent(back)}`)
+  }, [mustIdentify, router, deal])
   const shown = () => {
     if (read.data === undefined) return null
     return dealPageOf(read.data)
@@ -22,7 +33,7 @@ export function DealScreen() {
   return (
     <DealView
       deal={shown()}
-      failed={read.data === undefined && read.isError}
+      failed={read.data === undefined && read.isError && !mustIdentify}
       onTryAgain={() => void read.refetch()}
       onGo={(href) => {
         router.push(href)

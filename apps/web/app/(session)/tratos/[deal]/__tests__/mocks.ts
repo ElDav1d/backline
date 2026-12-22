@@ -110,4 +110,35 @@ function ofOrganizer(deal: DealResponse) {
 export const organizerClosedMock = ofOrganizer(closedMock)
 export const organizerToReconfirmMock = ofOrganizer(toReconfirmMock)
 export const organizerReconfirmedMock = ofOrganizer(reconfirmedMock)
-export const organizerNotReconfirmedMock = ofOrganizer(notReconfirmedMock)
+export const organizerNotReconfirmedMock = {
+  ...ofOrganizer(notReconfirmedMock),
+  actions: ['read_deal', 'publish_wanted'],
+} satisfies DealResponse
+
+// The organizer's deal cancelled, when the API no longer lets publish another.
+export const organizerCancelledWithoutMarginMock =
+  ofOrganizer(notReconfirmedMock)
+
+// The day of the gig and the day after, for a deal that was reconfirmed.
+export const gigDayMock = {
+  ...reconfirmedMock,
+  state: 'gig_day',
+} satisfies DealResponse
+
+export const afterGigMock = {
+  ...reconfirmedMock,
+  state: 'after_gig',
+} satisfies DealResponse
+
+// Cancelled by one of its parties: the API says when, and not who.
+export const cancelledMock = {
+  ...reconfirmedMock,
+  state: 'cancelled',
+  cancelled_at: '2026-12-17T09:00:00Z',
+  actions: ['read_deal'],
+} satisfies DealResponse
+
+export const organizerCancelledMock = {
+  ...ofOrganizer(cancelledMock),
+  actions: ['read_deal', 'publish_wanted'],
+} satisfies DealResponse

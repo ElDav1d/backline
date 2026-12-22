@@ -5,6 +5,8 @@ import { API_BASE } from '@/shared/api/api-base'
 import { render, screen } from '@/testing/render'
 import Page from '../page'
 import {
+  organizerCancelledMock,
+  organizerCancelledWithoutMarginMock,
   organizerClosedMock,
   organizerNotReconfirmedMock,
   organizerReconfirmedMock,
@@ -136,4 +138,25 @@ it('does not give the phone of a deal that was cancelled', async () => {
   await screen.findByRole('heading', { level: 1, name: 'Pantalla de bajo' })
   const call = screen.queryByRole('link', { name: 'Llamar' })
   expect(call).not.toBeInTheDocument()
+})
+
+it('does not lead to publishing another wanted when the API does not allow it', async () => {
+  withDeal(organizerCancelledWithoutMarginMock)
+  render(<Page />)
+
+  await screen.findByRole('heading', { level: 1, name: 'Pantalla de bajo' })
+  const publish = screen.queryByRole('link', {
+    name: 'Publicar otro «se busca»',
+  })
+  expect(publish).not.toBeInTheDocument()
+})
+
+it('leads to publishing another wanted when a party cancelled the deal', async () => {
+  withDeal(organizerCancelledMock)
+  render(<Page />)
+
+  const publish = await screen.findByRole('link', {
+    name: 'Publicar otro «se busca»',
+  })
+  expect(publish).toBeInTheDocument()
 })
