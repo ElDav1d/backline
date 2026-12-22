@@ -174,3 +174,18 @@ it('remembers the name and the role without the blanks around them', async () =>
   expect(band).toHaveDisplayValue('Band B')
   expect(role).toHaveValue('batería')
 })
+
+it('does not go on when the band was chosen and then taken back', async () => {
+  withTheLink()
+  render(<Page />)
+  await typeIn(/tu nombre/i, 'Ana')
+  await chooseBand(/band a/i)
+  await chooseBand(/elige una banda/i)
+  await typeIn(/tu papel en la banda/i, 'batería')
+
+  await clickSeeTheSheet()
+
+  const band = await screen.findByRole('combobox', { name: /tu banda/i })
+  expect(band).toHaveAccessibleDescription('Elige tu banda.')
+  expect(navigation.push).not.toHaveBeenCalled()
+})

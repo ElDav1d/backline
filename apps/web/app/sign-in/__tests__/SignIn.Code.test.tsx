@@ -548,3 +548,21 @@ it('goes to the start when what the person was doing hides another site behind a
     expect(navigation.replace).toHaveBeenCalledWith('/')
   })
 })
+
+it('asks again from the start, not from another site, when what the person was doing is on another site', async () => {
+  navigation.searchParams = new URLSearchParams(
+    'volver=https://example.test/hojas/nueva',
+  )
+  await openCodeStep()
+
+  const back = await screen.findByRole('link', { name: 'Identifícate' })
+  expect(back).toHaveAttribute('href', '/sign-in?volver=%2F')
+})
+
+it('asks again from the start when what the person was doing would be read as another site', async () => {
+  navigation.searchParams = new URLSearchParams('volver=/.//example.test/')
+  await openCodeStep()
+
+  const back = await screen.findByRole('link', { name: 'Identifícate' })
+  expect(back).toHaveAttribute('href', '/sign-in?volver=%2F')
+})

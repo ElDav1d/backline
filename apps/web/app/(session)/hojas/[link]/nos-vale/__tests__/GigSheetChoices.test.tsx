@@ -331,6 +331,23 @@ it('sends only the answers that are not what the sheet already says', async () =
   expect(sent).toEqual([{ piece: '4', choice: 'brings_own' }])
 })
 
+it('sends nothing for an answer that went back to what the sheet already says', async () => {
+  asAnaOfBandA()
+  withASheetThatKeepsWhatIsSaid([saidAcceptsMock])
+  const sent: unknown[] = []
+  withWhatIsSentTo(sent)
+  render(<Page />)
+  await markOption(/bass cabinet/i, /^traemos lo nuestro$/i)
+  await markOption(/bass cabinet/i, /^nos vale$/i)
+
+  await clickSave()
+
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}`)
+  })
+  expect(sent).toEqual([])
+})
+
 it('sends a changed mind', async () => {
   asAnaOfBandA()
   withASheetThatKeepsWhatIsSaid([saidAcceptsMock])
@@ -412,4 +429,14 @@ it('says who said it without a role when none was declared', async () => {
   const said = await screen.findByText('Lo dijo Luis, el 12 de diciembre.')
 
   expect(said).toBeInTheDocument()
+})
+
+it('asks about a piece another band provides', async () => {
+  asAnaOfBandA()
+  withASheetThatKeepsWhatIsSaid([{ ...drumKitMock, band: 2 }])
+  render(<Page />)
+
+  const drums = await screen.findByRole('group', { name: 'Drum kit' })
+
+  expect(drums).toBeVisible()
 })
