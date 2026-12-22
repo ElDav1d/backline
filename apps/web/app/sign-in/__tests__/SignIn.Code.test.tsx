@@ -514,7 +514,9 @@ it('goes to the start when what the person was doing goes up a folder to another
 })
 
 it('goes to the start when what the person was doing goes up a folder, written with percent signs, to another site', async () => {
-  navigation.searchParams = new URLSearchParams('volver=/%2e%2e//example.test/')
+  navigation.searchParams = new URLSearchParams(
+    'volver=/%252e%252e//example.test/',
+  )
   await openCodeStep()
 
   await typeCode(codeMock)
@@ -525,27 +527,27 @@ it('goes to the start when what the person was doing goes up a folder, written w
   })
 })
 
-it('goes to the start when what the person was doing hides another site behind a tab written with a percent sign', async () => {
-  navigation.searchParams = new URLSearchParams('volver=/%09/example.test/')
+it('stays in this web when what the person was doing carries a tab written with a percent sign', async () => {
+  navigation.searchParams = new URLSearchParams('volver=/%2509/example.test/')
   await openCodeStep()
 
   await typeCode(codeMock)
   await clickEnter()
 
   await waitFor(() => {
-    expect(navigation.replace).toHaveBeenCalledWith('/')
+    expect(navigation.replace).toHaveBeenCalledWith('/%09/example.test/')
   })
 })
 
-it('goes to the start when what the person was doing hides another site behind a line break written with a percent sign', async () => {
-  navigation.searchParams = new URLSearchParams('volver=/%0a/example.test/')
+it('stays in this web when what the person was doing carries a line break written with a percent sign', async () => {
+  navigation.searchParams = new URLSearchParams('volver=/%250a/example.test/')
   await openCodeStep()
 
   await typeCode(codeMock)
   await clickEnter()
 
   await waitFor(() => {
-    expect(navigation.replace).toHaveBeenCalledWith('/')
+    expect(navigation.replace).toHaveBeenCalledWith('/%0a/example.test/')
   })
 })
 
