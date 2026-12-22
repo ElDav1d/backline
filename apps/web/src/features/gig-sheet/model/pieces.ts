@@ -50,16 +50,6 @@ export function hasAWantedToRead(state: string | undefined): boolean {
   return admitsReplies(state) || state === 'expired'
 }
 
-// The piece that is being worked on is waiting for something to be saved or
-// read.
-export function pieceIsWaiting(pending: {
-  savingNew: boolean
-  savingChanged: boolean
-  reading: boolean
-}): boolean {
-  return pending.savingNew || pending.savingChanged || pending.reading
-}
-
 // What the screen of a piece is called: the name of the piece, or the title of
 // a new one.
 export function pieceTitleOf(

@@ -19,6 +19,17 @@ async function rulesBroken(path: string, code: string): Promise<string[]> {
   return (linted?.messages ?? []).map(({ ruleId }) => ruleId ?? 'parsing')
 }
 
+async function messagesOf(
+  path: string,
+  code: string,
+  rule: string,
+): Promise<string[]> {
+  const [linted] = await eslint.lintText(code, { filePath: path })
+  return (linted?.messages ?? [])
+    .filter(({ ruleId }) => ruleId === rule)
+    .map(({ message }) => message)
+}
+
 it('rejects a view that imports the data role', async () => {
   const broken = await rulesBroken(
     'src/features/gig-sheet/views/GigSheetView.tsx',
@@ -697,6 +708,17 @@ it('rejects a decision written in a property of a screen, and lets a name, a mem
 
     expect(broken, property).toEqual([])
   }
+})
+
+it('names the guide in the message of a decision written in a property of a screen', async () => {
+  const messages = await messagesOf(
+    'src/features/gig-sheet/day/DayScreen.tsx',
+    'export function DayScreen({ a }: { a: boolean }) {\n  return <Day failed={!a} />\n}\n',
+    'backline/screen-property-does-not-decide',
+  )
+
+  expect(messages).toHaveLength(1)
+  expect(messages[0]).toContain('docs/agents/web.md')
 })
 
 it('lets a view write a decision in a property', async () => {
