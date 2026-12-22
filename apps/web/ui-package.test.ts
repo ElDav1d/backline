@@ -8,6 +8,7 @@ import {
   acceptingStyling,
   type Component,
   importsOf,
+  importsInsidePackage,
   inFewerThanTwoJourneys,
   notRun,
   readComponents,
@@ -129,6 +130,39 @@ it('accepts a component of the package that two journeys import', () => {
   const failing = inFewerThanTwoJourneys([button], imports)
 
   expect(failing).toStrictEqual([])
+})
+
+it('counts a component of the package that draws another as a journey', () => {
+  const entries = [
+    { specifier: 'ui/button', file: '/ui/src/button/Button.tsx' },
+    { specifier: 'ui/notice', file: '/ui/src/notice/Notice.tsx' },
+  ]
+  const imports = [
+    ...importsOf('sign-in', "import { Button } from 'ui/button'"),
+    ...importsInsidePackage(
+      '/ui/src/notice/Notice.tsx',
+      "import { Button } from '../button/Button'",
+      entries,
+    ),
+  ]
+
+  const failing = inFewerThanTwoJourneys([button], imports)
+
+  expect(failing).toStrictEqual([])
+})
+
+it('does not count what a component of the package imports from outside it', () => {
+  const entries = [
+    { specifier: 'ui/button', file: '/ui/src/button/Button.tsx' },
+  ]
+
+  const imported = importsInsidePackage(
+    '/ui/src/notice/Notice.tsx',
+    "import { useId } from 'react'\nimport styles from './Notice.module.css'",
+    entries,
+  )
+
+  expect(imported).toStrictEqual([])
 })
 
 function coverageOf(branches: number[], calls: number) {

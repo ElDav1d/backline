@@ -1,6 +1,6 @@
 import type { Ref } from 'react'
 import { Button } from 'ui/button'
-import { ClockPictogram } from '../ui/ClockPictogram'
+import { Clock } from 'ui/pictograms'
 import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
@@ -62,7 +62,7 @@ export function IdentifyEmailView({
         }}
       >
         <div className={styles.body}>
-          <Notice kind="info" pictogram={<ClockPictogram />}>
+          <Notice kind="info" pictogram={<Clock />}>
             {slowMessage()}
           </Notice>
           <div className={styles.notice} ref={failedRef} tabIndex={-1}>

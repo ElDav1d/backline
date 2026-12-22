@@ -1,6 +1,6 @@
 import type { Ref } from 'react'
 import { Button } from 'ui/button'
-import { ClockPictogram } from '../ui/ClockPictogram'
+import { Clock } from 'ui/pictograms'
 import { Link } from 'ui/link'
 import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
@@ -43,10 +43,10 @@ export function IdentifyLinkView({
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={title()} titleRef={titleRef} />
       <div className={styles.body}>
-        <Notice kind="info" pictogram={<ClockPictogram />}>
+        <Notice kind="info" pictogram={<Clock />}>
           {slowMessage()}
         </Notice>
-        <Notice kind="tension" pictogram={<ClockPictogram />}>
+        <Notice kind="tension" pictogram={<Clock />}>
           {expiredMessage()}
         </Notice>
         {expired && (

@@ -1,4 +1,5 @@
 import { useId, type ReactNode, type Ref } from 'react'
+import { Cross } from 'ui/pictograms'
 import styles from './Option.module.css'
 
 interface OptionGroupProps {
@@ -7,25 +8,6 @@ interface OptionGroupProps {
   // What is wrong with the choice, said under the group.
   error?: string
   children: ReactNode
-}
-
-// The pictogram of contract-photo/pictograms/cross.svg. It takes the colour of
-// the text around it.
-function Cross() {
-  return (
-    <svg
-      className={styles.pictogram}
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2.5"
-      aria-hidden="true"
-    >
-      <path d="M5 5l10 10M15 5 5 15" />
-    </svg>
-  )
 }
 
 // A group of options of which one is chosen: a `fieldset` with its question,
@@ -51,7 +33,9 @@ export function OptionGroup({ question, error, children }: OptionGroupProps) {
       {children}
       {hasError && (
         <p id={messageId} className={styles.message}>
-          <Cross />
+          <span className={styles.pictogram}>
+            <Cross />
+          </span>
           <span>{error}</span>
         </p>
       )}

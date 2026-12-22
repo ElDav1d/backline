@@ -6,7 +6,7 @@ import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import type { ReplyShown } from '../model/wanted-shown'
 import { Datum } from '../ui/Datum'
-import { Clock } from '../ui/Pictograms'
+import { Clock } from 'ui/pictograms'
 import styles from './gig-sheet-page.module.css'
 
 interface ReplyDetailViewProps {

@@ -5,7 +5,7 @@ import { Notice } from 'ui/notice'
 import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import { Datum } from '../ui/Datum'
-import { Check, Clock } from '../ui/Pictograms'
+import { Check, Clock } from 'ui/pictograms'
 import type { DayShown } from '../model/day-shown'
 import styles from './gig-sheet-page.module.css'
 

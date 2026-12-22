@@ -1,7 +1,7 @@
 import type { Ref } from 'react'
 import { Button } from 'ui/button'
-import { ClockPictogram } from '../ui/ClockPictogram'
-import { CheckPictogram } from '../ui/CheckPictogram'
+import { Clock } from 'ui/pictograms'
+import { Check } from 'ui/pictograms'
 import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
@@ -78,8 +78,8 @@ export function IdentifyCodeView({
   }
   const note = noteShown()
   const pictogramShown = () => {
-    if (resent) return <CheckPictogram />
-    return <ClockPictogram />
+    if (resent) return <Check />
+    return <Clock />
   }
   return (
     <div className={styles.screen}>

@@ -1,4 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react'
+import { Chevron } from './Pictograms'
 import styles from './ListRow.module.css'
 
 interface ListRowProps {
@@ -10,24 +11,6 @@ interface ListRowProps {
   datum: string
   // The state of the thing, already painted.
   label: ReactNode
-}
-
-// The pictogram of contract-photo/pictograms/chevron.svg.
-function Chevron() {
-  return (
-    <svg
-      className={styles.chevron}
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2"
-      aria-hidden="true"
-    >
-      <path d="m7.5 4 6 6-6 6" />
-    </svg>
-  )
 }
 
 // A row of a list that leads to another page. The list is the `ul` of whoever
@@ -48,7 +31,9 @@ export function ListRow({ title, href, onGo, datum, label }: ListRowProps) {
         <a className={styles.title} href={href} onClick={followWith()}>
           {title}
         </a>
-        <Chevron />
+        <span className={styles.chevron}>
+          <Chevron />
+        </span>
       </>
     )
   }

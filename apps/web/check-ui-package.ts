@@ -7,6 +7,8 @@ import { join } from 'node:path'
 import {
   acceptingStyling,
   type Coverage,
+  entriesOf,
+  importsInsidePackage,
   importsOf,
   inFewerThanTwoJourneys,
   notRun,
@@ -50,9 +52,15 @@ const imports = globSync('*/**/*.{ts,tsx}', { cwd: FEATURES })
   .flatMap((file) =>
     importsOf(file.split('/')[0] ?? '', read(join(FEATURES, file))),
   )
+const entries = entriesOf(UI)
+const insidePackage = globSync('src/**/*.{ts,tsx}', { cwd: UI })
+  .filter((file) => !/(^|\/)__tests__\/|\.(test|stories)\.tsx?$/.test(file))
+  .flatMap((file) =>
+    importsInsidePackage(join(UI, file), read(join(UI, file)), entries),
+  )
 fail(
   'Componentes del paquete que no importan dos recorridos',
-  inFewerThanTwoJourneys(components, imports).map(
+  inFewerThanTwoJourneys(components, [...imports, ...insidePackage]).map(
     ({ component, journeys }) =>
       `${component}: ${journeys.length > 0 ? journeys.join(', ') : 'ninguno'}`,
   ),

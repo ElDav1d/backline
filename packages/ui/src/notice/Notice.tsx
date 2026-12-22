@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Cross } from '../pictograms/Pictograms'
 import styles from './Notice.module.css'
 
 type Kind = 'info' | 'tension' | 'error'
@@ -7,24 +8,6 @@ interface NoticeProps {
   kind: Kind
   pictogram?: ReactNode
   children?: string
-}
-
-// The cross of the error notice: the notice puts it, it does not come from
-// outside. Drawn in the colour of the text.
-function Cross() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2.5"
-    >
-      <path d="M5 5l10 10M15 5 5 15" />
-    </svg>
-  )
 }
 
 export function Notice({ kind, pictogram, children }: NoticeProps) {

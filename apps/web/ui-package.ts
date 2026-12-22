@@ -4,7 +4,7 @@
 // UI». `check-ui-package.ts` runs them after the web's tests.
 
 import { readFileSync } from 'node:fs'
-import { basename, join, relative } from 'node:path'
+import { basename, dirname, join, relative } from 'node:path'
 import ts from 'typescript'
 
 // What a component is rendered with, by a test or by a story. A string, a
@@ -191,8 +191,28 @@ export function importsOf(journey: string, code: string): Import[] {
   })
 }
 
+// What a file of the package imports from another file of the package that is
+// an entry, as the entry's specifier: a component that another component
+// draws is used, as if it were a journey called `ui`.
+export function importsInsidePackage(
+  file: string,
+  code: string,
+  entries: { specifier: string; file: string }[],
+): Import[] {
+  return importsOf('ui', code).flatMap((imported) => {
+    if (!imported.specifier.startsWith('.')) return []
+    const target = join(dirname(file), imported.specifier)
+    const entry = entries.find(
+      ({ file: entryFile }) =>
+        entryFile.replace(/\.tsx?$/, '') === target.replace(/\.tsx?$/, ''),
+    )
+    if (!entry) return []
+    return [{ ...imported, specifier: entry.specifier }]
+  })
+}
+
 // The first check: a component the package exports that fewer than two
-// journeys import.
+// journeys import. A component of the package that draws it counts as one.
 export function inFewerThanTwoJourneys(
   components: Component[],
   imports: Import[],

@@ -1,4 +1,5 @@
 import { useId, type Ref } from 'react'
+import { Cross } from '../pictograms/Pictograms'
 import styles from './TextField.module.css'
 
 interface CommonProps {
@@ -24,25 +25,6 @@ type TextFieldProps = CommonProps &
     | { variant?: 'text' | 'amount' | 'code'; ref?: Ref<HTMLInputElement> }
     | { variant: 'textarea'; ref?: Ref<HTMLTextAreaElement> }
   )
-
-// The pictogram of contract-photo/pictograms/cross.svg. It takes the colour of
-// the text around it.
-function Cross() {
-  return (
-    <svg
-      className={styles.pictogram}
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2.5"
-      aria-hidden="true"
-    >
-      <path d="M5 5l10 10M15 5 5 15" />
-    </svg>
-  )
-}
 
 export function TextField(props: TextFieldProps) {
   const {
@@ -144,7 +126,9 @@ export function TextField(props: TextFieldProps) {
       )}
       {hasError && (
         <p id={messageId} className={styles.message}>
-          <Cross />
+          <span className={styles.pictogram}>
+            <Cross />
+          </span>
           <span>{error}</span>
         </p>
       )}
