@@ -125,3 +125,52 @@ it('does not go on when only the role is missing', async () => {
   expect(role).toHaveAccessibleDescription('Escribe qué haces en la banda.')
   expect(navigation.push).not.toHaveBeenCalled()
 })
+
+it('opens with nothing written when nobody said who they are', async () => {
+  withTheLink()
+  render(<Page />)
+
+  const name = await screen.findByRole('textbox', { name: /tu nombre/i })
+  const band = await screen.findByRole('combobox', { name: /tu banda/i })
+  const role = screen.getByRole('textbox', { name: /tu papel en la banda/i })
+  expect(name).toHaveValue('')
+  expect(band).toHaveDisplayValue('Elige una banda')
+  expect(role).toHaveValue('')
+})
+
+it('takes blanks as nothing written in the name and the role', async () => {
+  withTheLink()
+  render(<Page />)
+  await typeIn(/tu nombre/i, '  ')
+  await chooseBand(/band b/i)
+  await typeIn(/tu papel en la banda/i, '  ')
+
+  await clickSeeTheSheet()
+
+  const name = await screen.findByRole('textbox', { name: /tu nombre/i })
+  const band = screen.getByRole('combobox', { name: /tu banda/i })
+  const role = screen.getByRole('textbox', { name: /tu papel en la banda/i })
+  expect(name).toHaveAccessibleDescription('Escribe tu nombre.')
+  expect(band).not.toHaveAccessibleDescription('Elige tu banda.')
+  expect(role).toHaveAccessibleDescription('Escribe qué haces en la banda.')
+  expect(navigation.push).not.toHaveBeenCalled()
+})
+
+it('remembers the name and the role without the blanks around them', async () => {
+  withTheLink()
+  render(<Page />)
+  await typeIn(/tu nombre/i, ' Ana ')
+  await chooseBand(/band b/i)
+  await typeIn(/tu papel en la banda/i, ' batería ')
+  await clickSeeTheSheet()
+  cleanup()
+
+  render(<Page />)
+
+  const name = await screen.findByRole('textbox', { name: /tu nombre/i })
+  const band = await screen.findByRole('combobox', { name: /tu banda/i })
+  const role = screen.getByRole('textbox', { name: /tu papel en la banda/i })
+  expect(name).toHaveValue('Ana')
+  expect(band).toHaveDisplayValue('Band B')
+  expect(role).toHaveValue('batería')
+})
