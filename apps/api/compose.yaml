@@ -3,7 +3,7 @@
 name: backline
 services:
   postgres:
-    image: postgres:18
+    image: mirror.gcr.io/library/postgres:18
     environment:
       POSTGRES_PASSWORD: postgres
     ports:
