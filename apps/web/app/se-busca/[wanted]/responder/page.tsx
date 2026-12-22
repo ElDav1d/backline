@@ -1,7 +1,11 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { ReplyScreen } from '@/features/reply'
-import { pageOf, readWantedOnServer } from '@/features/wanted-public/public'
+import {
+  pageOf,
+  readWantedOnServer,
+  wantedIdOf,
+} from '@/features/wanted-public/public'
 
 // Nobody with a session is needed to reply, and the screen is nobody's but
 // whoever writes in it: it is not left in the search engines.
@@ -19,8 +23,8 @@ interface ReplyPageProps {
 
 export default async function ReplyPage({ params }: ReplyPageProps) {
   const { wanted } = await params
-  const id = Number(wanted)
-  if (!/^[1-9]\d*$/.test(wanted) || !Number.isSafeInteger(id)) notFound()
+  const id = wantedIdOf(wanted)
+  if (id === null) notFound()
   const found = await readWantedOnServer(id)
   if (found === null) notFound()
   // One that no longer admits replies says why on its own public page, which
