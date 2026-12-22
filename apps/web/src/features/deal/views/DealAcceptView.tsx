@@ -65,19 +65,14 @@ function Terms({ deal }: { deal: DealShown }) {
         <h2 id="deal-hand-over" className={styles.sectionTitle}>
           {t.handOver}
         </h2>
-        <p className={styles.text}>{deal.where}</p>
-        <p className={styles.text}>{t.handOverWhen}</p>
-        <p className={styles.text}>{t.timesLater}</p>
+        <p className={styles.text}>{deal.handOver}</p>
       </section>
       <section className={styles.section} aria-labelledby="deal-money">
         <h2 id="deal-money" className={styles.sectionTitle}>
           {t.money}
         </h2>
-        {deal.money.map((line) => (
-          <p key={line} className={styles.text}>
-            {line}
-          </p>
-        ))}
+        <p className={styles.text}>{deal.money}</p>
+        <p className={styles.text}>{deal.broken}</p>
       </section>
     </>
   )

@@ -379,17 +379,20 @@ export const texts = {
           : `Llevas tu ${piece} a ${where}, el ${day}. Cobras ${price} en mano.`,
       piece: 'La pieza',
       handOver: 'Entrega y recogida',
-      // What the photo does not word, said as the email of the closed deal
-      // says it.
-      handOverWhen: 'Antes de la prueba de sonido y al acabar.',
-      timesLater: 'Las horas se fijan unos días antes.',
+      // «En La sala, Calle Mayor, 12, Vitoria-Gasteiz. Se entrega antes de la
+      // prueba de sonido y se recoge al acabar. Las horas se fijan unos días
+      // antes.»
+      handOverWhere: (where: string) =>
+        `En ${where}. Se entrega antes de la prueba de sonido y se recoge al acabar. Las horas se fijan unos días antes.`,
       money: 'El dinero',
-      // «Cobras 40 €, en mano al entregar.»
-      charged: (price: string) => `Cobras ${price}, en mano al entregar.`,
-      // «Lo pagan La primera banda y La segunda banda, 20 € cada una.»
+      // «40 €, en mano al entregar.»
+      inHand: (price: string) => `${price}, en mano al entregar.`,
+      // «Lo pagan La primera banda y La segunda banda, que la usan: 20 € cada
+      // una.»
       paidByMany: (bands: string, share: string) =>
-        `Lo pagan ${bands}, ${share} cada una.`,
-      paidByOne: (band: string) => `Lo paga ${band}.`,
+        `Lo pagan ${bands}, que la usan: ${share} cada una.`,
+      // One band that pays is not drawn: said as the photo says many.
+      paidByOne: (band: string) => `Lo paga ${band}, que la usa.`,
       broken: 'Si algo se rompe, lo paga quien lo rompe.',
       forTheDay: 'Para el día',
       name: 'Tu nombre',

@@ -55,9 +55,27 @@ it('shows who pays and how much each band puts in', async () => {
   render(<Page />)
 
   const paid = await screen.findByText(
-    'Lo pagan Band A y Band B, 20 € cada una.',
+    '40 €, en mano al entregar. Lo pagan Band A y Band B, que la usan: 20 € cada una.',
   )
   expect(paid).toBeInTheDocument()
+})
+
+it('shows the piece whoever replied wrote, and how it is', async () => {
+  render(<Page />)
+
+  const piece = await screen.findByText(
+    'Pantalla de bajo 4×10, a 8 Ω. Con ruedas.',
+  )
+  expect(piece).toBeInTheDocument()
+})
+
+it('says where and when the piece is handed over', async () => {
+  render(<Page />)
+
+  const handOver = await screen.findByText(
+    'En Venue A, Street A, 1, City A. Se entrega antes de la prueba de sonido y se recoge al acabar. Las horas se fijan unos días antes.',
+  )
+  expect(handOver).toBeInTheDocument()
 })
 
 it('says only whoever organizes will see whom to call', async () => {

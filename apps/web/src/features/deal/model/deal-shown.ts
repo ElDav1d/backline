@@ -63,25 +63,36 @@ function priceShown(price: string | null): string {
 export interface DealShown {
   // «Llevas tu pantalla de bajo a La sala, en Vitoria-Gasteiz, …»
   deal: string
+  // The piece whoever replied wrote, and how it is.
   piece: string
-  where: string
-  money: string[]
+  handOver: string
+  // The money in a paragraph, and who pays what if something breaks in
+  // another.
+  money: string
+  broken: string
   // Whoever organizes, by name: «Ana».
   organizer: string
   email: string
 }
 
-function moneyOf(terms: DealTerms): string[] {
+function moneyOf(terms: DealTerms): string {
   const t = texts.deal.accept
-  const lines = [t.charged(priceShown(terms.price))]
+  const inHand = t.inHand(priceShown(terms.price))
   if (terms.payers.length > 1 && terms.share !== null) {
-    lines.push(t.paidByMany(bandsShown(terms.payers), priceShown(terms.share)))
+    return `${inHand} ${t.paidByMany(bandsShown(terms.payers), priceShown(terms.share))}`
   }
   if (terms.payers.length === 1) {
-    lines.push(t.paidByOne(terms.payers[0] ?? ''))
+    return `${inHand} ${t.paidByOne(terms.payers[0] ?? '')}`
   }
-  lines.push(t.broken)
-  return lines
+  return inHand
+}
+
+// «Pantalla de bajo 4×10, a 8 Ω. Con ruedas.»: what whoever replied wrote of
+// the piece, and how it is, as its reply says it to whoever organizes.
+function pieceOf(terms: DealTerms): string {
+  const piece = upperFirst(terms.reply_piece ?? terms.piece)
+  if (terms.reply_specs === null || terms.reply_specs === '') return `${piece}.`
+  return `${piece} ${terms.reply_specs}`
 }
 
 function placeOf(terms: DealTerms): string | null {
@@ -100,9 +111,12 @@ export function dealShown(terms: DealTerms): DealShown {
       day,
       priceShown(terms.price),
     ),
-    piece: terms.reply_specs ?? terms.reply_piece ?? terms.piece,
-    where: `${joined([terms.venue, terms.address, terms.city]) ?? ''}.`,
+    piece: pieceOf(terms),
+    handOver: t.handOverWhere(
+      joined([terms.venue, terms.address, terms.city]) ?? '',
+    ),
     money: moneyOf(terms),
+    broken: t.broken,
     organizer: terms.organizer_name ?? '',
     email: terms.supplier_email ?? '',
   }

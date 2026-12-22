@@ -5,13 +5,12 @@ import { DealAcceptView } from './DealAcceptView'
 const deal = {
   deal: 'Llevas tu pantalla de bajo a La sala, en Vitoria-Gasteiz, el sábado 19 de diciembre. Cobras 40 € en mano.',
   piece:
-    '4×10, a 8\u00A0Ω. Con ruedas. Tiene una esquina golpeada, pero suena bien.',
-  where: 'La sala, Calle Mayor, 12, Vitoria-Gasteiz.',
-  money: [
-    'Cobras 40 €, en mano al entregar.',
-    'Lo pagan La primera banda y La segunda banda, 20 € cada una.',
-    'Si algo se rompe, lo paga quien lo rompe.',
-  ],
+    'Pantalla de bajo 4×10, a 8\u00A0Ω. Con ruedas. Tiene una esquina golpeada, pero suena bien.',
+  handOver:
+    'En La sala, Calle Mayor, 12, Vitoria-Gasteiz. Se entrega antes de la prueba de sonido y se recoge al acabar. Las horas se fijan unos días antes.',
+  money:
+    '40 €, en mano al entregar. Lo pagan La primera banda y La segunda banda, que la usan: 20 € cada una.',
+  broken: 'Si algo se rompe, lo paga quien lo rompe.',
   organizer: 'Ana',
   email: 'juan@correo.es',
 }

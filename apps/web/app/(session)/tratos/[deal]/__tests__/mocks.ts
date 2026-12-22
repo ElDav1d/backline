@@ -15,7 +15,7 @@ export const dealMock = {
   actions: ['read_deal', 'accept_deal', 'decline_deal'],
   terms: {
     piece: 'Pantalla de bajo',
-    reply_piece: 'Pantalla de bajo 4×10',
+    reply_piece: 'Pantalla de bajo',
     reply_specs: '4×10, a 8 Ω. Con ruedas.',
     price: '40.00',
     gig_date: '2026-12-19',
