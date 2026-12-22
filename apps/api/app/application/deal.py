@@ -2,6 +2,7 @@
 state the deal is in for them, asks the permissions, and only then does it."""
 
 from collections.abc import Callable
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
@@ -9,6 +10,7 @@ from decimal import Decimal
 from app.application.ports import (
     Clock,
     DealRepository,
+    EmailNotSent,
     GigSheetRepository,
     Mailer,
     SessionRepository,
@@ -119,7 +121,9 @@ def accept_deal(
     """Accepts the deal for each party whoever asks is. Whoever rents the
     piece accepts it with whom to call. It is closed once both have accepted
     it: each party gets what was agreed, whoever replied and was not chosen
-    is told, and then their addresses are forgotten."""
+    is told, and then their addresses are forgotten. The deal is closed
+    first: an email that is not sent does not undo it, and is not sent again
+    (question 240 of the plan)."""
     _lock(deal_id, wanted, deals)
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.ACCEPT_DEAL, asked.state_for)
@@ -164,8 +168,7 @@ def _tell_closed(
         closed_on=now.astimezone(gig_time_zone(asked.gig_sheet)).date(),
         deal_link=f"{web_url}/tratos/{deal.id}",
     )
-    mailer.send(closed_to_supplier(agreed))
-    mailer.send(closed_to_organizer(agreed))
+    emails = [closed_to_supplier(agreed), closed_to_organizer(agreed)]
     declined_replies = set(deals.declined_replies_of(asked.wanted.id))
     told: set[str] = set()
     for each in replies:
@@ -174,7 +177,10 @@ def _tell_closed(
         if each.email in told or each.email == reply.email:
             continue
         told.add(each.email)
-        mailer.send(deal_with_someone_else(each.email, asked.wanted, asked.gig_sheet))
+        emails.append(deal_with_someone_else(each.email, asked.wanted, asked.gig_sheet))
+    for email in emails:
+        with suppress(EmailNotSent):
+            mailer.send(email)
     wanted.forget_addresses(asked.wanted.id, keep=reply.id)
 
 

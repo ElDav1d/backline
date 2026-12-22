@@ -288,20 +288,21 @@ def test_leaves_the_link_of_the_email_signing_nobody_in(
     assert client.get("/session").status_code == 401
 
 
-def test_returns_503_and_leaves_it_open_when_the_email_is_not_sent(
+def test_closes_the_deal_and_tells_the_rest_when_an_email_is_not_sent(
     client: TestClient, outbox: Outbox
 ) -> None:
-    chosen(
-        client,
-        outbox,
-        WantedBuilder()
-        .of(GigSheetBuilder().with_contact("Ana"))
-        .replied_by("replier@example.test"),
-    )
+    saved = chosen(client, outbox, pantalla(lineup()))
     deal_id = deal_of(outbox, "replier@example.test")
-    outbox.stop_answering()
+    # The second email of the closing, the one to whoever organizes.
+    outbox.stop_answering_to("organizer@example.test")
 
     accepted = client.post(f"/deals/{deal_id}/acceptance", json=SUPPLIER)
 
-    assert accepted.status_code == 503
-    assert client.get(f"/deals/{deal_id}").json()["state"] == "chosen"
+    assert accepted.status_code == 200
+    assert client.get(f"/deals/{deal_id}").json()["state"] == "closed"
+    assert outbox.last_to("other@example.test").subject.startswith(
+        "bookliner - Ana: Trato con otra persona"
+    )
+    assert client.get(f"/wanted/{saved.wanted.id}").json() == {
+        "code": "wanted_closed_by_deal"
+    }
