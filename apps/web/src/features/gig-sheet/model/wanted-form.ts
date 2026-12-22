@@ -149,3 +149,20 @@ export function deadlineOf(day: string): string {
   const instant = wanted - (shown - wanted)
   return new Date(instant).toISOString()
 }
+
+// What the form of a wanted holds while the wanted is not read yet.
+export function editedDeadline(form: WantedForm | null): string {
+  return form?.deadline ?? ''
+}
+
+export function editedPlanB(form: WantedForm | null): PlanBKind | null {
+  return form?.planB ?? null
+}
+
+export function editedWho(form: WantedForm | null): string {
+  return form?.who ?? ''
+}
+
+export function editedPlayedWith(form: WantedForm | null): string {
+  return form?.playedWith ?? ''
+}

@@ -5,7 +5,7 @@ import { useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { texts } from '@/shared/texts/es'
 import { useGigSheet, useReplies, useWithdrawChoice } from '../data/gig-sheet'
-import { replyShown } from '../model/wanted-shown'
+import { replyPieceOf, replyShown } from '../model/wanted-shown'
 import { ReplyWithdrawView } from './ReplyWithdrawView'
 
 // Confirms that whoever organizes withdraws the choice of a reply. Once it is
@@ -55,7 +55,7 @@ export function ReplyWithdrawScreen() {
           router.push(ofReply)
         },
       }}
-      piece={shown?.piece ?? ''}
+      piece={replyPieceOf(shown)}
       waiting={withdraw.isPending}
       failed={failed}
       onWithdraw={() => void withdrawIt()}

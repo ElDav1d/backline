@@ -8,6 +8,10 @@ import { useEditWanted, useGigSheet, useReplies } from '../data/gig-sheet'
 import { VENUE, whoOf, whoOfBand } from '../model/piece-form'
 import {
   deadlineOf,
+  editedDeadline,
+  editedPlanB,
+  editedPlayedWith,
+  editedWho,
   hasWantedProblems,
   todayOf,
   wantedChangesOf,
@@ -126,9 +130,9 @@ export function EditWantedScreen() {
         },
       }}
       unavailable={unavailable()}
-      deadline={form?.deadline ?? ''}
-      planB={form?.planB ?? null}
-      who={form?.who ?? ''}
+      deadline={editedDeadline(form)}
+      planB={editedPlanB(form)}
+      who={editedWho(form)}
       whoOptions={[
         ...(sheet?.bands ?? []).map((band) => ({
           value: whoOfBand(band.id),
@@ -136,7 +140,7 @@ export function EditWantedScreen() {
         })),
         { value: VENUE, label: texts.gigSheet.piece.venue },
       ]}
-      playedWith={form?.playedWith ?? ''}
+      playedWith={editedPlayedWith(form)}
       problems={problems}
       waiting={edit.isPending}
       failed={failed}

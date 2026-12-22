@@ -41,6 +41,8 @@ Los papeles de un recorrido:
 | `ui/` | Los componentes de vista extraídos de una vista, en `features/<recorrido>/ui/`. Lo reciben todo por propiedades. Importan solo componentes de `packages/ui` y otros de su `ui/` | Importar modelo, datos, pantalla o vistas |
 | Pantalla | Junta los otros tres. Es el único sitio con hooks de datos. Es lo que se llama `*Screen.tsx` o `use*.ts` dentro de la carpeta de una pantalla | Tener lógica propia |
 
+- **Tener lógica propia incluye decidir dentro de una propiedad.** Una comparación, una negación, un `&&`, un `||` o un `??` como valor de una propiedad de una pantalla no se escribe: la decide una función pura del modelo, con nombre, y la pantalla la llama. Lo comprueba `backline/screen-property-does-not-decide`.
+
 La regla de importación, que comprueba la CI:
 
 - La ruta importa a la pantalla y, en una página pública, la función que pide su dato en el servidor.
@@ -103,7 +105,7 @@ Dentro de la carpeta de una pantalla, el papel lo dice el nombre del fichero: `*
 - **No hay más índice que el del recorrido,** con `public.ts` para las páginas públicas. Ni `export *`, ni un índice por carpeta, ni índices en `shared/`.
 - **Los exports llevan nombre:** no hay `export default` fuera de lo que Next exige en `app/`.
 
-Lo comprueba ESLint, con `backline/journey-root-only-folders` (la raíz de un recorrido), `backline/screen-declares-only-its-component` (la pantalla) y `backline/no-jsx-function-in-component` (la función que devuelve JSX, también en el paquete de componentes UI). Los índices se cumplen ya y no tienen lint. Cada mensaje dice dónde está la regla.
+Lo comprueba ESLint, con `backline/journey-root-only-folders` (la raíz de un recorrido), `backline/screen-declares-only-its-component` (la pantalla), `backline/screen-property-does-not-decide` (la decisión en una propiedad) y `backline/no-jsx-function-in-component` (la función que devuelve JSX, también en el paquete de componentes UI). Los índices se cumplen ya y no tienen lint. Cada mensaje dice dónde está la regla.
 
 ## Dónde va cada cosa
 

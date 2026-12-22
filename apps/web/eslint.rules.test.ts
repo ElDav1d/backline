@@ -505,6 +505,7 @@ const OF_THE_SCREENS = new Set([
   'backline/layers',
   'backline/journey-root-only-folders',
   'backline/screen-declares-only-its-component',
+  'backline/screen-property-does-not-decide',
   'backline/no-jsx-function-in-component',
 ])
 
@@ -656,6 +657,55 @@ it('rejects a function that returns JSX declared inside a component, and lets a 
 
     expect(broken, inside).toEqual([])
   }
+})
+
+it('rejects a decision written in a property of a screen, and lets a name, a member, a call, a literal and an arrow function through', async () => {
+  const code = (property: string) =>
+    `export function DayScreen({ read, id, go }: { read: { data: number | undefined; isPending: boolean }; id: string | null; go: (href: string) => void }) {\n  return <Day ${property} />\n}\n`
+  const wrong = [
+    'failed={read.data === undefined}',
+    'failed={read.data !== undefined}',
+    'failed={read.data > 1}',
+    'loading={!read.isPending}',
+    'loading={read.isPending && id !== null}',
+    'loading={read.isPending || id === null}',
+    "name={id ?? 'none'}",
+  ]
+  for (const property of wrong) {
+    const broken = await screenRulesBroken(
+      'src/features/gig-sheet/day/DayScreen.tsx',
+      code(property),
+    )
+
+    expect(broken, property).toEqual([
+      'backline/screen-property-does-not-decide',
+    ])
+  }
+  const allowed = [
+    'loading={read.isPending}',
+    'loading={id}',
+    'loading={isLoading(read, id)}',
+    'name="day"',
+    'count={3}',
+    'onGo={(href) => {\n go(href)\n }}',
+  ]
+  for (const property of allowed) {
+    const broken = await screenRulesBroken(
+      'src/features/gig-sheet/day/DayScreen.tsx',
+      code(property),
+    )
+
+    expect(broken, property).toEqual([])
+  }
+})
+
+it('lets a view write a decision in a property', async () => {
+  const broken = await screenRulesBroken(
+    'src/features/gig-sheet/day/DayView.tsx',
+    'export function DayView({ a }: { a: number }) {\n  return <Day failed={a === 1} />\n}\n',
+  )
+
+  expect(broken).toEqual([])
 })
 
 const VIEW = 'src/features/gig-sheet/views/GigSheetView.tsx'

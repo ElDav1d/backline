@@ -253,3 +253,32 @@ export function replyShown(
     },
   }
 }
+
+// The title of the screen of a reply while it is not read: the sheet's.
+export function replyTitleOf(shown: ReplyShown | null): string {
+  return shown?.title ?? texts.gigSheet.open.title
+}
+
+// Where the screen of a reply goes back to, while it is not read: the wanted.
+export function replyBackOf(
+  shown: ReplyShown | null,
+  where: { link: string; wanted: string },
+): { href: string; name: string } {
+  return (
+    shown?.back ?? {
+      href: `/hojas/${where.link}/se-busca/${where.wanted}`,
+      name: texts.gigSheet.open.title,
+    }
+  )
+}
+
+// The piece a reply is for, as it is written after «su», empty while it is not
+// read.
+export function replyPieceOf(shown: ReplyShown | null): string {
+  return shown?.piece ?? ''
+}
+
+// The title of the screen of a wanted while it is not read: the sheet's.
+export function wantedTitleOf(piece: { name: string } | undefined): string {
+  return piece?.name ?? texts.gigSheet.open.title
+}

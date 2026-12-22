@@ -9,7 +9,12 @@ import {
   useSaveNewPiece,
   useSaveChangedPiece,
 } from '../data/gig-sheet'
-import { admitsReplies, hasAWantedToRead } from '../model/pieces'
+import {
+  admitsReplies,
+  hasAWantedToRead,
+  pieceTitleOf,
+  whoProvidesIsFixed,
+} from '../model/pieces'
 import {
   NOBODY,
   VENUE,
@@ -155,7 +160,7 @@ export function PieceScreen() {
 
   return (
     <PieceView
-      title={existing?.name ?? t.newTitle}
+      title={pieceTitleOf(existing?.name, t.newTitle)}
       name={form.name}
       specs={form.specs}
       who={who}
@@ -164,9 +169,7 @@ export function PieceScreen() {
         ...bands,
         { value: VENUE, label: t.venue },
       ]}
-      whoDisabled={
-        existing !== undefined && !existing.actions.includes('set_who_provides')
-      }
+      whoDisabled={whoProvidesIsFixed(existing)}
       search={search()}
       wanted={{
         visible: seesWanted,

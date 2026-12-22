@@ -4,7 +4,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
 import { DealNotAllowed, useDeal } from '../data/deal'
-import { dealPageOf } from '../model/deal-page'
+import { dealPageOf, dealReadFailed } from '../model/deal-page'
 import { DealView } from './DealView'
 
 // The page of the deal, where each of its two parties sees in what point it is.
@@ -33,7 +33,11 @@ export function DealScreen() {
   return (
     <DealView
       deal={shown()}
-      failed={read.data === undefined && read.isError && !mustIdentify}
+      failed={dealReadFailed({
+        data: read.data,
+        isError: read.isError,
+        mustIdentify,
+      })}
       onTryAgain={() => void read.refetch()}
       onGo={(href) => {
         router.push(href)

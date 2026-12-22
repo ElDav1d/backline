@@ -52,3 +52,8 @@ export function formOf(identity: Identity | null): IdentityForm {
     role: identity.role,
   }
 }
+
+// The address of whoever is signed in, empty while the session is not read.
+export function sessionEmailOf(email: string | undefined): string {
+  return email ?? ''
+}

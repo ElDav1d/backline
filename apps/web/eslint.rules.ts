@@ -17,6 +17,7 @@ const STYLES = 'docs/agents/web.md, «Los estilos»'
 const TERNARIES = 'docs/agents/web.md, «Los ternarios»'
 const FOLDERS = 'docs/agents/web.md, «Una carpeta por pantalla»'
 const SCREENS = 'docs/agents/web.md, «La pantalla no declara funciones»'
+const NO_LOGIC = 'docs/agents/web.md, «Los cuatro papeles de un recorrido»'
 
 // A path relative to the web's root, with `/` on every system.
 function fromRoot(file: string): string {
@@ -1298,6 +1299,36 @@ const screenDeclaresOnlyItsComponent: Rule.RuleModule = {
   },
 }
 
+const COMPARISONS = new Set(['==', '===', '!=', '!==', '<', '<=', '>', '>='])
+
+// A screen has no logic of its own: a decision written in a property is a
+// function of the model, with a name. A name, a member access, a call, a
+// literal and an arrow function pass.
+const screenPropertyDoesNotDecide: Rule.RuleModule = {
+  meta: { type: 'problem', schema: [] },
+  create(context) {
+    const path = fromRoot(context.filename)
+    if (!/^src\/features\/.+\/[^/]*Screen\.tsx$/.test(path)) return {}
+    return {
+      JSXAttribute(attribute: Rule.Node) {
+        const value = (attribute as unknown as Tree).value as Tree | null
+        if (value?.type !== 'JSXExpressionContainer') return
+        const expression = value.expression as Tree
+        const decides =
+          expression.type === 'LogicalExpression' ||
+          (expression.type === 'BinaryExpression' &&
+            COMPARISONS.has(expression.operator as string)) ||
+          (expression.type === 'UnaryExpression' && expression.operator === '!')
+        if (decides)
+          context.report({
+            node: attribute,
+            message: `Una pantalla no tiene lógica propia: una comparación, una negación, un \`&&\`, un \`||\` o un \`??\` en una propiedad es una decisión, y la toma una función pura del modelo, con nombre, que la pantalla solo llama. ${NO_LOGIC}, «Tener lógica propia».`,
+          })
+      },
+    }
+  },
+}
+
 export const backline = {
   rules: {
     layers,
@@ -1325,5 +1356,6 @@ export const backline = {
     'no-jsx-function-in-component': noJsxFunctionInComponent,
     'journey-root-only-folders': journeyRootOnlyFolders,
     'screen-declares-only-its-component': screenDeclaresOnlyItsComponent,
+    'screen-property-does-not-decide': screenPropertyDoesNotDecide,
   },
 }

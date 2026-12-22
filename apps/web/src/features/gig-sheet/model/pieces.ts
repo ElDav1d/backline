@@ -49,3 +49,38 @@ export function admitsReplies(state: string | undefined): boolean {
 export function hasAWantedToRead(state: string | undefined): boolean {
   return admitsReplies(state) || state === 'expired'
 }
+
+// The piece that is being worked on is waiting for something to be saved or
+// read.
+export function pieceIsWaiting(pending: {
+  savingNew: boolean
+  savingChanged: boolean
+  reading: boolean
+}): boolean {
+  return pending.savingNew || pending.savingChanged || pending.reading
+}
+
+// What the screen of a piece is called: the name of the piece, or the title of
+// a new one.
+export function pieceTitleOf(
+  name: string | undefined,
+  newTitle: string,
+): string {
+  return name ?? newTitle
+}
+
+// Who provides the piece cannot be chosen: the piece exists and the sheet does
+// not let it.
+export function whoProvidesIsFixed(
+  piece: { actions: string[] } | undefined,
+): boolean {
+  return piece !== undefined && !piece.actions.includes('set_who_provides')
+}
+
+// Covering a piece waits for its confirmation and for the close of its wanted.
+export function coverIsWaiting(pending: {
+  covering: boolean
+  closing: boolean
+}): boolean {
+  return pending.covering || pending.closing
+}

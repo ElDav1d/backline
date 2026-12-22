@@ -45,3 +45,8 @@ export function wrongCodeMessage(attemptsLeft: number) {
   if (attemptsLeft === 0) return texts.signIn.code.expired
   return texts.signIn.code.wrong(attemptsLeft)
 }
+
+// The code step is locked once the code was refused too many times.
+export function codeStepIsLocked(lockedTurns: number): boolean {
+  return lockedTurns > 0
+}

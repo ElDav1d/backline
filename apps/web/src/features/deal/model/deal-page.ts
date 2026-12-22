@@ -285,3 +285,21 @@ export function dealPageOf(deal: DealFacts): DealPageShown {
     action: actionOf(deal, stage),
   }
 }
+
+// Who organizes, as the screens of the deal say it, empty while the deal is
+// not read.
+export function organizerNameOf(
+  terms: { organizer_name?: string | null } | null | undefined,
+): string {
+  return terms?.organizer_name ?? ''
+}
+
+// The deal could not be read: nothing was read before, the read failed, and
+// the person is not on their way to identify themselves.
+export function dealReadFailed(read: {
+  data: unknown
+  isError: boolean
+  mustIdentify: boolean
+}): boolean {
+  return read.data === undefined && read.isError && !read.mustIdentify
+}

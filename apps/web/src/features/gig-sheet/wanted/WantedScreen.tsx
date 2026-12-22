@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { texts } from '@/shared/texts/es'
 import { useGigSheet, useReplies } from '../data/gig-sheet'
-import { wantedShown } from '../model/wanted-shown'
+import { wantedShown, wantedTitleOf } from '../model/wanted-shown'
 import { WantedView } from './WantedView'
 
 // The wanted of a piece, read by whoever organizes: until when it admits
@@ -68,7 +68,7 @@ export function WantedScreen() {
 
   return (
     <WantedView
-      title={piece?.name ?? texts.gigSheet.open.title}
+      title={wantedTitleOf(piece)}
       back={{
         href: `/hojas/${link}`,
         name: sheet?.venue ?? texts.gigSheet.open.title,

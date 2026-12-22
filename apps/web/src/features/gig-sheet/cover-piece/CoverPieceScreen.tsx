@@ -11,6 +11,7 @@ import {
   useReplies,
 } from '../data/gig-sheet'
 import { whoOf } from '../model/piece-form'
+import { coverIsWaiting } from '../model/pieces'
 import { CoverPieceView } from './CoverPieceView'
 
 // Confirms that a piece that is asked for is covered, which closes its wanted:
@@ -105,7 +106,10 @@ export function CoverPieceScreen() {
         },
       }}
       unavailable={unavailable()}
-      waiting={cover.isPending || closeWanted.isPending}
+      waiting={coverIsWaiting({
+        covering: cover.isPending,
+        closing: closeWanted.isPending,
+      })}
       failed={failed}
       onClose={() => void close()}
       titleRef={titleRef}

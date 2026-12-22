@@ -98,6 +98,7 @@ export default defineConfig(
     rules: {
       'backline/journey-root-only-folders': 'error',
       'backline/screen-declares-only-its-component': 'error',
+      'backline/screen-property-does-not-decide': 'error',
     },
   },
   {
