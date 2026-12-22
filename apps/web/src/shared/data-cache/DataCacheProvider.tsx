@@ -10,7 +10,7 @@ import {
 import type { Persister } from '@tanstack/react-query-persist-client'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { useState, type ReactNode } from 'react'
-import { DATA_CACHE_KEY } from './data-cache-key'
+import { DATA_CACHE_KEY, DATA_VERSION } from './data-cache-key'
 import { SAVED_FOR_SECONDS } from './saved-for'
 
 // How long what a screen read stays saved on the device.
@@ -45,6 +45,7 @@ export function DataCacheProvider({
       persistOptions={{
         persister,
         maxAge: SAVED_FOR,
+        buster: DATA_VERSION,
         dehydrateOptions: { shouldDehydrateQuery: isStillSaved },
       }}
     >
@@ -59,7 +60,12 @@ export function SessionDataCache({ children }: { children: ReactNode }) {
     () =>
       // A query stays in memory as long as the page is open, or it would be
       // dropped before it is saved: SAVED_FOR is longer than a timer can wait.
-      new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } }),
+      new QueryClient({
+        defaultOptions: {
+          queries: { ...READ_EVEN_WITHOUT_SIGNAL, gcTime: Infinity },
+          mutations: READ_EVEN_WITHOUT_SIGNAL,
+        },
+      }),
   )
   // On the server there is no device: the persister then does nothing.
   const [persister] = useState(() =>
@@ -75,10 +81,14 @@ export function SessionDataCache({ children }: { children: ReactNode }) {
   )
 }
 
+// The first attempt is always made, and only a failed one waits for the
+// signal: a browser may say there is no signal when there is.
+export const READ_EVEN_WITHOUT_SIGNAL = { networkMode: 'offlineFirst' } as const
+
 // The data cache takes the signal for granted until the browser says it went.
 // A page opened without signal never hears it go, and would try to read, and
 // fail, for seconds before saying there is no signal. So it starts with what
-// the browser sees.
+// the browser sees: if the browser is wrong, the first attempt still reads.
 function startWithTheSignalTheBrowserSees() {
   if (typeof window === 'undefined') return
   onlineManager.setOnline(window.navigator.onLine)
