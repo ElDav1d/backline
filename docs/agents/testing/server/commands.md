@@ -2,7 +2,7 @@
 
 ## Los comandos
 
-Las pruebas necesitan el PostgreSQL de Docker. `pnpm check:api` lo levanta solo; para lanzarlas sueltas, levántalo antes con `docker compose up -d --wait` dentro de `apps/api/`. Es una sola instancia para todas las copias de trabajo, y si ya está levantada no hace nada.
+Las pruebas necesitan el PostgreSQL de Docker. Su imagen se baja del espejo `mirror.gcr.io`, no de Docker Hub, que desde la nube responde 429 (pregunta 242 del plan). `pnpm check:api` lo levanta solo; para lanzarlas sueltas, levántalo antes con `docker compose up -d --wait` dentro de `apps/api/`. Es una sola instancia para todas las copias de trabajo, y si ya está levantada no hace nada.
 
 | Qué | Comando | Desde |
 |---|---|---|
