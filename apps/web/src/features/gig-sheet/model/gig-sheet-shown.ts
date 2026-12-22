@@ -1,6 +1,7 @@
 import { texts } from '@/shared/texts/es'
 import { defaultLocale } from '@/shared/texts/locale'
 import { formatDayAndMonth, formatDayOfWeek } from '@/shared/texts/format'
+import { bandNameOf } from './bands'
 import { dayOf } from './gig-sheet-form'
 import {
   admitsReplies,
@@ -26,7 +27,8 @@ export interface PieceShown {
 export interface GigSheetShown {
   venue: string
   day: string
-  // What is missing, counted; empty when the sheet has no pieces.
+  // What is missing, counted. A sheet without pieces says its own sentence
+  // instead, and does not show this one.
   sentence: string
   uncovered: PieceShown[]
   solved: PieceShown[]
@@ -63,20 +65,24 @@ interface SheetOfTheGig {
   }[]
 }
 
+// Whether what is asked of a piece is still missing.
+function isUncovered({ status }: PieceShown): boolean {
+  return countUncovered([status]) === 1
+}
+
 // What the sheet shows of itself: its pieces, what is missing and where each
 // thing leads.
 export function gigSheetShownOf(sheet: SheetOfTheGig): GigSheetShown {
   const t = texts.gigSheet.pieces
-  const bandName = (id: number | null) =>
-    sheet.bands.find((band) => band.id === id)?.name ?? ''
+  const bandName = (id: number | null) => bandNameOf(sheet.bands, id)
   const pieces = sheet.pieces.map((piece): PieceShown => {
     const bringsOwn = piece.decisions.find(
       ({ decision }) => decision === 'brings_own',
     )
     const asked = admitsReplies(piece.wanted?.state)
-    // Once the deadline passed with no deal, the plan B enters.
-    const planBEnters =
-      piece.provided_by === null && piece.wanted?.state === 'expired'
+    // Once the deadline passed with no deal, the plan B enters. A piece that
+    // somebody provides is covered before it matters.
+    const planBEnters = piece.wanted?.state === 'expired'
     const status = statusOf({
       provided: piece.provided_by !== null,
       someoneBringsOwn: bringsOwn !== undefined,
@@ -102,13 +108,12 @@ export function gigSheetShownOf(sheet: SheetOfTheGig): GigSheetShown {
       name: piece.name,
       datum: datum(),
       status,
-      tense: piece.wanted?.tense ?? false,
+      tense: piece.wanted !== null && piece.wanted.tense,
       href: `/hojas/${sheet.link}/piezas/${String(piece.id)}`,
     }
   })
   const missing = countUncovered(pieces.map(({ status }) => status))
   const sentence = () => {
-    if (pieces.length === 0) return ''
     if (missing === 0) return t.allSolved
     return t.missing(missing, pieces.length)
   }
@@ -120,18 +125,8 @@ export function gigSheetShownOf(sheet: SheetOfTheGig): GigSheetShown {
     venue: sheet.venue ?? texts.gigSheet.open.title,
     day: formatDayOfWeek(dayOf(sheet.gig_date), defaultLocale),
     sentence: sentence(),
-    uncovered: pieces.filter(
-      ({ status }) =>
-        status === 'uncovered' ||
-        status === 'wanted' ||
-        status === 'unanswered',
-    ),
-    solved: pieces.filter(
-      ({ status }) =>
-        status !== 'uncovered' &&
-        status !== 'wanted' &&
-        status !== 'unanswered',
-    ),
+    uncovered: pieces.filter(isUncovered),
+    solved: pieces.filter((piece) => !isUncovered(piece)),
     dayHref: `/hojas/${sheet.link}/dia`,
     loadListHref: `/hojas/${sheet.link}/lista-de-carga`,
     chooseHref: `/hojas/${sheet.link}/nos-vale`,

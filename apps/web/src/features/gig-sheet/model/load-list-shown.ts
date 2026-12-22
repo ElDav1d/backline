@@ -1,4 +1,5 @@
 import { texts } from '@/shared/texts/es'
+import { bandNameOf } from './bands'
 import {
   loadListOf,
   type LoadedPiece,
@@ -20,8 +21,8 @@ export interface LoadListShown {
   bands: { value: string; label: string }[]
   carry: LoadedRowShown[]
   dontCarry: LoadedRowShown[]
-  // The sentence that says nothing falls to the band; `null` when something
-  // is left unsolved and it would not be true.
+  // The sentence that says nothing falls to the band, for when it has no row
+  // to load; `null` when something is left unsolved and it would not be true.
   nothing: string | null
   // The sheet has no pieces at all.
   noPieces: boolean
@@ -44,18 +45,15 @@ function datumOf(way: Way, sheet: SheetOfTheList): string {
     case 'venue':
       return t.providedByVenue
     case 'other-band':
-      return t.providedBy(
-        sheet.bands.find((band) => band.id === way.band)?.name ?? '',
-      )
+      return t.providedBy(bandNameOf(sheet.bands, way.band))
   }
 }
 
-// Said only when it is true: with pieces still uncovered, nothing is said.
+// What is said when the band has nothing to load. Said only when it is true:
+// with pieces still uncovered, nothing is said.
 function nothingOf(list: ReturnType<typeof loadListOf>): string | null {
-  if (list.carry.length === 0 && list.uncovered === 0) {
-    return texts.gigSheet.loadList.nothing
-  }
-  return null
+  if (list.uncovered > 0) return null
+  return texts.gigSheet.loadList.nothing
 }
 
 // What `band` loads and what it does not, written for the screen.

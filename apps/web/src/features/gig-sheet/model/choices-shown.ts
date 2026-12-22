@@ -1,6 +1,7 @@
 import { texts } from '@/shared/texts/es'
 import { defaultLocale } from '@/shared/texts/locale'
 import { formatDayAndMonth } from '@/shared/texts/format'
+import { bandNameOf } from './bands'
 import {
   declaredAs,
   isSameDay,
@@ -38,8 +39,7 @@ function providerOf(
   const t = texts.gigSheet.choices
   if (piece.provided_by === 'venue') return t.providedByVenue
   if (piece.provided_by === 'band') {
-    const name = sheet.bands.find((band) => band.id === piece.band)?.name
-    return t.providedBy(name ?? '')
+    return t.providedBy(bandNameOf(sheet.bands, piece.band))
   }
   return t.nobodyYet
 }

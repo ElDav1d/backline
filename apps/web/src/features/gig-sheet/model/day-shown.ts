@@ -10,7 +10,8 @@ import { loadListOf, type PieceOfTheList } from './load-list'
 export interface DayShown {
   // What was carried: one piece per line, or the sentence that says nothing is.
   carry: string[]
-  // `null` when something is left unsolved and it would not be true.
+  // For when there is no piece to carry; `null` when something is left
+  // unsolved and it would not be true.
   nothingToCarry: string | null
   loadListHref: string
   // `null` while the sheet has no time written.
@@ -43,11 +44,11 @@ function whenOf(updated: Date, now: Date): string {
   return t.on(formatDayAndMonth(updated, defaultLocale))
 }
 
+// What is said when there is nothing to carry. Said only when it is true: with
+// pieces still uncovered, nothing is said.
 function nothingToCarryOf(list: ReturnType<typeof loadListOf>): string | null {
-  if (list.carry.length === 0 && list.uncovered === 0) {
-    return texts.gigSheet.loadList.nothing
-  }
-  return null
+  if (list.uncovered > 0) return null
+  return texts.gigSheet.loadList.nothing
 }
 
 function soundcheckOf(sheet: SheetOfTheDay): string | null {
