@@ -65,7 +65,7 @@ it('gives no card when there is no such wanted', async () => {
   expect(response.status).toBe(404)
 })
 
-it.each(['0', '-1', '07', '7a', 'siete', '1.5'])(
+it.each(['0', '-1', '07', '7a', 'siete', '1.5', '1000000000000000000000'])(
   'gives no card for the address %s, which is no wanted',
   async (wanted) => {
     const response = await askForTheCard(wanted, today)
