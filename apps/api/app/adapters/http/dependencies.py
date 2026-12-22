@@ -92,6 +92,12 @@ def get_web_proxy_secret() -> str | None:
     return os.environ.get("WEB_PROXY_SECRET") or None
 
 
+def get_deadline_notice_secret() -> str | None:
+    """The secret the daily workflow shows when it asks for the deadline
+    notices. Without it, nobody can ask."""
+    return os.environ.get("DEADLINE_NOTICE_SECRET") or None
+
+
 def get_secure_cookies() -> bool:
     """Whether the session cookie only travels over https. The deployment's
     image turns it on, and so does a test that asks for `secure_cookies`;

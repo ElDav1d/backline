@@ -576,6 +576,19 @@
         "title": "LinkConfirmation",
         "type": "object"
       },
+      "NoticesResponse": {
+        "properties": {
+          "noticed": {
+            "title": "Noticed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "noticed"
+        ],
+        "title": "NoticesResponse",
+        "type": "object"
+      },
       "Outcome": {
         "enum": [
           "fulfilled",
@@ -1299,6 +1312,60 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/deadline-notices": {
+      "post": {
+        "description": "For the daily workflow, not for a person: tells whoever organizes each\nwanted whose deadline passed with no deal.",
+        "operationId": "notify_expired_wanted",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Deadline-Notice-Secret",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "X-Deadline-Notice-Secret",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Notify Expired Wanted",
+        "tags": [
+          "wanted"
+        ]
+      }
+    },
     "/deals/{deal_id}": {
       "get": {
         "operationId": "read_deal",

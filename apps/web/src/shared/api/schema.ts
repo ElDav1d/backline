@@ -4,6 +4,27 @@
  */
 
 export interface paths {
+    "/deadline-notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Notify Expired Wanted
+         * @description For the daily workflow, not for a person: tells whoever organizes each
+         *     wanted whose deadline passed with no deal.
+         */
+        post: operations["notify_expired_wanted"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/deals/{deal_id}": {
         parameters: {
             query?: never;
@@ -632,6 +653,11 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** NoticesResponse */
+        NoticesResponse: {
+            /** Noticed */
+            noticed: number;
+        };
         /**
          * Outcome
          * @enum {string}
@@ -875,6 +901,46 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    notify_expired_wanted: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Deadline-Notice-Secret"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticesResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_deal: {
         parameters: {
             query?: never;

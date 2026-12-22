@@ -1,12 +1,13 @@
+import hmac
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Self
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from app.adapters.http.asker import Email
-from app.adapters.http.dependencies import get_web_url
+from app.adapters.http.dependencies import get_deadline_notice_secret, get_web_url
 from app.adapters.http.errors import errors
 from app.adapters.http.gig_sheet import (
     Deals,
@@ -421,6 +422,45 @@ def reply(
                 price=body.price,
                 vouched=body.vouched,
             ),
+            gig_sheets=gig_sheets,
+            wanted=wanted_store,
+            deals=deals,
+            mailer=mailer,
+            clock=clock,
+            web_url=web_url,
+        )
+    )
+
+
+class NoticesResponse(BaseModel):
+    noticed: int
+
+
+def check_deadline_notice_secret(
+    secret: Annotated[str | None, Depends(get_deadline_notice_secret)],
+    shown: Annotated[str, Header(alias="X-Deadline-Notice-Secret")] = "",
+) -> None:
+    if secret is None or not hmac.compare_digest(shown.encode(), secret.encode()):
+        raise HTTPException(status_code=401)
+
+
+@router.post(
+    "/deadline-notices",
+    responses=errors(401),
+    dependencies=[Depends(check_deadline_notice_secret)],
+)
+def notify_expired_wanted(
+    gig_sheets: GigSheets,
+    wanted_store: WantedStore,
+    deals: Deals,
+    mailer: TheMailer,
+    clock: TheClock,
+    web_url: Annotated[str, Depends(get_web_url)],
+) -> NoticesResponse:
+    """For the daily workflow, not for a person: tells whoever organizes each
+    wanted whose deadline passed with no deal."""
+    return NoticesResponse(
+        noticed=wanted.notify_expired_wanted(
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,
