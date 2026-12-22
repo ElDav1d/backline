@@ -440,3 +440,39 @@ it('shows what the contact wrote without the blanks around it when it has no dig
 
   expect(written.textContent).toBe('sin móvil')
 })
+
+it('leaves out of what to load a piece whose deal is closed, though the band said it brings its own', async () => {
+  asAnaOfBandA()
+  withTheSheet({
+    ...gigSheetMock,
+    pieces: [
+      {
+        ...bassCabinetMock,
+        decisions: [
+          {
+            band: 1,
+            decision: 'brings_own',
+            declared_by: 'Ana',
+            declared_role: 'batería',
+            declared_at: '2026-12-12T10:00:00Z',
+          },
+        ],
+        wanted: {
+          id: 7,
+          state: 'closed',
+          deadline: '2026-12-12T12:00:00Z',
+          replied: true,
+          tense: false,
+          deal_closed: true,
+          plan_b: null,
+        },
+      },
+    ],
+  })
+  render(<Page />)
+
+  await screen.findByRole('link', { name: 'Llamar' })
+
+  const bassCabinet = screen.queryByText('Bass cabinet')
+  expect(bassCabinet).not.toBeInTheDocument()
+})

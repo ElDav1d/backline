@@ -331,15 +331,13 @@ def latest_wanted_of_each_piece(
     never has two that admit replies at once, so the latest is the one that
     counts."""
     latest = {found.piece_id: found for found in wanted.of_gig_sheet(gig_sheet_id)}
-    return {
-        piece_id: (
-            found,
-            state_of(found, wanted=wanted, deals=deals, clock=clock),
-            bool(wanted.replies_of(found.id)),
-            _deal_closed(deals.chosen_of(found.id)),
-        )
-        for piece_id, found in latest.items()
-    }
+    asked: dict[int, tuple[Wanted, State, bool, bool]] = {}
+    for piece_id, found in latest.items():
+        deal = deals.chosen_of(found.id)
+        replied = bool(wanted.replies_of(found.id))
+        state = wanted_state(found, replied=replied, deal=deal, now=clock.now())
+        asked[piece_id] = (found, state, replied, _deal_closed(deal))
+    return asked
 
 
 def _deal_closed(deal: Deal | None) -> bool:

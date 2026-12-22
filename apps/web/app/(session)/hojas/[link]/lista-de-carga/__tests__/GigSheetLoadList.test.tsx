@@ -346,3 +346,15 @@ it('does not count a piece whose deal is closed as left to solve', async () => {
   const nothing = await screen.findByText(/^Nada\. Todo lo que usáis/)
   expect(nothing).toBeVisible()
 })
+
+it('keeps loading a piece the band provides, though its deal is closed', async () => {
+  asAnaOfBandA()
+  withTheSheet({
+    ...gigSheetMock,
+    pieces: [{ ...drumKitMock, wanted: closedDealWanted }],
+  })
+  render(<Page />)
+
+  const carry = await screen.findByRole('list', { name: 'Cargáis' })
+  expect(names(carry)).toEqual(['Drum kitLo ponéis para todo el cartelViaja'])
+})

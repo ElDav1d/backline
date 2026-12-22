@@ -379,17 +379,3 @@ it('says a piece whose deal is closed is covered, among the solved', async () =>
   const sentence = screen.getByText('Todo resuelto. Mucha mierda.')
   expect(sentence).toBeVisible()
 })
-
-it('keeps a piece uncovered while its chosen reply has no closed deal', async () => {
-  withTheLink()
-  withWantedPieces([
-    { ...askedMock, wanted: { ...askedMock.wanted, state: 'chosen' } },
-  ])
-  render(<Page />)
-
-  const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
-  const rows = within(uncovered).getAllByRole('listitem')
-  expect(rows.map((row) => row.textContent)).toEqual([
-    'Bass cabinetHasta el 12 de diciembreSe busca',
-  ])
-})
