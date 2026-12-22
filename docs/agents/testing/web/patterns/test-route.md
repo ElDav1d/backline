@@ -2,6 +2,15 @@
 
 Una ruta, el `route.ts` o `route.tsx` de una carpeta de `app/`, no pinta nada: devuelve una imagen o hace algo. Se prueba de fuera adentro, como una página: a la página se la pinta y se mira lo que sale, y a la ruta se le hace la petición y se mira lo que devuelve. Lo decidió David el 22 de diciembre (pregunta 234 del plan).
 
+## Cuándo, y cuándo no
+
+La prueba de la web es la de la página: se pone en el sitio de quien la usa. La prueba de una ruta es la excepción, y solo vale para lo que ninguna página enseña. Lo decidió David el 22 de diciembre.
+
+- **Si una persona lo ve o lo hace en una pantalla, se prueba desde la página,** aunque por debajo pase por una ruta. Lo que una ruta hace por una pantalla (guardar algo, regenerar algo) se prueba, siempre que se pueda, por lo que la pantalla enseña después.
+- **La ruta se prueba cuando quien la usa no es una persona en una pantalla:** otra web que pide una imagen para enseñar un enlace, o el servidor que la llama. Ahí «el sitio de quien la usa» es la petición.
+- **No se escribe una ruta para poder probar algo.** Una prueba de ruta solo existe junto a una ruta que el producto ya necesitaba.
+- **Una regla que ya comprueba la prueba de una página no se repite en la de una ruta.**
+
 ## Qué se mira
 
 Lo que recibe quien está fuera: el estado, las cabeceras y el cuerpo. Nada del modelo se importa en la prueba: ni la función que decide el plazo, ni la que mide el texto. Si una regla del modelo no se ve en la respuesta, la prueba tiene que mirar más a fondo la respuesta, no abrir el modelo.
