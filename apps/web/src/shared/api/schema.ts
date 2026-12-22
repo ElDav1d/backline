@@ -76,6 +76,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/deals/{deal_id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline Deal */
+        post: operations["decline_deal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deals/{deal_id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Deal Link
+         * @description Opens the link of the "you have been chosen" email, which identifies
+         *     whoever replied. Once they may no longer read the deal, it answers 403 with
+         *     why, and with the day, the venue and the piece.
+         */
+        post: operations["open_deal_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/deals/{deal_id}/outcome": {
         parameters: {
             query?: never;
@@ -478,7 +517,7 @@ export interface components {
          * Action
          * @enum {string}
          */
-        Action: "read_gig_sheet" | "edit_gig_sheet" | "edit_piece" | "set_who_provides" | "say_accepts_shared_or_brings_own" | "copy_gig_sheet" | "publish_wanted" | "read_wanted" | "edit_wanted_piece" | "edit_wanted_deadline" | "close_wanted" | "reply" | "read_replies" | "choose_reply" | "withdraw_choice" | "read_deal" | "accept_deal" | "set_final_times" | "reconfirm" | "cancel_deal" | "mark_outcome";
+        Action: "read_gig_sheet" | "edit_gig_sheet" | "edit_piece" | "set_who_provides" | "say_accepts_shared_or_brings_own" | "copy_gig_sheet" | "publish_wanted" | "read_wanted" | "edit_wanted_piece" | "edit_wanted_deadline" | "close_wanted" | "reply" | "read_replies" | "choose_reply" | "withdraw_choice" | "read_deal" | "accept_deal" | "decline_deal" | "set_final_times" | "reconfirm" | "cancel_deal" | "mark_outcome";
         /** BandDecisionBody */
         BandDecisionBody: {
             decision: components["schemas"]["Decision"];
@@ -500,6 +539,34 @@ export interface components {
             code: string;
             /** Email */
             email: string;
+        };
+        /**
+         * DealGoneBody
+         * @description What the chosen replier may still read of a deal they may no longer
+         *     read: what is public on the page of its wanted, and the name of whoever
+         *     organizes only once they said they cannot bring the piece.
+         */
+        DealGoneBody: {
+            /** City */
+            city?: string | null;
+            /**
+             * Gig Date
+             * Format: date
+             */
+            gig_date: string;
+            /** Organizer Name */
+            organizer_name?: string | null;
+            /** Piece */
+            piece: string;
+            /** Specs */
+            specs?: string | null;
+            /** Venue */
+            venue?: string | null;
+        };
+        /** DealLink */
+        DealLink: {
+            /** Token */
+            token: string;
         };
         /** DealResponse */
         DealResponse: {
@@ -538,6 +605,7 @@ export interface components {
             attempts_left?: number | null;
             /** Code */
             code: string;
+            deal_gone?: components["schemas"]["DealGoneBody"] | null;
         };
         /** FinalTimes */
         FinalTimes: {
@@ -735,6 +803,10 @@ export interface components {
         RepliesResponse: {
             /** Actions */
             actions: components["schemas"]["Action"][];
+            /** Chosen */
+            chosen: number | null;
+            /** Declined */
+            declined: number[];
             /** Replies */
             replies: components["schemas"]["ReplyResponse"][];
         };
@@ -794,7 +866,7 @@ export interface components {
          *     or `no_wanted`.
          * @enum {string}
          */
-        State: "no_wanted" | "open" | "replied" | "chosen" | "expired" | "closed" | "choice_withdrawn" | "times_set" | "reconfirmed" | "gig_day" | "after_gig" | "outcome_marked" | "cancelled";
+        State: "no_wanted" | "open" | "replied" | "chosen" | "expired" | "closed" | "choice_withdrawn" | "declined" | "times_set" | "reconfirmed" | "gig_day" | "after_gig" | "outcome_marked" | "cancelled";
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -1067,6 +1139,126 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decline_deal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DealResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    open_deal_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DealLink"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DealResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -1819,6 +2011,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     withdraw_choice: {
@@ -1867,6 +2068,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

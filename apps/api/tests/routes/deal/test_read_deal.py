@@ -20,5 +20,5 @@ def test_returns_the_deal_with_what_the_chosen_replier_may_do(
         "organizer_accepted_at": None,
         "supplier_accepted_at": None,
         "reconfirm_by": None,
-        "actions": ["read_deal", "accept_deal"],
+        "actions": ["read_deal", "accept_deal", "decline_deal"],
     }

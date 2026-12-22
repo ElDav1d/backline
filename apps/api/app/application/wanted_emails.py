@@ -150,3 +150,102 @@ def new_reply(
             f"{_long_day(until.date())}."
         ),
     )
+
+
+def _organizer_says(gig_sheet: GigSheet) -> str:
+    """«Ana, que organiza», or «Quien organiza» in a gig sheet without the name
+    of whom to call."""
+    if gig_sheet.contact_name:
+        return f"{gig_sheet.contact_name}, que organiza"
+    return "Quien organiza"
+
+
+def chosen(
+    wanted: Wanted,
+    gig_sheet: GigSheet,
+    reply: Reply,
+    *,
+    link: str,
+    zone: ZoneInfo,
+) -> Email:
+    """To whoever replied, when whoever organizes chooses their reply. `link`
+    opens the deal and identifies them."""
+    assert reply.price is not None, "A reply that can be chosen has its price"
+    who = f" - {gig_sheet.contact_name}:" if gig_sheet.contact_name else " -"
+    where = [part for part in (gig_sheet.venue, gig_sheet.city) if part]
+    in_the_venue = f" en {', '.join(where)}," if where else ","
+    subject_where = f", {gig_sheet.venue}" if gig_sheet.venue else ""
+    until = wanted.deadline.astimezone(zone)
+    return Email(
+        to=reply.email,
+        subject=(
+            f"bookliner{who} Te han elegido · {wanted.name}{subject_where}, "
+            f"{_short_day(gig_sheet.gig_date)}"
+        ),
+        body=(
+            f"{_organizer_says(gig_sheet)} el concierto del "
+            f"{_long_day(gig_sheet.gig_date)}{in_the_venue} ha elegido tu "
+            f"{reply.piece or wanted.name}. Cobras {_euros(reply.price)} en mano."
+            "\n\nPara cerrar el trato, ábrelo y acéptalo hasta el "
+            f"{_long_day(until.date())}:\n{link}\n\n"
+            "Con el enlace entras sin contraseña: no lo reenvíes. Si ya no "
+            "puedes llevarla, dilo desde el mismo enlace."
+        ),
+    )
+
+
+def choice_withdrawn(to: str, wanted: Wanted, gig_sheet: GigSheet) -> Email:
+    """To whoever was chosen, when whoever organizes withdraws the choice or
+    chooses another reply before they accept."""
+    who = f" - {gig_sheet.contact_name}:" if gig_sheet.contact_name else " -"
+    in_the_venue = f" en {gig_sheet.venue}" if gig_sheet.venue else ""
+    subject_where = f", {gig_sheet.venue}" if gig_sheet.venue else ""
+    return Email(
+        to=to,
+        subject=(
+            f"bookliner{who} Elección retirada · {wanted.name}{subject_where}, "
+            f"{_short_day(gig_sheet.gig_date)}"
+        ),
+        body=(
+            f"{_organizer_says(gig_sheet)} el concierto del "
+            f"{_long_day(gig_sheet.gig_date)}{in_the_venue}, ha retirado su "
+            f"elección: ya no hace falta tu {wanted.name}.\n\n"
+            "El enlace que te llegó ya no vale. No tienes que hacer nada."
+        ),
+    )
+
+
+def declined(
+    wanted: Wanted,
+    gig_sheet: GigSheet,
+    plan_b: PlanB | None,
+    band_names: dict[int, str],
+    *,
+    web_url: str,
+    zone: ZoneInfo,
+) -> Email:
+    """To whoever organizes, when whoever they chose says they cannot bring
+    the piece before accepting the deal."""
+    in_the_venue = f" en {gig_sheet.venue}" if gig_sheet.venue else ""
+    subject_where = f", {gig_sheet.venue}" if gig_sheet.venue else ""
+    until = wanted.deadline.astimezone(zone)
+    enters = (
+        f"entra el plan B: {_plan_b_text(plan_b, band_names)}."
+        if plan_b is not None
+        else "entra el plan B."
+    )
+    return Email(
+        to=gig_sheet.organizer,
+        subject=(
+            f"bookliner - No puede llevarla · {wanted.name}{subject_where}, "
+            f"{_short_day(gig_sheet.gig_date)}"
+        ),
+        body=(
+            "La persona que elegiste para tu «se busca» de "
+            f"{wanted.name} no puede llevar su pieza al concierto del "
+            f"{_long_day(gig_sheet.gig_date)}{in_the_venue}.\n\n"
+            f"Puedes elegir otra respuesta hasta el {_long_day(until.date())}:\n"
+            f"{web_url}/hojas/{gig_sheet.link}/se-busca/{wanted.id}\n\n"
+            f"Si no eliges ninguna, {enters}"
+        ),
+    )

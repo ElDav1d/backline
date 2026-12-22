@@ -9,6 +9,10 @@ from app.application.ports import (
 )
 from app.application.tokens import digest, new_code, new_token
 from app.domain.refusal import Refused, WrongCode
+
+# Where a link that is not asked for with a code comes from: the email of a
+# deal.
+LASTING_LINK_ORIGIN = "deal"
 from app.domain.session import Session
 from app.domain.sign_in import (
     SignInCode,
@@ -116,8 +120,27 @@ def _open_session(
     sessions: SessionRepository,
     clock: Clock,
 ) -> str:
-    now = clock.now()
-    codes.mark_used(code.id, now)
+    codes.mark_used(code.id, clock.now())
+    return open_session(code.email, sessions=sessions, clock=clock)
+
+
+def open_session(email: str, *, sessions: SessionRepository, clock: Clock) -> str:
+    """Opens a session for an address already proven, and returns its token."""
     token = new_token()
-    sessions.add(digest(token), Session(email=code.email, last_used_at=now))
+    sessions.add(digest(token), Session(email=email, last_used_at=clock.now()))
+    return token
+
+
+def add_lasting_link(email: str, *, codes: SignInCodeRepository, clock: Clock) -> str:
+    """Keeps a link for the address, sent in an email other than the one of the
+    code, and returns its token. Its code is never sent. The operation that
+    reads it decides until when it holds."""
+    token = new_token()
+    codes.add(
+        email=email,
+        origin=LASTING_LINK_ORIGIN,
+        code_digest=digest(new_code()),
+        link_digest=digest(token),
+        created_at=clock.now(),
+    )
     return token

@@ -4,8 +4,16 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from app.domain.deal import Deal, Outcome, deal_state
+from app.domain.deal import (
+    Deal,
+    Outcome,
+    check_choosable,
+    deal_state,
+    gone_code,
+    names_the_organizer,
+)
 from app.domain.permissions import State, Who
+from app.domain.refusal import Refused
 
 MADRID = ZoneInfo("Europe/Madrid")
 DEADLINE = datetime(2030, 1, 10, tzinfo=UTC)
@@ -44,6 +52,18 @@ MARKED_BY_SUPPLIER = replace(RECONFIRMED, supplier_outcome=Outcome.FAILED)
             State.CHOSEN,
         ),
         (CHOSEN, DEADLINE, Who.REPLIER, State.EXPIRED),
+        (
+            replace(CHOSEN, withdrawn_at=EARLIER, declined_at=EARLIER),
+            EARLIER,
+            Who.REPLIER,
+            State.DECLINED,
+        ),
+        (
+            replace(CHOSEN, withdrawn_at=EARLIER, declined_at=EARLIER),
+            DEADLINE,
+            Who.REPLIER,
+            State.DECLINED,
+        ),
         (
             replace(CHOSEN, withdrawn_at=EARLIER),
             EARLIER,
@@ -172,3 +192,45 @@ def test_the_day_of_the_gig_runs_from_midnight_to_midnight_at_the_venue(
         )
         == expected
     )
+
+
+def test_a_reply_whose_author_said_they_cannot_bring_it_is_not_chosen_again() -> None:
+    with pytest.raises(Refused) as refused:
+        check_choosable(2, [1, 2])
+
+    assert refused.value.code == "reply_declined"
+
+
+def test_any_other_reply_may_be_chosen() -> None:
+    check_choosable(3, [1, 2])
+
+
+@pytest.mark.parametrize(
+    ("state", "expected"),
+    [
+        (State.CHOICE_WITHDRAWN, "deal_choice_withdrawn"),
+        (State.EXPIRED, "deal_expired"),
+        (State.DECLINED, "deal_declined"),
+        (State.CHOSEN, None),
+        (State.CLOSED, None),
+        (State.CANCELLED, None),
+    ],
+)
+def test_the_chosen_replier_is_told_why_the_deal_went(
+    state: State, expected: str | None
+) -> None:
+    assert gone_code(state) == expected
+
+
+@pytest.mark.parametrize(
+    ("state", "expected"),
+    [
+        (State.DECLINED, True),
+        (State.CHOICE_WITHDRAWN, False),
+        (State.EXPIRED, False),
+    ],
+)
+def test_the_organizer_is_named_only_to_whoever_said_they_cannot_bring_it(
+    state: State, expected: bool
+) -> None:
+    assert names_the_organizer(state) is expected

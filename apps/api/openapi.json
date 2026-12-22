@@ -20,6 +20,7 @@
           "withdraw_choice",
           "read_deal",
           "accept_deal",
+          "decline_deal",
           "set_final_times",
           "reconfirm",
           "cancel_deal",
@@ -91,6 +92,85 @@
           "code"
         ],
         "title": "CodeConfirmation",
+        "type": "object"
+      },
+      "DealGoneBody": {
+        "description": "What the chosen replier may still read of a deal they may no longer\nread: what is public on the page of its wanted, and the name of whoever\norganizes only once they said they cannot bring the piece.",
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "gig_date": {
+            "format": "date",
+            "title": "Gig Date",
+            "type": "string"
+          },
+          "organizer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organizer Name"
+          },
+          "piece": {
+            "title": "Piece",
+            "type": "string"
+          },
+          "specs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specs"
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue"
+          }
+        },
+        "required": [
+          "gig_date",
+          "piece"
+        ],
+        "title": "DealGoneBody",
+        "type": "object"
+      },
+      "DealLink": {
+        "properties": {
+          "token": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "DealLink",
         "type": "object"
       },
       "DealResponse": {
@@ -228,6 +308,16 @@
           "code": {
             "title": "Code",
             "type": "string"
+          },
+          "deal_gone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DealGoneBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -921,6 +1011,24 @@
             "title": "Actions",
             "type": "array"
           },
+          "chosen": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chosen"
+          },
+          "declined": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Declined",
+            "type": "array"
+          },
           "replies": {
             "items": {
               "$ref": "#/components/schemas/ReplyResponse"
@@ -931,7 +1039,9 @@
         },
         "required": [
           "replies",
-          "actions"
+          "actions",
+          "chosen",
+          "declined"
         ],
         "title": "RepliesResponse",
         "type": "object"
@@ -1089,6 +1199,7 @@
           "expired",
           "closed",
           "choice_withdrawn",
+          "declined",
           "times_set",
           "reconfirmed",
           "gig_day",
@@ -1547,6 +1658,161 @@
           }
         },
         "summary": "Cancel Deal",
+        "tags": [
+          "deal"
+        ]
+      }
+    },
+    "/deals/{deal_id}/decline": {
+      "post": {
+        "operationId": "decline_deal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deal_id",
+            "required": true,
+            "schema": {
+              "title": "Deal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Decline Deal",
+        "tags": [
+          "deal"
+        ]
+      }
+    },
+    "/deals/{deal_id}/link": {
+      "post": {
+        "description": "Opens the link of the \"you have been chosen\" email, which identifies\nwhoever replied. Once they may no longer read the deal, it answers 403 with\nwhy, and with the day, the venue and the piece.",
+        "operationId": "open_deal_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deal_id",
+            "required": true,
+            "schema": {
+              "title": "Deal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DealLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Open Deal Link",
         "tags": [
           "deal"
         ]
@@ -2590,6 +2856,16 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "summary": "Withdraw Choice",
@@ -2680,6 +2956,16 @@
               }
             },
             "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "summary": "Choose Reply",

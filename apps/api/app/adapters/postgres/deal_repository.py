@@ -12,7 +12,7 @@ DEAL = (
     "deal.id, deal.wanted_id, deal.reply_id, reply.email as reply_author,"
     " deal.withdrawn_at, deal.organizer_accepted_at, deal.supplier_accepted_at,"
     " deal.reconfirm_by, deal.reconfirmed_at, deal.cancelled_at,"
-    " deal.organizer_outcome, deal.supplier_outcome"
+    " deal.organizer_outcome, deal.supplier_outcome, deal.declined_at"
     " from deal join reply on reply.id = deal.reply_id"
 )
 
@@ -49,8 +49,22 @@ class PostgresDealRepository:
                 (wanted_id,),
             ).fetchone()
 
+    def declined_replies_of(self, wanted_id: int) -> list[int]:
+        rows = self._connection.execute(
+            "select reply_id from deal where wanted_id = %s"
+            " and declined_at is not null",
+            (wanted_id,),
+        ).fetchall()
+        return [row[0] for row in rows]
+
     def withdraw(self, deal_id: int, withdrawn_at: datetime) -> None:
         self._set(deal_id, "withdrawn_at", withdrawn_at)
+
+    def decline(self, deal_id: int, declined_at: datetime) -> None:
+        self._connection.execute(
+            "update deal set declined_at = %s, withdrawn_at = %s where id = %s",
+            (declined_at, declined_at, deal_id),
+        )
 
     def accept_as_organizer(self, deal_id: int, accepted_at: datetime) -> None:
         self._connection.execute(

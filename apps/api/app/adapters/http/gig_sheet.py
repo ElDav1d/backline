@@ -10,6 +10,7 @@ from app.adapters.http.dependencies import (
     get_deal_repository,
     get_gig_sheet_repository,
     get_mailer,
+    get_sign_in_code_repository,
     get_wanted_repository,
 )
 from app.adapters.http.errors import errors
@@ -20,6 +21,7 @@ from app.application.ports import (
     DealRepository,
     GigSheetRepository,
     Mailer,
+    SignInCodeRepository,
     WantedRepository,
 )
 from app.domain.gig_sheet import Decision, Provider
@@ -43,6 +45,7 @@ WantedStore = Annotated[WantedRepository, Depends(get_wanted_repository)]
 Deals = Annotated[DealRepository, Depends(get_deal_repository)]
 TheClock = Annotated[Clock, Depends(get_clock)]
 TheMailer = Annotated[Mailer, Depends(get_mailer)]
+Codes = Annotated[SignInCodeRepository, Depends(get_sign_in_code_repository)]
 
 
 class BandResponse(BaseModel):

@@ -9,10 +9,23 @@ from app.application.ports import (
     Clock,
     DealRepository,
     GigSheetRepository,
+    Mailer,
+    SessionRepository,
+    SignInCodeRepository,
     WantedRepository,
 )
+from app.application.sign_in import open_session
 from app.application.time_zone import gig_time_zone
-from app.domain.deal import Deal, Outcome, deal_state
+from app.application.tokens import digest
+from app.application.wanted_emails import declined
+from app.domain.deal import (
+    Deal,
+    Outcome,
+    deal_state,
+    gone_code,
+    names_the_organizer,
+)
+from app.domain.gig_sheet import GigSheet
 from app.domain.permissions import (
     DEAL_ACTIONS,
     Action,
@@ -21,9 +34,11 @@ from app.domain.permissions import (
     allowed_actions,
     check,
     is_allowed,
+    may,
     who_asks,
 )
-from app.domain.refusal import Refused
+from app.domain.refusal import DealGone, Refused
+from app.domain.wanted import Wanted, plan_b_of
 
 
 @dataclass(frozen=True)
@@ -40,6 +55,8 @@ class _Asked:
     """A deal as whoever asks finds it."""
 
     deal: Deal
+    wanted: Wanted
+    gig_sheet: GigSheet
     whos: frozenset[Who]
     state_for: Callable[[Who], State]
 
@@ -76,6 +93,69 @@ def accept_deal(
         deals.accept_as_organizer(deal_id, clock.now())
     if _may(asked, Who.REPLIER, Action.ACCEPT_DEAL):
         deals.accept_as_supplier(deal_id, clock.now())
+    return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
+
+
+def open_deal_link(
+    deal_id: int,
+    token: str,
+    *,
+    codes: SignInCodeRepository,
+    sessions: SessionRepository,
+    gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    clock: Clock,
+) -> tuple[DealView, str]:
+    """Opens the link of the "you have been chosen" email. It proves the
+    address of whoever replied: while they may read the deal, it opens a
+    session for them and returns its token. Once they may not, it says why,
+    with the day, the venue and the piece."""
+    deal = deals.find(deal_id)
+    if deal is None:
+        raise Refused("deal_not_found")
+    found = codes.find_by_link(digest(token))
+    if found is None or found.email != deal.reply_author:
+        raise Refused("link_expired")
+    asked = _ask(deal_id, found.email, gig_sheets, wanted, deals, clock)
+    if not may(asked.whos, Action.READ_DEAL, asked.state_for):
+        raise _gone(asked, gig_sheets)
+    return _view(asked), open_session(found.email, sessions=sessions, clock=clock)
+
+
+def decline_deal(
+    deal_id: int,
+    email: str | None,
+    *,
+    gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    mailer: Mailer,
+    clock: Clock,
+    web_url: str,
+) -> DealView:
+    """Says, for whoever was chosen, that they cannot bring the piece. Whoever
+    organizes is told, and may choose another reply."""
+    _lock(deal_id, wanted, deals)
+    asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
+    check(asked.whos, Action.DECLINE_DEAL, asked.state_for)
+    deals.decline(deal_id, clock.now())
+    plan_b = plan_b_of(asked.wanted)
+    band_names = (
+        {band.id: band.name for band in gig_sheets.bands_of(asked.gig_sheet.id)}
+        if plan_b is not None
+        else {}
+    )
+    mailer.send(
+        declined(
+            asked.wanted,
+            asked.gig_sheet,
+            plan_b,
+            band_names,
+            web_url=web_url,
+            zone=gig_time_zone(asked.gig_sheet),
+        )
+    )
     return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
 
 
@@ -191,7 +271,31 @@ def _ask(
             asked_by=who,
         )
 
-    return _Asked(deal, whos, state_for)
+    return _Asked(deal, its_wanted, gig_sheet, whos, state_for)
+
+
+def _gone(asked: _Asked, gig_sheets: GigSheetRepository) -> Refused:
+    """Why the chosen replier may not read the deal, with what they may still
+    read of it."""
+    state = asked.state_for(Who.REPLIER)
+    code = gone_code(state)
+    if code is None:
+        return Refused("not_allowed")
+    pieces = gig_sheets.pieces_of(asked.gig_sheet.id)
+    specs = next(
+        (piece.specs for piece in pieces if piece.id == asked.wanted.piece_id), None
+    )
+    return DealGone(
+        code,
+        gig_date=asked.gig_sheet.gig_date,
+        venue=asked.gig_sheet.venue,
+        city=asked.gig_sheet.city,
+        piece=asked.wanted.name,
+        specs=specs,
+        organizer_name=(
+            asked.gig_sheet.contact_name if names_the_organizer(state) else None
+        ),
+    )
 
 
 def _may(asked: _Asked, who: Who, action: Action) -> bool:

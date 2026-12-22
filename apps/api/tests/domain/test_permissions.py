@@ -66,3 +66,20 @@ def test_who_provides_a_piece_and_publishing_go_by_the_state_of_its_wanted(
     who: Who, action: Action, allowed: set[State], state: State
 ) -> None:
     assert is_allowed(who, action, state) == (state in allowed)
+
+
+@pytest.mark.parametrize("state", list(State))
+@pytest.mark.parametrize(
+    ("who", "allowed"),
+    [
+        (Who.REPLIER, {State.CHOSEN}),
+        (Who.ORGANIZER, set()),
+        (Who.SHEET_LINK, set()),
+        (Who.SUPPLIER, set()),
+        (Who.ANYONE, set()),
+    ],
+)
+def test_only_the_chosen_replier_says_they_cannot_bring_it_before_accepting(
+    who: Who, allowed: set[State], state: State
+) -> None:
+    assert is_allowed(who, Action.DECLINE_DEAL, state) == (state in allowed)

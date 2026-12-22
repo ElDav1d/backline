@@ -17,15 +17,15 @@ def test_returns_the_replies_without_the_address_of_whoever_replied(
     )
 
     assert read.status_code == 200
-    assert read.json() == {
-        "replies": [
-            {
-                "id": saved.replies[0].id,
-                "piece": "combo",
-                "specs": "Modelo y medidas",
-                "price": "40.00",
-                "vouched": False,
-            }
-        ],
-        "actions": ["read_wanted", "reply", "read_replies"],
-    }
+    assert read.json()["replies"] == [
+        {
+            "id": saved.replies[0].id,
+            "piece": "combo",
+            "specs": "Modelo y medidas",
+            "price": "40.00",
+            "vouched": False,
+        }
+    ]
+    assert read.json()["actions"] == ["read_wanted", "reply", "read_replies"]
+    assert read.json()["chosen"] is None
+    assert read.json()["declined"] == []

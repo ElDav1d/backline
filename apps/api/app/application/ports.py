@@ -211,7 +211,17 @@ class DealRepository(Protocol):
         """The deal of the wanted whose choice was not withdrawn."""
         ...
 
+    def declined_replies_of(self, wanted_id: int) -> list[int]:
+        """The replies of the wanted whose author said they cannot bring the
+        piece."""
+        ...
+
     def withdraw(self, deal_id: int, withdrawn_at: datetime) -> None: ...
+
+    def decline(self, deal_id: int, declined_at: datetime) -> None:
+        """Keeps when the chosen replier said they cannot bring the piece. Its
+        choice stops holding at that time too."""
+        ...
 
     def accept_as_organizer(self, deal_id: int, accepted_at: datetime) -> None:
         """Keeps the first acceptance."""
