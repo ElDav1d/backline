@@ -270,7 +270,48 @@ export const texts = {
       failed:
         'No se ha podido publicar. Lo escrito sigue aquí: vuelve a intentarlo.',
     },
+    wanted: {
+      // «Hasta el sábado 12 de diciembre.»
+      until: (day: string) => `Hasta el ${day}.`,
+      // «Plan B: la pone Band A.»
+      planB: (what: string) => `Plan B: ${what}.`,
+      // «El plazo acabó el sábado 12 de diciembre.»
+      over: (day: string) => `El plazo acabó el ${day}.`,
+      margin: 'Si todavía hay margen, puedes volver a buscarla.',
+      publishAnother: 'Publicar otro «se busca»',
+      shareTitle: 'Que lo vea quien pueda tenerla',
+      shareText:
+        'Envía el enlace a gente de la ciudad. Verán la pieza, el día y la sala, y nada más.',
+      share: 'Compartir el enlace',
+      copied: 'Enlace copiado.',
+      repliesTitle: 'Respuestas',
+      repliesOne: '1 respuesta',
+      repliesMany: (count: number) => `${String(count)} respuestas`,
+      nobodyReplied: 'Todavía no ha respondido nadie.',
+      // «40 €. Le conoce alguien del cartel»
+      datum: (price: string, vouched: boolean) =>
+        vouched ? `${price}. Le conoce alguien del cartel` : price,
+      expired: 'Se acabó el plazo sin trato.',
+      noMoreChoosing: 'Ya no se puede elegir ninguna.',
+      close: 'Cerrar el «se busca» sin elegir',
+      closeFailed:
+        'No se ha podido cerrar. Sigue abierto: vuelve a intentarlo.',
+      failed:
+        'No se ha podido cargar el «se busca». Comprueba la conexión y vuelve a intentarlo.',
+      tryAgain: 'Volver a intentarlo',
+      // The link of the piece to its wanted.
+      see: 'Ver el «se busca»',
+    },
+    replyDetail: {
+      asks: 'Pide',
+      theirPiece: 'Su pieza',
+      vouched: 'Le conoce alguien del cartel.',
+      expired: 'Se acabó el plazo sin trato. Ya no se puede elegir ninguna.',
+    },
     cover: {
+      // «¿Cerrar el «se busca» sin elegir a nadie?»
+      titleWithoutChoosing: '¿Cerrar el «se busca» sin elegir a nadie?',
+      uncovered: 'La pieza se queda sin cubrir.',
       // «¿Dar la pieza por cubierta y cerrar el «se busca»?»
       title: '¿Dar la pieza por cubierta y cerrar el «se busca»?',
       providedBy: (band: string) => `La pone ${band}.`,

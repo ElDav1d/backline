@@ -92,13 +92,21 @@ def test_whoever_organizes_is_told_of_the_new_reply(
     client.post(f"/wanted/{saved.wanted.id}/replies", json=reply_body())
 
     told = outbox.last_to(ORGANIZER)
+    sign_in(client, outbox, ORGANIZER)
+    read = client.get(
+        f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/replies"
+    )
+    reply_id = read.json()["replies"][0]["id"]
     assert told.subject == (
         "bookliner - Respuesta nueva · pantalla de bajo, La sala, viernes 1"
     )
     assert "pantalla de bajo" in told.body
     assert "viernes 1 de febrero en La sala, Vitoria-Gasteiz" in told.body
     assert "Pide 40 €, y le conoce alguien del cartel." in told.body
-    assert f"/hojas/{saved.gig_sheet.link}/piezas/" in told.body
+    assert (
+        f"/hojas/{saved.gig_sheet.link}/se-busca/{saved.wanted.id}"
+        f"/respuestas/{reply_id}\n"
+    ) in told.body
     assert "hasta el martes 29 de enero" in told.body
     assert REPLIER not in told.body
     assert outbox.sent_to(REPLIER) == []

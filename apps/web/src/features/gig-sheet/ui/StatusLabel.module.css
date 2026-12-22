@@ -23,6 +23,12 @@
   color: var(--color-tension);
 }
 
+.root[data-level='urgent'] {
+  border-color: var(--color-on-tension);
+  background: var(--color-tension-fill);
+  color: var(--color-on-tension);
+}
+
 /* The shape does not shrink when the word breaks in two lines. */
 .pictogram {
   display: flex;
