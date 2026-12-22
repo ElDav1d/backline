@@ -41,7 +41,7 @@ export function SessionDataCache({ children }: { children: ReactNode }) {
   // On the server there is no device: the persister then does nothing.
   const [persister] = useState(() =>
     createAsyncStoragePersister({
-      storage: typeof window === 'undefined' ? undefined : window.localStorage,
+      storage: deviceStorage(),
       key: DATA_CACHE_KEY,
     }),
   )
@@ -50,6 +50,11 @@ export function SessionDataCache({ children }: { children: ReactNode }) {
       {children}
     </DataCacheProvider>
   )
+}
+
+function deviceStorage() {
+  if (typeof window === 'undefined') return undefined
+  return window.localStorage
 }
 
 // For the screens that change data but have nothing to read back, like

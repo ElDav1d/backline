@@ -51,6 +51,11 @@ interface GigSheetViewProps {
   failedRef: Ref<HTMLDivElement>
 }
 
+function wantedLevel(tense: boolean) {
+  if (tense) return 'pending'
+  return 'none'
+}
+
 function label(status: PieceStatus, tense: boolean) {
   const t = texts.gigSheet.pieces.status
   switch (status) {
@@ -61,7 +66,7 @@ function label(status: PieceStatus, tense: boolean) {
     case 'wanted':
       return (
         <StatusLabel
-          level={tense ? 'pending' : 'none'}
+          level={wantedLevel(tense)}
           pictogram={<Megaphone />}
           word={t.wanted}
         />
@@ -122,6 +127,108 @@ export function GigSheetView({
   const t = texts.gigSheet
   const noPieces =
     sheet !== null && sheet.uncovered.length + sheet.solved.length === 0
+  const failedMessage = () => {
+    if (!failed) return undefined
+    return t.open.failed
+  }
+  const pieceLists = (shown: GigSheetShown) => {
+    if (noPieces) {
+      return (
+        <section aria-labelledby="gig-sheet-pieces">
+          <h2 id="gig-sheet-pieces" className={styles.sectionTitle}>
+            {t.pieces.noneTitle}
+          </h2>
+          <p className={styles.text}>{t.pieces.none}</p>
+        </section>
+      )
+    }
+    const hasUncovered = shown.uncovered.length > 0
+    const hasSolved = shown.solved.length > 0
+    return (
+      <>
+        <p className={styles.lead}>{shown.sentence}</p>
+        {hasUncovered && (
+          <PieceList
+            id="gig-sheet-uncovered"
+            title={t.pieces.uncoveredSection}
+            pieces={shown.uncovered}
+            onGo={onGo}
+          />
+        )}
+        {hasSolved && (
+          <PieceList
+            id="gig-sheet-solved"
+            title={t.pieces.solvedSection}
+            pieces={shown.solved}
+            onGo={onGo}
+          />
+        )}
+      </>
+    )
+  }
+  const addButton = (addHref: string | null) => {
+    if (addHref === null) return null
+    return (
+      <div className={styles.actions}>
+        <ButtonLink
+          href={addHref}
+          onGo={() => {
+            onGo(addHref)
+          }}
+        >
+          {t.pieces.add}
+        </ButtonLink>
+      </div>
+    )
+  }
+  const sheetBody = (shown: GigSheetShown | null) => {
+    if (shown === null) return null
+    return (
+      <>
+        <div className={styles.section}>
+          <p className={styles.lead}>{shown.day}</p>
+          <div className={styles.actions}>
+            <Link
+              href={shown.dayHref}
+              onGo={() => {
+                onGo(shown.dayHref)
+              }}
+            >
+              {t.open.toDay}
+            </Link>
+          </div>
+        </div>
+        {pieceLists(shown)}
+        {addButton(shown.addHref)}
+        <div className={styles.links}>
+          <Link
+            href={shown.loadListHref}
+            onGo={() => {
+              onGo(shown.loadListHref)
+            }}
+          >
+            {t.open.toLoadList}
+          </Link>
+        </div>
+      </>
+    )
+  }
+  const chooseBar = (shown: GigSheetShown | null) => {
+    if (shown === null) return null
+    return (
+      <PageBarBottom label={texts.pageBar.actions}>
+        <ButtonLink
+          primary
+          href={shown.chooseHref}
+          onGo={() => {
+            onGo(shown.chooseHref)
+          }}
+        >
+          {t.choices.action}
+        </ButtonLink>
+      </PageBarBottom>
+    )
+  }
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
@@ -129,97 +236,19 @@ export function GigSheetView({
       <div className={styles.main}>
         <div className={styles.body}>
           <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">{failed ? t.open.failed : undefined}</Notice>
+            <Notice kind="error">{failedMessage()}</Notice>
           </div>
-          {loading ? <p className={styles.text}>{t.open.loading}</p> : null}
-          {failed ? (
+          {loading && <p className={styles.text}>{t.open.loading}</p>}
+          {failed && (
             <div className={styles.actions}>
               <Button variant="secondary" onPress={onTryAgain}>
                 {t.open.tryAgain}
               </Button>
             </div>
-          ) : null}
-          {sheet === null ? null : (
-            <>
-              <div className={styles.section}>
-                <p className={styles.lead}>{sheet.day}</p>
-                <div className={styles.actions}>
-                  <Link
-                    href={sheet.dayHref}
-                    onGo={() => {
-                      onGo(sheet.dayHref)
-                    }}
-                  >
-                    {t.open.toDay}
-                  </Link>
-                </div>
-              </div>
-              {noPieces ? (
-                <section aria-labelledby="gig-sheet-pieces">
-                  <h2 id="gig-sheet-pieces" className={styles.sectionTitle}>
-                    {t.pieces.noneTitle}
-                  </h2>
-                  <p className={styles.text}>{t.pieces.none}</p>
-                </section>
-              ) : (
-                <>
-                  <p className={styles.lead}>{sheet.sentence}</p>
-                  {sheet.uncovered.length === 0 ? null : (
-                    <PieceList
-                      id="gig-sheet-uncovered"
-                      title={t.pieces.uncoveredSection}
-                      pieces={sheet.uncovered}
-                      onGo={onGo}
-                    />
-                  )}
-                  {sheet.solved.length === 0 ? null : (
-                    <PieceList
-                      id="gig-sheet-solved"
-                      title={t.pieces.solvedSection}
-                      pieces={sheet.solved}
-                      onGo={onGo}
-                    />
-                  )}
-                </>
-              )}
-              {sheet.addHref === null ? null : (
-                <div className={styles.actions}>
-                  <ButtonLink
-                    href={sheet.addHref}
-                    onGo={() => {
-                      if (sheet.addHref !== null) onGo(sheet.addHref)
-                    }}
-                  >
-                    {t.pieces.add}
-                  </ButtonLink>
-                </div>
-              )}
-              <div className={styles.links}>
-                <Link
-                  href={sheet.loadListHref}
-                  onGo={() => {
-                    onGo(sheet.loadListHref)
-                  }}
-                >
-                  {t.open.toLoadList}
-                </Link>
-              </div>
-            </>
           )}
+          {sheetBody(sheet)}
         </div>
-        {sheet === null ? null : (
-          <PageBarBottom label={texts.pageBar.actions}>
-            <ButtonLink
-              primary
-              href={sheet.chooseHref}
-              onGo={() => {
-                onGo(sheet.chooseHref)
-              }}
-            >
-              {t.choices.action}
-            </ButtonLink>
-          </PageBarBottom>
-        )}
+        {chooseBar(sheet)}
       </div>
     </div>
   )

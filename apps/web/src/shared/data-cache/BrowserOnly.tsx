@@ -11,7 +11,11 @@ export function BrowserOnly({ children }: { children: ReactNode }) {
     () => true,
     () => false,
   )
-  return inBrowser ? children : null
+  const shown = () => {
+    if (!inBrowser) return null
+    return children
+  }
+  return shown()
 }
 
 function noSubscription() {

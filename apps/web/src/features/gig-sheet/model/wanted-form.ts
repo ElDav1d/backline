@@ -58,6 +58,16 @@ export function todayOf(now: Date): string {
   return dayInVenue(now)
 }
 
+function deadlineProblem(
+  form: WantedForm,
+  today: string,
+  gigDate: string,
+): WantedProblems['deadline'] {
+  if (form.deadline === '') return 'missing'
+  if (form.deadline < today || form.deadline > gigDate) return 'out-of-range'
+  return null
+}
+
 // What is missing or wrong when the person publishes. The deadline goes from
 // today to the day of the gig, both included; ISO days compare as text.
 export function wantedProblemsOf(
@@ -66,12 +76,7 @@ export function wantedProblemsOf(
   gigDate: string,
 ): WantedProblems {
   return {
-    deadline:
-      form.deadline === ''
-        ? 'missing'
-        : form.deadline < today || form.deadline > gigDate
-          ? 'out-of-range'
-          : null,
+    deadline: deadlineProblem(form, today, gigDate),
     planB: form.planB === null,
     who: form.planB === 'provides' && form.who === '',
     playedWith: form.planB === 'other' && form.playedWith.trim() === '',

@@ -34,8 +34,12 @@ export function WhoScreen() {
   const roleRef = useRef<HTMLInputElement>(null)
   useFocusOnMount(titleRef)
   // The first field with an error takes the focus.
-  const first = errors.name ? nameRef : errors.band ? bandRef : roleRef
-  useFocusWhen(first, attempts)
+  const firstWithError = () => {
+    if (errors.name) return nameRef
+    if (errors.band) return bandRef
+    return roleRef
+  }
+  useFocusWhen(firstWithError(), attempts)
 
   const form: IdentityForm = { ...formOf(recallIdentity(link)), ...written }
 

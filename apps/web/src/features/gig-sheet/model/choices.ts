@@ -38,9 +38,9 @@ export function changes(
 ): { piece: number; choice: Choice }[] {
   return pieces.flatMap((piece) => {
     const choice = chosen[piece.id]
-    return choice === undefined || choice === saidBy(piece, band)?.decision
-      ? []
-      : [{ piece: piece.id, choice }]
+    if (choice === undefined) return []
+    if (choice === saidBy(piece, band)?.decision) return []
+    return [{ piece: piece.id, choice }]
   })
 }
 
@@ -59,7 +59,6 @@ export function declaredAs(who: {
   declared_by: string
   declared_role: string | null
 }): string {
-  return who.declared_role === null
-    ? who.declared_by
-    : `${who.declared_by}, ${who.declared_role}`
+  if (who.declared_role === null) return who.declared_by
+  return `${who.declared_by}, ${who.declared_role}`
 }

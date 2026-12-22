@@ -139,7 +139,8 @@ export function cardOf(found: Found, now: Date): CardShown | null {
 // The title of the page while it admits replies: «Se busca Pantalla de bajo».
 export function titleOf(found: Found, now: Date): string | null {
   const { open } = pageOf(found, now)
-  return open === null ? null : texts.wantedPublic.title(open.piece)
+  if (open === null) return null
+  return texts.wantedPublic.title(open.piece)
 }
 
 // The width the texts of the card have, in its pixels.
@@ -148,7 +149,6 @@ const CARD_TEXT_WIDTH = 1056
 // A text of the card that does not fit across goes down in size until it fits
 // on one line. `ems` is how wide it is at a size of one.
 export function fittedSize(size: number, ems: number): number {
-  return ems * size <= CARD_TEXT_WIDTH
-    ? size
-    : Math.floor(CARD_TEXT_WIDTH / ems)
+  if (ems * size <= CARD_TEXT_WIDTH) return size
+  return Math.floor(CARD_TEXT_WIDTH / ems)
 }

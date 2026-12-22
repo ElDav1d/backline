@@ -26,29 +26,36 @@ export function IdentifyLinkView({
   expired,
   titleRef,
 }: IdentifyLinkViewProps) {
+  const title = () => {
+    if (expired) return texts.signIn.link.expiredTitle
+    return texts.signIn.link.title
+  }
+  const slowMessage = () => {
+    if (!slow) return undefined
+    return texts.signIn.slow
+  }
+  const expiredMessage = () => {
+    if (!expired) return undefined
+    return texts.signIn.link.expired
+  }
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop
-        title={
-          expired ? texts.signIn.link.expiredTitle : texts.signIn.link.title
-        }
-        titleRef={titleRef}
-      />
+      <PageBarTop title={title()} titleRef={titleRef} />
       <div className={styles.body}>
         <Notice kind="info" pictogram={<ClockPictogram />}>
-          {slow ? texts.signIn.slow : undefined}
+          {slowMessage()}
         </Notice>
         <Notice kind="tension" pictogram={<ClockPictogram />}>
-          {expired ? texts.signIn.link.expired : undefined}
+          {expiredMessage()}
         </Notice>
-        {expired ? (
+        {expired && (
           <div className={styles.actions}>
             <Link href={askAnotherHref}>{texts.signIn.link.askAnother}</Link>
           </div>
-        ) : null}
+        )}
       </div>
-      {expired ? null : (
+      {!expired && (
         <form
           noValidate
           onSubmit={(event) => {

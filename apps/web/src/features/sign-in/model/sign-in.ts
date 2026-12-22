@@ -35,5 +35,6 @@ export function returnPathOf(requested: string | null): string {
 // that carried it would let any link write in the screen.
 export function whatWasBeingDone(path: string): 'create-sheet' | null {
   const { pathname } = new URL(path, 'http://localhost')
-  return pathname === '/hojas/nueva' ? 'create-sheet' : null
+  if (pathname === '/hojas/nueva') return 'create-sheet'
+  return null
 }
