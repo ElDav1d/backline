@@ -34,7 +34,7 @@ No tiene estados propios. La marca es un enlace, con el foco de `contract-photo/
 | Escritorio | Sí | Sí |
 
 - **Sin tarea en curso** son las pantallas de identificarse, «¿Quién eres?», la lista de conciertos y la página pública.
-- **Con tarea en curso** son las demás: la hoja, crear la hoja, la pieza, «Qué nos vale», la lista de carga y la vista del día.
+- **Con tarea en curso** son las demás: la hoja, añadir un concierto, la pieza, «Qué nos vale», la lista de carga y la vista del día.
 - **Cada ficha de pantalla dice si la lleva.**
 - **En escritorio la cabecera cruza toda la pantalla** y la marca se queda a la izquierda. La columna de `size.column` sigue centrada debajo.
 
@@ -102,4 +102,4 @@ Tableros de la lámina «8 · La cabecera y la marca», en la página «Sesión 
 
 - **Las capturas son de la pantalla entera,** para que se vea dónde va la cabecera.
 - **Los nodos llevan el alto, el tamaño del símbolo y el peso del nombre como valores,** no como tokens: los tokens de esta ficha se crearon después. Los valores coinciden.
-- **Las pantallas de «con tarea» son un recorte de crear la hoja,** con una sola sección. La pantalla entera está en `contract-photo/gig-sheet-create/gig-sheet-create.md`.
+- **Las pantallas de «con tarea» son un recorte de añadir un concierto,** con una sola sección. Sus capturas llevan todavía el nombre anterior, «Crear la hoja». La pantalla entera está en `contract-photo/gig-sheet-create/gig-sheet-create.md`.

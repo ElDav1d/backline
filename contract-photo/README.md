@@ -31,7 +31,8 @@ Y las pantallas, cada una con su ficha y sus capturas:
 | Identificarse: pedir el correo | `identify-email/` |
 | Identificarse: escribir el código | `identify-code/` |
 | Identificarse: entrar con el enlace | `identify-link/` |
-| Crear la hoja | `gig-sheet-create/` |
+| Tus conciertos | `gigs/` |
+| Añadir un concierto | `gig-sheet-create/` |
 | ¿Quién eres? | `gig-sheet-who/` |
 | La hoja del concierto | `gig-sheet/` |
 | La pieza | `gig-sheet-piece/` |
@@ -111,10 +112,13 @@ Del archivo de Penpot «Sistema de diseño».
 | La página de la sesión de diseño 5, la del «se busca» | `03a46d67-49b0-8045-8009-19a89d5d1e3a` |
 | La página de la sesión de diseño 6, «Sesión 6 · #57 · el trato» | `1a083b3a-2ed7-8051-8009-1aecb5d4d4ed` |
 | La página de la sesión de diseño 12, «Sesión 12 · #60 · leer sin cobertura» | `a8eafb66-84d8-80e0-8009-21c78d69cf6d` |
+| La página de la sesión de diseño 13, «Sesión 13 · #193 · la lista de conciertos» | `eceb016d-9f7f-8037-8009-22f4e75f71cf` |
 
 Cada ficha registra sus nodos, y dice en qué página están. Los del campo de texto, el selector, la opción, la fecha y la hora, la barra de página y los seis pictogramas nuevos están en la página de la sesión de diseño 3; los demás, en la primera. Los de las pantallas y los de la cabecera de producto, en la página de la sesión de diseño 4. Los del «se busca», los dos estados nuevos de la pieza, el botón de peligro, el título grande y la fila sin etiqueta, en la de la sesión de diseño 5. Los del trato, es decir, las pantallas de `reply-detail/`, `reply-withdraw/`, `deal-accept/`, `deal-decline/`, `deal/`, `deal-outcome/`, `deal-times/` y `deal-cancel/`, las tarjetas de los correos de `deal-emails/` y los seis tableros del desplegable están en la página de la sesión de diseño 6. Los tres nodos nuevos de la fecha y la hora (`date` con `error`, y `time` con `empty` y con `error`, preguntas 190 y 198) están en la página de la sesión de diseño 3, dentro del contenedor `DateTime`. Solo esos nodos son contrato.
 
 Los de `identify-code/`, menos uno, están en la página de la sesión de diseño 5, `03a46d67-49b0-8045-8009-19a89d5d1e3a`: se volvieron a dibujar allí.
+
+Los de `gigs/` están en la página de la sesión de diseño 13.
 
 Los nueve tableros `offline` de `gig-sheet/`, `gig-sheet-load-list/` y `deal/` están en la página de la sesión de diseño 12.
 

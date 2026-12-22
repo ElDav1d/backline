@@ -1,10 +1,12 @@
-# Crear la hoja
+# Añadir un concierto
 
 Identificador: `gig-sheet-create`. Es una pantalla, no un componente UI.
 
 ## Para qué sirve
 
-El formulario con el que alguien del cartel crea la hoja de un concierto. Todo en una pantalla, en cuatro secciones.
+El formulario con el que alguien del cartel añade un concierto. Al guardarlo se crea su hoja. Todo en una pantalla, en cuatro secciones.
+
+**Se llamaba «Crear la hoja» hasta el 22 de diciembre de 2026.** El concierto es la noche, y la hoja, lo que se apunta de ella: este formulario pide los datos de la noche. Decidido en la pregunta 252 del plan. El identificador no cambia.
 
 ## Anatomía
 
@@ -18,7 +20,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | «A quién llamar» | Un título de sección y dos `TextField`: nombre y teléfono |
 | «Horarios» | Un título de sección, un párrafo `body` y tres `DateTime` de tipo `time`: prueba de sonido, concierto y final. Van uno debajo de otro |
 | «Las bandas del cartel» | Un título de sección, un `TextField` por banda, que se llaman «Banda 1», «Banda 2»…, y un `Button` `secondary`, «Añadir otra banda» |
-| La acción | `Button`, `primary`, «Crear la hoja» |
+| La acción | `Button`, `primary`, «Añadir un concierto» |
 
 - **El hueco entre bloques es `space.page.gap`,** y entre un título de sección y lo suyo, `space.text.gap`, como dice la ficha del texto.
 - **El contenido lleva `space.page.inline` a cada lado.**
@@ -29,9 +31,9 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 |---|---|---|---|
 | `empty` | Vacío | Así llega | Cada campo enseña un ejemplo o su formato. Llega con dos bandas |
 | `filled` | Relleno | Se ha escrito todo | Nada se comprueba mientras se escribe |
-| `error` | Con errores | Se pulsa «Crear la hoja» con algo obligatorio vacío | Cada error junto a su campo |
-| `waiting` | Esperando | Tras pulsar «Crear la hoja» | El botón en `waiting`, con «Creando…» |
-| `failed` | No se ha podido crear | El guardado falla | El aviso de error, arriba. Todo lo escrito sigue en su sitio |
+| `error` | Con errores | Se pulsa «Añadir un concierto» con algo obligatorio vacío | Cada error junto a su campo |
+| `waiting` | Esperando | Tras pulsar «Añadir un concierto» | El botón en `waiting`, con «Añadiendo…» |
+| `failed` | No se ha podido añadir | El guardado falla | El aviso de error, arriba. Todo lo escrito sigue en su sitio |
 
 - **Se comprueba al pulsar la acción, no antes.** Decidido en la pregunta 137 del plan.
 - **Con errores, el foco va al primer campo con error,** y lo escrito sigue en su sitio.
@@ -65,14 +67,14 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 | Qué | Texto |
 |---|---|
-| Título | «Crear la hoja» |
+| Título | «Añadir un concierto» |
 | Secciones | «El concierto», «A quién llamar», «Horarios» y «Las bandas del cartel» |
 | Campos | «Día del concierto», «Sala», «Ciudad», «Dirección», «Nombre», «Teléfono», «Prueba de sonido», «Concierto», «Final», «Banda 1», «Banda 2» |
 | Ejemplos | «Por ejemplo, la sala de siempre», «Por ejemplo, Vitoria-Gasteiz», «Por ejemplo, Calle Mayor, 12», «Por ejemplo, Ana», «Por ejemplo, 600 000 000», «Por ejemplo, tu banda», «Por ejemplo, la banda de fuera» |
 | Texto de horarios | «Si todavía no se saben, déjalos vacíos.» |
 | Errores | «Elige el día del concierto.», «Escribe el nombre de la sala.», «Escribe la ciudad.» y «Escribe al menos una banda.» |
-| Acciones | «Añadir otra banda» y «Crear la hoja»; mientras espera, «Creando…» |
-| Aviso si falla | «No se ha podido crear la hoja. Lo escrito sigue aquí: vuelve a intentarlo.» |
+| Acciones | «Añadir otra banda» y «Añadir un concierto»; mientras espera, «Añadiendo…» |
+| Aviso si falla | «No se ha podido añadir el concierto. Lo escrito sigue aquí: vuelve a intentarlo.» |
 
 - **Los nombres de personas, bandas y salas, el correo, el teléfono, la dirección y las fechas de las capturas son de muestra.**
 - **En las capturas rellenas, la ciudad es «Vitoria-Gasteiz» y la dirección «Calle Mayor, 12»,** sin la ciudad dentro. La muestra de la dirección del dato (`contract-photo/datum/datum.md`) sí lleva la ciudad, y el ejemplo del campo «Dirección» no.
@@ -105,7 +107,7 @@ Tableros de la página «Sesión 10 · #296 · el campo Ciudad en la hoja del co
 | `filled` | Tablet, 768 px | `b159de15-d571-801c-8009-2067f9d7bc7e` | ![](captures/filled-tablet.light.png) | ![](captures/filled-tablet.dark.png) |
 | `filled` | Escritorio, 1280 px | `b159de15-d571-801c-8009-2067f9d7bcc2` | ![](captures/filled-desktop.light.png) | ![](captures/filled-desktop.dark.png) |
 
-- **Las capturas de esta carpeta son anteriores al campo «Ciudad».** Se vuelven a sacar al implementar la vista (ver «Las capturas» en `docs/agents/contract-photo.md`, decidido en la pregunta 208).
+- **Las capturas de esta carpeta son anteriores al campo «Ciudad» y al nombre «Añadir un concierto»:** dicen «Crear la hoja». Se vuelven a sacar al implementar la vista (ver «Las capturas» en `docs/agents/contract-photo.md`, decidido en la pregunta 208).
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
 - **Los tres anchos están dibujados en un solo estado.** Los demás estados se construyen igual en los tres.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.

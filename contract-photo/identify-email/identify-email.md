@@ -13,7 +13,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Parte | Qué es |
 |---|---|
 | La cabecera | `contract-photo/page-header/page-header.md` |
-| La barra de arriba | `PageBar`, `top` / `back`. La vuelta lleva a lo que se estaba haciendo: «Crear la hoja» |
+| La barra de arriba | `PageBar`, `top` / `back`. La vuelta lleva a lo que se estaba haciendo: «Añadir un concierto» |
 | El aviso | `Notice`. Solo en `waiting-slow`, de tipo `info`, y en `send-failed`, de tipo `error`. Va antes del texto |
 | El texto | Un párrafo en el estilo `body` |
 | El campo | `TextField`, variante `text` |
@@ -105,5 +105,6 @@ Tableros de la página «Sesión 4 · #33 · la identidad y la hoja del conciert
 | `send-failed` | Escritorio, 1280 px | `19d0d958-8dfb-80ae-8009-18b8d6fba8fb` | ![](captures/send-failed-desktop.light.png) | ![](captures/send-failed-desktop.dark.png) |
 
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
+- **Las capturas son anteriores al nombre «Añadir un concierto»:** su vuelta dice «Crear la hoja». Los nodos llevan el nombre nuevo.
 - **Los tres anchos están dibujados en un solo estado.** Los demás estados se construyen igual en los tres.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.
