@@ -185,3 +185,30 @@ def test_says_the_choice_was_withdrawn_once_the_wanted_is_closed(
     assert opened.status_code == 403
     assert opened.json()["code"] == "deal_choice_withdrawn"
     assert client.get("/session").status_code == 401
+
+
+def test_returns_400_with_the_link_of_another_deal(
+    client: TestClient, outbox: Outbox
+) -> None:
+    choose(
+        client,
+        outbox,
+        WantedBuilder()
+        .of(GigSheetBuilder().with_contact("Ana"))
+        .replied_by("replier@example.test"),
+    )
+    _, token = deal_link_in(outbox.last_to("replier@example.test").body)
+    choose(
+        client,
+        outbox,
+        WantedBuilder()
+        .of(GigSheetBuilder().with_contact("Ana"))
+        .replied_by("replier@example.test"),
+    )
+    other, _ = deal_link_in(outbox.last_to("replier@example.test").body)
+
+    opened = client.post(f"/deals/{other}/link", json={"token": token})
+
+    assert opened.status_code == 400
+    assert opened.json() == {"code": "link_expired"}
+    assert client.get("/session").status_code == 401

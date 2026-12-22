@@ -8,6 +8,7 @@ from tests.builders import (
     GigSheetBuilder,
     SavedWanted,
     WantedBuilder,
+    addresses_of_replies,
 )
 from tests.deal_link import deal_link_in, open_deal_link
 from tests.session import sign_in
@@ -318,3 +319,21 @@ def test_no_longer_lists_the_reply_as_chosen_once_the_deal_is_closed(
     )
 
     assert read.json()["chosen"] is None
+
+
+def test_forgets_the_address_of_whoever_was_not_chosen(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = chosen(client, outbox, pantalla(lineup()))
+    deal_id = deal_of(outbox, "replier@example.test")
+
+    client.post(f"/deals/{deal_id}/acceptance", json=SUPPLIER)
+
+    # A reply without a deal goes whole; the one of the deal keeps its address.
+    assert addresses_of_replies(saved.wanted.id) == {
+        saved.replies[0].id: "replier@example.test"
+    }
+    read = client.get(
+        f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/replies"
+    )
+    assert [reply["id"] for reply in read.json()["replies"]] == [saved.replies[0].id]

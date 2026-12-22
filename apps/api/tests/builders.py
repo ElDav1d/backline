@@ -230,3 +230,11 @@ def wanted_still_to_notice(now: datetime) -> list[Wanted]:
     product."""
     with _connect() as connection:
         return PostgresWantedRepository(connection).past_deadline_not_noticed(now)
+
+
+def addresses_of_replies(wanted_id: int) -> dict[int, str]:
+    """The address of each reply of the wanted, by the query of the product:
+    the one that reads them to tell whoever replied."""
+    with _connect() as connection:
+        replies = PostgresWantedRepository(connection).replies_of(wanted_id)
+        return {reply.id: reply.email for reply in replies}
