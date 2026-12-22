@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
 
@@ -16,10 +17,6 @@ export type DealLinkRead =
       gone: DealGoneBody
     }
   | { kind: 'closed-link' }
-
-function linkKey(deal: number, token: string) {
-  return ['deal-link', deal, token]
-}
 
 async function openLink(deal: number, token: string): Promise<DealLinkRead> {
   const response = await fetch(`${API_BASE}/deals/${String(deal)}/link`, {
@@ -49,14 +46,22 @@ async function openLink(deal: number, token: string): Promise<DealLinkRead> {
 }
 
 // Opens the link of the email: it signs whoever was chosen in, while the deal
-// waits for them.
+// waits for them. It is opened each time the screen opens, and neither its
+// token nor what it gives is kept on the device: it is a mutation, which the
+// data cache does not save.
 export function useDealLink(deal: number, token: string) {
-  return useQuery({
-    queryKey: linkKey(deal, token),
-    queryFn: () => openLink(deal, token),
-    // It changes when the other party acts: it is opened again each time.
-    staleTime: 0,
-  })
+  const open = useMutation({ mutationFn: () => openLink(deal, token) })
+  const { mutate } = open
+  useEffect(() => {
+    mutate()
+  }, [mutate, deal, token])
+  return {
+    data: open.data,
+    isError: open.isError,
+    tryAgain: () => {
+      mutate()
+    },
+  }
 }
 
 export type DealActionOutcome = { kind: 'done' } | { kind: 'failed' }
@@ -88,16 +93,7 @@ export function useAcceptDeal(deal: number) {
 }
 
 // Says that whoever was chosen cannot bring the piece: whoever organizes is
-// told.
-export function useDeclineDeal(deal: number, token: string) {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async (): Promise<DealActionOutcome> => {
-      const outcome = await post(deal, 'decline')
-      if (outcome.kind === 'done') {
-        await client.invalidateQueries({ queryKey: linkKey(deal, token) })
-      }
-      return outcome
-    },
-  })
+// told. The deal says so once its link is opened again.
+export function useDeclineDeal(deal: number) {
+  return useMutation({ mutationFn: () => post(deal, 'decline') })
 }

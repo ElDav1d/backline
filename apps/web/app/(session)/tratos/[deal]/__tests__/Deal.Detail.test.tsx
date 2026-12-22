@@ -2,6 +2,7 @@ import { navigation, server } from './setupTests'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
+import { DATA_CACHE_KEY } from '@/shared/data-cache/data-cache-key'
 import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
 import { tokenMock } from './mocks'
@@ -87,4 +88,25 @@ it('leads to saying it cannot be brought', async () => {
     'href',
     `/tratos/1/no-puedo?token=${tokenMock}`,
   )
+})
+
+it('does not keep the token of the link on the device', async () => {
+  render(<Page />)
+
+  await screen.findByRole('link', { name: 'No puedo llevarla' })
+
+  // What a screen read is saved within a second: longer than that, the token
+  // never shows up in what is kept.
+  let kept = true
+  try {
+    await waitFor(
+      () => {
+        expect(localStorage.getItem(DATA_CACHE_KEY) ?? '').toContain(tokenMock)
+      },
+      { timeout: 2000 },
+    )
+  } catch {
+    kept = false
+  }
+  expect(kept).toBe(false)
 })

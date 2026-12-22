@@ -15,7 +15,7 @@ export function DealDeclineScreen() {
   const searchParams = useSearchParams()
   const token = searchParams.get('token') ?? ''
   const read = useDealLink(Number(deal), token)
-  const decline = useDeclineDeal(Number(deal), token)
+  const decline = useDeclineDeal(Number(deal))
   const [failures, setFailures] = useState(0)
   const [failed, setFailed] = useState(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
