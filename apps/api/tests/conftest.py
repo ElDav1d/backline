@@ -1,10 +1,11 @@
 """The only conftest.py of the server's tests. It is protected.
 
 What it offers a test: `client`, `clock`, `outbox`, `web_proxy_secret`,
-`empty_web_proxy_secret` and `secure_cookies`. What it does on its own:
-applies the migrations once per session to a database of this working
-copy, empties its tables before each test, and starts each test without
-`WEB_PROXY_SECRET` nor `SECURE_COOKIES`.
+`empty_web_proxy_secret`, `secure_cookies`, `deadline_notice_secret` and
+`empty_deadline_notice_secret`. What it does on its own: applies the
+migrations once per session to a database of this working copy, empties its
+tables before each test, and starts each test without `WEB_PROXY_SECRET`,
+`SECURE_COOKIES` nor `DEADLINE_NOTICE_SECRET`.
 """
 
 from collections.abc import Iterator
@@ -51,9 +52,11 @@ def empty_tables(database_url: str) -> None:
 
 @pytest.fixture(autouse=True)
 def no_proxy_secret_nor_secure_cookies(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Whatever the terminal exports, a test starts without the web's secret
-    and without secure cookies, as the API runs locally."""
+    """Whatever the terminal exports, a test starts without the web's secret,
+    without the deadline notices' secret and without secure cookies, as the
+    API runs locally."""
     monkeypatch.delenv("WEB_PROXY_SECRET", raising=False)
+    monkeypatch.delenv("DEADLINE_NOTICE_SECRET", raising=False)
     monkeypatch.delenv("SECURE_COOKIES", raising=False)
 
 
@@ -91,6 +94,22 @@ def web_proxy_secret(monkeypatch: pytest.MonkeyPatch) -> str:
 def empty_web_proxy_secret(monkeypatch: pytest.MonkeyPatch) -> None:
     """The deployment has the variable of the web's secret, with no value."""
     monkeypatch.setenv("WEB_PROXY_SECRET", "")
+
+
+@pytest.fixture
+def deadline_notice_secret(monkeypatch: pytest.MonkeyPatch) -> str:
+    """The scheduled flow shares this secret with the API. The test sends it,
+    or not."""
+    secret = "deadline-notice-secret-of-the-tests"
+    monkeypatch.setenv("DEADLINE_NOTICE_SECRET", secret)
+    return secret
+
+
+@pytest.fixture
+def empty_deadline_notice_secret(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The deployment has the variable of the deadline notices' secret, with
+    no value."""
+    monkeypatch.setenv("DEADLINE_NOTICE_SECRET", "")
 
 
 @pytest.fixture
