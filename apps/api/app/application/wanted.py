@@ -87,7 +87,7 @@ class RepliesView:
     replies: list[Reply]
     # What whoever asks may do with their wanted.
     actions: list[Action]
-    # The reply chosen, if one is and its deal is not closed nor declined.
+    # The reply chosen, while its deal waits for whoever wrote it to accept.
     chosen: int | None
     # The replies whose author said they cannot bring the piece.
     declined: list[int]
@@ -366,9 +366,16 @@ def read_replies(
     return RepliesView(
         wanted.replies_of(wanted_id),
         _view(asked).actions,
-        chosen=None if asked.deal is None else asked.deal.reply_id,
+        chosen=_waiting_choice(asked.deal),
         declined=deals.declined_replies_of(wanted_id),
     )
+
+
+def _waiting_choice(deal: Deal | None) -> int | None:
+    """The reply chosen, while whoever wrote it has not accepted the deal."""
+    if deal is None or deal.closed:
+        return None
+    return deal.reply_id
 
 
 def choose_reply(

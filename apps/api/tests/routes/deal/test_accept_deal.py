@@ -306,3 +306,15 @@ def test_closes_the_deal_and_tells_the_rest_when_an_email_is_not_sent(
     assert client.get(f"/wanted/{saved.wanted.id}").json() == {
         "code": "wanted_closed_by_deal"
     }
+
+
+def test_no_longer_lists_the_reply_as_chosen_once_the_deal_is_closed(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = closed(client, outbox, pantalla(lineup()))
+
+    read = client.get(
+        f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/replies"
+    )
+
+    assert read.json()["chosen"] is None
