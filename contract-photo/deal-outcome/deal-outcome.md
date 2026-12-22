@@ -19,7 +19,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Parte | Qué es |
 |---|---|
 | La barra de arriba | `PageBar`, `top`. Quien organiza lleva `back`, con el nombre de la sala; quien alquila, `no-back` |
-| El aviso | `Notice` de tipo `error`. Solo en `supplier-failed`. Va lo primero |
+| El aviso | `Notice`. Va lo primero. El de la última actualización y el de sin conexión son los de `contract-photo/deal/deal.md`. En `supplier-failed`, en su sitio va el de tipo `error`: nunca hay dos |
 | La etiqueta | `StatusLabel`: «Reconfirmado», en `solved`, o «Sin reconfirmar», en `none`. No hay palabra de estado nueva |
 | Lo que fue el concierto | Un párrafo `body` con el día, la sala y el trato. Quien organiza lo lleva con la primera frase en `strong` |
 | La pregunta | Un título de sección: «¿Cumplió el cartel con lo acordado?» o «¿Cumplió Juan con lo acordado?» |
@@ -61,6 +61,7 @@ La columna «Quién» dice quién lo ve.
 | `supplier-unconfirmed-to-mark-desktop` | Alquila | Por marcar, sin reconfirmar | | El de móvil, en escritorio |
 
 - **Si la página no carga, es el estado `failed` u `organizer-failed` de `contract-photo/deal/deal.md`:** es la misma página y se carga igual. No se dibuja otra vez.
+- **Sin conexión, con algo guardado, es el estado `offline` de `contract-photo/deal/deal.md`.** No tiene tableros propios.
 - **La promesa es de la pregunta 192:** la otra parte no lo ve, ni nadie de fuera. David aprobó esa frase el 18 de diciembre. Los motivos siguen la misma promesa (pregunta 193).
 - **Los motivos** de cada parte, de la pregunta 193:
 
