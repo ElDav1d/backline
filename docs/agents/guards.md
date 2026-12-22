@@ -135,7 +135,6 @@ Miden si las pruebas detectan un cambio en el código: las del dominio del servi
 - **Corren de noche y no en la PR:** tardan más de un minuto. Lo medido el 21 de diciembre: unos 5 minutos y 50 segundos en local con los 577 mutantes de once ficheros, con 2 procesos, y 488 segundos (8 minutos y 8) en la CI, medidos en la ejecución de la PR #322 con un disparador temporal que ya no está.
 - **Algunos sobreviven y no se pueden matar con la prueba de una página.** Ninguno está aceptado: salen cada noche en el ticket de los mutantes de la web hasta que David decida.
   - `list.uncovered += 1` mutado a `-= 1` en `load-list.ts`: las pantallas solo miran si vale cero, y un contador que solo sube o solo baja nunca vuelve a cero.
-  - Las dos cadenas vacías de `emptyPieceForm` en `piece-form.ts`: ninguna pantalla la usa.
   - `return '/'` de la dirección que no se puede leer en `returnPathOf` de `sign-in.ts`: la pantalla vuelve a pasar el resultado por `returnPathOf`, y una cadena vacía sale de ahí como `/`.
   - El recorte de espacios de `looksLikeEmail` en `sign-in.ts`: la pantalla ya recorta la dirección antes de llamar.
   - El plazo de `cardOf` y `fittedSize` en `wanted-page.ts`: el título de la página decide lo mismo que el plazo de `cardOf`, y el resto solo lo ve la ruta de la imagen de la tarjeta: no hay forma de probar una ruta con las pruebas de página.

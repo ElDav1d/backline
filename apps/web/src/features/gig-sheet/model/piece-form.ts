@@ -10,10 +10,6 @@ export interface PieceForm {
 export const NOBODY = ''
 export const VENUE = 'venue'
 
-export function emptyPieceForm(): PieceForm {
-  return { name: '', specs: '' }
-}
-
 // Only what piece it is must be said.
 export function nameIsMissing(form: PieceForm): boolean {
   return form.name.trim() === ''

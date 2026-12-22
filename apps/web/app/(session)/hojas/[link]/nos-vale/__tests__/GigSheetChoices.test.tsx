@@ -1,6 +1,6 @@
 import { navigation, server } from './setupTests'
 import { http, HttpResponse } from 'msw'
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
 import { cleanup, render, screen, waitFor, within } from '@/testing/render'
@@ -74,6 +74,10 @@ function withASheetThatKeepsWhatIsSaid(pieces: GigSheetResponse['pieces']) {
     ),
   )
 }
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 const onePieceOfEach = [bassCabinetMock, drumKitMock, stageMonitorsMock]
 
@@ -256,7 +260,6 @@ it('says the day, not "hoy", of what was said on the 21st of another month', asy
   )
 
   expect(said).toBeInTheDocument()
-  vi.useRealTimers()
 })
 
 it('says the day, not "hoy", of what was said on the 21st of December a year before', async () => {
@@ -284,7 +287,6 @@ it('says the day, not "hoy", of what was said on the 21st of December a year bef
   )
 
   expect(said).toBeInTheDocument()
-  vi.useRealTimers()
 })
 
 // Notes what is sent to say a piece, in front of whatever else answers.
@@ -405,7 +407,6 @@ it('says the day, not "hoy", of what was said late the evening before', async ()
   )
 
   expect(said).toBeInTheDocument()
-  vi.useRealTimers()
 })
 
 it('says who said it without a role when none was declared', async () => {
@@ -439,4 +440,29 @@ it('asks about a piece another band provides', async () => {
   const drums = await screen.findByRole('group', { name: 'Drum kit' })
 
   expect(drums).toBeVisible()
+})
+
+it('says "hoy" of what was said at another hour of the same day', async () => {
+  asAnaOfBandA()
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 18, 23, 0))
+  withASheetThatKeepsWhatIsSaid([
+    {
+      ...bassCabinetMock,
+      decisions: [
+        {
+          band: 1,
+          decision: 'brings_own',
+          declared_by: 'Luis',
+          declared_role: 'bajo',
+          declared_at: new Date(2026, 11, 18, 9, 0).toISOString(),
+        },
+      ],
+    },
+  ])
+  render(<Page />)
+
+  const said = await screen.findByText('Lo dijo Luis, bajo, hoy.')
+
+  expect(said).toBeInTheDocument()
 })
