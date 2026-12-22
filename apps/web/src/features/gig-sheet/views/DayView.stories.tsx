@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { DayView, type DayShown } from './DayView'
+import type { DayShown } from '../model/day-shown'
+import { DayView } from './DayView'
 
 const meta = {
   component: DayView,

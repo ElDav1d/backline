@@ -9,6 +9,7 @@ import {
   emptyForm,
   hasProblems,
   problemsOf,
+  renamed,
   type FormProblems,
   type GigSheetForm,
 } from './model/gig-sheet-form'
@@ -25,14 +26,6 @@ const NO_PROBLEMS: FormProblems = {
 // to: here, with a mark that says they come back identified. Only with the mark
 // is what they wrote used.
 const COMING_BACK = '/hojas/nueva?identificado=1'
-
-// The bands, with the one at `position` called `name`.
-function renamed(bands: string[], position: number, name: string): string[] {
-  return bands.map((band, at) => {
-    if (at === position) return name
-    return band
-  })
-}
 
 export function CreateGigSheetScreen() {
   const router = useRouter()

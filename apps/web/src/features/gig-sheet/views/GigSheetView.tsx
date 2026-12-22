@@ -4,6 +4,7 @@ import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
+import type { GigSheetShown, PieceShown } from '../model/gig-sheet-shown'
 import type { PieceStatus } from '../model/pieces'
 import { ButtonLink } from '../ui/ButtonLink'
 import { Link } from 'ui/link'
@@ -11,34 +12,6 @@ import { ListRow } from '../ui/ListRow'
 import { Check, Dash, Megaphone, Van } from '../ui/Pictograms'
 import { StatusLabel } from '../ui/StatusLabel'
 import styles from './gig-sheet-page.module.css'
-
-export interface PieceShown {
-  id: number
-  name: string
-  // Who provides it, already written for the screen.
-  datum: string
-  status: PieceStatus
-  // A wanted whose deadline is near.
-  tense: boolean
-  href: string
-}
-
-// What the sheet shows, already written for the screen.
-export interface GigSheetShown {
-  venue: string
-  day: string
-  // What is missing, counted; empty when the sheet has no pieces.
-  sentence: string
-  uncovered: PieceShown[]
-  solved: PieceShown[]
-  // Where to add a piece, or `null` when the person cannot.
-  addHref: string | null
-  // The day of the gig, and what each band loads.
-  dayHref: string
-  loadListHref: string
-  // Where a band says what fits it: first, who it is, if nobody said it yet.
-  chooseHref: string
-}
 
 interface GigSheetViewProps {
   // `null` while it is read or when it could not be.

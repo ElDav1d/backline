@@ -5,19 +5,9 @@ import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import type { Choice } from '../model/choices'
+import type { PieceToChoose } from '../model/choices-shown'
 import { Option, OptionGroup } from '../ui/Option'
 import styles from './gig-sheet-page.module.css'
-
-export interface PieceToChoose {
-  id: number
-  name: string
-  // Who provides it and what is known of it, already written for the screen.
-  datum: string
-  // What is chosen: the last thing said, or what the person marked since.
-  chosen: Choice | null
-  // Who said it and when, already written; `null` when nobody has.
-  saidBy: string | null
-}
 
 interface ChoicesViewProps {
   title: string

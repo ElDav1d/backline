@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { ChoicesView, type PieceToChoose } from './ChoicesView'
+import type { PieceToChoose } from '../model/choices-shown'
+import { ChoicesView } from './ChoicesView'
 
 const bassCabinet: PieceToChoose = {
   id: 1,

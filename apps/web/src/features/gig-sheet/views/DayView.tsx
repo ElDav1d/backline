@@ -6,24 +6,8 @@ import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import { Datum } from '../ui/Datum'
 import { Check, Clock } from '../ui/Pictograms'
+import type { DayShown } from '../model/day-shown'
 import styles from './gig-sheet-page.module.css'
-
-// What the day shows, already written for the screen.
-export interface DayShown {
-  // What was carried: one piece per line, or the sentence that says nothing is.
-  carry: string[]
-  // `null` when something is left unsolved and it would not be true.
-  nothingToCarry: string | null
-  loadListHref: string
-  // `null` while the sheet has no time written.
-  soundcheck: string | null
-  gig: string | null
-  address: { text: string; mapHref: string } | null
-  // The name and the number, one per line.
-  contact: { lines: string[]; callHref: string | null } | null
-  // Of when the data are: up to date, or the last ones kept on the device.
-  notice: { kind: 'info' | 'tension'; text: string }
-}
 
 interface DayViewProps {
   title: string

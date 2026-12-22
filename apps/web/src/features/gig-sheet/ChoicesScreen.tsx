@@ -3,55 +3,12 @@
 import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
-import { defaultLocale } from '@/shared/texts/locale'
-import { formatDayAndMonth } from '@/shared/texts/format'
 import { texts } from '@/shared/texts/es'
-import { useGigSheet, useSaveChoices, type GigSheet } from './data/gig-sheet'
+import { useGigSheet, useSaveChoices } from './data/gig-sheet'
 import { recallIdentity } from './data/identity'
-import {
-  changes,
-  declaredAs,
-  isSameDay,
-  piecesToAnswer,
-  saidBy,
-  type Choice,
-} from './model/choices'
-import { ChoicesView, type PieceToChoose } from './views/ChoicesView'
-
-function providerOf(
-  piece: GigSheet['pieces'][number],
-  sheet: GigSheet,
-): string {
-  const t = texts.gigSheet.choices
-  if (piece.provided_by === 'venue') return t.providedByVenue
-  if (piece.provided_by === 'band') {
-    const name = sheet.bands.find((band) => band.id === piece.band)?.name
-    return t.providedBy(name ?? '')
-  }
-  return t.nobodyYet
-}
-
-function datumOf(piece: GigSheet['pieces'][number], sheet: GigSheet): string {
-  const t = texts.gigSheet.choices
-  const who = providerOf(piece, sheet)
-  return piece.specs === null ? who : t.withSpecs(who, piece.specs)
-}
-
-// When a decision was said: «hoy», or the day.
-function whenOf(declaredAt: string | null): string | null {
-  const t = texts.gigSheet.choices
-  if (declaredAt === null) return null
-  const day = new Date(declaredAt)
-  if (isSameDay(day, new Date())) return t.today
-  return t.on(formatDayAndMonth(day, defaultLocale))
-}
-
-// Who said it and when, or nothing when the band has not said anything.
-function saidByOf(said: ReturnType<typeof saidBy>): string | null {
-  const t = texts.gigSheet.choices
-  if (said === undefined) return null
-  return t.saidBy(declaredAs(said), whenOf(said.declared_at))
-}
+import { changes, type Choice } from './model/choices'
+import { piecesToChooseOf, type PieceToChoose } from './model/choices-shown'
+import { ChoicesView } from './views/ChoicesView'
 
 // A band says, piece by piece, whether what there is fits it or it brings its
 // own. Whoever says it is the one who declared who they are, on this device.
@@ -81,16 +38,7 @@ export function ChoicesScreen() {
   const mine = identity?.band ?? 0
   const piecesToChoose = (): PieceToChoose[] => {
     if (sheet === undefined) return []
-    return piecesToAnswer(sheet.pieces, mine).map((piece) => {
-      const said = saidBy(piece, mine)
-      return {
-        id: piece.id,
-        name: piece.name,
-        datum: datumOf(piece, sheet),
-        chosen: marked[piece.id] ?? said?.decision ?? null,
-        saidBy: saidByOf(said),
-      }
-    })
+    return piecesToChooseOf(sheet, mine, marked)
   }
   const unavailable = (): 'loading' | 'failed' | null => {
     if (identity === null || read.isPending) return 'loading'

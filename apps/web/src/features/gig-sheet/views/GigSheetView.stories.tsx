@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { GigSheetView, type PieceShown } from './GigSheetView'
+import type { PieceShown } from '../model/gig-sheet-shown'
+import { GigSheetView } from './GigSheetView'
 
 const meta = {
   component: GigSheetView,

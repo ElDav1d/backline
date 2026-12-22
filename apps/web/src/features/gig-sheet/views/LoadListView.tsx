@@ -4,32 +4,12 @@ import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
 import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
+import type { LoadedRowShown, LoadListShown } from '../model/load-list-shown'
 import { ListRow } from '../ui/ListRow'
 import { Check, Van } from '../ui/Pictograms'
 import { Select } from '../ui/Select'
 import { StatusLabel } from '../ui/StatusLabel'
 import styles from './gig-sheet-page.module.css'
-
-export interface LoadedRowShown {
-  id: number
-  name: string
-  // How the piece reaches the band, already written for the screen.
-  datum: string
-}
-
-// What the load list shows, already written for the screen.
-export interface LoadListShown {
-  // The band whose list it is, and the ones of the lineup.
-  band: string
-  bands: { value: string; label: string }[]
-  carry: LoadedRowShown[]
-  dontCarry: LoadedRowShown[]
-  // The sentence that says nothing falls to the band; `null` when something
-  // is left unsolved and it would not be true.
-  nothing: string | null
-  // The sheet has no pieces at all.
-  noPieces: boolean
-}
 
 interface LoadListViewProps {
   // `null` while it is read or when it could not be.

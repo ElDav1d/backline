@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { LoadListView, type LoadListShown } from './LoadListView'
+import type { LoadListShown } from '../model/load-list-shown'
+import { LoadListView } from './LoadListView'
 
 const meta = {
   component: LoadListView,
