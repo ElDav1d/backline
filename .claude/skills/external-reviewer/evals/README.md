@@ -36,6 +36,8 @@ Hueco conocido (12 de diciembre de 2026): en la primera ejecución, `pwd; git re
 
 ## Estado: no se ejecutan (12 de diciembre de 2026)
 
+El caso `flags-route-test-a-page-covers` se escribió el 22 de diciembre de 2026 (pregunta 246 del plan) sin su fallo plantado en la PR #134: de momento es solo especificación. Lo planta y lo ejecuta el ticket #371.
+
 Se lanzaron cuatro veces, por 9,63 USD en total. Ninguna sesión llegó a leer la PR #134, así que las notas de los casos no dicen si la skill revisa bien.
 
 **Comprobado:**
