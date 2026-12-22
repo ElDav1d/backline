@@ -6,8 +6,8 @@ import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
 import { texts } from '@/shared/texts/es'
 import { isWithoutSignal, useGigSheet } from '../data/gig-sheet'
 import { recallIdentity } from '../data/identity'
-import { lastUpdatedOf } from '../model/last-updated'
 import { loadListShownOf } from '../model/load-list-shown'
+import { sheetReadShownOf } from '../model/sheet-read'
 import { LoadListView } from './LoadListView'
 
 // What a band loads and what it does not. It starts with the band of whoever
@@ -32,23 +32,18 @@ export function LoadListScreen() {
 
   // A read that does not arrive, or that waits for the signal, leaves the
   // last data on the screen, and says it could not load when there are none.
-  const withoutSignal = isWithoutSignal(read)
+  const readShown = sheetReadShownOf(read, isWithoutSignal(read), identity)
   const list = () => {
     if (read.data === undefined || identity === null) return null
     return loadListShownOf(read.data, picked ?? identity.band)
   }
 
-  const lastUpdated = () => {
-    if (read.data === undefined) return null
-    return lastUpdatedOf(read.dataUpdatedAt, withoutSignal)
-  }
-
   return (
     <LoadListView
       list={list()}
-      loading={(read.isPending && !withoutSignal) || identity === null}
-      failed={read.data === undefined && withoutSignal}
-      lastUpdated={lastUpdated()}
+      loading={readShown.loading}
+      failed={readShown.failed}
+      lastUpdated={readShown.lastUpdated}
       back={{
         href: back,
         name: read.data?.venue ?? texts.gigSheet.open.title,

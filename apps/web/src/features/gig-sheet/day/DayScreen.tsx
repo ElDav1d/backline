@@ -10,7 +10,7 @@ import { isWithoutSignal, useGigSheet } from '../data/gig-sheet'
 import { recallIdentity } from '../data/identity'
 import { dayShownOf } from '../model/day-shown'
 import { dayOf } from '../model/gig-sheet-form'
-import { lastUpdatedOf } from '../model/last-updated'
+import { sheetReadShownOf } from '../model/sheet-read'
 import { DayView } from './DayView'
 
 // What a person looks at on the day of the gig: what to load, at what time,
@@ -34,7 +34,7 @@ export function DayScreen() {
   const sheet = read.data
   // A read that does not arrive, or that waits for the signal, leaves the
   // last data on the screen.
-  const withoutSignal = isWithoutSignal(read)
+  const readShown = sheetReadShownOf(read, isWithoutSignal(read), identity)
 
   const title = () => {
     if (sheet === undefined) return texts.gigSheet.open.toDay
@@ -45,18 +45,14 @@ export function DayScreen() {
     if (sheet === undefined || identity === null) return null
     return dayShownOf(sheet, identity.band)
   }
-  const lastUpdated = () => {
-    if (sheet === undefined) return null
-    return lastUpdatedOf(read.dataUpdatedAt, withoutSignal)
-  }
 
   return (
     <DayView
       title={title()}
       day={day()}
-      loading={(read.isPending && !withoutSignal) || identity === null}
-      failed={sheet === undefined && withoutSignal}
-      lastUpdated={lastUpdated()}
+      loading={readShown.loading}
+      failed={readShown.failed}
+      lastUpdated={readShown.lastUpdated}
       back={{
         href: back,
         name: sheet?.venue ?? texts.gigSheet.open.title,
