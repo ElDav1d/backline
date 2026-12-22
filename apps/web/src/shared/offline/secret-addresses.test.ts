@@ -19,8 +19,17 @@ it('saves an ordinary address', () => {
   expect(carriesASecret(new URL('https://x.test/ejemplo'))).toBe(false)
 })
 
-it('does not save the page of a gig sheet, whose address is its link', () => {
-  expect(carriesASecret(new URL('https://x.test/hojas/Zm9vYmFy'))).toBe(true)
+it('saves the page of a gig sheet, to read it without signal', () => {
+  expect(carriesASecret(new URL('https://x.test/hojas/Zm9vYmFy'))).toBe(false)
+})
+
+it('saves the day and the load list of a gig sheet', () => {
+  expect(carriesASecret(new URL('https://x.test/hojas/Zm9vYmFy/dia'))).toBe(
+    false,
+  )
+  expect(
+    carriesASecret(new URL('https://x.test/hojas/Zm9vYmFy/lista-de-carga')),
+  ).toBe(false)
 })
 
 it('saves the page to create a gig sheet, which has no secret', () => {
