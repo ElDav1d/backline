@@ -102,7 +102,7 @@ Ninguno está en el repositorio. Un agente no los lee ni los escribe: los pone D
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` y `SMTP_PASSWORD` | Render, en el grupo `backline-api` | El correo que envía la API. Sin `SMTP_HOST` la API no arranca |
 | `EMAIL_FROM` | Render, en el grupo `backline-api` | El remitente del correo. Sin ella, el envío falla. Se pone con el #145 |
 | `WEB_URL` | Render, en el grupo `backline-api` | El dominio de la web, para los enlaces del correo. Sin ella apuntan a `http://localhost:3000`. No es secreta. Se pone con el #145 |
-| `DEADLINE_NOTICE_SECRET` | Render, en el grupo `backline-api`, y el flujo diario de GitHub Actions | Que solo ese flujo pueda pedir los avisos de «se busca» vencido. Sin ella, la ruta responde siempre 401 |
+| `DEADLINE_NOTICE_SECRET` | Render, en el grupo `backline-api`, y los secretos del entorno `production` de Actions, para el flujo diario | Que solo ese flujo pueda pedir los avisos de «se busca» vencido. Sin ella, la ruta responde siempre 401 |
 | `WEB_PROXY_SECRET` | Render, en el grupo `backline-api`, y Vercel, en las variables del entorno de producción, con el mismo valor en los dos | Que la API se fíe de la dirección de quien usa la web. Ver «El origen detrás del proxy» |
 | `API_URL` | Vercel, en las variables del entorno de producción, de tipo Config y no Secret | Dónde está la API. No es secreta. Ver «Las variables de Vercel» |
 | `DATABASE_URL` | La CI, en los secretos del entorno `production` | Aplicar las migraciones. Es la misma que la de Render: si cambia, se cambia en los dos sitios |
@@ -110,6 +110,7 @@ Ninguno está en el repositorio. Un agente no los lee ni los escribe: los pone D
 | `RENDER_SERVICE_ID` | La CI, en los secretos del entorno `production` | Qué servicio de Render se despliega. Empieza por `srv-` |
 | `VERCEL_TOKEN` | La CI, en los secretos del entorno `production` | Desplegar la web. Caduca el 13 de marzo de 2027: ver «Cuando caduca el token de Vercel» |
 | `VERCEL_ORG_ID` y `VERCEL_PROJECT_ID` | La CI, en los secretos del entorno `production` | Qué proyecto de Vercel se despliega |
+| `API_URL` | La CI, en las variables del entorno `production` | Dónde está la API, para el flujo diario de los avisos. No es secreta |
 | `WEB_URL` | La CI, en las variables del entorno `production` | El dominio de producción de la web, contra el que corren las pruebas de extremo a extremo. El despliegue comprueba que sirve la web recién subida. No es secreta |
 
 #### Las variables de Vercel
@@ -123,6 +124,13 @@ Ninguno está en el repositorio. Un agente no los lee ni los escribe: los pone D
 - **Qué falla:** el paso que baja la configuración de Vercel, con un error de autenticación. La API ya está desplegada y la web se queda en la versión anterior. `main` queda en rojo.
 - **Cómo se renueva:** David crea un token nuevo en Vercel, en Account Settings, Tokens, con el alcance del equipo del proyecto y una caducidad. Lo pega en GitHub, en Settings, Environments, `production`, como valor de `VERCEL_TOKEN`, y borra el viejo en Vercel. Después vuelve a lanzar el workflow, si había fallado.
 - **Al renovarlo,** esta guía se actualiza con la fecha nueva.
+
+### Los avisos de «se busca» vencido
+
+Los envía `POST /deadline-notices`, y la API no tiene tareas programadas: la llama una vez al día `.github/workflows/deadline-notices.yml`, a las 07:00 UTC, con `curl` y el secreto `DEADLINE_NOTICE_SECRET` en la cabecera `X-Deadline-Notice-Secret`. La dirección sale de `vars.API_URL`. Falla si la respuesta no es 2xx. Espera hasta cuatro minutos, porque la API, en el plan gratuito de Render, tarda hasta un minuto en despertar. Usa el entorno `production`, que solo puede usar `main`: no se puede probar desde una PR.
+
+- **A mano:** pestaña Actions → «Deadline notices» → Run workflow, o `gh workflow run deadline-notices.yml`.
+- **GitHub desactiva** los flujos programados de un repositorio sin actividad durante 60 días: se reactiva desde Actions.
 
 ### El origen detrás del proxy
 
