@@ -15,7 +15,8 @@ Formas ya resueltas de montar y de escribir la prueba de una página. Abre el qu
 | [test-navigation.md](test-navigation.md) | Enlaces y acciones que navegan | Escrito |
 | [test-aria-validation.md](test-aria-validation.md) | Roles, errores de formulario y mensajes de estado | Escrito |
 | [setup-tests-file.md](setup-tests-file.md) | `setupTests.ts`: la red simulada y los dobles de Next, en cada `__tests__/` | Escrito |
-| [next-mocks.md](next-mocks.md) | Los dobles de `next/navigation` y `next/cache` | Escrito |
+| [next-mocks.md](next-mocks.md) | Los dobles de `next/navigation`, `next/cache` y `next/server` | Escrito |
+| [test-route.md](test-route.md) | Cómo se prueba una ruta: la petición, lo que se mira en la respuesta y cómo se mira una imagen | Escrito |
 | [render.md](render.md) | Cómo se pinta una página: la que pinta en el navegador, la pública que pide su dato en el servidor y la que lee parámetros de la dirección | Escrito |
 
 No hay patrón de ordenación ni de texto emergente: ninguna página del núcleo ordena una lista ni tiene texto emergente. Se añaden si aparece una.
