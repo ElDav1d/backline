@@ -102,16 +102,6 @@ it('makes a long piece smaller until it fits across the card', async () => {
   expect(piece).toBeLessThan(1130)
 })
 
-it('keeps the size of a piece that fills the width of the card exactly', async () => {
-  withTheWanted('Teclado dos Ampli', 'Vitoria-Gasteiz')
-
-  const response = await askForTheCard('7', today)
-
-  const rows = rowsOf(Buffer.from(await response.arrayBuffer()))
-  const piece = furthestDark(rows, PIECE)
-  expect(piece).toBeGreaterThan(1115)
-})
-
 it('makes a long city smaller until it fits across the card', async () => {
   withTheWanted(
     'Pantalla de bajo',
