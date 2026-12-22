@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 from app.application.ports import Email
 from app.domain.gig_sheet import GigSheet
-from app.domain.wanted import Reply, Wanted
+from app.domain.wanted import PlanB, Reply, Wanted
 
 WEEKDAYS = (
     "lunes",
@@ -62,6 +62,50 @@ def no_longer_wanted(to: str, wanted: Wanted, gig_sheet: GigSheet) -> Email:
             f"{_long_day(gig_sheet.gig_date)}{in_the_venue}.\n\n"
             "Quien organiza ha cerrado el «se busca» sin elegir ninguna "
             "respuesta: ya no necesita la pieza. No tienes que hacer nada."
+        ),
+    )
+
+
+def _plan_b_text(plan_b: PlanB, band_names: dict[int, str]) -> str:
+    if plan_b.band_id is not None:
+        return f"la pone {band_names[plan_b.band_id]}"
+    if plan_b.venue:
+        return "la pone la sala"
+    return f"se toca con {plan_b.played_with}"
+
+
+def deadline_passed(
+    wanted: Wanted,
+    gig_sheet: GigSheet,
+    plan_b: PlanB | None,
+    band_names: dict[int, str],
+    *,
+    web_url: str,
+) -> Email:
+    """To whoever organizes, when the deadline of their wanted passes with no
+    deal. `plan_b` says what happens with the piece, if it was asked, and
+    `band_names` has the names of the bands of the gig sheet."""
+    where = [part for part in (gig_sheet.venue, gig_sheet.city) if part]
+    in_the_venue = f" en {', '.join(where)}," if where else ""
+    subject_where = f", {gig_sheet.venue}" if gig_sheet.venue else ""
+    enters = (
+        f"Entra el plan B: {_plan_b_text(plan_b, band_names)}."
+        if plan_b is not None
+        else "Entra el plan B."
+    )
+    return Email(
+        to=gig_sheet.organizer,
+        subject=(
+            f"bookliner - Sin trato, entra el plan B · {wanted.name}"
+            f"{subject_where}, {_short_day(gig_sheet.gig_date)}"
+        ),
+        body=(
+            f"Tu «se busca» de {wanted.name} para el "
+            f"{_long_day(gig_sheet.gig_date)}{in_the_venue} ha llegado a su "
+            "fecha límite sin trato. Ya no admite respuestas.\n\n"
+            f"{enters} La hoja y las listas de carga ya lo dicen; avisa a las "
+            "bandas del cartel.\n\n"
+            f"La hoja del concierto:\n{web_url}/hojas/{gig_sheet.link}"
         ),
     )
 

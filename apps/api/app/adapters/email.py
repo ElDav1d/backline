@@ -30,7 +30,9 @@ class SmtpMailer:
                 smtp.starttls()
                 smtp.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])
                 smtp.send_message(message)
-        except TimeoutError as error:
+        except (OSError, smtplib.SMTPException) as error:
+            # Any failure of the provider, not only its silence: a different
+            # error would undo the marks of the emails already sent.
             raise EmailNotSent from error
 
 
@@ -58,6 +60,10 @@ class Outbox:
     def stop_answering(self) -> None:
         """From now on, behaves as a provider that does not answer in time."""
         self._answering = False
+
+    def start_answering(self) -> None:
+        """From now on, behaves as a provider that answers again."""
+        self._answering = True
 
     def sent_to(self, address: str) -> list[Email]:
         return [email for email in self._sent if email.to == address]
