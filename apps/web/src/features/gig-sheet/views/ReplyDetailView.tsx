@@ -7,7 +7,7 @@ import { PageHeader } from 'ui/page-header'
 import type { ReplyShown } from '../model/wanted-shown'
 import { ButtonLink } from '../ui/ButtonLink'
 import { Datum } from '../ui/Datum'
-import { Clock, Megaphone } from '../ui/Pictograms'
+import { Check, Clock, Megaphone } from '../ui/Pictograms'
 import styles from './gig-sheet-page.module.css'
 
 interface ReplyDetailViewProps {
@@ -63,7 +63,9 @@ function StandingNotice({
   if (reply.standing === 'chosen') {
     return (
       <div className={styles.notice}>
-        <Notice kind="info">{t.chosen}</Notice>
+        <Notice kind="info" pictogram={<Check />}>
+          {t.chosen}
+        </Notice>
       </div>
     )
   }
