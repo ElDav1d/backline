@@ -50,11 +50,3 @@ export const clickWhileSaving = async (button: HTMLElement) => {
   const user = userEvent.setup()
   await user.click(button)
 }
-
-export const clickBackToTheWanted = async () => {
-  const user = userEvent.setup()
-  const backLink = await screen.findByRole('link', {
-    name: /pantalla de bajo/i,
-  })
-  await user.click(backLink)
-}

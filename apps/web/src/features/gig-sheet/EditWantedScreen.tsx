@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { texts } from '@/shared/texts/es'
-import { useEditWanted, useGigSheet } from './data/gig-sheet'
+import { useEditWanted, useGigSheet, useReplies } from './data/gig-sheet'
 import { VENUE, whoOf, whoOfBand } from './model/piece-form'
 import {
   deadlineOf,
@@ -18,15 +18,13 @@ import {
 } from './model/wanted-form'
 import { WantedEditView } from './views/WantedEditView'
 
-// The states of a wanted whose deadline and plan B can be changed.
-const EDITABLE = ['open', 'replied', 'chosen']
-
 // Changes until when a published wanted admits replies, or its plan B, with or
 // without replies. The piece and its specs are not changed here.
 export function EditWantedScreen() {
   const { link, wanted } = useParams<{ link: string; wanted: string }>()
   const router = useRouter()
   const read = useGigSheet(link)
+  const replies = useReplies(link, Number(wanted))
   const edit = useEditWanted(link, Number(wanted))
   // What the person changed: what is not here is what is published.
   const [changed, setChanged] = useState<Partial<WantedForm>>({})
@@ -57,12 +55,12 @@ export function EditWantedScreen() {
     ({ wanted: asked }) => String(asked?.id) === wanted,
   )
   const back = `/hojas/${link}/se-busca/${wanted}`
-  // Only one that admits changes is edited: the API refuses the others, and
-  // the screen of the wanted offers no way here.
+  // Whether it may be changed is what the API says, with its replies: it
+  // refuses whoever does not organize, and a wanted that expired or closed.
   const editable = () => {
     const asked = piece?.wanted
     if (asked === undefined || asked === null) return null
-    if (!EDITABLE.includes(asked.state)) return null
+    if (!replies.data?.actions.includes('edit_wanted_deadline')) return null
     return asked
   }
   const published = editable()
@@ -91,6 +89,10 @@ export function EditWantedScreen() {
       if (!changes.deadline) return null
       return deadlineOf(form.deadline)
     }
+    if (!changes.deadline && !changes.planB) {
+      router.push(back)
+      return
+    }
     const outcome = await edit.mutateAsync({
       deadline: deadline(),
       planB: planB(),
@@ -105,7 +107,9 @@ export function EditWantedScreen() {
 
   const unavailable = (): 'failed' | 'loading' | null => {
     if (form !== null) return null
-    if (read.isError || sheet !== undefined) return 'failed'
+    if (read.isError || replies.isError) return 'failed'
+    // Both were read and it cannot be changed.
+    if (sheet !== undefined && replies.data !== undefined) return 'failed'
     return 'loading'
   }
   const change = (part: Partial<WantedForm>) => {

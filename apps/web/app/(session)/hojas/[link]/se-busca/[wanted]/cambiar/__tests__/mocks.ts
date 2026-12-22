@@ -79,6 +79,12 @@ export const otherSheetMock = {
   ],
 } satisfies GigSheetResponse
 
+// What the API gives whoever organizes a wanted that admits changes.
+export const repliesMock = {
+  replies: [],
+  actions: ['read_replies', 'edit_wanted_deadline', 'close_wanted'],
+} satisfies components['schemas']['RepliesResponse']
+
 export const closedSheetMock = {
   ...gigSheetMock,
   pieces: [

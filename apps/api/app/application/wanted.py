@@ -180,43 +180,33 @@ def edit_wanted_deadline(
     link: str,
     wanted_id: int,
     email: str | None,
-    deadline: datetime,
+    deadline: datetime | None,
+    plan_b: PlanB | None,
     *,
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
     deals: DealRepository,
     clock: Clock,
 ) -> WantedView:
+    """Changes its deadline, its plan B or both. Everything is checked before
+    anything is written, so that a refusal changes none of them."""
     asked = _by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.EDIT_WANTED_DEADLINE, lambda _: asked.state)
-    check_deadline(
-        deadline,
-        gig_date=asked.gig_sheet.gig_date,
-        zone=gig_time_zone(asked.gig_sheet),
-        now=clock.now(),
-    )
-    wanted.set_deadline(wanted_id, deadline)
-    return _view(_by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock))
-
-
-def edit_wanted_plan_b(
-    link: str,
-    wanted_id: int,
-    email: str | None,
-    plan_b: PlanB,
-    *,
-    gig_sheets: GigSheetRepository,
-    wanted: WantedRepository,
-    deals: DealRepository,
-    clock: Clock,
-) -> WantedView:
-    asked = _by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock)
-    check(asked.whos, Action.EDIT_WANTED_DEADLINE, lambda _: asked.state)
-    if plan_b.band_id is not None:
+    if deadline is not None:
+        check_deadline(
+            deadline,
+            gig_date=asked.gig_sheet.gig_date,
+            zone=gig_time_zone(asked.gig_sheet),
+            now=clock.now(),
+        )
+    if plan_b is not None and plan_b.band_id is not None:
         bands = gig_sheets.bands_of(asked.gig_sheet.id)
         if not any(band.id == plan_b.band_id for band in bands):
             raise Refused("band_not_found")
-    wanted.set_plan_b(wanted_id, plan_b)
+    if deadline is not None:
+        wanted.set_deadline(wanted_id, deadline)
+    if plan_b is not None:
+        wanted.set_plan_b(wanted_id, plan_b)
     return _view(_by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock))
 
 

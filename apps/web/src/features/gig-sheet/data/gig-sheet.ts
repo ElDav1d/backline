@@ -328,47 +328,35 @@ export interface WantedChanges {
   planB: WantedToPublish['planB'] | null
 }
 
-async function put(path: string, body: object): Promise<boolean> {
-  try {
-    const response = await fetch(`${API_BASE}${path}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    })
-    return response.ok
-  } catch {
-    return false
-  }
+// What is sent: only what changes.
+function editBody(
+  changes: WantedChanges,
+): components['schemas']['WantedDeadlineEdit'] {
+  if (changes.planB === null) return { deadline: changes.deadline }
+  return { deadline: changes.deadline, plan_b: planBBody(changes.planB) }
 }
 
-// Changes the deadline or the plan B of a published wanted. They are two
-// calls: if the second fails, the first stays, and the sheet is read again so
-// that trying again sends only what is left.
+// Changes the deadline, the plan B or both, in one call: the API saves both or
+// none.
 export function useEditWanted(link: string, wanted: number) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: async (changes: WantedChanges): Promise<EditOutcome> => {
-      const path = `/gig-sheets/${link}/wanted/${String(wanted)}`
-      const steps = [
-        changes.deadline !== null && {
-          path: `${path}/deadline`,
-          body: {
-            deadline: changes.deadline,
-          } satisfies components['schemas']['WantedDeadlineEdit'],
-        },
-        changes.planB !== null && {
-          path: `${path}/plan-b`,
-          body: planBBody(
-            changes.planB,
-          ) satisfies components['schemas']['PlanBBody'],
-        },
-      ]
-      for (const step of steps) {
-        if (step === false) continue
-        if (!(await put(step.path, step.body))) return { kind: 'failed' }
-        regenerateWantedPage(wanted)
-        await client.invalidateQueries({ queryKey: gigSheetKey(link) })
+      try {
+        const response = await fetch(
+          `${API_BASE}/gig-sheets/${link}/wanted/${String(wanted)}/deadline`,
+          {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(editBody(changes)),
+          },
+        )
+        if (!response.ok) return { kind: 'failed' }
+      } catch {
+        return { kind: 'failed' }
       }
+      regenerateWantedPage(wanted)
+      await client.invalidateQueries({ queryKey: gigSheetKey(link) })
       return { kind: 'edited' }
     },
   })
