@@ -101,11 +101,9 @@ function Read({
         {reply.vouched && <p className={styles.text}>{t.vouched}</p>}
       </section>
       {reply.canChoose && (
-        <section className={styles.section}>
-          <p className={styles.text}>{t.whatHappens(reply.whoToCall)}</p>
-          <p className={styles.lead}>{t.youAccept(email)}</p>
-        </section>
+        <p className={styles.text}>{t.whatHappens(reply.whoToCall)}</p>
       )}
+      {reply.canChoose && <p className={styles.lead}>{t.youAccept(email)}</p>}
       {otherChosen && <p className={styles.text}>{t.otherChosen}</p>}
       {reply.canWithdraw && (
         <div className={styles.actions}>
