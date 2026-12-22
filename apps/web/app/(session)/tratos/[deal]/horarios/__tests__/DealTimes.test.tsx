@@ -1,7 +1,5 @@
-import { navigation, server } from './setupTests'
-import { http, HttpResponse } from 'msw'
+import { navigation } from './setupTests'
 import { expect, it } from 'vitest'
-import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
 import {
@@ -10,12 +8,6 @@ import {
   typePickup,
   typeReconfirmUntil,
 } from './helpers'
-
-function withTimesSet() {
-  server.use(
-    http.put(`${API_BASE}/deals/:deal/times`, () => HttpResponse.json({})),
-  )
-}
 
 it('names the page after setting the times', async () => {
   render(<Page />)
@@ -76,7 +68,6 @@ it('says an email will ask whoever rents the piece to reconfirm', async () => {
 })
 
 it('goes back to the deal once the times are set', async () => {
-  withTimesSet()
   render(<Page />)
 
   await typeDelivery('17:00')

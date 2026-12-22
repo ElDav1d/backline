@@ -10,6 +10,8 @@ const meta = {
     label: 'Día del concierto',
     value: '',
     onChange: fn(),
+    // The screens give a ref to the fields whose error takes the focus.
+    ref: { current: null },
   },
 } satisfies Meta<typeof DateTime>
 
@@ -77,7 +79,7 @@ export const DateError: Story = {
 }
 
 export const TimeEmpty: Story = {
-  args: { kind: 'time', label: 'Apertura' },
+  args: { kind: 'time', label: 'Apertura', ref: undefined },
   play: ({ canvas }) => {
     const field = canvas.getByLabelText('Apertura')
     assertField(field, canvas.getByText('Apertura'), { empty: true })
@@ -85,7 +87,7 @@ export const TimeEmpty: Story = {
 }
 
 export const TimeFilled: Story = {
-  args: { kind: 'time', label: 'Apertura', value: '21:30' },
+  args: { kind: 'time', label: 'Apertura', ref: undefined, value: '21:30' },
   play: async ({ canvas }) => {
     const field = canvas.getByLabelText('Apertura')
     await expect(field).toHaveValue('21:30')

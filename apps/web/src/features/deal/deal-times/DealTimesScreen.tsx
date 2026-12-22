@@ -1,15 +1,16 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { useDeal, useSetFinalTimes } from '../data/deal'
 import {
-  dealTimesFormOf,
+  dealTimesFormShownOf,
   dealTimesModeOf,
   dealTimesProblemsOf,
   dealTimesShownOf,
   dealTimesToSendOf,
+  fieldToFocusOf,
   reconfirmUntilErrorOf,
   reconfirmUntilOutOfRange,
   type DealTimesForm,
@@ -31,11 +32,20 @@ export function DealTimesScreen() {
   const [failed, setFailed] = useState(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const failedRef = useRef<HTMLDivElement>(null)
+  const pickupRef = useRef<HTMLInputElement>(null)
+  const reconfirmUntilRef = useRef<HTMLInputElement>(null)
   useFocusOnMount(titleRef)
   useFocusWhen(failedRef, failures)
+  // With an error the focus goes to the first field that says one, each time
+  // the person tries.
+  useEffect(() => {
+    const field = fieldToFocusOf(problems)
+    if (field === 'pickup') pickupRef.current?.focus()
+    if (field === 'reconfirmUntil') reconfirmUntilRef.current?.focus()
+  }, [problems])
 
   const facts = read.data
-  const form = edited ?? dealTimesFormOf(facts)
+  const form = dealTimesFormShownOf(edited, facts)
 
   async function send() {
     if (facts === undefined || setTimes.isPending) return
@@ -50,7 +60,7 @@ export function DealTimesScreen() {
       return
     }
     if (outcome.kind === 'out-of-range') {
-      setProblems(reconfirmUntilOutOfRange)
+      setProblems(reconfirmUntilOutOfRange())
       return
     }
     setFailed(true)
@@ -74,6 +84,8 @@ export function DealTimesScreen() {
       }}
       titleRef={titleRef}
       failedRef={failedRef}
+      pickupRef={pickupRef}
+      reconfirmUntilRef={reconfirmUntilRef}
     />
   )
 }

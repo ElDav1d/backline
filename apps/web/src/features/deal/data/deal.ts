@@ -117,16 +117,16 @@ export function useDeclineDeal(deal: number) {
   return useMutation({ mutationFn: () => post(deal, 'decline') })
 }
 
-// Reconfirms the final times, for whoever rents the piece. Once done, the deal
-// is read again, and says it.
+// Reconfirms the final times whoever rents the piece has in front of them, as
+// the API gives them: `17:00:00`. Done or not, the deal is read again: if they
+// changed meanwhile, the page shows the new ones.
 export function useReconfirm(deal: number) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: () => post(deal, 'reconfirmation'),
-    onSuccess: async (outcome) => {
-      if (outcome.kind === 'done') {
-        await client.invalidateQueries({ queryKey: ['deal', deal] })
-      }
+    mutationFn: (seen: { delivery_time: string; pickup_time: string }) =>
+      post(deal, 'reconfirmation', seen),
+    onSettled: async () => {
+      await client.invalidateQueries({ queryKey: ['deal', deal] })
     },
   })
 }

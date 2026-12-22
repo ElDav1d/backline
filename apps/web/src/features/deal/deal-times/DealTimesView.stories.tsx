@@ -36,6 +36,8 @@ const meta = {
     onGo: fn(),
     titleRef: { current: null },
     failedRef: { current: null },
+    pickupRef: { current: null },
+    reconfirmUntilRef: { current: null },
   },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof DealTimesView>

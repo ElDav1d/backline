@@ -388,3 +388,40 @@ export function dealPageOf(deal: DealFacts): DealPageShown {
     reconfirm: !organizes && deal.actions.includes('reconfirm'),
   }
 }
+
+// The two times whoever rents the piece has in front of them, which is what
+// they reconfirm.
+export function timesSeenOf(deal: DealFacts | undefined): {
+  delivery_time: string
+  pickup_time: string
+} {
+  return {
+    delivery_time: deal?.delivery_time ?? '',
+    pickup_time: deal?.pickup_time ?? '',
+  }
+}
+
+// Whoever is refused may only lack a session: they identify themselves and
+// come back. Back with one and still refused, they are not a party.
+export function mustIdentifyFor(
+  refused: boolean,
+  comesIdentified: boolean,
+): boolean {
+  return refused && !comesIdentified
+}
+
+// The page did not arrive, and it is not for want of a session.
+export function dealLoadFailed(
+  deal: DealFacts | undefined,
+  failed: boolean,
+  mustIdentify: boolean,
+): boolean {
+  return deal === undefined && failed && !mustIdentify
+}
+
+export function dealPageShownOf(
+  deal: DealFacts | undefined,
+): DealPageShown | null {
+  if (deal === undefined) return null
+  return dealPageOf(deal)
+}

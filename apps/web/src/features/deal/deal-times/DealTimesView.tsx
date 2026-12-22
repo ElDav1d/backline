@@ -26,6 +26,9 @@ interface DealTimesViewProps {
   onGo: (href: string) => void
   titleRef: Ref<HTMLHeadingElement>
   failedRef: Ref<HTMLDivElement>
+  // The fields whose error takes the focus.
+  pickupRef: Ref<HTMLInputElement>
+  reconfirmUntilRef: Ref<HTMLInputElement>
 }
 
 // Whoever organizes sets the time of delivery, the time of pickup and the last
@@ -43,6 +46,8 @@ export function DealTimesView({
   onGo,
   titleRef,
   failedRef,
+  pickupRef,
+  reconfirmUntilRef,
 }: DealTimesViewProps) {
   const t = texts.deal.times
   const title = shown?.title ?? t.set
@@ -84,6 +89,8 @@ export function DealTimesView({
                 problems={problems}
                 reconfirmUntilError={reconfirmUntilError}
                 onFieldChange={onFieldChange}
+                pickupRef={pickupRef}
+                reconfirmUntilRef={reconfirmUntilRef}
               />
             )}
           </div>
@@ -111,6 +118,8 @@ interface DealTimesFieldsProps {
   problems: DealTimesProblems | null
   reconfirmUntilError: string
   onFieldChange: (field: keyof DealTimesForm, value: string) => void
+  pickupRef: Ref<HTMLInputElement>
+  reconfirmUntilRef: Ref<HTMLInputElement>
 }
 
 function DealTimesFields({
@@ -119,6 +128,8 @@ function DealTimesFields({
   problems,
   reconfirmUntilError,
   onFieldChange,
+  pickupRef,
+  reconfirmUntilRef,
 }: DealTimesFieldsProps) {
   const t = texts.deal.times
   const pickupError = () => {
@@ -149,6 +160,7 @@ function DealTimesFields({
             onFieldChange('pickup', value)
           }}
           error={pickupError()}
+          ref={pickupRef}
         />
       </div>
       {shown.reconfirmUntilHelp !== null && (
@@ -161,6 +173,7 @@ function DealTimesFields({
               onFieldChange('reconfirmUntil', value)
             }}
             error={reconfirmUntilProblem()}
+            ref={reconfirmUntilRef}
           />
           <p className={styles.text}>{shown.reconfirmUntilHelp}</p>
         </div>

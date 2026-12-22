@@ -86,3 +86,31 @@ it('keeps the day that was written when it does not fall before the gig', async 
   const day = await screen.findByLabelText('Reconfirmar hasta el')
   expect(day).toHaveValue('2026-12-21')
 })
+
+it('moves the focus to the time of pickup when it is missing', async () => {
+  render(<Page />)
+
+  await typeDelivery('17:00')
+  await typeReconfirmUntil('2026-12-17')
+  await clickSet()
+
+  const pickup = await screen.findByLabelText('Recogida a las')
+  await waitFor(() => {
+    expect(pickup).toHaveFocus()
+  })
+})
+
+it('moves the focus to the last day when it does not fall before the gig', async () => {
+  withTheDayOutOfRange()
+  render(<Page />)
+
+  await typeDelivery('17:00')
+  await typePickup('00:30')
+  await typeReconfirmUntil('2026-12-21')
+  await clickSet()
+
+  const day = await screen.findByLabelText('Reconfirmar hasta el')
+  await waitFor(() => {
+    expect(day).toHaveFocus()
+  })
+})

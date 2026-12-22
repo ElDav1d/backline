@@ -116,11 +116,29 @@ export function dealTimesFormOf(deal: DealFacts | undefined): DealTimesForm {
 }
 
 // The last day once the API says it does not fall between today and the day
-// of the gig.
-export const reconfirmUntilOutOfRange: DealTimesProblems = {
-  delivery: false,
-  pickup: false,
-  reconfirmUntil: true,
+// of the gig. A new one each time, so that the focus goes to it each time.
+export function reconfirmUntilOutOfRange(): DealTimesProblems {
+  return { delivery: false, pickup: false, reconfirmUntil: true }
+}
+
+// The field the focus goes to: the first one whose error is said. The time
+// of delivery has no error to say yet (#384).
+export function fieldToFocusOf(
+  problems: DealTimesProblems | null,
+): 'pickup' | 'reconfirmUntil' | null {
+  if (problems === null) return null
+  if (problems.pickup) return 'pickup'
+  if (problems.reconfirmUntil) return 'reconfirmUntil'
+  return null
+}
+
+// What the form shows: what was written, and until then what the deal has.
+export function dealTimesFormShownOf(
+  edited: DealTimesForm | null,
+  deal: DealFacts | undefined,
+): DealTimesForm {
+  if (edited !== null) return edited
+  return dealTimesFormOf(deal)
 }
 
 // What is wrong before sending, or `null` if nothing is. The range of the last

@@ -11,6 +11,23 @@ function withDeal(deal: object) {
   server.use(http.get(`${API_BASE}/deals/:deal`, () => HttpResponse.json(deal)))
 }
 
+// A change after a reconfirmation is set only with the new time and without
+// the last day.
+function withTheChangeOfDelivery() {
+  server.use(
+    http.put(`${API_BASE}/deals/:deal/times`, async ({ request }) => {
+      const sent = await request.json()
+      const asWritten =
+        JSON.stringify(sent) ===
+        JSON.stringify({ delivery_time: '16:30', pickup_time: '00:30' })
+      if (!asWritten) {
+        return HttpResponse.json({ code: 'validation_failed' }, { status: 422 })
+      }
+      return HttpResponse.json(reconfirmedMock)
+    }),
+  )
+}
+
 it('names the page after changing the times once they are set', async () => {
   withDeal(toReconfirmMock)
   render(<Page />)
@@ -79,6 +96,7 @@ it('says the deal is not cancelled if there is no answer to a change', async () 
 
 it('goes back to the deal once a time is changed', async () => {
   withDeal(reconfirmedMock)
+  withTheChangeOfDelivery()
   render(<Page />)
 
   await typeDelivery('16:30')

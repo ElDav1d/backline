@@ -196,12 +196,16 @@
   }
 }
 
-/* The two times of the form, together on a row; when they do not fit, one
-   under the other. Each keeps the width of its field. */
+/* The two times of the form, together on a row, each in its own column: an
+   error under one wraps in its column and does not push the other away. On a
+   wide column they stay together, each as wide as its field, 142px, and do
+   not stretch (contract-photo/deal-times/deal-times.md). */
 .hours {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-text-gap);
+  /* stylelint-disable-next-line unit-disallowed-list -- the photo gives each time 142px and there is no token for it */
+  max-inline-size: calc(2 * 142px + var(--space-text-gap));
 }
 
 /* The last day and, under it, what it is for. */

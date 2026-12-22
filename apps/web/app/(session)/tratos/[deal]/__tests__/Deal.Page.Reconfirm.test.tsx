@@ -16,12 +16,34 @@ function withDeal(deal: object) {
   server.use(http.get(`${API_BASE}/deals/:deal`, () => HttpResponse.json(deal)))
 }
 
-// Reconfirming works: from then the deal is read reconfirmed.
+// Reconfirming the times there are works: from then the deal is read
+// reconfirmed. Others, the API refuses.
 function withReconfirming() {
   server.use(
-    http.post(`${API_BASE}/deals/:deal/reconfirmation`, () => {
+    http.post(`${API_BASE}/deals/:deal/reconfirmation`, async ({ request }) => {
+      const seen = await request.json()
+      const asThereAre =
+        JSON.stringify(seen) ===
+        JSON.stringify({
+          delivery_time: '17:00:00',
+          pickup_time: '00:30:00',
+        })
+      if (!asThereAre) {
+        return HttpResponse.json({ code: 'times_changed' }, { status: 409 })
+      }
       withDeal(reconfirmedMock)
       return HttpResponse.json(reconfirmedMock)
+    }),
+  )
+}
+
+// Whoever organizes changed the time of delivery while the page was open: the
+// API refuses the times seen, and the deal is read with the new one.
+function withTheTimesChangedMeanwhile() {
+  server.use(
+    http.post(`${API_BASE}/deals/:deal/reconfirmation`, () => {
+      withDeal({ ...toReconfirmMock, delivery_time: '16:30:00' })
+      return HttpResponse.json({ code: 'times_changed' }, { status: 409 })
     }),
   )
 }
@@ -65,6 +87,19 @@ it('says the deal is reconfirmed once reconfirmed', async () => {
 
   const label = await screen.findByText('Reconfirmado')
   expect(label).toBeInTheDocument()
+})
+
+it('shows the new time when it changed before reconfirming', async () => {
+  withTheTimesChangedMeanwhile()
+  render(<Page />)
+
+  await clickReconfirm()
+
+  await screen.findByRole('alert')
+  const delivery = await screen.findByText('Entregas a las')
+  await waitFor(() => {
+    expect(delivery.nextElementSibling).toHaveTextContent('16:30')
+  })
 })
 
 it('waits while it reconfirms', async () => {
