@@ -2,11 +2,12 @@ import type { Ref } from 'react'
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
-import { PageBarTop } from 'ui/page-bar'
+import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import type { ReplyShown } from '../model/wanted-shown'
+import { ButtonLink } from '../ui/ButtonLink'
 import { Datum } from '../ui/Datum'
-import { Clock } from '../ui/Pictograms'
+import { Clock, Megaphone } from '../ui/Pictograms'
 import styles from './gig-sheet-page.module.css'
 
 interface ReplyDetailViewProps {
@@ -16,22 +17,77 @@ interface ReplyDetailViewProps {
   reply: ReplyShown | null
   // The reply cannot be shown until it is read.
   unavailable: 'loading' | 'failed' | null
+  // The address of whoever organizes, in whose name choosing accepts the
+  // deal.
+  email: string
+  // Whoever organizes has just withdrawn the choice of this reply.
+  withdrawn: boolean
+  // Choosing it is under way, or has just failed.
+  waiting: boolean
+  chooseFailed: boolean
+  onChoose: () => void
   onTryAgain: () => void
   onGo: (href: string) => void
   titleRef: Ref<HTMLHeadingElement>
+  failedRef: Ref<HTMLDivElement>
 }
 
-function Read({ reply }: { reply: ReplyShown }) {
+// The notice on top, by where the reply stands. Failing to choose goes in the
+// notice that is always in the page.
+function StandingNotice({
+  reply,
+  withdrawn,
+}: {
+  reply: ReplyShown
+  withdrawn: boolean
+}) {
   const t = texts.gigSheet.replyDetail
+  if (reply.standing === 'expired') {
+    return (
+      <div className={styles.notice}>
+        <Notice kind="tension" pictogram={<Clock />}>
+          {t.expired}
+        </Notice>
+      </div>
+    )
+  }
+  if (reply.standing === 'declined') {
+    return (
+      <div className={styles.notice}>
+        <Notice kind="tension" pictogram={<Megaphone />}>
+          {t.declined}
+        </Notice>
+      </div>
+    )
+  }
+  if (reply.standing === 'chosen') {
+    return (
+      <div className={styles.notice}>
+        <Notice kind="info">{t.chosen}</Notice>
+      </div>
+    )
+  }
+  if (!withdrawn) return null
+  return (
+    <div className={styles.notice}>
+      <Notice kind="info">{t.withdrawn}</Notice>
+    </div>
+  )
+}
+
+function Read({
+  reply,
+  email,
+  onGo,
+}: {
+  reply: ReplyShown
+  email: string
+  onGo: (href: string) => void
+}) {
+  const t = texts.gigSheet.replyDetail
+  const otherChosen = reply.canChoose && reply.standing === 'open-other-chosen'
   return (
     <>
-      {reply.expired && (
-        <div className={styles.notice}>
-          <Notice kind="tension" pictogram={<Clock />}>
-            {t.expired}
-          </Notice>
-        </div>
-      )}
       <dl className={styles.data}>
         <Datum label={t.asks} value={reply.price} />
       </dl>
@@ -42,6 +98,25 @@ function Read({ reply }: { reply: ReplyShown }) {
         {reply.specs !== null && <p className={styles.text}>{reply.specs}</p>}
         {reply.vouched && <p className={styles.text}>{t.vouched}</p>}
       </section>
+      {reply.canChoose && (
+        <section className={styles.section}>
+          <p className={styles.text}>{t.whatHappens(reply.whoToCall)}</p>
+          <p className={styles.lead}>{t.youAccept(email)}</p>
+        </section>
+      )}
+      {otherChosen && <p className={styles.text}>{t.otherChosen}</p>}
+      {reply.standing === 'chosen' && (
+        <div className={styles.actions}>
+          <ButtonLink
+            href={reply.withdrawHref}
+            onGo={() => {
+              onGo(reply.withdrawHref)
+            }}
+          >
+            {t.withdraw}
+          </ButtonLink>
+        </div>
+      )}
     </>
   )
 }
@@ -50,21 +125,32 @@ function Read({ reply }: { reply: ReplyShown }) {
 // screen reader only says what arrives in a region that was already there.
 function failedText(
   unavailable: ReplyDetailViewProps['unavailable'],
+  chooseFailed: boolean,
 ): string | undefined {
   if (unavailable === 'failed') return texts.gigSheet.open.failed
+  if (chooseFailed) return texts.gigSheet.replyDetail.failed
   return undefined
 }
 
-// The reply of a wanted, read by whoever organizes. Choosing it is not here.
+// The reply of a wanted, read by whoever organizes, who chooses it here: the
+// screen of contract-photo/reply-detail/reply-detail.md.
 export function ReplyDetailView({
   title,
   back,
   reply,
   unavailable,
+  email,
+  withdrawn,
+  waiting,
+  chooseFailed,
+  onChoose,
   onTryAgain,
   onGo,
   titleRef,
+  failedRef,
 }: ReplyDetailViewProps) {
+  const t = texts.gigSheet.replyDetail
+  const canChoose = reply !== null && reply.canChoose
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
@@ -78,22 +164,47 @@ export function ReplyDetailView({
           },
         }}
       />
-      <div className={styles.body}>
-        {unavailable === 'loading' && (
-          <p className={styles.text}>{texts.gigSheet.open.loading}</p>
-        )}
-        <div className={styles.notice}>
-          <Notice kind="error">{failedText(unavailable)}</Notice>
-        </div>
-        {unavailable === 'failed' && (
-          <div className={styles.actions}>
-            <Button variant="secondary" onPress={onTryAgain}>
-              {texts.gigSheet.open.tryAgain}
-            </Button>
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          onChoose()
+        }}
+      >
+        <div className={styles.body}>
+          {unavailable === 'loading' && (
+            <p className={styles.text}>{texts.gigSheet.open.loading}</p>
+          )}
+          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+            <Notice kind="error">
+              {failedText(unavailable, chooseFailed)}
+            </Notice>
           </div>
+          {unavailable === 'failed' && (
+            <div className={styles.actions}>
+              <Button variant="secondary" onPress={onTryAgain}>
+                {texts.gigSheet.open.tryAgain}
+              </Button>
+            </div>
+          )}
+          {reply !== null && (
+            <StandingNotice reply={reply} withdrawn={withdrawn} />
+          )}
+          {reply !== null && <Read reply={reply} email={email} onGo={onGo} />}
+        </div>
+        {canChoose && (
+          <PageBarBottom label={texts.pageBar.actions}>
+            <Button
+              variant="primary"
+              type="submit"
+              waiting={waiting}
+              waitingLabel={t.choosing}
+            >
+              {t.choose}
+            </Button>
+          </PageBarBottom>
         )}
-        {reply !== null && <Read reply={reply} />}
-      </div>
+      </form>
     </div>
   )
 }

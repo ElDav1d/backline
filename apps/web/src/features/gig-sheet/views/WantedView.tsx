@@ -7,7 +7,7 @@ import { PageHeader } from 'ui/page-header'
 import type { WantedShown } from '../model/wanted-shown'
 import { ButtonLink } from '../ui/ButtonLink'
 import { ListRow } from '../ui/ListRow'
-import { Clock, Dash, Megaphone } from '../ui/Pictograms'
+import { Check, Clock, Dash, Megaphone } from '../ui/Pictograms'
 import { StatusLabel } from '../ui/StatusLabel'
 import styles from './gig-sheet-page.module.css'
 
@@ -27,6 +27,16 @@ interface WantedViewProps {
   onGo: (href: string) => void
   titleRef: Ref<HTMLHeadingElement>
   failedRef: Ref<HTMLDivElement>
+}
+
+function ChosenLabel() {
+  return (
+    <StatusLabel
+      level="pending"
+      pictogram={<Check />}
+      word={texts.gigSheet.wanted.chosenLabel}
+    />
+  )
 }
 
 function State({ wanted }: { wanted: WantedShown }) {
@@ -141,7 +151,7 @@ function Replies({ wanted, onGo }: RepliesProps) {
                 onGo(reply.href)
               }}
               datum={reply.datum}
-              label={null}
+              label={reply.chosen && <ChosenLabel />}
             />
           ))}
         </ul>

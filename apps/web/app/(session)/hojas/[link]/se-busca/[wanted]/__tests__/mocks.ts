@@ -101,22 +101,30 @@ export const repliesMock = {
     ),
   ],
   actions: ['read_replies', 'close_wanted'],
+  chosen: null,
+  declined: [],
 } satisfies RepliesResponse
 
 export const noRepliesMock = {
   replies: [],
   actions: ['read_replies', 'close_wanted'],
+  chosen: null,
+  declined: [],
 } satisfies RepliesResponse
 
 // Once the deadline passed, the replies are read and nothing else.
 export const expiredRepliesMock = {
   ...repliesMock,
   actions: ['read_replies'],
+  chosen: null,
+  declined: [],
 } satisfies RepliesResponse
 
 export const expiredNoRepliesMock = {
   replies: [],
   actions: ['read_replies'],
+  chosen: null,
+  declined: [],
 } satisfies RepliesResponse
 
 // The same piece once its wanted was closed: its replies went with it.
@@ -129,3 +137,9 @@ export const closedSheetMock = {
     },
   ],
 } satisfies GigSheetResponse
+
+// The first one is chosen, and its author has not accepted yet.
+export const chosenRepliesMock = {
+  ...repliesMock,
+  chosen: 1,
+} satisfies RepliesResponse
