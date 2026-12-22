@@ -238,3 +238,16 @@ it('does not take as an email one with more written before a space', async () =>
   })
   expect(emailField).toHaveValue('mi correo ana@correo.es')
 })
+
+it('ignores the spaces around an address when it is sent', async () => {
+  render(<Page />)
+
+  await typeEmail('  ana@correo.es ')
+  await clickSend()
+
+  const title = await screen.findByRole('heading', {
+    level: 1,
+    name: 'Mira tu correo',
+  })
+  expect(title).toBeInTheDocument()
+})

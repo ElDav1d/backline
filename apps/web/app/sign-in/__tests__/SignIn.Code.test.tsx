@@ -440,3 +440,111 @@ it('goes to the start when what the person was doing would be read as another si
     expect(navigation.replace).toHaveBeenCalledWith('/')
   })
 })
+
+it('goes back to what the person was doing with its query, as it was', async () => {
+  navigation.searchParams = new URLSearchParams('volver=/hojas/nueva?paso=2')
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/hojas/nueva?paso=2')
+  })
+})
+
+it('goes to the start when what the person was doing is written without a scheme for another site', async () => {
+  navigation.searchParams = new URLSearchParams('volver=//example.test/')
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/')
+  })
+})
+
+it('goes to the start when what the person was doing hides another site behind a tab', async () => {
+  navigation.searchParams = new URLSearchParams('volver=/\t/example.test/')
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/')
+  })
+})
+
+it('goes to the start when what the person was doing hides another site behind a line break', async () => {
+  navigation.searchParams = new URLSearchParams('volver=/\n/example.test/')
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/')
+  })
+})
+
+it('goes to the start when what the person was doing hides another site behind a carriage return', async () => {
+  navigation.searchParams = new URLSearchParams('volver=/\r/example.test/')
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/')
+  })
+})
+
+it('goes to the start when what the person was doing goes up a folder to another site', async () => {
+  navigation.searchParams = new URLSearchParams('volver=/..//example.test/')
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/')
+  })
+})
+
+it('goes to the start when what the person was doing goes up a folder, written with percent signs, to another site', async () => {
+  navigation.searchParams = new URLSearchParams('volver=/%2e%2e//example.test/')
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/')
+  })
+})
+
+it('goes to the start when what the person was doing hides another site behind a tab written with a percent sign', async () => {
+  navigation.searchParams = new URLSearchParams('volver=/%09/example.test/')
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/')
+  })
+})
+
+it('goes to the start when what the person was doing hides another site behind a line break written with a percent sign', async () => {
+  navigation.searchParams = new URLSearchParams('volver=/%0a/example.test/')
+  await openCodeStep()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/')
+  })
+})
