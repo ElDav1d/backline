@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import './setupTests'
 import { expect, it } from 'vitest'
 import { furthestDark, rowsOf } from '@/testing/png'
 import {

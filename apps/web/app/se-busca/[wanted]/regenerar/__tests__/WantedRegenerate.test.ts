@@ -6,6 +6,7 @@ import {
   askToRegenerate,
   withThePageAskedIn,
   withThePageFailing,
+  withTheStepsNotedIn,
 } from './helpers'
 
 it('expires what was saved of the wanted and answers that there is no content', async () => {
@@ -24,6 +25,15 @@ it('asks for the page again, so that it is saved before anyone else asks', async
   await askToRegenerate('7')
 
   expect(asked).toEqual(['7'])
+})
+
+it('expires what was saved before it asks for the page, not after', async () => {
+  const order: string[] = []
+  withTheStepsNotedIn(order)
+
+  await askToRegenerate('7')
+
+  expect(order).toEqual(['expired', 'asked'])
 })
 
 it('answers a bad gateway when the page cannot be generated', async () => {

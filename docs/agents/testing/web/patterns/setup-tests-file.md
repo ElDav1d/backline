@@ -80,7 +80,7 @@ vi.mock('next/cache', () => ({ cacheLife: () => undefined }))
 ```
 
 - **`API_URL`** es la dirección de la API que usa el servidor. `handlers.ts` responde en ella: `http.get('http://api.test/wanted/:id', …)`.
-- **El doble de `next/cache`** está en [next-mocks.md](next-mocks.md).
+- **Los dobles de `next/navigation`, `next/cache` y `next/server`** están en [next-mocks.md](next-mocks.md).
 
 Cómo se pinta la página está en [render.md](render.md).
 

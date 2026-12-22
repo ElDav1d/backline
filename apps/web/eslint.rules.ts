@@ -1060,7 +1060,7 @@ const pageRendersOnlyItsPage: Rule.RuleModule = {
       const message = (what: string) => {
         context.report({
           node,
-          message: `La prueba de una página pinta solo la página de su carpeta, \`../page\`: no importa ${what}. ${ORGANIZATION}, «Cada prueba pinta la página de su carpeta».`,
+          message: `La prueba de una página pinta solo la página de su carpeta, \`../page\`, y la de una ruta pide solo la suya, \`../route\`: no importa ${what}. ${ORGANIZATION}, «Cada prueba pinta la página de su carpeta».`,
         })
       }
       if (isPackage(target, /^ui(\/.*)?$/)) {

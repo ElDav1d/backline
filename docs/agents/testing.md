@@ -10,7 +10,7 @@ Cómo se prueba en este repositorio. La estrategia se decidió en `docs/discover
 
 | Lado | La prueba de fuera | La prueba de dentro, solo donde la lógica es densa |
 |---|---|---|
-| Web | La de la página, usada como la usa una persona | Ninguna en el modelo. Solo los componentes UI del paquete tienen pruebas unitarias |
+| Web | La de la página, usada como la usa una persona, y la de la ruta, pidiéndole lo que devuelve | Ninguna en el modelo. Solo los componentes UI del paquete tienen pruebas unitarias |
 | Servidor | La de la ruta HTTP contra un PostgreSQL de verdad | Pruebas unitarias de las reglas del dominio |
 | Sistema | El guion de la demo sobre lo desplegado | |
 
@@ -30,7 +30,7 @@ La guía completa está en `docs/agents/testing/web/index.md`. Es larga a propó
 
 Lo que no se rompe:
 
-- **Se prueba la página de cada dirección.** Sus pruebas viven en un `__tests__/` al lado de su `page.tsx`, en `apps/web/app/`, y pintan esa página, nunca un componente interno. Dónde va cada fichero y cómo se llama, en `docs/agents/testing/web/file-organization/index.md`.
+- **Se prueba la página de cada dirección.** Sus pruebas viven en un `__tests__/` al lado de su `page.tsx`, en `apps/web/app/`, y pintan esa página, nunca un componente interno. Una ruta, un `route.ts`, tiene su prueba en su propia carpeta, haciéndole la petición: `docs/agents/testing/web/patterns/test-route.md`. Dónde va cada fichero y cómo se llama, en `docs/agents/testing/web/file-organization/index.md`.
 
 - **Se localiza por rol y nombre accesible, nunca por texto.** El texto comprueba contenido. Tampoco se localiza por selector, por clase ni por identificador de prueba. Lo que no se puede localizar así no es accesible, y eso es un fallo del componente, no de la prueba.
 - **El código de producto no se toca para poder probarlo.** La única excepción es darle nombre accesible a un elemento que no lo tiene.

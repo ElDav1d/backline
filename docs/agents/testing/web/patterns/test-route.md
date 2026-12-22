@@ -28,7 +28,8 @@ export function askForTheCard(wanted: string, now: Date) {
 
 - **La hora** se fija solo en `Date`, como en las páginas. Un plazo se prueba en su último instante y en el siguiente.
 - **La red** va con MSW, como en una página: la ruta llama a la API desde el servidor, en la dirección de `API_URL`.
-- **`setupTests.ts` se importa el primero** en el helper, antes de la ruta, para que los dobles estén puestos cuando se importe.
+- **`setupTests.ts` se importa el primero** en el helper, antes de la ruta, y en la primera línea de cada fichero de prueba, antes que nada: así los dobles están puestos cuando se importa la ruta, sin depender de que otro fichero lo cargue a tiempo.
+- **El orden de los pasos de una ruta** se comprueba apuntando en una lista, desde los dobles y la red simulada, qué pasó y en qué orden.
 
 ## Los dobles de Next
 
