@@ -273,17 +273,15 @@ def notify_expired_wanted(
             continue
         gig_sheet = gig_sheets.find(found.gig_sheet_id)
         plan_b = plan_b_of(found)
-        what = None
-        if plan_b is not None:
-            bands = {band.id: band.name for band in gig_sheets.bands_of(gig_sheet.id)}
-            if plan_b.band_id is not None:
-                what = f"la pone {bands[plan_b.band_id]}"
-            elif plan_b.venue:
-                what = "la pone la sala"
-            else:
-                what = f"se toca con {plan_b.played_with}"
+        band_names = (
+            {band.id: band.name for band in gig_sheets.bands_of(gig_sheet.id)}
+            if plan_b is not None
+            else {}
+        )
         try:
-            mailer.send(deadline_passed(found, gig_sheet, what, web_url=web_url))
+            mailer.send(
+                deadline_passed(found, gig_sheet, plan_b, band_names, web_url=web_url)
+            )
         except EmailNotSent:
             continue
         wanted.mark_deadline_noticed(found.id, now)
