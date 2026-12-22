@@ -2,6 +2,7 @@
 refusal may add an optional field: ours, and the ones FastAPI raises on its
 own."""
 
+from datetime import date
 from http import HTTPStatus
 from typing import Any
 
@@ -12,7 +13,7 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
 from app.application.ports import ChoiceConflict, EmailNotSent
-from app.domain.refusal import Refused, WrongCode
+from app.domain.refusal import DealGone, Refused, WrongCode
 
 # The status of each refusal that is not a plain 400.
 STATUS = {
@@ -30,14 +31,39 @@ STATUS = {
     "deadline_out_of_range": 422,
     "piece_covered": 409,
     "deal_not_found": 404,
+    # A deal the chosen replier may no longer read: why.
+    "deal_choice_withdrawn": 403,
+    "deal_expired": 403,
+    "deal_declined": 403,
+    # Whoever said they cannot bring the piece is not chosen again.
+    "reply_declined": 409,
+    # The gig sheet does not say whom to call, which the deal gives.
+    "gig_sheet_without_whom_to_call": 409,
+    # Whoever rents the piece accepts it with their name and their phone.
+    "whom_to_call_missing": 422,
     "too_many_requests": 429,
 }
+
+
+class DealGoneBody(BaseModel):
+    """What the chosen replier may still read of a deal they may no longer
+    read: what is public on the page of its wanted, and the name of whoever
+    organizes only once they said they cannot bring the piece."""
+
+    gig_date: date
+    venue: str | None = None
+    city: str | None = None
+    piece: str
+    specs: str | None = None
+    organizer_name: str | None = None
 
 
 class ErrorResponse(BaseModel):
     code: str
     # Only `wrong_code` carries it: the tries the code has left.
     attempts_left: int | None = None
+    # Only the three ways a deal goes for its chosen replier carry it.
+    deal_gone: DealGoneBody | None = None
 
 
 def errors(*statuses: int) -> dict[int | str, dict[str, Any]]:
@@ -51,6 +77,22 @@ def _answer(status: int, code: str) -> JSONResponse:
 
 def _refused(_: Request, refusal: Exception) -> JSONResponse:
     assert isinstance(refusal, Refused)
+    if isinstance(refusal, DealGone):
+        gone = DealGoneBody(
+            gig_date=refusal.gig_date,
+            venue=refusal.venue,
+            city=refusal.city,
+            piece=refusal.piece,
+            specs=refusal.specs,
+            organizer_name=refusal.organizer_name,
+        )
+        return JSONResponse(
+            status_code=STATUS[refusal.code],
+            content={
+                "code": refusal.code,
+                "deal_gone": gone.model_dump(mode="json", exclude_none=True),
+            },
+        )
     if isinstance(refusal, WrongCode):
         return JSONResponse(
             status_code=400,

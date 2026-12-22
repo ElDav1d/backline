@@ -1,6 +1,7 @@
 import { revalidateTag } from 'next/cache'
 import {
   generateWantedPage,
+  wantedIdOf,
   wantedPageTag,
 } from '@/features/wanted-public/public'
 
@@ -13,8 +14,8 @@ export async function POST(
   { params }: { params: Promise<{ wanted: string }> },
 ) {
   const { wanted } = await params
-  if (!/^[1-9]\d*$/.test(wanted)) return new Response(null, { status: 404 })
-  const id = Number(wanted)
+  const id = wantedIdOf(wanted)
+  if (id === null) return new Response(null, { status: 404 })
   revalidateTag(wantedPageTag(id), { expire: 0 })
   const generated = await generateWantedPage(id, incoming.url)
   return new Response(null, { status: generated ? 204 : 502 })

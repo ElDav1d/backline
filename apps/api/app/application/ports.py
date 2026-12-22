@@ -8,7 +8,7 @@ from typing import Protocol
 from app.domain.deal import Deal, Outcome
 from app.domain.gig_sheet import Band, BandDecision, GigSheet, Piece, Provider
 from app.domain.session import Session
-from app.domain.sign_in import SignInCode
+from app.domain.sign_in import DealLink, SignInCode
 from app.domain.wanted import PlanB, Reply, Wanted
 
 
@@ -51,6 +51,15 @@ class SignInCodeRepository(Protocol):
         link_digest: str,
         created_at: datetime,
     ) -> None: ...
+
+    def add_deal_link(
+        self, *, email: str, deal_id: int, link_digest: str, created_at: datetime
+    ) -> None:
+        """Keeps the link of a deal. It is none of the codes and links of
+        signing in: they neither find it nor count it."""
+        ...
+
+    def find_deal_link(self, link_digest: str) -> DealLink | None: ...
 
     def lock_counts(self, *, email: str, origin: str) -> None:
         """Until the operation ends, no other one counts or adds codes for the
@@ -196,9 +205,10 @@ class WantedRepository(Protocol):
 
     def replies_of(self, wanted_id: int) -> list[Reply]: ...
 
-    def forget_addresses(self, wanted_id: int) -> None:
+    def forget_addresses(self, wanted_id: int, *, keep: int | None = None) -> None:
         """Forgets the address of every reply of the wanted, which nobody
-        needs once it is closed."""
+        needs once it is closed, but for the reply `keep` of its closed
+        deal."""
         ...
 
 
@@ -213,14 +223,31 @@ class DealRepository(Protocol):
         """The deal of the wanted whose choice was not withdrawn."""
         ...
 
+    def count_of(self, wanted_id: int) -> int:
+        """How many times the wanted was chosen."""
+        ...
+
+    def declined_replies_of(self, wanted_id: int) -> list[int]:
+        """The replies of the wanted whose author said they cannot bring the
+        piece."""
+        ...
+
     def withdraw(self, deal_id: int, withdrawn_at: datetime) -> None: ...
+
+    def decline(self, deal_id: int, declined_at: datetime) -> None:
+        """Keeps when the chosen replier said they cannot bring the piece. Its
+        choice stops holding at that time too."""
+        ...
 
     def accept_as_organizer(self, deal_id: int, accepted_at: datetime) -> None:
         """Keeps the first acceptance."""
         ...
 
-    def accept_as_supplier(self, deal_id: int, accepted_at: datetime) -> None:
-        """Keeps the first acceptance."""
+    def accept_as_supplier(
+        self, deal_id: int, accepted_at: datetime, *, name: str, phone: str
+    ) -> None:
+        """Keeps the first acceptance, with whom to call of whoever rents the
+        piece."""
         ...
 
     def set_reconfirm_by(self, deal_id: int, reconfirm_by: datetime) -> None: ...

@@ -1,17 +1,53 @@
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Annotated
 
-from fastapi import APIRouter
-from pydantic import AwareDatetime, BaseModel
+from fastapi import APIRouter, Depends, Response
+from pydantic import AwareDatetime, BaseModel, Field, StringConstraints
 
 from app.adapters.http.asker import Email
+from app.adapters.http.dependencies import get_session_repository, get_web_url
 from app.adapters.http.errors import errors
-from app.adapters.http.gig_sheet import Deals, GigSheets, TheClock, WantedStore
+from app.adapters.http.gig_sheet import (
+    Codes,
+    Deals,
+    GigSheets,
+    TheClock,
+    TheMailer,
+    WantedStore,
+)
+from app.adapters.http.session_cookie import SecureCookies, keep_session
 from app.application import deal
-from app.application.deal import DealView
+from app.application.deal import DealView, WhomToCall
+from app.application.ports import SessionRepository
 from app.domain.deal import Outcome
 from app.domain.permissions import Action, State
 
 router = APIRouter(tags=["deal"])
+
+
+class TermsResponse(BaseModel):
+    """What the deal says, as both parties read it before accepting: the
+    piece, the gig and the money. Never whom to call: whoever rents the piece
+    sees it once they accept."""
+
+    # The piece that is asked for, and the one whoever replied has.
+    piece: str
+    reply_piece: str | None
+    reply_specs: str | None
+    price: Decimal | None
+    gig_date: date
+    venue: str | None
+    city: str | None
+    address: str | None
+    # The name of whoever organizes, who will read whom to call.
+    organizer_name: str | None
+    # The bands that pay for the piece, and what each one puts in.
+    payers: list[str]
+    share: Decimal | None
+    # The address in whose name whoever rents the piece accepts. Only to
+    # them: nobody else reads it, whoever organizes neither.
+    supplier_email: str | None
 
 
 class DealResponse(BaseModel):
@@ -21,6 +57,25 @@ class DealResponse(BaseModel):
     supplier_accepted_at: datetime | None
     reconfirm_by: datetime | None
     actions: list[Action]
+    terms: TermsResponse
+
+
+class Acceptance(BaseModel):
+    """Whom to call of whoever rents the piece: they write it when they
+    accept. Whoever organizes accepts without it."""
+
+    name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = ""
+    phone: Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)] = ""
+
+    def whom_to_call(self) -> WhomToCall | None:
+        if not self.name or not self.phone:
+            return None
+        return WhomToCall(name=self.name, phone=self.phone)
+
+
+class DealLink(BaseModel):
+    # The token of the link of the "you have been chosen" email.
+    token: Annotated[str, Field(min_length=1, max_length=128)]
 
 
 class FinalTimes(BaseModel):
@@ -41,6 +96,20 @@ def answer(view: DealView) -> DealResponse:
         supplier_accepted_at=view.deal.supplier_accepted_at,
         reconfirm_by=view.deal.reconfirm_by,
         actions=view.actions,
+        terms=TermsResponse(
+            piece=view.wanted.name,
+            reply_piece=view.reply.piece,
+            reply_specs=view.reply.specs,
+            price=view.reply.price,
+            gig_date=view.gig_sheet.gig_date,
+            venue=view.gig_sheet.venue,
+            city=view.gig_sheet.city,
+            address=view.gig_sheet.address,
+            organizer_name=view.gig_sheet.contact_name,
+            payers=view.payers,
+            share=view.share,
+            supplier_email=view.reply.email if view.by_replier else None,
+        ),
     )
 
 
@@ -65,23 +134,84 @@ def read_deal(
     )
 
 
-@router.post("/deals/{deal_id}/acceptance", responses=errors(403, 404))
+@router.post("/deals/{deal_id}/acceptance", responses=errors(403, 404, 422, 503))
 def accept_deal(
     deal_id: int,
     email: Email,
     gig_sheets: GigSheets,
     wanted_store: WantedStore,
     deals: Deals,
+    mailer: TheMailer,
     clock: TheClock,
+    web_url: Annotated[str, Depends(get_web_url)],
+    body: Acceptance | None = None,
 ) -> DealResponse:
     return answer(
         deal.accept_deal(
             deal_id,
             email,
+            None if body is None else body.whom_to_call(),
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,
+            mailer=mailer,
             clock=clock,
+            web_url=web_url,
+        )
+    )
+
+
+@router.post("/deals/{deal_id}/link", responses=errors(400, 403, 404, 422))
+def open_deal_link(
+    deal_id: int,
+    body: DealLink,
+    response: Response,
+    secure: SecureCookies,
+    codes: Codes,
+    sessions: Annotated[SessionRepository, Depends(get_session_repository)],
+    gig_sheets: GigSheets,
+    wanted_store: WantedStore,
+    deals: Deals,
+    clock: TheClock,
+) -> DealResponse:
+    """Opens the link of the "you have been chosen" email, which identifies
+    whoever replied. Once they may no longer read the deal, it answers 403 with
+    why, and with the day, the venue and the piece."""
+    view, token = deal.open_deal_link(
+        deal_id,
+        body.token,
+        codes=codes,
+        sessions=sessions,
+        gig_sheets=gig_sheets,
+        wanted=wanted_store,
+        deals=deals,
+        clock=clock,
+    )
+    keep_session(response, token, secure=secure)
+    return answer(view)
+
+
+@router.post("/deals/{deal_id}/decline", responses=errors(403, 404, 503))
+def decline_deal(
+    deal_id: int,
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted_store: WantedStore,
+    deals: Deals,
+    mailer: TheMailer,
+    clock: TheClock,
+    web_url: Annotated[str, Depends(get_web_url)],
+) -> DealResponse:
+    return answer(
+        deal.decline_deal(
+            deal_id,
+            email,
+            gig_sheets=gig_sheets,
+            wanted=wanted_store,
+            deals=deals,
+            mailer=mailer,
+            clock=clock,
+            web_url=web_url,
         )
     )
 

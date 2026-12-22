@@ -1,8 +1,23 @@
-import { navigation } from './setupTests'
+import { navigation, server } from './setupTests'
+import { http, HttpResponse } from 'msw'
+import { API_BASE } from '@/shared/api/api-base'
 import { beforeEach, expect, it } from 'vitest'
 import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
-import { linkMock } from './mocks'
+import { linkMock, repliesMock } from './mocks'
+
+// Kept on the device by an earlier version, which did not say which reply is
+// chosen nor which said they cannot bring it.
+function withRepliesKeptFromBefore() {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link/wanted/:wanted/replies`, () =>
+      HttpResponse.json({
+        replies: [repliesMock.replies[0]],
+        actions: ['read_replies', 'close_wanted'],
+      }),
+    ),
+  )
+}
 
 beforeEach(() => {
   navigation.params = { link: linkMock, wanted: '7', reply: '1' }
@@ -83,4 +98,15 @@ it('puts the focus on the title when it opens', async () => {
   await waitFor(() => {
     expect(title).toHaveFocus()
   })
+})
+
+it('reads a reply kept on the device from before it said which is chosen', async () => {
+  withRepliesKeptFromBefore()
+  render(<Page />)
+
+  const title = await screen.findByRole('heading', {
+    level: 1,
+    name: 'Pantalla de bajo 4×10, a 8 Ω',
+  })
+  expect(title).toBeInTheDocument()
 })

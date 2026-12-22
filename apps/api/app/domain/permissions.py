@@ -46,6 +46,7 @@ class Action(StrEnum):
     WITHDRAW_CHOICE = "withdraw_choice"
     READ_DEAL = "read_deal"
     ACCEPT_DEAL = "accept_deal"
+    DECLINE_DEAL = "decline_deal"
     SET_FINAL_TIMES = "set_final_times"
     RECONFIRM = "reconfirm"
     CANCEL_DEAL = "cancel_deal"
@@ -68,6 +69,7 @@ class State(StrEnum):
     CLOSED = "closed"
     # Only of a deal.
     CHOICE_WITHDRAWN = "choice_withdrawn"
+    DECLINED = "declined"
     TIMES_SET = "times_set"
     RECONFIRMED = "reconfirmed"
     GIG_DAY = "gig_day"
@@ -103,6 +105,7 @@ WANTED_ACTIONS = (
 DEAL_ACTIONS = (
     Action.READ_DEAL,
     Action.ACCEPT_DEAL,
+    Action.DECLINE_DEAL,
     Action.SET_FINAL_TIMES,
     Action.RECONFIRM,
     Action.CANCEL_DEAL,
@@ -185,6 +188,9 @@ ALLOWED: dict[Action, dict[Who, frozenset[State]]] = {
     },
     Action.ACCEPT_DEAL: {
         Who.ORGANIZER: frozenset({State.CHOSEN}),
+        Who.REPLIER: frozenset({State.CHOSEN}),
+    },
+    Action.DECLINE_DEAL: {
         Who.REPLIER: frozenset({State.CHOSEN}),
     },
     Action.SET_FINAL_TIMES: {

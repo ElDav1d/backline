@@ -5,6 +5,7 @@ then does it.
 The ones of the lineup go through the link of the gig sheet. Reading a wanted
 and replying to it go by its id, and need no link."""
 
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
@@ -15,11 +16,24 @@ from app.application.ports import (
     EmailNotSent,
     GigSheetRepository,
     Mailer,
+    SignInCodeRepository,
     WantedRepository,
 )
+from app.application.sign_in import add_deal_link
 from app.application.time_zone import gig_time_zone
-from app.application.wanted_emails import deadline_passed, new_reply, no_longer_wanted
-from app.domain.deal import Deal
+from app.application.wanted_emails import (
+    choice_withdrawn,
+    chosen,
+    deadline_passed,
+    new_reply,
+    no_longer_wanted,
+)
+from app.domain.deal import (
+    Deal,
+    check_choices_left,
+    check_choosable,
+    check_whom_to_call,
+)
 from app.domain.gig_sheet import GigSheet
 from app.domain.permissions import (
     WANTED_ACTIONS,
@@ -73,6 +87,10 @@ class RepliesView:
     replies: list[Reply]
     # What whoever asks may do with their wanted.
     actions: list[Action]
+    # The reply chosen, while its deal waits for whoever wrote it to accept.
+    chosen: int | None
+    # The replies whose author said they cannot bring the piece.
+    declined: list[int]
 
 
 @dataclass(frozen=True)
@@ -345,7 +363,19 @@ def read_replies(
 ) -> RepliesView:
     asked = _by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.READ_REPLIES, lambda _: asked.state)
-    return RepliesView(wanted.replies_of(wanted_id), _view(asked).actions)
+    return RepliesView(
+        wanted.replies_of(wanted_id),
+        _view(asked).actions,
+        chosen=_waiting_choice(asked.deal),
+        declined=deals.declined_replies_of(wanted_id),
+    )
+
+
+def _waiting_choice(deal: Deal | None) -> int | None:
+    """The reply chosen, while whoever wrote it has not accepted the deal."""
+    if deal is None or deal.closed:
+        return None
+    return deal.reply_id
 
 
 def choose_reply(
@@ -357,18 +387,51 @@ def choose_reply(
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
     deals: DealRepository,
+    codes: SignInCodeRepository,
+    mailer: Mailer,
     clock: Clock,
+    web_url: str,
 ) -> WantedView:
-    """Chooses a reply. A reply chosen before stops being so."""
+    """Chooses a reply, which is also the acceptance of the deal by whoever
+    organizes. Its author gets the deal by email, with a link that identifies
+    them. A reply chosen before stops being so, and its author is told."""
     wanted.lock(wanted_id)
     asked = _by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.CHOOSE_REPLY, lambda _: asked.state)
-    if not any(found.id == reply_id for found in wanted.replies_of(wanted_id)):
+    found = next(
+        (each for each in wanted.replies_of(wanted_id) if each.id == reply_id), None
+    )
+    if found is None:
         raise Refused("reply_not_found")
-    chosen = deals.chosen_of(wanted_id)
-    if chosen is not None:
-        deals.withdraw(chosen.id, clock.now())
-    deals.add(wanted_id, reply_id)
+    check_whom_to_call(asked.gig_sheet.contact_name, asked.gig_sheet.contact_phone)
+    if asked.deal is not None and asked.deal.reply_id == reply_id:
+        # Chosen already, maybe by an earlier try whose answer was lost.
+        return _view(asked)
+    check_choosable(reply_id, deals.declined_replies_of(wanted_id))
+    check_choices_left(deals.count_of(wanted_id))
+    now = clock.now()
+    if asked.deal is not None:
+        deals.withdraw(asked.deal.id, now)
+    added = deals.add(wanted_id, reply_id)
+    deals.accept_as_organizer(added.id, now)
+    token = add_deal_link(found.email, added.id, codes=codes, clock=clock)
+    # If this one is not sent, nothing is kept and nobody was told anything.
+    mailer.send(
+        chosen(
+            asked.wanted,
+            asked.gig_sheet,
+            found,
+            link=f"{web_url}/tratos/{added.id}?token={token}",
+            zone=gig_time_zone(asked.gig_sheet),
+        )
+    )
+    if asked.deal is not None:
+        # Once the new choice is told, it holds even if the old one cannot be:
+        # their link already says the choice was withdrawn.
+        with suppress(EmailNotSent):
+            mailer.send(
+                choice_withdrawn(asked.deal.reply_author, asked.wanted, asked.gig_sheet)
+            )
     return _view(_by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock))
 
 
@@ -380,14 +443,18 @@ def withdraw_choice(
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
     deals: DealRepository,
+    mailer: Mailer,
     clock: Clock,
 ) -> WantedView:
+    """Withdraws the choice before its author accepts it, and tells them."""
     wanted.lock(wanted_id)
     asked = _by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.WITHDRAW_CHOICE, lambda _: asked.state)
-    chosen = deals.chosen_of(wanted_id)
-    assert chosen is not None, "A wanted in `chosen` has a chosen reply"
-    deals.withdraw(chosen.id, clock.now())
+    assert asked.deal is not None, "A wanted in `chosen` has a chosen reply"
+    deals.withdraw(asked.deal.id, clock.now())
+    mailer.send(
+        choice_withdrawn(asked.deal.reply_author, asked.wanted, asked.gig_sheet)
+    )
     return _view(_by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock))
 
 

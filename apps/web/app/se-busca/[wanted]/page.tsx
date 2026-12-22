@@ -6,6 +6,7 @@ import {
   pageOf,
   readWantedOnServer,
   titleOf,
+  wantedIdOf,
 } from '@/features/wanted-public/public'
 import { texts } from '@/shared/texts/es'
 
@@ -22,8 +23,8 @@ interface WantedPublicPageProps {
 // address that is no wanted is not found.
 async function foundOf(params: WantedPublicPageProps['params']) {
   const { wanted } = await params
-  const id = Number(wanted)
-  if (!/^[1-9]\d*$/.test(wanted) || !Number.isSafeInteger(id)) notFound()
+  const id = wantedIdOf(wanted)
+  if (id === null) notFound()
   const found = await readWantedOnServer(id)
   if (found === null) notFound()
   // What is saved is compared with the clock of each request: a page saved

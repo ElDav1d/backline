@@ -65,14 +65,26 @@ it('gives no card when there is no such wanted', async () => {
   expect(response.status).toBe(404)
 })
 
-it.each(['0', '-1', '07', '7a', 'siete', '1.5'])(
-  'gives no card for the address %s, which is no wanted',
-  async (wanted) => {
-    const response = await askForTheCard(wanted, today)
+it.each([
+  '0',
+  '-1',
+  '07',
+  '7a',
+  '7e2',
+  'siete',
+  '1.5',
+  '1000000000000000000000',
+])('gives no card for the address %s, which is no wanted', async (wanted) => {
+  const response = await askForTheCard(wanted, today)
 
-    expect(response.status).toBe(404)
-  },
-)
+  expect(response.status).toBe(404)
+})
+
+it('gives the card of a wanted whose number has more than one digit', async () => {
+  const response = await askForTheCard('12', today)
+
+  expect(response.status).toBe(200)
+})
 
 it('leaves room to spare when the texts are short', async () => {
   const response = await askForTheCard('7', today)

@@ -9,12 +9,14 @@ const replies = [
     title: 'Pantalla de bajo 4×10, a 8\u00A0Ω',
     datum: '40 €. Le conoce alguien del cartel',
     href: '/hojas/link-a/se-busca/7/respuestas/1',
+    chosen: false,
   },
   {
     id: 2,
     title: 'Pantalla de bajo 1×15, a 4\u00A0Ω',
     datum: '30 €',
     href: '/hojas/link-a/se-busca/7/respuestas/2',
+    chosen: false,
   },
 ]
 
@@ -62,6 +64,15 @@ export const NoReplies: Story = {
 }
 
 export const WithReplies: Story = {}
+
+export const WithChosen: Story = {
+  args: {
+    wanted: {
+      ...open,
+      replies: replies.map((reply) => ({ ...reply, chosen: reply.id === 1 })),
+    },
+  },
+}
 
 export const ExpiredNoReplies: Story = {
   args: {

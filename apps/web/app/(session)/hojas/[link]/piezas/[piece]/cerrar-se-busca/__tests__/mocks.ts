@@ -66,4 +66,6 @@ export const repliesMock = (count: number) =>
       vouched: false,
     })),
     actions: ['read_wanted'],
+    chosen: null,
+    declined: [],
   }) satisfies components['schemas']['RepliesResponse']
