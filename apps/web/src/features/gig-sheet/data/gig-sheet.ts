@@ -320,6 +320,48 @@ export function usePublishWanted(link: string, piece: number) {
   })
 }
 
+export type EditOutcome = { kind: 'edited' } | { kind: 'failed' }
+
+export interface WantedChanges {
+  // Each one is `null` when it stays as it was.
+  deadline: string | null
+  planB: WantedToPublish['planB'] | null
+}
+
+// What is sent: only what changes.
+function editBody(
+  changes: WantedChanges,
+): components['schemas']['WantedDeadlineEdit'] {
+  if (changes.planB === null) return { deadline: changes.deadline }
+  return { deadline: changes.deadline, plan_b: planBBody(changes.planB) }
+}
+
+// Changes the deadline, the plan B or both, in one call: the API saves both or
+// none.
+export function useEditWanted(link: string, wanted: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (changes: WantedChanges): Promise<EditOutcome> => {
+      try {
+        const response = await fetch(
+          `${API_BASE}/gig-sheets/${link}/wanted/${String(wanted)}/deadline`,
+          {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(editBody(changes)),
+          },
+        )
+        if (!response.ok) return { kind: 'failed' }
+      } catch {
+        return { kind: 'failed' }
+      }
+      regenerateWantedPage(wanted)
+      await client.invalidateQueries({ queryKey: gigSheetKey(link) })
+      return { kind: 'edited' }
+    },
+  })
+}
+
 // What was replied to a wanted, for whoever organizes to read it and to know
 // whom closing it tells.
 export function useReplies(link: string, wanted: number | null) {

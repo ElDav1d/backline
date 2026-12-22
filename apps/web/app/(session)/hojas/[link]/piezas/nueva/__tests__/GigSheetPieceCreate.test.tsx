@@ -218,3 +218,18 @@ it('starts with nobody chosen to provide it', async () => {
 
   expect(who).toHaveValue('')
 })
+
+it('asks for what piece it is when only blanks are written, and sends nothing', async () => {
+  onNewPiece()
+  const sent: unknown[] = []
+  withWhatIsSentTo(sent)
+  render(<Page />)
+  await typeIn(/qué pieza es/i, '   ')
+
+  await clickSave()
+
+  const name = await screen.findByRole('textbox', { name: /qué pieza es/i })
+  expect(name).toBeInvalid()
+  expect(name).toHaveAccessibleDescription('Escribe qué pieza es.')
+  expect(sent).toEqual([])
+})
