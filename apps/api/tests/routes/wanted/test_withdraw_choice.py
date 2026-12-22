@@ -50,3 +50,24 @@ def test_tells_whoever_was_chosen(client: TestClient, outbox: Outbox) -> None:
         "elección: ya no hace falta tu pantalla de bajo.\n\n"
         "El enlace que te llegó ya no vale. No tienes que hacer nada."
     )
+
+
+def test_returns_503_and_keeps_the_choice_when_the_email_is_not_sent(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        DealBuilder()
+        .of(
+            WantedBuilder().of(GigSheetBuilder().organized_by("organizer@example.test"))
+        )
+        .save()
+    )
+    sign_in(client, outbox, "organizer@example.test")
+    outbox.stop_answering()
+
+    withdrawn = client.delete(
+        f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/choice"
+    )
+
+    assert withdrawn.status_code == 503
+    assert client.get(f"/deals/{saved.deal.id}").json()["state"] == "chosen"

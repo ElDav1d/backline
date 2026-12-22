@@ -7,6 +7,7 @@ import pytest
 from app.domain.deal import (
     Deal,
     Outcome,
+    check_choices_left,
     check_choosable,
     deal_state,
     gone_code,
@@ -234,3 +235,14 @@ def test_the_organizer_is_named_only_to_whoever_said_they_cannot_bring_it(
     state: State, expected: bool
 ) -> None:
     assert names_the_organizer(state) is expected
+
+
+def test_a_wanted_is_chosen_up_to_20_times() -> None:
+    check_choices_left(19)
+
+
+def test_a_wanted_chosen_20_times_is_not_chosen_again() -> None:
+    with pytest.raises(Refused) as refused:
+        check_choices_left(20)
+
+    assert refused.value.code == "too_many_requests"

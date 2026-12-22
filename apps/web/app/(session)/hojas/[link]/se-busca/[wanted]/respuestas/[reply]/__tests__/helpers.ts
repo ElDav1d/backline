@@ -8,11 +8,3 @@ export const clickTryAgain = async () => {
   })
   await user.click(tryAgainButton)
 }
-
-export const clickChoose = async () => {
-  const user = userEvent.setup()
-  const choose = await screen.findByRole('button', {
-    name: 'Elegir esta respuesta',
-  })
-  await user.click(choose)
-}

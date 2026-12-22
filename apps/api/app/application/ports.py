@@ -8,7 +8,7 @@ from typing import Protocol
 from app.domain.deal import Deal, Outcome
 from app.domain.gig_sheet import Band, BandDecision, GigSheet, Piece, Provider
 from app.domain.session import Session
-from app.domain.sign_in import SignInCode
+from app.domain.sign_in import DealLink, SignInCode
 from app.domain.wanted import PlanB, Reply, Wanted
 
 
@@ -51,6 +51,15 @@ class SignInCodeRepository(Protocol):
         link_digest: str,
         created_at: datetime,
     ) -> None: ...
+
+    def add_deal_link(
+        self, *, email: str, deal_id: int, link_digest: str, created_at: datetime
+    ) -> None:
+        """Keeps the link of a deal. It is none of the codes and links of
+        signing in: they neither find it nor count it."""
+        ...
+
+    def find_deal_link(self, link_digest: str) -> DealLink | None: ...
 
     def lock_counts(self, *, email: str, origin: str) -> None:
         """Until the operation ends, no other one counts or adds codes for the
@@ -209,6 +218,10 @@ class DealRepository(Protocol):
 
     def chosen_of(self, wanted_id: int) -> Deal | None:
         """The deal of the wanted whose choice was not withdrawn."""
+        ...
+
+    def count_of(self, wanted_id: int) -> int:
+        """How many times the wanted was chosen."""
         ...
 
     def declined_replies_of(self, wanted_id: int) -> list[int]:

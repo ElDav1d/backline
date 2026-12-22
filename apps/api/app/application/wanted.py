@@ -5,6 +5,7 @@ then does it.
 The ones of the lineup go through the link of the gig sheet. Reading a wanted
 and replying to it go by its id, and need no link."""
 
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
@@ -18,7 +19,7 @@ from app.application.ports import (
     SignInCodeRepository,
     WantedRepository,
 )
-from app.application.sign_in import add_lasting_link
+from app.application.sign_in import add_deal_link
 from app.application.time_zone import gig_time_zone
 from app.application.wanted_emails import (
     choice_withdrawn,
@@ -27,7 +28,7 @@ from app.application.wanted_emails import (
     new_reply,
     no_longer_wanted,
 )
-from app.domain.deal import Deal, check_choosable
+from app.domain.deal import Deal, check_choices_left, check_choosable
 from app.domain.gig_sheet import GigSheet
 from app.domain.permissions import (
     WANTED_ACTIONS,
@@ -378,16 +379,18 @@ def choose_reply(
     )
     if found is None:
         raise Refused("reply_not_found")
+    if asked.deal is not None and asked.deal.reply_id == reply_id:
+        # Chosen already, maybe by an earlier try whose answer was lost.
+        return _view(asked)
     check_choosable(reply_id, deals.declined_replies_of(wanted_id))
+    check_choices_left(deals.count_of(wanted_id))
     now = clock.now()
     if asked.deal is not None:
         deals.withdraw(asked.deal.id, now)
-        mailer.send(
-            choice_withdrawn(asked.deal.reply_author, asked.wanted, asked.gig_sheet)
-        )
     added = deals.add(wanted_id, reply_id)
     deals.accept_as_organizer(added.id, now)
-    token = add_lasting_link(found.email, codes=codes, clock=clock)
+    token = add_deal_link(found.email, added.id, codes=codes, clock=clock)
+    # If this one is not sent, nothing is kept and nobody was told anything.
     mailer.send(
         chosen(
             asked.wanted,
@@ -397,6 +400,13 @@ def choose_reply(
             zone=gig_time_zone(asked.gig_sheet),
         )
     )
+    if asked.deal is not None:
+        # Once the new choice is told, it holds even if the old one cannot be:
+        # their link already says the choice was withdrawn.
+        with suppress(EmailNotSent):
+            mailer.send(
+                choice_withdrawn(asked.deal.reply_author, asked.wanted, asked.gig_sheet)
+            )
     return _view(_by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock))
 
 

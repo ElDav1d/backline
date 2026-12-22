@@ -375,21 +375,6 @@ export function useCloseWanted(link: string, wanted: number | null) {
   })
 }
 
-// The address whoever organizes is signed in with: the deal is registered in
-// their name.
-export function useSessionEmail() {
-  return useQuery({
-    queryKey: ['session'],
-    queryFn: async () => {
-      const response = await fetch(`${API_BASE}/session`)
-      if (!response.ok) throw new Error('The session could not be read')
-      return (
-        (await response.json()) as components['schemas']['SessionResponse']
-      ).email
-    },
-  })
-}
-
 export type ChoiceOutcome = { kind: 'done' } | { kind: 'failed' }
 
 async function changeChoice(
@@ -407,26 +392,6 @@ async function changeChoice(
     return { kind: 'failed' }
   }
   return { kind: 'done' }
-}
-
-// Chooses a reply, which also accepts the deal for whoever organizes: the API
-// sends it to whoever replied, and tells whoever was chosen before.
-export function useChooseReply(link: string, wanted: number) {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async (reply: number): Promise<ChoiceOutcome> => {
-      const outcome = await changeChoice(link, wanted, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reply }),
-      })
-      if (outcome.kind === 'done') {
-        await client.invalidateQueries({ queryKey: ['replies', link, wanted] })
-        await client.invalidateQueries({ queryKey: gigSheetKey(link) })
-      }
-      return outcome
-    },
-  })
 }
 
 // Withdraws the choice before whoever was chosen accepts it: the API tells

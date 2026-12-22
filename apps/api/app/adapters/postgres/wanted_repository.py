@@ -140,3 +140,10 @@ class PostgresWantedRepository:
         self._connection.execute(
             "update reply set email = '' where wanted_id = %s", (wanted_id,)
         )
+        # The links of its deals still say what became of them, without the
+        # address.
+        self._connection.execute(
+            "update sign_in_code set email = '' where deal_id in"
+            " (select id from deal where wanted_id = %s)",
+            (wanted_id,),
+        )

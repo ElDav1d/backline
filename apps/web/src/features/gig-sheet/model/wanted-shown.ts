@@ -13,8 +13,6 @@ import { dayInVenue } from './wanted-form'
 export interface WantedSheetFacts {
   link: string
   venue: string | null
-  contact_name?: string | null
-  contact_phone?: string | null
   bands: { id: number; name: string }[]
   pieces: {
     id: number
@@ -40,10 +38,11 @@ export interface ReplyFacts {
 export interface RepliesFacts {
   replies: ReplyFacts[]
   actions: string[]
-  // The reply chosen whose deal is not closed, if there is one.
-  chosen: number | null
+  // The reply chosen whose deal is not closed, if there is one. Replies read
+  // and kept on the device before the API said it have neither field.
+  chosen?: number | null
   // The replies whose author said they cannot bring the piece.
-  declined: number[]
+  declined?: number[]
 }
 
 export interface ReplyRowShown {
@@ -140,7 +139,7 @@ export function wantedShown(
     title: reply.piece ?? piece.name,
     datum: t.datum(priceShown(reply.price), reply.vouched),
     href: `/hojas/${sheet.link}/se-busca/${String(wanted)}/respuestas/${String(reply.id)}`,
-    chosen: read.chosen === reply.id,
+    chosen: (read.chosen ?? null) === reply.id,
   }))
   const ofPiece = pathOfPiece(sheet, piece.id)
   return {
@@ -175,11 +174,8 @@ export interface ReplyShown {
   vouched: boolean
   expired: boolean
   standing: ReplyStanding
-  // Whether whoever organizes may choose it now.
-  canChoose: boolean
-  // Whom whoever rents it will see to call, from the sheet: «Ana, 611 111
-  // 111».
-  whoToCall: string
+  // Whether whoever looks may withdraw its choice.
+  canWithdraw: boolean
   // The piece that is asked for, as it is written after «su».
   piece: string
   withdrawHref: string
@@ -191,17 +187,11 @@ function standingOf(
   reply: number,
   read: RepliesFacts,
 ): ReplyStanding {
-  if (read.declined.includes(reply)) return 'declined'
+  const declined = read.declined ?? []
+  if (declined.includes(reply)) return 'declined'
   if (state === 'expired') return 'expired'
   if (read.chosen === reply) return 'chosen'
-  if (read.chosen !== null) return 'open-other-chosen'
   return 'open'
-}
-
-function whoToCallOf(sheet: WantedSheetFacts): string {
-  return [sheet.contact_name, sheet.contact_phone]
-    .filter((part) => part !== null && part !== undefined && part !== '')
-    .join(', ')
 }
 
 // `null` when the wanted has no such reply.
@@ -216,7 +206,6 @@ export function replyShown(
   const found = read.replies.find(({ id }) => id === reply)
   if (piece === undefined || asked === null || found === undefined) return null
   const standing = standingOf(asked.state, reply, read)
-  const choosable = standing === 'open' || standing === 'open-other-chosen'
   const ofReply = `/hojas/${sheet.link}/se-busca/${String(wanted)}/respuestas/${String(reply)}`
   return {
     title: found.piece ?? piece.name,
@@ -225,8 +214,8 @@ export function replyShown(
     vouched: found.vouched,
     expired: asked.state === 'expired',
     standing,
-    canChoose: choosable && read.actions.includes('choose_reply'),
-    whoToCall: whoToCallOf(sheet),
+    canWithdraw:
+      standing === 'chosen' && read.actions.includes('withdraw_choice'),
     piece: piece.name.toLocaleLowerCase(defaultLocale),
     withdrawHref: `${ofReply}/retirar`,
     back: {

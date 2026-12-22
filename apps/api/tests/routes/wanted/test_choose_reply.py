@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from app.adapters.email import Outbox
 from tests.builders import DealBuilder, GigSheetBuilder, WantedBuilder
 from tests.deal_link import deal_link_in, open_deal_link
-from tests.session import sign_in
+from tests.session import code_in, sign_in
 
 
 def test_chooses_the_reply(client: TestClient, outbox: Outbox) -> None:
@@ -223,3 +223,98 @@ def test_chooses_another_reply_once_whoever_was_chosen_cannot_bring_it(
         f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/replies"
     )
     assert read.json()["chosen"] == saved.replies[1].id
+
+
+def test_does_not_tell_whoever_is_chosen_again_that_the_choice_was_withdrawn(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        WantedBuilder()
+        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .replied_by("replier@example.test")
+        .save()
+    )
+    sign_in(client, outbox, "organizer@example.test")
+    choice = f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/choice"
+    client.put(choice, json={"reply": saved.replies[0].id})
+
+    chosen = client.put(choice, json={"reply": saved.replies[0].id})
+
+    assert chosen.status_code == 200
+    assert len(outbox.sent_to("replier@example.test")) == 1
+    assert open_deal_link(client, outbox, "replier@example.test").status_code == 200
+
+
+def test_returns_429_once_the_wanted_was_chosen_too_many_times(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        WantedBuilder()
+        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .replied_by("replier.a@example.test")
+        .replied_by("replier.b@example.test")
+        .save()
+    )
+    sign_in(client, outbox, "organizer@example.test")
+    choice = f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/choice"
+    for turn in range(20):
+        client.put(choice, json={"reply": saved.replies[turn % 2].id})
+
+    chosen = client.put(choice, json={"reply": saved.replies[0].id})
+
+    assert chosen.status_code == 429
+    assert chosen.json() == {"code": "too_many_requests"}
+    read = client.get(
+        f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/replies"
+    )
+    assert read.json()["chosen"] == saved.replies[1].id
+
+
+def test_returns_503_and_chooses_nothing_when_the_email_is_not_sent(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        WantedBuilder()
+        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .replied_by("replier@example.test")
+        .save()
+    )
+    sign_in(client, outbox, "organizer@example.test")
+    outbox.stop_answering()
+
+    chosen = client.put(
+        f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/choice",
+        json={"reply": saved.replies[0].id},
+    )
+
+    assert chosen.status_code == 503
+    assert chosen.json() == {"code": "email_not_sent"}
+    read = client.get(
+        f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/replies"
+    )
+    assert read.json()["chosen"] is None
+
+
+def test_leaves_the_code_of_whoever_is_chosen_working(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        WantedBuilder()
+        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .replied_by("replier@example.test")
+        .save()
+    )
+    client.post("/sign-in", json={"email": "replier@example.test"})
+    code = code_in(outbox.last_to("replier@example.test").body)
+    sign_in(client, outbox, "organizer@example.test")
+    client.put(
+        f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/choice",
+        json={"reply": saved.replies[0].id},
+    )
+
+    confirmed = client.post(
+        "/sign-in/code", json={"email": "replier@example.test", "code": code}
+    )
+
+    assert confirmed.status_code == 204
+    assert client.get("/session").json()["email"] == "replier@example.test"

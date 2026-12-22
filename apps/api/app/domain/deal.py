@@ -99,6 +99,18 @@ def _marked_by(deal: Deal, who: Who) -> bool:
     return False
 
 
+# How many times a wanted may be chosen, counting the replies chosen again, so
+# that nobody sends email after email to an address they wrote in a reply, or
+# runs the email provider out of its quota. Provisional, as the cap on replies.
+MAX_CHOICES = 20
+
+
+def check_choices_left(made: int) -> None:
+    """Refuses to choose once the wanted was chosen `MAX_CHOICES` times."""
+    if made >= MAX_CHOICES:
+        raise Refused("too_many_requests")
+
+
 def check_choosable(reply_id: int, declined: Iterable[int]) -> None:
     """Refuses to choose a reply whose author already said they cannot bring
     the piece. `declined` are the replies of the wanted whose deal was

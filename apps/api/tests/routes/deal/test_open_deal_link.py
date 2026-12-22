@@ -6,7 +6,7 @@ from app.adapters.clock import FixedClock
 from app.adapters.email import Outbox
 from tests.builders import GigSheetBuilder, SavedWanted, WantedBuilder
 from tests.deal_link import deal_link_in, open_deal_link
-from tests.session import sign_in
+from tests.session import sign_in, token_in
 
 
 def choose(client: TestClient, outbox: Outbox, wanted: WantedBuilder) -> SavedWanted:
@@ -122,3 +122,40 @@ def chosen_email(outbox: Outbox) -> str:
     """The body of the "you have been chosen" email, sent before the one of the
     withdrawal."""
     return outbox.sent_to("replier@example.test")[0].body
+
+
+def test_returns_400_with_the_link_of_a_sign_in_email(
+    client: TestClient, outbox: Outbox
+) -> None:
+    choose(client, outbox, WantedBuilder().replied_by("replier@example.test"))
+    deal_id, _ = deal_link_in(outbox.last_to("replier@example.test").body)
+    client.post("/sign-in", json={"email": "replier@example.test"})
+    token = token_in(outbox.last_to("replier@example.test").body)
+
+    opened = client.post(f"/deals/{deal_id}/link", json={"token": token})
+
+    assert opened.status_code == 400
+    assert opened.json() == {"code": "link_expired"}
+    assert client.get("/session").status_code == 401
+
+
+def test_says_the_choice_was_withdrawn_once_the_wanted_is_closed(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = choose(
+        client,
+        outbox,
+        WantedBuilder()
+        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .replied_by("replier@example.test"),
+    )
+    deal_id, token = deal_link_in(outbox.last_to("replier@example.test").body)
+    sign_in(client, outbox, "organizer@example.test")
+    client.post(f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/closure")
+    client.delete("/session")
+
+    opened = client.post(f"/deals/{deal_id}/link", json={"token": token})
+
+    assert opened.status_code == 403
+    assert opened.json()["code"] == "deal_choice_withdrawn"
+    assert client.get("/session").status_code == 401

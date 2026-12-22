@@ -49,6 +49,14 @@ class PostgresDealRepository:
                 (wanted_id,),
             ).fetchone()
 
+    def count_of(self, wanted_id: int) -> int:
+        row = self._connection.execute(
+            "select count(*) from deal where wanted_id = %s", (wanted_id,)
+        ).fetchone()
+        assert row is not None
+        count: int = row[0]
+        return count
+
     def declined_replies_of(self, wanted_id: int) -> list[int]:
         rows = self._connection.execute(
             "select reply_id from deal where wanted_id = %s"

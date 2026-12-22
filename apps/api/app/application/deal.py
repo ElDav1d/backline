@@ -107,17 +107,18 @@ def open_deal_link(
     deals: DealRepository,
     clock: Clock,
 ) -> tuple[DealView, str]:
-    """Opens the link of the "you have been chosen" email. It proves the
-    address of whoever replied: while they may read the deal, it opens a
-    session for them and returns its token. Once they may not, it says why,
-    with the day, the venue and the piece."""
+    """Opens the link of the "you have been chosen" email, which is good for
+    its deal only. It proves the address of whoever replied: while they may
+    read the deal, it opens a session for them and returns its token. Once
+    they may not, it says why, with the day, the venue and the piece, also
+    after the wanted closed and their address was forgotten."""
     deal = deals.find(deal_id)
     if deal is None:
         raise Refused("deal_not_found")
-    found = codes.find_by_link(digest(token))
-    if found is None or found.email != deal.reply_author:
+    found = codes.find_deal_link(digest(token))
+    if found is None or found.deal_id != deal_id:
         raise Refused("link_expired")
-    asked = _ask(deal_id, found.email, gig_sheets, wanted, deals, clock)
+    asked = _ask(deal_id, found.email or None, gig_sheets, wanted, deals, clock)
     if not may(asked.whos, Action.READ_DEAL, asked.state_for):
         raise _gone(asked, gig_sheets)
     return _view(asked), open_session(found.email, sessions=sessions, clock=clock)

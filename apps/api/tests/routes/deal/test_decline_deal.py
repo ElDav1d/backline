@@ -97,3 +97,16 @@ def test_lists_the_reply_as_declined_for_the_organizer(
     ).json()
     assert read["chosen"] is None
     assert read["declined"] == [saved.replies[0].id]
+
+
+def test_returns_503_and_stays_chosen_when_the_email_is_not_sent(
+    client: TestClient, outbox: Outbox
+) -> None:
+    chosen(client, outbox, WantedBuilder().replied_by("replier@example.test"))
+    deal_id, _ = deal_link_in(outbox.last_to("replier@example.test").body)
+    outbox.stop_answering()
+
+    declined = client.post(f"/deals/{deal_id}/decline")
+
+    assert declined.status_code == 503
+    assert client.get(f"/deals/{deal_id}").json()["state"] == "chosen"

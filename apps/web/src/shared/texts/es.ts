@@ -308,23 +308,11 @@ export const texts = {
       theirPiece: 'Su pieza',
       vouched: 'Le conoce alguien del cartel.',
       expired: 'Se acabó el plazo sin trato. Ya no se puede elegir ninguna.',
-      // «Le enviaremos el trato a su correo. Cuando lo acepte, verá a quién
-      // llamar de tu hoja: Ana, 611 111 111.»
-      whatHappens: (whoToCall: string) =>
-        `Le enviaremos el trato a su correo. Cuando lo acepte, verá a quién llamar de tu hoja: ${whoToCall}.`,
-      youAccept: (email: string) =>
-        `Al elegirla, aceptas el trato por el cartel: queda registrado a tu nombre, con tu correo ${email} y la fecha de hoy.`,
-      choose: 'Elegir esta respuesta',
-      choosing: 'Eligiendo…',
       chosen:
         'La has elegido. Le hemos enviado el trato a su correo, y se cierra cuando lo acepte. Hasta entonces puedes retirar la elección o elegir otra; si lo haces, le avisaremos.',
       withdraw: 'Retirar la elección',
       declined: 'Quien respondió ya no puede llevarla. Elige otra respuesta.',
-      failed:
-        'No se ha podido elegir. Lo escrito sigue aquí: vuelve a intentarlo.',
       withdrawn: 'Has retirado la elección. Le hemos avisado por correo.',
-      otherChosen:
-        'Al elegirla, retiramos tu elección de la otra respuesta y se lo decimos por correo.',
     },
     replyWithdraw: {
       title: '¿Retirar la elección?',
