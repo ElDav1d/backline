@@ -86,6 +86,17 @@ it('does not offer to share it or to close it once it expired', async () => {
   expect(close).not.toBeInTheDocument()
 })
 
+it('does not offer to change the deadline or the plan B once it expired', async () => {
+  withItExpiredWithReplies()
+  render(<Page />)
+
+  await screen.findByRole('link', { name: 'Pantalla de bajo 4×10, a 8 Ω' })
+  const edit = screen.queryByRole('link', {
+    name: 'Cambiar la fecha límite o el plan B',
+  })
+  expect(edit).not.toBeInTheDocument()
+})
+
 it('says nobody replied when it expired without replies', async () => {
   withItExpiredWithoutReplies()
   render(<Page />)

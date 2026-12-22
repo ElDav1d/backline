@@ -808,13 +808,15 @@ export interface components {
             /** Error Type */
             type: string;
         };
-        /** WantedDeadlineEdit */
+        /**
+         * WantedDeadlineEdit
+         * @description The deadline, the plan B or both: whatever is sent is changed together,
+         *     or nothing is.
+         */
         WantedDeadlineEdit: {
-            /**
-             * Deadline
-             * Format: date-time
-             */
-            deadline: string;
+            /** Deadline */
+            deadline?: string | null;
+            plan_b?: components["schemas"]["PlanBBody"] | null;
         };
         /**
          * WantedPageResponse

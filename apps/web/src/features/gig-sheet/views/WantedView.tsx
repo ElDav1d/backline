@@ -3,6 +3,7 @@ import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
 import { PageBarTop } from 'ui/page-bar'
+import { Link } from 'ui/link'
 import { PageHeader } from 'ui/page-header'
 import type { WantedShown } from '../model/wanted-shown'
 import { ButtonLink } from '../ui/ButtonLink'
@@ -178,6 +179,18 @@ function Shown({ wanted, copied, onShare, onGo }: ShownProps) {
       <div className={styles.section}>
         <p className={styles.lead}>{wanted.deadline}</p>
         {wanted.planB !== null && <p className={styles.text}>{wanted.planB}</p>}
+        {wanted.canEdit && (
+          <div className={styles.links}>
+            <Link
+              href={wanted.editHref}
+              onGo={() => {
+                onGo(wanted.editHref)
+              }}
+            >
+              {t.edit}
+            </Link>
+          </div>
+        )}
       </div>
       {wanted.expired && <Expired wanted={wanted} onGo={onGo} />}
       {!wanted.expired && (
