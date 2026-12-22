@@ -1200,7 +1200,7 @@ Antes de los componentes UI van los cimientos: los tokens, en dos capas y dos te
 | 7 | Fecha y hora | El día, la fecha límite, los horarios | Los del campo de texto |
 | 8 | Etiqueta de estado | La hoja, el trato, el tablón. Una palabra y una forma, y el color solo refuerza | Uno por estado, con y sin tensión |
 | 9 | Fila de lista | Una pieza en la hoja, un concierto en la lista, un «se busca» en el tablón, una respuesta recibida | Reposo, foco y pulsada |
-| 10 | Aviso | «Sin cobertura», «guardado», un error, la espera mientras despierta la API | Información, tensión y error |
+| 10 | Aviso | «Sin conexión», «guardado», un error, la espera mientras despierta la API | Información, tensión y error |
 | 11 | Dato con su rótulo | La hora, la dirección y el teléfono, en grande, en la vista del día y en el trato | |
 | 12 | Barra de página | La cabecera con volver y, abajo, las acciones al alcance del pulgar | Con una acción y con dos |
 
