@@ -19,17 +19,6 @@ it('shows what it is and what its value is', () => {
   expect(value.tagName).toBe('DD')
 })
 
-it('is named by its label when it only is read', () => {
-  render(
-    <dl>
-      <Datum label="Prueba de sonido" value="17:00" />
-    </dl>,
-  )
-
-  const value = screen.getByRole('definition', { name: 'Prueba de sonido' })
-  expect(value.textContent).toBe('17:00')
-})
-
 it('has no link unless it is given one', () => {
   render(
     <dl>

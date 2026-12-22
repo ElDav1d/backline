@@ -62,6 +62,10 @@
   color: var(--color-surface);
 }
 
+.group[aria-invalid='true'] .control {
+  border-color: var(--color-tension);
+}
+
 .control[data-kind='radio'] {
   border-radius: var(--radius-label);
 }
