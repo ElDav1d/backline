@@ -20,6 +20,7 @@ from app.application.ports import (
 from app.application.sign_in import open_session
 from app.application.time_zone import gig_time_zone
 from app.application.tokens import digest
+from app.application.wanted import latest_wanted_of_each_piece
 from app.application.wanted_emails import (
     Agreed,
     closed_to_organizer,
@@ -68,6 +69,9 @@ class DealView:
     # Whether whoever asks is whoever replied: only they read their own
     # address.
     by_replier: bool
+    # Whether whoever asks is whoever organizes: only they read the link of
+    # their gig sheet.
+    by_organizer: bool
 
 
 @dataclass(frozen=True)
@@ -81,6 +85,8 @@ class _Asked:
     payers: list[str]
     whos: frozenset[Who]
     state_for: Callable[[Who], State]
+    # Whether whoever organizes may still publish another wanted of the piece.
+    may_publish_again: bool
 
 
 def read_deal(
@@ -385,7 +391,19 @@ def _ask(
         each for each in wanted.replies_of(its_wanted.id) if each.id == deal.reply_id
     )
     payers = _payers(its_wanted, gig_sheet, gig_sheets)
-    return _Asked(deal, its_wanted, gig_sheet, reply, payers, whos, state_for)
+    # The piece is asked for again from the state of its latest wanted, and
+    # only while the gig has not been played.
+    latest = latest_wanted_of_each_piece(
+        gig_sheet.id, wanted=wanted, deals=deals, clock=clock
+    )
+    piece_state = latest.get(its_wanted.piece_id, (None, State.NO_WANTED, False))[1]
+    today = now.astimezone(gig_time_zone(gig_sheet)).date()
+    may_publish_again = today <= gig_sheet.gig_date and is_allowed(
+        Who.ORGANIZER, Action.PUBLISH_WANTED, piece_state
+    )
+    return _Asked(
+        deal, its_wanted, gig_sheet, reply, payers, whos, state_for, may_publish_again
+    )
 
 
 def _gone(asked: _Asked, gig_sheets: GigSheetRepository) -> Refused:
@@ -424,14 +442,19 @@ def _view(asked: _Asked) -> DealView:
         (who for who in (Who.ORGANIZER, Who.SUPPLIER) if who in asked.whos),
         Who.ANYONE,
     )
+    actions = allowed_actions(asked.whos, DEAL_ACTIONS, asked.state_for)
+    cancelled = asked.state_for(Who.ORGANIZER) == State.CANCELLED
+    if Who.ORGANIZER in asked.whos and cancelled and asked.may_publish_again:
+        actions.append(Action.PUBLISH_WANTED)
     return DealView(
         deal=asked.deal,
         state=asked.state_for(party),
-        actions=allowed_actions(asked.whos, DEAL_ACTIONS, asked.state_for),
+        actions=actions,
         wanted=asked.wanted,
         gig_sheet=asked.gig_sheet,
         reply=asked.reply,
         payers=asked.payers,
         share=_share(asked),
         by_replier=bool(asked.whos & {Who.REPLIER, Who.SUPPLIER}),
+        by_organizer=Who.ORGANIZER in asked.whos,
     )

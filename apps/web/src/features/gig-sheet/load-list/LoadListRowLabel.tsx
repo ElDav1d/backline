@@ -1,7 +1,7 @@
 import { texts } from '@/shared/texts/es'
 import { Check } from 'ui/pictograms'
 import { Van } from '../ui/Pictograms'
-import { StatusLabel } from '../ui/StatusLabel'
+import { StatusLabel } from 'ui/status-label'
 
 interface LoadListRowLabelProps {
   // Whether the band loads the piece, or someone else does.

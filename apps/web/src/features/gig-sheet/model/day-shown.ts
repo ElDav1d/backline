@@ -1,5 +1,5 @@
 import { texts } from '@/shared/texts/es'
-import { mapLink, phoneInGroups, phoneLink } from './day'
+import { mapLink, phoneInGroups, phoneLink } from '@/shared/texts/contact'
 import { hourAndMinute } from './gig-sheet-form'
 import { loadListOf, type PieceOfTheList } from './load-list'
 
