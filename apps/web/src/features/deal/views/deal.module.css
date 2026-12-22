@@ -136,10 +136,6 @@
   word-spacing: var(--font-word-spacing-strong);
 }
 
-.body section > .sectionTitle {
-  margin-block-end: var(--space-text-gap);
-}
-
 /* The rows draw their own rule under each one, so the list has no gap. */
 .rows {
   margin: 0;
