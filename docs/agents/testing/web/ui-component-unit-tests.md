@@ -34,7 +34,7 @@ Vale solo para los componentes de `packages/ui`.
 | Qué | Dónde | Qué dice |
 |---|---|---|
 | La prueba unitaria | En el `__tests__/` del componente: `Button.test.tsx`, con su `helpers.ts` | Qué hace el componente |
-| La historia | Junto al componente: `Button.stories.tsx` | Un estado por historia, con su prueba de interacción, su comprobación de accesibilidad y su captura |
+| La historia | Junto al componente: `Button.stories.tsx` | Un estado por historia, con su prueba de interacción, su comprobación de accesibilidad, la de sus colores contra su token y su captura |
 
 Un componente del paquete tiene las dos. Las pruebas unitarias no sustituyen a la prueba de interacción de la historia.
 
