@@ -51,6 +51,7 @@ La lista está en `.claude/hooks/lib/protected.ts`.
 - **Una ruta queda protegida desde que existe en `main`.** El ticket que la crea puede crearla.
 - **El permiso lo da quien lanza la sesión,** con `BACKLINE_GUARDS=1`, y solo a un ticket titulado «Entorno:» o «Esqueleto:». Un agente no puede dárselo: las variables de su sesión no se cambian desde dentro, y el hook niega la orden que lo intenta.
 - **En la nube, el permiso lo da el entorno «Backline Cloud Entorno»** de claude.ai/code, que lleva `BACKLINE_GUARDS=1`. David lo elige solo al abrir la sesión de un ticket «Entorno:» o «Esqueleto:»; los demás tickets van con «Backline Cloud Agents», que no lleva la variable. Si se elige para otro ticket, los hooks no lo frenan: lo frena la CI, que rechaza la PR que cambia una ruta protegida fuera de su tipo de ticket. Se deshace borrando ese entorno o quitándole la variable (pregunta 203 del plan).
+- **Si un ticket de otro tipo necesita cambiar una ruta protegida,** ese cambio va en un ticket «Entorno:» aparte, con su PR, que se fusiona antes. Abrirle el permiso al lanzarlo no basta: `pr-rules` rechaza su PR. El cambio se copia idéntico (`git checkout <rama> -- <fichero>`), y al traer `main` desaparece de la diferencia de la otra PR (pregunta 239 del plan).
 - **El permiso no alcanza a las especificaciones, a la foto ni al interruptor.**
 - **Por la terminal no se impide, se detecta.** Si un agente cambia una ruta protegida con una orden de terminal, el freno al terminar lo ve y no le deja acabar hasta que lo deshace.
 
@@ -77,7 +78,7 @@ El número del ticket sale del nombre de la rama, `ticket/<número>-…`.
 
 ## La CI
 
-Son seis workflows, en `.github/workflows/`. Sus scripts están en `.github/scripts/`, escritos como los hooks y probados con ellos.
+Son siete workflows, en `.github/workflows/`. Sus scripts están en `.github/scripts/`, escritos como los hooks y probados con ellos.
 
 | Workflow | Cuándo corre | Qué hace |
 |---|---|---|
@@ -86,6 +87,7 @@ Son seis workflows, en `.github/workflows/`. Sus scripts están en `.github/scri
 | `deploy.yml` | Al fusionarse una PR, en cada push a `main` | Aplica las migraciones, despliega la API y la web, y lanza contra lo desplegado las pruebas de extremo a extremo. Si falla, `main` queda en rojo. Cómo funciona y cómo se vuelve atrás está en `docs/agents/server.md`, «El despliegue» |
 | `mutants.yml` | Cada noche sobre `main`, y a mano desde la pestaña Actions | Lanza los mutantes de todo el dominio del servidor y, en otro trabajo, los del modelo de la web. Si sobrevive uno nuevo, o uno aceptado ya no sobrevive, abre un ticket para David |
 | `captures-cleanup.yml` | Al cerrarse o fusionarse una PR de una rama de este repositorio | Borra de la rama `story-captures` la carpeta de las capturas de esa PR |
+| `deadline-notices.yml` | Cada mañana sobre `main`, y a mano desde la pestaña Actions | Llama a `POST /deadline-notices` de la API para avisar de los «se busca» vencidos sin trato. Usa el entorno `production`. Está en `docs/agents/server.md`, «Los avisos de «se busca» vencido» |
 | `criteria.yml` | Al fusionarse una PR | Marca en el ticket cada criterio que la descripción trae como `- [x]` y que coincide letra por letra con uno sin marcar. Los que no coinciden con ninguno los lista en un comentario de la PR |
 
 - **`main` exige dos comprobaciones en verde:** `ci` y `pr-rules`. Sin las dos, una PR no se fusiona, tampoco la de David. No exige que la rama esté al día con `main`.

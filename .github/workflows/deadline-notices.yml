@@ -1,0 +1,42 @@
+# Every morning, on main: asks the API to notify whoever organizes each wanted
+# whose deadline passed with no deal. The API has no scheduled tasks of its
+# own, so this workflow is the clock. See "Los avisos de «se busca» vencido" in
+# docs/agents/server.md.
+
+name: Deadline notices
+
+on:
+  schedule:
+    # 07:00 UTC is 08:00 in Madrid in winter and 09:00 in summer.
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The secret lives in the `production` environment, which only main may use:
+# this workflow cannot be tried from a pull request.
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    # The API is on Render's free plan: it sleeps without traffic and takes up
+    # to a minute to wake up.
+    timeout-minutes: 5
+    environment: production
+    steps:
+      # The key goes in a header and never in the log: no `set -x`.
+      - name: Ask the API to send the notices
+        env:
+          API_URL: ${{ vars.API_URL }}
+          DEADLINE_NOTICE_SECRET: ${{ secrets.DEADLINE_NOTICE_SECRET }}
+        run: |
+          # --fail-with-body only fails from 400 up, and curl does not follow a
+          # redirect: so the code is read and anything but 2xx fails.
+          code=$(curl --silent --show-error --max-time 240 --proto '=https' \
+            --request POST \
+            --header "X-Deadline-Notice-Secret: $DEADLINE_NOTICE_SECRET" \
+            --output response.json --write-out '%{http_code}' \
+            "$API_URL/deadline-notices")
+          cat response.json
+          echo
+          case "$code" in 2??) ;; *) echo "The API answered $code" >&2; exit 1 ;; esac
