@@ -13,6 +13,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Parte | Qué es |
 |---|---|
 | La barra de arriba | `PageBar`, `top` / `back`. El título es el nombre de la sala. La vuelta lleva a «Tus conciertos» |
+| El aviso | `Notice`. Dice de cuándo son los datos, también con conexión: `info` si la hay y `tension` si no. Va lo primero, bajo la barra |
 | El día | La fecha en `strong` y, debajo, un `Link` a la vista del día, «Lo que te toca» |
 | La frase | Una línea en `strong` que cuenta lo que falta |
 | «Sin cubrir» | Un título de sección y una `ListRow` de tipo `link` por pieza sin cubrir. Solo si hay alguna |
@@ -33,6 +34,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | `no-pieces` | Sin piezas | La hoja recién creada | Un título, «Las piezas», una frase que dice qué hacer y el botón debajo |
 | `failed` | No se ha podido cargar | La hoja no llega | El aviso de error y «Volver a intentarlo». Sin barra de abajo |
 | `many-pieces` | Con muchas piezas | Es `with-pieces` con ocho piezas | Enseña por qué lo sin cubrir va arriba: no hay que buscarlo bajando |
+| `offline` | Sin conexión | No hay conexión y hay datos guardados en el teléfono | El aviso de tensión dice de cuándo son los datos y que pueden haber cambiado. El resto no cambia y las acciones siguen |
 
 - **La etiqueta de cada pieza lleva su palabra y su forma,** como dice `contract-photo/status-label/status-label.md`: «Sin cubrir» con la raya y el color de tensión; «Cubierta» con el visto y «Viaja» con la furgoneta.
 - **«Cubierta» y «Viaja» van en `color.calm`,** en la palabra y en el pictograma. Es el color de calma: dice «resuelto», en oposición al de tensión.
@@ -50,6 +52,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 - **Solo hay un punto de corte.** Los anchos de 390, 768 y 1280 px son los de las capturas, no puntos de corte.
 - **La columna no cambia de orden ni de estructura** de un ancho a otro.
+- **El aviso va en el mismo sitio en los tres.** En escritorio ocupa la columna, bajo la cabecera y la barra.
 - **En móvil y en tablet no lleva la cabecera con la marca:** es una pantalla con tarea en curso. En escritorio sí. Ver `contract-photo/page-header/page-header.md`.
 
 ## Con teclado y con lector de pantalla
@@ -59,6 +62,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 - **Al llegar a la pantalla, el foco va al título.**
 - **«Sin cubrir» y «Resueltas» son dos listas,** cada una con su título.
 - **La frase que cuenta lo que falta se lee antes que las listas.**
+- **Un lector de pantalla anuncia el paso a «Sin conexión» y la vuelta,** no cada cambio de hora. Ver «Leer sin cobertura», en `contract-photo/README.md`.
 
 ## Textos
 
@@ -75,6 +79,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Acciones | «Añadir una pieza», «Compartir la hoja» y «Decir qué nos vale» |
 | Enlaces | «Ver la lista de carga» y «Cambiar los datos del concierto» |
 | Aviso si falla | «No se ha podido cargar la hoja. Comprueba la conexión y vuelve a intentarlo.» |
+| Aviso de la última actualización y de sin conexión | Los de la tabla de «Leer sin cobertura», en `contract-photo/README.md` |
 
 - **Los nombres de personas, bandas y salas, el correo, el teléfono, la dirección y las fechas de las capturas son de muestra.**
 
@@ -107,5 +112,16 @@ Tableros de la página «Sesión 4 · #33 · la identidad y la hoja del conciert
 | `many-pieces` | Móvil, 390 px | `19d0d958-8dfb-80ae-8009-18c99a62c914` | ![](captures/many-pieces.light.png) | ![](captures/many-pieces.dark.png) |
 
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
-- **Los tres anchos están dibujados en un solo estado.** Los demás estados se construyen igual en los tres.
+- **Los tres anchos están dibujados en dos estados,** `with-pieces` y `offline`. Los demás se construyen igual en los tres.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.
+
+Los tres de `offline` son de otra página, «Sesión 12 · #60 · leer sin cobertura», `a8eafb66-84d8-80e0-8009-21c78d69cf6d`. `offline` es una copia de `with-pieces`.
+
+| Estado | Ancho | Nombre del tablero | Identificador del nodo | De día | De noche |
+|---|---|---|---|---|---|
+| `offline` | Móvil, 390 px | `gig-sheet / offline` | `a8eafb66-84d8-80e0-8009-21c932ee7bcb` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+| `offline` | Tablet, 768 px | `gig-sheet / offline / tablet` | `a8eafb66-84d8-80e0-8009-21c932ee7c3d` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+| `offline` | Escritorio, 1280 px | `gig-sheet / offline / desktop` | `a8eafb66-84d8-80e0-8009-21c932ee7caf` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+
+- **El aviso de tensión de estos tres tableros es una copia desligada de `Notice`:** la herramienta de diseño no deja cambiar el pictograma en una copia del componente. Al construir es el mismo aviso.
+- **Los tableros con conexión no se han redibujado y no enseñan el aviso de información.** Va igual, en el mismo sitio.

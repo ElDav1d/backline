@@ -21,7 +21,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Parte | Qué es |
 |---|---|
 | La barra de arriba | `PageBar`, `top`. El título es el nombre de la pieza. Quien organiza lleva `back`, con la vuelta a la hoja y el nombre de la sala. Quien alquila lleva `no-back` |
-| El aviso | `Notice` de tipo `error`. Solo en `to-reconfirm-failed`, `failed` y `organizer-failed`. Va lo primero |
+| El aviso | `Notice`. Va lo primero. Dice de cuándo son los datos, también con conexión: `info` si la hay y `tension` si no. En `to-reconfirm-failed`, `failed` y `organizer-failed`, en su sitio va el de tipo `error`: nunca hay dos |
 | La etiqueta | `StatusLabel`: una de las cuatro palabras del trato |
 | Lo que toca | Una frase en `strong` y, debajo, un párrafo `body` con el trato en sus términos |
 | Las horas | Dos `Datum` de tipo `plain`, cuando ya hay horarios y el día no ha llegado a «Reconfirmado» |
@@ -44,7 +44,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 ## Estados de la pantalla
 
-Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El identificador de quien organiza lleva el prefijo `organizer-`; el de quien alquila no lleva ninguno, salvo `supplier-done`.
+Cada estado lo ve una de las dos partes, salvo `offline`, que lo ven las dos sobre el estado en que esté el trato. La columna «Quién» lo dice. El identificador de quien organiza lleva el prefijo `organizer-`; el de quien alquila no lleva ninguno, salvo `supplier-done`.
 
 | Identificador | Quién | Estado | Cuándo | Cómo se ve |
 |---|---|---|---|---|
@@ -79,6 +79,9 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 | `organizer-failed-tablet` | Organiza | No se ha podido cargar | | El de móvil, en tablet |
 | `failed-desktop` | Alquila | No se ha podido cargar | | El de móvil, en escritorio. «Volver a intentarlo» va bajo el aviso, a la izquierda |
 | `organizer-failed-desktop` | Organiza | No se ha podido cargar | | El de móvil, en escritorio. «Volver a intentarlo» va bajo el aviso, a la izquierda |
+| `offline` | Las dos | Sin conexión | No hay conexión y hay datos guardados en el teléfono | El aviso de tensión dice de cuándo son los datos y que pueden haber cambiado. El resto no cambia y las acciones siguen. Dibujado sobre `reconfirmed`, el estado que se lee el día del concierto |
+| `offline-tablet` | Las dos | Sin conexión | | El de móvil, en tablet |
+| `offline-desktop` | Las dos | Sin conexión | | El de móvil, en escritorio |
 
 - **Los tres «Cancelado» de cada parte son el mismo estado con tres causas:** el otro canceló, no se reconfirmó, o cancelaste tú. El dibujo cambia solo la frase. Se registran los tres, porque cada uno dice una cosa distinta.
 - **Un «Cancelado» no se puede deshacer.** No lleva acciones, salvo, para quien organiza, «Publicar otro «se busca»», si queda margen. Entra el plan B.
@@ -87,7 +90,7 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 - **Lo que lee quien alquila no nombra el plan B:** dice la fecha límite y que, si no reconfirma, el trato se cancela. El plan B solo aparece para quien organiza. Decidido por David el 18 de diciembre, en la pregunta 188.
 - **Quien organiza no tiene acción principal** una vez fijados los horarios: «Cambiar los horarios» es un botón secundario en la barra (pregunta 189).
 - **Desde el día siguiente al concierto,** la misma página pasa a `contract-photo/deal-outcome/deal-outcome.md`.
-- **«No se ha podido cargar» es el de toda la página, el de cualquier etapa:** también vale desde el día siguiente al concierto, en `contract-photo/deal-outcome/deal-outcome.md`, porque es la misma página y se carga igual. No es el aviso «Sin conexión», con la hora de la última actualización: ese es del #60.
+- **«No se ha podido cargar» es el de toda la página, el de cualquier etapa:** también vale desde el día siguiente al concierto, en `contract-photo/deal-outcome/deal-outcome.md`, porque es la misma página y se carga igual. No es el de «Sin conexión», con la hora de la última actualización: ese sale cuando hay algo guardado, y es el estado `offline`.
 
 ## Los tres anchos
 
@@ -99,9 +102,10 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 
 - **Solo hay un punto de corte.** Los anchos de 390, 768 y 1280 px son los de las capturas, no puntos de corte.
 - **La columna no cambia de orden ni de estructura** de un ancho a otro.
+- **El aviso va en el mismo sitio en los tres.** En escritorio ocupa la columna, bajo la cabecera y la barra.
 - **Una excepción en escritorio, la de la pregunta 167:** en `to-reconfirm`, «Reconfirmar» va justo bajo la frase que lo pide, y «Cancelar el trato» queda al final. David dijo que es una heurística, no una regla: se hace porque mejora la experiencia y sale barata.
 - **En móvil y en tablet no lleva la cabecera con la marca:** es una pantalla con tarea en curso. En escritorio sí. Ver `contract-photo/page-header/page-header.md`.
-- **Los anchos de tablet y escritorio están dibujados en seis estados:** `to-reconfirm`, `reconfirmed`, `organizer-closed`, `organizer-to-reconfirm`, `failed` y `organizer-failed`. Los demás se construyen igual.
+- **Los anchos de tablet y escritorio están dibujados en siete estados:** `to-reconfirm`, `reconfirmed`, `organizer-closed`, `organizer-to-reconfirm`, `failed`, `organizer-failed` y `offline`. Los demás se construyen igual.
 
 ## Con teclado y con lector de pantalla
 
@@ -109,6 +113,7 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 - **El título es el `h1` de la página,** y cada título de sección, un `h2`.
 - **Al llegar a la pantalla, el foco va al título.**
 - **El aviso de `to-reconfirm-failed` recibe el foco,** como el de los fallos de `contract-photo/wanted/wanted.md`.
+- **Un lector de pantalla anuncia el paso a «Sin conexión» y la vuelta,** no cada cambio de hora. Ver «Leer sin cobertura», en `contract-photo/README.md`.
 - **El estado se dice con la palabra de la etiqueta,** no solo con su forma o su color.
 - **El desplegable se abre y se cierra con teclado,** como dice `contract-photo/disclosure/disclosure.md`. Se lee igual sin conexión.
 - **Llamar y abrir el mapa son enlaces** del dato con su rótulo: `contract-photo/datum/datum.md`.
@@ -140,6 +145,7 @@ Cada estado lo ve una de las dos partes. La columna «Quién» lo dice. El ident
 | Mientras espera | «Reconfirmando…» |
 | Aviso si no se reconfirma | «No se ha podido reconfirmar. Vuelve a intentarlo.» |
 | Aviso si no carga | «No se ha podido cargar el trato. Comprueba la conexión y vuelve a intentarlo.» |
+| Aviso de la última actualización y de sin conexión | Los de la tabla de «Leer sin cobertura», en `contract-photo/README.md` |
 
 - **Los nombres de personas, bandas y salas, el teléfono, la dirección, los precios y las fechas de las capturas son de muestra.**
 
@@ -211,3 +217,14 @@ Los seis de «No se ha podido cargar» son de otra página, «Sesión 7 · #273 
 | `organizer-failed` | Móvil, 390 px | `deal / organizer-failed` | `15972f73-5460-8090-8009-1f1eacf0c39a` | ![](captures/organizer-failed.light.png) | ![](captures/organizer-failed.dark.png) |
 | `organizer-failed-tablet` | Tablet, 768 px | `deal / organizer-failed / tablet` | `15972f73-5460-8090-8009-1f1eb3a48ead` | ![](captures/organizer-failed-tablet.light.png) | ![](captures/organizer-failed-tablet.dark.png) |
 | `organizer-failed-desktop` | Escritorio, 1280 px | `deal / organizer-failed / desktop` | `15972f73-5460-8090-8009-1f1eba204c67` | ![](captures/organizer-failed-desktop.light.png) | ![](captures/organizer-failed-desktop.dark.png) |
+
+Los tres de `offline` son de otra página, «Sesión 12 · #60 · leer sin cobertura», `a8eafb66-84d8-80e0-8009-21c78d69cf6d`. `offline` es una copia de `deal / reconfirmed / v2`.
+
+| Estado | Ancho | Nombre del tablero | Identificador del nodo | De día | De noche |
+|---|---|---|---|---|---|
+| `offline` | Móvil, 390 px | `deal / offline` | `a8eafb66-84d8-80e0-8009-21ca558d3dfa` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+| `offline-tablet` | Tablet, 768 px | `deal / offline / tablet` | `a8eafb66-84d8-80e0-8009-21ca558d3e24` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+| `offline-desktop` | Escritorio, 1280 px | `deal / offline / desktop` | `a8eafb66-84d8-80e0-8009-21ca558d3e4e` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+
+- **El aviso de tensión de estos tres tableros es una copia desligada de `Notice`:** la herramienta de diseño no deja cambiar el pictograma en una copia del componente. Al construir es el mismo aviso.
+- **Los tableros con conexión no se han redibujado y no enseñan el aviso de información.** Va igual, en el mismo sitio.
