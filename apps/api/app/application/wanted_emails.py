@@ -126,7 +126,8 @@ def new_reply(
             f"Alguien ha respondido a tu «se busca» de {wanted.name} para el "
             f"{_long_day(gig_sheet.gig_date)}{in_the_venue}. {asks}\n\n"
             "Mírala, y elígela si te vale:\n"
-            f"{web_url}/hojas/{gig_sheet.link}/piezas/{wanted.piece_id}\n\n"
+            f"{web_url}/hojas/{gig_sheet.link}/se-busca/{wanted.id}"
+            f"/respuestas/{reply.id}\n\n"
             "Puedes esperar a que lleguen más: se puede responder hasta el "
             f"{_long_day(until.date())}."
         ),

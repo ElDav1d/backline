@@ -86,6 +86,7 @@ No tiene estados: no se pulsa ni recibe el foco. La historia de cada tipo lleva 
 - **Si cambia el tipo, el texto pasa a la otra región** y la primera queda vacía. El rol de una región no cambia nunca.
 - **Un aviso que ya tiene su texto cuando carga la página puede no anunciarse.** Por eso va antes del contenido al que se refiere, y se lee en su orden.
 - **Cuando el texto cambia, se sustituye en la misma región.** No se apila un aviso sobre otro.
+- **Quien usa el aviso puede pedir que un cambio de texto no se anuncie,** si el tipo no cambia. Es para el aviso de la última actualización, donde solo cambia la hora: ver «Leer sin cobertura», en `contract-photo/README.md`. El texto cambia igual en la pantalla, las dos regiones siguen en la página y un cambio de tipo se anuncia siempre.
 - **El pictograma está oculto al lector de pantalla,** con `aria-hidden="true"`. El tipo lo dice el texto.
 
 ## Textos

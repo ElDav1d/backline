@@ -1,0 +1,188 @@
+import { texts } from '@/shared/texts/es'
+import {
+  formatDayOfWeek,
+  formatPrice,
+  pluralCategory,
+} from '@/shared/texts/format'
+import { defaultLocale } from '@/shared/texts/locale'
+import { dayOf } from './gig-sheet-form'
+import { planBShown, type PlanBFacts } from './plan-b'
+import { dayInVenue } from './wanted-form'
+
+// What the gig sheet says of the piece that is asked for.
+export interface WantedSheetFacts {
+  link: string
+  venue: string | null
+  bands: { id: number; name: string }[]
+  pieces: {
+    id: number
+    name: string
+    actions: string[]
+    wanted: {
+      id: number
+      state: string
+      deadline: string
+      plan_b: PlanBFacts | null
+    } | null
+  }[]
+}
+
+export interface ReplyFacts {
+  id: number
+  piece: string | null
+  specs: string | null
+  price: string | null
+  vouched: boolean
+}
+
+export interface RepliesFacts {
+  replies: ReplyFacts[]
+  actions: string[]
+}
+
+export interface ReplyRowShown {
+  id: number
+  title: string
+  datum: string
+  href: string
+}
+
+// The wanted of whoever organizes, already written for the screen.
+export interface WantedShown {
+  title: string
+  expired: boolean
+  // «Hasta el sábado 12 de diciembre.» or «El plazo acabó el sábado 12 de
+  // diciembre.»
+  deadline: string
+  // «Plan B: la pone Band A.» or «Entra el plan B: la pone Band A.», nothing
+  // in a wanted from before it was asked.
+  planB: string | null
+  replies: ReplyRowShown[]
+  // «2 respuestas», or «Respuestas» when there are none.
+  repliesTitle: string
+  // The public page of the wanted, to share.
+  publicPath: string
+  // Whether whoever organizes may close it, and where to confirm it.
+  canClose: boolean
+  closeHref: string
+  // Whether another may be published, and where.
+  canPublishAgain: boolean
+  publishAgainHref: string
+  back: { href: string; name: string }
+}
+
+function lowerFirst(written: string): string {
+  return written.charAt(0).toLocaleLowerCase(defaultLocale) + written.slice(1)
+}
+
+// «sábado 12 de diciembre»: the day of an instant at the venue.
+export function deadlineDay(deadline: string): string {
+  return lowerFirst(
+    formatDayOfWeek(dayOf(dayInVenue(new Date(deadline))), defaultLocale),
+  )
+}
+
+export function repliesTitle(count: number): string {
+  const t = texts.gigSheet.wanted
+  if (count === 0) return t.repliesTitle
+  return pluralCategory(count, defaultLocale) === 'one'
+    ? t.repliesOne
+    : t.repliesMany(count)
+}
+
+function priceShown(price: string | null): string {
+  if (price === null) return ''
+  return formatPrice(price, defaultLocale)
+}
+
+function planBSentence(
+  planB: PlanBFacts | null,
+  expired: boolean,
+  bandName: (id: number | null) => string,
+): string | null {
+  if (planB === null) return null
+  const plan = planBShown(planB, bandName)
+  if (expired) return texts.gigSheet.pieces.planBEnters(plan)
+  return texts.gigSheet.wanted.planB(plan)
+}
+
+function pathOfPiece(sheet: WantedSheetFacts, piece: number): string {
+  return `/hojas/${sheet.link}/piezas/${String(piece)}`
+}
+
+// `null` when the sheet has no such wanted among the ones it asks for.
+export function wantedShown(
+  sheet: WantedSheetFacts,
+  wanted: number,
+  read: RepliesFacts,
+): WantedShown | null {
+  const piece = sheet.pieces.find(({ wanted: asked }) => asked?.id === wanted)
+  const asked = piece?.wanted ?? null
+  // A closed one is not drawn: its replies went with it.
+  if (piece === undefined || asked === null || asked.state === 'closed') {
+    return null
+  }
+  const t = texts.gigSheet.wanted
+  const expired = asked.state === 'expired'
+  const day = deadlineDay(asked.deadline)
+  const bandName = (id: number | null) =>
+    sheet.bands.find((band) => band.id === id)?.name ?? ''
+  const rows = read.replies.map((reply): ReplyRowShown => ({
+    id: reply.id,
+    title: reply.piece ?? piece.name,
+    datum: t.datum(priceShown(reply.price), reply.vouched),
+    href: `/hojas/${sheet.link}/se-busca/${String(wanted)}/respuestas/${String(reply.id)}`,
+  }))
+  const ofPiece = pathOfPiece(sheet, piece.id)
+  return {
+    title: piece.name,
+    expired,
+    deadline: expired ? t.over(day) : t.until(day),
+    planB: planBSentence(asked.plan_b, expired, bandName),
+    replies: rows,
+    repliesTitle: repliesTitle(rows.length),
+    publicPath: `/se-busca/${String(wanted)}`,
+    canClose: read.actions.includes('close_wanted'),
+    closeHref: `${ofPiece}/cerrar-se-busca`,
+    canPublishAgain: expired && piece.actions.includes('publish_wanted'),
+    publishAgainHref: `${ofPiece}/se-busca`,
+    back: {
+      href: `/hojas/${sheet.link}`,
+      name: sheet.venue ?? texts.gigSheet.open.title,
+    },
+  }
+}
+
+// What the screen of a reply shows, from the reply and its wanted.
+export interface ReplyShown {
+  title: string
+  price: string
+  specs: string | null
+  vouched: boolean
+  expired: boolean
+  back: { href: string; name: string }
+}
+
+// `null` when the wanted has no such reply.
+export function replyShown(
+  sheet: WantedSheetFacts,
+  wanted: number,
+  reply: number,
+  read: RepliesFacts,
+): ReplyShown | null {
+  const piece = sheet.pieces.find(({ wanted: asked }) => asked?.id === wanted)
+  const asked = piece?.wanted ?? null
+  const found = read.replies.find(({ id }) => id === reply)
+  if (piece === undefined || asked === null || found === undefined) return null
+  return {
+    title: found.piece ?? piece.name,
+    price: priceShown(found.price),
+    specs: found.specs,
+    vouched: found.vouched,
+    expired: asked.state === 'expired',
+    back: {
+      href: `/hojas/${sheet.link}/se-busca/${String(wanted)}`,
+      name: piece.name,
+    },
+  }
+}

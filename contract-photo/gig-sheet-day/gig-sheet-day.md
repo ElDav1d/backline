@@ -13,7 +13,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Parte | Qué es |
 |---|---|
 | La barra de arriba | `PageBar`, `top` / `back`. El título dice lo que toca y el día. La vuelta lleva a la hoja |
-| El aviso | `Notice`. Dice de cuándo son los datos: `info` si están al día, `tension` si no hay conexión, `error` si no hay nada que enseñar |
+| El aviso | `Notice`. Dice de cuándo son los datos: `info` si están al día o se ve lo guardado mientras llega lo nuevo, `tension` si no hay conexión, `error` si no hay nada que enseñar. Va lo primero, bajo la barra |
 | Qué cargo | `Datum` de tipo `link`: las piezas, una por línea, y el enlace a la lista de carga |
 | Las horas | Dos `Datum` de tipo `plain` en una fila, a partes iguales: «Pruebo a las» y «Toco a las» |
 | Adónde voy | `Datum` de tipo `link`: la dirección y el enlace al mapa |
@@ -28,7 +28,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 |---|---|---|---|
 | `full` | Con todo | Hay conexión y la hoja tiene horarios | El aviso de información y los cuatro bloques |
 | `no-times` | Sin horarios | La hoja no tiene horarios todavía | Cada hora dice «Sin hora todavía», con palabras, no con un hueco ni una raya |
-| `offline` | Sin conexión | No hay conexión y hay datos guardados en el teléfono | El aviso de tensión dice de cuándo son los datos y que pueden haber cambiado |
+| `offline` | Sin conexión | No hay conexión y hay datos guardados en el teléfono | El aviso de tensión, con el pictograma de sin cobertura, dice de cuándo son los datos y que pueden haber cambiado |
 | `failed` | No se ha podido cargar | No hay conexión ni nada guardado | El aviso de error y «Volver a intentarlo» |
 
 - **El orden es el de la urgencia** y no cambia: qué cargo, las horas, adónde voy y a quién llamo. Decidido en la pregunta 141 del plan.
@@ -55,7 +55,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 - **El título es el `h1` de la página,** y cada título de sección, un `h2`.
 - **Al llegar a la pantalla, el foco va al título.**
 - **Cada dato es un término con su definición,** como dice `contract-photo/datum/datum.md`.
-- **El aviso de arriba lo anuncia un lector de pantalla** cuando cambia.
+- **Un lector de pantalla anuncia el paso a «Sin conexión» y la vuelta,** no cada cambio de hora. Ver «Leer sin cobertura», en `contract-photo/README.md`.
 
 ## Textos
 
@@ -66,11 +66,13 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Enlaces | «Ver la lista de carga», «Abrir en el mapa» y «Llamar» |
 | Sin horario | «Sin hora todavía» |
 | Aviso, al día | «Actualizado hoy a las 12:40.» Con su hora |
-| Aviso, sin conexión | «Sin conexión. Esto es lo que había ayer a las 19:10; puede haber cambiado.» Con su día y su hora |
+| Aviso, lo guardado mientras llega lo nuevo | «Actualizado ayer a las 19:10.» Con «hoy», «ayer» o el día, y su hora |
+| Aviso, sin conexión | «Sin conexión. Esto es lo que había ayer a las 19:10; puede haber cambiado.» Con «hoy», «ayer» o el día, y su hora |
 | Aviso si falla | «No se ha podido cargar el día. Comprueba la conexión y vuelve a intentarlo.» |
 | Acción si falla | «Volver a intentarlo» |
 
 - **Los nombres de personas, bandas y salas, el correo, el teléfono, la dirección y las fechas de las capturas son de muestra.**
+- **Cómo se escribe el día,** en «Leer sin cobertura», en `contract-photo/README.md`.
 
 ## Requisitos propios
 
@@ -102,3 +104,6 @@ Tableros de la página «Sesión 4 · #33 · la identidad y la hoja del conciert
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
 - **Los tres anchos están dibujados en un solo estado.** Los demás estados se construyen igual en los tres.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.
+- **El aviso de `offline` lleva el pictograma de sin cobertura,** `pictograms/offline.svg`, en `color.tension`. El tablero se cambió en su sitio el 22 de diciembre de 2026 y conserva su identificador.
+- **Las capturas `offline.*.png` son anteriores a ese cambio:** enseñan el reloj. Se vuelven a sacar al implementar la vista (pregunta 208 del plan).
+- **El aviso de tensión de `offline` es una copia desligada de `Notice`:** la herramienta de diseño no deja cambiar el pictograma en una copia del componente. Al construir es el mismo aviso.
