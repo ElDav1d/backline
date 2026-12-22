@@ -1,9 +1,9 @@
 'use client'
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useRef } from 'react'
-import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
-import { DealNotAllowed, useDeal } from '../data/deal'
+import { useEffect, useRef, useState } from 'react'
+import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
+import { DealNotAllowed, useDeal, useReconfirm } from '../data/deal'
 import { dealPageOf } from '../model/deal-page'
 import { DealView } from './DealView'
 
@@ -12,9 +12,14 @@ export function DealScreen() {
   const { deal } = useParams<{ deal: string }>()
   const router = useRouter()
   const read = useDeal(Number(deal))
+  const reconfirm = useReconfirm(Number(deal))
+  const [failures, setFailures] = useState(0)
+  const [reconfirmFailed, setReconfirmFailed] = useState(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const reconfirmFailedRef = useRef<HTMLDivElement>(null)
   const searchParams = useSearchParams()
   useFocusOnMount(titleRef)
+  useFocusWhen(reconfirmFailedRef, failures)
   // Whoever is not allowed to read it may only lack a session: they identify
   // themselves and come back. Back with one and still refused, they are not a
   // party, and it is not tried again.
@@ -30,6 +35,15 @@ export function DealScreen() {
     return dealPageOf(read.data)
   }
 
+  async function reconfirmIt() {
+    if (reconfirm.isPending) return
+    setReconfirmFailed(false)
+    const outcome = await reconfirm.mutateAsync()
+    if (outcome.kind === 'done') return
+    setReconfirmFailed(true)
+    setFailures((turn) => turn + 1)
+  }
+
   return (
     <DealView
       deal={shown()}
@@ -38,7 +52,11 @@ export function DealScreen() {
       onGo={(href) => {
         router.push(href)
       }}
+      reconfirming={reconfirm.isPending}
+      reconfirmFailed={reconfirmFailed}
+      onReconfirm={() => void reconfirmIt()}
       titleRef={titleRef}
+      reconfirmFailedRef={reconfirmFailedRef}
     />
   )
 }

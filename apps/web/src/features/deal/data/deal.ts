@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
@@ -115,4 +115,67 @@ export function useAcceptDeal(deal: number) {
 // told. The deal says so once its link is opened again.
 export function useDeclineDeal(deal: number) {
   return useMutation({ mutationFn: () => post(deal, 'decline') })
+}
+
+// Reconfirms the final times, for whoever rents the piece. Once done, the deal
+// is read again, and says it.
+export function useReconfirm(deal: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => post(deal, 'reconfirmation'),
+    onSuccess: async (outcome) => {
+      if (outcome.kind === 'done') {
+        await client.invalidateQueries({ queryKey: ['deal', deal] })
+      }
+    },
+  })
+}
+
+// The two times as the fields of the system give them, `17:00`, and the last
+// day to reconfirm as `2026-12-17`, only while the deal was never reconfirmed.
+export interface FinalTimesSent {
+  delivery_time: string
+  pickup_time: string
+  reconfirm_until?: string
+}
+
+export type FinalTimesOutcome =
+  { kind: 'done' } | { kind: 'out-of-range' } | { kind: 'failed' }
+
+async function setTimes(
+  deal: number,
+  times: FinalTimesSent,
+): Promise<FinalTimesOutcome> {
+  try {
+    const response = await fetch(`${API_BASE}/deals/${String(deal)}/times`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(times),
+    })
+    if (response.ok) return { kind: 'done' }
+    if (response.status === 422) {
+      const body =
+        (await response.json()) as components['schemas']['ErrorResponse']
+      if (body.code === 'reconfirm_until_out_of_range') {
+        return { kind: 'out-of-range' }
+      }
+    }
+  } catch {
+    return { kind: 'failed' }
+  }
+  return { kind: 'failed' }
+}
+
+// Sets the final times, for whoever organizes. Once done, the deal is read
+// again, with them.
+export function useSetFinalTimes(deal: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (times: FinalTimesSent) => setTimes(deal, times),
+    onSuccess: async (outcome) => {
+      if (outcome.kind === 'done') {
+        await client.invalidateQueries({ queryKey: ['deal', deal] })
+      }
+    },
+  })
 }

@@ -2,12 +2,14 @@ import { texts } from '@/shared/texts/es'
 import { Datum } from 'ui/datum'
 import type { DealPageShown } from '../model/deal-page'
 import styles from '../views/deal.module.css'
+import { DealTimes } from './DealTimes'
 
 interface DealDayProps {
   day: NonNullable<DealPageShown['forTheDay']>
 }
 
-// What whoever rents the piece needs on the day: where to go and whom to call.
+// What whoever rents the piece needs on the day: when, where to go and whom to
+// call.
 export function DealDay({ day }: DealDayProps) {
   const t = texts.deal.page
   const callLink = () => {
@@ -20,6 +22,7 @@ export function DealDay({ day }: DealDayProps) {
         {t.forTheDay}
       </h2>
       <dl className={styles.data}>
+        {day.times !== null && <DealTimes times={day.times} />}
         {day.address !== null && (
           <Datum
             label={t.address}

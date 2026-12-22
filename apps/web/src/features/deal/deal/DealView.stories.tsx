@@ -21,10 +21,36 @@ const shown = {
   lead: null,
   deal: supplierDeal,
   nextSteps: null,
+  times: null,
   forTheDay: null,
   whomToCall: null,
   action: null,
+  reconfirm: false,
 } satisfies DealPageShown
+
+const supplierTimes = {
+  delivery: { label: 'Entregas a las', value: '17:00' },
+  pickup: { label: 'Recoges a las', value: '0:30' },
+}
+
+const organizerTimes = {
+  delivery: { label: 'Entrega a las', value: '17:00' },
+  pickup: { label: 'Recoge a las', value: '0:30' },
+}
+
+const toReconfirm = {
+  ...shown,
+  label: { level: 'pending', pictogram: 'clock', word: 'Sin reconfirmar' },
+  lead: 'Reconfirma hasta el jueves 17 de diciembre. Si no, el trato se cancela.',
+  times: supplierTimes,
+  reconfirm: true,
+} satisfies DealPageShown
+
+const changeTimes = {
+  label: 'Cambiar los horarios',
+  href: '/tratos/1/horarios',
+  primary: false,
+}
 
 const organizer = {
   ...shown,
@@ -39,7 +65,11 @@ const meta = {
     failed: false,
     onTryAgain: fn(),
     onGo: fn(),
+    reconfirming: false,
+    reconfirmFailed: false,
+    onReconfirm: fn(),
     titleRef: { current: null },
+    reconfirmFailedRef: { current: null },
   },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof DealView>
@@ -59,11 +89,26 @@ export const Closed: Story = {
 }
 
 export const ToReconfirm: Story = {
+  args: { deal: toReconfirm },
+}
+
+export const ToReconfirmWaiting: Story = {
+  args: { deal: toReconfirm, reconfirming: true },
+}
+
+export const ToReconfirmFailed: Story = {
+  args: { deal: toReconfirm, reconfirmFailed: true },
+}
+
+export const ToReconfirmAgain: Story = {
   args: {
     deal: {
-      ...shown,
-      label: { level: 'pending', pictogram: 'clock', word: 'Sin reconfirmar' },
-      lead: 'Reconfirma hasta el jueves 17 de diciembre. Si no, el trato se cancela.',
+      ...toReconfirm,
+      lead: 'Ana ha cambiado la hora de entrega. Reconfirma la nueva, o cancela el trato si no puedes.',
+      times: {
+        ...supplierTimes,
+        delivery: { label: 'Entregas a las', value: '16:30' },
+      },
     },
   },
 }
@@ -78,6 +123,7 @@ export const Reconfirmed: Story = {
         word: 'Reconfirmado',
       },
       forTheDay: {
+        times: supplierTimes,
         address: {
           text: 'La sala, Calle Mayor, 12, Vitoria-Gasteiz',
           mapHref: 'https://www.google.com/maps/search/?api=1&query=a',
@@ -110,6 +156,11 @@ export const OrganizerClosed: Story = {
       label: { level: 'none', pictogram: 'check', word: 'Cerrado' },
       lead: 'Fija los horarios para que Juan pueda reconfirmar.',
       whomToCall,
+      action: {
+        label: 'Fijar los horarios',
+        href: '/tratos/1/horarios',
+        primary: true,
+      },
     },
   },
 }
@@ -120,7 +171,25 @@ export const OrganizerToReconfirm: Story = {
       ...organizer,
       label: { level: 'pending', pictogram: 'clock', word: 'Sin reconfirmar' },
       lead: 'Juan puede reconfirmar hasta el jueves 17 de diciembre. Si no, el trato se cancela y entra el plan B.',
+      times: organizerTimes,
       whomToCall,
+      action: changeTimes,
+    },
+  },
+}
+
+export const OrganizerToReconfirmAgain: Story = {
+  args: {
+    deal: {
+      ...organizer,
+      label: { level: 'pending', pictogram: 'clock', word: 'Sin reconfirmar' },
+      lead: 'Has cambiado la hora de entrega y Juan todavía no ha reconfirmado la nueva. Si no contesta, llámalo.',
+      times: {
+        ...organizerTimes,
+        delivery: { label: 'Entrega a las', value: '16:30' },
+      },
+      whomToCall,
+      action: changeTimes,
     },
   },
 }
@@ -136,6 +205,7 @@ export const OrganizerReconfirmed: Story = {
       },
       lead: 'Juan reconfirmó el miércoles 16 de diciembre.',
       whomToCall,
+      action: changeTimes,
     },
   },
 }
@@ -152,6 +222,7 @@ export const OrganizerNotReconfirmed: Story = {
       action: {
         label: 'Publicar otro «se busca»',
         href: '/hojas/hoja-a/piezas/1/se-busca',
+        primary: true,
       },
     },
   },

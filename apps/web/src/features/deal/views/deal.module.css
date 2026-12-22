@@ -183,3 +183,30 @@
   display: flex;
   align-items: flex-start;
 }
+
+/* On the desktop «Reconfirmar» goes right under the sentence that asks it, and
+   what comes after the sentence goes after it (question 167 of the plan). */
+@media (width >= 1024px) {
+  .main[data-action-at='lead'] > [role='group'] {
+    order: 1;
+  }
+
+  .main[data-action-at='lead'] > .body > .lead ~ * {
+    order: 2;
+  }
+}
+
+/* The two times of the form, together on a row; when they do not fit, one
+   under the other. Each keeps the width of its field. */
+.hours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-text-gap);
+}
+
+/* The last day and, under it, what it is for. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-text-gap);
+}

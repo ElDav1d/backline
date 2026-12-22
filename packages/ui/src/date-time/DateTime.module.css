@@ -24,6 +24,10 @@
   background: none;
 }
 
+.root[data-value='empty'] .box {
+  color: var(--color-placeholder);
+}
+
 .box:focus-visible {
   outline: var(--border-focus) solid var(--color-ink);
   outline-offset: var(--space-control-inset);
