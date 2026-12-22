@@ -1,0 +1,48 @@
+import type { components } from '@/shared/api/schema'
+
+type DealResponse = components['schemas']['DealResponse']
+type ErrorResponse = components['schemas']['ErrorResponse']
+
+export const tokenMock = 'token-of-the-email'
+
+// The deal as whoever was chosen opens it, before accepting.
+export const dealMock = {
+  id: 1,
+  state: 'chosen',
+  organizer_accepted_at: '2026-12-10T10:00:00Z',
+  supplier_accepted_at: null,
+  reconfirm_by: null,
+  actions: ['read_deal', 'accept_deal', 'decline_deal'],
+  terms: {
+    piece: 'Pantalla de bajo',
+    reply_piece: 'Pantalla de bajo 4×10',
+    reply_specs: '4×10, a 8 Ω. Con ruedas.',
+    price: '40.00',
+    gig_date: '2026-12-19',
+    venue: 'Venue A',
+    city: 'City A',
+    address: 'Street A, 1',
+    organizer_name: 'Organizer A',
+    payers: ['Band A', 'Band B'],
+    share: '20.00',
+    supplier_email: 'supplier-a@mail.test',
+  },
+} satisfies DealResponse
+
+function gone(code: string, organizerName?: string) {
+  return {
+    code,
+    deal_gone: {
+      gig_date: '2026-12-19',
+      venue: 'Venue A',
+      city: 'City A',
+      piece: 'pantalla de bajo',
+      specs: '4×10, a 8 Ω. Con ruedas.',
+      ...(organizerName === undefined ? {} : { organizer_name: organizerName }),
+    },
+  } satisfies ErrorResponse
+}
+
+export const withdrawnMock = gone('deal_choice_withdrawn')
+export const expiredMock = gone('deal_expired')
+export const declinedMock = gone('deal_declined', 'Organizer A')

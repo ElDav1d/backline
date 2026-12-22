@@ -10,7 +10,9 @@ const reply = {
   vouched: true,
   expired: false,
   standing: 'open',
+  canChoose: true,
   canWithdraw: false,
+  whoToCall: 'Ana, 611 111 111',
   piece: 'pantalla de bajo',
   withdrawHref: '/hojas/link-a/se-busca/7/respuestas/1/retirar',
   back: { href: '/hojas/link-a/se-busca/7', name: 'Pantalla de bajo' },
@@ -23,10 +25,15 @@ const meta = {
     back: { href: '/hojas/link-a/se-busca/7', name: 'Pantalla de bajo' },
     reply,
     unavailable: null,
+    email: 'ana@correo.es',
     withdrawn: false,
+    waiting: false,
+    chooseFailed: false,
+    onChoose: fn(),
     onTryAgain: fn(),
     onGo: fn(),
     titleRef: { current: null },
+    failedRef: { current: null },
   },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof ReplyDetailView>
@@ -38,17 +45,30 @@ type Story = StoryObj<typeof meta>
 export const Open: Story = {}
 
 export const Chosen: Story = {
-  args: { reply: { ...reply, standing: 'chosen', canWithdraw: true } },
+  args: {
+    reply: {
+      ...reply,
+      standing: 'chosen',
+      canChoose: false,
+      canWithdraw: true,
+    },
+  },
 }
 
 export const Expired: Story = {
   args: {
-    reply: { ...reply, expired: true, standing: 'expired' },
+    reply: { ...reply, expired: true, standing: 'expired', canChoose: false },
   },
 }
 
 export const Declined: Story = {
-  args: { reply: { ...reply, standing: 'declined' } },
+  args: { reply: { ...reply, standing: 'declined', canChoose: false } },
 }
 
+export const Failed: Story = { args: { chooseFailed: true } }
+
 export const Withdrawn: Story = { args: { withdrawn: true } }
+
+export const OpenOtherChosen: Story = {
+  args: { reply: { ...reply, standing: 'open-other-chosen' } },
+}

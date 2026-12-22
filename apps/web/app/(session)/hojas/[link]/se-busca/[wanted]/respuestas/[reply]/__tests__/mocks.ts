@@ -127,7 +127,14 @@ export const expiredNoRepliesMock = {
   declined: [],
 } satisfies RepliesResponse
 
-// Whoever organizes may withdraw its choice.
+// The sheet with whom to call, which whoever rents the piece will see.
+export const contactSheetMock = {
+  ...gigSheetMock,
+  contact_name: 'Person A',
+  contact_phone: '611 111 111',
+} satisfies GigSheetResponse
+
+// Whoever organizes may choose any of them.
 export const choosableRepliesMock = {
   ...repliesMock,
   actions: ['read_replies', 'choose_reply', 'withdraw_choice', 'close_wanted'],
@@ -144,3 +151,5 @@ export const declinedRepliesMock = {
   ...choosableRepliesMock,
   declined: [1],
 } satisfies RepliesResponse
+
+export const sessionMock = { email: 'organizer@mail.test' }

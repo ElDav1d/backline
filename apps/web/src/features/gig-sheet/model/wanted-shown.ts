@@ -13,6 +13,8 @@ import { dayInVenue } from './wanted-form'
 export interface WantedSheetFacts {
   link: string
   venue: string | null
+  contact_name?: string | null
+  contact_phone?: string | null
   bands: { id: number; name: string }[]
   pieces: {
     id: number
@@ -174,8 +176,14 @@ export interface ReplyShown {
   vouched: boolean
   expired: boolean
   standing: ReplyStanding
+  // Whether whoever organizes may choose it now: only while the sheet says
+  // whom to call, which the deal gives.
+  canChoose: boolean
   // Whether whoever looks may withdraw its choice.
   canWithdraw: boolean
+  // Whom whoever rents it will see to call, from the sheet: «Ana, 611 111
+  // 111».
+  whoToCall: string
   // The piece that is asked for, as it is written after «su».
   piece: string
   withdrawHref: string
@@ -188,10 +196,20 @@ function standingOf(
   read: RepliesFacts,
 ): ReplyStanding {
   const declined = read.declined ?? []
+  const chosen = read.chosen ?? null
   if (declined.includes(reply)) return 'declined'
   if (state === 'expired') return 'expired'
-  if (read.chosen === reply) return 'chosen'
+  if (chosen === reply) return 'chosen'
+  if (chosen !== null) return 'open-other-chosen'
   return 'open'
+}
+
+function hasWhomToCall(sheet: WantedSheetFacts): boolean {
+  return Boolean(sheet.contact_name) && Boolean(sheet.contact_phone)
+}
+
+function whoToCallOf(sheet: WantedSheetFacts): string {
+  return `${sheet.contact_name ?? ''}, ${sheet.contact_phone ?? ''}`
 }
 
 // `null` when the wanted has no such reply.
@@ -206,6 +224,7 @@ export function replyShown(
   const found = read.replies.find(({ id }) => id === reply)
   if (piece === undefined || asked === null || found === undefined) return null
   const standing = standingOf(asked.state, reply, read)
+  const choosable = standing === 'open' || standing === 'open-other-chosen'
   const ofReply = `/hojas/${sheet.link}/se-busca/${String(wanted)}/respuestas/${String(reply)}`
   return {
     title: found.piece ?? piece.name,
@@ -214,8 +233,13 @@ export function replyShown(
     vouched: found.vouched,
     expired: asked.state === 'expired',
     standing,
+    canChoose:
+      choosable &&
+      hasWhomToCall(sheet) &&
+      read.actions.includes('choose_reply'),
     canWithdraw:
       standing === 'chosen' && read.actions.includes('withdraw_choice'),
+    whoToCall: whoToCallOf(sheet),
     piece: piece.name.toLocaleLowerCase(defaultLocale),
     withdrawHref: `${ofReply}/retirar`,
     back: {
