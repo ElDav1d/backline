@@ -59,6 +59,26 @@ export function ReplyView({
   emailRef,
 }: ReplyViewProps) {
   const t = texts.reply
+  const failedMessage = () => {
+    if (!failed) return undefined
+    return t.failed
+  }
+  const pieceError = () => {
+    if (!problems?.piece) return undefined
+    return t.pieceMissing
+  }
+  const specsError = () => {
+    if (!problems?.specs) return undefined
+    return t.specsMissing
+  }
+  const priceError = () => {
+    if (!problems?.price) return undefined
+    return t.priceMissing
+  }
+  const emailError = () => {
+    if (!problems?.email) return undefined
+    return t.emailMissing
+  }
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
@@ -76,7 +96,7 @@ export function ReplyView({
       >
         <div className={styles.body}>
           <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">{failed ? t.failed : undefined}</Notice>
+            <Notice kind="error">{failedMessage()}</Notice>
           </div>
           <p className={styles.text}>{wanted.whatFor}</p>
           <TextField
@@ -85,7 +105,7 @@ export function ReplyView({
             maxLength={PIECE_MAX_LENGTH}
             value={form.piece}
             onChange={onPieceChange}
-            error={problems?.piece ? t.pieceMissing : undefined}
+            error={pieceError()}
             ref={pieceRef}
           />
           <TextField
@@ -95,7 +115,7 @@ export function ReplyView({
             maxLength={SPECS_MAX_LENGTH}
             value={form.specs}
             onChange={onSpecsChange}
-            error={problems?.specs ? t.specsMissing : undefined}
+            error={specsError()}
             ref={specsRef}
           />
           <TextField
@@ -105,7 +125,7 @@ export function ReplyView({
             suffix={t.currency}
             value={form.price}
             onChange={onPriceChange}
-            error={problems?.price ? t.priceMissing : undefined}
+            error={priceError()}
             ref={priceRef}
           />
           <TextField
@@ -116,7 +136,7 @@ export function ReplyView({
             help={t.emailWhy}
             value={form.email}
             onChange={onEmailChange}
-            error={problems?.email ? t.emailMissing : undefined}
+            error={emailError()}
             ref={emailRef}
           />
           <OptionGroup question={t.vouchQuestion}>

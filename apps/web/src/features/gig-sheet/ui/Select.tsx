@@ -63,6 +63,15 @@ export function Select({
 }: SelectProps) {
   const id = useId()
   const messageId = `${id}-message`
+  const hasError = Boolean(error)
+  const invalid = () => {
+    if (!hasError) return undefined
+    return true
+  }
+  const describedBy = () => {
+    if (!hasError) return undefined
+    return messageId
+  }
   return (
     <div className={styles.root}>
       <label htmlFor={id} className={styles.label}>
@@ -75,8 +84,8 @@ export function Select({
           className={styles.box}
           value={value}
           disabled={disabled}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? messageId : undefined}
+          aria-invalid={invalid()}
+          aria-describedby={describedBy()}
           onChange={(event) => {
             onChange(event.target.value)
           }}
@@ -89,12 +98,12 @@ export function Select({
         </select>
         <Chevron />
       </div>
-      {error ? (
+      {hasError && (
         <p id={messageId} className={styles.message}>
           <Cross />
           <span>{error}</span>
         </p>
-      ) : null}
+      )}
     </div>
   )
 }

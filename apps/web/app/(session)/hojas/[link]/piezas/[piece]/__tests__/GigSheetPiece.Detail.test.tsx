@@ -33,11 +33,10 @@ function withASheetThatKeepsWhatIsSaid(pieces: GigSheetResponse['pieces']) {
           (await request.json()) as components['schemas']['PieceChange']
         sheet = {
           ...sheet,
-          pieces: sheet.pieces.map((piece) =>
-            String(piece.id) === params.piece
-              ? { ...piece, name: body.name, specs: body.specs ?? null }
-              : piece,
-          ),
+          pieces: sheet.pieces.map((piece) => {
+            if (String(piece.id) !== params.piece) return piece
+            return { ...piece, name: body.name, specs: body.specs ?? null }
+          }),
         }
         return HttpResponse.json(sheet)
       },

@@ -29,6 +29,14 @@ function datumOf(way: Way, sheet: GigSheet): string {
   }
 }
 
+// Said only when it is true: with pieces still uncovered, nothing is said.
+function nothingOf(list: ReturnType<typeof loadListOf>): string | null {
+  if (list.carry.length === 0 && list.uncovered === 0) {
+    return texts.gigSheet.loadList.nothing
+  }
+  return null
+}
+
 function shownOf(sheet: GigSheet, band: number): LoadListShown {
   const list = loadListOf(sheet.pieces, band)
   const rows = (loaded: LoadedPiece<GigSheet['pieces'][number]>[]) =>
@@ -45,11 +53,7 @@ function shownOf(sheet: GigSheet, band: number): LoadListShown {
     })),
     carry: rows(list.carry),
     dontCarry: rows(list.dontCarry),
-    // Said only when it is true: with pieces still uncovered, nothing is said.
-    nothing:
-      list.carry.length === 0 && list.uncovered === 0
-        ? texts.gigSheet.loadList.nothing
-        : null,
+    nothing: nothingOf(list),
     noPieces: sheet.pieces.length === 0,
   }
 }
@@ -74,13 +78,14 @@ export function LoadListScreen() {
     if (identity === null) router.replace(`${back}/quien`)
   }, [identity, router, back])
 
+  const list = () => {
+    if (read.data === undefined || identity === null) return null
+    return shownOf(read.data, picked ?? identity.band)
+  }
+
   return (
     <LoadListView
-      list={
-        read.data === undefined || identity === null
-          ? null
-          : shownOf(read.data, picked ?? identity.band)
-      }
+      list={list()}
       loading={read.isPending || identity === null}
       failed={read.isError && read.data === undefined}
       back={{

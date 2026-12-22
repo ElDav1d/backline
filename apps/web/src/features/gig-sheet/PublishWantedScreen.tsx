@@ -6,7 +6,11 @@ import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { formatDayOfWeek } from '@/shared/texts/format'
 import { defaultLocale } from '@/shared/texts/locale'
 import { texts } from '@/shared/texts/es'
-import { useGigSheet, usePublishWanted } from './data/gig-sheet'
+import {
+  useGigSheet,
+  usePublishWanted,
+  type WantedToPublish,
+} from './data/gig-sheet'
 import { dayOf } from './model/gig-sheet-form'
 import { VENUE, whoOf, whoOfBand } from './model/piece-form'
 import {
@@ -61,12 +65,15 @@ export function PublishWantedScreen() {
     setProblems(found)
     if (hasWantedProblems(found)) return
     setFailed(false)
+    const planB = (): WantedToPublish['planB'] => {
+      if (form.planB === 'other') {
+        return { kind: 'other', playedWith: form.playedWith }
+      }
+      return { kind: 'provides', who: whoOf(form.who) }
+    }
     const outcome = await publish.mutateAsync({
       deadline: deadlineOf(form.deadline),
-      planB:
-        form.planB === 'other'
-          ? { kind: 'other', playedWith: form.playedWith }
-          : { kind: 'provides', who: whoOf(form.who) },
+      planB: planB(),
     })
     if (outcome.kind === 'published') {
       router.push(`/hojas/${link}`)
@@ -76,22 +83,29 @@ export function PublishWantedScreen() {
     setFailures((count) => count + 1)
   }
 
+  const pieceAsked = () => {
+    if (sheet === undefined || asked === undefined) return null
+    const place = [sheet.venue, sheet.city]
+      .filter((part) => part !== null && part !== '')
+      .join(', ')
+    return {
+      name: asked.name,
+      specs: asked.specs,
+      where: t.where(
+        formatDayOfWeek(dayOf(sheet.gig_date), defaultLocale),
+        place,
+      ),
+    }
+  }
+  const unavailable = (): 'failed' | 'loading' | null => {
+    if (asked !== undefined) return null
+    if (read.isError || sheet !== undefined) return 'failed'
+    return 'loading'
+  }
+
   return (
     <PublishWantedView
-      piece={
-        sheet === undefined || asked === undefined
-          ? null
-          : {
-              name: asked.name,
-              specs: asked.specs,
-              where: t.where(
-                formatDayOfWeek(dayOf(sheet.gig_date), defaultLocale),
-                [sheet.venue, sheet.city]
-                  .filter((part) => part !== null && part !== '')
-                  .join(', '),
-              ),
-            }
-      }
+      piece={pieceAsked()}
       back={{
         href: back,
         name: asked?.name ?? texts.gigSheet.open.title,
@@ -99,13 +113,7 @@ export function PublishWantedScreen() {
           router.push(back)
         },
       }}
-      unavailable={
-        asked !== undefined
-          ? null
-          : read.isError || sheet !== undefined
-            ? 'failed'
-            : 'loading'
-      }
+      unavailable={unavailable()}
       deadline={form.deadline}
       planB={form.planB}
       who={form.who}

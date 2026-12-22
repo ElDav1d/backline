@@ -30,25 +30,30 @@ interface IdentifyScreenProps {
 export function IdentifyScreen({ from }: IdentifyScreenProps) {
   const [sentTo, setSentTo] = useState<string | null>(recallCodeStep)
   const returnTo = from?.path ?? null
-  return sentTo === null ? (
-    <EmailStep
-      from={from}
-      onSent={(email) => {
-        rememberCodeStep(email)
-        setSentTo(email)
-      }}
-    />
-  ) : (
-    <CodeStep
-      from={from}
-      email={sentTo}
-      returnTo={returnPathOf(returnTo)}
-      onBackToEmail={() => {
-        forgetCodeStep()
-        setSentTo(null)
-      }}
-    />
-  )
+  const step = () => {
+    if (sentTo === null)
+      return (
+        <EmailStep
+          from={from}
+          onSent={(email) => {
+            rememberCodeStep(email)
+            setSentTo(email)
+          }}
+        />
+      )
+    return (
+      <CodeStep
+        from={from}
+        email={sentTo}
+        returnTo={returnPathOf(returnTo)}
+        onBackToEmail={() => {
+          forgetCodeStep()
+          setSentTo(null)
+        }}
+      />
+    )
+  }
+  return step()
 }
 
 function EmailStep({
@@ -92,14 +97,18 @@ function EmailStep({
     onSent(address)
   }
 
-  const doing = from === null ? null : whatWasBeingDone(from.path)
+  const doingNow = () => {
+    if (from === null) return null
+    return whatWasBeingDone(from.path)
+  }
+  const doing = doingNow()
+  const backTo = () => {
+    if (from === null || doing === null) return null
+    return { href: '/hojas/nueva', name: texts.signIn.backTo.createSheet }
+  }
   return (
     <IdentifyEmailView
-      back={
-        from === null || doing === null
-          ? null
-          : { href: '/hojas/nueva', name: texts.signIn.backTo.createSheet }
-      }
+      back={backTo()}
       email={email}
       onEmailChange={setEmail}
       onSend={() => void send()}
@@ -112,6 +121,11 @@ function EmailStep({
       failedRef={failedRef}
     />
   )
+}
+
+function wrongCodeMessage(attemptsLeft: number) {
+  if (attemptsLeft === 0) return texts.signIn.code.expired
+  return texts.signIn.code.wrong(attemptsLeft)
 }
 
 function CodeStep({
@@ -156,11 +170,7 @@ function CodeStep({
       return
     }
     if (outcome.reason === 'wrong_code' && outcome.attemptsLeft !== null) {
-      setError(
-        outcome.attemptsLeft === 0
-          ? texts.signIn.code.expired
-          : texts.signIn.code.wrong(outcome.attemptsLeft),
-      )
+      setError(wrongCodeMessage(outcome.attemptsLeft))
       setAttempts((count) => count + 1)
     } else if (outcome.reason === 'code_expired') {
       setError(texts.signIn.code.expired)
@@ -196,10 +206,14 @@ function CodeStep({
     askAgain.set('volver', from.path)
   }
   const query = askAgain.toString()
+  const backHref = () => {
+    if (query === '') return '/sign-in'
+    return `/sign-in?${query}`
+  }
   return (
     <IdentifyCodeView
       back={{
-        href: query === '' ? '/sign-in' : `/sign-in?${query}`,
+        href: backHref(),
         name: texts.signIn.title,
         onGo: onBackToEmail,
       }}

@@ -30,15 +30,26 @@ export function CoverPieceScreen() {
   const replies = useReplies(link, asked?.wanted?.id ?? null)
   const back = `/hojas/${link}/piezas/${piece}`
 
-  const provider =
-    who.kind === 'venue'
-      ? t.providedByVenue
-      : who.kind === 'band'
-        ? t.providedBy(
-            sheet?.bands.find((band) => band.id === who.band)?.name ?? '',
-          )
-        : null
+  const provider = (): string | null => {
+    if (who.kind === 'venue') return t.providedByVenue
+    if (who.kind === 'band') {
+      const name = sheet?.bands.find((band) => band.id === who.band)?.name
+      return t.providedBy(name ?? '')
+    }
+    return null
+  }
   const count = replies.data ?? 0
+  const repliesSaid = (): string | null => {
+    if (count === 0) return null
+    if (count === 1) return t.repliedOne
+    return t.repliedMany(count)
+  }
+  const unavailable = (): 'failed' | 'loading' | null => {
+    if (read.isError || replies.isError) return 'failed'
+    if (sheet !== undefined && asked === undefined) return 'failed'
+    if (asked === undefined || replies.isLoading) return 'loading'
+    return null
+  }
 
   async function close() {
     if (cover.isPending) return
@@ -54,10 +65,8 @@ export function CoverPieceScreen() {
 
   return (
     <CoverPieceView
-      provider={provider}
-      replies={
-        count === 0 ? null : count === 1 ? t.repliedOne : t.repliedMany(count)
-      }
+      provider={provider()}
+      replies={repliesSaid()}
       back={{
         href: back,
         name: asked?.name ?? texts.gigSheet.open.title,
@@ -65,15 +74,7 @@ export function CoverPieceScreen() {
           router.push(back)
         },
       }}
-      unavailable={
-        read.isError ||
-        replies.isError ||
-        (sheet !== undefined && asked === undefined)
-          ? 'failed'
-          : asked === undefined || replies.isLoading
-            ? 'loading'
-            : null
-      }
+      unavailable={unavailable()}
       waiting={cover.isPending}
       failed={failed}
       onClose={() => void close()}

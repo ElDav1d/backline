@@ -22,13 +22,12 @@ function isLeaf(node: Group | Leaf): node is Leaf {
 
 // Flattens a group into `[name, value]` pairs: `color.paper` -> `color-paper`.
 function flatten(group: Group, path: string[] = []): [string, string][] {
-  return Object.entries(group).flatMap(([key, node]) =>
-    key.startsWith('$')
-      ? []
-      : isLeaf(node)
-        ? [[[...path, key].join('-'), node.$value] as [string, string]]
-        : flatten(node, [...path, key]),
-  )
+  const pairsOf = (key: string, node: Group | Leaf): [string, string][] => {
+    if (key.startsWith('$')) return []
+    if (isLeaf(node)) return [[[...path, key].join('-'), node.$value]]
+    return flatten(node, [...path, key])
+  }
+  return Object.entries(group).flatMap(([key, node]) => pairsOf(key, node))
 }
 
 function resolveReference(value: string, primitives: Set<string>): string {

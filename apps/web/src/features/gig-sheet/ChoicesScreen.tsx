@@ -18,16 +18,22 @@ import {
 } from './model/choices'
 import { ChoicesView, type PieceToChoose } from './views/ChoicesView'
 
+function providerOf(
+  piece: GigSheet['pieces'][number],
+  sheet: GigSheet,
+): string {
+  const t = texts.gigSheet.choices
+  if (piece.provided_by === 'venue') return t.providedByVenue
+  if (piece.provided_by === 'band') {
+    const name = sheet.bands.find((band) => band.id === piece.band)?.name
+    return t.providedBy(name ?? '')
+  }
+  return t.nobodyYet
+}
+
 function datumOf(piece: GigSheet['pieces'][number], sheet: GigSheet): string {
   const t = texts.gigSheet.choices
-  const who =
-    piece.provided_by === 'venue'
-      ? t.providedByVenue
-      : piece.provided_by === 'band'
-        ? t.providedBy(
-            sheet.bands.find((band) => band.id === piece.band)?.name ?? '',
-          )
-        : t.nobodyYet
+  const who = providerOf(piece, sheet)
   return piece.specs === null ? who : t.withSpecs(who, piece.specs)
 }
 
@@ -36,9 +42,15 @@ function whenOf(declaredAt: string | null): string | null {
   const t = texts.gigSheet.choices
   if (declaredAt === null) return null
   const day = new Date(declaredAt)
-  return isSameDay(day, new Date())
-    ? t.today
-    : t.on(formatDayAndMonth(day, defaultLocale))
+  if (isSameDay(day, new Date())) return t.today
+  return t.on(formatDayAndMonth(day, defaultLocale))
+}
+
+// Who said it and when, or nothing when the band has not said anything.
+function saidByOf(said: ReturnType<typeof saidBy>): string | null {
+  const t = texts.gigSheet.choices
+  if (said === undefined) return null
+  return t.saidBy(declaredAs(said), whenOf(said.declared_at))
 }
 
 // A band says, piece by piece, whether what there is fits it or it brings its
@@ -67,21 +79,24 @@ export function ChoicesScreen() {
   const sheet = read.data
   const t = texts.gigSheet.choices
   const mine = identity?.band ?? 0
-  const pieces: PieceToChoose[] =
-    sheet === undefined
-      ? []
-      : piecesToAnswer(sheet.pieces, mine).map((piece) => {
-          const said = saidBy(piece, mine)
-          const when = said === undefined ? null : whenOf(said.declared_at)
-          return {
-            id: piece.id,
-            name: piece.name,
-            datum: datumOf(piece, sheet),
-            chosen: marked[piece.id] ?? said?.decision ?? null,
-            saidBy:
-              said === undefined ? null : t.saidBy(declaredAs(said), when),
-          }
-        })
+  const piecesToChoose = (): PieceToChoose[] => {
+    if (sheet === undefined) return []
+    return piecesToAnswer(sheet.pieces, mine).map((piece) => {
+      const said = saidBy(piece, mine)
+      return {
+        id: piece.id,
+        name: piece.name,
+        datum: datumOf(piece, sheet),
+        chosen: marked[piece.id] ?? said?.decision ?? null,
+        saidBy: saidByOf(said),
+      }
+    })
+  }
+  const unavailable = (): 'loading' | 'failed' | null => {
+    if (identity === null || read.isPending) return 'loading'
+    if (read.isError) return 'failed'
+    return null
+  }
 
   async function submit() {
     if (save.isPending || sheet === undefined || identity === null) return
@@ -105,7 +120,7 @@ export function ChoicesScreen() {
       answeringFor={t.answeringFor(
         sheet?.bands.find((band) => band.id === mine)?.name ?? '',
       )}
-      pieces={pieces}
+      pieces={piecesToChoose()}
       back={{
         href: back,
         name: sheet?.venue ?? texts.gigSheet.open.title,
@@ -113,13 +128,7 @@ export function ChoicesScreen() {
           router.push(back)
         },
       }}
-      unavailable={
-        identity === null || read.isPending
-          ? 'loading'
-          : read.isError
-            ? 'failed'
-            : null
-      }
+      unavailable={unavailable()}
       waiting={save.isPending}
       failed={failed}
       onChoose={(piece, choice) => {

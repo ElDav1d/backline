@@ -62,25 +62,45 @@ export function TextField(props: TextFieldProps) {
   const messageId = `${id}-message`
   const helpId = `${id}-help`
   const isCode = variant === 'code'
-  const describedBy = [help ? helpId : null, error ? messageId : null]
-    .filter((part) => part !== null)
+  const hasHelp = Boolean(help)
+  const hasError = Boolean(error)
+  const describedBy = [hasHelp && helpId, hasError && messageId]
+    .filter((part) => part !== false)
     .join(' ')
+  const invalid = () => {
+    if (!hasError) return undefined
+    return true
+  }
+  const describedByShown = () => {
+    if (describedBy === '') return undefined
+    return describedBy
+  }
+  const inputType = () => {
+    if (isCode || variant === 'amount') return 'text'
+    return type ?? 'text'
+  }
+  const inputMode = () => {
+    if (isCode) return 'numeric'
+    if (variant === 'amount') return 'decimal'
+    return undefined
+  }
+  const autoCompleteShown = () => {
+    if (isCode) return 'one-time-code'
+    return autoComplete
+  }
   const shared = {
     id,
     className: styles.box,
     placeholder,
     maxLength,
     value,
-    'aria-invalid': error ? true : undefined,
-    'aria-describedby': describedBy === '' ? undefined : describedBy,
+    'aria-invalid': invalid(),
+    'aria-describedby': describedByShown(),
   }
 
-  return (
-    <div className={styles.root} data-variant={variant}>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-      </label>
-      {props.variant === 'textarea' ? (
+  const control = () => {
+    if (props.variant === 'textarea')
+      return (
         <textarea
           {...shared}
           ref={props.ref}
@@ -89,38 +109,45 @@ export function TextField(props: TextFieldProps) {
             onChange(event.target.value)
           }}
         />
-      ) : (
-        <div className={styles.control}>
-          <input
-            {...shared}
-            ref={props.ref}
-            type={isCode || variant === 'amount' ? 'text' : (type ?? 'text')}
-            inputMode={
-              isCode ? 'numeric' : variant === 'amount' ? 'decimal' : undefined
-            }
-            autoComplete={isCode ? 'one-time-code' : autoComplete}
-            onChange={(event) => {
-              onChange(event.target.value)
-            }}
-          />
-          {suffix === undefined ? null : (
-            <span className={styles.suffix} aria-hidden="true">
-              {suffix}
-            </span>
-          )}
-        </div>
-      )}
-      {help ? (
+      )
+    return (
+      <div className={styles.control}>
+        <input
+          {...shared}
+          ref={props.ref}
+          type={inputType()}
+          inputMode={inputMode()}
+          autoComplete={autoCompleteShown()}
+          onChange={(event) => {
+            onChange(event.target.value)
+          }}
+        />
+        {suffix !== undefined && (
+          <span className={styles.suffix} aria-hidden="true">
+            {suffix}
+          </span>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className={styles.root} data-variant={variant}>
+      <label htmlFor={id} className={styles.label}>
+        {label}
+      </label>
+      {control()}
+      {hasHelp && (
         <p id={helpId} className={styles.help}>
           {help}
         </p>
-      ) : null}
-      {error ? (
+      )}
+      {hasError && (
         <p id={messageId} className={styles.message}>
           <Cross />
           <span>{error}</span>
         </p>
-      ) : null}
+      )}
     </div>
   )
 }

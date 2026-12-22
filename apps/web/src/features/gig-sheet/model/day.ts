@@ -5,8 +5,11 @@ function internationalDigits(written: string): string | null {
   const digits = trimmed.replace(/\D/g, '')
   if (digits === '') return null
   if (trimmed.startsWith('+')) return digits
-  if (digits.startsWith('00'))
-    return digits.slice(2) === '' ? null : digits.slice(2)
+  if (digits.startsWith('00')) {
+    const international = digits.slice(2)
+    if (international === '') return null
+    return international
+  }
   return `34${digits}`
 }
 
@@ -14,7 +17,8 @@ function internationalDigits(written: string): string | null {
 // and without spaces. `null` when there is no number to call.
 export function phoneLink(written: string): string | null {
   const digits = internationalDigits(written)
-  return digits === null ? null : `tel:+${digits}`
+  if (digits === null) return null
+  return `tel:+${digits}`
 }
 
 // The number as it is read: in groups, so that it breaks between two of them

@@ -99,6 +99,45 @@ Decidido el 19 de diciembre de 2026, en la pregunta 195 del plan. Antes eran CSS
 - **Una pantalla no toca las clases de un componente que no es suyo,** porque son del módulo de ese componente. Si necesita seleccionarlo, lo hace por su elemento o por su papel: `> header`, `> [role='group']`, `:has([data-kind])`. Un módulo solo admite selectores que lleven al menos una clase propia: `.screen > header`, no `header`.
 - **Por qué van al lint y a las comprobaciones y no solo aquí:** los agentes casi nunca abren la guía de su parte (medido en el #231). Cada mensaje de error dice dónde está la regla.
 
+## Los ternarios
+
+Decidido el 21 de diciembre de 2026, en la pregunta 225 del plan. Los TSX con ternarios a chorro se leen mal: los que eligen qué se pinta y los que van dentro de un atributo.
+
+- **Un ternario sencillo se queda,** si se lee con facilidad: elige entre dos cosas cortas, en una línea y fuera de un atributo. No se trata de quitarlos todos.
+- **No se anidan, sea cual sea la circunstancia.** Un ternario dentro de otro no se escribe nunca, y el lint no admite excepción con comentario.
+- **Un ternario no elige entre algo y nada.** Si una rama es `undefined` o `null`, no es un ternario:
+  - para pintar un elemento o no pintarlo, `&&`, con un booleano a la izquierda: un número o un texto pintarían `0` o una cadena vacía;
+  - para un valor, una función flecha con buen nombre, con `if` y `return` temprano.
+- **Dentro de un atributo no se decide,** ni con un ternario sencillo. El valor llega ya decidido, con nombre.
+- **Un ternario no se mezcla con `??`, `||` ni `&&` en la misma expresión.** Ni el ternario dentro de ellos ni ellos dentro del ternario. Se parte en pasos con nombre, o lo decide una función.
+- **Lo que no cabe en un ternario sencillo lo decide una función flecha con buen nombre,** con `if` y `return` temprano, o un componente pequeño con nombre.
+- **Una función por decisión,** no una función con parámetros para varias. Si dos campos deciden su error igual, salen dos funciones casi iguales. El nombre dice qué decide, no cómo: `pieceError`, no `getErrorOrUndefined`.
+- **«A chorro» no lo mide el lint.** Si una vista junta muchos ternarios sencillos y cuesta de leer, se sacan a funciones con nombre igualmente.
+
+```tsx
+// Se queda: sencillo y se lee
+<p>{isOpen ? t.open : t.closed}</p>
+
+// Antes: elige entre algo y nada, dentro de un atributo
+<TextField
+  label={t.piece}
+  error={problems?.piece ? t.pieceMissing : undefined}
+/>
+{replies.length > 0 ? <ReplyList replies={replies} /> : null}
+
+// Después
+const pieceError = () => {
+  if (!problems?.piece) return undefined
+  return t.pieceMissing
+}
+const hasReplies = replies.length > 0
+
+<TextField label={t.piece} error={pieceError()} />
+{hasReplies && <ReplyList replies={replies} />}
+```
+
+- **Lo comprueba ESLint, en la web y en el paquete,** con las reglas `backline/no-nested-ternary`, que rechaza el ternario anidado y que ningún comentario puede saltarse (lo impide `no-restricted-disable`), `backline/readable-ternaries`, que rechaza los otros tres casos de arriba, también cuando el `??`, `||` o `&&` va más adentro de la misma expresión, y `backline/jsx-and-needs-boolean`, que rechaza un `&&` que pinta, entre las llaves del JSX o con un elemento a su derecha, como en un `map` o un `return`, cuyo lado izquierdo no es un booleano. La segunda necesita los tipos: se compara (`items.length > 0`) o se le da nombre. Cada mensaje dice dónde está la regla. Los ternarios de una prueba o de una historia valen igual.
+
 ## Lo que vigila la CI en el paquete de componentes UI
 
 `pnpm check:web` lanza las pruebas de la web con su cobertura y, después, `apps/web/check-ui-package.ts`, que mira que `packages/ui` guarde solo lo que usan las pantallas (pregunta 146 del plan) y que sus componentes no acepten `className` ni `style`. Falla en estos casos, y dice el componente, la línea o la historia:

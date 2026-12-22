@@ -38,6 +38,14 @@ export function IdentifyEmailView({
   emailRef,
   failedRef,
 }: IdentifyEmailViewProps) {
+  const slowMessage = () => {
+    if (!slow) return undefined
+    return texts.signIn.slow
+  }
+  const failedMessage = () => {
+    if (!failed) return undefined
+    return texts.signIn.sendFailed
+  }
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
@@ -55,12 +63,10 @@ export function IdentifyEmailView({
       >
         <div className={styles.body}>
           <Notice kind="info" pictogram={<ClockPictogram />}>
-            {slow ? texts.signIn.slow : undefined}
+            {slowMessage()}
           </Notice>
           <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">
-              {failed ? texts.signIn.sendFailed : undefined}
-            </Notice>
+            <Notice kind="error">{failedMessage()}</Notice>
           </div>
           <p>{texts.signIn.intro}</p>
           <TextField

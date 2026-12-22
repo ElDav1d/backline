@@ -44,9 +44,8 @@ export function useSendReply(wanted: number) {
         },
       )
       if (response.ok) return { kind: 'sent' }
-      return (await isClosed(response))
-        ? { kind: 'closed' }
-        : { kind: 'failed' }
+      if (await isClosed(response)) return { kind: 'closed' }
+      return { kind: 'failed' }
     } catch {
       return { kind: 'failed' }
     } finally {

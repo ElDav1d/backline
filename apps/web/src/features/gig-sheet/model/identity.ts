@@ -45,11 +45,10 @@ export function identityOf(form: IdentityForm): Identity {
 }
 
 export function formOf(identity: Identity | null): IdentityForm {
-  return identity === null
-    ? { name: '', band: NO_BAND, role: '' }
-    : {
-        name: identity.name,
-        band: String(identity.band),
-        role: identity.role,
-      }
+  if (identity === null) return { name: '', band: NO_BAND, role: '' }
+  return {
+    name: identity.name,
+    band: String(identity.band),
+    role: identity.role,
+  }
 }

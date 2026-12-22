@@ -13,7 +13,14 @@ export function SignInScreen() {
   const token = params.get('token')
   if (token !== null) return <LinkScreen token={token} />
   const requested = params.get('volver')
-  const path = requested === null ? null : returnPathOf(requested)
-  const from = path === null ? null : { path }
-  return <IdentifyScreen from={from} />
+  const fromPath = () => {
+    if (requested === null) return null
+    return returnPathOf(requested)
+  }
+  const path = fromPath()
+  const fromOf = () => {
+    if (path === null) return null
+    return { path }
+  }
+  return <IdentifyScreen from={fromOf()} />
 }

@@ -11,19 +11,29 @@ export async function wantedCardImage(
   now: Date,
 ): Promise<Response | null> {
   const found = await readWantedOnServer(wanted)
-  const card = found === null ? null : cardOf(found, now)
+  const cardFound = () => {
+    if (found === null) return null
+    return cardOf(found, now)
+  }
+  const card = cardFound()
   if (card === null) return null
   const { fonts, work, city } = await readCardFonts()
+  const cityName = card.city
+  const citySize = () => {
+    if (cityName === null) return 96
+    return fittedSize(96, city(cityName))
+  }
+  const sizes = {
+    piece: fittedSize(120, work(card.piece)),
+    city: citySize(),
+    day: fittedSize(56, work(card.day)),
+  }
   return new ImageResponse(
     <WantedCardView
       piece={card.piece}
       city={card.city}
       day={card.day}
-      sizes={{
-        piece: fittedSize(120, work(card.piece)),
-        city: card.city === null ? 96 : fittedSize(96, city(card.city)),
-        day: fittedSize(56, work(card.day)),
-      }}
+      sizes={sizes}
     />,
     {
       ...CARD_SIZE,
