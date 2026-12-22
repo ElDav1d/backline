@@ -18,3 +18,11 @@ export const clickAccept = async () => {
   const accept = await screen.findByRole('button', { name: 'Aceptar el trato' })
   await user.click(accept)
 }
+
+export const clickTryAgain = async () => {
+  const user = userEvent.setup()
+  const tryAgain = await screen.findByRole('button', {
+    name: 'Volver a intentarlo',
+  })
+  await user.click(tryAgain)
+}

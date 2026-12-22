@@ -19,6 +19,9 @@ interface DealAcceptViewProps {
   deal: DealShown | null
   // What may still be read of a deal that is gone for them.
   gone: DealGoneShown | null
+  // Opening the link failed: it says so, and it is tried again.
+  loadFailed: boolean
+  onTryAgain: () => void
   form: AcceptForm
   problems: AcceptProblems | null
   waiting: boolean
@@ -86,6 +89,8 @@ function Terms({ deal }: { deal: DealShown }) {
 export function DealAcceptView({
   deal,
   gone,
+  loadFailed,
+  onTryAgain,
   form,
   problems,
   waiting,
@@ -115,6 +120,20 @@ export function DealAcceptView({
   }
   const body = () => {
     if (gone !== null) return <Gone gone={gone} />
+    if (loadFailed) {
+      return (
+        <div className={styles.body}>
+          <div className={styles.notice}>
+            <Notice kind="error">{t.loadFailed}</Notice>
+          </div>
+          <div className={styles.actions}>
+            <Button variant="secondary" onPress={onTryAgain}>
+              {t.tryAgain}
+            </Button>
+          </div>
+        </div>
+      )
+    }
     if (deal === null) return null
     return (
       <form

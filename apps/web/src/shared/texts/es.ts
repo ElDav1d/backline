@@ -420,6 +420,10 @@ export const texts = {
         where === null ? `${day}.` : `${day}, en ${where}.`,
       failed:
         'No se ha podido aceptar el trato. Lo escrito sigue aquí: vuelve a intentarlo.',
+      // The one of contract-photo/deal/deal.md, «Aviso si no carga».
+      loadFailed:
+        'No se ha podido cargar el trato. Comprueba la conexión y vuelve a intentarlo.',
+      tryAgain: 'Volver a intentarlo',
     },
     decline: {
       // «¿No puedes llevar tu pantalla de bajo?»: «tu», without an article

@@ -26,6 +26,8 @@ const meta = {
   args: {
     deal,
     gone: null,
+    loadFailed: false,
+    onTryAgain: fn(),
     form: { name: '', phone: '' },
     problems: null,
     waiting: false,

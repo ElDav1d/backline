@@ -85,6 +85,8 @@ export function DealAcceptScreen() {
     <DealAcceptView
       deal={dealOf(read.data)}
       gone={goneOf(read.data)}
+      loadFailed={read.isError}
+      onTryAgain={read.tryAgain}
       form={form}
       problems={problems}
       waiting={accept.isPending}
