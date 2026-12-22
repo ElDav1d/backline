@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+import type { LastUpdated } from '../model/last-updated'
 import type { PieceShown } from '../model/gig-sheet-shown'
 import { GigSheetView } from './GigSheetView'
 
@@ -9,6 +10,7 @@ const meta = {
     sheet: null,
     loading: false,
     failed: false,
+    lastUpdated: null,
     onTryAgain: fn(),
     onGo: fn(),
     titleRef: { current: null },
@@ -20,6 +22,15 @@ const meta = {
 export default meta
 
 type Story = StoryObj<typeof meta>
+
+const upToDate: LastUpdated = {
+  kind: 'info',
+  text: 'Actualizado hoy a las 12:40.',
+}
+const offline: LastUpdated = {
+  kind: 'tension',
+  text: 'Sin conexión. Esto es lo que había ayer a las 19:10; puede haber cambiado.',
+}
 
 const bassCabinet: PieceShown = {
   id: 1,
@@ -72,10 +83,13 @@ const withPieces = {
 
 export const Loading: Story = { args: { loading: true } }
 
-export const WithPieces: Story = { args: { sheet: withPieces } }
+export const WithPieces: Story = {
+  args: { sheet: withPieces, lastUpdated: upToDate },
+}
 
 export const AllSolved: Story = {
   args: {
+    lastUpdated: upToDate,
     sheet: {
       ...withPieces,
       sentence: 'Todo resuelto. Mucha mierda.',
@@ -86,6 +100,7 @@ export const AllSolved: Story = {
 
 export const NoPieces: Story = {
   args: {
+    lastUpdated: upToDate,
     sheet: {
       ...withPieces,
       sentence: '',
@@ -97,6 +112,7 @@ export const NoPieces: Story = {
 
 export const ManyPieces: Story = {
   args: {
+    lastUpdated: upToDate,
     sheet: {
       ...withPieces,
       sentence: 'Faltan 3 piezas de 8. Queda faena.',
@@ -108,8 +124,13 @@ export const ManyPieces: Story = {
 
 export const Failed: Story = { args: { failed: true } }
 
+export const Offline: Story = {
+  args: { sheet: withPieces, lastUpdated: offline },
+}
+
 export const Wanted: Story = {
   args: {
+    lastUpdated: upToDate,
     sheet: {
       ...withPieces,
       uncovered: [wantedFar],
@@ -119,6 +140,7 @@ export const Wanted: Story = {
 
 export const WantedNearItsDeadline: Story = {
   args: {
+    lastUpdated: upToDate,
     sheet: {
       ...withPieces,
       uncovered: [wantedNear],
@@ -128,6 +150,7 @@ export const WantedNearItsDeadline: Story = {
 
 export const PlanBEnters: Story = {
   args: {
+    lastUpdated: upToDate,
     sheet: {
       ...withPieces,
       uncovered: [planBEnters],

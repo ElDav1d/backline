@@ -4,8 +4,9 @@ import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
 import { texts } from '@/shared/texts/es'
-import { useGigSheet } from '../data/gig-sheet'
+import { isWithoutSignal, useGigSheet } from '../data/gig-sheet'
 import { recallIdentity } from '../data/identity'
+import { lastUpdatedOf } from '../model/last-updated'
 import { loadListShownOf } from '../model/load-list-shown'
 import { LoadListView } from './LoadListView'
 
@@ -29,16 +30,25 @@ export function LoadListScreen() {
     if (identity === null) router.replace(`${back}/quien`)
   }, [identity, router, back])
 
+  // A read that does not arrive, or that waits for the signal, leaves the
+  // last data on the screen, and says it could not load when there are none.
+  const withoutSignal = isWithoutSignal(read)
   const list = () => {
     if (read.data === undefined || identity === null) return null
     return loadListShownOf(read.data, picked ?? identity.band)
   }
 
+  const lastUpdated = () => {
+    if (read.data === undefined) return null
+    return lastUpdatedOf(read.dataUpdatedAt, withoutSignal)
+  }
+
   return (
     <LoadListView
       list={list()}
-      loading={read.isPending || identity === null}
-      failed={read.isError && read.data === undefined}
+      loading={(read.isPending && !withoutSignal) || identity === null}
+      failed={read.data === undefined && withoutSignal}
+      lastUpdated={lastUpdated()}
       back={{
         href: back,
         name: read.data?.venue ?? texts.gigSheet.open.title,

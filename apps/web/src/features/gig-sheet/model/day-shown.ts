@@ -1,8 +1,5 @@
 import { texts } from '@/shared/texts/es'
-import { defaultLocale } from '@/shared/texts/locale'
-import { formatDayAndMonth, formatTime } from '@/shared/texts/format'
-import { isSameDay } from './choices'
-import { isDayBefore, mapLink, phoneInGroups, phoneLink } from './day'
+import { mapLink, phoneInGroups, phoneLink } from './day'
 import { hourAndMinute } from './gig-sheet-form'
 import { loadListOf, type PieceOfTheList } from './load-list'
 
@@ -20,8 +17,6 @@ export interface DayShown {
   address: { text: string; mapHref: string } | null
   // The name and the number, one per line.
   contact: { lines: string[]; callHref: string | null } | null
-  // Of when the data are: up to date, or the last ones kept on the device.
-  notice: { kind: 'info' | 'tension'; text: string }
 }
 
 type PieceOfTheDay = PieceOfTheList & { name: string }
@@ -34,14 +29,6 @@ interface SheetOfTheDay {
   contact_name: string | null
   contact_phone: string | null
   pieces: readonly PieceOfTheDay[]
-}
-
-// When the data are from, as a person says it: «ayer», «hoy» or the day.
-function whenOf(updated: Date, now: Date): string {
-  const t = texts.gigSheet.day
-  if (isSameDay(updated, now)) return t.today
-  if (isDayBefore(updated, now)) return t.yesterday
-  return t.on(formatDayAndMonth(updated, defaultLocale))
 }
 
 // What is said when there is nothing to carry. Said only when it is true: with
@@ -85,25 +72,8 @@ function contactOf(sheet: SheetOfTheDay): DayShown['contact'] {
   return { lines, callHref: callHrefOf(sheet) }
 }
 
-function noticeOf(offline: boolean, updated: Date): DayShown['notice'] {
-  const t = texts.gigSheet.day
-  const time = formatTime(updated, defaultLocale)
-  if (offline) {
-    return {
-      kind: 'tension',
-      text: t.offline(whenOf(updated, new Date()), time),
-    }
-  }
-  return { kind: 'info', text: t.upToDate(time) }
-}
-
-// What the day of `band` shows of `sheet`, read at `updatedAt`.
-export function dayShownOf(
-  sheet: SheetOfTheDay,
-  band: number,
-  updatedAt: number,
-  offline: boolean,
-): DayShown {
+// What the day of `band` shows of `sheet`.
+export function dayShownOf(sheet: SheetOfTheDay, band: number): DayShown {
   const list = loadListOf(sheet.pieces, band)
   return {
     carry: list.carry.map(({ piece }) => piece.name),
@@ -113,6 +83,5 @@ export function dayShownOf(
     gig: gigOf(sheet),
     address: addressOf(sheet),
     contact: contactOf(sheet),
-    notice: noticeOf(offline, new Date(updatedAt)),
   }
 }

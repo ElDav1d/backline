@@ -3,9 +3,10 @@
 import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
-import { useGigSheet } from '../data/gig-sheet'
+import { isWithoutSignal, useGigSheet } from '../data/gig-sheet'
 import { recallIdentity } from '../data/identity'
 import { gigSheetShownOf } from '../model/gig-sheet-shown'
+import { lastUpdatedOf } from '../model/last-updated'
 import { GigSheetView } from './GigSheetView'
 
 // The gig sheet that its link opens. Whoever has the link reads it without
@@ -23,16 +24,24 @@ export function GigSheetScreen() {
   const failedRef = useRef<HTMLDivElement>(null)
   useFocusOnMount(titleRef)
 
+  // A read that does not arrive, or that waits for the signal, leaves the
+  // last data on the screen, and says it could not load when there are none.
+  const withoutSignal = isWithoutSignal(read)
   const shown = () => {
     if (read.data === undefined || identity === null) return null
     return gigSheetShownOf(read.data)
+  }
+  const lastUpdated = () => {
+    if (read.data === undefined) return null
+    return lastUpdatedOf(read.dataUpdatedAt, withoutSignal)
   }
 
   return (
     <GigSheetView
       sheet={shown()}
-      loading={read.isPending || identity === null}
-      failed={read.isError}
+      loading={(read.isPending && !withoutSignal) || identity === null}
+      failed={read.data === undefined && withoutSignal}
+      lastUpdated={lastUpdated()}
       onTryAgain={() => void read.refetch()}
       onGo={(href) => {
         router.push(href)

@@ -234,9 +234,7 @@ it('shows what the device kept, and from when, when there is no signal', async (
   withoutSignal()
   render(<Page />)
 
-  await screen.findByRole('link', { name: 'Llamar' })
-
-  const notice = screen.getByText(
+  const notice = await screen.findByText(
     /^Sin conexión\. Esto es lo que había ayer a las 19:10; puede haber cambiado\.$/,
   )
 
@@ -245,7 +243,7 @@ it('shows what the device kept, and from when, when there is no signal', async (
   expect(carry).toBeVisible()
 })
 
-it('does not say "hoy" of what the device kept from yesterday while it is read again', async () => {
+it('says that what it shows is from yesterday while it is read again', async () => {
   asAnaOfBandA()
   withTheSheetKeptSinceYesterday()
   withAReadThatNeverEnds()
@@ -253,10 +251,8 @@ it('does not say "hoy" of what the device kept from yesterday while it is read a
 
   await screen.findByRole('link', { name: 'Llamar' })
 
-  const today = screen.queryByText(/^Actualizado hoy/)
-  const kept = screen.getByText(/^Sin conexión\. Esto es lo que había ayer/)
-  expect(today).not.toBeInTheDocument()
-  expect(kept).toBeVisible()
+  const notice = screen.getByRole('status')
+  expect(notice).toHaveTextContent(/^Actualizado ayer a las 19:10\.$/)
 })
 
 it('does not say that nothing is to be loaded while a piece nobody provides is left', async () => {

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+import type { LastUpdated } from '../model/last-updated'
 import type { DayShown } from '../model/day-shown'
 import { DayView } from './DayView'
 
@@ -10,6 +11,7 @@ const meta = {
     day: null,
     loading: false,
     failed: false,
+    lastUpdated: null,
     back: { href: '/hojas/link-a', name: 'Venue A', onGo: fn() },
     onGo: fn(),
     onTryAgain: fn(),
@@ -23,6 +25,15 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
+const upToDate: LastUpdated = {
+  kind: 'info',
+  text: 'Actualizado hoy a las 12:40.',
+}
+const offline: LastUpdated = {
+  kind: 'tension',
+  text: 'Sin conexión. Esto es lo que había ayer a las 19:10; puede haber cambiado.',
+}
+
 const full: DayShown = {
   carry: ['Combo de guitarra', 'Cabezal de bajo'],
   nothingToCarry: 'Nada. Todo lo que usáis lo pone otra banda o la sala.',
@@ -34,27 +45,19 @@ const full: DayShown = {
     mapHref: 'https://www.google.com/maps/search/?api=1&query=Calle%20Mayor',
   },
   contact: { lines: ['Ana', '600 000 000'], callHref: 'tel:+34600000000' },
-  notice: { kind: 'info', text: 'Actualizado hoy a las 12:40.' },
 }
 
 export const Loading: Story = { args: { loading: true } }
 
-export const Full: Story = { args: { day: full } }
+export const Full: Story = { args: { day: full, lastUpdated: upToDate } }
 
 export const NoTimes: Story = {
-  args: { day: { ...full, soundcheck: null, gig: null } },
-}
-
-export const Offline: Story = {
   args: {
-    day: {
-      ...full,
-      notice: {
-        kind: 'tension',
-        text: 'Sin conexión. Esto es lo que había ayer a las 19:10; puede haber cambiado.',
-      },
-    },
+    day: { ...full, soundcheck: null, gig: null },
+    lastUpdated: upToDate,
   },
 }
+
+export const Offline: Story = { args: { day: full, lastUpdated: offline } }
 
 export const Failed: Story = { args: { failed: true } }
