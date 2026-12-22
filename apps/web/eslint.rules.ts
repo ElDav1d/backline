@@ -410,7 +410,7 @@ const NETWORK_VARIANTS = `${GUIDE}/patterns/api-mocks.md`
 
 // The modules of the framework that a test may replace: the ones that touch
 // the navigation or the environment. docs/agents/testing/web/patterns/next-mocks.md.
-const FRAMEWORK_MODULES = ['next/navigation', 'next/cache']
+const FRAMEWORK_MODULES = ['next/navigation', 'next/cache', 'next/server']
 
 const QUERY = /^(get|query|find)(All)?By[A-Z]\w*$/
 const TEXT_QUERY = /^(get|query|find)(All)?ByText$/
@@ -1047,8 +1047,8 @@ function testsFolderOf(path: string): string | null {
 }
 
 // What a test of `app/` may import besides its own folder and the shared
-// code: the page of its folder, or the layout it tests.
-const OWN_PAGE = /^(.+)\/(page|layout)(\.[cm]?[jt]sx?)?$/
+// code: the page of its folder, the layout it tests, or the route it asks.
+const OWN_PAGE = /^(.+)\/(page|layout|route)(\.[cm]?[jt]sx?)?$/
 
 const pageRendersOnlyItsPage: Rule.RuleModule = {
   meta: { type: 'problem', schema: [] },

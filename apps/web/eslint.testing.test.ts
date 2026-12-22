@@ -399,6 +399,44 @@ it.each([
   },
 )
 
+it('lets the test of a route import the route next to it, and nothing the page tests may not', async () => {
+  const path = 'app/se-busca/[wanted]/tarjeta/__tests__/WantedCard.test.ts'
+  const own = "import { GET } from '../route'\nexport { GET }\n"
+  const other = "import { GET } from '../../otra/route'\nexport { GET }\n"
+  const model =
+    "import { cardOf } from '@/features/wanted-public/model/wanted-page'\nexport { cardOf }\n"
+
+  const ownBroken = await brokenBy(path, own)
+  const otherBroken = await brokenBy(path, other)
+  const modelBroken = await brokenBy(path, model)
+
+  expect(ownBroken).toEqual([])
+  expect(otherBroken.map(({ rule }) => rule)).toEqual([
+    'backline/page-renders-only-its-page',
+  ])
+  expect(modelBroken.map(({ rule }) => rule)).toContain(
+    'backline/page-renders-only-its-page',
+  )
+})
+
+it('lets the tests of a route replace the connection of the request', async () => {
+  const broken = await brokenBy(
+    'app/se-busca/[wanted]/tarjeta/__tests__/setupTests.ts',
+    "import { vi } from 'vitest'\nvi.mock('next/server', () => ({ connection: () => Promise.resolve() }))\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
+it('keeps the rules of the page tests in the test of a route', async () => {
+  const broken = await brokenBy(
+    'app/se-busca/[wanted]/tarjeta/__tests__/WantedCard.test.ts',
+    "import { GET } from '../route'\nimport { expect, it } from 'vitest'\n\ndescribe('the card', () => {\n  it('is given', async () => {\n    const response = await GET(new Request('http://web.test'), { params: Promise.resolve({ wanted: '7' }) })\n    expect(response.status).toBe(200)\n  })\n})\n",
+  )
+
+  expect(broken.map(({ rule }) => rule)).toContain('backline/flat-tests')
+})
+
 it('lets a page test import its page and the shared code of the tests', async () => {
   const broken = await brokenBy(TEST, pageTest(''))
 

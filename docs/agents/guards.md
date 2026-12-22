@@ -137,7 +137,6 @@ Miden si las pruebas detectan un cambio en el código: las del dominio del servi
   - `list.uncovered += 1` mutado a `-= 1` en `load-list.ts`: las pantallas solo miran si vale cero, y un contador que solo sube o solo baja nunca vuelve a cero.
   - `return '/'` de la dirección que no se puede leer en `returnPathOf` de `sign-in.ts`: la pantalla vuelve a pasar el resultado por `returnPathOf`, y una cadena vacía sale de ahí como `/`.
   - El recorte de espacios de `looksLikeEmail` en `sign-in.ts`: es conocido, y no se ve en ninguna página porque la pantalla ya recorta la dirección antes de llamar.
-  - Los 9 de la tarjeta, el plazo de `cardOf` y `fittedSize` en `wanted-page.ts`: son conocidos, y los mata el #356, que prueba la ruta de la imagen desde fuera. Hoy el título de la página decide lo mismo que el plazo de `cardOf`, y el resto solo lo ve la ruta.
 - **mutmut y Stryker no cuentan igual:** la lista de aceptados vale solo para la API. En la web un vivo nuevo se mata con una prueba, o se comenta en el ticket.
 
 ### Los vivos que se aceptan
