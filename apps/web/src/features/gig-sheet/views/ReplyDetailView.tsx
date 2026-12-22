@@ -5,7 +5,7 @@ import { Notice } from 'ui/notice'
 import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import type { ReplyShown } from '../model/wanted-shown'
-import { Datum } from '../ui/Datum'
+import { Datum } from 'ui/datum'
 import { Clock } from 'ui/pictograms'
 import styles from './gig-sheet-page.module.css'
 
