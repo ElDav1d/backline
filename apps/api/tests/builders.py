@@ -213,3 +213,10 @@ class DealBuilder:
             found = deals.find(deal.id)
             assert found is not None
             return SavedDeal(saved.gig_sheet, saved.wanted, found)
+
+
+def wanted_still_to_notice(now: datetime) -> list[Wanted]:
+    """What the deadline notices still read at `now`, by the query of the
+    product."""
+    with _connect() as connection:
+        return PostgresWantedRepository(connection).past_deadline_not_noticed(now)

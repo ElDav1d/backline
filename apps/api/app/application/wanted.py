@@ -257,14 +257,18 @@ def notify_expired_wanted(
 ) -> int:
     """Tells whoever organizes each wanted whose deadline passed with no deal,
     once, and says how many it told. A wanted whose email is not sent stays
-    untold, for the next call."""
+    untold, for the next call. A wanted whose chosen deal is closed has no
+    deal to miss: it is marked, so that no call reads it again, and nothing is
+    sent."""
     now = clock.now()
     told = 0
     for found in wanted.past_deadline_not_noticed(now):
+        chosen = deals.chosen_of(found.id)
+        if chosen is not None and chosen.closed:
+            wanted.mark_deadline_noticed(found.id, now)
+            continue
         # The replies do not change the state of an expired wanted.
-        state = wanted_state(
-            found, replied=False, deal=deals.chosen_of(found.id), now=now
-        )
+        state = wanted_state(found, replied=False, deal=chosen, now=now)
         if state != State.EXPIRED:
             continue
         gig_sheet = gig_sheets.find(found.gig_sheet_id)

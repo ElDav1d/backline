@@ -5,7 +5,12 @@ from fastapi.testclient import TestClient
 from app.adapters.clock import FixedClock
 from app.adapters.email import Outbox
 from app.domain.wanted import PlanB
-from tests.builders import DealBuilder, GigSheetBuilder, WantedBuilder
+from tests.builders import (
+    DealBuilder,
+    GigSheetBuilder,
+    WantedBuilder,
+    wanted_still_to_notice,
+)
 
 HEADER = "x-deadline-notice-secret"
 PAST = datetime(2029, 12, 31, tzinfo=UTC)
@@ -130,6 +135,17 @@ def test_tells_nothing_of_a_wanted_with_a_closed_deal(
 
     assert notify(client, deadline_notice_secret) == 0
 
+    assert outbox.sent_to("organizer@example.test") == []
+
+
+def test_does_not_read_again_a_wanted_with_a_closed_deal(
+    client: TestClient, outbox: Outbox, deadline_notice_secret: str
+) -> None:
+    DealBuilder().of(WantedBuilder().with_deadline(PAST)).accepted_by_both().save()
+
+    assert notify(client, deadline_notice_secret) == 0
+
+    assert wanted_still_to_notice(datetime(2031, 1, 1, tzinfo=UTC)) == []
     assert outbox.sent_to("organizer@example.test") == []
 
 

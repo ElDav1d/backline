@@ -175,7 +175,11 @@ class WantedRepository(Protocol):
         other one takes them."""
         ...
 
-    def mark_deadline_noticed(self, wanted_id: int, noticed_at: datetime) -> None: ...
+    def mark_deadline_noticed(self, wanted_id: int, noticed_at: datetime) -> None:
+        """Marks the wanted as dealt with by the deadline notices: its
+        organizer was told, or its deal was closed and there was nothing to
+        tell."""
+        ...
 
     def add_reply(
         self,

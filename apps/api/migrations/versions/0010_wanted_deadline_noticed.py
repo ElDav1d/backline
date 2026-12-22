@@ -1,6 +1,7 @@
-"""When whoever organizes was told that the deadline of their wanted passed
-with no deal. A wanted is told once: without a value, it was not told yet.
-Optional column, so that the wanted that already existed have none.
+"""When the deadline notices dealt with the wanted whose deadline passed: its
+organizer was told that it passed with no deal, or its chosen deal was closed
+and there was nothing to tell. A wanted is dealt with once: without a value, it
+was not yet. Optional column, so that the wanted that already existed have none.
 
 Revision ID: 0010
 Revises: 0009
