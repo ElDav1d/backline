@@ -124,60 +124,62 @@ export function DealAcceptView({
           onAccept()
         }}
       >
-        <div className={styles.body}>
-          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">{failedMessage()}</Notice>
+        <div className={styles.main}>
+          <div className={styles.body}>
+            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+              <Notice kind="error">{failedMessage()}</Notice>
+            </div>
+            <Terms deal={deal} />
+            <section className={styles.section} aria-labelledby="deal-day">
+              <h2 id="deal-day" className={styles.sectionTitle}>
+                {t.forTheDay}
+              </h2>
+              <TextField
+                label={t.name}
+                placeholder={t.nameExample}
+                autoComplete="name"
+                maxLength={200}
+                value={form.name}
+                onChange={onNameChange}
+                error={nameError()}
+                ref={nameRef}
+              />
+              <TextField
+                label={t.phone}
+                type="tel"
+                autoComplete="tel"
+                placeholder={t.phoneExample}
+                maxLength={40}
+                value={form.phone}
+                onChange={onPhoneChange}
+                error={phoneError()}
+                ref={phoneRef}
+              />
+              <p className={styles.text}>{t.onlyOrganizer(deal.organizer)}</p>
+            </section>
+            <p className={styles.lead}>{t.signs(deal.email)}</p>
+            <div className={styles.actions}>
+              <ButtonLink
+                href={declineHref}
+                onGo={() => {
+                  onGo(declineHref)
+                }}
+              >
+                {t.decline}
+              </ButtonLink>
+            </div>
           </div>
-          <Terms deal={deal} />
-          <section className={styles.section} aria-labelledby="deal-day">
-            <h2 id="deal-day" className={styles.sectionTitle}>
-              {t.forTheDay}
-            </h2>
-            <TextField
-              label={t.name}
-              placeholder={t.nameExample}
-              autoComplete="name"
-              maxLength={200}
-              value={form.name}
-              onChange={onNameChange}
-              error={nameError()}
-              ref={nameRef}
-            />
-            <TextField
-              label={t.phone}
-              type="tel"
-              autoComplete="tel"
-              placeholder={t.phoneExample}
-              maxLength={40}
-              value={form.phone}
-              onChange={onPhoneChange}
-              error={phoneError()}
-              ref={phoneRef}
-            />
-            <p className={styles.text}>{t.onlyOrganizer(deal.organizer)}</p>
-          </section>
-          <p className={styles.lead}>{t.signs(deal.email)}</p>
-          <div className={styles.actions}>
-            <ButtonLink
-              href={declineHref}
-              onGo={() => {
-                onGo(declineHref)
-              }}
+          <PageBarBottom label={texts.pageBar.actions}>
+            <Button
+              variant="primary"
+              type="submit"
+              waiting={waiting}
+              waitingLabel={t.accepting}
             >
-              {t.decline}
-            </ButtonLink>
-          </div>
+              {t.accept}
+            </Button>
+          </PageBarBottom>
         </div>
-        <PageBarBottom label={texts.pageBar.actions}>
-          <Button
-            variant="primary"
-            type="submit"
-            waiting={waiting}
-            waitingLabel={t.accepting}
-          >
-            {t.accept}
-          </Button>
-        </PageBarBottom>
       </form>
     )
   }
