@@ -168,6 +168,24 @@ export default defineConfig(
     rules: { 'backline/page-renders-only-its-page': 'error' },
   },
   {
+    // The model has no unit tests: the test of the page decides, from outside
+    // in. A test file in a `model/` folder is wrong whatever it holds.
+    files: [
+      '{app,src}/**/model/**/*.{test,spec}.{ts,tsx}',
+      '{app,src}/**/model/**/__tests__/**',
+    ],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Program',
+          message:
+            'El modelo no tiene pruebas unitarias: la prueba va en la página que enseña el caso. docs/agents/testing/web/model-unit-tests.md.',
+        },
+      ],
+    },
+  },
+  {
     // The rules of the web only look at TypeScript, and Next.js would compile
     // a JavaScript file too. The file is wrong whatever it holds.
     files: ['{app,src}/**/*.{js,jsx,mjs,cjs}'],

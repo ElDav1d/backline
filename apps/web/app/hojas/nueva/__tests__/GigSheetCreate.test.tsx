@@ -334,3 +334,28 @@ it('sends nothing when only the venue is missing', async () => {
   expect(sent).toEqual([])
   expect(navigation.replace).not.toHaveBeenCalled()
 })
+
+it('sends nothing and points at the venue and the city when only blanks are written there', async () => {
+  const sent: unknown[] = []
+  withTheBodySentTo(sent)
+  render(<Page />)
+
+  await typeDay('2030-02-01')
+  await typeIn(/^sala$/i, '   ')
+  await typeIn(/^ciudad$/i, '  ')
+  await typeIn(/^banda 1$/i, '  ')
+  await typeIn(/^banda 2$/i, 'Band B')
+  await clickCreate()
+
+  const venueField = await screen.findByRole('textbox', { name: /^sala$/i })
+  const cityField = screen.getByRole('textbox', { name: /^ciudad$/i })
+  const bandField = screen.getByRole('textbox', { name: 'Banda 1' })
+  const dayField = screen.getByLabelText(/día del concierto/i)
+  await waitFor(() => {
+    expect(venueField).toBeInvalid()
+  })
+  expect(cityField).toBeInvalid()
+  expect(bandField).toBeInvalid()
+  expect(dayField).toBeValid()
+  expect(sent).toEqual([])
+})

@@ -184,3 +184,21 @@ it('says the day of the deadline at the venue, whatever the clock of the device 
   })
   expect(deadline).toHaveTextContent('El domingo 13 de diciembre')
 })
+
+it('still admits replies on the last second before its deadline', async () => {
+  render(await openThePage(new Date('2026-12-12T22:58:59Z')))
+
+  const title = screen.getByRole('heading', {
+    level: 1,
+    name: /se busca pantalla de bajo/i,
+  })
+  const reply = screen.getByRole('link', { name: 'Responder' })
+  expect(title).toBeInTheDocument()
+  expect(reply).toBeInTheDocument()
+})
+
+it('shares no card at the instant of its deadline', async () => {
+  const metadata = await readTheMetadata(new Date('2026-12-12T22:59:00Z'))
+
+  expect(metadata.openGraph).toBeUndefined()
+})

@@ -47,6 +47,21 @@ it('shows the day of the gig', async () => {
   expect(day).toBeInTheDocument()
 })
 
+it('shows the day of the gig, whatever the clock of the device says', async () => {
+  withTheLink()
+  const before = process.env.TZ
+  process.env.TZ = 'America/New_York'
+  try {
+    render(<Page />)
+    await screen.findByRole('heading', { level: 1, name: 'Venue A' })
+  } finally {
+    process.env.TZ = before
+  }
+
+  const day = screen.getByText('Sábado 19 de diciembre')
+  expect(day).toBeInTheDocument()
+})
+
 it('says it could not open it, and tries again when asked', async () => {
   withTheLink()
   withTheReadFailingOnce()

@@ -128,15 +128,16 @@ Miden si las pruebas detectan un cambio en el código: las del dominio del servi
 ### Los de la web
 
 - **Los lanza Stryker con su lanzador de Vitest,** que funciona con el Vitest 5.1.2 de la web. La configuración está en `apps/web/stryker.config.json`, y `apps/web/mutants.ts` lo ejecuta y `apps/web/mutants-report.ts` lee su informe y dice cuáles sobreviven; las tres rutas están protegidas. Con `--report <fichero>` los escribe en un JSON, que lee `.github/scripts/mutants-ticket.ts` con el argumento `web`.
-- **Corren contra todas las pruebas de la web,** las unitarias del modelo y las de las páginas: una página también mata mutantes del modelo. Un mutante que ninguna prueba ejecuta cuenta como vivo.
+- **Corren contra todas las pruebas de la web,** que son las de las páginas: el modelo no tiene pruebas unitarias, y es una página la que mata sus mutantes. Un mutante que ninguna prueba ejecuta cuenta como vivo.
 - **Vivo es el que sobrevive o el que ninguna prueba ejecuta.** Muerto es el que mata una prueba, el que agota el tiempo y el que rechaza TypeScript, con `@stryker-mutator/typescript-checker`.
 - **Corren en procesos aparte (`pool: forks`),** no en hilos: así una prueba que cambia `process.env.TZ` para probar una fecha cambia de verdad el reloj, y mata el mutante que quita la zona horaria del lugar.
 - **Cambian los ficheros en su sitio,** `inPlace`, y los restauran al terminar: el Vitest de la web lee `packages/ui` y el contrato fuera de `apps/web`, y en una copia aparte no los encuentra. La copia de seguridad está en `node_modules/.stryker-tmp`, para que Vitest no la tome por pruebas. Si se corta la ejecución a medias y quedan ficheros cambiados, `git checkout` los deja como estaban.
 - **Corren de noche y no en la PR:** tardan más de un minuto. Lo medido el 21 de diciembre: unos 5 minutos y 50 segundos en local con los 577 mutantes de once ficheros, con 2 procesos, y 488 segundos (8 minutos y 8) en la CI, medidos en la ejecución de la PR #322 con un disparador temporal que ya no está.
-- **Cinco sobreviven y no se pueden matar con la prueba de una página.** Ninguno está aceptado: salen cada noche en el ticket de los mutantes de la web hasta que David decida.
+- **Algunos sobreviven y no se pueden matar con la prueba de una página.** Ninguno está aceptado: salen cada noche en el ticket de los mutantes de la web hasta que David decida.
   - `list.uncovered += 1` mutado a `-= 1` en `load-list.ts`: las pantallas solo miran si vale cero, y un contador que solo sube o solo baja nunca vuelve a cero.
-  - Las dos cadenas vacías de `emptyPieceForm` en `piece-form.ts`: ninguna pantalla la usa, solo su prueba del modelo.
-  - `return '/'` de la dirección que no se puede leer, y `return '/'` de la que empieza por dos barras, en `returnPathOf` de `sign-in.ts`: la pantalla vuelve a pasar el resultado por `returnPathOf`, y una cadena vacía sale de ahí como `/`.
+  - `return '/'` de la dirección que no se puede leer en `returnPathOf` de `sign-in.ts`: la pantalla vuelve a pasar el resultado por `returnPathOf`, y una cadena vacía sale de ahí como `/`.
+  - El recorte de espacios de `looksLikeEmail` en `sign-in.ts`: es conocido, y no se ve en ninguna página porque la pantalla ya recorta la dirección antes de llamar.
+  - Los 9 de la tarjeta, el plazo de `cardOf` y `fittedSize` en `wanted-page.ts`: son conocidos, y los mata el #356, que prueba la ruta de la imagen desde fuera. Hoy el título de la página decide lo mismo que el plazo de `cardOf`, y el resto solo lo ve la ruta.
 - **mutmut y Stryker no cuentan igual:** la lista de aceptados vale solo para la API. En la web un vivo nuevo se mata con una prueba, o se comenta en el ticket.
 
 ### Los vivos que se aceptan
