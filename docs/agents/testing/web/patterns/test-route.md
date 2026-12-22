@@ -10,6 +10,7 @@ La prueba de la web es la de la página: se pone en el sitio de quien la usa. La
 - **La ruta se prueba cuando quien la usa no es una persona en una pantalla:** otra web que pide una imagen para enseñar un enlace, o el servidor que la llama. Ahí «el sitio de quien la usa» es la petición.
 - **No se escribe una ruta para poder probar algo.** Una prueba de ruta solo existe junto a una ruta que el producto ya necesitaba.
 - **Una regla que ya comprueba la prueba de una página no se repite en la de una ruta.**
+- **Las rutas que pueden llevar pruebas están en una lista del lint,** `ROUTES_WITH_TESTS` en `apps/web/eslint.rules.ts`, y el lint rechaza la prueba de una ruta que no está en ella. Añadir una pide un ticket «Entorno:», y en él hay que justificar que ninguna página enseña lo que se quiere probar.
 
 ## Qué se mira
 
