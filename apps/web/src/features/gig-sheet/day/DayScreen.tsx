@@ -6,11 +6,11 @@ import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
 import { defaultLocale } from '@/shared/texts/locale'
 import { formatDayOfWeek } from '@/shared/texts/format'
 import { texts } from '@/shared/texts/es'
-import { useGigSheet } from '../data/gig-sheet'
+import { isWithoutSignal, useGigSheet } from '../data/gig-sheet'
 import { recallIdentity } from '../data/identity'
-import { isSameDay } from '../model/choices'
 import { dayShownOf } from '../model/day-shown'
 import { dayOf } from '../model/gig-sheet-form'
+import { sheetReadShownOf } from '../model/sheet-read'
 import { DayView } from './DayView'
 
 // What a person looks at on the day of the gig: what to load, at what time,
@@ -34,12 +34,7 @@ export function DayScreen() {
   const sheet = read.data
   // A read that does not arrive, or that waits for the signal, leaves the
   // last data on the screen.
-  const withoutSignal = read.isError || read.fetchStatus === 'paused'
-  // Data of another day are not «up to date» while they are read again.
-  const kept =
-    withoutSignal ||
-    (sheet !== undefined &&
-      !isSameDay(new Date(read.dataUpdatedAt), new Date()))
+  const readShown = sheetReadShownOf(read, isWithoutSignal(read), identity)
 
   const title = () => {
     if (sheet === undefined) return texts.gigSheet.open.toDay
@@ -48,15 +43,16 @@ export function DayScreen() {
   }
   const day = () => {
     if (sheet === undefined || identity === null) return null
-    return dayShownOf(sheet, identity.band, read.dataUpdatedAt, kept)
+    return dayShownOf(sheet, identity.band)
   }
 
   return (
     <DayView
       title={title()}
       day={day()}
-      loading={(read.isPending && !withoutSignal) || identity === null}
-      failed={sheet === undefined && withoutSignal}
+      loading={readShown.loading}
+      failed={readShown.failed}
+      lastUpdated={readShown.lastUpdated}
       back={{
         href: back,
         name: sheet?.venue ?? texts.gigSheet.open.title,

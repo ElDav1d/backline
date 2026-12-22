@@ -2,7 +2,10 @@ import { navigation, server } from './setupTests'
 import { delay, http, HttpResponse } from 'msw'
 import { expect, it, vi } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
-import { DATA_CACHE_KEY } from '@/shared/data-cache/data-cache-key'
+import {
+  DATA_CACHE_KEY,
+  DATA_VERSION,
+} from '@/shared/data-cache/data-cache-key'
 import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
 import { clickTryAgain } from './helpers'
@@ -72,7 +75,7 @@ function withTheSheetKeptSince(since: Date) {
     DATA_CACHE_KEY,
     JSON.stringify({
       timestamp: Date.now(),
-      buster: '',
+      buster: DATA_VERSION,
       clientState: {
         mutations: [],
         queries: [
@@ -234,9 +237,7 @@ it('shows what the device kept, and from when, when there is no signal', async (
   withoutSignal()
   render(<Page />)
 
-  await screen.findByRole('link', { name: 'Llamar' })
-
-  const notice = screen.getByText(
+  const notice = await screen.findByText(
     /^Sin conexión\. Esto es lo que había ayer a las 19:10; puede haber cambiado\.$/,
   )
 
@@ -245,7 +246,7 @@ it('shows what the device kept, and from when, when there is no signal', async (
   expect(carry).toBeVisible()
 })
 
-it('does not say "hoy" of what the device kept from yesterday while it is read again', async () => {
+it('says that what it shows is from yesterday while it is read again', async () => {
   asAnaOfBandA()
   withTheSheetKeptSinceYesterday()
   withAReadThatNeverEnds()
@@ -253,10 +254,8 @@ it('does not say "hoy" of what the device kept from yesterday while it is read a
 
   await screen.findByRole('link', { name: 'Llamar' })
 
-  const today = screen.queryByText(/^Actualizado hoy/)
-  const kept = screen.getByText(/^Sin conexión\. Esto es lo que había ayer/)
-  expect(today).not.toBeInTheDocument()
-  expect(kept).toBeVisible()
+  const notice = screen.getByRole('status')
+  expect(notice).toHaveTextContent(/^Actualizado ayer a las 19:10\.$/)
 })
 
 it('does not say that nothing is to be loaded while a piece nobody provides is left', async () => {

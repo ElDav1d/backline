@@ -1,15 +1,30 @@
 'use client'
 
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+  type Query,
+} from '@tanstack/react-query'
 import type { Persister } from '@tanstack/react-query-persist-client'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { useState, type ReactNode } from 'react'
-import { DATA_CACHE_KEY } from './data-cache-key'
+import { DATA_CACHE_KEY, DATA_VERSION } from './data-cache-key'
+import { SAVED_FOR_SECONDS } from './saved-for'
 
-// How long what a screen read stays saved on the device. A query has to stay
-// in memory as long, or it is dropped before it is saved.
-const SAVED_FOR = 24 * 60 * 60 * 1000
+// How long what a screen read stays saved on the device.
+const SAVED_FOR = SAVED_FOR_SECONDS * 1000
+
+// What is saved: what has data, read not longer ago than SAVED_FOR. Also when
+// reading it again failed: the data are still the last ones, and without them
+// the next screen opened without signal would have nothing to show.
+function isStillSaved(query: Query): boolean {
+  return (
+    query.state.data !== undefined &&
+    query.state.dataUpdatedAt > Date.now() - SAVED_FOR
+  )
+}
 
 interface DataCacheProviderProps {
   client: QueryClient
@@ -22,10 +37,17 @@ export function DataCacheProvider({
   persister,
   children,
 }: DataCacheProviderProps) {
+  // Once, before any screen reads.
+  useState(startWithTheSignalTheBrowserSees)
   return (
     <PersistQueryClientProvider
       client={client}
-      persistOptions={{ persister, maxAge: SAVED_FOR }}
+      persistOptions={{
+        persister,
+        maxAge: SAVED_FOR,
+        buster: DATA_VERSION,
+        dehydrateOptions: { shouldDehydrateQuery: isStillSaved },
+      }}
     >
       {children}
     </PersistQueryClientProvider>
@@ -36,7 +58,14 @@ export function DataCacheProvider({
 export function SessionDataCache({ children }: { children: ReactNode }) {
   const [client] = useState(
     () =>
-      new QueryClient({ defaultOptions: { queries: { gcTime: SAVED_FOR } } }),
+      // A query stays in memory as long as the page is open, or it would be
+      // dropped before it is saved: SAVED_FOR is longer than a timer can wait.
+      new QueryClient({
+        defaultOptions: {
+          queries: { ...READ_EVEN_WITHOUT_SIGNAL, gcTime: Infinity },
+          mutations: READ_EVEN_WITHOUT_SIGNAL,
+        },
+      }),
   )
   // On the server there is no device: the persister then does nothing.
   const [persister] = useState(() =>
@@ -50,6 +79,19 @@ export function SessionDataCache({ children }: { children: ReactNode }) {
       {children}
     </DataCacheProvider>
   )
+}
+
+// The first attempt is always made, and only a failed one waits for the
+// signal: a browser may say there is no signal when there is.
+export const READ_EVEN_WITHOUT_SIGNAL = { networkMode: 'offlineFirst' } as const
+
+// The data cache takes the signal for granted until the browser says it went.
+// A page opened without signal never hears it go, and would try to read, and
+// fail, for seconds before saying there is no signal. So it starts with what
+// the browser sees: if the browser is wrong, the first attempt still reads.
+function startWithTheSignalTheBrowserSees() {
+  if (typeof window === 'undefined') return
+  onlineManager.setOnline(window.navigator.onLine)
 }
 
 function deviceStorage() {
