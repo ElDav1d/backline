@@ -41,6 +41,10 @@ STATUS = {
     "gig_sheet_without_whom_to_call": 409,
     # Whoever rents the piece accepts it with their name and their phone.
     "whom_to_call_missing": 422,
+    # The last day to reconfirm: asked while never reconfirmed, between today
+    # and the day of the gig.
+    "reconfirm_until_missing": 422,
+    "reconfirm_until_out_of_range": 422,
     "too_many_requests": 429,
 }
 

@@ -250,9 +250,22 @@ class DealRepository(Protocol):
         piece."""
         ...
 
-    def set_reconfirm_by(self, deal_id: int, reconfirm_by: datetime) -> None: ...
+    def set_final_times(
+        self,
+        deal_id: int,
+        *,
+        delivery: time,
+        pickup: time,
+        reconfirm_by: datetime | None,
+    ) -> None:
+        """Sets the two final times and, if given, until when to reconfirm
+        them. Without it, the one it had stays."""
+        ...
 
-    def reconfirm(self, deal_id: int, reconfirmed_at: datetime) -> None: ...
+    def reconfirm(self, deal_id: int, reconfirmed_at: datetime) -> None:
+        """Keeps when whoever rents the piece reconfirmed, and the times they
+        reconfirmed."""
+        ...
 
     def cancel(self, deal_id: int, cancelled_at: datetime) -> None: ...
 

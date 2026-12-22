@@ -21,12 +21,16 @@ def test_returns_the_deal_with_what_the_chosen_replier_may_do(
     assert sorted(answer) == [
         "actions",
         "cancelled_at",
+        "changed_times",
+        "delivery_time",
         "gig_sheet_link",
         "id",
         "organizer_accepted_at",
         "organizer_phone",
+        "pickup_time",
         "piece_id",
         "reconfirm_by",
+        "reconfirm_until",
         "reconfirmed_at",
         "state",
         "supplier_accepted_at",
@@ -39,6 +43,10 @@ def test_returns_the_deal_with_what_the_chosen_replier_may_do(
     assert answer["organizer_accepted_at"] is None
     assert answer["supplier_accepted_at"] is None
     assert answer["reconfirm_by"] is None
+    assert answer["reconfirm_until"] is None
+    assert answer["delivery_time"] is None
+    assert answer["pickup_time"] is None
+    assert answer["changed_times"] == []
     assert answer["reconfirmed_at"] is None
     assert answer["cancelled_at"] is None
     assert answer["actions"] == ["read_deal", "accept_deal", "decline_deal"]

@@ -1,5 +1,5 @@
 from dataclasses import replace
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
@@ -7,14 +7,20 @@ import pytest
 
 from app.domain.deal import (
     Deal,
+    FinalTime,
     Outcome,
+    asks_reconfirm_by,
+    changed_times,
     check_choices_left,
     check_choosable,
+    check_reconfirm_until,
     check_whom_to_call,
     deal_state,
     gone_code,
     names_the_organizer,
     opens_session,
+    reconfirm_deadline,
+    reconfirm_until,
     share_of,
 )
 from app.domain.permissions import State, Who
@@ -298,3 +304,134 @@ def test_each_band_that_pays_puts_in_its_share_to_the_cent(
     price: Decimal, payers: int, expected: Decimal
 ) -> None:
     assert share_of(price, payers) == expected
+
+
+# Reconfirmed at 17:00 and 0:30, and then the time of delivery changed.
+AT_FIVE = replace(
+    RECONFIRMED,
+    delivery_time=time(17, 0),
+    pickup_time=time(0, 30),
+    reconfirmed_delivery_time=time(17, 0),
+    reconfirmed_pickup_time=time(0, 30),
+)
+CHANGED = replace(AT_FIVE, delivery_time=time(16, 30))
+
+
+def _state(deal: Deal, now: datetime) -> State:
+    return deal_state(
+        deal,
+        deadline=DEADLINE,
+        gig_date=GIG_DATE,
+        zone=MADRID,
+        now=now,
+        asked_by=Who.SUPPLIER,
+    )
+
+
+def test_a_change_after_reconfirming_asks_to_reconfirm_again() -> None:
+    assert _state(CHANGED, EARLIER) == State.TIMES_SET
+
+
+def test_a_change_after_reconfirming_is_not_cancelled_once_the_deadline_passes() -> (
+    None
+):
+    assert _state(CHANGED, datetime(2030, 1, 29, tzinfo=UTC)) == State.TIMES_SET
+
+
+def test_a_change_after_reconfirming_asks_it_also_on_the_day_of_the_gig() -> None:
+    assert _state(CHANGED, datetime(2030, 2, 1, 12, tzinfo=UTC)) == State.TIMES_SET
+
+
+def test_a_change_after_reconfirming_goes_after_the_gig_from_the_day_after() -> None:
+    assert _state(CHANGED, datetime(2030, 2, 2, 12, tzinfo=UTC)) == State.AFTER_GIG
+
+
+def test_the_times_reconfirmed_again_are_reconfirmed() -> None:
+    again = replace(CHANGED, reconfirmed_delivery_time=time(16, 30))
+
+    assert _state(again, EARLIER) == State.RECONFIRMED
+
+
+def test_the_same_times_as_reconfirmed_are_on_the_day_of_the_gig() -> None:
+    assert _state(AT_FIVE, datetime(2030, 2, 1, 12, tzinfo=UTC)) == State.GIG_DAY
+
+
+def test_a_reconfirmation_still_possible_on_the_day_of_the_gig_is_pending() -> None:
+    by_gig_day = replace(TIMES_SET, reconfirm_by=datetime(2030, 2, 1, 23, tzinfo=UTC))
+
+    assert _state(by_gig_day, datetime(2030, 2, 1, 12, tzinfo=UTC)) == (State.TIMES_SET)
+
+
+def test_a_deal_without_times_is_on_the_day_of_the_gig() -> None:
+    assert _state(CLOSED, datetime(2030, 2, 1, 12, tzinfo=UTC)) == State.GIG_DAY
+
+
+def test_never_reconfirmed_is_cancelled_the_moment_its_deadline_ends() -> None:
+    assert _state(TIMES_SET, RECONFIRM_BY) == State.CANCELLED
+
+
+@pytest.mark.parametrize(
+    ("deal", "expected"),
+    [
+        (TIMES_SET, []),
+        (AT_FIVE, []),
+        (CHANGED, [FinalTime.DELIVERY]),
+        (replace(AT_FIVE, pickup_time=time(1, 0)), [FinalTime.PICKUP]),
+        (
+            replace(CHANGED, pickup_time=time(1, 0)),
+            [FinalTime.DELIVERY, FinalTime.PICKUP],
+        ),
+    ],
+)
+def test_the_times_that_changed_since_they_were_reconfirmed(
+    deal: Deal, expected: list[FinalTime]
+) -> None:
+    assert changed_times(deal) == expected
+
+
+def test_asks_until_when_to_reconfirm_only_while_never_reconfirmed() -> None:
+    assert asks_reconfirm_by(TIMES_SET)
+    assert not asks_reconfirm_by(CHANGED)
+
+
+@pytest.mark.parametrize("day", [date(2030, 1, 1), date(2030, 1, 20), date(2030, 2, 1)])
+def test_the_last_day_to_reconfirm_falls_between_today_and_the_gig(day: date) -> None:
+    assert check_reconfirm_until(day, today=date(2030, 1, 1), gig_date=GIG_DATE) == day
+
+
+@pytest.mark.parametrize(
+    ("day", "code"),
+    [
+        (None, "reconfirm_until_missing"),
+        (date(2029, 12, 31), "reconfirm_until_out_of_range"),
+        (date(2030, 2, 2), "reconfirm_until_out_of_range"),
+    ],
+)
+def test_refuses_a_last_day_to_reconfirm_missing_or_out_of_range(
+    day: date | None, code: str
+) -> None:
+    with pytest.raises(Refused) as refused:
+        check_reconfirm_until(day, today=date(2030, 1, 1), gig_date=GIG_DATE)
+
+    assert refused.value.code == code
+
+
+@pytest.mark.parametrize(
+    ("day", "ends"),
+    [
+        # Winter, an hour ahead of UTC.
+        (date(2030, 1, 17), datetime(2030, 1, 17, 23, tzinfo=UTC)),
+        # Summer, two hours ahead.
+        (date(2030, 7, 17), datetime(2030, 7, 17, 22, tzinfo=UTC)),
+    ],
+)
+def test_the_last_day_to_reconfirm_ends_at_midnight_at_the_venue(
+    day: date, ends: datetime
+) -> None:
+    assert reconfirm_deadline(day, MADRID) == ends
+
+
+def test_the_last_day_to_reconfirm_is_the_one_its_deadline_ends() -> None:
+    deadline = reconfirm_deadline(date(2030, 1, 17), MADRID)
+
+    assert reconfirm_until(deadline, MADRID) == date(2030, 1, 17)

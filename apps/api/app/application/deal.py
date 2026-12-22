@@ -4,7 +4,7 @@ state the deal is in for them, asks the permissions, and only then does it."""
 from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime, time
 from decimal import Decimal
 
 from app.application.ports import (
@@ -23,18 +23,27 @@ from app.application.tokens import digest
 from app.application.wanted import latest_wanted_of_each_piece
 from app.application.wanted_emails import (
     Agreed,
+    FinalTimes,
     closed_to_organizer,
     closed_to_supplier,
     deal_with_someone_else,
     declined,
+    delivery_changed,
+    to_reconfirm,
 )
 from app.domain.deal import (
     Deal,
+    FinalTime,
     Outcome,
+    asks_reconfirm_by,
+    changed_times,
+    check_reconfirm_until,
     deal_state,
     gone_code,
     names_the_organizer,
     opens_session,
+    reconfirm_deadline,
+    reconfirm_until,
     share_of,
 )
 from app.domain.gig_sheet import Decision, GigSheet
@@ -72,6 +81,11 @@ class DealView:
     # Whether whoever asks is whoever organizes: only they read the link of
     # their gig sheet.
     by_organizer: bool
+    # The last day to reconfirm, at the venue.
+    reconfirm_until: date | None
+    # The times that changed since they were reconfirmed, which whoever rents
+    # the piece reconfirms again.
+    changed_times: list[FinalTime]
 
 
 @dataclass(frozen=True)
@@ -275,21 +289,73 @@ def decline_deal(
     return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
 
 
+@dataclass(frozen=True)
+class NewTimes:
+    """What whoever organizes sets: the time of delivery and the time of
+    pickup, at the venue, and the last day to reconfirm them. The day is asked
+    only while the deal was never reconfirmed (question 189 of the plan)."""
+
+    delivery: time
+    pickup: time
+    reconfirm_until: date | None
+
+
 def set_final_times(
     deal_id: int,
     email: str | None,
-    reconfirm_by: datetime,
+    times: NewTimes,
     *,
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
     deals: DealRepository,
+    mailer: Mailer,
     clock: Clock,
+    web_url: str,
 ) -> DealView:
-    """Sets until when whoever rents the piece may reconfirm."""
+    """Sets the final times. While the deal was never reconfirmed, with until
+    when to reconfirm them, and whoever rents the piece is asked to, also when
+    they change (question 204 of the plan). Once reconfirmed, a change of a
+    time asks them to reconfirm the new one, without a deadline (question
+    186). If the email is not sent, nothing is set: whoever organizes tries
+    again."""
     _lock(deal_id, wanted, deals)
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.SET_FINAL_TIMES, asked.state_for)
-    deals.set_reconfirm_by(deal_id, reconfirm_by)
+    deal = asked.deal
+    gig_sheet = asked.gig_sheet
+    zone = gig_time_zone(gig_sheet)
+    told = FinalTimes(
+        wanted=asked.wanted,
+        gig_sheet=gig_sheet,
+        to=asked.reply.email,
+        delivery=times.delivery,
+        pickup=times.pickup,
+        deal_link=f"{web_url}/tratos/{deal.id}",
+    )
+    if asks_reconfirm_by(deal):
+        day = check_reconfirm_until(
+            times.reconfirm_until,
+            today=clock.now().astimezone(zone).date(),
+            gig_date=gig_sheet.gig_date,
+        )
+        deals.set_final_times(
+            deal_id,
+            delivery=times.delivery,
+            pickup=times.pickup,
+            reconfirm_by=reconfirm_deadline(day, zone),
+        )
+        mailer.send(to_reconfirm(told, day, changed=deal.reconfirm_by is not None))
+        return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
+    deals.set_final_times(
+        deal_id, delivery=times.delivery, pickup=times.pickup, reconfirm_by=None
+    )
+    before = deal.delivery_time
+    if (
+        before is not None
+        and before != times.delivery
+        and deal.pickup_time == times.pickup
+    ):
+        mailer.send(delivery_changed(told, before))
     return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
 
 
@@ -302,6 +368,8 @@ def reconfirm(
     deals: DealRepository,
     clock: Clock,
 ) -> DealView:
+    """Reconfirms the final times as they are now, for whoever rents the
+    piece."""
     _lock(deal_id, wanted, deals)
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.RECONFIRM, asked.state_for)
@@ -457,4 +525,12 @@ def _view(asked: _Asked) -> DealView:
         share=_share(asked),
         by_replier=bool(asked.whos & {Who.REPLIER, Who.SUPPLIER}),
         by_organizer=Who.ORGANIZER in asked.whos,
+        reconfirm_until=_reconfirm_until(asked),
+        changed_times=changed_times(asked.deal),
     )
+
+
+def _reconfirm_until(asked: _Asked) -> date | None:
+    if asked.deal.reconfirm_by is None:
+        return None
+    return reconfirm_until(asked.deal.reconfirm_by, gig_time_zone(asked.gig_sheet))

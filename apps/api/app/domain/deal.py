@@ -3,13 +3,20 @@ it is in at each moment."""
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from enum import StrEnum
 from zoneinfo import ZoneInfo
 
 from app.domain.permissions import State, Who
 from app.domain.refusal import Refused
+
+
+class FinalTime(StrEnum):
+    """The two final times of a deal, at the venue."""
+
+    DELIVERY = "delivery"
+    PICKUP = "pickup"
 
 
 class Outcome(StrEnum):
@@ -40,6 +47,15 @@ class Deal:
     # Whom to call of whoever rents the piece, as they wrote it on accepting.
     supplier_name: str | None = None
     supplier_phone: str | None = None
+    # The final times, at the venue, which whoever organizes sets with
+    # `reconfirm_by`.
+    delivery_time: time | None = None
+    pickup_time: time | None = None
+    # The times whoever rents the piece reconfirmed, as they were when they
+    # did. They tell a deal never reconfirmed from one whose times changed
+    # after it was reconfirmed (question 186 of the plan).
+    reconfirmed_delivery_time: time | None = None
+    reconfirmed_pickup_time: time | None = None
 
     @property
     def closed(self) -> bool:
@@ -78,21 +94,77 @@ def deal_state(
     today = now.astimezone(zone).date()
     if today > gig_date:
         return State.OUTCOME_MARKED if _marked_by(deal, asked_by) else State.AFTER_GIG
+    # A reconfirmation pending keeps it in `times_set` up to the day of the
+    # gig included (questions 186 and 197 of the plan).
+    if _reconfirmation_pending(deal):
+        return State.TIMES_SET
     if today == gig_date:
         return State.GIG_DAY
     if deal.reconfirmed_at is not None:
         return State.RECONFIRMED
-    if deal.reconfirm_by is not None:
-        return State.TIMES_SET
     return State.CLOSED
 
 
+def _reconfirmation_pending(deal: Deal) -> bool:
+    """With final times that whoever rents the piece has not reconfirmed:
+    never, or not since a time changed."""
+    if deal.reconfirm_by is None:
+        return False
+    return deal.reconfirmed_at is None or bool(changed_times(deal))
+
+
 def _not_reconfirmed_in_time(deal: Deal, now: datetime) -> bool:
+    """Never reconfirmed by its deadline. A deal reconfirmed once whose times
+    changed afterwards has no deadline: it is never cancelled for it
+    (question 186 of the plan)."""
     return (
         deal.reconfirm_by is not None
         and deal.reconfirmed_at is None
         and now >= deal.reconfirm_by
     )
+
+
+def changed_times(deal: Deal) -> list[FinalTime]:
+    """The times that changed since whoever rents the piece reconfirmed them,
+    which they have to reconfirm again. None if they never reconfirmed."""
+    if deal.reconfirmed_at is None:
+        return []
+    changed = []
+    if deal.delivery_time != deal.reconfirmed_delivery_time:
+        changed.append(FinalTime.DELIVERY)
+    if deal.pickup_time != deal.reconfirmed_pickup_time:
+        changed.append(FinalTime.PICKUP)
+    return changed
+
+
+def asks_reconfirm_by(deal: Deal) -> bool:
+    """Whether setting the final times asks until when to reconfirm: only
+    while whoever rents the piece has never reconfirmed. A change after a
+    reconfirmation is made without it (question 189 of the plan)."""
+    return deal.reconfirmed_at is None
+
+
+def check_reconfirm_until(day: date | None, *, today: date, gig_date: date) -> date:
+    """Refuses a last day to reconfirm that is missing, or that does not fall
+    between today and the day of the gig, both included. A day already gone
+    would cancel the deal at once, to the blame of whoever rents the piece
+    (review of PR #144)."""
+    if day is None:
+        raise Refused("reconfirm_until_missing")
+    if not today <= day <= gig_date:
+        raise Refused("reconfirm_until_out_of_range")
+    return day
+
+
+def reconfirm_deadline(day: date, zone: ZoneInfo) -> datetime:
+    """The moment the last day to reconfirm ends, at the venue: from then the
+    deal is cancelled if it was never reconfirmed."""
+    return datetime.combine(day + timedelta(days=1), time(), tzinfo=zone)
+
+
+def reconfirm_until(deadline: datetime, zone: ZoneInfo) -> date:
+    """The last day to reconfirm, at the venue: the one the deadline ends."""
+    return (deadline.astimezone(zone) - timedelta(microseconds=1)).date()
 
 
 def _marked_by(deal: Deal, who: Who) -> bool:

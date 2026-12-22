@@ -213,6 +213,25 @@
             ],
             "title": "Cancelled At"
           },
+          "changed_times": {
+            "items": {
+              "$ref": "#/components/schemas/FinalTime"
+            },
+            "title": "Changed Times",
+            "type": "array"
+          },
+          "delivery_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Time"
+          },
           "gig_sheet_link": {
             "anyOf": [
               {
@@ -251,6 +270,18 @@
             ],
             "title": "Organizer Phone"
           },
+          "pickup_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pickup Time"
+          },
           "piece_id": {
             "anyOf": [
               {
@@ -273,6 +304,18 @@
               }
             ],
             "title": "Reconfirm By"
+          },
+          "reconfirm_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reconfirm Until"
           },
           "reconfirmed_at": {
             "anyOf": [
@@ -333,8 +376,12 @@
           "organizer_accepted_at",
           "supplier_accepted_at",
           "reconfirm_by",
+          "reconfirm_until",
           "reconfirmed_at",
           "cancelled_at",
+          "delivery_time",
+          "pickup_time",
+          "changed_times",
           "supplier_name",
           "supplier_phone",
           "organizer_phone",
@@ -435,16 +482,44 @@
         "title": "ErrorResponse",
         "type": "object"
       },
+      "FinalTime": {
+        "description": "The two final times of a deal, at the venue.",
+        "enum": [
+          "delivery",
+          "pickup"
+        ],
+        "title": "FinalTime",
+        "type": "string"
+      },
       "FinalTimes": {
+        "description": "The time of delivery and the time of pickup, at the venue, and the\nlast day to reconfirm them, which is asked only while the deal was never\nreconfirmed.",
         "properties": {
-          "reconfirm_by": {
-            "format": "date-time",
-            "title": "Reconfirm By",
+          "delivery_time": {
+            "format": "time",
+            "title": "Delivery Time",
             "type": "string"
+          },
+          "pickup_time": {
+            "format": "time",
+            "title": "Pickup Time",
+            "type": "string"
+          },
+          "reconfirm_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reconfirm Until"
           }
         },
         "required": [
-          "reconfirm_by"
+          "delivery_time",
+          "pickup_time"
         ],
         "title": "FinalTimes",
         "type": "object"
@@ -2303,6 +2378,16 @@
               }
             },
             "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "summary": "Set Final Times",
