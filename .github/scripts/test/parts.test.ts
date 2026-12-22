@@ -80,7 +80,7 @@ describe('the mutants of the permissions', () => {
 describe('the captures of the stories', () => {
   const cases: [description: string, path: string, stories: string][] = [
     ['when it touches a story of the UI package', 'packages/ui/src/button/Button.stories.tsx', 'true'],
-    ['when it touches a story of the web', 'apps/web/src/features/a/views/A.stories.tsx', 'true'],
+    ['when it touches a story of the web', 'apps/web/src/features/a/a/A.stories.tsx', 'true'],
     ['not when it touches no story', 'apps/web/src/page.ts', 'false'],
   ]
   for (const [description, path, stories] of cases) {

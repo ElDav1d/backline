@@ -19,6 +19,8 @@ Un commit atómico por paso, con las comprobaciones en verde en cada uno.
 
 3. **Las pruebas unitarias y las historias se escriben al llegar a `packages/ui`,** no antes. En `ui/` no hay ni unas ni otras: lo cubre la prueba de la página.
 
+- **Dos recorridos no tienen en su `ui/` un componente con el mismo nombre.** `pnpm check:web` lo rechaza (`apps/web/check-ui-package.ts`): es la señal de que ya lo usa una segunda pantalla y le toca subir. La única excepción es `ButtonLink`, hasta que su ficha (#364) lo deje subir.
+- **Un pictograma sigue el mismo ciclo, sin ficha propia:** los dibujos de `contract-photo/pictograms/` que usan dos recorridos, o un componente del paquete, suben a la entrada `ui/pictograms`, un componente por dibujo, con `aria-hidden="true"` en su SVG. No llevan historias ni prueba unitaria, porque no tienen estados ni ficha: los cubre la prueba de la página. Los que usa un solo recorrido se quedan en el `Pictograms.tsx` de su `ui/`, y ningún dibujo se escribe dos veces.
 - **Si dos pantallas en marcha a la vez necesitan el mismo componente,** sus sesiones se comunican y lo resuelven entre ellas. Está en [../../git.md](../../git.md), «Dos tickets a la vez».
 - **La copia no sale del ticket.** Al terminar no queda ninguna copia suelta.
 - **Lo diseñado no se implementa hasta que una pantalla lo usa.** Un estado que está en la ficha y que ninguna pantalla usa todavía no está en el componente.

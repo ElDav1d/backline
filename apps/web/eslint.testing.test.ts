@@ -375,7 +375,7 @@ it.each([
   ],
   [
     'a view, by its path',
-    "import { PieceView } from '@/features/gig-sheet/views/PieceView'",
+    "import { PieceView } from '@/features/gig-sheet/piece/PieceView'",
   ],
   ['a component of the UI package', "import { Button } from 'ui/button'"],
   ['another page', "import OtherPage from '../../other/page'"],

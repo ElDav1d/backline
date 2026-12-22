@@ -211,6 +211,59 @@ export function importsInsidePackage(
   })
 }
 
+// The components with this name are allowed in the `ui/` of two journeys,
+// until the sheet of the contract photo that the ticket #364 asks for lets
+// `ButtonLink` rise to the package.
+export const REPEATED_ALLOWED = ['ButtonLink']
+
+// The components a file exports: the functions with a capital letter.
+function componentsOf(code: string): string[] {
+  const source = ts.createSourceFile('file.tsx', code, ts.ScriptTarget.Latest)
+  return source.statements.flatMap((statement) => {
+    const exported =
+      ts.canHaveModifiers(statement) &&
+      ts
+        .getModifiers(statement)
+        ?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)
+    if (!exported) return []
+    if (ts.isFunctionDeclaration(statement) && statement.name)
+      return /^[A-Z]/.test(statement.name.text) ? [statement.name.text] : []
+    if (ts.isVariableStatement(statement))
+      return statement.declarationList.declarations.flatMap((declaration) =>
+        ts.isIdentifier(declaration.name) &&
+        /^[A-Z]/.test(declaration.name.text)
+          ? [declaration.name.text]
+          : [],
+      )
+    return []
+  })
+}
+
+// The fifth check: a component with the same name in the `ui/` of two
+// journeys. It is the sign that a second screen already uses it, and that its
+// turn has come to rise to the package.
+export function repeatedInTwoJourneys(
+  files: { journey: string; code: string }[],
+): { component: string; journeys: string[] }[] {
+  const journeysOf = new Map<string, Set<string>>()
+  for (const { journey, code } of files)
+    for (const component of componentsOf(code))
+      journeysOf.set(
+        component,
+        (journeysOf.get(component) ?? new Set<string>()).add(journey),
+      )
+  return [...journeysOf]
+    .filter(
+      ([component, journeys]) =>
+        journeys.size > 1 && !REPEATED_ALLOWED.includes(component),
+    )
+    .map(([component, journeys]) => ({
+      component,
+      journeys: [...journeys].sort(),
+    }))
+    .sort((one, other) => one.component.localeCompare(other.component))
+}
+
 // The first check: a component the package exports that fewer than two
 // journeys import. A component of the package that draws it counts as one.
 export function inFewerThanTwoJourneys(

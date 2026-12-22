@@ -95,7 +95,7 @@ export function readFolders(root: string): Folder[] {
 // A sheet is the one of a component when it names the same words, in any
 // order: `gig-sheet-create` is the sheet of `CreateGigSheetView`. Or when it
 // names those of the feature folder plus the component: `gig-sheet-piece` is
-// the sheet of `features/gig-sheet/views/PieceView`.
+// the sheet of `features/gig-sheet/piece/PieceView`.
 function words(name: string): string {
   return kebab(name).split('-').sort().join('-')
 }

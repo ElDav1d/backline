@@ -4,9 +4,10 @@ import { readWantedOnServer } from '../data/wanted-on-server'
 import { cardOf, fittedSize } from '../model/wanted-page'
 import { CARD_SIZE, WantedCardView } from './WantedCardView'
 
-// The card of a wanted that admits replies, as a PNG image, or `null` when it
-// has none: a wanted that does not exist or is closed.
-export async function wantedCardImage(
+// The screen of the route of the card: it reads the wanted and answers with its
+// card as a PNG image, or `null` when it has none: a wanted that does not exist
+// or is closed. It is not a component: what it draws is the view's.
+export async function WantedCardScreen(
   wanted: number,
   now: Date,
 ): Promise<Response | null> {

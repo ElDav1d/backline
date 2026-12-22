@@ -11,6 +11,7 @@ import {
   importsInsidePackage,
   inFewerThanTwoJourneys,
   notRun,
+  repeatedInTwoJourneys,
   readComponents,
   readStories,
   type Render,
@@ -163,6 +164,45 @@ it('does not count what a component of the package imports from outside it', () 
   )
 
   expect(imported).toStrictEqual([])
+})
+
+const COMPONENT = (name: string) =>
+  `export function ${name}() {\n  return null\n}\n`
+
+it('rejects a component with the same name in the ui of two journeys', () => {
+  const repeated = repeatedInTwoJourneys([
+    { journey: 'gig-sheet', code: COMPONENT('Datum') },
+    { journey: 'wanted-public', code: COMPONENT('Datum') },
+    { journey: 'reply', code: COMPONENT('Option') },
+  ])
+
+  expect(repeated).toStrictEqual([
+    { component: 'Datum', journeys: ['gig-sheet', 'wanted-public'] },
+  ])
+})
+
+it('lets ButtonLink be in the ui of two journeys', () => {
+  const repeated = repeatedInTwoJourneys([
+    { journey: 'gig-sheet', code: COMPONENT('ButtonLink') },
+    { journey: 'wanted-public', code: COMPONENT('ButtonLink') },
+  ])
+
+  expect(repeated).toStrictEqual([])
+})
+
+it('does not count what a ui file only holds inside, nor a function without a capital', () => {
+  const repeated = repeatedInTwoJourneys([
+    {
+      journey: 'gig-sheet',
+      code: 'function Inside() {\n  return null\n}\nexport function lines() {\n  return null\n}\n',
+    },
+    {
+      journey: 'wanted-public',
+      code: 'function Inside() {\n  return null\n}\nexport function lines() {\n  return null\n}\n',
+    },
+  ])
+
+  expect(repeated).toStrictEqual([])
 })
 
 function coverageOf(branches: number[], calls: number) {
