@@ -44,22 +44,24 @@ export function ReplyWithdrawView({
           onWithdraw()
         }}
       >
-        <div className={styles.body}>
-          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">{failedMessage()}</Notice>
+        <div className={styles.main}>
+          <div className={styles.body}>
+            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+              <Notice kind="error">{failedMessage()}</Notice>
+            </div>
+            <p className={styles.text}>{t.consequence(piece)}</p>
           </div>
-          <p className={styles.text}>{t.consequence(piece)}</p>
+          <PageBarBottom label={texts.pageBar.actions}>
+            <Button
+              variant="primary"
+              type="submit"
+              waiting={waiting}
+              waitingLabel={t.withdrawing}
+            >
+              {t.withdraw}
+            </Button>
+          </PageBarBottom>
         </div>
-        <PageBarBottom label={texts.pageBar.actions}>
-          <Button
-            variant="primary"
-            type="submit"
-            waiting={waiting}
-            waitingLabel={t.withdrawing}
-          >
-            {t.withdraw}
-          </Button>
-        </PageBarBottom>
       </form>
     </div>
   )

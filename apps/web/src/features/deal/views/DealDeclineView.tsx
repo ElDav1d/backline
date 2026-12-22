@@ -52,23 +52,25 @@ export function DealDeclineView({
           onDecline()
         }}
       >
-        <div className={styles.body}>
-          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">{failedMessage()}</Notice>
+        <div className={styles.main}>
+          <div className={styles.body}>
+            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+              <Notice kind="error">{failedMessage()}</Notice>
+            </div>
+            <p className={styles.text}>{t.consequence(organizer)}</p>
+            <p className={styles.lead}>{t.irreversible}</p>
           </div>
-          <p className={styles.text}>{t.consequence(organizer)}</p>
-          <p className={styles.lead}>{t.irreversible}</p>
+          <PageBarBottom label={texts.pageBar.actions}>
+            <Button
+              variant="danger"
+              type="submit"
+              waiting={waiting}
+              waitingLabel={t.declining}
+            >
+              {t.decline}
+            </Button>
+          </PageBarBottom>
         </div>
-        <PageBarBottom label={texts.pageBar.actions}>
-          <Button
-            variant="danger"
-            type="submit"
-            waiting={waiting}
-            waitingLabel={t.declining}
-          >
-            {t.decline}
-          </Button>
-        </PageBarBottom>
       </form>
     </div>
   )

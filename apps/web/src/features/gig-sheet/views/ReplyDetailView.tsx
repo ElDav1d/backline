@@ -171,39 +171,41 @@ export function ReplyDetailView({
           onChoose()
         }}
       >
-        <div className={styles.body}>
-          {unavailable === 'loading' && (
-            <p className={styles.text}>{texts.gigSheet.open.loading}</p>
-          )}
-          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">
-              {failedText(unavailable, chooseFailed)}
-            </Notice>
-          </div>
-          {unavailable === 'failed' && (
-            <div className={styles.actions}>
-              <Button variant="secondary" onPress={onTryAgain}>
-                {texts.gigSheet.open.tryAgain}
-              </Button>
+        <div className={styles.main}>
+          <div className={styles.body}>
+            {unavailable === 'loading' && (
+              <p className={styles.text}>{texts.gigSheet.open.loading}</p>
+            )}
+            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+              <Notice kind="error">
+                {failedText(unavailable, chooseFailed)}
+              </Notice>
             </div>
+            {unavailable === 'failed' && (
+              <div className={styles.actions}>
+                <Button variant="secondary" onPress={onTryAgain}>
+                  {texts.gigSheet.open.tryAgain}
+                </Button>
+              </div>
+            )}
+            {reply !== null && (
+              <StandingNotice reply={reply} withdrawn={withdrawn} />
+            )}
+            {reply !== null && <Read reply={reply} email={email} onGo={onGo} />}
+          </div>
+          {canChoose && (
+            <PageBarBottom label={texts.pageBar.actions}>
+              <Button
+                variant="primary"
+                type="submit"
+                waiting={waiting}
+                waitingLabel={t.choosing}
+              >
+                {t.choose}
+              </Button>
+            </PageBarBottom>
           )}
-          {reply !== null && (
-            <StandingNotice reply={reply} withdrawn={withdrawn} />
-          )}
-          {reply !== null && <Read reply={reply} email={email} onGo={onGo} />}
         </div>
-        {canChoose && (
-          <PageBarBottom label={texts.pageBar.actions}>
-            <Button
-              variant="primary"
-              type="submit"
-              waiting={waiting}
-              waitingLabel={t.choosing}
-            >
-              {t.choose}
-            </Button>
-          </PageBarBottom>
-        )}
       </form>
     </div>
   )
