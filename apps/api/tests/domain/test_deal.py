@@ -435,3 +435,10 @@ def test_the_last_day_to_reconfirm_is_the_one_its_deadline_ends() -> None:
     deadline = reconfirm_deadline(date(2030, 1, 17), MADRID)
 
     assert reconfirm_until(deadline, MADRID) == date(2030, 1, 17)
+
+
+def test_a_deadline_not_at_midnight_ends_the_day_it_falls_on_at_the_venue() -> None:
+    # Half past midnight of the 18th at the venue, still the 17th in UTC.
+    deadline = datetime(2030, 1, 17, 23, 30, tzinfo=UTC)
+
+    assert reconfirm_until(deadline, MADRID) == date(2030, 1, 18)

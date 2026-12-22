@@ -163,8 +163,12 @@ def reconfirm_deadline(day: date, zone: ZoneInfo) -> datetime:
 
 
 def reconfirm_until(deadline: datetime, zone: ZoneInfo) -> date:
-    """The last day to reconfirm, at the venue: the one the deadline ends."""
-    return (deadline.astimezone(zone) - timedelta(microseconds=1)).date()
+    """The last day to reconfirm, at the venue: the one the deadline ends. A
+    deadline at midnight ends the day before."""
+    at_the_venue = deadline.astimezone(zone)
+    if at_the_venue.time() == time():
+        return at_the_venue.date() - timedelta(days=1)
+    return at_the_venue.date()
 
 
 def _marked_by(deal: Deal, who: Who) -> bool:
