@@ -11,6 +11,7 @@ En la web, la prueba es la de la página, de fuera adentro. Ninguna función del
 
 - **Un borde del modelo,** como la medianoche, el cambio de hora o el día exacto en que cambia un aviso, tiene su propia prueba de la página, con sus datos de red.
 - **Un mutante del modelo que sobrevive** se mata con una prueba de la página.
+- **Una regla que solo ve una ruta** —la imagen de una tarjeta, un plazo que decide si se da— se mata con la prueba de la ruta, que le hace la petición y mira lo que devuelve: [patterns/test-route.md](patterns/test-route.md). Tampoco importa el modelo.
 - **No hay ningún `*.test.ts` en `src/features/*/model/`.**
 
 ## Lo que no cambia

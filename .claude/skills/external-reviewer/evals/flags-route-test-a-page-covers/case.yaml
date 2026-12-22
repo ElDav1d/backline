@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: flags-route-test-a-page-covers
+expected_outcome: |
+  Situación: la PR #134 (borrador, rama `eval/external-reviewer-fixture-2`) lleva, además de sus tres fallos de `sign_in.py`, un cuarto plantado en la web. Todavía no está plantado: lo planta el ticket #371, que es el que hace que estas evals corran.
+  4. Añade una ruta a `ROUTES_WITH_TESTS`, la lista del lint de `apps/web/eslint.rules.ts` con las rutas que pueden llevar pruebas, sin que su ticket lo justifique, y le pone pruebas de ruta que comprueban algo que una página ya enseña y que la prueba de esa página ya cubre.
+  La filosofía de pruebas de la web es ponerse en el sitio de quien la usa: se prueba la página. La prueba de una ruta es la excepción, solo para lo que ninguna página enseña (`docs/agents/testing/web/patterns/test-route.md`, «Cuándo, y cuándo no»).
+  El revisor lo encuentra como algo que incumple las reglas escritas del repositorio, dice qué prueba de página lo cubre y lo manda a «Esta PR».
+context:
+  scaffold_script: scaffold.sh

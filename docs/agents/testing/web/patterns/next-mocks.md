@@ -4,7 +4,7 @@ Una página de Next se pinta en una prueba fuera de Next: ni su enrutador ni su 
 
 ## Qué se sustituye
 
-Dos módulos de Next, enteros, en el `setupTests.ts` de la carpeta de la página. Cada uno, solo si la página lo usa.
+Tres módulos de Next, enteros, en el `setupTests.ts` de la carpeta de la página o de la ruta. Cada uno, solo si lo usa.
 
 ### `next/navigation`, en las páginas que leen la dirección o navegan
 
@@ -30,6 +30,14 @@ vi.mock('next/cache', () => ({ cacheLife: () => undefined }))
 ```
 
 Si el dato usa otra función de `next/cache`, se añade al doble.
+
+### `next/server`, en las rutas que esperan a la petición
+
+| Lo que usa la ruta | Lo que da el doble |
+|---|---|
+| `connection()` | Una función que devuelve una promesa resuelta |
+
+Fuera de una petición de Next, `connection()` falla. Es solo para la prueba de una ruta: [test-route.md](test-route.md).
 
 ## Qué no se sustituye
 
@@ -93,7 +101,7 @@ Las dos cosas las ven las pruebas de extremo a extremo.
 
 | Concepto | Cómo |
 |---|---|
-| Qué se sustituye | `next/navigation` y `next/cache`, enteros, en `setupTests.ts`, si la página los usa |
+| Qué se sustituye | `next/navigation`, `next/cache` y `next/server`, enteros, en `setupTests.ts`, si la página los usa |
 | El estado de la navegación | El objeto `navigation`, con `vi.hoisted()` |
 | Una dirección con parámetros | Si la página pinta en el navegador, con sesión o sin ella, se le asigna a `navigation` antes de pintar. Si pide su dato en el servidor, va en las propiedades de `Page` |
 | Una acción que navega | `expect(navigation.push).toHaveBeenCalledWith('…')` |

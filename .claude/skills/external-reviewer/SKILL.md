@@ -24,6 +24,7 @@ El encargo dice:
   1. Fallos de seguridad.
   2. Cada criterio del ticket: si está hecho y si una prueba fallaría al romperlo.
   3. Lo que incumple las reglas escritas del repositorio.
+     - En la web, una prueba de ruta que comprueba algo que una página ya enseña, o una ruta añadida a la lista del lint sin que el ticket lo justifique: el hallazgo dice qué prueba de página lo cubre o debería cubrirlo.
   4. Lo que fallará en producción, con Render gratuito, Neon y Vercel.
 - **Cómo informa:**
   - Solo hallazgos comprobados en el código, con su `fichero:línea`, lo que pasaría y su gravedad: bloqueante, hay que arreglarlo o detalle.
