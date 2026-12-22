@@ -19,6 +19,7 @@ Es lo que queda en el repositorio de cada cosa diseñada: un componente UI o una
 - **Un agente no cambia la foto.** Su carpeta está protegida. Si la foto tiene un error o le falta un estado, déjalo comentado en el ticket y ponle la etiqueta `agent-stuck`.
 - **El fichero de tokens no se edita a mano.** Solo cambia en una PR de foto.
 - **No se inventa lo que la foto no dice.** Si la ficha no cubre un caso, se pregunta en el ticket.
+- **Un texto que la ficha describe y no cita se copia de la captura,** palabra por palabra. La captura se lee como imagen: `captures/<estado>.light.png`, en la carpeta de la ficha. Se leen palabras, no medidas. Si la captura no existe o no se lee, el texto falta en la foto: se comenta en el ticket con `agent-stuck`, y no se toma de otra ficha ni se deja como nota en la PR.
 - **Nada se mide sobre una captura.** Ni un valor ni el layout se sacan de una imagen.
 
 ## Quien implementa lee también la herramienta de diseño
@@ -102,7 +103,7 @@ Un componente UI no se construye por adelantado: nace en la vista de la primera 
 
 1. **Lee la ficha entera** antes de escribir nada.
 2. **Recupera los nodos del registro por su identificador** y comprueba su variante y su estado.
-3. **Escribe una historia por cada estado que construyes,** con el mismo nombre que le da la ficha. Una comprobación falla si una historia no tiene su estado en la ficha, y lista los estados de la ficha que todavía no tienen historia.
+3. **Escribe una historia por cada estado que construyes,** con el mismo nombre que le da la ficha. Una comprobación falla si una historia no tiene su estado en la ficha, y lista los estados de la ficha que todavía no tienen historia. Antes de abrir la PR, compara los textos de cada historia con la captura de su estado, si la tiene.
 4. **Usa solo tokens semánticos.** Ningún color, espacio ni tamaño se escribe a mano. Si necesitas un valor que no tiene token, falta en la foto: dilo en el ticket.
 5. **Comprueba los dos temas.** Tienen el mismo rango.
 6. **Las capturas de cada historia junto a las de la foto las saca la CI.** Deja en la PR un comentario con una tabla, una fila por estado y ancho, con la foto y la historia en columnas, en el tema claro: se ven en la propia PR, sin descargar nada. Las imágenes viven en la rama `story-captures`, que la CI escribe con `contents: write` solo en una PR de una rama de este repositorio, y se borran al cerrarse la PR. La PR no tiene que adjuntarlas: un agente no puede. La comparación la hace David.
