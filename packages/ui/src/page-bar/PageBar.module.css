@@ -29,9 +29,16 @@
 }
 
 .pictogram {
+  display: flex;
   flex: none;
   width: var(--size-pictogram);
   height: var(--size-pictogram);
+}
+
+.pictogram svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* A name that does not fit is cut with an ellipsis; the whole name stays in

@@ -68,9 +68,16 @@
 }
 
 .chevron {
+  display: flex;
   flex: none;
   width: var(--size-pictogram);
   height: var(--size-pictogram);
+}
+
+.chevron svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .datum {

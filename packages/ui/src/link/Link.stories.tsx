@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
+import { assertColors } from '../storybook/token-color'
 import { Link } from './Link'
 
 const meta = {
@@ -11,7 +12,17 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-export const Rest: Story = {}
+// The colours of the sheet: ink on no fill, and the ring is ink. The pressed
+// state is not read: the story presses with events that the browser does not
+// take for a press, so `:active` never matches and its colours cannot be seen.
+const resting = { color: 'color.ink', backgroundColor: null }
+
+export const Rest: Story = {
+  play: ({ canvas }) => {
+    const link = canvas.getByRole('link', { name: 'Ver la lista de carga' })
+    assertColors(link, resting)
+  },
+}
 
 // The focus ring is drawn when the keyboard puts the focus on the link.
 export const Focus: Story = {
@@ -19,6 +30,7 @@ export const Focus: Story = {
     await userEvent.tab()
     const link = canvas.getByRole('link', { name: 'Ver la lista de carga' })
     await expect(link).toHaveFocus()
+    assertColors(link, { ...resting, outlineColor: 'color.ink' })
   },
 }
 

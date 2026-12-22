@@ -29,7 +29,7 @@ Cómo está ordenado el código de la web y qué puede importar cada parte. El r
 
 ## Los cuatro papeles de un recorrido
 
-Cada recorrido es la carpeta de una funcionalidad, `src/features/<recorrido>/`, y es un corte vertical: sus datos, su modelo, sus vistas y, cuando una vista extrae un componente, su `ui/`, con la pantalla que los junta. **Las pruebas de sus páginas no viven allí:** viven junto a la página de cada dirección, en un `__tests__/` al lado de su `page.tsx`, y pintan esa página. Está en `docs/agents/testing/web/file-organization/index.md`.
+Cada recorrido es la carpeta de una funcionalidad, `src/features/<recorrido>/`, y es un corte vertical: sus datos, su modelo, sus vistas y, cuando una vista extrae un componente, su `ui/`, con la pantalla que los junta. Lo de cada pantalla vive en su carpeta, como dice la sección siguiente. **Las pruebas de sus páginas no viven allí:** viven junto a la página de cada dirección, en un `__tests__/` al lado de su `page.tsx`, y pintan esa página. Está en `docs/agents/testing/web/file-organization/index.md`.
 
 Los papeles de un recorrido:
 
@@ -39,7 +39,7 @@ Los papeles de un recorrido:
 | Modelo | TypeScript sin React: convierte el dato de la API en lo que enseña la pantalla, y valida los formularios | Importar React o llamar a la red |
 | Vistas | Componentes que lo reciben todo por propiedades, con una historia por estado | Pedir datos |
 | `ui/` | Los componentes de vista extraídos de una vista, en `features/<recorrido>/ui/`. Lo reciben todo por propiedades. Importan solo componentes de `packages/ui` y otros de su `ui/` | Importar modelo, datos, pantalla o vistas |
-| Pantalla | Junta los otros tres. Es el único sitio con hooks de datos | Tener lógica propia |
+| Pantalla | Junta los otros tres. Es el único sitio con hooks de datos. Es lo que se llama `*Screen.tsx` o `use*.ts` dentro de la carpeta de una pantalla | Tener lógica propia |
 
 La regla de importación, que comprueba la CI:
 
@@ -48,16 +48,69 @@ La regla de importación, que comprueba la CI:
 - Las vistas importan al modelo, a los componentes UI del paquete y al `ui/` de su recorrido.
 - El `ui/` de un recorrido importa solo componentes de `packages/ui` y otros ficheros de su `ui/`.
 - El modelo no importa a nadie.
-- Un recorrido solo importa de otro a través de su índice. El `ui/` de un recorrido no cuenta: un componente que vive allí no se importa desde fuera, tampoco por el índice. Una segunda pantalla lo copia a su `ui/` hasta que sube al paquete.
+- Un recorrido solo importa de otro a través de su índice. El `ui/` de un recorrido no cuenta: un componente que vive allí no se importa desde fuera, tampoco por el índice. Una segunda pantalla lo copia a su `ui/` mientras trabaja, y el commit que termina ya lo ha subido al paquete: dos copias con el mismo nombre no pasan `pnpm check:web`.
 
 Los papeles aparecen cuando hacen falta: una pantalla sin datos no tiene papel de datos. La regla de importación vale siempre.
+
+## Una carpeta por pantalla
+
+Decidido el 22 de diciembre de 2026, en la pregunta 238 del plan. La arquitectura no cambia: no hay puertos ni casos de uso (ADR 0007), cada recorrido tiene un índice como única frontera y los exports llevan nombre. Lo que cambia es dónde vive cada fichero.
+
+- **Lo que es de una sola pantalla vive en su carpeta:** su pantalla, su vista, las historias de la vista, su CSS, los componentes de vista que solo usa ella y el hook que la coordina. La carpeta se llama como la pantalla, en inglés y con guiones: `DayScreen.tsx` vive en `day/`.
+- **Lo que usan varias pantallas del recorrido se queda en la carpeta de su papel,** en la raíz del recorrido: `data/`, `model/`, `ui/` y `views/`. `views/` queda solo para las partes de vista que comparten varias pantallas, como `WantedTerms.tsx`, y para el CSS que comparten.
+- **El modelo y los datos no bajan a la carpeta de la pantalla:** siguen en `model/` y en `data/` del recorrido, aunque los use una sola. Así no cambia dónde miran los mutantes ni el vocabulario.
+- **En la raíz de un recorrido solo hay carpetas, `index.ts` y `public.ts`.**
+- **Vale para todos los recorridos,** también los de una sola pantalla: una sola forma.
+
+```
+features/gig-sheet/
+├── index.ts
+├── data/                 lo que usan varias pantallas
+├── model/
+├── ui/
+├── views/                partes de vista compartidas: WantedTerms.tsx
+├── day/
+│   ├── DayScreen.tsx
+│   ├── DayView.tsx
+│   ├── DayView.stories.tsx
+│   ├── DayCarry.tsx      lo que antes era `carryBlock`
+│   └── day.module.css
+└── load-list/
+    └── …
+```
+
+Dentro de la carpeta de una pantalla, el papel lo dice el nombre del fichero: `*Screen.tsx` y los hooks `use*.ts` son la pantalla; todo lo demás es vista. La regla de importación de la sección anterior no cambia: solo cambia cómo sabe el lint qué papel tiene un fichero.
+
+### La pantalla no declara funciones
+
+- **Un fichero `*Screen.tsx` declara su componente y nada más.** Lo que convierte el dato en lo que se enseña es una función pura y vive en `model/`.
+- **Lo que sale al modelo no recibe prueba unitaria** (`docs/agents/testing/web/model-unit-tests.md`): lo cubre la prueba de la página, y entra en los mutantes.
+- **El modelo no importa a nadie,** ni la vista: el tipo de lo que enseña una vista lo declara el modelo, y la vista lo importa de allí.
+
+### Una función dentro de un componente no devuelve JSX
+
+- **Lo que pinta un trozo de la vista es un componente con nombre, en su fichero,** en la carpeta de su pantalla. Recibe por propiedades lo que antes tomaba del cierre.
+- **Una función flecha dentro del componente sigue valiendo para decidir un valor,** como pide la regla de los ternarios: `pieceError`, `failedMessage`.
+- **La función que se pasa a un `map` no cuenta.**
+
+### Un componente de `ui/` no se repite en dos recorridos
+
+- **Dos recorridos no tienen en su `ui/` un componente con el mismo nombre.** Es la señal de que ya lo usa una segunda pantalla y le toca subir a `packages/ui`, como dice el ciclo de `docs/agents/testing/web/ui-component-unit-tests.md`. `ButtonLink` es la única excepción, hasta que su ficha (#364) lo deje subir.
+- **Un dibujo de `contract-photo/pictograms/` se escribe una sola vez.** Un pictograma lleva `aria-hidden="true"` en su SVG. Los que usan dos recorridos o un componente del paquete están en `ui/pictograms`; los que usa un solo recorrido, en el `Pictograms.tsx` de su `ui/`.
+
+### Los índices
+
+- **No hay más índice que el del recorrido,** con `public.ts` para las páginas públicas. Ni `export *`, ni un índice por carpeta, ni índices en `shared/`.
+- **Los exports llevan nombre:** no hay `export default` fuera de lo que Next exige en `app/`.
+
+Lo comprueba ESLint, con `backline/journey-root-only-folders` (la raíz de un recorrido), `backline/screen-declares-only-its-component` (la pantalla) y `backline/no-jsx-function-in-component` (la función que devuelve JSX, también en el paquete de componentes UI). Los índices se cumplen ya y no tienen lint. Cada mensaje dice dónde está la regla.
 
 ## Dónde va cada cosa
 
 | Qué es | Dónde va |
 |---|---|
 | Un hook que pide o cambia datos del servidor | En el papel de datos del recorrido |
-| Un hook que coordina una pantalla | Junto a la pantalla |
+| Un hook que coordina una pantalla | En la carpeta de la pantalla, con su nombre `use*.ts` |
 | Un hook de comportamiento de interfaz, sin datos | Junto a su vista. Si es de un componente UI, en el paquete de componentes UI |
 | Un hook que usan varios recorridos, como la sesión | En lo compartido |
 | Una utilidad pura | Junto a quien la usa. Sube a lo compartido cuando la necesita un segundo recorrido |
@@ -140,13 +193,14 @@ const hasReplies = replies.length > 0
 
 ## Lo que vigila la CI en el paquete de componentes UI
 
-`pnpm check:web` lanza las pruebas de la web con su cobertura y, después, `apps/web/check-ui-package.ts`, que mira que `packages/ui` guarde solo lo que usan las pantallas (pregunta 146 del plan) y que sus componentes no acepten `className` ni `style`. Falla en estos casos, y dice el componente, la línea o la historia:
+`pnpm check:web` lanza las pruebas de la web con su cobertura y, después, `apps/web/check-ui-package.ts`, que mira que `packages/ui` guarde solo lo que usan las pantallas (pregunta 146 del plan), que sus componentes no acepten `className` ni `style` y que ningún componente se repita en el `ui/` de dos recorridos. Falla en estos casos, y dice el componente, la línea o la historia:
 
 | Qué falla | Qué mira | Cómo se arregla |
 |---|---|---|
-| Un componente del paquete que no importan dos recorridos | Los `import` del código de `src/features/`, sin sus pruebas ni sus historias. Un componente es cada función con mayúscula que exporta una entrada de `exports` de `packages/ui/package.json` | Si lo usa un solo recorrido, baja al `ui/` de ese recorrido, sin sus pruebas unitarias ni sus historias. Si no lo usa ninguno, se borra |
+| Un componente del paquete que no importan dos recorridos | Los `import` del código de `src/features/`, sin sus pruebas ni sus historias, y los de otro componente del paquete, que cuentan como un recorrido más. Un componente es cada función con mayúscula que exporta una entrada de `exports` de `packages/ui/package.json` | Si lo usa un solo recorrido, baja al `ui/` de ese recorrido, sin sus pruebas unitarias ni sus historias. Si no lo usa ninguno, se borra |
 | Una rama o una función del paquete que no recorre ninguna prueba de la web | La cobertura del código de `packages/ui/src`, medida con las pruebas de la web. Las del paquete no cuentan | Si una página usa ese estado, falta la prueba de esa página: se escribe. Si no lo usa ninguna, sobra: se quita del componente, con su historia |
 | Una historia del paquete que ninguna prueba de la web pinta igual | Las propiedades con que las pruebas de la web pintan cada componente, frente a los `args` de la historia y los de su fichero | Igual que la anterior: falta la prueba de la página, o la historia y su estado sobran |
+| Un componente de `ui/` con el mismo nombre en dos recorridos | Los ficheros `src/features/*/ui/*.tsx`, sin pruebas ni historias: cada función con mayúscula que exportan. `ButtonLink` queda fuera | Sube a `packages/ui`, como dice el ciclo de `docs/agents/testing/web/ui-component-unit-tests.md` |
 | Un componente del paquete que acepta `className` o `style` | Las propiedades de cada componente que exporta una entrada de `exports` | Se quita la propiedad y se pide la variante por una propiedad de valores cerrados, que sale a un atributo `data-` |
 
 - **Una prueba pinta un componente como su historia** si, para cada `arg` de la historia, una propiedad de valores cerrados, como una variante o un sí o no, tiene el mismo valor, y cualquier otra, como un texto o una función, está en las dos o falta en las dos. `null`, `false` y el texto vacío cuentan como que falta. Los textos no tienen que coincidir.
