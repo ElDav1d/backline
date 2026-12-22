@@ -2,7 +2,7 @@
 it is in at each moment."""
 
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from enum import StrEnum
@@ -135,6 +135,31 @@ def changed_times(deal: Deal) -> list[FinalTime]:
     if deal.pickup_time != deal.reconfirmed_pickup_time:
         changed.append(FinalTime.PICKUP)
     return changed
+
+
+def delivery_change_to_tell(deal: Deal, delivery: time, pickup: time) -> time | None:
+    """The time of delivery whoever rents the piece reconfirmed, which the
+    email of a change says it was, when setting `delivery` and `pickup` changes
+    the time of delivery and leaves it the only one that differs from what they
+    reconfirmed. `None` if there is no such change to tell: the photo only
+    draws the email of a change of the time of delivery.
+    """
+    reconfirmed = deal.reconfirmed_delivery_time
+    if deal.reconfirmed_at is None or reconfirmed is None:
+        return None
+    if delivery == deal.delivery_time:
+        return None
+    after = replace(deal, delivery_time=delivery, pickup_time=pickup)
+    if changed_times(after) != [FinalTime.DELIVERY]:
+        return None
+    return reconfirmed
+
+
+def check_times_seen(deal: Deal, delivery: time, pickup: time) -> None:
+    """Refuses to reconfirm times other than the ones whoever rents the piece
+    had in front of them: they changed since they read the deal."""
+    if (deal.delivery_time, deal.pickup_time) != (delivery, pickup):
+        raise Refused("times_changed")
 
 
 def asks_reconfirm_by(deal: Deal) -> bool:

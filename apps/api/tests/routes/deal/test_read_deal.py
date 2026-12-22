@@ -214,7 +214,10 @@ def test_says_when_it_was_reconfirmed_and_when_it_was_cancelled(
         .save()
     )
     sign_in(client, outbox, "supplier@example.test")
-    client.post(f"/deals/{saved.deal.id}/reconfirmation")
+    client.post(
+        f"/deals/{saved.deal.id}/reconfirmation",
+        json={"delivery_time": "17:00", "pickup_time": "00:30"},
+    )
     client.post(f"/deals/{saved.deal.id}/cancellation")
 
     answer = client.get(f"/deals/{saved.deal.id}").json()

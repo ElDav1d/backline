@@ -18,7 +18,7 @@ from app.adapters.http.gig_sheet import (
 )
 from app.adapters.http.session_cookie import SecureCookies, keep_session
 from app.application import deal
-from app.application.deal import DealView, NewTimes, WhomToCall
+from app.application.deal import DealView, NewTimes, SeenTimes, WhomToCall
 from app.application.ports import SessionRepository
 from app.domain.deal import FinalTime, Outcome
 from app.domain.permissions import Action, State
@@ -106,6 +106,14 @@ class FinalTimes(BaseModel):
     delivery_time: time
     pickup_time: time
     reconfirm_until: date | None = None
+
+
+class Reconfirmation(BaseModel):
+    """The two times whoever rents the piece had in front of them: they
+    reconfirm those, and no others."""
+
+    delivery_time: time
+    pickup_time: time
 
 
 class OutcomeBody(BaseModel):
@@ -283,9 +291,10 @@ def set_final_times(
     )
 
 
-@router.post("/deals/{deal_id}/reconfirmation", responses=errors(403, 404))
+@router.post("/deals/{deal_id}/reconfirmation", responses=errors(403, 404, 409, 422))
 def reconfirm(
     deal_id: int,
+    body: Reconfirmation,
     email: Email,
     gig_sheets: GigSheets,
     wanted_store: WantedStore,
@@ -296,6 +305,7 @@ def reconfirm(
         deal.reconfirm(
             deal_id,
             email,
+            SeenTimes(delivery=body.delivery_time, pickup=body.pickup_time),
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,

@@ -296,3 +296,40 @@ def test_a_change_after_reconfirming_keeps_its_last_day(
     assert client.get(f"/deals/{saved.deal.id}").json()["reconfirm_until"] == (
         "2030-01-17"
     )
+
+
+def test_tells_the_time_of_delivery_that_was_reconfirmed_as_the_one_before(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = _reconfirmed()
+    sign_in(client, outbox, "organizer@example.test")
+    client.put(
+        f"/deals/{saved.deal.id}/times",
+        json={"delivery_time": "16:30", "pickup_time": "00:30"},
+    )
+
+    client.put(
+        f"/deals/{saved.deal.id}/times",
+        json={"delivery_time": "16:00", "pickup_time": "00:30"},
+    )
+
+    sent = outbox.last_to("supplier@example.test")
+    assert "Entrega: a las 16:00. Antes era a las 17:00.\n" in sent.body
+
+
+def test_does_not_say_the_pickup_is_as_it_was_once_it_changed(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = _reconfirmed()
+    sign_in(client, outbox, "organizer@example.test")
+    client.put(
+        f"/deals/{saved.deal.id}/times",
+        json={"delivery_time": "17:00", "pickup_time": "01:00"},
+    )
+
+    client.put(
+        f"/deals/{saved.deal.id}/times",
+        json={"delivery_time": "16:30", "pickup_time": "01:00"},
+    )
+
+    assert outbox.sent_to("supplier@example.test") == []

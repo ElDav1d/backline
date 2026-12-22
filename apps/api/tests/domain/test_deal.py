@@ -14,8 +14,10 @@ from app.domain.deal import (
     check_choices_left,
     check_choosable,
     check_reconfirm_until,
+    check_times_seen,
     check_whom_to_call,
     deal_state,
+    delivery_change_to_tell,
     gone_code,
     names_the_organizer,
     opens_session,
@@ -442,3 +444,49 @@ def test_a_deadline_not_at_midnight_ends_the_day_it_falls_on_at_the_venue() -> N
     deadline = datetime(2030, 1, 17, 23, 30, tzinfo=UTC)
 
     assert reconfirm_until(deadline, MADRID) == date(2030, 1, 18)
+
+
+@pytest.mark.parametrize(
+    ("deal", "delivery", "pickup", "expected"),
+    [
+        # A first change of the time of delivery: it was the reconfirmed one.
+        (AT_FIVE, time(16, 30), time(0, 30), time(17, 0)),
+        # A second one: it is still the reconfirmed one.
+        (CHANGED, time(16, 0), time(0, 30), time(17, 0)),
+        # The time of delivery does not change.
+        (AT_FIVE, time(17, 0), time(1, 0), None),
+        (CHANGED, time(16, 30), time(0, 30), None),
+        # The time of pickup changed too.
+        (AT_FIVE, time(16, 30), time(1, 0), None),
+        (replace(AT_FIVE, pickup_time=time(1, 0)), time(16, 30), time(1, 0), None),
+        # Back to the reconfirmed time: nothing to reconfirm.
+        (CHANGED, time(17, 0), time(0, 30), None),
+        # Never reconfirmed: the other email.
+        (
+            replace(TIMES_SET, delivery_time=time(17, 0)),
+            time(16, 30),
+            time(0, 30),
+            None,
+        ),
+    ],
+)
+def test_the_change_of_the_time_of_delivery_to_tell(
+    deal: Deal, delivery: time, pickup: time, expected: time | None
+) -> None:
+    assert delivery_change_to_tell(deal, delivery, pickup) == expected
+
+
+def test_reconfirms_the_times_that_were_read() -> None:
+    check_times_seen(AT_FIVE, time(17, 0), time(0, 30))
+
+
+@pytest.mark.parametrize(
+    ("delivery", "pickup"), [(time(16, 30), time(0, 30)), (time(17, 0), time(1, 0))]
+)
+def test_refuses_to_reconfirm_times_other_than_the_ones_there_are(
+    delivery: time, pickup: time
+) -> None:
+    with pytest.raises(Refused) as refused:
+        check_times_seen(AT_FIVE, delivery, pickup)
+
+    assert refused.value.code == "times_changed"

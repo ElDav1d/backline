@@ -857,6 +857,23 @@ export interface components {
             band?: number | null;
             provided_by: components["schemas"]["Provider"] | null;
         };
+        /**
+         * Reconfirmation
+         * @description The two times whoever rents the piece had in front of them: they
+         *     reconfirm those, and no others.
+         */
+        Reconfirmation: {
+            /**
+             * Delivery Time
+             * Format: time
+             */
+            delivery_time: string;
+            /**
+             * Pickup Time
+             * Format: time
+             */
+            pickup_time: string;
+        };
         /** RepliesResponse */
         RepliesResponse: {
             /** Actions */
@@ -1433,7 +1450,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reconfirmation"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1462,13 +1483,22 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

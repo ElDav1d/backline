@@ -45,6 +45,8 @@ STATUS = {
     # and the day of the gig.
     "reconfirm_until_missing": 422,
     "reconfirm_until_out_of_range": 422,
+    # The times changed since whoever rents the piece read them.
+    "times_changed": 409,
     "too_many_requests": 429,
 }
 

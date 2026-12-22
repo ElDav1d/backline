@@ -38,7 +38,9 @@ from app.domain.deal import (
     asks_reconfirm_by,
     changed_times,
     check_reconfirm_until,
+    check_times_seen,
     deal_state,
+    delivery_change_to_tell,
     gone_code,
     names_the_organizer,
     opens_session,
@@ -300,6 +302,15 @@ class NewTimes:
     reconfirm_until: date | None
 
 
+@dataclass(frozen=True)
+class SeenTimes:
+    """The two times whoever rents the piece had in front of them when they
+    reconfirmed."""
+
+    delivery: time
+    pickup: time
+
+
 def set_final_times(
     deal_id: int,
     email: str | None,
@@ -349,12 +360,8 @@ def set_final_times(
     deals.set_final_times(
         deal_id, delivery=times.delivery, pickup=times.pickup, reconfirm_by=None
     )
-    before = deal.delivery_time
-    if (
-        before is not None
-        and before != times.delivery
-        and deal.pickup_time == times.pickup
-    ):
+    before = delivery_change_to_tell(deal, times.delivery, times.pickup)
+    if before is not None:
         mailer.send(delivery_changed(told, before))
     return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
 
@@ -362,17 +369,19 @@ def set_final_times(
 def reconfirm(
     deal_id: int,
     email: str | None,
+    seen: SeenTimes,
     *,
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
     deals: DealRepository,
     clock: Clock,
 ) -> DealView:
-    """Reconfirms the final times as they are now, for whoever rents the
-    piece."""
+    """Reconfirms the final times, for whoever rents the piece: the ones they
+    had in front of them, which must still be the ones there are."""
     _lock(deal_id, wanted, deals)
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.RECONFIRM, asked.state_for)
+    check_times_seen(asked.deal, seen.delivery, seen.pickup)
     deals.reconfirm(deal_id, clock.now())
     return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
 

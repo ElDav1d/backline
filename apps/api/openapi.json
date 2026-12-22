@@ -1186,6 +1186,27 @@
         "title": "ProviderChoice",
         "type": "object"
       },
+      "Reconfirmation": {
+        "description": "The two times whoever rents the piece had in front of them: they\nreconfirm those, and no others.",
+        "properties": {
+          "delivery_time": {
+            "format": "time",
+            "title": "Delivery Time",
+            "type": "string"
+          },
+          "pickup_time": {
+            "format": "time",
+            "title": "Pickup Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "delivery_time",
+          "pickup_time"
+        ],
+        "title": "Reconfirmation",
+        "type": "object"
+      },
       "RepliesResponse": {
         "properties": {
           "actions": {
@@ -2266,6 +2287,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reconfirmation"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -2297,15 +2328,25 @@
             },
             "description": "Not Found"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Unprocessable Content"
           }
         },
         "summary": "Reconfirm",
