@@ -4,6 +4,7 @@ it is in at each moment."""
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
+from decimal import ROUND_HALF_UP, Decimal
 from enum import StrEnum
 from zoneinfo import ZoneInfo
 
@@ -36,6 +37,9 @@ class Deal:
     # When the chosen replier said they cannot bring the piece. Its choice
     # stops holding then too: `withdrawn_at` has the same time.
     declined_at: datetime | None = None
+    # Whom to call of whoever rents the piece, as they wrote it on accepting.
+    supplier_name: str | None = None
+    supplier_phone: str | None = None
 
     @property
     def closed(self) -> bool:
@@ -139,3 +143,24 @@ def names_the_organizer(state: State) -> bool:
     organizes: only once they said they cannot bring it, since the email they
     were chosen with already named them and they told them so."""
     return state == State.DECLINED
+
+
+def opens_session(state: State) -> bool:
+    """Whether the link of the "you have been chosen" email signs its replier
+    in: only while the deal waits for them to accept it, before the deadline
+    of its wanted (question 235 of the plan). Afterwards they sign in with
+    their code."""
+    return state == State.CHOSEN
+
+
+def check_whom_to_call(name: str | None, phone: str | None) -> None:
+    """Refuses to choose a reply while the gig sheet does not say whom to
+    call: the deal gives that name and that phone to whoever rents the piece
+    (question 236 of the plan)."""
+    if not name or not phone:
+        raise Refused("gig_sheet_without_whom_to_call")
+
+
+def share_of(price: Decimal, payers: int) -> Decimal:
+    """What each band that pays puts in, to the cent."""
+    return (price / payers).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)

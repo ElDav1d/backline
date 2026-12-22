@@ -22,7 +22,13 @@ def choose(client: TestClient, outbox: Outbox, wanted: WantedBuilder) -> SavedWa
 
 
 def test_identifies_whoever_was_chosen(client: TestClient, outbox: Outbox) -> None:
-    choose(client, outbox, WantedBuilder().replied_by("replier@example.test"))
+    choose(
+        client,
+        outbox,
+        WantedBuilder()
+        .of(GigSheetBuilder().with_contact("Ana"))
+        .replied_by("replier@example.test"),
+    )
     deal_id, _ = deal_link_in(outbox.last_to("replier@example.test").body)
 
     opened = open_deal_link(client, outbox, "replier@example.test")
@@ -36,7 +42,13 @@ def test_identifies_whoever_was_chosen(client: TestClient, outbox: Outbox) -> No
 def test_returns_400_with_a_token_that_is_not_the_one_sent(
     client: TestClient, outbox: Outbox
 ) -> None:
-    choose(client, outbox, WantedBuilder().replied_by("replier@example.test"))
+    choose(
+        client,
+        outbox,
+        WantedBuilder()
+        .of(GigSheetBuilder().with_contact("Ana"))
+        .replied_by("replier@example.test"),
+    )
     deal_id, _ = deal_link_in(outbox.last_to("replier@example.test").body)
 
     opened = client.post(f"/deals/{deal_id}/link", json={"token": "not-the-one"})
@@ -86,7 +98,13 @@ def test_says_the_choice_was_withdrawn_with_the_day_the_venue_and_the_piece(
 def test_says_the_deadline_passed(
     client: TestClient, outbox: Outbox, clock: FixedClock
 ) -> None:
-    choose(client, outbox, WantedBuilder().replied_by("replier@example.test"))
+    choose(
+        client,
+        outbox,
+        WantedBuilder()
+        .of(GigSheetBuilder().with_contact("Ana"))
+        .replied_by("replier@example.test"),
+    )
     clock.set(datetime(2030, 1, 20, tzinfo=UTC))
 
     opened = open_deal_link(client, outbox, "replier@example.test")
@@ -127,7 +145,13 @@ def chosen_email(outbox: Outbox) -> str:
 def test_returns_400_with_the_link_of_a_sign_in_email(
     client: TestClient, outbox: Outbox
 ) -> None:
-    choose(client, outbox, WantedBuilder().replied_by("replier@example.test"))
+    choose(
+        client,
+        outbox,
+        WantedBuilder()
+        .of(GigSheetBuilder().with_contact("Ana"))
+        .replied_by("replier@example.test"),
+    )
     deal_id, _ = deal_link_in(outbox.last_to("replier@example.test").body)
     client.post("/sign-in", json={"email": "replier@example.test"})
     token = token_in(outbox.last_to("replier@example.test").body)
@@ -146,7 +170,9 @@ def test_says_the_choice_was_withdrawn_once_the_wanted_is_closed(
         client,
         outbox,
         WantedBuilder()
-        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .of(
+            GigSheetBuilder().organized_by("organizer@example.test").with_contact("Ana")
+        )
         .replied_by("replier@example.test"),
     )
     deal_id, token = deal_link_in(outbox.last_to("replier@example.test").body)

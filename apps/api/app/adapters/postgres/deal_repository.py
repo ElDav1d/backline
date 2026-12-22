@@ -12,7 +12,8 @@ DEAL = (
     "deal.id, deal.wanted_id, deal.reply_id, reply.email as reply_author,"
     " deal.withdrawn_at, deal.organizer_accepted_at, deal.supplier_accepted_at,"
     " deal.reconfirm_by, deal.reconfirmed_at, deal.cancelled_at,"
-    " deal.organizer_outcome, deal.supplier_outcome, deal.declined_at"
+    " deal.organizer_outcome, deal.supplier_outcome, deal.declined_at,"
+    " deal.supplier_name, deal.supplier_phone"
     " from deal join reply on reply.id = deal.reply_id"
 )
 
@@ -81,11 +82,13 @@ class PostgresDealRepository:
             (accepted_at, deal_id),
         )
 
-    def accept_as_supplier(self, deal_id: int, accepted_at: datetime) -> None:
+    def accept_as_supplier(
+        self, deal_id: int, accepted_at: datetime, *, name: str, phone: str
+    ) -> None:
         self._connection.execute(
-            "update deal set supplier_accepted_at"
-            " = coalesce(supplier_accepted_at, %s) where id = %s",
-            (accepted_at, deal_id),
+            "update deal set supplier_accepted_at = %s, supplier_name = %s,"
+            " supplier_phone = %s where id = %s and supplier_accepted_at is null",
+            (accepted_at, name, phone, deal_id),
         )
 
     def set_reconfirm_by(self, deal_id: int, reconfirm_by: datetime) -> None:

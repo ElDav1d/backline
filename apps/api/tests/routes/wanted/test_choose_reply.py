@@ -9,7 +9,9 @@ from tests.session import code_in, sign_in
 def test_chooses_the_reply(client: TestClient, outbox: Outbox) -> None:
     saved = (
         WantedBuilder()
-        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .of(
+            GigSheetBuilder().organized_by("organizer@example.test").with_contact("Ana")
+        )
         .replied_by("replier@example.test")
         .save()
     )
@@ -31,7 +33,11 @@ def test_withdraws_the_choice_of_the_reply_chosen_before(
         DealBuilder()
         .of(
             WantedBuilder()
-            .of(GigSheetBuilder().organized_by("organizer@example.test"))
+            .of(
+                GigSheetBuilder()
+                .organized_by("organizer@example.test")
+                .with_contact("Ana")
+            )
             .replied_by("replier.b@example.test")
         )
         .save()
@@ -53,10 +59,17 @@ def test_withdraws_the_choice_of_the_reply_chosen_before(
 def test_returns_404_when_the_reply_is_not_to_this_wanted(
     client: TestClient, outbox: Outbox
 ) -> None:
-    other = WantedBuilder().replied_by("replier@example.test").save()
+    other = (
+        WantedBuilder()
+        .of(GigSheetBuilder().with_contact("Ana"))
+        .replied_by("replier@example.test")
+        .save()
+    )
     saved = (
         WantedBuilder()
-        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .of(
+            GigSheetBuilder().organized_by("organizer@example.test").with_contact("Ana")
+        )
         .replied_by("replier@example.test")
         .save()
     )
@@ -75,7 +88,9 @@ def test_returns_404_when_the_reply_is_not_to_this_wanted(
 def test_accepts_the_deal_for_the_organizer(client: TestClient, outbox: Outbox) -> None:
     saved = (
         WantedBuilder()
-        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .of(
+            GigSheetBuilder().organized_by("organizer@example.test").with_contact("Ana")
+        )
         .replied_by("replier@example.test")
         .save()
     )
@@ -175,7 +190,9 @@ def test_returns_409_when_whoever_replied_said_they_cannot_bring_it(
 ) -> None:
     saved = (
         WantedBuilder()
-        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .of(
+            GigSheetBuilder().organized_by("organizer@example.test").with_contact("Ana")
+        )
         .replied_by("replier@example.test")
         .save()
     )
@@ -202,7 +219,9 @@ def test_chooses_another_reply_once_whoever_was_chosen_cannot_bring_it(
 ) -> None:
     saved = (
         WantedBuilder()
-        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .of(
+            GigSheetBuilder().organized_by("organizer@example.test").with_contact("Ana")
+        )
         .replied_by("replier.a@example.test")
         .replied_by("replier.b@example.test")
         .save()
@@ -230,7 +249,9 @@ def test_does_not_tell_whoever_is_chosen_again_that_the_choice_was_withdrawn(
 ) -> None:
     saved = (
         WantedBuilder()
-        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .of(
+            GigSheetBuilder().organized_by("organizer@example.test").with_contact("Ana")
+        )
         .replied_by("replier@example.test")
         .save()
     )
@@ -250,7 +271,9 @@ def test_returns_429_once_the_wanted_was_chosen_too_many_times(
 ) -> None:
     saved = (
         WantedBuilder()
-        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .of(
+            GigSheetBuilder().organized_by("organizer@example.test").with_contact("Ana")
+        )
         .replied_by("replier.a@example.test")
         .replied_by("replier.b@example.test")
         .save()
@@ -275,7 +298,9 @@ def test_returns_503_and_chooses_nothing_when_the_email_is_not_sent(
 ) -> None:
     saved = (
         WantedBuilder()
-        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .of(
+            GigSheetBuilder().organized_by("organizer@example.test").with_contact("Ana")
+        )
         .replied_by("replier@example.test")
         .save()
     )
@@ -300,7 +325,9 @@ def test_leaves_the_code_of_whoever_is_chosen_working(
 ) -> None:
     saved = (
         WantedBuilder()
-        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .of(
+            GigSheetBuilder().organized_by("organizer@example.test").with_contact("Ana")
+        )
         .replied_by("replier@example.test")
         .save()
     )
@@ -318,3 +345,27 @@ def test_leaves_the_code_of_whoever_is_chosen_working(
 
     assert confirmed.status_code == 204
     assert client.get("/session").json()["email"] == "replier@example.test"
+
+
+def test_returns_409_when_the_gig_sheet_does_not_say_whom_to_call(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        WantedBuilder()
+        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .replied_by("replier@example.test")
+        .save()
+    )
+    sign_in(client, outbox, "organizer@example.test")
+
+    chosen = client.put(
+        f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/choice",
+        json={"reply": saved.replies[0].id},
+    )
+
+    assert chosen.status_code == 409
+    assert chosen.json() == {"code": "gig_sheet_without_whom_to_call"}
+    read = client.get(
+        f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/replies"
+    )
+    assert read.json()["chosen"] is None

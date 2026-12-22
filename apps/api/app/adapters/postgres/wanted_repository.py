@@ -129,16 +129,18 @@ class PostgresWantedRepository:
                 (wanted_id,),
             ).fetchall()
 
-    def forget_addresses(self, wanted_id: int) -> None:
+    def forget_addresses(self, wanted_id: int, *, keep: int | None = None) -> None:
         # A reply a deal points to stays, as the deal needs it: only its
-        # address goes.
+        # address goes, but for the one of `keep`, whose deal is closed.
         self._connection.execute(
             "delete from reply where wanted_id = %s"
             " and not exists (select 1 from deal where deal.reply_id = reply.id)",
             (wanted_id,),
         )
         self._connection.execute(
-            "update reply set email = '' where wanted_id = %s", (wanted_id,)
+            "update reply set email = '' where wanted_id = %s"
+            " and id is distinct from %s",
+            (wanted_id, keep),
         )
         # The links of its deals still say what became of them, without the
         # address.

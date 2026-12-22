@@ -1,6 +1,7 @@
 """The emails about a wanted. Their text is the one of the contract photo,
 `contract-photo/deal-emails/deal-emails.md`."""
 
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from zoneinfo import ZoneInfo
@@ -247,5 +248,141 @@ def declined(
             f"Puedes elegir otra respuesta hasta el {_long_day(until.date())}:\n"
             f"{web_url}/hojas/{gig_sheet.link}/se-busca/{wanted.id}\n\n"
             f"Si no eliges ninguna, {enters}"
+        ),
+    )
+
+
+def _names(bands: list[str]) -> str:
+    """«La primera banda y La segunda banda», «A, B y C»."""
+    if len(bands) == 1:
+        return bands[0]
+    return f"{', '.join(bands[:-1])} y {bands[-1]}"
+
+
+@dataclass(frozen=True)
+class Agreed:
+    """What a closed deal says, for the emails that summarize it."""
+
+    wanted: Wanted
+    gig_sheet: GigSheet
+    reply: Reply
+    # Whom to call of whoever rents the piece.
+    supplier_name: str
+    supplier_phone: str
+    # The bands that pay for it, and what each one puts in.
+    payers: list[str]
+    share: Decimal | None
+    # The day it was closed, at the venue.
+    closed_on: date
+    deal_link: str
+
+
+def _agreed_lines(agreed: Agreed, times: str, call: str) -> str:
+    gig_sheet = agreed.gig_sheet
+    reply = agreed.reply
+    assert reply.price is not None, "A chosen reply has its price"
+    piece = reply.piece or agreed.wanted.name
+    if reply.specs:
+        piece = f"{piece}, {reply.specs}"
+    if not piece.endswith("."):
+        piece += "."
+    where = ", ".join(
+        part for part in (gig_sheet.venue, gig_sheet.address, gig_sheet.city) if part
+    )
+    money = f"El dinero: {_euros(reply.price)}, en mano al entregar."
+    if agreed.payers and agreed.share is not None:
+        money += (
+            f" Lo pagan {_names(agreed.payers)}, {_euros(agreed.share)} cada una."
+            if len(agreed.payers) > 1
+            else f" Lo paga {agreed.payers[0]}."
+        )
+    return (
+        "Lo acordado:\n"
+        f"La pieza: {piece}\n"
+        f"Dónde: {where}.\n"
+        "Entrega y recogida: antes de la prueba de sonido y al acabar. "
+        f"{times}\n"
+        f"{money}\n"
+        "Si algo se rompe, lo paga quien lo rompe.\n"
+        f"A quién llamar: {call}."
+    )
+
+
+def _closed_subject(name: str, agreed: Agreed) -> str:
+    gig_sheet = agreed.gig_sheet
+    subject_where = f", {gig_sheet.venue}" if gig_sheet.venue else ""
+    return (
+        f"bookliner - {name}: Trato cerrado · {agreed.wanted.name}"
+        f"{subject_where}, {_short_day(gig_sheet.gig_date)}"
+    )
+
+
+def closed_to_organizer(agreed: Agreed) -> Email:
+    """To whoever organizes, when whoever rents the piece accepts the deal:
+    their copy of what was agreed."""
+    name = agreed.supplier_name
+    in_the_venue = f" a {agreed.gig_sheet.venue}" if agreed.gig_sheet.venue else ""
+    lines = _agreed_lines(
+        agreed,
+        f"Las horas las fijas tú unos días antes, y {name} las reconfirma.",
+        f"{name}, {agreed.supplier_phone}",
+    )
+    return Email(
+        to=agreed.gig_sheet.organizer,
+        subject=_closed_subject(name, agreed),
+        body=(
+            f"{name} ha aceptado el trato: lleva su {agreed.wanted.name}"
+            f"{in_the_venue}. Queda registrado, con la fecha de hoy, "
+            f"{_long_day(agreed.closed_on)}.\n\n"
+            f"{lines}\n\n"
+            f"El trato, siempre al día:\n{agreed.deal_link}\n\n"
+            "Guarda este correo: es tu copia de lo acordado."
+        ),
+    )
+
+
+def closed_to_supplier(agreed: Agreed) -> Email:
+    """To whoever rents the piece, when they accept the deal: their copy of
+    what was agreed."""
+    gig_sheet = agreed.gig_sheet
+    assert gig_sheet.contact_name and gig_sheet.contact_phone, (
+        "A reply is chosen only with whom to call"
+    )
+    lines = _agreed_lines(
+        agreed,
+        "Las horas se fijan unos días antes, y te pediremos que las reconfirmes.",
+        f"{gig_sheet.contact_name}, {gig_sheet.contact_phone}",
+    )
+    return Email(
+        to=agreed.reply.email,
+        subject=_closed_subject(gig_sheet.contact_name, agreed),
+        body=(
+            "Has aceptado el trato. Queda registrado a tu nombre, con tu correo "
+            f"y la fecha de hoy, {_long_day(agreed.closed_on)}.\n\n"
+            f"{lines}\n\n"
+            f"El trato, siempre al día:\n{agreed.deal_link}\n\n"
+            "Guarda este correo: es tu copia de lo acordado."
+        ),
+    )
+
+
+def deal_with_someone_else(to: str, wanted: Wanted, gig_sheet: GigSheet) -> Email:
+    """To whoever replied and was not chosen, when the deal is closed with
+    another reply."""
+    who = f" - {gig_sheet.contact_name}:" if gig_sheet.contact_name else " -"
+    where = [part for part in (gig_sheet.venue, gig_sheet.city) if part]
+    in_the_venue = f" en {', '.join(where)}" if where else ""
+    subject_where = f", {gig_sheet.venue}" if gig_sheet.venue else ""
+    return Email(
+        to=to,
+        subject=(
+            f"bookliner{who} Trato con otra persona · {wanted.name}"
+            f"{subject_where}, {_short_day(gig_sheet.gig_date)}"
+        ),
+        body=(
+            f"Gracias por responder al «se busca» de {wanted.name} para el "
+            f"{_long_day(gig_sheet.gig_date)}{in_the_venue}.\n\n"
+            "Quien organiza ha cerrado el trato con otra persona. No tienes que "
+            "hacer nada."
         ),
     )

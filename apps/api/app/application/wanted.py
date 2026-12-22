@@ -28,7 +28,12 @@ from app.application.wanted_emails import (
     new_reply,
     no_longer_wanted,
 )
-from app.domain.deal import Deal, check_choices_left, check_choosable
+from app.domain.deal import (
+    Deal,
+    check_choices_left,
+    check_choosable,
+    check_whom_to_call,
+)
 from app.domain.gig_sheet import GigSheet
 from app.domain.permissions import (
     WANTED_ACTIONS,
@@ -379,6 +384,7 @@ def choose_reply(
     )
     if found is None:
         raise Refused("reply_not_found")
+    check_whom_to_call(asked.gig_sheet.contact_name, asked.gig_sheet.contact_phone)
     if asked.deal is not None and asked.deal.reply_id == reply_id:
         # Chosen already, maybe by an earlier try whose answer was lost.
         return _view(asked)

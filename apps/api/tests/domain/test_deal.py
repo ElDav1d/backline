@@ -1,5 +1,6 @@
 from dataclasses import replace
 from datetime import UTC, date, datetime
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -9,9 +10,12 @@ from app.domain.deal import (
     Outcome,
     check_choices_left,
     check_choosable,
+    check_whom_to_call,
     deal_state,
     gone_code,
     names_the_organizer,
+    opens_session,
+    share_of,
 )
 from app.domain.permissions import State, Who
 from app.domain.refusal import Refused
@@ -246,3 +250,51 @@ def test_a_wanted_chosen_20_times_is_not_chosen_again() -> None:
         check_choices_left(20)
 
     assert refused.value.code == "too_many_requests"
+
+
+@pytest.mark.parametrize(
+    ("state", "expected"),
+    [
+        (State.CHOSEN, True),
+        (State.CLOSED, False),
+        (State.EXPIRED, False),
+        (State.CHOICE_WITHDRAWN, False),
+        (State.DECLINED, False),
+    ],
+)
+def test_the_link_of_the_email_signs_in_only_while_the_deal_waits(
+    state: State, expected: bool
+) -> None:
+    assert opens_session(state) is expected
+
+
+@pytest.mark.parametrize(
+    ("name", "phone"),
+    [(None, "611 111 111"), ("Ana", None), ("", "611 111 111"), ("Ana", "")],
+)
+def test_a_reply_is_not_chosen_without_whom_to_call(
+    name: str | None, phone: str | None
+) -> None:
+    with pytest.raises(Refused) as refused:
+        check_whom_to_call(name, phone)
+
+    assert refused.value.code == "gig_sheet_without_whom_to_call"
+
+
+def test_a_reply_is_chosen_with_whom_to_call() -> None:
+    check_whom_to_call("Ana", "611 111 111")
+
+
+@pytest.mark.parametrize(
+    ("price", "payers", "expected"),
+    [
+        (Decimal(40), 2, Decimal("20.00")),
+        (Decimal(40), 3, Decimal("13.33")),
+        (Decimal("0.05"), 2, Decimal("0.03")),
+        (Decimal(40), 1, Decimal("40.00")),
+    ],
+)
+def test_each_band_that_pays_puts_in_its_share_to_the_cent(
+    price: Decimal, payers: int, expected: Decimal
+) -> None:
+    assert share_of(price, payers) == expected

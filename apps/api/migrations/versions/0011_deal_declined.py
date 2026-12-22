@@ -1,6 +1,7 @@
-"""When the chosen replier said they cannot bring the piece, and which deal a
-link of the "you have been chosen" email opens. Optional columns, so that the
-rows that already existed have none.
+"""When the chosen replier said they cannot bring the piece, the name and the
+phone they write when they accept, and which deal a link of the "you have been
+chosen" email opens. Optional columns, so that the rows that already existed
+have none.
 
 A declined deal is no longer the live choice of its wanted: it also keeps when
 its choice stopped holding, `withdrawn_at`, so that `deal_one_choice` lets the
@@ -23,9 +24,13 @@ down_revision = "0010"
 
 def upgrade() -> None:
     op.execute("alter table deal add column declined_at timestamptz")
+    op.execute("alter table deal add column supplier_name text")
+    op.execute("alter table deal add column supplier_phone text")
     op.execute("alter table sign_in_code add column deal_id bigint")
 
 
 def downgrade() -> None:
     op.execute("alter table sign_in_code drop column deal_id")
+    op.execute("alter table deal drop column supplier_phone")
+    op.execute("alter table deal drop column supplier_name")
     op.execute("alter table deal drop column declined_at")

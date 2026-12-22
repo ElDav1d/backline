@@ -37,6 +37,10 @@ STATUS = {
     "deal_declined": 403,
     # Whoever said they cannot bring the piece is not chosen again.
     "reply_declined": 409,
+    # The gig sheet does not say whom to call, which the deal gives.
+    "gig_sheet_without_whom_to_call": 409,
+    # Whoever rents the piece accepts it with their name and their phone.
+    "whom_to_call_missing": 422,
     "too_many_requests": 429,
 }
 

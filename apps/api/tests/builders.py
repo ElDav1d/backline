@@ -49,7 +49,8 @@ class GigSheetBuilder:
         self._gig_date = date(2030, 2, 1)
         self._bands: list[str] = []
         self._pieces: list[tuple[str, str | None]] = []
-        self._contact: str | None = None
+        self._contact: tuple[str, str] | None = None
+        self._address: str | None = None
         self._venue: tuple[str, str] | None = None
 
     def organized_by(self, email: str) -> GigSheetBuilder:
@@ -60,8 +61,13 @@ class GigSheetBuilder:
         self._gig_date = gig_date
         return self
 
-    def with_contact(self, name: str) -> GigSheetBuilder:
-        self._contact = name
+    def with_contact(self, name: str, phone: str = "611 111 111") -> GigSheetBuilder:
+        """Whom to call: a reply is chosen only with it."""
+        self._contact = (name, phone)
+        return self
+
+    def with_address(self, address: str) -> GigSheetBuilder:
+        self._address = address
         return self
 
     def with_venue(self, venue: str, city: str) -> GigSheetBuilder:
@@ -88,7 +94,9 @@ class GigSheetBuilder:
             gig_date=self._gig_date,
             venue=venue,
             city=city,
-            contact_name=self._contact,
+            address=self._address,
+            contact_name=None if self._contact is None else self._contact[0],
+            contact_phone=None if self._contact is None else self._contact[1],
         )
         return SavedGigSheet(
             gig_sheet,
@@ -207,7 +215,9 @@ class DealBuilder:
             deal = deals.add(saved.wanted.id, saved.replies[-1].id)
             if self._accepted_at is not None:
                 deals.accept_as_organizer(deal.id, self._accepted_at)
-                deals.accept_as_supplier(deal.id, self._accepted_at)
+                deals.accept_as_supplier(
+                    deal.id, self._accepted_at, name="Supplier A", phone="600 000 000"
+                )
             if self._reconfirm_by is not None:
                 deals.set_reconfirm_by(deal.id, self._reconfirm_by)
             found = deals.find(deal.id)

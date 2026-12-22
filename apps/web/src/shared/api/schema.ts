@@ -514,6 +514,23 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * Acceptance
+         * @description Whom to call of whoever rents the piece: they write it when they
+         *     accept. Whoever organizes accepts without it.
+         */
+        Acceptance: {
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Phone
+             * @default
+             */
+            phone: string;
+        };
+        /**
          * Action
          * @enum {string}
          */
@@ -581,6 +598,7 @@ export interface components {
             state: components["schemas"]["State"];
             /** Supplier Accepted At */
             supplier_accepted_at: string | null;
+            terms: components["schemas"]["TermsResponse"];
         };
         /**
          * Decision
@@ -867,6 +885,41 @@ export interface components {
          * @enum {string}
          */
         State: "no_wanted" | "open" | "replied" | "chosen" | "expired" | "closed" | "choice_withdrawn" | "declined" | "times_set" | "reconfirmed" | "gig_day" | "after_gig" | "outcome_marked" | "cancelled";
+        /**
+         * TermsResponse
+         * @description What the deal says, as both parties read it before accepting: the
+         *     piece, the gig and the money. Never whom to call: whoever rents the piece
+         *     sees it once they accept.
+         */
+        TermsResponse: {
+            /** Address */
+            address: string | null;
+            /** City */
+            city: string | null;
+            /**
+             * Gig Date
+             * Format: date
+             */
+            gig_date: string;
+            /** Organizer Name */
+            organizer_name: string | null;
+            /** Payers */
+            payers: string[];
+            /** Piece */
+            piece: string;
+            /** Price */
+            price: string | null;
+            /** Reply Piece */
+            reply_piece: string | null;
+            /** Reply Specs */
+            reply_specs: string | null;
+            /** Share */
+            share: string | null;
+            /** Supplier Email */
+            supplier_email: string;
+            /** Venue */
+            venue: string | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -1054,7 +1107,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Acceptance"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1083,13 +1140,22 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

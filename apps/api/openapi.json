@@ -1,6 +1,25 @@
 {
   "components": {
     "schemas": {
+      "Acceptance": {
+        "description": "Whom to call of whoever rents the piece: they write it when they\naccept. Whoever organizes accepts without it.",
+        "properties": {
+          "name": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Phone",
+            "type": "string"
+          }
+        },
+        "title": "Acceptance",
+        "type": "object"
+      },
       "Action": {
         "enum": [
           "read_gig_sheet",
@@ -224,6 +243,9 @@
               }
             ],
             "title": "Supplier Accepted At"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/TermsResponse"
           }
         },
         "required": [
@@ -232,7 +254,8 @@
           "organizer_accepted_at",
           "supplier_accepted_at",
           "reconfirm_by",
-          "actions"
+          "actions",
+          "terms"
         ],
         "title": "DealResponse",
         "type": "object"
@@ -1210,6 +1233,135 @@
         "title": "State",
         "type": "string"
       },
+      "TermsResponse": {
+        "description": "What the deal says, as both parties read it before accepting: the\npiece, the gig and the money. Never whom to call: whoever rents the piece\nsees it once they accept.",
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "gig_date": {
+            "format": "date",
+            "title": "Gig Date",
+            "type": "string"
+          },
+          "organizer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organizer Name"
+          },
+          "payers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Payers",
+            "type": "array"
+          },
+          "piece": {
+            "title": "Piece",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "reply_piece": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Piece"
+          },
+          "reply_specs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Specs"
+          },
+          "share": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share"
+          },
+          "supplier_email": {
+            "title": "Supplier Email",
+            "type": "string"
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue"
+          }
+        },
+        "required": [
+          "piece",
+          "reply_piece",
+          "reply_specs",
+          "price",
+          "gig_date",
+          "venue",
+          "city",
+          "address",
+          "organizer_name",
+          "payers",
+          "share",
+          "supplier_email"
+        ],
+        "title": "TermsResponse",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -1553,6 +1705,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Acceptance"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -1588,11 +1757,21 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "summary": "Accept Deal",

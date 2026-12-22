@@ -23,7 +23,13 @@ def chosen(client: TestClient, outbox: Outbox, wanted: WantedBuilder) -> SavedWa
 def test_says_whoever_was_chosen_cannot_bring_it(
     client: TestClient, outbox: Outbox
 ) -> None:
-    chosen(client, outbox, WantedBuilder().replied_by("replier@example.test"))
+    chosen(
+        client,
+        outbox,
+        WantedBuilder()
+        .of(GigSheetBuilder().with_contact("Ana"))
+        .replied_by("replier@example.test"),
+    )
     deal_id, _ = deal_link_in(outbox.last_to("replier@example.test").body)
 
     declined = client.post(f"/deals/{deal_id}/decline")
@@ -45,6 +51,7 @@ def test_tells_the_organizer_to_choose_another_reply(
         .of(
             GigSheetBuilder()
             .organized_by("organizer@example.test")
+            .with_contact("Ana")
             .with_venue("La sala", "Vitoria-Gasteiz")
         )
         .for_piece("pantalla de bajo")
@@ -73,7 +80,13 @@ def test_tells_the_organizer_to_choose_another_reply(
 def test_returns_403_when_it_was_already_said(
     client: TestClient, outbox: Outbox
 ) -> None:
-    chosen(client, outbox, WantedBuilder().replied_by("replier@example.test"))
+    chosen(
+        client,
+        outbox,
+        WantedBuilder()
+        .of(GigSheetBuilder().with_contact("Ana"))
+        .replied_by("replier@example.test"),
+    )
     deal_id, _ = deal_link_in(outbox.last_to("replier@example.test").body)
     client.post(f"/deals/{deal_id}/decline")
 
@@ -87,7 +100,13 @@ def test_returns_403_when_it_was_already_said(
 def test_lists_the_reply_as_declined_for_the_organizer(
     client: TestClient, outbox: Outbox
 ) -> None:
-    saved = chosen(client, outbox, WantedBuilder().replied_by("replier@example.test"))
+    saved = chosen(
+        client,
+        outbox,
+        WantedBuilder()
+        .of(GigSheetBuilder().with_contact("Ana"))
+        .replied_by("replier@example.test"),
+    )
     deal_id, _ = deal_link_in(outbox.last_to("replier@example.test").body)
 
     client.post(f"/deals/{deal_id}/decline")
@@ -102,7 +121,13 @@ def test_lists_the_reply_as_declined_for_the_organizer(
 def test_returns_503_and_stays_chosen_when_the_email_is_not_sent(
     client: TestClient, outbox: Outbox
 ) -> None:
-    chosen(client, outbox, WantedBuilder().replied_by("replier@example.test"))
+    chosen(
+        client,
+        outbox,
+        WantedBuilder()
+        .of(GigSheetBuilder().with_contact("Ana"))
+        .replied_by("replier@example.test"),
+    )
     deal_id, _ = deal_link_in(outbox.last_to("replier@example.test").body)
     outbox.stop_answering()
 

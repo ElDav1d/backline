@@ -203,9 +203,10 @@ class WantedRepository(Protocol):
 
     def replies_of(self, wanted_id: int) -> list[Reply]: ...
 
-    def forget_addresses(self, wanted_id: int) -> None:
+    def forget_addresses(self, wanted_id: int, *, keep: int | None = None) -> None:
         """Forgets the address of every reply of the wanted, which nobody
-        needs once it is closed."""
+        needs once it is closed, but for the reply `keep` of its closed
+        deal."""
         ...
 
 
@@ -240,8 +241,11 @@ class DealRepository(Protocol):
         """Keeps the first acceptance."""
         ...
 
-    def accept_as_supplier(self, deal_id: int, accepted_at: datetime) -> None:
-        """Keeps the first acceptance."""
+    def accept_as_supplier(
+        self, deal_id: int, accepted_at: datetime, *, name: str, phone: str
+    ) -> None:
+        """Keeps the first acceptance, with whom to call of whoever rents the
+        piece."""
         ...
 
     def set_reconfirm_by(self, deal_id: int, reconfirm_by: datetime) -> None: ...
