@@ -16,6 +16,8 @@ wanted,name,public,,La pieza que se busca: es lo primero que enseña su página
 reply,email,private,responde.senuelo@example.test,"El correo de quien responde: no se le enseña a nadie, tampoco a quien organiza"
 deal,organizer_outcome,closed_list,,Solo dice si cumplió o falló
 deal,supplier_outcome,closed_list,,Solo dice si cumplió o falló
+deal,supplier_name,private,Florencio Señuelo,"El nombre de una persona: el que escribe quien alquila al aceptar el trato. Solo lo ven las dos partes"
+deal,supplier_phone,private,600 55 02 02,"El teléfono de una persona: el que escribe quien alquila al aceptar el trato, para el día del concierto. Solo lo ven las dos partes"
 sign_in_code,email,private,codigo.senuelo@example.test,El correo de quien pide entrar
 sign_in_code,origin,private,203.0.113.77,Desde dónde se pidió el código: lleva a una persona
 sign_in_code,code_digest,private,resumen-senuelo-del-codigo,"Un secreto: con él se comprueba el código de entrada"
