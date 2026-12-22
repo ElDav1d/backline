@@ -428,6 +428,60 @@ export const texts = {
         'No se ha podido cargar el trato. Comprueba la conexión y vuelve a intentarlo.',
       tryAgain: 'Volver a intentarlo',
     },
+    // The page of the deal, contract-photo/deal/deal.md. Its failure notice and
+    // its «Volver a intentarlo» are the ones of `accept`.
+    page: {
+      // Until the deal is read, and when it cannot be.
+      title: 'El trato',
+      closed: 'Cerrado',
+      toReconfirm: 'Sin reconfirmar',
+      reconfirmed: 'Reconfirmado',
+      cancelled: 'Cancelado',
+      // «Ana fijará las horas unos días antes, y te llegará un correo para
+      // reconfirmarlas.» Without a name on the sheet, «Quien organiza».
+      closedSupplier: (organizer: string) =>
+        `${organizer} fijará las horas unos días antes, y te llegará un correo para reconfirmarlas.`,
+      organizerUnnamed: 'Quien organiza',
+      // «Fija los horarios para que Juan pueda reconfirmar.»
+      closedOrganizer: (supplier: string) =>
+        `Fija los horarios para que ${supplier} pueda reconfirmar.`,
+      // «Reconfirma hasta el jueves 17 de diciembre. Si no, el trato se
+      // cancela.»
+      toReconfirmSupplier: (day: string) =>
+        `Reconfirma hasta el ${day}. Si no, el trato se cancela.`,
+      // «Juan puede reconfirmar hasta el jueves 17 de diciembre. Si no, el
+      // trato se cancela y entra el plan B.»
+      toReconfirmOrganizer: (supplier: string, day: string) =>
+        `${supplier} puede reconfirmar hasta el ${day}. Si no, el trato se cancela y entra el plan B.`,
+      // «Juan reconfirmó el miércoles 16 de diciembre.»
+      reconfirmedOrganizer: (supplier: string, day: string) =>
+        `${supplier} reconfirmó el ${day}.`,
+      // «Juan trae su pantalla de bajo el sábado 19 de diciembre. Pagáis 40 €
+      // en mano: 20 € La primera banda y 20 € La segunda banda.»
+      dealOrganizer: (supplier: string, piece: string, day: string) =>
+        `${supplier} trae su ${piece} el ${day}.`,
+      paidInHand: (price: string) => `Pagáis ${price} en mano`,
+      paidBy: (shares: string) => `: ${shares}`,
+      share: (amount: string, band: string) => `${amount} ${band}`,
+      // «No reconfirmaste hasta el jueves 17 de diciembre y el trato se
+      // canceló: ya no hace falta que lleves tu pantalla de bajo.»
+      notReconfirmedSupplier: (day: string, piece: string) =>
+        `No reconfirmaste hasta el ${day} y el trato se canceló: ya no hace falta que lleves tu ${piece}.`,
+      // «Juan no reconfirmó hasta el jueves 17 de diciembre y el trato se
+      // canceló.»
+      notReconfirmedOrganizer: (supplier: string, day: string) =>
+        `${supplier} no reconfirmó hasta el ${day} y el trato se canceló.`,
+      organizerNextSteps:
+        'La hoja y las listas de carga ya lo dicen. Avisa a las bandas del cartel. Si te da tiempo, puedes publicar otro «se busca».',
+      publishAnother: 'Publicar otro «se busca»',
+      forTheDay: 'Para el día',
+      address: 'Dirección',
+      toMap: 'Abrir en el mapa',
+      // «Ana, que organiza» and «Juan, que alquila».
+      organizerWho: (name: string) => `${name}, que organiza`,
+      supplierWho: (name: string) => `${name}, que alquila`,
+      toCall: 'Llamar',
+    },
     decline: {
       // «¿No puedes llevar tu pantalla de bajo?»: «tu», without an article
       // (question 219 of the plan).

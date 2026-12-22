@@ -10,7 +10,7 @@ import { ButtonLink } from '../ui/ButtonLink'
 import { ListRow } from '../ui/ListRow'
 import { Check, Clock, Dash } from 'ui/pictograms'
 import { Megaphone } from '../ui/Pictograms'
-import { StatusLabel } from '../ui/StatusLabel'
+import { StatusLabel } from 'ui/status-label'
 import styles from '../views/gig-sheet-page.module.css'
 
 interface WantedViewProps {

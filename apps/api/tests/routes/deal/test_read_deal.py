@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 from fastapi.testclient import TestClient
 
 from app.adapters.email import Outbox
@@ -18,11 +20,18 @@ def test_returns_the_deal_with_what_the_chosen_replier_may_do(
     # Every field of the answer, by its name: it is too large to write whole.
     assert sorted(answer) == [
         "actions",
+        "cancelled_at",
+        "gig_sheet_link",
         "id",
         "organizer_accepted_at",
+        "organizer_phone",
+        "piece_id",
         "reconfirm_by",
+        "reconfirmed_at",
         "state",
         "supplier_accepted_at",
+        "supplier_name",
+        "supplier_phone",
         "terms",
     ]
     assert answer["id"] == saved.deal.id
@@ -30,6 +39,8 @@ def test_returns_the_deal_with_what_the_chosen_replier_may_do(
     assert answer["organizer_accepted_at"] is None
     assert answer["supplier_accepted_at"] is None
     assert answer["reconfirm_by"] is None
+    assert answer["reconfirmed_at"] is None
+    assert answer["cancelled_at"] is None
     assert answer["actions"] == ["read_deal", "accept_deal", "decline_deal"]
     terms = answer["terms"]
     assert sorted(terms) == [
@@ -109,3 +120,96 @@ def test_does_not_give_the_organizer_the_address_of_whoever_replied(
 
     assert read.status_code == 200
     assert "replier@example.test" not in read.text
+
+
+def test_gives_both_parties_whom_to_call_once_the_deal_is_closed(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        DealBuilder()
+        .of(
+            WantedBuilder().of(
+                GigSheetBuilder()
+                .organized_by("organizer@example.test")
+                .with_contact("Ana", "611 111 111")
+            )
+        )
+        .with_supplier("supplier@example.test")
+        .accepted_by_both()
+        .save()
+    )
+
+    for email in ("organizer@example.test", "supplier@example.test"):
+        sign_in(client, outbox, email)
+        answer = client.get(f"/deals/{saved.deal.id}").json()
+
+        assert answer["supplier_name"] == "Supplier A"
+        assert answer["supplier_phone"] == "600 000 000"
+        assert answer["organizer_phone"] == "611 111 111"
+
+
+def test_does_not_give_whom_to_call_before_the_deal_is_closed(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        DealBuilder()
+        .of(
+            WantedBuilder().of(
+                GigSheetBuilder()
+                .organized_by("organizer@example.test")
+                .with_contact("Ana", "611 111 111")
+            )
+        )
+        .with_supplier("supplier@example.test")
+        .save()
+    )
+    sign_in(client, outbox, "supplier@example.test")
+
+    answer = client.get(f"/deals/{saved.deal.id}").json()
+
+    assert answer["supplier_name"] is None
+    assert answer["supplier_phone"] is None
+    assert answer["organizer_phone"] is None
+
+
+def test_gives_the_gig_sheet_and_the_piece_only_to_whoever_organizes(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        DealBuilder()
+        .of(
+            WantedBuilder().of(GigSheetBuilder().organized_by("organizer@example.test"))
+        )
+        .with_supplier("supplier@example.test")
+        .accepted_by_both()
+        .save()
+    )
+    sign_in(client, outbox, "organizer@example.test")
+    organizers = client.get(f"/deals/{saved.deal.id}").json()
+    sign_in(client, outbox, "supplier@example.test")
+    suppliers = client.get(f"/deals/{saved.deal.id}").json()
+
+    assert organizers["gig_sheet_link"] == saved.gig_sheet.link
+    assert organizers["piece_id"] == saved.wanted.piece_id
+    assert suppliers["gig_sheet_link"] is None
+    assert suppliers["piece_id"] is None
+
+
+def test_says_when_it_was_reconfirmed_and_when_it_was_cancelled(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        DealBuilder()
+        .with_supplier("supplier@example.test")
+        .accepted_by_both()
+        .to_reconfirm_by(datetime(2030, 1, 28, tzinfo=UTC))
+        .save()
+    )
+    sign_in(client, outbox, "supplier@example.test")
+    client.post(f"/deals/{saved.deal.id}/reconfirmation")
+    client.post(f"/deals/{saved.deal.id}/cancellation")
+
+    answer = client.get(f"/deals/{saved.deal.id}").json()
+
+    assert answer["reconfirmed_at"] is not None
+    assert answer["cancelled_at"] is not None

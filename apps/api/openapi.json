@@ -201,6 +201,29 @@
             "title": "Actions",
             "type": "array"
           },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "gig_sheet_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gig Sheet Link"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -217,6 +240,28 @@
             ],
             "title": "Organizer Accepted At"
           },
+          "organizer_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organizer Phone"
+          },
+          "piece_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Piece Id"
+          },
           "reconfirm_by": {
             "anyOf": [
               {
@@ -228,6 +273,18 @@
               }
             ],
             "title": "Reconfirm By"
+          },
+          "reconfirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reconfirmed At"
           },
           "state": {
             "$ref": "#/components/schemas/State"
@@ -244,6 +301,28 @@
             ],
             "title": "Supplier Accepted At"
           },
+          "supplier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Name"
+          },
+          "supplier_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Phone"
+          },
           "terms": {
             "$ref": "#/components/schemas/TermsResponse"
           }
@@ -254,6 +333,13 @@
           "organizer_accepted_at",
           "supplier_accepted_at",
           "reconfirm_by",
+          "reconfirmed_at",
+          "cancelled_at",
+          "supplier_name",
+          "supplier_phone",
+          "organizer_phone",
+          "gig_sheet_link",
+          "piece_id",
           "actions",
           "terms"
         ],

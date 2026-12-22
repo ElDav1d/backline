@@ -56,6 +56,18 @@ class DealResponse(BaseModel):
     organizer_accepted_at: datetime | None
     supplier_accepted_at: datetime | None
     reconfirm_by: datetime | None
+    reconfirmed_at: datetime | None
+    cancelled_at: datetime | None
+    # Whom to call, as whoever rents the piece wrote it when they accepted, and
+    # the phone of whoever organizes. Both parties read them once the deal is
+    # closed: before, neither has accepted yet.
+    supplier_name: str | None
+    supplier_phone: str | None
+    organizer_phone: str | None
+    # Where whoever organizes goes back to: their gig sheet and the piece of
+    # the deal. Only they read them: the link opens the sheet.
+    gig_sheet_link: str | None
+    piece_id: int | None
     actions: list[Action]
     terms: TermsResponse
 
@@ -95,6 +107,13 @@ def answer(view: DealView) -> DealResponse:
         organizer_accepted_at=view.deal.organizer_accepted_at,
         supplier_accepted_at=view.deal.supplier_accepted_at,
         reconfirm_by=view.deal.reconfirm_by,
+        reconfirmed_at=view.deal.reconfirmed_at,
+        cancelled_at=view.deal.cancelled_at,
+        supplier_name=view.deal.supplier_name if view.deal.closed else None,
+        supplier_phone=view.deal.supplier_phone if view.deal.closed else None,
+        organizer_phone=view.gig_sheet.contact_phone if view.deal.closed else None,
+        gig_sheet_link=view.gig_sheet.link if view.by_organizer else None,
+        piece_id=view.wanted.piece_id if view.by_organizer else None,
         actions=view.actions,
         terms=TermsResponse(
             piece=view.wanted.name,
