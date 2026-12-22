@@ -325,19 +325,25 @@ def latest_wanted_of_each_piece(
     wanted: WantedRepository,
     deals: DealRepository,
     clock: Clock,
-) -> dict[int, tuple[Wanted, State, bool]]:
+) -> dict[int, tuple[Wanted, State, bool, bool]]:
     """The latest wanted of each piece of the gig sheet that has one, with its
-    state and whether anybody replied. A piece never has two that admit replies at once, so the latest is
-    the one that counts."""
+    state, whether anybody replied and whether its deal is closed. A piece
+    never has two that admit replies at once, so the latest is the one that
+    counts."""
     latest = {found.piece_id: found for found in wanted.of_gig_sheet(gig_sheet_id)}
     return {
         piece_id: (
             found,
             state_of(found, wanted=wanted, deals=deals, clock=clock),
             bool(wanted.replies_of(found.id)),
+            _deal_closed(deals.chosen_of(found.id)),
         )
         for piece_id, found in latest.items()
     }
+
+
+def _deal_closed(deal: Deal | None) -> bool:
+    return deal is not None and deal.closed
 
 
 def state_of(

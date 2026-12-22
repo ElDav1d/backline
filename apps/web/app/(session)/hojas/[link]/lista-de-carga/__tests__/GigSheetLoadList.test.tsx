@@ -296,3 +296,53 @@ it('does not say that nothing is loaded when another band only accepts to share 
   const nothing = screen.queryByText(/^Nada\. Todo lo que usáis/)
   expect(nothing).not.toBeInTheDocument()
 })
+
+const closedDealWanted = {
+  id: 7,
+  state: 'closed',
+  deadline: '2026-12-12T12:00:00Z',
+  replied: true,
+  tense: false,
+  deal_closed: true,
+  plan_b: null,
+} satisfies GigSheetPieces[number]['wanted']
+
+it('leaves out a piece whose deal is closed, though the band said it brings its own', async () => {
+  asAnaOfBandA()
+  withTheSheet({
+    ...gigSheetMock,
+    pieces: [
+      {
+        ...bassCabinetMock,
+        decisions: [
+          {
+            band: 1,
+            decision: 'brings_own',
+            declared_by: 'Ana',
+            declared_role: 'batería',
+            declared_at: '2026-12-12T10:00:00Z',
+          },
+        ],
+        wanted: closedDealWanted,
+      },
+    ],
+  })
+  render(<Page />)
+
+  await screen.findByRole('combobox', { name: 'De qué banda' })
+
+  const bassCabinet = screen.queryByText('Bass cabinet')
+  expect(bassCabinet).not.toBeInTheDocument()
+})
+
+it('does not count a piece whose deal is closed as left to solve', async () => {
+  asAnaOfBandA()
+  withTheSheet({
+    ...gigSheetMock,
+    pieces: [{ ...bassCabinetMock, wanted: closedDealWanted }],
+  })
+  render(<Page />)
+
+  const nothing = await screen.findByText(/^Nada\. Todo lo que usáis/)
+  expect(nothing).toBeVisible()
+})

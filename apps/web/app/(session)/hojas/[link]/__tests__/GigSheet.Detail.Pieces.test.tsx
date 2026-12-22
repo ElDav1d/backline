@@ -174,6 +174,7 @@ const askedMock = {
     deadline: '2026-12-12T12:00:00Z',
     replied: false,
     tense: false,
+    deal_closed: false,
     plan_b: { provided_by: 'band', band: 1, played_with: null },
   },
 } satisfies PieceResponse
@@ -349,6 +350,37 @@ it('says a piece is wanted while its wanted has replies', async () => {
 })
 
 it('says a piece is wanted while its wanted has a reply chosen', async () => {
+  withTheLink()
+  withWantedPieces([
+    { ...askedMock, wanted: { ...askedMock.wanted, state: 'chosen' } },
+  ])
+  render(<Page />)
+
+  const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
+  const rows = within(uncovered).getAllByRole('listitem')
+  expect(rows.map((row) => row.textContent)).toEqual([
+    'Bass cabinetHasta el 12 de diciembreSe busca',
+  ])
+})
+
+it('says a piece whose deal is closed is covered, among the solved', async () => {
+  withTheLink()
+  withWantedPieces([
+    {
+      ...askedMock,
+      wanted: { ...askedMock.wanted, state: 'closed', deal_closed: true },
+    },
+  ])
+  render(<Page />)
+
+  const solved = await screen.findByRole('list', { name: 'Resueltas' })
+  const rows = within(solved).getAllByRole('listitem')
+  expect(rows.map((row) => row.textContent)).toEqual(['Bass cabinetCubierta'])
+  const sentence = screen.getByText('Todo resuelto. Mucha mierda.')
+  expect(sentence).toBeVisible()
+})
+
+it('keeps a piece uncovered while its chosen reply has no closed deal', async () => {
   withTheLink()
   withWantedPieces([
     { ...askedMock, wanted: { ...askedMock.wanted, state: 'chosen' } },

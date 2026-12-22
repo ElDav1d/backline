@@ -3,6 +3,8 @@ export interface PieceOfTheList {
   provided_by: 'band' | 'venue' | null
   band: number | null
   decisions: readonly { band: number; decision: string }[]
+  // Its wanted, if it was ever asked for.
+  wanted: { deal_closed: boolean } | null
 }
 
 // How a piece reaches the band that looks: it provides it for the whole
@@ -29,7 +31,14 @@ export interface LoadList<Piece> {
   uncovered: number
 }
 
+// Whoever rents the piece brings it, once the deal is closed: no band loads
+// it, whatever it said before.
+function isRented(piece: PieceOfTheList): boolean {
+  return piece.provided_by === null && piece.wanted?.deal_closed === true
+}
+
 function wayOf(piece: PieceOfTheList, band: number): Way | null {
+  if (isRented(piece)) return null
   if (piece.provided_by === 'band' && piece.band === band) {
     return { kind: 'provide' }
   }
@@ -55,6 +64,7 @@ export function loadListOf<Piece extends PieceOfTheList>(
   for (const piece of pieces) {
     if (
       piece.provided_by === null &&
+      !isRented(piece) &&
       !piece.decisions.some(({ decision }) => decision === 'brings_own')
     ) {
       list.uncovered += 1

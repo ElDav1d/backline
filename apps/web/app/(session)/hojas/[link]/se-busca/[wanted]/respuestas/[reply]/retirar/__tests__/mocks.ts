@@ -31,6 +31,7 @@ export const gigSheetMock = {
         deadline: '2026-12-12T22:59:00Z',
         replied: true,
         tense: false,
+        deal_closed: false,
         plan_b: { provided_by: 'band', band: 1, played_with: null },
       },
       actions: ['set_who_provides'],

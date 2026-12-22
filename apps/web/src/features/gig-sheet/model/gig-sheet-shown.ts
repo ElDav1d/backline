@@ -59,6 +59,7 @@ interface SheetOfTheGig {
       state: string
       replied: boolean
       tense: boolean
+      deal_closed: boolean
       deadline: string
       plan_b: PlanB
     } | null
@@ -80,6 +81,7 @@ export function gigSheetShownOf(sheet: SheetOfTheGig): GigSheetShown {
       ({ decision }) => decision === 'brings_own',
     )
     const asked = admitsReplies(piece.wanted?.state)
+    const rented = piece.wanted?.deal_closed === true
     // Once the deadline passed with no deal, the plan B enters. A piece that
     // somebody provides is covered before it matters.
     const planBEnters = piece.wanted?.state === 'expired'
@@ -88,11 +90,14 @@ export function gigSheetShownOf(sheet: SheetOfTheGig): GigSheetShown {
       someoneBringsOwn: bringsOwn !== undefined,
       asked,
       unanswered: planBEnters && piece.wanted?.replied === false,
+      rented,
     })
     const datum = () => {
       if (piece.provided_by === 'venue') return t.providedByVenue
       if (piece.provided_by === 'band')
         return t.providedBy(bandName(piece.band))
+      // The sheet does not say who brings it: the deal does.
+      if (rented) return ''
       if (asked && piece.wanted !== null) {
         const day = dayOf(dayInVenue(new Date(piece.wanted.deadline)))
         return t.until(formatDayAndMonth(day, defaultLocale))
