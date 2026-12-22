@@ -935,6 +935,7 @@ Lo que cambia en tickets que ya existían:
 - **Quien ya no puede leer el trato ve, al volver a abrir el enlace del correo, lo que dibuja la foto.** Vale para los tres casos: se retiró la elección, venció el plazo o dijo que no puede. Ve el texto de su caso con el día, la sala y la pieza, que ya son públicos en la página del «se busca», y el nombre de quien organiza solo si dijo que no puede, porque ya lo conoce por el correo. No ve el trato: ni el precio, ni el teléfono, ni las condiciones. La matriz no cambia: `read_deal` sigue negado. La alternativa, un «este enlace ya no vale» igual para los tres, obligaba a redibujar tres estados de `contract-photo/deal-accept/deal-accept.md`. Decidido por David el 22 de diciembre (pregunta 233). Toca el #72.
 - **El enlace del correo «Te han elegido» abre sesión solo mientras el trato está pendiente de aceptar y no ha pasado la fecha límite del «se busca».** Después, quien alquila entra con su código, como cualquiera. Sin ese límite, con el trato cerrado, el enlace abría sesión para siempre a quien tuviera el correo, también reenviado. Decidido por David el 22 de diciembre, tras la revisión externa de la PR #353 (pregunta 235). Toca el #72.
 - **No se elige una respuesta si la hoja no tiene «A quién llamar».** El trato usa ese nombre y ese teléfono, y la hoja no los exige: la API rechaza la elección. El texto que se lo dice a quien organiza no está escrito: lo escribe el #360, y hasta entonces queda en la lista del #137. No frena el #72: la hoja de Alicante y la de la demo llevan contacto. Decidido por David el 22 de diciembre, tras la misma revisión (pregunta 236).
+- **Al cerrarse, el trato queda «Cerrado», y la hoja da la pieza por cubierta.** El #72 decía «La pieza pasa al estado «sin reconfirmar»», de antes de la pregunta 166: «Sin reconfirmar» empieza con los horarios, en el #74. Que la pieza salga «Cubierta» en la hoja y deje la lista de carga, el minuto 1:25 del guion de la demo, no lo construía ningún ticket: lo construye el #362, H6, que entra en el camino de Alicante. Apuntado el 22 de diciembre (pregunta 237).
 - **Tras retirar la elección, quien organiza vuelve a la respuesta,** que vuelve a poder elegirse y dice que se ha retirado y avisado (pregunta 216). Toca el #72.
 - **En el «se busca», la respuesta elegida lleva la etiqueta «Elegida».** Para elegir otra se abre y se elige, sin confirmar: el texto avisa de que la primera se retira (pregunta 217). Toca el #72.
 - **El nombre de quien alquila es obligatorio al aceptar,** como el teléfono (pregunta 218). Toca el #72.
@@ -1577,7 +1578,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 | Esqueleto | S1 #21, S2 #28, S3 #22, S4 #38, S5 #43, S6 #148 |
 | Componentes UI | Sin tickets: se cerraron el 8 de diciembre. B1 #44, B2 #45, B3 #39, B4 #46, B5 #47, B6 #48, B7 #49, B8 #50, B9 #51, B10 #52, B11 #53, B12 #54 |
 | Identidad y permisos | I1 #29, I2 #59, I3 #55 |
-| Hoja | H1 #61, H2 #62, H3 #63, H4 #66, H5 #64 |
+| Hoja | H1 #61, H2 #62, H3 #63, H4 #66, H5 #64, H6 #362 |
 | «Se busca» | Q1 #65, Q2 #67, Q3 #70, Q4 #71, Q5 #327, Q6 #332, Q7 #344 |
 | Trato | T1 #72, T2 #73, T3 #74, T4 #78, T5 #75, T6 #84 |
 | Lo demás | L1 #68, O1 #76, O2 #79, X1 #80, V1 #81, A1 #85, A2 #86 |
