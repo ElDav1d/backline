@@ -178,9 +178,7 @@ def test_gives_the_gig_sheet_and_the_piece_only_to_whoever_organizes(
     saved = (
         DealBuilder()
         .of(
-            WantedBuilder().of(
-                GigSheetBuilder().organized_by("organizer@example.test")
-            )
+            WantedBuilder().of(GigSheetBuilder().organized_by("organizer@example.test"))
         )
         .with_supplier("supplier@example.test")
         .accepted_by_both()
