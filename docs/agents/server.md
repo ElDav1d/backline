@@ -127,7 +127,7 @@ Ninguno está en el repositorio. Un agente no los lee ni los escribe: los pone D
 
 ### Los avisos de «se busca» vencido
 
-Los envía `POST /deadline-notices`, y la API no tiene tareas programadas: la llama una vez al día `.github/workflows/deadline-notices.yml`, a las 07:00 UTC, con `curl` y el secreto `DEADLINE_NOTICE_SECRET` en la cabecera `X-Deadline-Notice-Secret`. La dirección sale de `vars.API_URL`. Falla si la respuesta no es 2xx. Espera hasta cuatro minutos, porque la API, en el plan gratuito de Render, tarda hasta un minuto en despertar. Usa el entorno `production`, que solo puede usar `main`: no se puede probar desde una PR.
+Los envía `POST /deadline-notices`, y la API no tiene tareas programadas: la llama una vez al día `.github/workflows/deadline-notices.yml`, a las 07:00 UTC, con `curl` y el secreto `DEADLINE_NOTICE_SECRET` en la cabecera `X-Deadline-Notice-Secret`. La dirección sale de `vars.API_URL`. Falla si la respuesta no es 2xx, redirecciones incluidas, y se niega a llamar a una dirección que no sea `https`. Verde significa que la API contestó, no que los correos salieran: si el correo falla, la API responde 200 con `noticed` a 0 y avisa en la siguiente llamada. Espera hasta cuatro minutos, porque la API, en el plan gratuito de Render, tarda hasta un minuto en despertar. Usa el entorno `production`, que solo puede usar `main`: no se puede probar desde una PR.
 
 - **A mano:** pestaña Actions → «Deadline notices» → Run workflow, o `gh workflow run deadline-notices.yml`.
 - **GitHub desactiva** los flujos programados de un repositorio sin actividad durante 60 días: se reactiva desde Actions.
