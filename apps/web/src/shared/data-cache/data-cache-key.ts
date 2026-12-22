@@ -10,3 +10,9 @@ export const GIG_SHEET_DRAFT_KEY = 'gig-sheet-draft'
 // band and its role. The key ends with the link. It is deleted when the
 // session closes.
 export const DECLARED_IDENTITY_KEY_PREFIX = 'declared-identity:'
+
+// The shape of the data saved on the device. It is raised by hand when what
+// the API answers changes shape, as when each piece gained its «se busca»: a
+// device then drops what it saved before, which a screen would fail to paint.
+// Not on every deploy: what was saved has to be read after one.
+export const DATA_VERSION = '1'

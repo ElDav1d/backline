@@ -46,3 +46,63 @@ it('shows the pictogram it is given, hidden from a screen reader', () => {
   expect(pictogram?.getAttribute('aria-hidden')).toBe('true')
   expect(pictogram?.firstElementChild?.tagName).toBe('svg')
 })
+
+it('announces a change of the text when it is not asked to keep quiet', () => {
+  const { rerender } = render(<Notice kind="info">A las 12:40.</Notice>)
+
+  rerender(<Notice kind="info">A las 12:41.</Notice>)
+
+  const status = screen.getByRole('status')
+  expect(status.textContent).toBe('A las 12:41.')
+  expect(status.hasAttribute('aria-live')).toBe(false)
+})
+
+it('keeps quiet a change of the text alone when it is asked to', () => {
+  const { rerender } = render(
+    <Notice kind="info" quietTextChange>
+      A las 12:40.
+    </Notice>,
+  )
+
+  rerender(
+    <Notice kind="info" quietTextChange>
+      A las 12:41.
+    </Notice>,
+  )
+
+  const status = screen.getByRole('status')
+  expect(status.textContent).toBe('A las 12:41.')
+  expect(status.getAttribute('aria-live')).toBe('off')
+})
+
+it('announces a change of kind even when it is asked to keep quiet', () => {
+  const { rerender } = render(
+    <Notice kind="info" quietTextChange>
+      A las 12:40.
+    </Notice>,
+  )
+
+  rerender(
+    <Notice kind="tension" quietTextChange>
+      Sin conexión.
+    </Notice>,
+  )
+
+  const status = screen.getByRole('status')
+  expect(status.textContent).toBe('Sin conexión.')
+  expect(status.hasAttribute('aria-live')).toBe(false)
+})
+
+it('announces a text that appears even when it is asked to keep quiet', () => {
+  const { rerender } = render(<Notice kind="info" quietTextChange />)
+
+  rerender(
+    <Notice kind="info" quietTextChange>
+      A las 12:40.
+    </Notice>,
+  )
+
+  const status = screen.getByRole('status')
+  expect(status.textContent).toBe('A las 12:40.')
+  expect(status.hasAttribute('aria-live')).toBe(false)
+})

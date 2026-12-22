@@ -163,6 +163,21 @@ export const texts = {
         'No se ha podido cargar la lista. Comprueba la conexión y vuelve a intentarlo.',
       tryAgain: 'Volver a intentarlo',
     },
+    // The notice of the gig sheet, the day and the load list: from when the data
+    // are, with or without signal. «Leer sin cobertura», in
+    // contract-photo/README.md.
+    lastUpdated: {
+      // «Actualizado hoy a las 12:40.» and «Actualizado ayer a las 19:10.»
+      updated: (when: string, time: string) =>
+        `Actualizado ${when} a las ${time}.`,
+      // «Sin conexión. Esto es lo que había ayer a las 19:10; puede haber
+      // cambiado.»
+      offline: (when: string, time: string) =>
+        `Sin conexión. Esto es lo que había ${when} a las ${time}; puede haber cambiado.`,
+      yesterday: 'ayer',
+      today: 'hoy',
+      on: (day: string) => `el ${day}`,
+    },
     day: {
       title: (day: string) => `Lo que toca el ${day}`,
       whatToCarry: 'Qué cargo',
@@ -174,15 +189,6 @@ export const texts = {
       toMap: 'Abrir en el mapa',
       toCall: 'Llamar',
       noTime: 'Sin hora todavía',
-      // «Actualizado hoy a las 12:40.»
-      upToDate: (time: string) => `Actualizado hoy a las ${time}.`,
-      // «Sin conexión. Esto es lo que había ayer a las 19:10; puede haber
-      // cambiado.»
-      offline: (when: string, time: string) =>
-        `Sin conexión. Esto es lo que había ${when} a las ${time}; puede haber cambiado.`,
-      yesterday: 'ayer',
-      today: 'hoy',
-      on: (day: string) => `el ${day}`,
       failed:
         'No se ha podido cargar el día. Comprueba la conexión y vuelve a intentarlo.',
       tryAgain: 'Volver a intentarlo',
