@@ -44,11 +44,18 @@
 }
 
 .pictogram {
+  display: flex;
   flex: none;
   width: var(--size-pictogram);
   /* As tall as a line of the message: the drawing is centred on it. */
   height: calc(var(--font-size-body) * var(--font-leading-body));
   color: var(--color-tension);
+}
+
+.pictogram svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* The box measures what its format: the photo gives 200px to the day and 142px

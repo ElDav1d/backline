@@ -94,6 +94,14 @@ export default defineConfig(
     },
   },
   {
+    // A function inside a component does not return JSX: what draws a part of
+    // a component is another component, with a name.
+    files: ['src/**/*.tsx'],
+    ignores: ['**/*.test.tsx', '**/*.stories.tsx', '**/__tests__/**'],
+    plugins: { backline },
+    rules: { 'backline/no-jsx-function-in-component': 'error' },
+  },
+  {
     // A UI component knows nothing of the data: it never calls the network.
     files: ['src/**/*.{ts,tsx}'],
     rules: {

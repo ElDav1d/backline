@@ -1,23 +1,11 @@
-// The pictograms of contract-photo/pictograms/: check.svg, van.svg and
-// dash.svg. They take the colour of the text around them.
-export function Check() {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2.5"
-    >
-      <path d="M4 10.5 8.5 15l8-9.5" />
-    </svg>
-  )
-}
+// The pictograms of contract-photo/pictograms/ that only this journey draws:
+// chevron.svg, megaphone.svg and van.svg. They take the colour of the text
+// around them and the size of whoever places them, and a screen reader skips
+// them. The ones that more than one journey draws are in `ui/pictograms`.
 
 export function Van() {
   return (
-    <svg viewBox="0 0 20 20" fill="currentColor">
+    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
       <path
         fillRule="evenodd"
         d="M13.5 5H1.5v9h17V9.5zM3.5 12V7h9.23l3.77 3.39V12z"
@@ -28,42 +16,10 @@ export function Van() {
   )
 }
 
-export function Dash() {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2.5"
-    >
-      <path d="M4 10h12" />
-    </svg>
-  )
-}
-
-// contract-photo/pictograms/clock.svg.
-export function Clock() {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2"
-    >
-      <circle cx="10" cy="10" r="6.5" />
-      <path d="M10 5.5V10l3.5 2" />
-    </svg>
-  )
-}
-
 // The pictogram of contract-photo/pictograms/megaphone.svg.
 export function Megaphone() {
   return (
-    <svg viewBox="0 0 20 20" fill="none">
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
       <path
         fill="currentColor"
         fillRule="evenodd"
@@ -75,6 +31,23 @@ export function Megaphone() {
         strokeLinecap="round"
         d="M7.22 14.37 8.45 18.18"
       />
+    </svg>
+  )
+}
+
+// contract-photo/pictograms/chevron.svg.
+export function Chevron() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <path d="m7.5 4 6 6-6 6" />
     </svg>
   )
 }

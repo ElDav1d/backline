@@ -1,1 +1,1 @@
-export { SignInScreen } from './SignInScreen'
+export { SignInScreen } from './sign-in/SignInScreen'

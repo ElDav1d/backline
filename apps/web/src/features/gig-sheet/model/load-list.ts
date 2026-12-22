@@ -1,4 +1,4 @@
-interface PieceOfTheList {
+export interface PieceOfTheList {
   id: number
   provided_by: 'band' | 'venue' | null
   band: number | null

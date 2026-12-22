@@ -15,6 +15,8 @@ const PRESENTS = 'docs/agents/web.md, «La web solo presenta»'
 const NAMES = 'GLOSSARY.md, «En el código»'
 const STYLES = 'docs/agents/web.md, «Los estilos»'
 const TERNARIES = 'docs/agents/web.md, «Los ternarios»'
+const FOLDERS = 'docs/agents/web.md, «Una carpeta por pantalla»'
+const SCREENS = 'docs/agents/web.md, «La pantalla no declara funciones»'
 
 // A path relative to the web's root, with `/` on every system.
 function fromRoot(file: string): string {
@@ -45,7 +47,13 @@ function placeOf(path: string): Place {
     folder === 'ui'
   )
     return { feature, role: folder, route }
-  return { feature, role: folder === null ? 'screen' : 'other', route }
+  // The root of a journey: its index and its public entry.
+  if (folder === null) return { feature, role: 'screen', route }
+  // The folder of a screen: the name of the file says what it is. The screen
+  // and the hooks that coordinate it are the screen; the rest is view.
+  const file = inside.split('/').pop() ?? ''
+  const isScreen = /Screen(\.tsx)?$|^use[A-Z]/.test(file)
+  return { feature, role: isScreen ? 'screen' : 'views', route }
 }
 
 // Where an import leads: a path relative to the web's root, or a package.
@@ -1148,6 +1156,148 @@ const testsStandAlone: Rule.RuleModule = {
   },
 }
 
+const COMPONENTS =
+  'docs/agents/web.md, «Una función dentro de un componente no devuelve JSX»'
+
+// The part of a node that the rule below reads, which the types of ESLint do
+// not give for JSX.
+interface Tree {
+  type: string
+  [key: string]: unknown
+}
+
+// Whether an expression is, or may be, JSX: an element, a fragment or a
+// choice between things one of which is.
+function isJsx(node: Tree | null | undefined): boolean {
+  if (!node) return false
+  if (node.type === 'JSXElement' || node.type === 'JSXFragment') return true
+  if (node.type === 'ConditionalExpression')
+    return isJsx(node.consequent as Tree) || isJsx(node.alternate as Tree)
+  if (node.type === 'LogicalExpression')
+    return isJsx(node.left as Tree) || isJsx(node.right as Tree)
+  return false
+}
+
+const noJsxFunctionInComponent: Rule.RuleModule = {
+  meta: { type: 'problem', schema: [] },
+  create(context) {
+    // One entry per function being read: whether it returns JSX.
+    const functions: { returnsJsx: boolean }[] = []
+    const enter = (node: Rule.Node) => {
+      const arrow = node as unknown as Tree
+      functions.push({
+        returnsJsx:
+          arrow.type === 'ArrowFunctionExpression' && isJsx(arrow.body as Tree),
+      })
+    }
+    // A function declared with a name, as `const x = () => …` or
+    // `function x() {…}`: not one given to a call or to an attribute.
+    const nameOf = (node: Rule.Node) => {
+      const parent = node.parent as unknown as Tree
+      if (parent.type === 'VariableDeclarator') {
+        const id = parent.id as Tree
+        if (id.type === 'Identifier') return id.name as string
+      }
+      if (node.type === 'FunctionDeclaration') {
+        const id = (node as unknown as Tree).id as Tree | null
+        if (id) return id.name as string
+      }
+      return null
+    }
+    const leave = (node: Rule.Node) => {
+      const own = functions.pop()
+      const name = nameOf(node)
+      if (own?.returnsJsx && name !== null && functions.length > 0)
+        context.report({
+          node,
+          message: `\`${name}\` devuelve JSX dentro de un componente: es un componente sin nombre ni fichero. Lo que pinta un trozo de la vista es un componente con nombre, en su fichero, que recibe por propiedades lo que tomaba del cierre. ${COMPONENTS}.`,
+        })
+    }
+    return {
+      FunctionDeclaration: enter,
+      FunctionExpression: enter,
+      ArrowFunctionExpression: enter,
+      'FunctionDeclaration:exit': leave,
+      'FunctionExpression:exit': leave,
+      'ArrowFunctionExpression:exit': leave,
+      ReturnStatement(node) {
+        const own = functions[functions.length - 1]
+        if (own && isJsx(node.argument as Tree | null)) own.returnsJsx = true
+      },
+    }
+  },
+}
+
+const journeyRootOnlyFolders: Rule.RuleModule = {
+  meta: { type: 'problem', schema: [] },
+  create(context) {
+    const path = fromRoot(context.filename)
+    const match = /^src\/features\/[^/]+\/([^/]+)$/.exec(path)
+    const name = match?.[1]
+    if (name === undefined || /^(index|public)\.ts$/.test(name)) return {}
+    return {
+      Program(node) {
+        context.report({
+          node,
+          message: `En la raíz de un recorrido solo hay carpetas, \`index.ts\` y \`public.ts\`: \`${name}\` va en la carpeta de su pantalla, que se llama como ella, o en la de su papel. ${FOLDERS}.`,
+        })
+      },
+    }
+  },
+}
+
+const screenDeclaresOnlyItsComponent: Rule.RuleModule = {
+  meta: { type: 'problem', schema: [] },
+  create(context) {
+    const path = fromRoot(context.filename)
+    const file = /^src\/features\/.+\/([^/]+)Screen\.tsx$/.exec(path)
+    if (!file) return {}
+    const own = `${file[1] ?? ''}Screen`
+    return {
+      Program(program) {
+        for (const statement of program.body) {
+          const declaration = (statement.type === 'ExportNamedDeclaration' &&
+          statement.declaration
+            ? statement.declaration
+            : statement) as unknown as Tree
+          const names: { name: string; node: Rule.Node }[] = []
+          if (
+            declaration.type === 'FunctionDeclaration' ||
+            declaration.type === 'ClassDeclaration'
+          ) {
+            const id = declaration.id as Tree | null
+            if (id)
+              names.push({
+                name: id.name as string,
+                node: declaration as unknown as Rule.Node,
+              })
+          }
+          if (declaration.type === 'VariableDeclaration')
+            for (const declarator of declaration.declarations as Tree[]) {
+              const id = declarator.id as Tree
+              const init = declarator.init as Tree | null
+              if (
+                id.type === 'Identifier' &&
+                (init?.type === 'ArrowFunctionExpression' ||
+                  init?.type === 'FunctionExpression')
+              )
+                names.push({
+                  name: id.name as string,
+                  node: declarator as unknown as Rule.Node,
+                })
+            }
+          for (const { name, node } of names)
+            if (name !== own)
+              context.report({
+                node,
+                message: `Un fichero \`*Screen.tsx\` declara su componente y nada más: \`${name}\` convierte el dato en lo que se enseña, y eso es una función pura del modelo, o un componente de su carpeta. ${SCREENS}.`,
+              })
+        }
+      },
+    }
+  },
+}
+
 export const backline = {
   rules: {
     layers,
@@ -1172,5 +1322,8 @@ export const backline = {
     'no-nested-ternary': noNestedTernary,
     'readable-ternaries': readableTernaries,
     'jsx-and-needs-boolean': jsxAndNeedsBoolean,
+    'no-jsx-function-in-component': noJsxFunctionInComponent,
+    'journey-root-only-folders': journeyRootOnlyFolders,
+    'screen-declares-only-its-component': screenDeclaresOnlyItsComponent,
   },
 }

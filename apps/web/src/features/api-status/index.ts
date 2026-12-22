@@ -1,1 +1,1 @@
-export { ApiStatusScreen } from './ApiStatusScreen'
+export { ApiStatusScreen } from './api-status/ApiStatusScreen'

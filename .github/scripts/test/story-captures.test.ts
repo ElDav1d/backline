@@ -34,7 +34,7 @@ function photo(): string {
 }
 
 const STORIES = {
-  file: 'apps/web/src/features/sign-in/views/IdentifyEmailView.stories.tsx',
+  file: 'apps/web/src/features/sign-in/identify/IdentifyEmailView.stories.tsx',
   code: `export default { component: View }
 export const Empty = {}
 export const SendFailed = {}
@@ -45,8 +45,8 @@ export const NoCapture = {}
 describe('the stories a pull request touches', () => {
   it('are the ones of the UI package and the web', () => {
     assert.equal(isStory('packages/ui/src/button/Button.stories.tsx'), true)
-    assert.equal(isStory('apps/web/src/features/a/views/A.stories.tsx'), true)
-    assert.equal(isStory('apps/web/src/features/a/views/A.tsx'), false)
+    assert.equal(isStory('apps/web/src/features/a/a/A.stories.tsx'), true)
+    assert.equal(isStory('apps/web/src/features/a/a/A.tsx'), false)
     assert.equal(isStory('docs/Button.stories.tsx'), false)
   })
 })
@@ -104,7 +104,7 @@ describe('the pairing of stories and captures', () => {
     mkdirSync(captures, { recursive: true })
     writeFileSync(join(captures, 'empty.light.png'), '')
     const view = {
-      file: 'apps/web/src/features/gig-sheet/views/CreateGigSheetView.stories.tsx',
+      file: 'apps/web/src/features/gig-sheet/create-gig-sheet/CreateGigSheetView.stories.tsx',
       code: 'export const Empty = {}',
     }
 
@@ -119,7 +119,7 @@ describe('the pairing of stories and captures', () => {
     mkdirSync(captures, { recursive: true })
     writeFileSync(join(captures, 'filled.light.png'), '')
     const view = {
-      file: 'apps/web/src/features/gig-sheet/views/PieceView.stories.tsx',
+      file: 'apps/web/src/features/gig-sheet/piece/PieceView.stories.tsx',
       code: 'export const Filled = {}',
     }
 
