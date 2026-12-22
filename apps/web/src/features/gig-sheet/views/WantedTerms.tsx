@@ -3,7 +3,7 @@ import { texts } from '@/shared/texts/es'
 import { TextField } from 'ui/text-field'
 import type { PlanBKind, WantedProblems } from '../model/wanted-form'
 import { DateTime } from '../ui/DateTime'
-import { Option, OptionGroup } from '../ui/Option'
+import { Option, OptionGroup } from 'ui/option'
 import { Select } from '../ui/Select'
 import styles from './gig-sheet-page.module.css'
 
@@ -89,6 +89,7 @@ export function WantedTerms({
         </h2>
         <OptionGroup question={t.planBQuestion} error={planBError()}>
           <Option
+            kind="radio"
             group="plan-b"
             label={t.planBProvides}
             checked={planB === 'provides'}
@@ -108,6 +109,7 @@ export function WantedTerms({
             />
           )}
           <Option
+            kind="radio"
             group="plan-b"
             label={t.planBOther}
             checked={planB === 'other'}

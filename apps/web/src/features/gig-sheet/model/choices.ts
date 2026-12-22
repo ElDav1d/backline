@@ -1,6 +1,6 @@
 export type Choice = 'accepts_shared' | 'brings_own'
 
-interface PieceOfTheSheet {
+export interface PieceOfTheSheet {
   id: number
   provided_by: 'band' | 'venue' | null
   band: number | null

@@ -54,7 +54,7 @@ it('says how to fix the deadline when it is after the gig', async () => {
 - **`toBeInvalid()`** comprueba que el campo está marcado como erróneo para quien no lo ve.
 - **`toHaveAccessibleDescription()`** comprueba que el texto del error está enlazado al campo, no solo pintado cerca.
 
-No se comprueba el color del borde ni una clase.
+No se comprueba el color del borde ni una clase. La excepción es la historia de un componente de `packages/ui`, que sí comprueba sus colores contra su token: está en `docs/agents/contract-photo.md`, «Una historia por estado».
 
 ## Cada campo, con su etiqueta
 

@@ -1,5 +1,7 @@
 import { useId, type Ref } from 'react'
+import { Cross } from '../pictograms/Pictograms'
 import styles from './TextField.module.css'
+import { InputBox, TextArea } from './TextControl'
 
 interface CommonProps {
   label: string
@@ -24,25 +26,6 @@ type TextFieldProps = CommonProps &
     | { variant?: 'text' | 'amount' | 'code'; ref?: Ref<HTMLInputElement> }
     | { variant: 'textarea'; ref?: Ref<HTMLTextAreaElement> }
   )
-
-// The pictogram of contract-photo/pictograms/cross.svg. It takes the colour of
-// the text around it.
-function Cross() {
-  return (
-    <svg
-      className={styles.pictogram}
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2.5"
-      aria-hidden="true"
-    >
-      <path d="M5 5l10 10M15 5 5 15" />
-    </svg>
-  )
-}
 
 export function TextField(props: TextFieldProps) {
   const {
@@ -98,45 +81,25 @@ export function TextField(props: TextFieldProps) {
     'aria-describedby': describedByShown(),
   }
 
-  const control = () => {
-    if (props.variant === 'textarea')
-      return (
-        <textarea
-          {...shared}
-          ref={props.ref}
-          rows={3}
-          onChange={(event) => {
-            onChange(event.target.value)
-          }}
-        />
-      )
-    return (
-      <div className={styles.control}>
-        <input
-          {...shared}
-          ref={props.ref}
-          type={inputType()}
-          inputMode={inputMode()}
-          autoComplete={autoCompleteShown()}
-          onChange={(event) => {
-            onChange(event.target.value)
-          }}
-        />
-        {suffix !== undefined && (
-          <span className={styles.suffix} aria-hidden="true">
-            {suffix}
-          </span>
-        )}
-      </div>
-    )
-  }
-
   return (
     <div className={styles.root} data-variant={variant}>
       <label htmlFor={id} className={styles.label}>
         {label}
       </label>
-      {control()}
+      {props.variant === 'textarea' && (
+        <TextArea shared={shared} inputRef={props.ref} onChange={onChange} />
+      )}
+      {props.variant !== 'textarea' && (
+        <InputBox
+          shared={shared}
+          inputRef={props.ref}
+          type={inputType()}
+          inputMode={inputMode()}
+          autoComplete={autoCompleteShown()}
+          suffix={suffix}
+          onChange={onChange}
+        />
+      )}
       {hasHelp && (
         <p id={helpId} className={styles.help}>
           {help}
@@ -144,7 +107,9 @@ export function TextField(props: TextFieldProps) {
       )}
       {hasError && (
         <p id={messageId} className={styles.message}>
-          <Cross />
+          <span className={styles.pictogram}>
+            <Cross />
+          </span>
           <span>{error}</span>
         </p>
       )}

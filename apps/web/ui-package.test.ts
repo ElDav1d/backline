@@ -8,8 +8,10 @@ import {
   acceptingStyling,
   type Component,
   importsOf,
+  importsInsidePackage,
   inFewerThanTwoJourneys,
   notRun,
+  repeatedInTwoJourneys,
   readComponents,
   readStories,
   type Render,
@@ -129,6 +131,94 @@ it('accepts a component of the package that two journeys import', () => {
   const failing = inFewerThanTwoJourneys([button], imports)
 
   expect(failing).toStrictEqual([])
+})
+
+it('counts a component of the package that draws another as a journey', () => {
+  const entries = [
+    { specifier: 'ui/button', file: '/ui/src/button/Button.tsx' },
+    { specifier: 'ui/notice', file: '/ui/src/notice/Notice.tsx' },
+  ]
+  const imports = [
+    ...importsOf('sign-in', "import { Button } from 'ui/button'"),
+    ...importsInsidePackage(
+      '/ui/src/notice/Notice.tsx',
+      "import { Button } from '../button/Button'",
+      entries,
+    ),
+  ]
+
+  const failing = inFewerThanTwoJourneys([button], imports)
+
+  expect(failing).toStrictEqual([])
+})
+
+it('accepts a component of the package that only another component of the package draws', () => {
+  const entries = [
+    { specifier: 'ui/button', file: '/ui/src/button/Button.tsx' },
+    { specifier: 'ui/notice', file: '/ui/src/notice/Notice.tsx' },
+  ]
+  const imports = importsInsidePackage(
+    '/ui/src/notice/Notice.tsx',
+    "import { Button } from '../button/Button'",
+    entries,
+  )
+
+  const failing = inFewerThanTwoJourneys([button], imports)
+
+  expect(failing).toStrictEqual([])
+})
+
+it('does not count what a component of the package imports from outside it', () => {
+  const entries = [
+    { specifier: 'ui/button', file: '/ui/src/button/Button.tsx' },
+  ]
+
+  const imported = importsInsidePackage(
+    '/ui/src/notice/Notice.tsx',
+    "import { useId } from 'react'\nimport styles from './Notice.module.css'",
+    entries,
+  )
+
+  expect(imported).toStrictEqual([])
+})
+
+const COMPONENT = (name: string) =>
+  `export function ${name}() {\n  return null\n}\n`
+
+it('rejects a component with the same name in the ui of two journeys', () => {
+  const repeated = repeatedInTwoJourneys([
+    { journey: 'gig-sheet', code: COMPONENT('Datum') },
+    { journey: 'wanted-public', code: COMPONENT('Datum') },
+    { journey: 'reply', code: COMPONENT('Option') },
+  ])
+
+  expect(repeated).toStrictEqual([
+    { component: 'Datum', journeys: ['gig-sheet', 'wanted-public'] },
+  ])
+})
+
+it('lets ButtonLink be in the ui of two journeys', () => {
+  const repeated = repeatedInTwoJourneys([
+    { journey: 'gig-sheet', code: COMPONENT('ButtonLink') },
+    { journey: 'wanted-public', code: COMPONENT('ButtonLink') },
+  ])
+
+  expect(repeated).toStrictEqual([])
+})
+
+it('does not count what a ui file only holds inside, nor a function without a capital', () => {
+  const repeated = repeatedInTwoJourneys([
+    {
+      journey: 'gig-sheet',
+      code: 'function Inside() {\n  return null\n}\nexport function lines() {\n  return null\n}\n',
+    },
+    {
+      journey: 'wanted-public',
+      code: 'function Inside() {\n  return null\n}\nexport function lines() {\n  return null\n}\n',
+    },
+  ])
+
+  expect(repeated).toStrictEqual([])
 })
 
 function coverageOf(branches: number[], calls: number) {

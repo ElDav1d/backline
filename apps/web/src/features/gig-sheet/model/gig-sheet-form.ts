@@ -65,3 +65,15 @@ export function dayOf(written: string): Date {
 export function hourAndMinute(time: string): string {
   return time.slice(0, 5)
 }
+
+// The bands, with the one at `position` called `name`.
+export function renamed(
+  bands: string[],
+  position: number,
+  name: string,
+): string[] {
+  return bands.map((band, at) => {
+    if (at === position) return name
+    return band
+  })
+}
