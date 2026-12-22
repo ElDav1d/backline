@@ -62,3 +62,12 @@ it('leads to confirm closing it without choosing', async () => {
     `/hojas/${linkMock}/piezas/1/cerrar-se-busca`,
   )
 })
+
+it('leads to change the deadline or the plan B', async () => {
+  render(<Page />)
+
+  const edit = await screen.findByRole('link', {
+    name: 'Cambiar la fecha límite o el plan B',
+  })
+  expect(edit).toHaveAttribute('href', `/hojas/${linkMock}/se-busca/7/cambiar`)
+})

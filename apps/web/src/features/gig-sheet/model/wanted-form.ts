@@ -1,3 +1,6 @@
+import { selectedWho } from './piece-form'
+import type { PlanBFacts } from './plan-b'
+
 // What is written in the form that publishes a wanted. The day is `2030-02-01`,
 // as the field of the system gives it.
 
@@ -16,6 +19,38 @@ export interface WantedForm {
 
 export function emptyWantedForm(): WantedForm {
   return { deadline: '', planB: null, who: '', playedWith: '' }
+}
+
+// What the form holds for a wanted that is already published, to change it.
+export function wantedFormOf(published: {
+  deadline: string
+  plan_b: PlanBFacts | null
+}): WantedForm {
+  const planB = published.plan_b
+  if (planB === null)
+    return { ...emptyWantedForm(), deadline: dayOfDeadline(published.deadline) }
+  return {
+    deadline: dayOfDeadline(published.deadline),
+    planB: planB.provided_by === null ? 'other' : 'provides',
+    who: selectedWho(planB.provided_by, planB.band),
+    playedWith: planB.played_with ?? '',
+  }
+}
+
+// What the person changed of a published wanted. What stays as it was is not
+// sent again: sending the deadline again would move it to the end of its day.
+export function wantedChangesOf(
+  form: WantedForm,
+  published: { deadline: string; plan_b: PlanBFacts | null },
+): { deadline: boolean; planB: boolean } {
+  const before = wantedFormOf(published)
+  const sameWho = form.planB === 'provides' && form.who === before.who
+  const samePlayedWith =
+    form.planB === 'other' && form.playedWith.trim() === before.playedWith
+  return {
+    deadline: form.deadline !== before.deadline,
+    planB: form.planB !== before.planB || !(sameWho || samePlayedWith),
+  }
 }
 
 export interface WantedProblems {
@@ -90,6 +125,10 @@ export function hasWantedProblems(problems: WantedProblems): boolean {
     problems.who ||
     problems.playedWith
   )
+}
+
+function dayOfDeadline(deadline: string): string {
+  return dayInVenue(new Date(deadline))
 }
 
 // The deadline is the end of the chosen day at the venue, so that whoever

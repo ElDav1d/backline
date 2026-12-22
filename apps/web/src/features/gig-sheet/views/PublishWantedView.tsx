@@ -4,11 +4,8 @@ import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
-import { TextField } from 'ui/text-field'
 import type { PlanBKind, WantedProblems } from '../model/wanted-form'
-import { DateTime } from '../ui/DateTime'
-import { Option, OptionGroup } from '../ui/Option'
-import { Select } from '../ui/Select'
+import { WantedTerms } from './WantedTerms'
 import styles from './gig-sheet-page.module.css'
 
 // What the sheet already knows of the piece, shown and not asked again.
@@ -71,33 +68,10 @@ export function PublishWantedView({
   playedWithRef,
 }: PublishWantedViewProps) {
   const t = texts.gigSheet.publish
-  const deadlineError = () => {
-    if (problems?.deadline === 'missing') return t.deadlineMissing
-    if (problems?.deadline === 'out-of-range') return t.deadlineOutOfRange
-    return undefined
-  }
   const failedMessage = () => {
     if (!failed) return undefined
     return t.failed
   }
-  const planBError = () => {
-    if (!problems?.planB) return undefined
-    return t.planBMissing
-  }
-  const whoError = () => {
-    if (!problems?.who) return undefined
-    return t.whoMissing
-  }
-  const playedWithError = () => {
-    if (!problems?.playedWith) return undefined
-    return t.playedWithMissing
-  }
-  const whoOptionsWithPrompt = [
-    { value: '', label: t.chooseWho },
-    ...whoOptions,
-  ]
-  const asksWho = planB === 'provides'
-  const asksPlayedWith = planB === 'other'
   const unavailableBody = () => {
     if (unavailable === 'failed') {
       return <Notice kind="error">{texts.gigSheet.open.failed}</Notice>
@@ -130,63 +104,22 @@ export function PublishWantedView({
             <p className={styles.text}>{piece.where}</p>
             <p className={styles.text}>{t.whoSees}</p>
           </section>
-          <section className={styles.section} aria-labelledby="wanted-until">
-            <h2 id="wanted-until" className={styles.sectionTitle}>
-              {t.untilSection}
-            </h2>
-            <DateTime
-              kind="date"
-              label={t.deadline}
-              value={deadline}
-              onChange={onDeadlineChange}
-              error={deadlineError()}
-              ref={deadlineRef}
-            />
-            <p className={styles.text}>{t.deadlineHelp}</p>
-          </section>
-          <section className={styles.section} aria-labelledby="wanted-plan-b">
-            <h2 id="wanted-plan-b" className={styles.sectionTitle}>
-              {t.planBSection}
-            </h2>
-            <OptionGroup question={t.planBQuestion} error={planBError()}>
-              <Option
-                group="plan-b"
-                label={t.planBProvides}
-                checked={planB === 'provides'}
-                onChoose={() => {
-                  onPlanBChange('provides')
-                }}
-                ref={planBRef}
-              />
-              {asksWho && (
-                <Select
-                  label={t.who}
-                  value={who}
-                  onChange={onWhoChange}
-                  options={whoOptionsWithPrompt}
-                  error={whoError()}
-                  ref={whoRef}
-                />
-              )}
-              <Option
-                group="plan-b"
-                label={t.planBOther}
-                checked={planB === 'other'}
-                onChoose={() => {
-                  onPlanBChange('other')
-                }}
-              />
-              {asksPlayedWith && (
-                <TextField
-                  label={t.playedWith}
-                  value={playedWith}
-                  onChange={onPlayedWithChange}
-                  error={playedWithError()}
-                  ref={playedWithRef}
-                />
-              )}
-            </OptionGroup>
-          </section>
+          <WantedTerms
+            deadline={deadline}
+            planB={planB}
+            who={who}
+            whoOptions={whoOptions}
+            playedWith={playedWith}
+            problems={problems}
+            onDeadlineChange={onDeadlineChange}
+            onPlanBChange={onPlanBChange}
+            onWhoChange={onWhoChange}
+            onPlayedWithChange={onPlayedWithChange}
+            deadlineRef={deadlineRef}
+            planBRef={planBRef}
+            whoRef={whoRef}
+            playedWithRef={playedWithRef}
+          />
         </div>
         <PageBarBottom label={texts.pageBar.actions}>
           <Button

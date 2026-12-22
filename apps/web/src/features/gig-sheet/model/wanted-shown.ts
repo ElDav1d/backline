@@ -65,6 +65,9 @@ export interface WantedShown {
   // Whether whoever organizes may close it, and where to confirm it.
   canClose: boolean
   closeHref: string
+  // Whether whoever organizes may change its deadline or its plan B, and where.
+  canEdit: boolean
+  editHref: string
   // Whether another may be published, and where.
   canPublishAgain: boolean
   publishAgainHref: string
@@ -144,6 +147,8 @@ export function wantedShown(
     publicPath: `/se-busca/${String(wanted)}`,
     canClose: read.actions.includes('close_wanted'),
     closeHref: `${ofPiece}/cerrar-se-busca`,
+    canEdit: read.actions.includes('edit_wanted_deadline'),
+    editHref: `/hojas/${sheet.link}/se-busca/${String(wanted)}/cambiar`,
     canPublishAgain: expired && piece.actions.includes('publish_wanted'),
     publishAgainHref: `${ofPiece}/se-busca`,
     back: {

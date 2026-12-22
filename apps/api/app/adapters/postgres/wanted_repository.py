@@ -83,6 +83,18 @@ class PostgresWantedRepository:
             "update wanted set deadline = %s where id = %s", (deadline, wanted_id)
         )
 
+    def set_plan_b(self, wanted_id: int, plan_b: PlanB) -> None:
+        self._connection.execute(
+            "update wanted set plan_b_band_id = %s, plan_b_venue = %s,"
+            " plan_b_played_with = %s where id = %s",
+            (
+                plan_b.band_id,
+                plan_b.venue or None,
+                plan_b.played_with,
+                wanted_id,
+            ),
+        )
+
     def close(self, wanted_id: int, closed_at: datetime) -> None:
         self._connection.execute(
             "update wanted set closed_at = %s where id = %s", (closed_at, wanted_id)

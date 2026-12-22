@@ -320,6 +320,60 @@ export function usePublishWanted(link: string, piece: number) {
   })
 }
 
+export type EditOutcome = { kind: 'edited' } | { kind: 'failed' }
+
+export interface WantedChanges {
+  // Each one is `null` when it stays as it was.
+  deadline: string | null
+  planB: WantedToPublish['planB'] | null
+}
+
+async function put(path: string, body: object): Promise<boolean> {
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    return response.ok
+  } catch {
+    return false
+  }
+}
+
+// Changes the deadline or the plan B of a published wanted. They are two
+// calls: if the second fails, the first stays, and the sheet is read again so
+// that trying again sends only what is left.
+export function useEditWanted(link: string, wanted: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (changes: WantedChanges): Promise<EditOutcome> => {
+      const path = `/gig-sheets/${link}/wanted/${String(wanted)}`
+      const steps = [
+        changes.deadline !== null && {
+          path: `${path}/deadline`,
+          body: {
+            deadline: changes.deadline,
+          } satisfies components['schemas']['WantedDeadlineEdit'],
+        },
+        changes.planB !== null && {
+          path: `${path}/plan-b`,
+          body: planBBody(
+            changes.planB,
+          ) satisfies components['schemas']['PlanBBody'],
+        },
+      ]
+      for (const step of steps) {
+        if (step === false) continue
+        if (!(await put(step.path, step.body))) return { kind: 'failed' }
+        regenerateWantedPage(wanted)
+        await client.invalidateQueries({ queryKey: gigSheetKey(link) })
+      }
+      return { kind: 'edited' }
+    },
+  })
+}
+
 // What was replied to a wanted, for whoever organizes to read it and to know
 // whom closing it tells.
 export function useReplies(link: string, wanted: number | null) {

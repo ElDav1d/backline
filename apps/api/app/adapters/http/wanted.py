@@ -215,6 +215,33 @@ def edit_wanted_deadline(
     )
 
 
+@router.put(
+    "/gig-sheets/{link}/wanted/{wanted_id}/plan-b", responses=errors(403, 404, 422)
+)
+def edit_wanted_plan_b(
+    link: Link,
+    wanted_id: int,
+    body: PlanBBody,
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted_store: WantedStore,
+    deals: Deals,
+    clock: TheClock,
+) -> WantedResponse:
+    return answer(
+        wanted.edit_wanted_plan_b(
+            link,
+            wanted_id,
+            email,
+            body.to_plan_b(),
+            gig_sheets=gig_sheets,
+            wanted=wanted_store,
+            deals=deals,
+            clock=clock,
+        )
+    )
+
+
 @router.post(
     "/gig-sheets/{link}/wanted/{wanted_id}/closure", responses=errors(403, 404)
 )

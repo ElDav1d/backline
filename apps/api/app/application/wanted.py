@@ -34,6 +34,7 @@ from app.domain.refusal import Refused
 from app.domain.sign_in import normalize_email
 from app.domain.wanted import (
     MAX_REPLIES,
+    PlanB,
     Reply,
     Wanted,
     check_deadline,
@@ -193,6 +194,27 @@ def edit_wanted_deadline(
         now=clock.now(),
     )
     wanted.set_deadline(wanted_id, deadline)
+    return _view(_by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock))
+
+
+def edit_wanted_plan_b(
+    link: str,
+    wanted_id: int,
+    email: str | None,
+    plan_b: PlanB,
+    *,
+    gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    clock: Clock,
+) -> WantedView:
+    asked = _by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock)
+    check(asked.whos, Action.EDIT_WANTED_DEADLINE, lambda _: asked.state)
+    if plan_b.band_id is not None:
+        bands = gig_sheets.bands_of(asked.gig_sheet.id)
+        if not any(band.id == plan_b.band_id for band in bands):
+            raise Refused("band_not_found")
+    wanted.set_plan_b(wanted_id, plan_b)
     return _view(_by_link(link, wanted_id, email, gig_sheets, wanted, deals, clock))
 
 

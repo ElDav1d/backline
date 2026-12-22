@@ -2775,6 +2775,88 @@
         ]
       }
     },
+    "/gig-sheets/{link}/wanted/{wanted_id}/plan-b": {
+      "put": {
+        "operationId": "edit_wanted_plan_b",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Link",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "wanted_id",
+            "required": true,
+            "schema": {
+              "title": "Wanted Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanBBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WantedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Edit Wanted Plan B",
+        "tags": [
+          "wanted"
+        ]
+      }
+    },
     "/gig-sheets/{link}/wanted/{wanted_id}/replies": {
       "get": {
         "operationId": "read_replies",

@@ -100,12 +100,12 @@ export const repliesMock = {
       'replier-two@mail.test',
     ),
   ],
-  actions: ['read_replies', 'close_wanted'],
+  actions: ['read_replies', 'edit_wanted_deadline', 'close_wanted'],
 } satisfies RepliesResponse
 
 export const noRepliesMock = {
   replies: [],
-  actions: ['read_replies', 'close_wanted'],
+  actions: ['read_replies', 'edit_wanted_deadline', 'close_wanted'],
 } satisfies RepliesResponse
 
 // Once the deadline passed, the replies are read and nothing else.
