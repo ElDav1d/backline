@@ -9,6 +9,7 @@ import {
   bassCabinetMock,
   drumKitMock,
   gigSheetMock,
+  guitarComboMock,
   gigSheetWithPiecesMock,
   linkMock,
   microphoneStandMock,
@@ -274,5 +275,89 @@ it('keeps saying uncovered for a wanted that ran out with replies', async () => 
   const rows = within(uncovered).getAllByRole('listitem')
   expect(rows.map((row) => row.textContent)).toEqual([
     'Bass cabinetEntra el plan B: la pone Band A.Sin cubrir',
+  ])
+})
+
+it('says a piece is covered when a band provides it, though another brings its own', async () => {
+  withTheLink()
+  withWantedPieces([
+    {
+      ...drumKitMock,
+      decisions: guitarComboMock.decisions,
+    },
+  ])
+  render(<Page />)
+
+  const solved = await screen.findByRole('list', { name: 'Resueltas' })
+  const rows = within(solved).getAllByRole('listitem')
+  expect(rows.map((row) => row.textContent)).toEqual([
+    'Drum kitLa pone Band ACubierta',
+  ])
+})
+
+it('says a piece is wanted when it is asked for, though a band brings its own', async () => {
+  withTheLink()
+  withWantedPieces([{ ...askedMock, decisions: guitarComboMock.decisions }])
+  render(<Page />)
+
+  const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
+  const rows = within(uncovered).getAllByRole('listitem')
+  expect(rows.map((row) => row.textContent)).toEqual([
+    'Bass cabinetHasta el 12 de diciembreSe busca',
+  ])
+})
+
+it('says a piece is covered when a band provides it, though it is asked for', async () => {
+  withTheLink()
+  withWantedPieces([{ ...drumKitMock, wanted: askedMock.wanted }])
+  render(<Page />)
+
+  const solved = await screen.findByRole('list', { name: 'Resueltas' })
+  const rows = within(solved).getAllByRole('listitem')
+  expect(rows.map((row) => row.textContent)).toEqual([
+    'Drum kitLa pone Band ACubierta',
+  ])
+})
+
+it('counts as missing a piece whose wanted ran out with no reply', async () => {
+  withTheLink()
+  withWantedPieces([
+    {
+      ...askedMock,
+      wanted: { ...askedMock.wanted, state: 'expired', replied: false },
+    },
+    drumKitMock,
+  ])
+  render(<Page />)
+
+  const sentence = await screen.findByText('Falta 1 pieza de 2. Queda faena.')
+  expect(sentence).toBeInTheDocument()
+})
+
+it('says a piece is wanted while its wanted has replies', async () => {
+  withTheLink()
+  withWantedPieces([
+    { ...askedMock, wanted: { ...askedMock.wanted, state: 'replied' } },
+  ])
+  render(<Page />)
+
+  const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
+  const rows = within(uncovered).getAllByRole('listitem')
+  expect(rows.map((row) => row.textContent)).toEqual([
+    'Bass cabinetHasta el 12 de diciembreSe busca',
+  ])
+})
+
+it('says a piece is wanted while its wanted has a reply chosen', async () => {
+  withTheLink()
+  withWantedPieces([
+    { ...askedMock, wanted: { ...askedMock.wanted, state: 'chosen' } },
+  ])
+  render(<Page />)
+
+  const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
+  const rows = within(uncovered).getAllByRole('listitem')
+  expect(rows.map((row) => row.textContent)).toEqual([
+    'Bass cabinetHasta el 12 de diciembreSe busca',
   ])
 })
