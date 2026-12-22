@@ -270,6 +270,13 @@ export const texts = {
       failed:
         'No se ha podido publicar. Lo escrito sigue aquí: vuelve a intentarlo.',
     },
+    wantedEdit: {
+      title: 'Cambiar la fecha límite o el plan B',
+      save: 'Guardar',
+      saving: 'Guardando…',
+      failed:
+        'No se ha podido guardar. Lo escrito sigue aquí: vuelve a intentarlo.',
+    },
     wanted: {
       // «Hasta el sábado 12 de diciembre.»
       until: (day: string) => `Hasta el ${day}.`,
@@ -302,6 +309,7 @@ export const texts = {
       tryAgain: 'Volver a intentarlo',
       // The link of the piece to its wanted.
       see: 'Ver el «se busca»',
+      edit: 'Cambiar la fecha límite o el plan B',
     },
     replyDetail: {
       asks: 'Pide',

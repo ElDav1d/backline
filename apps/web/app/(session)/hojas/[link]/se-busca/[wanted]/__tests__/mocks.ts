@@ -100,14 +100,14 @@ export const repliesMock = {
       'replier-two@mail.test',
     ),
   ],
-  actions: ['read_replies', 'close_wanted'],
+  actions: ['read_replies', 'edit_wanted_deadline', 'close_wanted'],
   chosen: null,
   declined: [],
 } satisfies RepliesResponse
 
 export const noRepliesMock = {
   replies: [],
-  actions: ['read_replies', 'close_wanted'],
+  actions: ['read_replies', 'edit_wanted_deadline', 'close_wanted'],
   chosen: null,
   declined: [],
 } satisfies RepliesResponse

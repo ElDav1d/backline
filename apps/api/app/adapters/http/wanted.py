@@ -113,7 +113,17 @@ class WantedPieceEdit(BaseModel):
 
 
 class WantedDeadlineEdit(BaseModel):
-    deadline: AwareDatetime
+    """The deadline, the plan B or both: whatever is sent is changed together,
+    or nothing is."""
+
+    deadline: AwareDatetime | None = None
+    plan_b: PlanBBody | None = None
+
+    @model_validator(mode="after")
+    def changes_something(self) -> Self:
+        if self.deadline is None and self.plan_b is None:
+            raise ValueError("A change says the deadline, the plan B or both")
+        return self
 
 
 class ReplyBody(BaseModel):
@@ -214,6 +224,7 @@ def edit_wanted_deadline(
             wanted_id,
             email,
             body.deadline,
+            None if body.plan_b is None else body.plan_b.to_plan_b(),
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,

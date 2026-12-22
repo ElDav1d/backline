@@ -357,6 +357,24 @@ it('rejects a helpers folder', async () => {
   expect(broken).toEqual(['no-restricted-syntax'])
 })
 
+it('rejects a test file in a model folder', async () => {
+  const broken = await rulesBroken(
+    'src/features/deal/model/deal.test.ts',
+    "import { expect, it } from 'vitest'\nit('adds', () => {\n  expect(1 + 1).toBe(2)\n})\n",
+  )
+
+  expect(broken).toEqual(['no-restricted-syntax'])
+})
+
+it('lets the model be written without a test next to it', async () => {
+  const broken = await rulesBroken(
+    'src/features/deal/model/deal.ts',
+    'export const half = (value: number) => value / 2\n',
+  )
+
+  expect(broken).toEqual([])
+})
+
 it('rejects a test that locates by a selector or by a test id', async () => {
   const broken = await rulesBroken(
     'src/features/deal/__tests__/Deal.test.tsx',

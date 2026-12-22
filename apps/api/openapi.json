@@ -1403,16 +1403,31 @@
         "type": "object"
       },
       "WantedDeadlineEdit": {
+        "description": "The deadline, the plan B or both: whatever is sent is changed together,\nor nothing is.",
         "properties": {
           "deadline": {
-            "format": "date-time",
-            "title": "Deadline",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
+          "plan_b": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanBBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
-        "required": [
-          "deadline"
-        ],
         "title": "WantedDeadlineEdit",
         "type": "object"
       },

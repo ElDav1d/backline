@@ -90,6 +90,7 @@ Cada página que existe hoy en `apps/web/app/`, con la carpeta de sus pruebas y 
 | `/hojas/[link]/piezas/nueva` | Añadir una pieza a la hoja | `(session)/hojas/[link]/piezas/nueva/__tests__/` | `GigSheetPieceCreate.test.tsx` |
 | `/hojas/[link]/piezas/[piece]` | Una pieza de la hoja, para cambiarla | `(session)/hojas/[link]/piezas/[piece]/__tests__/` | `GigSheetPiece.Detail.test.tsx` |
 | `/hojas/[link]/se-busca/[wanted]` | El «se busca» publicado, visto por quien organiza | `(session)/hojas/[link]/se-busca/[wanted]/__tests__/` | `GigSheetWanted.Detail.test.tsx` |
+| `/hojas/[link]/se-busca/[wanted]/cambiar` | Cambiar la fecha límite o el plan B de un «se busca» publicado | `(session)/hojas/[link]/se-busca/[wanted]/cambiar/__tests__/` | `GigSheetWantedEdit.test.tsx` |
 | `/hojas/[link]/se-busca/[wanted]/respuestas/[reply]` | Una respuesta a un «se busca», leída por quien organiza | `(session)/hojas/[link]/se-busca/[wanted]/respuestas/[reply]/__tests__/` | `GigSheetWantedReply.Detail.test.tsx` |
 | `/hojas/[link]/se-busca/[wanted]/respuestas/[reply]/retirar` | Confirmar que quien organiza retira la elección de una respuesta | `(session)/hojas/[link]/se-busca/[wanted]/respuestas/[reply]/retirar/__tests__/` | `GigSheetWantedReplyWithdraw.test.tsx` |
 | `/tratos/[deal]` | El trato, abierto con el enlace del correo «Te han elegido»: aceptarlo, o lo que pasó con él | `(session)/tratos/[deal]/__tests__/` | `Deal.Detail.test.tsx` |
