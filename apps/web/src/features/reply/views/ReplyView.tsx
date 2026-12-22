@@ -12,7 +12,7 @@ import {
   type ReplyProblems,
 } from '../model/reply-form'
 import type { ReplyWantedShown } from '../model/reply-wanted'
-import { Option, OptionGroup } from '../ui/Option'
+import { Option, OptionGroup } from 'ui/option'
 import styles from './reply.module.css'
 
 interface ReplyViewProps {
@@ -141,6 +141,7 @@ export function ReplyView({
           />
           <OptionGroup question={t.vouchQuestion}>
             <Option
+              kind="checkbox"
               label={t.vouch}
               checked={form.vouched}
               onChange={onVouchedChange}

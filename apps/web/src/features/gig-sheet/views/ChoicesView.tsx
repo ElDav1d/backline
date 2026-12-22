@@ -6,7 +6,7 @@ import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import type { Choice } from '../model/choices'
 import type { PieceToChoose } from '../model/choices-shown'
-import { Option, OptionGroup } from '../ui/Option'
+import { Option, OptionGroup } from 'ui/option'
 import styles from './gig-sheet-page.module.css'
 
 interface ChoicesViewProps {
@@ -77,6 +77,7 @@ export function ChoicesView({
               <OptionGroup question={piece.name}>
                 <p className={styles.text}>{piece.datum}</p>
                 <Option
+                  kind="radio"
                   group={`piece-${String(piece.id)}`}
                   label={t.accepts}
                   checked={piece.chosen === 'accepts_shared'}
@@ -85,6 +86,7 @@ export function ChoicesView({
                   }}
                 />
                 <Option
+                  kind="radio"
                   group={`piece-${String(piece.id)}`}
                   label={t.bringsOwn}
                   checked={piece.chosen === 'brings_own'}

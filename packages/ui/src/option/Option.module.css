@@ -49,18 +49,29 @@
 
 .control {
   position: relative;
+  display: flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
   inline-size: var(--size-option);
   block-size: var(--size-option);
   margin: 0;
   border: var(--border-control) solid var(--color-ink);
-  border-radius: var(--radius-label);
   background: none;
+  color: var(--color-surface);
+}
+
+.control[data-kind='radio'] {
+  border-radius: var(--radius-label);
+}
+
+.control[data-kind='checkbox'] {
+  border-radius: var(--radius-control);
 }
 
 /* The dot of the chosen one: a shape, so the colour is not alone. */
-.input:checked + .control::after {
+.input:checked + .control[data-kind='radio']::after {
   position: absolute;
   inset: 0;
   inline-size: var(--size-option-mark);
@@ -69,6 +80,28 @@
   border-radius: var(--radius-label);
   background: var(--color-ink);
   content: '';
+}
+
+/* The tick of the ticked one: a shape, so the colour is not alone. */
+.input:checked + .control[data-kind='checkbox'] {
+  background: var(--color-ink);
+}
+
+.mark {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  visibility: hidden;
+}
+
+.mark svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.input:checked + .control .mark {
+  visibility: visible;
 }
 
 .label {
