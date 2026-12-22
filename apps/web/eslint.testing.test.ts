@@ -1,5 +1,7 @@
 // @vitest-environment node
 
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { ESLint } from 'eslint'
 import tseslint from 'typescript-eslint'
 import { expect, it } from 'vitest'
@@ -398,6 +400,91 @@ it.each([
     expect(own[0]?.message).toContain(ORGANIZATION)
   },
 )
+
+it('lets the test of a route import the route next to it, and nothing the page tests may not', async () => {
+  const path = 'app/se-busca/[wanted]/tarjeta/__tests__/WantedCard.test.ts'
+  const own = "import { GET } from '../route'\nexport { GET }\n"
+  const other = "import { GET } from '../../otra/route'\nexport { GET }\n"
+  const model =
+    "import { cardOf } from '@/features/wanted-public/model/wanted-page'\nexport { cardOf }\n"
+
+  const ownBroken = await brokenBy(path, own)
+  const otherBroken = await brokenBy(path, other)
+  const modelBroken = await brokenBy(path, model)
+
+  expect(ownBroken).toEqual([])
+  expect(otherBroken.map(({ rule }) => rule)).toEqual([
+    'backline/page-renders-only-its-page',
+  ])
+  expect(modelBroken.map(({ rule }) => rule)).toContain(
+    'backline/page-renders-only-its-page',
+  )
+})
+
+it('lets the tests of a route replace the connection of the request', async () => {
+  const broken = await brokenBy(
+    'app/se-busca/[wanted]/tarjeta/__tests__/setupTests.ts',
+    "import { vi } from 'vitest'\nvi.mock('next/server', () => ({ connection: () => Promise.resolve() }))\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
+it('keeps the rules of the page tests in the test of a route', async () => {
+  const broken = await brokenBy(
+    'app/se-busca/[wanted]/tarjeta/__tests__/WantedCard.test.ts',
+    "import { GET } from '../route'\nimport { expect, it } from 'vitest'\n\ndescribe('the card', () => {\n  it('is given', async () => {\n    const response = await GET(new Request('http://web.test'), { params: Promise.resolve({ wanted: '7' }) })\n    expect(response.status).toBe(200)\n  })\n})\n",
+  )
+
+  expect(broken.map(({ rule }) => rule)).toContain('backline/flat-tests')
+})
+
+const ROUTE_TESTS_GUIDE = `${GUIDE}/patterns/test-route.md`
+
+it('lets the test of a route on the list import its route', async () => {
+  const broken = await brokenBy(
+    'app/se-busca/[wanted]/regenerar/__tests__/Regenerate.test.ts',
+    "import { POST } from '../route'\nexport { POST }\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
+it('rejects the test of a route that is not on the list, naming the guide', async () => {
+  const broken = await brokenBy(
+    'app/otra/[id]/__tests__/Other.test.ts',
+    "import { GET } from '../route'\nexport { GET }\n",
+  )
+
+  expect(broken.map(({ rule }) => rule)).toEqual([
+    'backline/page-renders-only-its-page',
+  ])
+  expect(broken[0]?.message).toContain(ROUTE_TESTS_GUIDE)
+  expect(broken[0]?.message).toContain('Entorno:')
+})
+
+it('rejects a file in the tests folder of a route that is not on the list, naming the guide', async () => {
+  const folder = 'app/route-outside-the-list'
+  mkdirSync(join(import.meta.dirname, folder), { recursive: true })
+  writeFileSync(
+    join(import.meta.dirname, folder, 'route.ts'),
+    'export const GET = () => new Response()\n',
+  )
+
+  try {
+    const broken = await brokenBy(
+      `${folder}/__tests__/helpers.ts`,
+      'export const answer = 1\n',
+    )
+
+    expect(broken.map(({ rule }) => rule)).toEqual([
+      'backline/page-renders-only-its-page',
+    ])
+    expect(broken[0]?.message).toContain(ROUTE_TESTS_GUIDE)
+  } finally {
+    rmSync(join(import.meta.dirname, folder), { recursive: true })
+  }
+})
 
 it('lets a page test import its page and the shared code of the tests', async () => {
   const broken = await brokenBy(TEST, pageTest(''))

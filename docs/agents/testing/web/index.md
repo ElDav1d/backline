@@ -9,6 +9,7 @@ Las reglas vienen de un método de pruebas de otro repositorio, rehecho para est
 | Qué se prueba | Con qué | Qué páginas le aplican |
 |---|---|---|
 | Una página, como la usa una persona: entra en su dirección, encuentra unas cosas, hace otras y espera un resultado | Vitest, Testing Library y la red simulada con MSW, pintando la página de su carpeta | Todas |
+| Una ruta, el `route.ts` de una carpeta: no pinta nada, devuelve una imagen o hace algo | Vitest y la red simulada con MSW, haciéndole la petición y mirando lo que devuelve | [patterns/test-route.md](patterns/test-route.md) |
 | Un componente UI del paquete | Pruebas unitarias y, además, una historia por estado con su prueba de interacción y su comprobación de accesibilidad. Se escriben al llegar al paquete |
 | Un componente UI en el `ui/` de su recorrido | Ninguna: lo cubre la prueba de la página | [ui-component-unit-tests.md](ui-component-unit-tests.md) |
 | Una vista | Una historia por estado. Sin pruebas unitarias: la cubre la prueba de la página | [ui-component-unit-tests.md](ui-component-unit-tests.md) |
@@ -49,6 +50,7 @@ Antes de decir que algo «es» o «no es» la convención de pruebas de este rep
 | | [setup/global-setup.md](setup/global-setup.md) | La preparación global y los tres niveles | Escrita |
 | | [patterns/setup-tests-file.md](patterns/setup-tests-file.md) | `setupTests.ts`: la preparación de las pruebas de una página | Escrita |
 | | [patterns/next-mocks.md](patterns/next-mocks.md) | Los dobles de `next/navigation` y `next/cache` | Escrita |
+| | [patterns/test-route.md](patterns/test-route.md) | Cómo se prueba una ruta: la petición, lo que se mira en la respuesta y cómo se mira una imagen | Escrita |
 | | [patterns/render.md](patterns/render.md) | Cómo se pinta una página: la que pinta en el navegador, la pública que pide su dato en el servidor y la que lee parámetros de la dirección | Escrita |
 | Referencia | [checklist.md](checklist.md) | La lista de antes de escribir una prueba | Escrita |
 | | [commands.md](commands.md) | Los comandos, el flujo en diez pasos, el paso a paso de la primera prueba y la depuración | Escrita |

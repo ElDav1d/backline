@@ -418,7 +418,7 @@ const NETWORK_VARIANTS = `${GUIDE}/patterns/api-mocks.md`
 
 // The modules of the framework that a test may replace: the ones that touch
 // the navigation or the environment. docs/agents/testing/web/patterns/next-mocks.md.
-const FRAMEWORK_MODULES = ['next/navigation', 'next/cache']
+const FRAMEWORK_MODULES = ['next/navigation', 'next/cache', 'next/server']
 
 const QUERY = /^(get|query|find)(All)?By[A-Z]\w*$/
 const TEXT_QUERY = /^(get|query|find)(All)?ByText$/
@@ -1055,45 +1055,86 @@ function testsFolderOf(path: string): string | null {
 }
 
 // What a test of `app/` may import besides its own folder and the shared
-// code: the page of its folder, or the layout it tests.
-const OWN_PAGE = /^(.+)\/(page|layout)(\.[cm]?[jt]sx?)?$/
+// code: the page of its folder, the layout it tests, or the route it asks.
+const OWN_PAGE = /^(.+)\/(page|layout|route)(\.[cm]?[jt]sx?)?$/
+
+// The folders of `app/` whose route may have tests: the exception of the
+// web's testing guide, for what no page shows. A route is added only by a
+// ticket «Entorno:» that justifies it, with its path relative to the web's
+// root and no trailing slash.
+const ROUTES_WITH_TESTS = [
+  'app/se-busca/[wanted]/tarjeta',
+  'app/se-busca/[wanted]/regenerar',
+]
+
+const ROUTE_TESTS = `${GUIDE}/patterns/test-route.md, «Cuándo, y cuándo no»`
+
+function hasRoute(folder: string): boolean {
+  return ['route.ts', 'route.tsx'].some((name) =>
+    existsSync(join(ROOT, folder, name)),
+  )
+}
 
 const pageRendersOnlyItsPage: Rule.RuleModule = {
   meta: { type: 'problem', schema: [] },
   create(context) {
     const file = context.filename
     const folder = testsFolderOf(fromRoot(file))
-    return onImport((node, source) => {
-      const target = targetOf(file, source)
-      const message = (what: string) => {
-        context.report({
-          node,
-          message: `La prueba de una página pinta solo la página de su carpeta, \`../page\`: no importa ${what}. ${ORGANIZATION}, «Cada prueba pinta la página de su carpeta».`,
-        })
-      }
-      if (isPackage(target, /^ui(\/.*)?$/)) {
-        message(`el componente \`${source}\``)
-        return
-      }
-      if (!('path' in target)) return
-      if (/^src\/features\//.test(target.path)) {
-        message(`\`${source}\`, tampoco por el índice de un recorrido`)
-        return
-      }
-      if (
-        target.path.startsWith('src/shared/') &&
-        existsSync(join(ROOT, `${target.path}.tsx`))
-      ) {
-        message(`el componente \`${source}\``)
-        return
-      }
-      if (!target.path.startsWith('app/')) return
-      const outside = testsFolderOf(target.path) === null
-      const own =
-        OWN_PAGE.exec(target.path)?.[1] === folder?.replace(/\/__tests__$/, '')
-      if (outside && !own)
-        message(`\`${source}\`, que no es la página de su carpeta`)
-    })
+    const routeFolder = folder?.replace(/\/__tests__$/, '') ?? null
+    const unlisted =
+      routeFolder !== null && !ROUTES_WITH_TESTS.includes(routeFolder)
+    const notListed = (
+      node: Extract<Rule.ReportDescriptor, { node: unknown }>['node'],
+    ) => {
+      context.report({
+        node,
+        message: `Las pruebas de ruta son la excepción: la carpeta de \`${routeFolder ?? ''}\` no está en la lista de rutas que pueden llevarlas. La lista se amplía con un ticket «Entorno:». ${ROUTE_TESTS}.`,
+      })
+    }
+    return {
+      Program(node) {
+        if (unlisted && routeFolder.startsWith('app/') && hasRoute(routeFolder))
+          notListed(node)
+      },
+      ...onImport((node, source) => {
+        const target = targetOf(file, source)
+        const message = (what: string) => {
+          context.report({
+            node,
+            message: `La prueba de una página pinta solo la página de su carpeta, \`../page\`, y la de una ruta pide solo la suya, \`../route\`: no importa ${what}. ${ORGANIZATION}, «Cada prueba pinta la página de su carpeta».`,
+          })
+        }
+        if (isPackage(target, /^ui(\/.*)?$/)) {
+          message(`el componente \`${source}\``)
+          return
+        }
+        if (!('path' in target)) return
+        if (/^src\/features\//.test(target.path)) {
+          message(`\`${source}\`, tampoco por el índice de un recorrido`)
+          return
+        }
+        if (
+          target.path.startsWith('src/shared/') &&
+          existsSync(join(ROOT, `${target.path}.tsx`))
+        ) {
+          message(`el componente \`${source}\``)
+          return
+        }
+        if (!target.path.startsWith('app/')) return
+        const outside = testsFolderOf(target.path) === null
+        const own =
+          OWN_PAGE.exec(target.path)?.[1] ===
+          folder?.replace(/\/__tests__$/, '')
+        if (outside && !own)
+          message(`\`${source}\`, que no es la página de su carpeta`)
+        if (
+          unlisted &&
+          /\/route$/.test(target.path.replace(/\.[cm]?[jt]sx?$/, '')) &&
+          own
+        )
+          notListed(node)
+      }),
+    }
   },
 }
 

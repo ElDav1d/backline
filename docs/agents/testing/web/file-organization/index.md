@@ -44,6 +44,8 @@ Los aspectos de este ejemplo son ilustrativos. Las carpetas y los ficheros princ
 
 ## Cada prueba pinta la página de su carpeta
 
+La prueba de una ruta, un `route.ts`, no pinta: pide `../route` y mira lo que devuelve. Es lo mismo con otra puerta, y está en [../patterns/test-route.md](../patterns/test-route.md).
+
 ```tsx
 import Page from '../page'
 ```
@@ -105,6 +107,7 @@ Cada página que existe hoy en `apps/web/app/`, con la carpeta de sus pruebas y 
 
 | Qué | Dónde |
 |---|---|
+| Lo que devuelve un `route.ts` o `route.tsx` | En el `__tests__/` de la carpeta de esa ruta, como `app/se-busca/[wanted]/tarjeta/__tests__/`. Importa `../route` desde su `helpers.ts` y le hace la petición; el lint la deja pasar como a `../page`. Cómo, en [../patterns/test-route.md](../patterns/test-route.md) |
 | Lo que hace una `layout.tsx`, como la de `(session)` | En el `__tests__/` de la carpeta de esa `layout.tsx`: `app/(session)/__tests__/`. Pinta `../layout`, que el lint deja pasar. La primera prueba de un layout añade a `apps/web/eslint.testing.test.ts` el caso que lo comprueba, porque hoy no lo cubre ninguno (PR #286) |
 | El dato que una página pública pide en el servidor | En el `__tests__/` de su página. Cómo se pinta, en [../patterns/render.md](../patterns/render.md) |
 | La historia de una vista | A su lado, en la carpeta de su pantalla: `piece/PieceView.stories.tsx` |
