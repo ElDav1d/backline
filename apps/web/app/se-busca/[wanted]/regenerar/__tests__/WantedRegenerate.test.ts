@@ -44,7 +44,7 @@ it('answers a bad gateway when the page cannot be generated', async () => {
   expect(response.status).toBe(502)
 })
 
-it.each(['0', '-1', '07', '7a', 'siete', '1.5'])(
+it.each(['0', '-1', '07', '7a', 'siete', '1.5', '1000000000000000000000'])(
   'does nothing for the address %s, which is no wanted',
   async (wanted) => {
     const asked: string[] = []
