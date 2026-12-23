@@ -1,5 +1,5 @@
 import { texts } from '@/shared/texts/es'
-import { formatDayOfWeek, formatPrice } from '@/shared/texts/format'
+import { formatDayOfWeek, formatPrice, formatTime } from '@/shared/texts/format'
 import { defaultLocale } from '@/shared/texts/locale'
 import { mapLink, phoneInGroups, phoneLink } from '@/shared/texts/contact'
 import type { DealTerms } from './deal-shown'
@@ -7,9 +7,17 @@ import { dealShown } from './deal-shown'
 
 // The deal as the API gives it to one of its two parties, as the page needs it.
 export interface DealFacts {
+  id: number
   state: string
   reconfirm_by: string | null
+  // The last day to reconfirm, at the venue: `2026-12-17`.
+  reconfirm_until: string | null
   reconfirmed_at: string | null
+  // The two final times, at the venue: `17:00:00`.
+  delivery_time: string | null
+  pickup_time: string | null
+  // The times that changed since they were reconfirmed.
+  changed_times: string[]
   cancelled_at: string | null
   supplier_name: string | null
   supplier_phone: string | null
@@ -24,6 +32,11 @@ export interface DealFacts {
 
 export type LabelLevel = 'none' | 'solved' | 'pending' | 'urgent'
 export type LabelPictogram = 'check' | 'check-disc' | 'clock' | 'cross'
+
+export interface TimesShown {
+  delivery: { label: string; value: string }
+  pickup: { label: string; value: string }
+}
 
 export interface ContactShown {
   label: string
@@ -45,20 +58,28 @@ export interface DealPageShown {
   deal: string | null
   // What whoever organizes does once the deal was cancelled.
   nextSteps: string | null
+  // The two times, while they are to be reconfirmed and, for whoever
+  // organizes, once reconfirmed too.
+  times: TimesShown | null
   // Whoever rents the piece, once it is reconfirmed: the day.
   forTheDay: {
+    times: TimesShown | null
     address: { text: string; mapHref: string } | null
     contact: ContactShown | null
   } | null
   // Whoever organizes: whom to call.
   whomToCall: ContactShown | null
-  action: { label: string; href: string } | null
+  action: { label: string; href: string; primary: boolean } | null
+  // Whoever rents the piece reconfirms the times, with a touch: on the desktop,
+  // right under what is to be done (question 167 of the plan).
+  reconfirm: boolean
 }
 
 type Stage =
   | 'not-closed'
   | 'closed'
   | 'to-reconfirm'
+  | 'to-reconfirm-again'
   | 'reconfirmed'
   | 'not-reconfirmed'
   | 'cancelled'
@@ -75,6 +96,7 @@ function stageOf(deal: DealFacts): Stage {
   }
   const closed = new Set(['closed', 'times_set', 'reconfirmed', 'gig_day'])
   if (!closed.has(deal.state)) return 'not-closed'
+  if (deal.changed_times.length > 0) return 'to-reconfirm-again'
   if (deal.reconfirmed_at !== null) return 'reconfirmed'
   if (deal.reconfirm_by !== null) return 'to-reconfirm'
   return 'closed'
@@ -104,13 +126,29 @@ function dayInSentence(instant: string | null): string {
   return written.charAt(0).toLocaleLowerCase(defaultLocale) + written.slice(1)
 }
 
-function gigDayInSentence(terms: DealTerms): string {
-  const [year, month, day] = terms.gig_date.split('-').map(Number)
+// «jueves 17 de diciembre»: a day at the venue, `2026-12-17`, as it goes
+// inside a sentence.
+function dateInSentence(date: string | null): string {
+  if (date === null) return ''
+  const [year, month, day] = date.split('-').map(Number)
   const written = formatDayOfWeek(
     new Date(year ?? 0, (month ?? 1) - 1, day ?? 1),
     defaultLocale,
   )
   return written.charAt(0).toLocaleLowerCase(defaultLocale) + written.slice(1)
+}
+
+function gigDayInSentence(terms: DealTerms): string {
+  return dateInSentence(terms.gig_date)
+}
+
+// «17:00», «0:30»: a time at the venue, `17:00:00`, as it is read.
+export function timeShown(time: string): string {
+  const [hours, minutes] = time.split(':').map(Number)
+  return formatTime(
+    new Date(2000, 0, 1, hours ?? 0, minutes ?? 0),
+    defaultLocale,
+  )
 }
 
 function pieceInSentence(terms: DealTerms): string {
@@ -144,7 +182,7 @@ function labelOf(stage: Stage): DealPageShown['label'] {
   if (stage === 'closed') {
     return { level: 'none', pictogram: 'check', word: t.closed }
   }
-  if (stage === 'to-reconfirm') {
+  if (stage === 'to-reconfirm' || stage === 'to-reconfirm-again') {
     return { level: 'pending', pictogram: 'clock', word: t.toReconfirm }
   }
   if (stage === 'reconfirmed') {
@@ -156,17 +194,28 @@ function labelOf(stage: Stage): DealPageShown['label'] {
   return null
 }
 
+// The photo quotes the sentence of a change only for the time of delivery.
+function onlyDeliveryChanged(deal: DealFacts): boolean {
+  return deal.changed_times.length === 1 && deal.changed_times[0] === 'delivery'
+}
+
 function leadOfSupplier(deal: DealFacts, stage: Stage): string | null {
   const t = texts.deal.page
   if (stage === 'closed') {
     return t.closedSupplier(deal.terms.organizer_name ?? t.organizerUnnamed)
   }
   if (stage === 'to-reconfirm') {
-    return t.toReconfirmSupplier(dayInSentence(deal.reconfirm_by))
+    return t.toReconfirmSupplier(dateInSentence(deal.reconfirm_until))
+  }
+  if (stage === 'to-reconfirm-again') {
+    if (!onlyDeliveryChanged(deal)) return null
+    return t.deliveryChangedSupplier(
+      deal.terms.organizer_name ?? t.organizerUnnamed,
+    )
   }
   if (stage === 'not-reconfirmed') {
     return t.notReconfirmedSupplier(
-      dayInSentence(deal.reconfirm_by),
+      dateInSentence(deal.reconfirm_until),
       pieceInSentence(deal.terms),
     )
   }
@@ -178,13 +227,23 @@ function leadOfOrganizer(deal: DealFacts, stage: Stage): string | null {
   const supplier = deal.supplier_name ?? ''
   if (stage === 'closed') return t.closedOrganizer(supplier)
   if (stage === 'to-reconfirm') {
-    return t.toReconfirmOrganizer(supplier, dayInSentence(deal.reconfirm_by))
+    return t.toReconfirmOrganizer(
+      supplier,
+      dateInSentence(deal.reconfirm_until),
+    )
+  }
+  if (stage === 'to-reconfirm-again') {
+    if (!onlyDeliveryChanged(deal)) return null
+    return t.deliveryChangedOrganizer(supplier)
   }
   if (stage === 'reconfirmed') {
     return t.reconfirmedOrganizer(supplier, dayInSentence(deal.reconfirmed_at))
   }
   if (stage === 'not-reconfirmed') {
-    return t.notReconfirmedOrganizer(supplier, dayInSentence(deal.reconfirm_by))
+    return t.notReconfirmedOrganizer(
+      supplier,
+      dateInSentence(deal.reconfirm_until),
+    )
   }
   return null
 }
@@ -216,11 +275,41 @@ function addressOf(terms: DealTerms): { text: string; mapHref: string } | null {
   return { text, mapHref: mapLink(where.join(', ')) }
 }
 
+function timesOf(deal: DealFacts, organizes: boolean): TimesShown | null {
+  if (deal.delivery_time === null || deal.pickup_time === null) return null
+  const t = texts.deal.page
+  return {
+    delivery: {
+      label: organizes ? t.deliverOrganizer : t.deliverSupplier,
+      value: timeShown(deal.delivery_time),
+    },
+    pickup: {
+      label: organizes ? t.pickUpOrganizer : t.pickUpSupplier,
+      value: timeShown(deal.pickup_time),
+    },
+  }
+}
+
+// The two times, while they are to be reconfirmed. Whoever organizes keeps
+// them once reconfirmed too, as the photo draws: they may still change one.
+// Whoever rents the piece reads them then in «Para el día».
+function timesOnThePageOf(
+  deal: DealFacts,
+  stage: Stage,
+  organizes: boolean,
+): TimesShown | null {
+  const toReconfirm = stage === 'to-reconfirm' || stage === 'to-reconfirm-again'
+  const keepsThem = organizes && stage === 'reconfirmed'
+  if (!toReconfirm && !keepsThem) return null
+  return timesOf(deal, organizes)
+}
+
 function dayOfSupplier(deal: DealFacts, stage: Stage) {
   if (deal.gig_sheet_link !== null || stage !== 'reconfirmed') return null
   const organizer =
     deal.terms.organizer_name ?? texts.deal.page.organizerUnnamed
   return {
+    times: timesOf(deal, false),
     address: addressOf(deal.terms),
     contact: contactOf(
       texts.deal.page.organizerWho(organizer),
@@ -231,7 +320,12 @@ function dayOfSupplier(deal: DealFacts, stage: Stage) {
 
 function whomToCallOf(deal: DealFacts, stage: Stage): ContactShown | null {
   if (deal.gig_sheet_link === null) return null
-  const standing = ['closed', 'to-reconfirm', 'reconfirmed']
+  const standing = [
+    'closed',
+    'to-reconfirm',
+    'to-reconfirm-again',
+    'reconfirmed',
+  ]
   if (!standing.includes(stage)) return null
   return contactOf(
     texts.deal.page.supplierWho(deal.supplier_name ?? ''),
@@ -239,15 +333,27 @@ function whomToCallOf(deal: DealFacts, stage: Stage): ContactShown | null {
   )
 }
 
+// Whoever organizes sets the times, the main action, and afterwards may change
+// them, which is not: it waits (question 189 of the plan).
+function timesActionOf(deal: DealFacts, stage: Stage) {
+  if (!deal.actions.includes('set_final_times')) return null
+  const href = `/tratos/${String(deal.id)}/horarios`
+  if (stage === 'closed') {
+    return { label: texts.deal.page.setTimes, href, primary: true }
+  }
+  return { label: texts.deal.page.changeTimes, href, primary: false }
+}
+
 function actionOf(deal: DealFacts, stage: Stage) {
   const cancelled = stage === 'not-reconfirmed' || stage === 'cancelled'
-  if (!cancelled || deal.gig_sheet_link === null || deal.piece_id === null) {
-    return null
-  }
+  if (deal.gig_sheet_link === null) return null
+  if (!cancelled) return timesActionOf(deal, stage)
+  if (deal.piece_id === null) return null
   if (!deal.actions.includes('publish_wanted')) return null
   return {
     label: texts.deal.page.publishAnother,
     href: `/hojas/${deal.gig_sheet_link}/piezas/${String(deal.piece_id)}/se-busca`,
+    primary: true,
   }
 }
 
@@ -280,8 +386,47 @@ export function dealPageOf(deal: DealFacts): DealPageShown {
     lead,
     deal: dealOf(deal, stage, organizes),
     nextSteps: nextStepsOf(deal, stage),
+    times: timesOnThePageOf(deal, stage, organizes),
     forTheDay: dayOfSupplier(deal, stage),
     whomToCall: whomToCallOf(deal, stage),
     action: actionOf(deal, stage),
+    reconfirm: !organizes && deal.actions.includes('reconfirm'),
   }
+}
+
+// The two times whoever rents the piece has in front of them, which is what
+// they reconfirm.
+export function timesSeenOf(deal: DealFacts | undefined): {
+  delivery_time: string
+  pickup_time: string
+} {
+  return {
+    delivery_time: deal?.delivery_time ?? '',
+    pickup_time: deal?.pickup_time ?? '',
+  }
+}
+
+// Whoever is refused may only lack a session: they identify themselves and
+// come back. Back with one and still refused, they are not a party.
+export function mustIdentifyFor(
+  refused: boolean,
+  comesIdentified: boolean,
+): boolean {
+  return refused && !comesIdentified
+}
+
+// The page did not arrive, and it is not for want of a session.
+export function dealLoadFailed(
+  deal: DealFacts | undefined,
+  failed: boolean,
+  mustIdentify: boolean,
+): boolean {
+  return deal === undefined && failed && !mustIdentify
+}
+
+export function dealPageShownOf(
+  deal: DealFacts | undefined,
+): DealPageShown | null {
+  if (deal === undefined) return null
+  return dealPageOf(deal)
 }

@@ -592,6 +592,10 @@ export interface components {
             actions: components["schemas"]["Action"][];
             /** Cancelled At */
             cancelled_at: string | null;
+            /** Changed Times */
+            changed_times: components["schemas"]["FinalTime"][];
+            /** Delivery Time */
+            delivery_time: string | null;
             /** Gig Sheet Link */
             gig_sheet_link: string | null;
             /** Id */
@@ -600,10 +604,14 @@ export interface components {
             organizer_accepted_at: string | null;
             /** Organizer Phone */
             organizer_phone: string | null;
+            /** Pickup Time */
+            pickup_time: string | null;
             /** Piece Id */
             piece_id: number | null;
             /** Reconfirm By */
             reconfirm_by: string | null;
+            /** Reconfirm Until */
+            reconfirm_until: string | null;
             /** Reconfirmed At */
             reconfirmed_at: string | null;
             state: components["schemas"]["State"];
@@ -640,13 +648,31 @@ export interface components {
             code: string;
             deal_gone?: components["schemas"]["DealGoneBody"] | null;
         };
-        /** FinalTimes */
+        /**
+         * FinalTime
+         * @description The two final times of a deal, at the venue.
+         * @enum {string}
+         */
+        FinalTime: "delivery" | "pickup";
+        /**
+         * FinalTimes
+         * @description The time of delivery and the time of pickup, at the venue, and the
+         *     last day to reconfirm them, which is asked only while the deal was never
+         *     reconfirmed.
+         */
         FinalTimes: {
             /**
-             * Reconfirm By
-             * Format: date-time
+             * Delivery Time
+             * Format: time
              */
-            reconfirm_by: string;
+            delivery_time: string;
+            /**
+             * Pickup Time
+             * Format: time
+             */
+            pickup_time: string;
+            /** Reconfirm Until */
+            reconfirm_until?: string | null;
         };
         /** GigSheetCopy */
         GigSheetCopy: {
@@ -859,6 +885,23 @@ export interface components {
             /** Band */
             band?: number | null;
             provided_by: components["schemas"]["Provider"] | null;
+        };
+        /**
+         * Reconfirmation
+         * @description The two times whoever rents the piece had in front of them: they
+         *     reconfirm those, and no others.
+         */
+        Reconfirmation: {
+            /**
+             * Delivery Time
+             * Format: time
+             */
+            delivery_time: string;
+            /**
+             * Pickup Time
+             * Format: time
+             */
+            pickup_time: string;
         };
         /** RepliesResponse */
         RepliesResponse: {
@@ -1436,7 +1479,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reconfirmation"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1465,13 +1512,22 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -1520,6 +1576,15 @@ export interface operations {
             };
             /** @description Unprocessable Content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

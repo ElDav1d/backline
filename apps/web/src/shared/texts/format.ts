@@ -53,3 +53,11 @@ export function formatPrice(amount: string, locale: Locale): string {
     maximumFractionDigits: 2,
   }).format(value)
 }
+
+// «sábado 19»: the day of the week and the day, without the month.
+export function formatWeekdayAndDay(date: Date, locale: Locale): string {
+  // Spanish puts a comma after the day of the week, and the photo does not.
+  return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric' })
+    .format(date)
+    .replace(',', '')
+}

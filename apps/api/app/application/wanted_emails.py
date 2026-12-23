@@ -2,7 +2,7 @@
 `contract-photo/deal-emails/deal-emails.md`."""
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, time
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
@@ -384,5 +384,85 @@ def deal_with_someone_else(to: str, wanted: Wanted, gig_sheet: GigSheet) -> Emai
             f"{_long_day(gig_sheet.gig_date)}{in_the_venue}.\n\n"
             "Quien organiza ha cerrado el trato con otra persona. No tienes que "
             "hacer nada."
+        ),
+    )
+
+
+@dataclass(frozen=True)
+class FinalTimes:
+    """What the emails of the final times say: the deal, its two times and the
+    link to it."""
+
+    wanted: Wanted
+    gig_sheet: GigSheet
+    # The address of whoever rents the piece.
+    to: str
+    delivery: time
+    pickup: time
+    deal_link: str
+
+
+def _time(at: time) -> str:
+    """«17:00», «0:30»."""
+    return f"{at.hour}:{at.minute:02d}"
+
+
+def _times_subject(stage: str, times: FinalTimes) -> str:
+    gig_sheet = times.gig_sheet
+    subject_where = f", {gig_sheet.venue}" if gig_sheet.venue else ""
+    return (
+        f"bookliner - {gig_sheet.contact_name}: {stage} · {times.wanted.name}"
+        f"{subject_where}, {_short_day(gig_sheet.gig_date)}"
+    )
+
+
+def to_reconfirm(times: FinalTimes, reconfirm_until: date, *, changed: bool) -> Email:
+    """To whoever rents the piece, when whoever organizes sets the final times,
+    or changes them before they were reconfirmed (question 204 of the plan):
+    until when to reconfirm them. It does not name the plan B (question 188)."""
+    gig_sheet = times.gig_sheet
+    organizer = gig_sheet.contact_name
+    did = "ha cambiado" if changed else "ha fijado"
+    in_the_venue = f" en {gig_sheet.venue}" if gig_sheet.venue else ""
+    return Email(
+        to=times.to,
+        subject=_times_subject(
+            f"Reconfirma hasta el {_short_day(reconfirm_until)}", times
+        ),
+        body=(
+            f"{organizer} {did} las horas del {_long_day(gig_sheet.gig_date)}"
+            f"{in_the_venue}:\n"
+            f"Entrega: a las {_time(times.delivery)}, antes de la prueba de "
+            "sonido.\n"
+            f"Recogida: a las {_time(times.pickup)}, al acabar.\n\n"
+            "Si te van bien, reconfírmalo hasta el "
+            f"{_long_day(reconfirm_until)}:\n{times.deal_link}\n\n"
+            f"Si no te van bien, llama a {organizer}: {gig_sheet.contact_phone}. "
+            "Si no lo reconfirmas a tiempo, el trato se cancela."
+        ),
+    )
+
+
+def delivery_changed(times: FinalTimes, before: time) -> Email:
+    """To whoever rents the piece, when whoever organizes changes the time of
+    delivery after they reconfirmed it: they reconfirm the new one. It names
+    no deadline, so it is the same on the day of the gig (questions 186 and
+    197 of the plan)."""
+    gig_sheet = times.gig_sheet
+    organizer = gig_sheet.contact_name
+    in_the_venue = f" en {gig_sheet.venue}" if gig_sheet.venue else ""
+    return Email(
+        to=times.to,
+        subject=_times_subject("Nueva hora, reconfírmala", times),
+        body=(
+            f"{organizer} ha cambiado la hora de entrega de tu "
+            f"{times.wanted.name}{in_the_venue}, el "
+            f"{_long_day(gig_sheet.gig_date)}:\n"
+            f"Entrega: a las {_time(times.delivery)}. Antes era a las "
+            f"{_time(before)}.\n"
+            f"Recogida: a las {_time(times.pickup)}, como estaba.\n\n"
+            f"Reconfirma la nueva hora en el trato:\n{times.deal_link}\n\n"
+            "Si ya no te va bien, di desde el mismo enlace que no puedes: el "
+            f"trato se cancela y {organizer} lo sabrá al momento."
         ),
     )

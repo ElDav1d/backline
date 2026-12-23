@@ -24,6 +24,10 @@
   background: none;
 }
 
+.root[data-value='empty'] .box {
+  color: var(--color-placeholder);
+}
+
 .box:focus-visible {
   outline: var(--border-focus) solid var(--color-ink);
   outline-offset: var(--space-control-inset);
@@ -70,4 +74,11 @@
   /* stylelint-disable-next-line unit-disallowed-list -- the photo gives the time 142px and there is no token for it */
   inline-size: 142px;
   max-inline-size: 100%;
+}
+
+/* A time has no pictogram of the browser: the photo does not draw it, and in
+   a browser that writes the time with «AM» or «PM» it leaves no room for it.
+   The field is still typed in, and a phone still opens its wheel. */
+.root[data-kind='time'] .box::-webkit-calendar-picker-indicator {
+  display: none;
 }
