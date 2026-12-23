@@ -404,10 +404,7 @@ it('opens once whoever was sent to say who they are says it and comes back', asy
     </Activity>,
   )
 
-  const title = await screen.findByRole('heading', {
-    level: 1,
-    name: 'Lista de carga',
-  })
-  expect(title).toBeInTheDocument()
+  const band = await screen.findByRole('combobox', { name: 'De qué banda' })
+  expect(band).toBeInTheDocument()
   expect(navigation.replace).not.toHaveBeenCalled()
 })

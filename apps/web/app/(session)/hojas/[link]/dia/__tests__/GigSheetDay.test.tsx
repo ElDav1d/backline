@@ -502,10 +502,7 @@ it('opens once whoever was sent to say who they are says it and comes back', asy
     </Activity>,
   )
 
-  const title = await screen.findByRole('heading', {
-    level: 1,
-    name: 'Lo que toca el sábado 19 de diciembre',
-  })
-  expect(title).toBeInTheDocument()
+  const call = await screen.findByRole('link', { name: 'Llamar' })
+  expect(call).toBeInTheDocument()
   expect(navigation.replace).not.toHaveBeenCalled()
 })

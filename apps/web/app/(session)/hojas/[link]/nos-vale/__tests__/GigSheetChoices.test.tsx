@@ -493,10 +493,7 @@ it('opens once whoever was sent to say who they are says it and comes back', asy
     </Activity>,
   )
 
-  const title = await screen.findByRole('heading', {
-    level: 1,
-    name: 'Qué nos vale',
-  })
-  expect(title).toBeInTheDocument()
+  const save = await screen.findByRole('button', { name: 'Guardar' })
+  expect(save).toBeInTheDocument()
   expect(navigation.replace).not.toHaveBeenCalled()
 })
