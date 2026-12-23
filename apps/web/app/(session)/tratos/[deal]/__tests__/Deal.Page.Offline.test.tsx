@@ -44,6 +44,16 @@ function withoutSignalOnThePhone() {
   server.use(http.get(`${API_BASE}/deals/:deal`, () => HttpResponse.error()))
 }
 
+// There is signal, and the API does not let this person read the deal.
+function withTheDealRefused() {
+  server.use(
+    http.get(
+      `${API_BASE}/deals/:deal`,
+      () => new HttpResponse(null, { status: 403 }),
+    ),
+  )
+}
+
 // The browser says there is no signal, and there is.
 function withTheBrowserWrongAboutTheSignal() {
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
@@ -191,12 +201,7 @@ it('reads even when the browser says, wrongly, that there is no signal', async (
 it('does not say it is without signal when the API refuses to show the deal it kept', async () => {
   navigation.searchParams = new URLSearchParams({ identificado: '' })
   withTheDealKeptSinceYesterday()
-  server.use(
-    http.get(
-      `${API_BASE}/deals/:deal`,
-      () => new HttpResponse(null, { status: 403 }),
-    ),
-  )
+  withTheDealRefused()
   render(<Page />)
   const status = await screen.findByRole('status')
 
