@@ -1,6 +1,6 @@
 # La foto del contrato
 
-Qué es, qué lleva y cómo se construye desde ella. La regla del repositorio es que sin prototipo no hay código de interfaz.
+Qué es, qué lleva y cómo se construye desde ella. La regla «sin prototipo no hay código de interfaz» está suspendida, como excepción, desde el 23 de diciembre de 2026 (pregunta 254 del plan): lo que la foto no dice todavía se construye provisional, como dice su sección.
 
 ## Qué es
 
@@ -15,13 +15,30 @@ Es lo que queda en el repositorio de cada cosa diseñada: un componente UI o una
 
 ## Las reglas
 
-- **Una foto está aprobada cuando su PR está fusionada.** Hasta entonces, el ticket de interfaz que depende de ella está bloqueado.
-- **Un agente no cambia la foto.** Su carpeta está protegida. Si la foto tiene un error o le falta un estado, déjalo comentado en el ticket y ponle la etiqueta `agent-stuck`.
+- **Una foto está aprobada cuando su PR está fusionada.** Hasta entonces, lo que se construye de esa interfaz es provisional.
+- **Un agente no cambia la foto.** Su carpeta está protegida. Si la foto tiene un error, déjalo comentado en el ticket y ponle la etiqueta `agent-stuck`. Si le falta algo, sigue «Lo que la foto no dice todavía».
 - **El fichero de tokens no se edita a mano.** Solo cambia en una PR de foto.
-- **No se inventa lo que la foto no dice.** Si la ficha no cubre un caso, se pregunta en el ticket.
+- **Lo que la foto dice no se cambia ni se contradice.** Lo que no dice se construye provisional y se apunta, como dice «Lo que la foto no dice todavía».
 - **Las capturas avisan y el prototipo confirma.** Una diferencia que se ve en una captura se comprueba en el nodo de la herramienta de diseño, por su identificador del registro, antes de pedir o hacer un arreglo: el nodo da el valor exacto, sea un hueco, un token, un pictograma o un texto. Nada se arregla con lo que se supone de una imagen.
-- **Un texto que la ficha describe y no cita falta en la ficha.** Su literal está en el nodo. Quien no puede leer la herramienta de diseño, como un agente en la nube, no lo toma de una captura ni de otra ficha, ni lo deja como nota en la PR: lo comenta en el ticket con `agent-stuck`. La sesión de primer plano lo lee del nodo y lo escribe en el ticket.
+- **Un texto que la ficha describe y no cita falta en la ficha.** Su literal está en el nodo. Quien no puede leer la herramienta de diseño, como un agente en la nube, no lo toma de una captura: escribe uno provisional y lo apunta, como dice «Lo que la foto no dice todavía». La sesión de primer plano lo lee después del nodo y lo escribe en la ficha.
 - **Nada se mide sobre una captura.** Ni un valor ni el layout se sacan de una imagen.
+
+## Lo que la foto no dice todavía
+
+Decidido por David el 23 de diciembre de 2026, en la pregunta 254 del plan, como excepción. Si se queda lo decide el jueves 31, tras la demo.
+
+Un ticket de producto se entrega en tres pasos: la API con lo ya decidido, los datos pintados en la web con sus pruebas, y el acabado cuando el diseño está listo. Los dos primeros no esperan al diseño.
+
+- **Que falte la foto, un estado o un texto no para el ticket.** No es motivo de `agent-stuck`.
+- **Lo que la foto sí dice se construye como la foto.** Lo provisional es solo lo que falta.
+- **Una pantalla sin foto se pinta con lo que ya hay:** los componentes UI de `packages/ui` y del `ui/` de su recorrido, los tokens semánticos y la columna de «Los tres anchos». No se crea un componente UI nuevo ni un token.
+- **Un texto que falta se escribe provisional,** con las palabras del glosario y el tono de los textos ya citados en las fichas del mismo recorrido, y sin jerga técnica: nada de «servidor» ni de «API».
+- **Una decisión de producto que falta no se toma:** esa parte se deja sin construir y se dice. Provisional es cómo se ve y cómo se dice algo, no qué hace el producto.
+- **Todo lo provisional se apunta en dos sitios:** en la PR, bajo el título «Provisional», y en un comentario del ticket de diseño que lo va a resolver, o del propio ticket si no lo hay. Una línea por cosa: dónde está y qué se ha puesto.
+- **Las pruebas comprueban el comportamiento y los datos.** La que nombra un texto provisional cambia con él en el acabado, y eso no es cambiar una prueba para que pase.
+- **La PR va con `Part of #<número>`** mientras falte el acabado. Los criterios que dependen de la foto se quedan sin marcar.
+- **Un ticket al que solo le falta el acabado no bloquea a los que dependen de él.**
+- **El acabado sustituye lo provisional por lo que diga la foto** y repite lo que el diseño haya cambiado, también en la API.
 
 ## Quien implementa lee también la herramienta de diseño
 
