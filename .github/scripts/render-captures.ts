@@ -16,6 +16,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { changedIn } from '../../.claude/hooks/lib/git.ts'
+import { browserEnv, pageOptions, viewportOf } from './lib/capture-page.ts'
 import {
   isStory,
   type Rendered,
@@ -37,7 +38,10 @@ interface Page {
 }
 interface Playwright {
   chromium: {
-    launch(): Promise<{ newPage(): Promise<Page>; close(): Promise<void> }>
+    launch(options: { env: NodeJS.ProcessEnv }): Promise<{
+      newPage(options: { locale: string }): Promise<Page>
+      close(): Promise<void>
+    }>
   }
 }
 
@@ -86,8 +90,8 @@ const entries = Object.values(index.entries)
 const widthOf = (png: Buffer): number => png.readUInt32BE(16)
 
 mkdirSync(out, { recursive: true })
-const browser = await chromium.launch()
-const page = await browser.newPage()
+const browser = await chromium.launch({ env: browserEnv(process.env) })
+const page = await browser.newPage(pageOptions())
 const rendered: Rendered[] = []
 const missing = [...without.map(({ component, state }) => ({ component, state }))]
 
@@ -106,7 +110,7 @@ for (const pair of pairs) {
     const photo = readFileSync(
       resolve(root, 'contract-photo', pair.folder, 'captures', name),
     )
-    await page.setViewportSize({ width: widthOf(photo), height: 800 })
+    await page.setViewportSize(viewportOf(widthOf(photo)))
     await page.goto(
       `${url}/iframe.html?id=${entry.id}&viewMode=story&globals=theme:light`,
     )
