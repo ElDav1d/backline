@@ -4,7 +4,7 @@ import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
-import type { ReplyRead, ReplyShown } from '../model/wanted-shown'
+import type { ReplyShown } from '../model/wanted-shown'
 import { Datum } from 'ui/datum'
 import { Check, Clock } from 'ui/pictograms'
 import { ButtonLink } from '../ui/ButtonLink'
@@ -16,7 +16,9 @@ interface ReplyDetailViewProps {
   // Where the wanted of the reply is, to go back to it.
   ofWanted: string
   // `null` until the sheet, the replies and the session are read.
-  reply: ReplyRead | null
+  reply: ReplyShown | null
+  // In whose name choosing accepts the deal; `null` when it cannot be chosen.
+  youAccept: string | null
   // The reply cannot be shown until it is read.
   unavailable: 'loading' | 'failed' | null
   // Whoever organizes has just withdrawn the choice of this reply.
@@ -78,9 +80,11 @@ function StandingNotice({
 
 function Read({
   reply,
+  youAccept,
   onGo,
 }: {
-  reply: ReplyRead
+  reply: ReplyShown
+  youAccept: string | null
   onGo: (href: string) => void
 }) {
   const t = texts.gigSheet.replyDetail
@@ -100,9 +104,7 @@ function Read({
       {reply.canChoose && (
         <p className={styles.text}>{t.whatHappens(reply.whoToCall)}</p>
       )}
-      {reply.youAccept !== null && (
-        <p className={styles.lead}>{reply.youAccept}</p>
-      )}
+      {youAccept !== null && <p className={styles.lead}>{youAccept}</p>}
       {otherChosen && <p className={styles.text}>{t.otherChosen}</p>}
       {reply.canWithdraw && (
         <div className={styles.actions}>
@@ -137,6 +139,7 @@ export function ReplyDetailView({
   title,
   ofWanted,
   reply,
+  youAccept,
   unavailable,
   withdrawn,
   waiting,
@@ -148,7 +151,14 @@ export function ReplyDetailView({
   failedRef,
 }: ReplyDetailViewProps) {
   const t = texts.gigSheet.replyDetail
-  const canChoose = reply !== null && reply.canChoose
+  // Until the reply is read, and its session when it can be chosen, nothing of
+  // it is drawn.
+  const readable = () => {
+    if (unavailable !== null) return null
+    return reply
+  }
+  const toRead = readable()
+  const canChoose = toRead !== null && toRead.canChoose
   // Until the reply is read, back goes to the wanted, which the sheet names.
   const back = () => {
     if (reply === null)
@@ -192,10 +202,12 @@ export function ReplyDetailView({
                 </Button>
               </div>
             )}
-            {reply !== null && (
-              <StandingNotice reply={reply} withdrawn={withdrawn} />
+            {toRead !== null && (
+              <StandingNotice reply={toRead} withdrawn={withdrawn} />
             )}
-            {reply !== null && <Read reply={reply} onGo={onGo} />}
+            {toRead !== null && (
+              <Read reply={toRead} youAccept={youAccept} onGo={onGo} />
+            )}
           </div>
           {canChoose && (
             <PageBarBottom label={texts.pageBar.actions}>

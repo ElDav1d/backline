@@ -16,8 +16,6 @@ const reply = {
   piece: 'pantalla de bajo',
   withdrawHref: '/hojas/link-a/se-busca/7/respuestas/1/retirar',
   back: { href: '/hojas/link-a/se-busca/7', name: 'Pantalla de bajo' },
-  youAccept:
-    'Al elegirla, aceptas el trato por el cartel: queda registrado a tu nombre, con tu correo ana@correo.es y la fecha de hoy.',
 } as const
 
 const meta = {
@@ -26,6 +24,8 @@ const meta = {
     title: 'Pantalla de bajo 4×10',
     ofWanted: '/hojas/link-a/se-busca/7',
     reply,
+    youAccept:
+      'Al elegirla, aceptas el trato por el cartel: queda registrado a tu nombre, con tu correo ana@correo.es y la fecha de hoy.',
     unavailable: null,
     withdrawn: false,
     waiting: false,

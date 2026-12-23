@@ -49,7 +49,7 @@ Los papeles de un recorrido:
 <DealDeclineView piece={(terms()?.piece ?? '').toLocaleLowerCase(defaultLocale)} />
 
 // Después: la pantalla llama a una función del modelo
-<DealDeclineView piece={pieceInSentenceOf(terms())} />
+<DealDeclineView terms={declineShownOf(read.data)} />
 ```
 
 La regla de importación, que comprueba la CI:

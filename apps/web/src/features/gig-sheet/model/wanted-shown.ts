@@ -266,25 +266,14 @@ export function replyTitleOf(shown: ReplyShown | null): string {
   return shown.title
 }
 
-// The reply once it is read. Whoever can choose it also needs the address they
-// are signed in with, which choosing registers the deal with.
-export interface ReplyRead extends ReplyShown {
-  // The sentence that says in whose name choosing accepts the deal; `null`
-  // when the reply cannot be chosen.
-  youAccept: string | null
-}
-
-export function replyReadOf(
+// The sentence that says in whose name choosing accepts the deal: only for a
+// reply that can be chosen, and once the session says whose address it is.
+export function youAcceptOf(
   shown: ReplyShown | null,
   email: string | undefined,
-): ReplyRead | null {
-  if (shown === null) return null
-  if (!shown.canChoose) return { ...shown, youAccept: null }
-  if (email === undefined) return null
-  return {
-    ...shown,
-    youAccept: texts.gigSheet.replyDetail.youAccept(email),
-  }
+): string | null {
+  if (shown === null || !shown.canChoose || email === undefined) return null
+  return texts.gigSheet.replyDetail.youAccept(email)
 }
 
 // What the screens of a reply have read of the sheet and of its replies.

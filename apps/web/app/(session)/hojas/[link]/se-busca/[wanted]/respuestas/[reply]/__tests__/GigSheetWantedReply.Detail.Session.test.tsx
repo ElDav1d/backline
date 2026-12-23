@@ -99,6 +99,14 @@ it('says it could not load when the session does not come', async () => {
   expectNothingToChoose()
 })
 
+it('goes back to the wanted by its name while the session does not come', async () => {
+  withTheSessionFailing()
+  render(<Page />)
+
+  const back = await screen.findByRole('link', { name: 'Pantalla de bajo' })
+  expect(back).toHaveAttribute('href', `/hojas/${linkMock}/se-busca/7`)
+})
+
 it('writes the address once the session is read', async () => {
   render(<Page />)
 
