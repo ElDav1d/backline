@@ -846,6 +846,8 @@ export interface components {
              * Format: date-time
              */
             deadline: string;
+            /** Deal Closed */
+            deal_closed: boolean;
             /** Id */
             id: number;
             plan_b: components["schemas"]["PlanBResponse"] | null;

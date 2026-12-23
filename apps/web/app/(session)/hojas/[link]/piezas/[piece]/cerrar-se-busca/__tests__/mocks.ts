@@ -19,6 +19,7 @@ export const askedPieceMock = {
     deadline: '2026-12-12T22:59:00Z',
     replied: false,
     tense: false,
+    deal_closed: false,
     plan_b: { provided_by: 'venue', band: null, played_with: null },
   },
   actions: ['set_who_provides'],

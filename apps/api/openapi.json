@@ -1105,6 +1105,10 @@
             "title": "Deadline",
             "type": "string"
           },
+          "deal_closed": {
+            "title": "Deal Closed",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -1137,6 +1141,7 @@
           "deadline",
           "replied",
           "tense",
+          "deal_closed",
           "plan_b"
         ],
         "title": "PieceWantedResponse",

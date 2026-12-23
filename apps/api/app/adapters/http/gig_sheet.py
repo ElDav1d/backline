@@ -84,6 +84,8 @@ class PieceWantedResponse(BaseModel):
     replied: bool
     # Whether it admits replies and its deadline is near.
     tense: bool
+    # Whether its deal is closed, so that whoever rents the piece brings it.
+    deal_closed: bool
     # `None` in a wanted from before the plan B was asked.
     plan_b: PlanBResponse | None
 
@@ -194,6 +196,7 @@ def piece_wanted(asked: PieceAsked) -> PieceWantedResponse | None:
         deadline=asked.wanted.deadline,
         replied=asked.replied,
         tense=asked.tense,
+        deal_closed=asked.deal_closed,
         plan_b=None
         if plan_b is None
         else PlanBResponse(
