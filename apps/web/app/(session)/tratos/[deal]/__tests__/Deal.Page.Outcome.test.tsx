@@ -598,9 +598,8 @@ it('takes away «Marca al menos un motivo.» once a reason is ticked', async () 
   expect(message).not.toBeInTheDocument()
 })
 
-it('brings the message of a reason missing into view, above the bar', async () => {
-  const scrolled = vi.fn()
-  Element.prototype.scrollIntoView = scrolled
+it('brings the message of a reason missing into view', async () => {
+  const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
   render(<Page />)
   await chooseOutcome('No, falló')
 

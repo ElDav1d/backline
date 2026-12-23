@@ -178,7 +178,6 @@ export function problemsLeftOf(
   problems: OutcomeProblems | null,
 ): OutcomeProblems | null {
   if (problems === null) return null
-  if (problems.choice && form.choice === null) return problems
   if (problems.reasons && form.reasons.length === 0) return problems
   return null
 }
