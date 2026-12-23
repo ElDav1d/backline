@@ -66,6 +66,32 @@ export const texts = {
       askAnother: 'Pedir otro enlace',
     },
   },
+  gigs: {
+    title: 'Tus conciertos',
+    upcoming: 'Próximos',
+    past: 'Pasados',
+    // «4 de 5 resueltas»: how many of the pieces of the gig are solved.
+    resolved: (resolved: number, total: number) => {
+      if (pluralCategory(total, 'es') === 'one')
+        return `${String(resolved)} de ${String(total)} resuelta`
+      return `${String(resolved)} de ${String(total)} resueltas`
+    },
+    noPieces: 'Todavía sin piezas',
+    // The label of the gig that has nothing missing, and the one of a gig that
+    // misses some pieces.
+    allSolved: 'Todo resuelto',
+    missing: (missing: number) => {
+      if (pluralCategory(missing, 'es') === 'one')
+        return `Falta ${String(missing)}`
+      return `Faltan ${String(missing)}`
+    },
+    empty:
+      'Todavía no tienes ninguno. Añade el primero y apunta qué se comparte esa noche y quién lo pone. Comencemos ya.',
+    add: 'Añadir un concierto',
+    failed:
+      'No se han podido cargar tus conciertos. Comprueba la conexión y vuelve a intentarlo.',
+    tryAgain: 'Volver a intentarlo',
+  },
   gigSheet: {
     create: {
       title: 'Añadir un concierto',

@@ -15,7 +15,12 @@ from app.adapters.http.dependencies import (
 )
 from app.adapters.http.errors import errors
 from app.application import gig_sheet
-from app.application.gig_sheet import GigSheetView, PieceAsked
+from app.application.gig_sheet import (
+    GigSheetList,
+    GigSheetListed,
+    GigSheetView,
+    PieceAsked,
+)
 from app.application.ports import (
     Clock,
     DealRepository,
@@ -112,6 +117,26 @@ class GigSheetResponse(BaseModel):
     bands: list[BandResponse]
     pieces: list[PieceResponse]
     actions: list[Action]
+
+
+class GigSheetListedResponse(BaseModel):
+    """What a row of the list of gig sheets needs of one."""
+
+    link: str
+    gig_date: date
+    # `None` when it was not written.
+    venue: str | None
+    city: str | None
+    pieces: int
+    # How many of the pieces have nothing missing.
+    resolved: int
+
+
+class GigSheetListResponse(BaseModel):
+    # The nearest first.
+    upcoming: list[GigSheetListedResponse]
+    # The latest first. A gig is over from the day after.
+    past: list[GigSheetListedResponse]
 
 
 class GigSheetCreation(BaseModel):
@@ -220,6 +245,39 @@ def answer(view: GigSheetView) -> GigSheetResponse:
             for piece in view.pieces
         ],
         actions=view.actions,
+    )
+
+
+def listed(row: GigSheetListed) -> GigSheetListedResponse:
+    return GigSheetListedResponse(
+        link=row.gig_sheet.link,
+        gig_date=row.gig_sheet.gig_date,
+        venue=row.gig_sheet.venue,
+        city=row.gig_sheet.city,
+        pieces=row.pieces,
+        resolved=row.resolved,
+    )
+
+
+def answer_list(listing: GigSheetList) -> GigSheetListResponse:
+    return GigSheetListResponse(
+        upcoming=[listed(row) for row in listing.upcoming],
+        past=[listed(row) for row in listing.past],
+    )
+
+
+@router.get("/gig-sheets", responses=errors(401))
+def list_gig_sheets(
+    email: Email,
+    gig_sheets: GigSheets,
+    wanted: WantedStore,
+    deals: Deals,
+    clock: TheClock,
+) -> GigSheetListResponse:
+    return answer_list(
+        gig_sheet.list_gig_sheets(
+            email, gig_sheets=gig_sheets, wanted=wanted, deals=deals, clock=clock
+        )
     )
 
 
