@@ -1312,6 +1312,7 @@ Es lo que queda en el repositorio de cada cosa diseñada, y es lo que lee un age
 - **Un agente no puede cambiarla.** Tiene la misma protección que las especificaciones.
 - **Cada historia de Storybook tiene su estado en la ficha.** Una comprobación compara las dos listas por nombre y falla si una historia no está en la ficha. Los estados de la ficha que aún no tienen historia los lista sin fallar. El detalle es del bloque 7.
 - **La comparación visual la hace David,** en la PR de interfaz, con la captura de la historia junto a la de la foto. Las capturas solo están para eso: que David no salte entre GitHub y la herramienta de diseño. Cuando el producto arranque en local con su base de datos de desarrollo, las capturas de la PR saldrán de él y las vistas dejarán de tener historias (pregunta 208). No se automatiza: la herramienta de diseño y el navegador no pintan igual, píxel a píxel.
+- **Lo que las capturas no enseñan se mira con `/verify`,** la orden de Claude Code que arranca la web y la API en local y recorre lo que cambia una PR. La lanza David antes de fusionar una PR que cambia lo que una pantalla lee de la API o le envía. No la lanza la revisión externa, que es de solo lectura y no ejecuta el código de la PR. El comentario de las capturas se lo recordará, con el #409 (pregunta 255).
 
 ### La evaluación de Penpot
 

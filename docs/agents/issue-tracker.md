@@ -11,6 +11,12 @@ Los tickets y la especificación de este repositorio son issues de GitHub. Todas
 - **Bloqueos:** las dependencias nativas de GitHub, que se ven en la interfaz. Se añaden con `gh issue create --blocked-by <n>,<n> ...` o con `gh issue edit <hijo> --add-blocked-by <bloqueante>`. Un ticket está libre cuando todos sus bloqueantes están cerrados.
 - **Contar los bloqueos abiertos:** `gh api repos/<dueño>/<repo>/issues/<n> --jq .issue_dependencies_summary.blocked_by`. Cero significa que se puede empezar.
 - **Ponerle fecha en el tablero:** quien crea el ticket se la pone en el mismo momento. La regla de qué fecha le toca está en `docs/agents/triage-labels.md`. `gh project item-add 1 --owner ElDav1d --url <url del issue> --format json --jq .id` devuelve el identificador de su tarjeta, también si ya estaba en el tablero, y `gh project item-edit --id <tarjeta> --project-id PVT_kwHOAKpFjM4BvYP5 --field-id PVTF_lAHOAKpFjM4BvYP5zhtY5zQ --date <AAAA-MM-DD>` le pone la fecha. Hace falta el permiso `project` en el token de `gh`.
+- **El criterio de `/verify`:** un ticket que cambia lo que una pantalla lee de la API o le envía lleva este criterio, tal cual y el último. No lo llevan los de solo aspecto, los de solo API, los de diseño ni los de entorno (pregunta 255 del plan):
+
+  ```
+  - [ ] Antes de fusionar, David ha lanzado `/verify` sobre la PR, con la web y la API en local, y lo que encontró está arreglado o apuntado. No lo hace el agente
+  ```
+
 - **Comentar:** `gh issue comment <número> --body "..."`.
 - **Poner o quitar una etiqueta:** `gh issue edit <número> --add-label "..."` o `--remove-label "..."`.
 - **Cerrar:** primero la explicación, con `gh issue comment`, y después `gh issue close <número>`.
