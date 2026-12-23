@@ -1,11 +1,11 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { texts } from '@/shared/texts/es'
 import { useGigSheet, useSaveChoices } from '../data/gig-sheet'
-import { recallIdentity } from '../data/identity'
+import { useIdentity } from '../data/identity'
 import { changes, type Choice } from '../model/choices'
 import { piecesToChooseOf, type PieceToChoose } from '../model/choices-shown'
 import { ChoicesView } from './ChoicesView'
@@ -17,7 +17,8 @@ export function ChoicesScreen() {
   const router = useRouter()
   const read = useGigSheet(link)
   const save = useSaveChoices(link)
-  const [identity] = useState(() => recallIdentity(link))
+  // Nobody answers without saying who they are.
+  const identity = useIdentity(link)
   // What the person marked since they opened the screen.
   const [marked, setMarked] = useState<Record<number, Choice>>({})
   const [failures, setFailures] = useState(0)
@@ -28,10 +29,6 @@ export function ChoicesScreen() {
   useFocusWhen(failedRef, failures)
 
   const back = `/hojas/${link}`
-  // Nobody answers without saying who they are.
-  useEffect(() => {
-    if (identity === null) router.replace(`${back}/quien`)
-  }, [identity, router, back])
 
   const sheet = read.data
   const t = texts.gigSheet.choices

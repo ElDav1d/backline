@@ -1,5 +1,6 @@
 import { navigation, server } from './setupTests'
 import { delay, http, HttpResponse } from 'msw'
+import { Activity } from 'react'
 import { expect, it, vi } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import {
@@ -474,4 +475,37 @@ it('leaves out of what to load a piece whose deal is closed, though the band sai
 
   const bassCabinet = screen.queryByText('Bass cabinet')
   expect(bassCabinet).not.toBeInTheDocument()
+})
+
+// Next.js keeps the screen it leaves, hidden, and shows it again as it was.
+it('opens once whoever was sent to say who they are says it and comes back', async () => {
+  navigation.params = { link: linkMock }
+  const { rerender } = render(
+    <Activity mode="visible">
+      <Page />
+    </Activity>,
+  )
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith(`/hojas/${linkMock}/quien`)
+  })
+  rerender(
+    <Activity mode="hidden">
+      <Page />
+    </Activity>,
+  )
+  asAnaOfBandA()
+  navigation.replace.mockClear()
+
+  rerender(
+    <Activity mode="visible">
+      <Page />
+    </Activity>,
+  )
+
+  const title = await screen.findByRole('heading', {
+    level: 1,
+    name: 'Lo que toca el sábado 19 de diciembre',
+  })
+  expect(title).toBeInTheDocument()
+  expect(navigation.replace).not.toHaveBeenCalled()
 })
