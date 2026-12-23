@@ -45,27 +45,35 @@ export async function openBrowser(
   return { page, close: () => browser.close() }
 }
 
-// The viewport of a capture. Its width is the photo's. Its height is 1 px on
-// purpose: the story's root takes its height from the window (see
-// packages/ui/.storybook/preview.css), so a short window lets the capture
-// stretch to the content of the story, and not to a minimum of 800 px. The
-// full-page screenshot takes the rest.
-export function viewportOf(width: number): { width: number; height: number } {
-  return { width, height: 1 }
-}
-
-// Paints one story, at the width of its photo (a PNG, whose header says it),
-// and returns the screenshot.
+// Paints one story, at the width of its photo, and returns the screenshot.
+//
+// The story's root takes its height from the window (see
+// packages/ui/.storybook/preview.css). So the story is first measured in a
+// window 1 px tall, which gives its own height. Then the window is as tall as
+// the photo or as the story, whichever is taller: a screen's bottom bar sits
+// at the foot of the window, and one shorter than its photo would leave the bar
+// in the middle of the screen. The full-page screenshot takes the rest.
+//
+// The photo is a PNG, whose header says its width and height.
 export async function paintStory(
   page: PageLike,
   url: string,
   photo: Buffer,
 ): Promise<Buffer> {
   const width = photo.readUInt32BE(16)
-  await page.setViewportSize(viewportOf(width))
+  const photoHeight = photo.readUInt32BE(20)
+  await page.setViewportSize({ width, height: 1 })
   await page.goto(url)
   await page.waitForSelector('.sb-show-main')
   await page.waitForLoadState('networkidle')
   await page.evaluate('document.fonts.ready')
+  const contentHeight = Number(
+    await page.evaluate('document.documentElement.scrollHeight'),
+  )
+  await page.setViewportSize({
+    width,
+    height: Math.max(photoHeight, contentHeight),
+  })
+  await page.evaluate('new Promise(r => requestAnimationFrame(() => r()))')
   return page.screenshot({ fullPage: true })
 }

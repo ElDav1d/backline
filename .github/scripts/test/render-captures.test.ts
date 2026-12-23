@@ -18,8 +18,9 @@ function png(width: number, height: number): Buffer {
   return header
 }
 
-// A page that writes down each call, and paints the bytes it is asked for.
-function fakePage(calls: string[]): PageLike {
+// A page that writes down each call. The story is `contentHeight` tall: that
+// is what the page says when it is asked for its height.
+function fakePage(calls: string[], contentHeight = 0): PageLike {
   return {
     setViewportSize: async (size) => {
       calls.push(`viewport ${JSON.stringify(size)}`)
@@ -35,6 +36,7 @@ function fakePage(calls: string[]): PageLike {
     },
     evaluate: async (code) => {
       calls.push(`evaluate ${code}`)
+      return code.includes('scrollHeight') ? contentHeight : undefined
     },
     screenshot: async (options) => {
       calls.push(`screenshot ${JSON.stringify(options)}`)
@@ -96,22 +98,45 @@ describe('the capture of one story, from its photo', () => {
   const url =
     'http://localhost:6006/iframe.html?id=a--b&viewMode=story&globals=theme:light'
 
-  it('sizes the window to the width of the photo and a height of 1 px, so the story has its own height', async () => {
+  it('measures the story in a 1 px window first, at the width of the photo', async () => {
     const calls: string[] = []
-    const shot = await paintStory(fakePage(calls), url, png(390, 113))
-    assert.equal(shot.toString(), 'story')
+    await paintStory(fakePage(calls, 373), url, png(390, 720))
     assert.equal(calls[0], 'viewport {"width":390,"height":1}')
+  })
+
+  // The bottom bar of a screen sits at the foot of the window: a window shorter
+  // than the photo would put it in the middle of the screen.
+  it('is as tall as the photo when the story is shorter than it', async () => {
+    const calls: string[] = []
+    const shot = await paintStory(fakePage(calls, 373), url, png(390, 720))
+    assert.equal(shot.toString(), 'story')
+    assert.equal(
+      calls.filter((call) => call.startsWith('viewport')).at(-1),
+      'viewport {"width":390,"height":720}',
+    )
+  })
+
+  it('is as tall as the story when the story is taller than the photo', async () => {
+    const calls: string[] = []
+    await paintStory(fakePage(calls, 1523), url, png(390, 1446))
+    assert.equal(
+      calls.filter((call) => call.startsWith('viewport')).at(-1),
+      'viewport {"width":390,"height":1523}',
+    )
   })
 
   it('waits for the story to paint before the full-page screenshot', async () => {
     const calls: string[] = []
-    await paintStory(fakePage(calls), url, png(1280, 10))
+    await paintStory(fakePage(calls, 97), url, png(232, 113))
     assert.deepEqual(calls, [
-      'viewport {"width":1280,"height":1}',
+      'viewport {"width":232,"height":1}',
       `goto ${url}`,
       'wait .sb-show-main',
       'load networkidle',
       'evaluate document.fonts.ready',
+      'evaluate document.documentElement.scrollHeight',
+      'viewport {"width":232,"height":113}',
+      'evaluate new Promise(r => requestAnimationFrame(() => r()))',
       'screenshot {"fullPage":true}',
     ])
   })
