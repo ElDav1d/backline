@@ -1,8 +1,8 @@
 'use client'
 
 import { SerwistProvider } from '@serwist/next/react'
-import { usePathname } from 'next/navigation'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { usePathname, useSearchParams } from 'next/navigation'
+import { Suspense, useEffect, useRef, type ReactNode } from 'react'
 import { carriesASecret } from './secret-addresses'
 import { watchPagePayload, watchStaticFiles } from './watch-files'
 
@@ -10,7 +10,25 @@ import { watchPagePayload, watchStaticFiles } from './watch-files'
 // network. It does not reload the page when the network comes back: a form
 // half filled in would be lost, and the data cache asks again on its own.
 export function OfflineReading({ children }: { children: ReactNode }) {
+  return (
+    <SerwistProvider
+      swUrl="/sw.js"
+      disable={process.env.NODE_ENV === 'development'}
+      reloadOnOnline={false}
+    >
+      {/* Apart, so that reading the query does not leave the whole page to be
+          rendered in the browser. */}
+      <Suspense fallback={null}>
+        <SaveWhatTheWorkerMissed />
+      </Suspense>
+      {children}
+    </SerwistProvider>
+  )
+}
+
+function SaveWhatTheWorkerMissed() {
   const pathname = usePathname()
+  const query = useSearchParams().toString()
   const missed = useRef(false)
   useEffect(() => {
     missed.current = workerMissedThisVisit()
@@ -19,18 +37,11 @@ export function OfflineReading({ children }: { children: ReactNode }) {
   useEffect(
     () => savePageIfTheWorkerMissedIt(missed.current),
     // The page changes without a reload: whoever accepts a deal from an email
-    // goes from the address with its secret to the deal's own.
-    [pathname],
+    // goes from the address with its secret to the deal's own, which differs
+    // only in its query.
+    [pathname, query],
   )
-  return (
-    <SerwistProvider
-      swUrl="/sw.js"
-      disable={process.env.NODE_ENV === 'development'}
-      reloadOnOnline={false}
-    >
-      {children}
-    </SerwistProvider>
-  )
+  return null
 }
 
 // The first visit arrives before the service worker is installed, so neither

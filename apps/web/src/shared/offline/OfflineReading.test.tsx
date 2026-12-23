@@ -2,8 +2,12 @@ import { render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { OfflineReading } from './OfflineReading'
 
-const navigation = vi.hoisted(() => ({ pathname: '/tratos/1' }))
-vi.mock('next/navigation', () => ({ usePathname: () => navigation.pathname }))
+// Both hooks read the address of the test, as they read the browser's: the
+// pathname never carries the query.
+vi.mock('next/navigation', () => ({
+  usePathname: () => window.location.pathname,
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}))
 vi.mock('@serwist/next/react', () => ({
   SerwistProvider: ({ children }: { children: React.ReactNode }) => children,
 }))
@@ -13,7 +17,6 @@ let observed: (names: string[]) => void = () => {}
 
 beforeEach(() => {
   posted.length = 0
-  navigation.pathname = '/tratos/1'
   vi.stubGlobal(
     'PerformanceObserver',
     class {
@@ -76,7 +79,6 @@ it('saves the page of the deal once the visit goes from the secret address to it
   const { rerender } = render(<OfflineReading>x</OfflineReading>)
 
   window.history.replaceState(null, '', '/tratos/1')
-  navigation.pathname = '/tratos/1/'
   rerender(<OfflineReading>y</OfflineReading>)
   observed([
     'http://localhost:3000/tratos/1?token=secret&_rsc=x',
