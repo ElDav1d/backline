@@ -1,0 +1,118 @@
+/* A row of the list of gigs. It is a copy of the row with a link, with the
+   voice of the cities in its title and two lines more: the day and the venue. */
+.root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-row-gap);
+  padding: 0 var(--space-row-inline) var(--space-row-block);
+  border-block-end: var(--border-rule) solid var(--color-ink);
+  color: var(--color-ink);
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-body);
+  line-height: var(--font-leading-body);
+}
+
+/* Pressed: the row, and all that it holds, goes to the colours of the other
+   theme. */
+.root:has(.title:active) {
+  --color-surface: var(--color-inverse-surface);
+  --color-ink: var(--color-inverse-ink);
+  --color-tension: var(--color-inverse-tension);
+  --color-calm: var(--color-inverse-calm);
+  background: var(--color-surface);
+  /* Only seen in the high contrast mode of the system, where the fill goes. */
+  outline: var(--border-control) solid transparent;
+  outline-offset: calc(var(--border-control) * -1);
+}
+
+/* The ring goes inside: the row touches its neighbours. */
+.root:has(.title:focus-visible) {
+  outline: var(--border-focus) solid var(--color-ink);
+  outline-offset: calc(var(--space-control-inset) * -1);
+  border-radius: var(--radius-control);
+}
+
+.first {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-row-column);
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: var(--size-target);
+  min-block-size: var(--size-target);
+  color: var(--color-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.title[data-voice='city'] {
+  font-family: var(--font-family-city), sans-serif;
+  font-size: var(--font-size-city);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--font-leading-city);
+}
+
+.title[data-voice='subheading'] {
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-subheading);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--font-leading-heading);
+  word-spacing: var(--font-word-spacing-strong);
+}
+
+.title:focus-visible {
+  outline: none;
+}
+
+/* The target of the link is the whole row. */
+.title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* The arrow stays at the top, centred on the first line of the title. */
+.chevron {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-block-size: var(--size-target);
+}
+
+.chevron svg {
+  display: block;
+  width: var(--size-pictogram);
+  height: var(--size-pictogram);
+}
+
+.day {
+  margin: 0;
+  font-weight: var(--font-weight-strong);
+  word-spacing: var(--font-word-spacing-strong);
+  overflow-wrap: anywhere;
+}
+
+.venue {
+  margin: 0;
+  font-weight: var(--font-weight-regular);
+  word-spacing: var(--font-word-spacing-regular);
+  overflow-wrap: anywhere;
+}
+
+.count {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-row-column);
+}
+
+.datum {
+  flex: 1 1 auto;
+  word-spacing: var(--font-word-spacing-regular);
+}

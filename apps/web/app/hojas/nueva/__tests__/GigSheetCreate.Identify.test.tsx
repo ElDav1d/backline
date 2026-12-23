@@ -120,7 +120,7 @@ it('shows what was written, and sends no more trips to identify, when it still c
   const notice = await screen.findByRole('alert')
   const venueField = screen.getByRole('textbox', { name: /^sala$/i })
   await waitFor(() => {
-    expect(notice).toHaveTextContent(/no se ha podido crear la hoja/i)
+    expect(notice).toHaveTextContent(/no se ha podido añadir el concierto/i)
   })
   expect(venueField).toHaveValue('Venue A')
   expect(navigation.push).not.toHaveBeenCalled()
@@ -132,7 +132,7 @@ it('does not keep what was written once it has been used', async () => {
   const comeBack = render(<Page />)
   const notice = await screen.findByRole('alert')
   await waitFor(() => {
-    expect(notice).toHaveTextContent(/no se ha podido crear la hoja/i)
+    expect(notice).toHaveTextContent(/no se ha podido añadir el concierto/i)
   })
   comeBack.unmount()
   cleanup()

@@ -1,0 +1,42 @@
+/* The list keeps the brand at every width: it is a screen without a task in
+   hand. It is a column as tall as the window, as the screens of the gig sheet
+   are, so that the bar of the bottom goes after the whole content. The rest
+   of its classes are those the screens of the gig sheet share. */
+.screen {
+  composes: brandedScreen from '../views/gig-sheet-page.module.css';
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.main {
+  composes: main from '../views/gig-sheet-page.module.css';
+}
+
+.body {
+  composes: body from '../views/gig-sheet-page.module.css';
+}
+
+.notice {
+  composes: notice from '../views/gig-sheet-page.module.css';
+}
+
+.actions {
+  composes: actions from '../views/gig-sheet-page.module.css';
+}
+
+.text {
+  composes: text from '../views/gig-sheet-page.module.css';
+}
+
+.section {
+  composes: section from '../views/gig-sheet-page.module.css';
+}
+
+.sectionTitle {
+  composes: sectionTitle from '../views/gig-sheet-page.module.css';
+}
+
+.rows {
+  composes: rows from '../views/gig-sheet-page.module.css';
+}

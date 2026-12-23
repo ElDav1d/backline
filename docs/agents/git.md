@@ -37,7 +37,7 @@ Los hooks y la CI impiden todo esto. Si uno te frena, no busques otro camino: es
 
 ## Cuando el ticket no se puede terminar
 
-- **Si falta la foto del contrato de una pantalla,** haz la parte del servidor y dilo en el ticket. La pantalla va en otro ticket.
+- **Si falta la foto del contrato de una pantalla, o algo dentro de ella,** no se para: se construye provisional, como dice `docs/agents/contract-photo.md`, «Lo que la foto no dice todavía».
 - **Si las comprobaciones siguen en rojo,** una sesión de fondo no puede terminar. Al tercer intento, el propio hook comenta en el ticket qué falla, le cambia la etiqueta a `agent-stuck` y deja terminar.
 - **Si el ticket contradice un ADR, una guía o una especificación,** no elijas tú. Coméntalo y cámbiale la etiqueta a `agent-stuck`.
 
