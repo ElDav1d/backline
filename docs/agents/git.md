@@ -33,6 +33,7 @@ Los hooks y la CI impiden todo esto. Si uno te frena, no busques otro camino: es
 - **Dice qué se ha comprobado y cómo,** criterio a criterio del ticket. Si algo no se ha podido comprobar, lo dice.
 - **Copia cada criterio del ticket tal cual,** en una línea `- [x]` si la PR lo cumple y `- [ ]` si no. Vale igual con `Closes #<número>` que con `Part of #<número>`. Al fusionarse la PR, la CI marca en el ticket los criterios que coinciden letra por letra, y señala en un comentario de la PR los que no coinciden.
 - **En una PR de interfaz,** las capturas de cada historia junto a las de la foto del contrato las saca la CI y las deja en un comentario de la PR. La PR no tiene que adjuntarlas.
+- **Una PR que cambia lo que una pantalla lee de la API o le envía pasa por `/verify` antes de fusionarse.** Lo lanza David, porque un agente no puede: Claude Code reserva esa orden a quien la escribe. El agente copia el criterio del ticket sin marcar, y eso no le impide usar `Closes #<número>`. David lo marca en la descripción de la PR cuando lo ha hecho.
 - **No da nada por hecho con la CI en rojo.**
 
 ## Cuando el ticket no se puede terminar
