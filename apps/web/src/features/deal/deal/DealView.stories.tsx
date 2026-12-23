@@ -10,8 +10,8 @@ const organizerDeal =
 
 const whomToCall = {
   label: 'Juan, que alquila',
-  phone: '622 222 222',
-  callHref: 'tel:+34622222222',
+  phone: '600 000 000',
+  callHref: 'tel:+34600000000',
 }
 
 const shown = {
@@ -107,7 +107,7 @@ export const ToReconfirmAgain: Story = {
       lead: 'Ana ha cambiado la hora de entrega. Reconfirma la nueva, o cancela el trato si no puedes.',
       times: {
         ...supplierTimes,
-        delivery: { label: 'Entregas a las', value: '16:30' },
+        delivery: { label: 'Entregas a las', value: '16:00' },
       },
     },
   },
@@ -186,7 +186,7 @@ export const OrganizerToReconfirmAgain: Story = {
       lead: 'Has cambiado la hora de entrega y Juan todavía no ha reconfirmado la nueva. Si no contesta, llámalo.',
       times: {
         ...organizerTimes,
-        delivery: { label: 'Entrega a las', value: '16:30' },
+        delivery: { label: 'Entrega a las', value: '16:00' },
       },
       whomToCall,
       action: changeTimes,
@@ -204,6 +204,7 @@ export const OrganizerReconfirmed: Story = {
         word: 'Reconfirmado',
       },
       lead: 'Juan reconfirmó el miércoles 16 de diciembre.',
+      times: organizerTimes,
       whomToCall,
       action: changeTimes,
     },

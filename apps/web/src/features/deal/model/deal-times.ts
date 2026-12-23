@@ -19,7 +19,7 @@ export type DealTimesMode = 'set' | 'change-to-reconfirm' | 'change-reconfirmed'
 export interface DealTimesShown {
   mode: DealTimesMode
   title: string
-  // The deal in its terms.
+  // The deal in its terms or, once reconfirmed, what a change does.
   sentence: string
   // What the last day is for, when it is asked.
   reconfirmUntilHelp: string | null
@@ -72,7 +72,7 @@ function consequencesOf(mode: DealTimesMode, supplier: string): string[] {
   const t = texts.deal.times
   if (mode === 'set') return [t.setConsequence(supplier)]
   if (mode === 'change-to-reconfirm') return [t.changeConsequence(supplier)]
-  return [t.reconfirmedAlready(supplier), t.notCancelled]
+  return [t.notCancelled]
 }
 
 export function dealTimesShownOf(
@@ -86,10 +86,16 @@ export function dealTimesShownOf(
     if (mode === 'change-reconfirmed') return null
     return t.reconfirmUntilHelp(supplier)
   }
+  // Once reconfirmed, the photo opens with what a change does, in the place of
+  // the deal in its terms.
+  const sentence = () => {
+    if (mode === 'change-reconfirmed') return t.reconfirmedAlready(supplier)
+    return sentenceOf(deal)
+  }
   return {
     mode,
     title: mode === 'set' ? t.set : t.change,
-    sentence: sentenceOf(deal),
+    sentence: sentence(),
     reconfirmUntilHelp: help(),
     consequences: consequencesOf(mode, supplier),
     dealHref: `/tratos/${String(deal.id)}`,

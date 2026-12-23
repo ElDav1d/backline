@@ -124,13 +124,15 @@ function DealPage({
           <Notice kind="error">{failedMessage()}</Notice>
         </div>
         {deal.label !== null && <DealLabel label={deal.label} />}
-        {deal.lead !== null && <p className={styles.lead}>{deal.lead}</p>}
-        {deal.deal !== null && <p className={styles.text}>{deal.deal}</p>}
-        {deal.nextSteps !== null && (
-          <p className={styles.text}>{deal.nextSteps}</p>
-        )}
+        <div className={styles.what}>
+          {deal.lead !== null && <p className={styles.lead}>{deal.lead}</p>}
+          {deal.deal !== null && <p className={styles.text}>{deal.deal}</p>}
+          {deal.nextSteps !== null && (
+            <p className={styles.text}>{deal.nextSteps}</p>
+          )}
+        </div>
         {deal.times !== null && (
-          <dl className={styles.data}>
+          <dl className={styles.times}>
             <DealTimes times={deal.times} />
           </dl>
         )}

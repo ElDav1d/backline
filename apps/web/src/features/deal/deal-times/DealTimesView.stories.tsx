@@ -81,12 +81,13 @@ export const ChangeReconfirmed: Story = {
       ...set,
       mode: 'change-reconfirmed',
       title: 'Cambiar los horarios',
+      sentence:
+        'Juan ya reconfirmó estas horas. Si cambias alguna, le llega un correo y tiene que reconfirmar la nueva.',
       reconfirmUntilHelp: null,
       consequences: [
-        'Juan ya reconfirmó estas horas. Si cambias alguna, le llega un correo y tiene que reconfirmar la nueva.',
         'Si no contesta, el trato no se cancela: lo verás «Sin reconfirmar» y te tocará llamarlo.',
       ],
     },
-    form: { ...filled, reconfirmUntil: '' },
+    form: { ...filled, delivery: '16:00', reconfirmUntil: '' },
   },
 }

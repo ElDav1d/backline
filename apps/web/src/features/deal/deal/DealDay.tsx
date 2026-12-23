@@ -21,8 +21,12 @@ export function DealDay({ day }: DealDayProps) {
       <h2 id="deal-for-the-day" className={styles.sectionTitle}>
         {t.forTheDay}
       </h2>
+      {day.times !== null && (
+        <dl className={styles.times}>
+          <DealTimes times={day.times} />
+        </dl>
+      )}
       <dl className={styles.data}>
-        {day.times !== null && <DealTimes times={day.times} />}
         {day.address !== null && (
           <Datum
             label={t.address}

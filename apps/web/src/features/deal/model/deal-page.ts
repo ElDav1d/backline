@@ -289,13 +289,17 @@ function timesOf(deal: DealFacts, organizes: boolean): TimesShown | null {
   }
 }
 
-// The two times, while the day has not reached «Reconfirmado».
+// The two times, while they are to be reconfirmed. Whoever organizes keeps
+// them once reconfirmed too, as the photo draws: they may still change one.
+// Whoever rents the piece reads them then in «Para el día».
 function timesToReconfirmOf(
   deal: DealFacts,
   stage: Stage,
   organizes: boolean,
 ): TimesShown | null {
-  if (stage !== 'to-reconfirm' && stage !== 'to-reconfirm-again') return null
+  const toReconfirm = stage === 'to-reconfirm' || stage === 'to-reconfirm-again'
+  const keepsThem = organizes && stage === 'reconfirmed'
+  if (!toReconfirm && !keepsThem) return null
   return timesOf(deal, organizes)
 }
 

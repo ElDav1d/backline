@@ -74,6 +74,14 @@ it('gives the time of delivery while it is to be reconfirmed', async () => {
   expect(delivery.nextElementSibling).toHaveTextContent('17:00')
 })
 
+it('keeps the time of delivery in front of whoever organizes once reconfirmed', async () => {
+  withDeal(organizerReconfirmedMock)
+  render(<Page />)
+
+  const delivery = await screen.findByText('Entrega a las')
+  expect(delivery.nextElementSibling).toHaveTextContent('17:00')
+})
+
 it('says the new time is not reconfirmed yet and to call if there is no answer', async () => {
   withDeal(organizerToReconfirmAgainMock)
   render(<Page />)

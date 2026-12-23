@@ -84,6 +84,17 @@ it('says a change asks to reconfirm the new time once reconfirmed', async () => 
   expect(said).toBeInTheDocument()
 })
 
+it('does not repeat the deal in its terms once the times were reconfirmed', async () => {
+  withDeal(reconfirmedMock)
+  render(<Page />)
+
+  await screen.findByLabelText('Entrega a las')
+  const deal = screen.queryByText(
+    'Juan trae su pantalla de bajo a La sala el sábado 19 de diciembre.',
+  )
+  expect(deal).not.toBeInTheDocument()
+})
+
 it('says the deal is not cancelled if there is no answer to a change', async () => {
   withDeal(reconfirmedMock)
   render(<Page />)

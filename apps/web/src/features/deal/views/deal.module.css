@@ -157,19 +157,32 @@
   gap: var(--space-page-gap);
 }
 
-/* The two times, in equal parts; when they do not fit, one under the other. */
-.times {
+/* What is to be done and, under it, the deal in its terms: one block, with
+   the gap of a text between its parts (contract-photo/deal/deal.md). */
+.what {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-page-gap);
+  flex-direction: column;
+  gap: var(--space-text-gap);
+}
+
+/* With nothing to say, it must not leave a hole. */
+.what:empty {
+  display: none;
+}
+
+/* The two times, side by side, each in half the column. */
+.times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-text-gap);
   margin: 0;
 }
 
-.times > * {
-  flex: 1 1 calc(var(--size-target) * 3);
-}
-
+/* One datum under the other, with the gap of a text between them. */
 .data {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-text-gap);
   margin: 0;
 }
 
@@ -184,14 +197,16 @@
   align-items: flex-start;
 }
 
-/* On the desktop «Reconfirmar» goes right under the sentence that asks it, and
-   what comes after the sentence goes after it (question 167 of the plan). */
+/* On the desktop «Reconfirmar» goes right under what is to be done, as one
+   more part of that block, and what comes after the block goes after it
+   (question 167 of the plan). */
 @media (width >= 1024px) {
   .main[data-action-at='lead'] > [role='group'] {
     order: 1;
+    margin-block-start: calc(var(--space-text-gap) - var(--space-page-gap));
   }
 
-  .main[data-action-at='lead'] > .body > .lead ~ * {
+  .main[data-action-at='lead'] > .body > .what ~ * {
     order: 2;
   }
 }
