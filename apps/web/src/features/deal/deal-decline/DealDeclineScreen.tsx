@@ -3,8 +3,8 @@
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
-import { defaultLocale } from '@/shared/texts/locale'
 import { useDealLink, useDeclineDeal } from '../data/deal'
+import { organizerNameOf, pieceInSentenceOf } from '../model/deal-page'
 import { DealDeclineView } from './DealDeclineView'
 
 // Confirms that whoever was chosen cannot bring the piece. Once whoever
@@ -43,8 +43,8 @@ export function DealDeclineScreen() {
 
   return (
     <DealDeclineView
-      piece={(terms()?.piece ?? '').toLocaleLowerCase(defaultLocale)}
-      organizer={terms()?.organizer_name ?? ''}
+      piece={pieceInSentenceOf(terms())}
+      organizer={organizerNameOf(terms())}
       back={{
         href: ofDeal,
         onGo: () => {

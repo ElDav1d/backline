@@ -6,7 +6,7 @@ import {
   recallCodeStep,
   rememberCodeStep,
 } from '../data/code-step'
-import { returnPathOf } from '../model/sign-in'
+import { cameFromOf, returnPathOf } from '../model/sign-in'
 import { CodeStepScreen } from './CodeStepScreen'
 import { EmailStepScreen } from './EmailStepScreen'
 
@@ -17,7 +17,7 @@ interface IdentifyScreenProps {
 
 export function IdentifyScreen({ from }: IdentifyScreenProps) {
   const [sentTo, setSentTo] = useState<string | null>(recallCodeStep)
-  const returnTo = from?.path ?? null
+  const returnTo = cameFromOf(from)
   if (sentTo === null)
     return (
       <EmailStepScreen

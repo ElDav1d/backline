@@ -1,3 +1,5 @@
+import { texts } from '@/shared/texts/es'
+
 // What is written in the form of a piece, new or already saved.
 export interface PieceForm {
   name: string
@@ -39,4 +41,39 @@ export function selectedWho(
   if (providedBy === 'venue') return VENUE
   if (providedBy === 'band' && band !== null) return whoOfBand(band)
   return NOBODY
+}
+
+// What the form holds for a piece the sheet already has: nothing for a new
+// one.
+export function pieceFormOf(
+  piece: { name: string; specs: string | null } | undefined,
+): PieceForm {
+  if (piece === undefined) return { name: '', specs: '' }
+  return { name: piece.name, specs: piece.specs ?? '' }
+}
+
+interface SheetWithBands {
+  bands: readonly { id: number; name: string }[]
+}
+
+// The bands of the lineup, for the selector of who provides: none while the
+// sheet is not read.
+export function bandOptionsOf(
+  sheet: SheetWithBands | undefined,
+): { value: string; label: string }[] {
+  if (sheet === undefined) return []
+  return sheet.bands.map((band) => ({
+    value: whoOfBand(band.id),
+    label: band.name,
+  }))
+}
+
+// Who may provide the piece of a plan B: a band of the lineup or the venue.
+export function planBWhoOptionsOf(
+  sheet: SheetWithBands | undefined,
+): { value: string; label: string }[] {
+  return [
+    ...bandOptionsOf(sheet),
+    { value: VENUE, label: texts.gigSheet.piece.venue },
+  ]
 }

@@ -71,7 +71,10 @@ export function DealView({
   titleRef,
   reconfirmFailedRef,
 }: DealViewProps) {
-  const title = deal?.title ?? texts.deal.page.title
+  const title = () => {
+    if (deal === null) return texts.deal.page.title
+    return deal.title
+  }
   const back = () => {
     if (deal?.back == null) return undefined
     const { href, name } = deal.back
@@ -86,7 +89,7 @@ export function DealView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={title} titleRef={titleRef} back={back()} />
+      <PageBarTop title={title()} titleRef={titleRef} back={back()} />
       {failed && <DealLoadFailed onTryAgain={onTryAgain} />}
       {deal !== null && (
         <form

@@ -466,15 +466,32 @@ export function dealPageOf(deal: DealFacts): DealPageShown {
   }
 }
 
+// Who organizes, as the screens of the deal say it, empty while the deal is
+// not read.
+export function organizerNameOf(
+  terms: { organizer_name?: string | null } | null,
+): string {
+  if (terms === null) return ''
+  return terms.organizer_name ?? ''
+}
+
+// The piece of the deal, as it is written inside a sentence, empty while the
+// deal is not read.
+export function pieceInSentenceOf(terms: { piece: string } | null): string {
+  if (terms === null) return ''
+  return terms.piece.toLocaleLowerCase(defaultLocale)
+}
+
 // The two times whoever rents the piece has in front of them, which is what
 // they reconfirm.
 export function timesSeenOf(deal: DealFacts | undefined): {
   delivery_time: string
   pickup_time: string
 } {
+  if (deal === undefined) return { delivery_time: '', pickup_time: '' }
   return {
-    delivery_time: deal?.delivery_time ?? '',
-    pickup_time: deal?.pickup_time ?? '',
+    delivery_time: deal.delivery_time ?? '',
+    pickup_time: deal.pickup_time ?? '',
   }
 }
 

@@ -1,17 +1,17 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
 import { defaultLocale } from '@/shared/texts/locale'
 import { formatDayOfWeek } from '@/shared/texts/format'
 import { texts } from '@/shared/texts/es'
 import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useGigSheet } from '../data/gig-sheet'
-import { recallIdentity } from '../data/identity'
+import { useIdentity } from '../data/identity'
 import { dayShownOf } from '../model/day-shown'
 import { dayOf } from '../model/gig-sheet-form'
-import { sheetReadShownOf } from '../model/sheet-read'
+import { sheetBackNameOf, sheetReadShownOf } from '../model/sheet-read'
 import { DayView } from './DayView'
 
 // What a person looks at on the day of the gig: what to load, at what time,
@@ -21,16 +21,13 @@ export function DayScreen() {
   const { link } = useParams<{ link: string }>()
   const router = useRouter()
   const read = useGigSheet(link)
-  const [identity] = useState(() => recallIdentity(link))
+  // Nobody sees what they load without saying who they are.
+  const identity = useIdentity(link)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const failedRef = useRef<HTMLDivElement>(null)
   useFocusOnMount(titleRef)
 
   const back = `/hojas/${link}`
-  // Nobody sees what they load without saying who they are.
-  useEffect(() => {
-    if (identity === null) router.replace(`${back}/quien`)
-  }, [identity, router, back])
 
   const sheet = read.data
   // A read that does not arrive, or that waits for the signal, leaves the
@@ -56,7 +53,7 @@ export function DayScreen() {
       lastUpdated={readShown.lastUpdated}
       back={{
         href: back,
-        name: sheet?.venue ?? texts.gigSheet.open.title,
+        name: sheetBackNameOf(sheet),
         onGo: () => {
           router.push(back)
         },

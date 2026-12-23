@@ -22,6 +22,7 @@ No hay pruebas por capa por sistema. Una capa tiene pruebas propias cuando la de
 - **Corren tras cada despliegue,** contra lo desplegado. En la PR solo se comprueban su formato y sus tipos. Cómo se despliega está en `docs/agents/server.md`.
 - **Antes de nada despiertan la API,** que en el plan gratuito tarda en torno a un minuto.
 - **Localizan igual que las de las páginas de la web:** por rol y nombre accesible, con el valor esperado escrito a mano.
+- **El guion de la demo está en `e2e/tests/demo-script.ts` y todavía no lo lanza ninguna prueba:** falta decidir de dónde salen sus dos identidades y cómo se borra lo que crea (#80).
 - **En local,** con la API y la web levantadas: `WEB_URL=http://localhost:3000 pnpm --filter e2e test`, desde la raíz. La primera vez, `pnpm --filter e2e exec playwright install chromium`.
 
 ## En la web

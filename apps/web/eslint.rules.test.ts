@@ -19,6 +19,17 @@ async function rulesBroken(path: string, code: string): Promise<string[]> {
   return (linted?.messages ?? []).map(({ ruleId }) => ruleId ?? 'parsing')
 }
 
+async function messagesOf(
+  path: string,
+  code: string,
+  rule: string,
+): Promise<string[]> {
+  const [linted] = await eslint.lintText(code, { filePath: path })
+  return (linted?.messages ?? [])
+    .filter(({ ruleId }) => ruleId === rule)
+    .map(({ message }) => message)
+}
+
 it('rejects a view that imports the data role', async () => {
   const broken = await rulesBroken(
     'src/features/gig-sheet/views/GigSheetView.tsx',
@@ -505,6 +516,7 @@ const OF_THE_SCREENS = new Set([
   'backline/layers',
   'backline/journey-root-only-folders',
   'backline/screen-declares-only-its-component',
+  'backline/screen-property-does-not-decide',
   'backline/no-jsx-function-in-component',
 ])
 
@@ -656,6 +668,130 @@ it('rejects a function that returns JSX declared inside a component, and lets a 
 
     expect(broken, inside).toEqual([])
   }
+})
+
+it('rejects a decision written in a property of a screen, and lets a name, a member, a call, a literal and an arrow function through', async () => {
+  const code = (property: string) =>
+    `export function DayScreen({ read, id, go }: { read: { data: number | undefined; isPending: boolean }; id: string | null; go: (href: string) => void }) {\n  return <Day ${property} />\n}\n`
+  const wrong = [
+    'failed={read.data === undefined}',
+    'failed={read.data !== undefined}',
+    'failed={read.data > 1}',
+    'loading={!read.isPending}',
+    'loading={read.isPending && id !== null}',
+    'loading={read.isPending || id === null}',
+    "name={id ?? 'none'}",
+    "name={(read.data ?? '').toLocaleLowerCase('es')}",
+    "name={nameOf(id ?? 'none')}",
+    'loading={isLoading(!read.isPending)}',
+    'loading={isLoading({ pending: read.isPending || id === null })}',
+    "names={['day', id ?? 'none']}",
+    "names={[...(id ?? 'none')]}",
+    "back={{ name: id ?? 'none', onGo: () => go('/') }}",
+    'name={`day ${id === null}`}',
+    'name={(id !== null) as unknown as string}',
+  ]
+  for (const property of wrong) {
+    const broken = await screenRulesBroken(
+      'src/features/gig-sheet/day/DayScreen.tsx',
+      code(property),
+    )
+
+    expect(broken, property).toEqual([
+      'backline/screen-property-does-not-decide',
+    ])
+  }
+  const allowed = [
+    'loading={read.isPending}',
+    'loading={id}',
+    'loading={isLoading(read, id)}',
+    'loading={isLoading({ pending: read.isPending, id })}',
+    'names={[nameOf(id), read.data]}',
+    "back={{ href: '/', onGo: () => { if (id !== null) go(id ?? '/') } }}",
+    'name="day"',
+    'count={3}',
+    'onGo={(href) => {\n go(href)\n }}',
+  ]
+  for (const property of allowed) {
+    const broken = await screenRulesBroken(
+      'src/features/gig-sheet/day/DayScreen.tsx',
+      code(property),
+    )
+
+    expect(broken, property).toEqual([])
+  }
+})
+
+it('looks inside a function of a property that is called at once or given to a call, and lets the one that is given to be called later through', async () => {
+  const code = (property: string) =>
+    `export function DayScreen({ list, id, go }: { list: (string | null)[]; id: string | null; go: (href: string) => void }) {\n  return <Day ${property} />\n}\n`
+  const wrong = [
+    "name={(() => id ?? 'none')()}",
+    "name={(function () { return id ?? 'none' })()}",
+    "name={(() => { if (id === null) return 'none'; return id })()}",
+    "names={list.map((one) => one ?? '')}",
+    'names={list.filter((one) => one !== null)}',
+    "names={namesOf(list, (one) => one ?? '')}",
+    "names={new Names((one) => one ?? '')}",
+    "names={[() => id ?? 'none']}",
+    "back={{ name: (() => id ?? 'none')() }}",
+    "back={{ names: list.map((one) => one ?? '') }}",
+    "onGo={later(() => { go(id ?? '/') })}",
+    "back={{ [id ?? 'none']: () => { go('/') } }}",
+  ]
+  for (const property of wrong) {
+    const broken = await screenRulesBroken(
+      'src/features/gig-sheet/day/DayScreen.tsx',
+      code(property),
+    )
+
+    expect(broken, property).toEqual([
+      'backline/screen-property-does-not-decide',
+    ])
+  }
+  const allowed = [
+    'name={(() => nameOf(id))()}',
+    'names={list.map((one) => nameOf(one))}',
+    'names={list.filter((one) => isNamed(one))}',
+    'names={namesOf(list, (one) => nameOf(one))}',
+    'names={new Names((one) => nameOf(one))}',
+    'names={[() => nameOf(id)]}',
+    'onGo={later(() => { go(hrefOf(id)) })}',
+    "onGo={() => { go(id ?? '/') }}",
+    "onGo={function () { go(id ?? '/') }}",
+    "back={{ onGo: () => { go(id ?? '/') } }}",
+    "back={{ onGo() { go(id ?? '/') } }}",
+    "back={{ sheet: { onGo: () => { go(id ?? '/') } } }}",
+    "rows={list.map((one) => ({ onGo: () => { go(one ?? '/') } }))}",
+  ]
+  for (const property of allowed) {
+    const broken = await screenRulesBroken(
+      'src/features/gig-sheet/day/DayScreen.tsx',
+      code(property),
+    )
+
+    expect(broken, property).toEqual([])
+  }
+})
+
+it('names the guide in the message of a decision written in a property of a screen', async () => {
+  const messages = await messagesOf(
+    'src/features/gig-sheet/day/DayScreen.tsx',
+    'export function DayScreen({ a }: { a: boolean }) {\n  return <Day failed={!a} />\n}\n',
+    'backline/screen-property-does-not-decide',
+  )
+
+  expect(messages).toHaveLength(1)
+  expect(messages[0]).toContain('docs/agents/web.md')
+})
+
+it('lets a view write a decision in a property', async () => {
+  const broken = await screenRulesBroken(
+    'src/features/gig-sheet/day/DayView.tsx',
+    'export function DayView({ a }: { a: number }) {\n  return <Day failed={a === 1} />\n}\n',
+  )
+
+  expect(broken).toEqual([])
 })
 
 const VIEW = 'src/features/gig-sheet/views/GigSheetView.tsx'
@@ -843,6 +979,180 @@ it('does not let a comment turn off the rule of the nested ternaries, and lets o
     '@eslint-community/eslint-comments/no-restricted-disable',
   ])
   expect(other).toEqual([])
+})
+
+const NULLISH = 'backline/readable-nullish'
+
+async function nullishBroken(path: string, code: string): Promise<string[]> {
+  const broken = await rulesBroken(path, code)
+  return broken.filter((rule) => rule === NULLISH)
+}
+
+const WITH_FORM =
+  'declare const form: { day?: string; read?: (day: string) => string } | null\ndeclare const a: string | null\ndeclare const b: string | null\n'
+
+it('rejects a ?. next to a ?? in the same expression, in the web and at any depth', async () => {
+  const wrong = [
+    "export const x = form?.day ?? ''\n",
+    "export const x = (form?.day ?? '').trim()\n",
+    "export const x = String(form?.day) ?? ''\n",
+    'export const x = a ?? form?.day\n',
+    "export const x = form?.read?.(a ?? '')\n",
+    'export const x = (a ?? b)?.length\n',
+    "export const x = form?.day === (a ?? '')\n",
+    "export const x = `${form?.day} ${a ?? ''}`\n",
+    "export const x = { day: form?.day ?? '' }\n",
+    "export const x = () => form?.day ?? ''\n",
+  ]
+
+  for (const path of [
+    VIEW,
+    'src/features/gig-sheet/model/day.ts',
+    'src/features/gig-sheet/day/DayScreen.tsx',
+    'src/shared/focus/focus.ts',
+    'app/page.tsx',
+  ])
+    for (const code of wrong) {
+      const broken = await nullishBroken(path, WITH_FORM + code)
+
+      expect(broken, `${path}: ${code}`).toEqual([NULLISH])
+    }
+})
+
+it('rejects two ?? chained', async () => {
+  const wrong = [
+    "export const x = a ?? b ?? ''\n",
+    "export const x = a ?? (b ?? '')\n",
+    "export const x = (a ?? b)!.trim() ?? ''\n",
+  ]
+
+  for (const code of wrong) {
+    const broken = await nullishBroken(VIEW, WITH_FORM + code)
+
+    expect(broken, code).toEqual([NULLISH])
+  }
+})
+
+it('leaves a ?? on its own alone, and a ?. on its own', async () => {
+  const right = [
+    "export const x = a ?? ''\n",
+    'export const x = form?.day\n',
+    "export const x = { day: form?.day, name: a ?? '' }\n",
+    "export const x = [form?.day, a ?? '']\n",
+    "export const x = String(form?.day, a ?? '')\n",
+    "export const x = { day: a ?? '', name: b ?? '' }\n",
+    "export const x = [a, b].map((one) => one ?? '') ?? []\n",
+    "export const X = () => <p title={a ?? ''}>{form?.day}</p>\n",
+  ]
+
+  for (const code of right) {
+    const broken = await nullishBroken(VIEW, WITH_FORM + code)
+
+    expect(broken, code).toEqual([])
+  }
+})
+
+it('rejects a ??= next to a ?. or to a ??, and leaves one on its own alone', async () => {
+  const inFunction = (statement: string) =>
+    `${WITH_FORM}export function read(x: string | null, days: Record<string, string | null>) {\n  ${statement}\n  return x\n}\n`
+  const wrong = [
+    'x ??= form?.day',
+    'x ??= String(form?.day)',
+    'x ??= a ?? b',
+    'x ??= (a ?? b)!.trim()',
+    "days[form?.day as string] ??= ''",
+    "days[a ?? ''] ??= ''",
+    '(x ??= a)?.trim()',
+    "x = (x ??= a) ?? ''",
+    'x ??= days.day ??= a',
+  ]
+  for (const statement of wrong) {
+    const broken = await nullishBroken(VIEW, inFunction(statement))
+
+    expect(broken, statement).toEqual([NULLISH])
+  }
+  const right = [
+    "x ??= ''",
+    'x ??= a',
+    'x ??= dayOf({ day: form!.day })',
+    'x ||= String(form?.day)',
+    'x = String(form?.day)',
+  ]
+  for (const statement of right) {
+    const broken = await nullishBroken(VIEW, inFunction(statement))
+
+    expect(broken, statement).toEqual([])
+  }
+})
+
+it('tells the parts of an expression apart in a ?.[ ], a new, a default value and an assignment', async () => {
+  const wrong = [
+    "export const x = form?.['day'] ?? ''\n",
+    "export const x = form?.[a ?? '']\n",
+    "export const x = new Date(form?.day ?? '')\n",
+    'export const x = new (form?.read ?? Date)()\n',
+    "export const x = new (form?.read as never)(a ?? '')\n",
+    "export const x = (day = form?.day ?? '') => day\n",
+    "export const { x = form?.day ?? '' } = {}\n",
+    "export let x = ''\nx = form?.day ?? ''\n",
+  ]
+  for (const code of wrong) {
+    const broken = await nullishBroken(VIEW, WITH_FORM + code)
+
+    expect(broken, code).toEqual([NULLISH])
+  }
+  const right = [
+    "export const x = form?.['day']\n",
+    "export const x = new Map(form?.day, a ?? '')\n",
+    "export const x = (day = form?.day, name = a ?? '') => [day, name]\n",
+    "export const x = ({ [String(form?.day)]: day = a ?? '' }) => day\n",
+    "const days: Record<string, string> = {}\ndays[String(form?.day)] = a ?? ''\nexport { days }\n",
+  ]
+  for (const code of right) {
+    const broken = await nullishBroken(VIEW, WITH_FORM + code)
+
+    expect(broken, code).toEqual([])
+  }
+})
+
+it('says in the message of a tangled ?? where the rule is written', async () => {
+  const [nextToChain] = await messagesOf(
+    VIEW,
+    `${WITH_FORM}export const x = form?.day ?? ''\n`,
+    NULLISH,
+  )
+  const [chained] = await messagesOf(
+    VIEW,
+    `${WITH_FORM}export const x = a ?? b ?? ''\n`,
+    NULLISH,
+  )
+
+  expect(nextToChain).toContain('docs/agents/web.md, «Los `?.` y los `??`»')
+  expect(chained).toContain('docs/agents/web.md, «Los `?.` y los `??`»')
+})
+
+it('does not let a comment turn off the rule of the screen properties nor the one of the ??', async () => {
+  const screen = 'src/features/gig-sheet/day/DayScreen.tsx'
+  const code = (comment: string) =>
+    `${comment}\nexport const DayScreen = ({ a }: { a: string | null }) => <Day name={a ?? ''} />\n`
+
+  for (const rule of [NULLISH, 'backline/screen-property-does-not-decide']) {
+    const disabled = await rulesBroken(
+      screen,
+      code(`// eslint-disable-next-line ${rule} -- a reason`),
+    )
+    const configured = await rulesBroken(
+      screen,
+      code(`/* eslint ${rule}: "off" -- a reason */`),
+    )
+
+    expect(disabled, rule).toContain(
+      '@eslint-community/eslint-comments/no-restricted-disable',
+    )
+    expect(configured, rule).toContain(
+      '@eslint-community/eslint-comments/no-use',
+    )
+  }
 })
 
 // The rule of the `&&` needs the types: it is checked with the web's own

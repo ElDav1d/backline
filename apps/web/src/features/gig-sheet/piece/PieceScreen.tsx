@@ -9,17 +9,25 @@ import {
   useSaveNewPiece,
   useSaveChangedPiece,
 } from '../data/gig-sheet'
-import { admitsReplies, hasAWantedToRead } from '../model/pieces'
+import {
+  admitsReplies,
+  hasAWantedToRead,
+  pieceTitleOf,
+  wantedIdOf,
+  whoProvidesIsFixed,
+} from '../model/pieces'
 import {
   NOBODY,
   VENUE,
+  bandOptionsOf,
   nameIsMissing,
+  pieceFormOf,
   type PieceForm,
   selectedWho,
   whoOf,
-  whoOfBand,
 } from '../model/piece-form'
 import { pieceShownOf } from '../model/piece-shown'
+import { sheetBackNameOf } from '../model/sheet-read'
 import { PieceView } from './PieceView'
 
 // Adds a piece to the gig sheet, or changes one the sheet has.
@@ -62,14 +70,8 @@ export function PieceScreen() {
   }
   const current = currentWho()
   const who = chosen ?? current
-  const bands = (sheet?.bands ?? []).map((band) => ({
-    value: whoOfBand(band.id),
-    label: band.name,
-  }))
-  const form: PieceForm = {
-    name: written.name ?? existing?.name ?? '',
-    specs: written.specs ?? existing?.specs ?? '',
-  }
+  const bands = bandOptionsOf(sheet)
+  const form: PieceForm = { ...pieceFormOf(existing), ...written }
   // Who provides it changes only if the person chose someone else.
   const whoChanged = who !== current
   // A piece that is asked for, covered by someone, closes its wanted: the
@@ -87,7 +89,7 @@ export function PieceScreen() {
   const waiting = saveNew.isPending || saveChanged.isPending || read.isPending
   const back = `/hojas/${link}`
   // Whoever organizes reads the wanted of the piece: the sheet says who can.
-  const wantedHref = `${back}/se-busca/${String(existing?.wanted?.id)}`
+  const wantedHref = `${back}/se-busca/${String(wantedIdOf(existing))}`
   const seesWanted =
     sheet?.actions.includes('edit_gig_sheet') === true &&
     hasAWantedToRead(existing?.wanted?.state)
@@ -107,6 +109,10 @@ export function PieceScreen() {
     }
     setNameMissing(false)
     setFailed(false)
+    const changedPiece = () => {
+      if (existing === undefined) return 0
+      return existing.id
+    }
     const saveThePiece = () => {
       if (isNew) {
         return saveNew.mutateAsync({
@@ -115,7 +121,7 @@ export function PieceScreen() {
         })
       }
       return saveChanged.mutateAsync({
-        piece: existing?.id ?? 0,
+        piece: changedPiece(),
         change: { name: form.name, specs: form.specs, who: whoOf(who) },
         // When it covers a wanted, who provides it waits for the confirmation.
         whoChanged: whoChanged && !covers,
@@ -159,7 +165,7 @@ export function PieceScreen() {
 
   return (
     <PieceView
-      title={existing?.name ?? t.newTitle}
+      title={pieceTitleOf(existing)}
       name={form.name}
       specs={form.specs}
       who={who}
@@ -168,9 +174,7 @@ export function PieceScreen() {
         ...bands,
         { value: VENUE, label: t.venue },
       ]}
-      whoDisabled={
-        existing !== undefined && !existing.actions.includes('set_who_provides')
-      }
+      whoDisabled={whoProvidesIsFixed(existing)}
       search={search()}
       wanted={{
         visible: seesWanted,
@@ -181,7 +185,7 @@ export function PieceScreen() {
       }}
       back={{
         href: back,
-        name: sheet?.venue ?? texts.gigSheet.open.title,
+        name: sheetBackNameOf(sheet),
         onGo: () => {
           router.push(back)
         },

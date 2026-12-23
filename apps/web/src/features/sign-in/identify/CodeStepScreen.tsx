@@ -6,7 +6,12 @@ import { texts } from '@/shared/texts/es'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { forgetCodeStep } from '../data/code-step'
 import { useConfirmCode, useStartSignIn } from '../data/sign-in'
-import { CODE_LENGTH, onlyDigits, wrongCodeMessage } from '../model/sign-in'
+import {
+  CODE_LENGTH,
+  codeStepIsLocked,
+  onlyDigits,
+  wrongCodeMessage,
+} from '../model/sign-in'
 import { useSlowWait } from '../views/useSlowWait'
 import { IdentifyCodeView } from './IdentifyCodeView'
 
@@ -112,7 +117,7 @@ export function CodeStepScreen({
       slow={slow}
       resent={resent}
       failed={failed}
-      locked={locked > 0}
+      locked={codeStepIsLocked(locked)}
       titleRef={titleRef}
       codeRef={codeRef}
       failedRef={failedRef}

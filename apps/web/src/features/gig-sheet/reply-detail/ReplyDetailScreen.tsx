@@ -3,14 +3,14 @@
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
-import { texts } from '@/shared/texts/es'
 import {
   useChooseReply,
   useGigSheet,
   useReplies,
   useSessionEmail,
 } from '../data/gig-sheet'
-import { replyShown } from '../model/wanted-shown'
+import { sessionEmailOf } from '../model/identity'
+import { replyBackOf, replyShown, replyTitleOf } from '../model/wanted-shown'
 import { ReplyDetailView } from './ReplyDetailView'
 
 // A reply to a wanted, read by whoever organizes, who chooses it here: its
@@ -68,16 +68,11 @@ export function ReplyDetailScreen() {
 
   return (
     <ReplyDetailView
-      title={shown?.title ?? texts.gigSheet.open.title}
-      back={
-        shown?.back ?? {
-          href: `/hojas/${link}/se-busca/${wanted}`,
-          name: texts.gigSheet.open.title,
-        }
-      }
+      title={replyTitleOf(shown)}
+      back={replyBackOf(shown, { link, wanted })}
       reply={shown}
       unavailable={unavailableOf()}
-      email={session.data ?? ''}
+      email={sessionEmailOf(session.data)}
       withdrawn={withdrawn}
       waiting={choose.isPending}
       chooseFailed={chooseFailed}

@@ -1,8 +1,13 @@
 import { expect, it } from 'vitest'
 import nextConfig from '../next.config'
 
+async function rulesOfTheHeaders() {
+  if (nextConfig.headers === undefined) return []
+  return nextConfig.headers()
+}
+
 async function headersOf(path: string): Promise<Record<string, string>> {
-  const rules = (await nextConfig.headers?.()) ?? []
+  const rules = await rulesOfTheHeaders()
   const matching = rules.filter((rule) => rule.source === path)
   return Object.fromEntries(
     matching.flatMap((rule) => rule.headers.map((h) => [h.key, h.value])),
