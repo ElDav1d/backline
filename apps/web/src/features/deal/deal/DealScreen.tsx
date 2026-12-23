@@ -1,8 +1,9 @@
 'use client'
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
+import { useIdentifyAndReturn } from '@/shared/identify/useIdentifyAndReturn'
 import { DealNotAllowed, useDeal } from '../data/deal'
 import { dealPageOf } from '../model/deal-page'
 import { DealView } from './DealView'
@@ -20,11 +21,7 @@ export function DealScreen() {
   // party, and it is not tried again.
   const comesIdentified = searchParams.has('identificado')
   const mustIdentify = read.error instanceof DealNotAllowed && !comesIdentified
-  useEffect(() => {
-    if (!mustIdentify) return
-    const back = `/tratos/${deal}?identificado`
-    router.replace(`/sign-in?volver=${encodeURIComponent(back)}`)
-  }, [mustIdentify, router, deal])
+  useIdentifyAndReturn(mustIdentify, `/tratos/${deal}?identificado`)
   const shown = () => {
     if (read.data === undefined) return null
     return dealPageOf(read.data)

@@ -112,8 +112,12 @@ export type GigList = components['schemas']['GigSheetListResponse']
 
 const GIG_SHEETS_KEY = ['gig-sheets']
 
+// The API does not know who asks: they have no session.
+export class GigsNotSignedIn extends Error {}
+
 async function readList(): Promise<GigList> {
   const response = await fetch(`${API_BASE}/gig-sheets`)
+  if (response.status === 401) throw new GigsNotSignedIn()
   if (!response.ok) throw new Error('The gigs could not be read')
   return (await response.json()) as GigList
 }
