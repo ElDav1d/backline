@@ -284,9 +284,3 @@ export function replyPieceOf(shown: ReplyShown | null): string {
   if (shown === null) return ''
   return shown.piece
 }
-
-// The title of the screen of a wanted while it is not read: the sheet's.
-export function wantedTitleOf(piece: { name: string } | undefined): string {
-  if (piece === undefined) return texts.gigSheet.open.title
-  return piece.name
-}

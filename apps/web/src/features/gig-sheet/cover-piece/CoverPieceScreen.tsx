@@ -12,7 +12,7 @@ import {
 } from '../data/gig-sheet'
 import { bandNameInSheet } from '../model/bands'
 import { whoOf } from '../model/piece-form'
-import { coverIsWaiting, pieceBackNameOf, wantedIdOf } from '../model/pieces'
+import { coverIsWaiting, pieceNameOf, wantedIdOf } from '../model/pieces'
 import { replyCountOf } from '../model/wanted-shown'
 import { CoverPieceView } from './CoverPieceView'
 
@@ -44,7 +44,7 @@ export function CoverPieceScreen() {
   // piece.
   const back = choosing
     ? `/hojas/${link}/piezas/${piece}`
-    : `/hojas/${link}/se-busca/${String(asked?.wanted?.id)}`
+    : `/hojas/${link}/se-busca/${String(wantedId)}`
   // A wanted that no longer admits replies has nothing to close.
   const nothingToClose = !choosing && asked?.wanted?.state === 'closed'
 
@@ -81,9 +81,7 @@ export function CoverPieceScreen() {
         return
       }
       // It is not said here: it is said in the wanted, which stays open.
-      router.push(
-        `/hojas/${link}/se-busca/${String(asked?.wanted?.id)}?cierre=fallido`,
-      )
+      router.push(`/hojas/${link}/se-busca/${String(wantedId)}?cierre=fallido`)
       return
     }
     const outcome = await cover.mutateAsync(who)
@@ -102,7 +100,7 @@ export function CoverPieceScreen() {
       replies={repliesSaid()}
       back={{
         href: back,
-        name: pieceBackNameOf(asked),
+        name: pieceNameOf(asked),
         onGo: () => {
           router.push(back)
         },

@@ -13,7 +13,7 @@ import {
 } from '../data/gig-sheet'
 import { dayOf } from '../model/gig-sheet-form'
 import { planBWhoOptionsOf, whoOf } from '../model/piece-form'
-import { pieceBackNameOf } from '../model/pieces'
+import { pieceNameOf } from '../model/pieces'
 import {
   deadlineOf,
   emptyWantedForm,
@@ -109,7 +109,7 @@ export function PublishWantedScreen() {
       piece={pieceAsked()}
       back={{
         href: back,
-        name: pieceBackNameOf(asked),
+        name: pieceNameOf(asked),
         onGo: () => {
           router.push(back)
         },

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { useEditWanted, useGigSheet, useReplies } from '../data/gig-sheet'
 import { planBWhoOptionsOf, whoOf } from '../model/piece-form'
-import { pieceBackNameOf } from '../model/pieces'
+import { pieceNameOf } from '../model/pieces'
 import {
   deadlineOf,
   editedDeadline,
@@ -124,7 +124,7 @@ export function EditWantedScreen() {
     <WantedEditView
       back={{
         href: back,
-        name: pieceBackNameOf(piece),
+        name: pieceNameOf(piece),
         onGo: () => {
           router.push(back)
         },

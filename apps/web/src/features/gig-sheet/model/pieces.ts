@@ -63,9 +63,9 @@ export function pieceTitleOf(piece: { name: string } | undefined): string {
   return piece.name
 }
 
-// The piece a screen goes back to, by its name: while it is not read, the
-// sheet's title.
-export function pieceBackNameOf(piece: { name: string } | undefined): string {
+// The name of the piece a screen is about, or goes back to: while it is not
+// read, the sheet's title.
+export function pieceNameOf(piece: { name: string } | undefined): string {
   if (piece === undefined) return texts.gigSheet.open.title
   return piece.name
 }

@@ -13,6 +13,7 @@ import {
   admitsReplies,
   hasAWantedToRead,
   pieceTitleOf,
+  wantedIdOf,
   whoProvidesIsFixed,
 } from '../model/pieces'
 import {
@@ -88,7 +89,7 @@ export function PieceScreen() {
   const waiting = saveNew.isPending || saveChanged.isPending || read.isPending
   const back = `/hojas/${link}`
   // Whoever organizes reads the wanted of the piece: the sheet says who can.
-  const wantedHref = `${back}/se-busca/${String(existing?.wanted?.id)}`
+  const wantedHref = `${back}/se-busca/${String(wantedIdOf(existing))}`
   const seesWanted =
     sheet?.actions.includes('edit_gig_sheet') === true &&
     hasAWantedToRead(existing?.wanted?.state)

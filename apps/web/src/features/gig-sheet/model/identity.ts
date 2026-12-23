@@ -73,5 +73,6 @@ export function bandsToBelongTo(
 
 // The address of whoever is signed in, empty while the session is not read.
 export function sessionEmailOf(email: string | undefined): string {
-  return email ?? ''
+  if (email === undefined) return ''
+  return email
 }

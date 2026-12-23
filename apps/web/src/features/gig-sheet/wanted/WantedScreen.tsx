@@ -4,8 +4,9 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { useGigSheet, useReplies } from '../data/gig-sheet'
+import { pieceNameOf } from '../model/pieces'
 import { sheetBackNameOf } from '../model/sheet-read'
-import { wantedShown, wantedTitleOf } from '../model/wanted-shown'
+import { wantedShown } from '../model/wanted-shown'
 import { WantedView } from './WantedView'
 
 // The wanted of a piece, read by whoever organizes: until when it admits
@@ -68,7 +69,7 @@ export function WantedScreen() {
 
   return (
     <WantedView
-      title={wantedTitleOf(piece)}
+      title={pieceNameOf(piece)}
       back={{
         href: `/hojas/${link}`,
         name: sheetBackNameOf(sheet),
