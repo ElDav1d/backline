@@ -6,7 +6,7 @@ from psycopg.errors import UniqueViolation
 from psycopg.rows import class_row
 
 from app.application.ports import ChoiceConflict
-from app.domain.deal import Deal, Outcome
+from app.domain.deal import Deal, Marking
 
 DEAL = (
     "deal.id, deal.wanted_id, deal.reply_id, reply.email as reply_author,"
@@ -15,7 +15,10 @@ DEAL = (
     " deal.organizer_outcome, deal.supplier_outcome, deal.declined_at,"
     " deal.supplier_name, deal.supplier_phone, deal.delivery_time,"
     " deal.pickup_time, deal.reconfirmed_delivery_time,"
-    " deal.reconfirmed_pickup_time"
+    " deal.reconfirmed_pickup_time, deal.organizer_outcome_at,"
+    " deal.supplier_outcome_at, deal.organizer_outcome_reasons,"
+    " deal.supplier_outcome_reasons, deal.organizer_outcome_note,"
+    " deal.supplier_outcome_note"
     " from deal join reply on reply.id = deal.reply_id"
 )
 
@@ -118,11 +121,32 @@ class PostgresDealRepository:
     def cancel(self, deal_id: int, cancelled_at: datetime) -> None:
         self._set(deal_id, "cancelled_at", cancelled_at)
 
-    def mark_outcome_as_organizer(self, deal_id: int, outcome: Outcome) -> None:
-        self._set(deal_id, "organizer_outcome", outcome)
+    def mark_outcome_as_organizer(
+        self, deal_id: int, marking: Marking, marked_at: datetime
+    ) -> None:
+        self._mark(deal_id, "organizer", marking, marked_at)
 
-    def mark_outcome_as_supplier(self, deal_id: int, outcome: Outcome) -> None:
-        self._set(deal_id, "supplier_outcome", outcome)
+    def mark_outcome_as_supplier(
+        self, deal_id: int, marking: Marking, marked_at: datetime
+    ) -> None:
+        self._mark(deal_id, "supplier", marking, marked_at)
+
+    def _mark(
+        self, deal_id: int, party: str, marking: Marking, marked_at: datetime
+    ) -> None:
+        # `party` is one of the two words above, never what a person wrote.
+        self._connection.execute(
+            f"update deal set {party}_outcome = %s, {party}_outcome_at = %s,"
+            f" {party}_outcome_reasons = %s, {party}_outcome_note = %s"
+            " where id = %s",
+            (
+                marking.outcome,
+                marked_at,
+                [str(reason) for reason in marking.reasons] or None,
+                marking.note,
+                deal_id,
+            ),
+        )
 
     def _set(self, deal_id: int, column: str, value: object) -> None:
         self._connection.execute(
