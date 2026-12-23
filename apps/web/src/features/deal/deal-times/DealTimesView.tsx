@@ -165,16 +165,18 @@ function DealTimesFields({
       </div>
       {shown.reconfirmUntilHelp !== null && (
         <div className={styles.field}>
-          <DateTime
-            kind="date"
-            label={t.reconfirmUntil}
-            value={form.reconfirmUntil}
-            onChange={(value) => {
-              onFieldChange('reconfirmUntil', value)
-            }}
-            error={reconfirmUntilProblem()}
-            ref={reconfirmUntilRef}
-          />
+          <div className={styles.day}>
+            <DateTime
+              kind="date"
+              label={t.reconfirmUntil}
+              value={form.reconfirmUntil}
+              onChange={(value) => {
+                onFieldChange('reconfirmUntil', value)
+              }}
+              error={reconfirmUntilProblem()}
+              ref={reconfirmUntilRef}
+            />
+          </div>
           <p className={styles.text}>{shown.reconfirmUntilHelp}</p>
         </div>
       )}

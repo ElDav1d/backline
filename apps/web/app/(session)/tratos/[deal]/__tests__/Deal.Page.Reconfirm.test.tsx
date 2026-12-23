@@ -165,6 +165,15 @@ it('gives the times in the day once reconfirmed', async () => {
   expect(pickup.nextElementSibling).toHaveTextContent('0:30')
 })
 
+it('gives the times only in the day once reconfirmed', async () => {
+  withDeal(reconfirmedMock)
+  render(<Page />)
+
+  await screen.findByRole('region', { name: 'Para el día' })
+  const pickups = screen.getAllByText('Recoges a las')
+  expect(pickups).toHaveLength(1)
+})
+
 it('says who changed the time of delivery after it was reconfirmed', async () => {
   withDeal(toReconfirmAgainMock)
   render(<Page />)

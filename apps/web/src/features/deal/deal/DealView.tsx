@@ -114,8 +114,9 @@ function DealPage({
     if (!reconfirmFailed) return undefined
     return texts.deal.page.reconfirmFailed
   }
-  // On the desktop «Reconfirmar» goes right under the sentence that asks it
-  // (question 167 of the plan); every other action, at the end.
+  // On the desktop «Reconfirmar» goes right under what is to be done, the
+  // sentence that asks it and the deal (question 167 of the plan); every other
+  // action, at the end.
   const actionAt = deal.reconfirm ? 'lead' : 'end'
   return (
     <div className={styles.main} data-action-at={actionAt}>

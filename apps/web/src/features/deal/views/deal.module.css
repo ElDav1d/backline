@@ -229,3 +229,11 @@
   flex-direction: column;
   gap: var(--space-text-gap);
 }
+
+/* The last day is as wide as its field, so that its error wraps under it, as
+   the photo draws (contract-photo/deal-times/deal-times.md). */
+.day {
+  /* stylelint-disable-next-line unit-disallowed-list -- the photo gives the day 200px and there is no token for it */
+  inline-size: 200px;
+  max-inline-size: 100%;
+}

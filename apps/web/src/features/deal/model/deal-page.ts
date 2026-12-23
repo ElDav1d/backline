@@ -58,7 +58,8 @@ export interface DealPageShown {
   deal: string | null
   // What whoever organizes does once the deal was cancelled.
   nextSteps: string | null
-  // The two times, while they are to be reconfirmed.
+  // The two times, while they are to be reconfirmed and, for whoever
+  // organizes, once reconfirmed too.
   times: TimesShown | null
   // Whoever rents the piece, once it is reconfirmed: the day.
   forTheDay: {
@@ -70,7 +71,7 @@ export interface DealPageShown {
   whomToCall: ContactShown | null
   action: { label: string; href: string; primary: boolean } | null
   // Whoever rents the piece reconfirms the times, with a touch: on the desktop,
-  // right under the sentence that asks it (question 167 of the plan).
+  // right under what is to be done (question 167 of the plan).
   reconfirm: boolean
 }
 
@@ -292,7 +293,7 @@ function timesOf(deal: DealFacts, organizes: boolean): TimesShown | null {
 // The two times, while they are to be reconfirmed. Whoever organizes keeps
 // them once reconfirmed too, as the photo draws: they may still change one.
 // Whoever rents the piece reads them then in «Para el día».
-function timesToReconfirmOf(
+function timesOnThePageOf(
   deal: DealFacts,
   stage: Stage,
   organizes: boolean,
@@ -385,7 +386,7 @@ export function dealPageOf(deal: DealFacts): DealPageShown {
     lead,
     deal: dealOf(deal, stage, organizes),
     nextSteps: nextStepsOf(deal, stage),
-    times: timesToReconfirmOf(deal, stage, organizes),
+    times: timesOnThePageOf(deal, stage, organizes),
     forTheDay: dayOfSupplier(deal, stage),
     whomToCall: whomToCallOf(deal, stage),
     action: actionOf(deal, stage),
