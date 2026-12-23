@@ -35,6 +35,10 @@ _Evitar_: características, ficha técnica
 
 ### El concierto
 
+**Concierto**:
+La noche en que toca un **cartel**: el día, la ciudad, la sala, los horarios y las bandas. Lo que se apunta de su equipo es la **hoja del concierto**: se añade un concierto, y dentro está su hoja.
+_Evitar_: bolo, evento, «hoja» cuando se habla de la noche
+
 **Cartel**:
 Las bandas que tocan una misma noche.
 _Evitar_: lineup, programa
