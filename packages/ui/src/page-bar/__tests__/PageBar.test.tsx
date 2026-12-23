@@ -10,7 +10,10 @@ afterEach(cleanup)
 it('has the title as the heading of the page', () => {
   render(<PageBarTop title="Añadir un concierto" />)
 
-  const title = screen.getByRole('heading', { level: 1, name: 'Añadir un concierto' })
+  const title = screen.getByRole('heading', {
+    level: 1,
+    name: 'Añadir un concierto',
+  })
   expect(title).toBeTruthy()
 })
 
