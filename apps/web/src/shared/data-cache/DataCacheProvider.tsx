@@ -10,6 +10,7 @@ import {
 import type { Persister } from '@tanstack/react-query-persist-client'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { useState, type ReactNode } from 'react'
+import { retryRead } from '../identify/not-signed-in'
 import { DATA_CACHE_KEY, DATA_VERSION } from './data-cache-key'
 import { SAVED_FOR_SECONDS } from './saved-for'
 
@@ -67,7 +68,11 @@ export function SessionDataCache({ children }: { children: ReactNode }) {
       // dropped before it is saved: SAVED_FOR is longer than a timer can wait.
       new QueryClient({
         defaultOptions: {
-          queries: { ...READ_EVEN_WITHOUT_SIGNAL, gcTime: Infinity },
+          queries: {
+            ...READ_EVEN_WITHOUT_SIGNAL,
+            gcTime: Infinity,
+            retry: retryRead,
+          },
           mutations: READ_EVEN_WITHOUT_SIGNAL,
         },
       }),

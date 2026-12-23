@@ -1,9 +1,10 @@
 'use client'
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
+import { useIdentifyAndReturn } from '@/shared/identify/useIdentifyAndReturn'
 import { DealNotAllowed, useDeal, useReconfirm } from '../data/deal'
 import {
   dealPageShownOf,
@@ -34,11 +35,7 @@ export function DealScreen() {
     refused,
     searchParams.has('identificado'),
   )
-  useEffect(() => {
-    if (!mustIdentify) return
-    const back = `/tratos/${deal}?identificado`
-    router.replace(`/sign-in?volver=${encodeURIComponent(back)}`)
-  }, [mustIdentify, router, deal])
+  useIdentifyAndReturn(mustIdentify, `/tratos/${deal}?identificado`)
   // Without signal, the deal the device kept shows with its date; with none
   // kept, it says it could not load.
   const readShown = dealReadShownOf(
