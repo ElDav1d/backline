@@ -267,7 +267,9 @@ it('says it could not create it, with the focus on the notice and what was writt
 
   const notice = await screen.findByRole('alert')
   const venueField = screen.getByRole('textbox', { name: /^sala$/i })
-  const createButton = screen.getByRole('button', { name: 'Añadir un concierto' })
+  const createButton = screen.getByRole('button', {
+    name: 'Añadir un concierto',
+  })
   await waitFor(() => {
     expect(notice).toHaveTextContent(
       'No se ha podido añadir el concierto. Lo escrito sigue aquí: vuelve a intentarlo.',
