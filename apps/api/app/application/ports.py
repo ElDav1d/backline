@@ -114,6 +114,10 @@ class GigSheetRepository(Protocol):
 
     def find(self, gig_sheet_id: int) -> GigSheet: ...
 
+    def of_organizer(self, organizer: str) -> list[GigSheet]:
+        """The gig sheets of the organizer, the earliest gig first."""
+        ...
+
     def set_gig_date(self, gig_sheet_id: int, gig_date: date) -> None: ...
 
     def add_band(self, gig_sheet_id: int, name: str) -> Band: ...
@@ -250,9 +254,22 @@ class DealRepository(Protocol):
         piece."""
         ...
 
-    def set_reconfirm_by(self, deal_id: int, reconfirm_by: datetime) -> None: ...
+    def set_final_times(
+        self,
+        deal_id: int,
+        *,
+        delivery: time,
+        pickup: time,
+        reconfirm_by: datetime | None,
+    ) -> None:
+        """Sets the two final times and, if given, until when to reconfirm
+        them. Without it, the one it had stays."""
+        ...
 
-    def reconfirm(self, deal_id: int, reconfirmed_at: datetime) -> None: ...
+    def reconfirm(self, deal_id: int, reconfirmed_at: datetime) -> None:
+        """Keeps when whoever rents the piece reconfirmed, and the times they
+        reconfirmed."""
+        ...
 
     def cancel(self, deal_id: int, cancelled_at: datetime) -> None: ...
 

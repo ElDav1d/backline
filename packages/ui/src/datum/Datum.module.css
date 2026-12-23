@@ -26,10 +26,10 @@
   word-spacing: var(--font-word-spacing-strong);
 }
 
-/* The link starts at the left edge of the datum: its label sits further in by
-   the padding of the link. */
+/* The box of the link starts at the left edge of the datum: its label sits
+   further in by the padding of the link. Its margin adds to the gap of the
+   datum, which the link does not get from the box: it goes inside the `dd`. */
 .link {
   display: block;
-  margin-block-start: var(--space-datum-link);
-  margin-inline-start: calc(var(--space-link-inline) * -1);
+  margin-block-start: calc(var(--space-datum-gap) + var(--space-datum-link));
 }

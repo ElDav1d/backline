@@ -1,7 +1,7 @@
 import { useId, type Ref, type RefObject } from 'react'
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
-import { DateTime } from '../ui/DateTime'
+import { DateTime } from 'ui/date-time'
 import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'

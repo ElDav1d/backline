@@ -12,8 +12,12 @@ export const dealMock = {
   organizer_accepted_at: '2026-12-10T10:00:00Z',
   supplier_accepted_at: null,
   reconfirm_by: null,
+  reconfirm_until: null,
   reconfirmed_at: null,
   cancelled_at: null,
+  delivery_time: null,
+  pickup_time: null,
+  changed_times: [],
   supplier_name: null,
   supplier_phone: null,
   organizer_phone: null,
@@ -79,7 +83,11 @@ export const closedMock = {
 export const toReconfirmMock = {
   ...closedMock,
   state: 'times_set',
-  reconfirm_by: '2026-12-17T10:00:00Z',
+  // The 17th ends at midnight in Madrid.
+  reconfirm_by: '2026-12-17T23:00:00Z',
+  reconfirm_until: '2026-12-17',
+  delivery_time: '17:00:00',
+  pickup_time: '00:30:00',
   actions: ['read_deal', 'reconfirm', 'cancel_deal'],
 } satisfies DealResponse
 
@@ -88,6 +96,25 @@ export const reconfirmedMock = {
   state: 'reconfirmed',
   reconfirmed_at: '2026-12-16T10:00:00Z',
   actions: ['read_deal', 'cancel_deal'],
+} satisfies DealResponse
+
+// Reconfirmed, and then whoever organizes changed the time of delivery: it is
+// to be reconfirmed again, without a deadline.
+export const toReconfirmAgainMock = {
+  ...reconfirmedMock,
+  state: 'times_set',
+  delivery_time: '16:30:00',
+  changed_times: ['delivery'],
+  actions: ['read_deal', 'reconfirm', 'cancel_deal'],
+} satisfies DealResponse
+
+// The same, after a change of the time of pickup, whose sentence the photo
+// does not quote.
+export const pickupChangedMock = {
+  ...toReconfirmAgainMock,
+  delivery_time: '17:00:00',
+  pickup_time: '01:00:00',
+  changed_times: ['pickup'],
 } satisfies DealResponse
 
 export const notReconfirmedMock = {
@@ -107,9 +134,19 @@ function ofOrganizer(deal: DealResponse) {
   } satisfies DealResponse
 }
 
-export const organizerClosedMock = ofOrganizer(closedMock)
-export const organizerToReconfirmMock = ofOrganizer(toReconfirmMock)
-export const organizerReconfirmedMock = ofOrganizer(reconfirmedMock)
+// While the deal stands, whoever organizes sets the times and changes them.
+function standingOfOrganizer(deal: DealResponse) {
+  return {
+    ...ofOrganizer(deal),
+    actions: ['read_deal', 'set_final_times', 'cancel_deal'],
+  } satisfies DealResponse
+}
+
+export const organizerClosedMock = standingOfOrganizer(closedMock)
+export const organizerToReconfirmMock = standingOfOrganizer(toReconfirmMock)
+export const organizerReconfirmedMock = standingOfOrganizer(reconfirmedMock)
+export const organizerToReconfirmAgainMock =
+  standingOfOrganizer(toReconfirmAgainMock)
 export const organizerNotReconfirmedMock = {
   ...ofOrganizer(notReconfirmedMock),
   actions: ['read_deal', 'publish_wanted'],

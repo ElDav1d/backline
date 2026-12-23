@@ -22,7 +22,7 @@ export const typeTime = async (label: RegExp, time: string) => {
 export const clickCreate = async () => {
   const user = userEvent.setup()
   const createButton = await screen.findByRole('button', {
-    name: /^crear la hoja$/i,
+    name: /^añadir un concierto$/i,
   })
   await user.click(createButton)
 }

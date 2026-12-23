@@ -157,19 +157,32 @@
   gap: var(--space-page-gap);
 }
 
-/* The two times, in equal parts; when they do not fit, one under the other. */
-.times {
+/* What is to be done and, under it, the deal in its terms: one block, with
+   the gap of a text between its parts (contract-photo/deal/deal.md). */
+.what {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-page-gap);
+  flex-direction: column;
+  gap: var(--space-text-gap);
+}
+
+/* With nothing to say, it must not leave a hole. */
+.what:empty {
+  display: none;
+}
+
+/* The two times, side by side, each in half the column. */
+.times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-text-gap);
   margin: 0;
 }
 
-.times > * {
-  flex: 1 1 calc(var(--size-target) * 3);
-}
-
+/* One datum under the other, with the gap of a text between them. */
 .data {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-text-gap);
   margin: 0;
 }
 
@@ -182,4 +195,45 @@
 .links {
   display: flex;
   align-items: flex-start;
+}
+
+/* On the desktop «Reconfirmar» goes right under what is to be done, as one
+   more part of that block, and what comes after the block goes after it
+   (question 167 of the plan). */
+@media (width >= 1024px) {
+  .main[data-action-at='lead'] > [role='group'] {
+    order: 1;
+    margin-block-start: calc(var(--space-text-gap) - var(--space-page-gap));
+  }
+
+  .main[data-action-at='lead'] > .body > .what ~ * {
+    order: 2;
+  }
+}
+
+/* The two times of the form, together on a row, each in its own column: an
+   error under one wraps in its column and does not push the other away. On a
+   wide column they stay together, each as wide as its field, 142px, and do
+   not stretch (contract-photo/deal-times/deal-times.md). */
+.hours {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-text-gap);
+  /* stylelint-disable-next-line unit-disallowed-list -- the photo gives each time 142px and there is no token for it */
+  max-inline-size: calc(2 * 142px + var(--space-text-gap));
+}
+
+/* The last day and, under it, what it is for. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-text-gap);
+}
+
+/* The last day is as wide as its field, so that its error wraps under it, as
+   the photo draws (contract-photo/deal-times/deal-times.md). */
+.day {
+  /* stylelint-disable-next-line unit-disallowed-list -- the photo gives the day 200px and there is no token for it */
+  inline-size: 200px;
+  max-inline-size: 100%;
 }

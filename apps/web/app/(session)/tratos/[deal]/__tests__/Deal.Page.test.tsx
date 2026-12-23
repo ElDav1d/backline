@@ -2,6 +2,7 @@ import { navigation, server } from './setupTests'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
+import { DATA_CACHE_KEY } from '@/shared/data-cache/data-cache-key'
 import { render, screen, within } from '@/testing/render'
 import Page from '../page'
 import {
@@ -15,6 +16,50 @@ import {
 
 function withDeal(deal: object) {
   server.use(http.get(`${API_BASE}/deals/:deal`, () => HttpResponse.json(deal)))
+}
+
+// What a device saved of the deal before it had its final times: without
+// them, and in the shape of the first version of what is saved.
+function withTheDealSavedBeforeItsTimes() {
+  const added = [
+    'reconfirm_until',
+    'delivery_time',
+    'pickup_time',
+    'changed_times',
+  ]
+  const old = Object.fromEntries(
+    Object.entries(toReconfirmMock).filter(([key]) => !added.includes(key)),
+  )
+  localStorage.setItem(
+    DATA_CACHE_KEY,
+    JSON.stringify({
+      timestamp: Date.now(),
+      buster: '1',
+      clientState: {
+        mutations: [],
+        queries: [
+          {
+            queryKey: ['deal', 1],
+            queryHash: JSON.stringify(['deal', 1]),
+            state: {
+              data: old,
+              dataUpdateCount: 1,
+              dataUpdatedAt: Date.now(),
+              error: null,
+              errorUpdateCount: 0,
+              errorUpdatedAt: 0,
+              fetchFailureCount: 0,
+              fetchFailureReason: null,
+              fetchMeta: null,
+              isInvalidated: false,
+              status: 'success',
+              fetchStatus: 'idle',
+            },
+          },
+        ],
+      },
+    }),
+  )
 }
 
 beforeEach(() => {
@@ -212,4 +257,15 @@ it('says the deal is cancelled when one of its parties cancelled it', async () =
 
   const label = await screen.findByText('Cancelado')
   expect(label).toBeInTheDocument()
+})
+
+it('reads the deal again when the device saved it before its times', async () => {
+  withTheDealSavedBeforeItsTimes()
+  withDeal(toReconfirmMock)
+  render(<Page />)
+
+  const lead = await screen.findByText(
+    'Reconfirma hasta el jueves 17 de diciembre. Si no, el trato se cancela.',
+  )
+  expect(lead).toBeInTheDocument()
 })
