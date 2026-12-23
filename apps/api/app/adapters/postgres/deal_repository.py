@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, time
 from typing import Any
 
 from psycopg import Connection
@@ -13,7 +13,9 @@ DEAL = (
     " deal.withdrawn_at, deal.organizer_accepted_at, deal.supplier_accepted_at,"
     " deal.reconfirm_by, deal.reconfirmed_at, deal.cancelled_at,"
     " deal.organizer_outcome, deal.supplier_outcome, deal.declined_at,"
-    " deal.supplier_name, deal.supplier_phone"
+    " deal.supplier_name, deal.supplier_phone, deal.delivery_time,"
+    " deal.pickup_time, deal.reconfirmed_delivery_time,"
+    " deal.reconfirmed_pickup_time"
     " from deal join reply on reply.id = deal.reply_id"
 )
 
@@ -91,11 +93,27 @@ class PostgresDealRepository:
             (accepted_at, name, phone, deal_id),
         )
 
-    def set_reconfirm_by(self, deal_id: int, reconfirm_by: datetime) -> None:
-        self._set(deal_id, "reconfirm_by", reconfirm_by)
+    def set_final_times(
+        self,
+        deal_id: int,
+        *,
+        delivery: time,
+        pickup: time,
+        reconfirm_by: datetime | None,
+    ) -> None:
+        self._connection.execute(
+            "update deal set delivery_time = %s, pickup_time = %s,"
+            " reconfirm_by = coalesce(%s::timestamptz, reconfirm_by) where id = %s",
+            (delivery, pickup, reconfirm_by, deal_id),
+        )
 
     def reconfirm(self, deal_id: int, reconfirmed_at: datetime) -> None:
-        self._set(deal_id, "reconfirmed_at", reconfirmed_at)
+        self._connection.execute(
+            "update deal set reconfirmed_at = %s,"
+            " reconfirmed_delivery_time = delivery_time,"
+            " reconfirmed_pickup_time = pickup_time where id = %s",
+            (reconfirmed_at, deal_id),
+        )
 
     def cancel(self, deal_id: int, cancelled_at: datetime) -> None:
         self._set(deal_id, "cancelled_at", cancelled_at)

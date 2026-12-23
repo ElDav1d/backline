@@ -2,7 +2,7 @@
 ports of the repositories, into the database of this working copy's tests."""
 
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 from decimal import Decimal
 
 import psycopg
@@ -191,6 +191,8 @@ class DealBuilder:
         self._supplier = "supplier@example.test"
         self._accepted_at: datetime | None = None
         self._reconfirm_by: datetime | None = None
+        self._times = (time(17, 0), time(0, 30))
+        self._reconfirmed_at: datetime | None = None
 
     def of(self, wanted: WantedBuilder) -> DealBuilder:
         self._wanted = wanted
@@ -205,7 +207,16 @@ class DealBuilder:
         return self
 
     def to_reconfirm_by(self, reconfirm_by: datetime) -> DealBuilder:
+        """With final times, 17:00 and 0:30 unless `at` says others."""
         self._reconfirm_by = reconfirm_by
+        return self
+
+    def at(self, delivery: time, pickup: time) -> DealBuilder:
+        self._times = (delivery, pickup)
+        return self
+
+    def reconfirmed_at(self, reconfirmed_at: datetime) -> DealBuilder:
+        self._reconfirmed_at = reconfirmed_at
         return self
 
     def save(self) -> SavedDeal:
@@ -219,7 +230,15 @@ class DealBuilder:
                     deal.id, self._accepted_at, name="Supplier A", phone="600 000 000"
                 )
             if self._reconfirm_by is not None:
-                deals.set_reconfirm_by(deal.id, self._reconfirm_by)
+                delivery, pickup = self._times
+                deals.set_final_times(
+                    deal.id,
+                    delivery=delivery,
+                    pickup=pickup,
+                    reconfirm_by=self._reconfirm_by,
+                )
+            if self._reconfirmed_at is not None:
+                deals.reconfirm(deal.id, self._reconfirmed_at)
             found = deals.find(deal.id)
             assert found is not None
             return SavedDeal(saved.gig_sheet, saved.wanted, found)

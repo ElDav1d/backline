@@ -201,6 +201,48 @@
             "title": "Actions",
             "type": "array"
           },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "changed_times": {
+            "items": {
+              "$ref": "#/components/schemas/FinalTime"
+            },
+            "title": "Changed Times",
+            "type": "array"
+          },
+          "delivery_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Time"
+          },
+          "gig_sheet_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gig Sheet Link"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -217,6 +259,40 @@
             ],
             "title": "Organizer Accepted At"
           },
+          "organizer_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organizer Phone"
+          },
+          "pickup_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pickup Time"
+          },
+          "piece_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Piece Id"
+          },
           "reconfirm_by": {
             "anyOf": [
               {
@@ -228,6 +304,30 @@
               }
             ],
             "title": "Reconfirm By"
+          },
+          "reconfirm_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reconfirm Until"
+          },
+          "reconfirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reconfirmed At"
           },
           "state": {
             "$ref": "#/components/schemas/State"
@@ -244,6 +344,28 @@
             ],
             "title": "Supplier Accepted At"
           },
+          "supplier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Name"
+          },
+          "supplier_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Phone"
+          },
           "terms": {
             "$ref": "#/components/schemas/TermsResponse"
           }
@@ -254,6 +376,17 @@
           "organizer_accepted_at",
           "supplier_accepted_at",
           "reconfirm_by",
+          "reconfirm_until",
+          "reconfirmed_at",
+          "cancelled_at",
+          "delivery_time",
+          "pickup_time",
+          "changed_times",
+          "supplier_name",
+          "supplier_phone",
+          "organizer_phone",
+          "gig_sheet_link",
+          "piece_id",
           "actions",
           "terms"
         ],
@@ -349,16 +482,44 @@
         "title": "ErrorResponse",
         "type": "object"
       },
+      "FinalTime": {
+        "description": "The two final times of a deal, at the venue.",
+        "enum": [
+          "delivery",
+          "pickup"
+        ],
+        "title": "FinalTime",
+        "type": "string"
+      },
       "FinalTimes": {
+        "description": "The time of delivery and the time of pickup, at the venue, and the\nlast day to reconfirm them, which is asked only while the deal was never\nreconfirmed.",
         "properties": {
-          "reconfirm_by": {
-            "format": "date-time",
-            "title": "Reconfirm By",
+          "delivery_time": {
+            "format": "time",
+            "title": "Delivery Time",
             "type": "string"
+          },
+          "pickup_time": {
+            "format": "time",
+            "title": "Pickup Time",
+            "type": "string"
+          },
+          "reconfirm_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reconfirm Until"
           }
         },
         "required": [
-          "reconfirm_by"
+          "delivery_time",
+          "pickup_time"
         ],
         "title": "FinalTimes",
         "type": "object"
@@ -504,6 +665,84 @@
           "gig_date"
         ],
         "title": "GigSheetEdit",
+        "type": "object"
+      },
+      "GigSheetListResponse": {
+        "properties": {
+          "past": {
+            "items": {
+              "$ref": "#/components/schemas/GigSheetListedResponse"
+            },
+            "title": "Past",
+            "type": "array"
+          },
+          "upcoming": {
+            "items": {
+              "$ref": "#/components/schemas/GigSheetListedResponse"
+            },
+            "title": "Upcoming",
+            "type": "array"
+          }
+        },
+        "required": [
+          "upcoming",
+          "past"
+        ],
+        "title": "GigSheetListResponse",
+        "type": "object"
+      },
+      "GigSheetListedResponse": {
+        "description": "What a row of the list of gig sheets needs of one.",
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "gig_date": {
+            "format": "date",
+            "title": "Gig Date",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "pieces": {
+            "title": "Pieces",
+            "type": "integer"
+          },
+          "resolved": {
+            "title": "Resolved",
+            "type": "integer"
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue"
+          }
+        },
+        "required": [
+          "link",
+          "gig_date",
+          "venue",
+          "city",
+          "pieces",
+          "resolved"
+        ],
+        "title": "GigSheetListedResponse",
         "type": "object"
       },
       "GigSheetResponse": {
@@ -1028,6 +1267,27 @@
           "provided_by"
         ],
         "title": "ProviderChoice",
+        "type": "object"
+      },
+      "Reconfirmation": {
+        "description": "The two times whoever rents the piece had in front of them: they\nreconfirm those, and no others.",
+        "properties": {
+          "delivery_time": {
+            "format": "time",
+            "title": "Delivery Time",
+            "type": "string"
+          },
+          "pickup_time": {
+            "format": "time",
+            "title": "Pickup Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "delivery_time",
+          "pickup_time"
+        ],
+        "title": "Reconfirmation",
         "type": "object"
       },
       "RepliesResponse": {
@@ -2110,6 +2370,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reconfirmation"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -2141,15 +2411,25 @@
             },
             "description": "Not Found"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Unprocessable Content"
           }
         },
         "summary": "Reconfirm",
@@ -2222,6 +2502,16 @@
               }
             },
             "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "summary": "Set Final Times",
@@ -2231,6 +2521,35 @@
       }
     },
     "/gig-sheets": {
+      "get": {
+        "operationId": "list_gig_sheets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GigSheetListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "summary": "List Gig Sheets",
+        "tags": [
+          "gig_sheet"
+        ]
+      },
       "post": {
         "operationId": "create_gig_sheet",
         "requestBody": {

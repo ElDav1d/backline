@@ -26,3 +26,9 @@ export const clickTryAgain = async () => {
   })
   await user.click(tryAgain)
 }
+
+export const clickReconfirm = async () => {
+  const user = userEvent.setup()
+  const reconfirm = await screen.findByRole('button', { name: 'Reconfirmar' })
+  await user.click(reconfirm)
+}

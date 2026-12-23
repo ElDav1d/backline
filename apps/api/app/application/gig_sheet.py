@@ -27,6 +27,7 @@ from app.domain.gig_sheet import (
     GigSheet,
     Piece,
     Provider,
+    is_resolved,
 )
 from app.domain.permissions import (
     ADMITS_REPLIES,
@@ -73,6 +74,24 @@ class GigSheetView:
     actions: list[Action]
 
 
+@dataclass(frozen=True)
+class GigSheetListed:
+    """What a row of the list says of a gig sheet."""
+
+    gig_sheet: GigSheet
+    pieces: int
+    # How many of them have nothing missing.
+    resolved: int
+
+
+@dataclass(frozen=True)
+class GigSheetList:
+    # The nearest first.
+    upcoming: list[GigSheetListed]
+    # The latest first.
+    past: list[GigSheetListed]
+
+
 def create_gig_sheet(
     email: str | None,
     gig_date: date,
@@ -110,6 +129,33 @@ def create_gig_sheet(
         gig_sheets.add_band(gig_sheet.id, name)
     whos = who_asks(email=email, organizer=gig_sheet.organizer, through_link=True)
     return _new_view(gig_sheet, whos, gig_sheets)
+
+
+def list_gig_sheets(
+    email: str | None,
+    *,
+    gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    clock: Clock,
+) -> GigSheetList:
+    """The gig sheets of whoever is signed in, split into those still to come
+    and those that are over. Like creating one, it is not an action of the
+    matrix: it takes only to be identified, and it lists only their own. A gig
+    is over from the day after, in the venue's time."""
+    if email is None:
+        raise Refused("not_signed_in")
+    listed = [
+        _listed(gig_sheet, gig_sheets, wanted, deals, clock)
+        for gig_sheet in gig_sheets.of_organizer(email)
+    ]
+    now = clock.now()
+    upcoming: list[GigSheetListed] = []
+    past: list[GigSheetListed] = []
+    for row in listed:
+        today = now.astimezone(gig_time_zone(row.gig_sheet)).date()
+        (upcoming if row.gig_sheet.gig_date >= today else past).append(row)
+    return GigSheetList(upcoming=upcoming, past=past[::-1])
 
 
 def read_gig_sheet(
@@ -344,6 +390,35 @@ def _state_of_piece(
     if latest is None:
         return State.NO_WANTED
     return state_of(latest, wanted=wanted, deals=deals, clock=clock)
+
+
+def _listed(
+    gig_sheet: GigSheet,
+    gig_sheets: GigSheetRepository,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    clock: Clock,
+) -> GigSheetListed:
+    pieces = gig_sheets.pieces_of(gig_sheet.id)
+    latest = latest_wanted_of_each_piece(
+        gig_sheet.id, wanted=wanted, deals=deals, clock=clock
+    )
+    brings_own = {
+        decision.piece_id
+        for decision in gig_sheets.decisions_of(gig_sheet.id)
+        if decision.decision == Decision.BRINGS_OWN
+    }
+    resolved = 0
+    for piece in pieces:
+        _, state, replied = latest.get(piece.id, (None, State.NO_WANTED, False))
+        if is_resolved(
+            piece,
+            asked=state in ADMITS_REPLIES,
+            unanswered=state == State.EXPIRED and not replied,
+            brings_own=piece.id in brings_own,
+        ):
+            resolved += 1
+    return GigSheetListed(gig_sheet, len(pieces), resolved)
 
 
 def _find(link: str, gig_sheets: GigSheetRepository) -> GigSheet:

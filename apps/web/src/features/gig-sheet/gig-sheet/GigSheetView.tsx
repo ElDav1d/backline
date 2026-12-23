@@ -1,12 +1,13 @@
 import type { Ref } from 'react'
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
-import { Notice } from 'ui/notice'
 import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import type { GigSheetShown } from '../model/gig-sheet-shown'
+import type { LastUpdated } from '../model/last-updated'
 import { GigSheetBody } from './GigSheetBody'
 import { GigSheetChooseBar } from './GigSheetChooseBar'
+import { SheetNotice } from '../views/SheetNotice'
 import styles from '../views/gig-sheet-page.module.css'
 
 interface GigSheetViewProps {
@@ -14,6 +15,8 @@ interface GigSheetViewProps {
   sheet: GigSheetShown | null
   loading: boolean
   failed: boolean
+  // From when the data shown are; `null` while there are none.
+  lastUpdated: LastUpdated | null
   onTryAgain: () => void
   onGo: (href: string) => void
   titleRef: Ref<HTMLHeadingElement>
@@ -24,6 +27,7 @@ export function GigSheetView({
   sheet,
   loading,
   failed,
+  lastUpdated,
   onTryAgain,
   onGo,
   titleRef,
@@ -41,7 +45,7 @@ export function GigSheetView({
       <div className={styles.main}>
         <div className={styles.body}>
           <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">{failedMessage()}</Notice>
+            <SheetNotice failed={failedMessage()} lastUpdated={lastUpdated} />
           </div>
           {loading && <p className={styles.text}>{t.open.loading}</p>}
           {failed && (

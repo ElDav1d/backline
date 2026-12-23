@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { watchStaticFiles } from './watch-files'
+import { watchPagePayload, watchStaticFiles } from './watch-files'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -37,4 +37,20 @@ it('hands over the files that arrive after the page mounted, once each', () => {
     ['https://web.test/_next/static/chunks/a.js'],
     ['https://web.test/_next/static/media/font.woff2'],
   ])
+})
+
+it('hands over what is asked for of the page itself, once each', () => {
+  const arrive = stubObserver()
+  const handed: string[][] = []
+  const page = new URL('https://web.test/hojas/abc')
+  watchPagePayload(page, (urls) => handed.push(urls))
+
+  arrive([
+    'https://web.test/hojas/abc?_rsc=x1',
+    'https://web.test/hojas/abc/dia?_rsc=x1',
+    'https://web.test/hojas/abc',
+  ])
+  arrive(['https://web.test/hojas/abc?_rsc=x1'])
+
+  expect(handed).toEqual([['https://web.test/hojas/abc?_rsc=x1']])
 })

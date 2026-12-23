@@ -83,7 +83,7 @@ Son tipos de objeto, no piezas concretas. Fable pidió a David dos o tres piezas
 ### Tipografía: dos voces
 
 - **La voz de trabajo** es para todo. Una familia sin remates, de formas abiertas, que distinga bien 1, l e I, y 0 y O. Lleva cifras de ancho fijo para horas, medidas e importes, porque aquí se leen ohmios y horas en un vehículo que vibra.
-- **La voz de las ciudades y las fechas** solo aparece en la lista de una gira y en la tarjeta del «se busca», y solo en tamaños grandes. Es el único sitio con carácter tipográfico propio.
+- **La voz de las ciudades y las fechas** solo aparece en la lista de conciertos y en la tarjeta del «se busca», y solo en tamaños grandes. Es el único sitio con carácter tipográfico propio.
 - **El nombre del producto usa esa misma familia, en otro peso.** Es la única excepción a la regla anterior. Decidido el 15 de diciembre de 2026, en la pregunta 143 del plan.
 - **Dos familias como mucho.** Cada familia de más es peso con mala cobertura.
 - **La jerarquía se hace con tamaño y peso,** no con color.

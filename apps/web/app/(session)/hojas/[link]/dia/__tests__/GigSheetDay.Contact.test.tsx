@@ -2,7 +2,10 @@ import { navigation, server } from './setupTests'
 import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
-import { DATA_CACHE_KEY } from '@/shared/data-cache/data-cache-key'
+import {
+  DATA_CACHE_KEY,
+  DATA_VERSION,
+} from '@/shared/data-cache/data-cache-key'
 import { render, screen } from '@/testing/render'
 import Page from '../page'
 import { gigSheetMock, gigSheetWithPiecesMock, linkMock } from './mocks'
@@ -38,7 +41,7 @@ function withTheSheetKeptAMinuteAgo() {
     DATA_CACHE_KEY,
     JSON.stringify({
       timestamp: Date.now(),
-      buster: '',
+      buster: DATA_VERSION,
       clientState: {
         mutations: [],
         queries: [

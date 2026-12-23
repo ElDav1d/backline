@@ -220,7 +220,7 @@ David los aceptó «como punto de partida» en la pregunta 24. Si caben lo dice 
 
 - **El margen son tres días.** Del 28 al 30 se arregla, no se construye.
 - **El 24 y el 25 no cuentan.** Si un hito anterior se retrasa, no se recupera en esos dos días.
-- **El camino de Alicante va primero (pregunta 156, 15 de diciembre).** Lo que hace falta para reconstruir Alicante de la hoja al resultado, el criterio 2 de `03-solucion.md`, va antes que el resto: la identidad (#59), la hoja (#61, #62, #63 y #66), el «se busca» (#65, #67 y #70), el trato (#72, #73, #74 y #75) y la consulta sin cobertura (#76). Quedan detrás copiar una hoja (#64), la lista de conciertos y la gira (#68), el tablón (#71), cancelar un trato (#78), no perder lo escrito (#79), el mensaje a mano (#84) y el concierto de ejemplo (#80). Si algo más tiene que caer, cae antes la gira, el criterio 4, que el trato. Aceptado «de momento»: se revisa el martes 22, con el hito «Del «se busca» al trato». El tablón cayó el lunes 21 (pregunta 212).
+- **El camino de Alicante va primero (pregunta 156, 15 de diciembre).** Lo que hace falta para reconstruir Alicante de la hoja al resultado, el criterio 2 de `03-solucion.md`, va antes que el resto: la identidad (#59), la hoja (#61, #62, #63 y #66), el «se busca» (#65, #67 y #70), el trato (#72, #73, #74 y #75) y la consulta sin cobertura (#76). Quedan detrás copiar una hoja (#64), la lista de conciertos y la gira (#68), el tablón (#71), cancelar un trato (#78), no perder lo escrito (#79), el mensaje a mano (#84) y el concierto de ejemplo (#80). Si algo más tiene que caer, cae antes la gira, el criterio 4, que el trato. Aceptado «de momento»: se revisa el martes 22, con el hito «Del «se busca» al trato». El tablón cayó el lunes 21 (pregunta 212). Revisado el martes 22 (pregunta 249): caen copiar una hoja (#64), cancelar un trato (#78), no perder lo escrito (#79), el mensaje a mano (#84) y la entrada al «se busca» desde la pieza como su foto (#343 y #344). Están en la «Lista cerrada», con su sustituto, y en el #137. La lista de conciertos (#68) y el concierto de ejemplo (#80) siguen dentro. La gira cayó ese mismo día (pregunta 250).
 
 ### Doble vía, primer reparto
 
@@ -282,7 +282,7 @@ El orden se acordó en `03-solucion.md` sin medir.
 |---|---|---|---|
 | 1 | El aval visible | Un campo en la respuesta y una línea en el trato, dentro de tickets que ya existen | No |
 | 2 | El tablón por ciudad | Un ticket mediano y media hora de diseño: una página pública con la lista de una ciudad | No |
-| 3 | Agrupar las hojas en una gira | Un ticket pequeño. La gira está en el modelo desde el principio por el ADR 0003; lo que se añade es el rótulo que agrupa en la lista | No |
+| 3 | Agrupar las hojas en una gira | Un ticket pequeño, se creyó al medir: se dio por hecho que la gira estaba en el modelo desde el principio, por el ADR 0003. No lo está (pregunta 250): pide una migración, cambios en la API y elegirla en dos formularios | No |
 | 4 | El equipo de la banda guardado y reutilizable | Dos tickets, uno grande, y una decisión de modelo sin resolver: de quién es el equipo guardado de una banda cuyos músicos no se identifican | Sí: toca la hoja |
 | 5 | Los avisos automáticos | Los avisos por evento, un ticket mediano. Los recordatorios por fecha, dos tickets y un programador de tareas que el alojamiento gratuito no da | Los recordatorios, sí |
 
@@ -301,9 +301,12 @@ Aceptada por David en la pregunta 27: «de momento sí». Se revisa al cumplirse
 | Las ocho piezas del núcleo | Entran | |
 | 1. El aval visible | Entra, como un campo | |
 | 2. El tablón por ciudad | Cayó el lunes 21 de diciembre, por la pregunta 212: el hito «del «se busca» al trato» no llegaba cumplido al martes 22. No entra en la entrega del 31 y es condición para abrir el producto a desconocidos (#137) | Cada «se busca» sigue teniendo su página pública y su enlace |
-| 3. Agrupar las hojas en una gira | Entra en su versión mínima: un rótulo en la lista de conciertos | La lista, sin agrupar |
-| 4. El equipo guardado y reutilizable | Cae | Copiar una hoja anterior, que entra como un ticket pequeño |
-| 5. Los avisos automáticos | Cambió en la pregunta 37. Entran los que salen de un hecho, por correo. Siguen fuera los que salen de una fecha | El estado se calcula al abrir y hay un mensaje con enlace para enviarlo a mano |
+| 3. Agrupar las hojas en una gira | Cayó el martes 22 de diciembre, por la pregunta 250: la gira no está en el modelo. No entra en la entrega del 31 y está en el #137 | La lista de conciertos, por fecha y sin agrupar (#68) |
+| 4. El equipo guardado y reutilizable | Cae | Copiar una hoja anterior, que cayó también el martes 22 de diciembre (#64, pregunta 249): la hoja se crea desde cero |
+| 5. Los avisos automáticos | Cambió en la pregunta 37. Entran los que salen de un hecho, por correo. Siguen fuera los que salen de una fecha, salvo el de la fecha límite vencida | El estado se calcula al abrir. El mensaje con enlace para enviarlo a mano cayó el martes 22 de diciembre (#84, pregunta 249): quedan los correos, que salen solos |
+| Cancelar un trato | Cayó el martes 22 de diciembre (#78, pregunta 249). No entra en la entrega del 31 y está en el #137 | Se llama por teléfono. Un trato sin reconfirmar a tiempo se cancela solo (#74) |
+| No perder lo escrito al guardar sin conexión | Cayó el martes 22 de diciembre (#79, pregunta 249). No entra en la entrega del 31 y está en el #137 | El aviso «Sin conexión» del #76 lo dice antes de escribir |
+| La entrada al «se busca» desde la pieza, como su foto | Cayó el martes 22 de diciembre (#343 y #344, pregunta 249). No entra en la entrega del 31 y está en el #137 | El botón «Ver el «se busca»» que construyó el #327 |
 | El producto en inglés | No entra. Lo decidió David en la pregunta 34. Los textos sí van en un fichero por idioma desde el primer ticket de interfaz | Es candidato a la primera iteración después del 31 |
 
 ### Qué pide el producto y qué se deja fuera
@@ -1304,7 +1307,8 @@ Es lo que queda en el repositorio de cada cosa diseñada, y es lo que lee un age
 | Los correos del trato | El texto de cada correo: asunto, cuerpo, quién lo recibe y cuándo se envía. Una ficha, `contract-photo/deal-emails/`, sin capturas: no hay diseño de interfaz que fotografiar (pregunta 199) |
 
 - **No depende de la herramienta.** Es lo que permite cambiar de herramienta de diseño, o migrar a Figma, sin tocar el código.
-- **Aprobarla es fusionar su PR.** Esa PR solo toca la carpeta de diseño. Es un ticket de David, y bloquea el ticket de interfaz que la necesita: sin prototipo no hay código.
+- **Aprobarla es fusionar su PR.** Esa PR solo toca la carpeta de diseño. Es un ticket de David. Bloquea solo el acabado de la interfaz que la necesita, no su construcción.
+- **«Sin prototipo no hay código de interfaz» está suspendida, como excepción, desde el 23 de diciembre (pregunta 254).** Un ticket de producto se entrega en tres pasos: la API con lo ya decidido, los datos pintados en la web con sus pruebas, y el acabado cuando el diseño está listo. Lo que la foto no dice se construye provisional y se apunta; si después el diseño lo cambia, se repiten los dos primeros pasos. Un ticket al que solo le falta el acabado no bloquea a los que dependen de él. Cómo se construye lo provisional está en `docs/agents/contract-photo.md`, «Lo que la foto no dice todavía». Si se queda para siempre lo decide David el jueves 31, tras la demo.
 - **Un agente no puede cambiarla.** Tiene la misma protección que las especificaciones.
 - **Cada historia de Storybook tiene su estado en la ficha.** Una comprobación compara las dos listas por nombre y falla si una historia no está en la ficha. Los estados de la ficha que aún no tienen historia los lista sin fallar. El detalle es del bloque 7.
 - **La comparación visual la hace David,** en la PR de interfaz, con la captura de la historia junto a la de la foto. Las capturas solo están para eso: que David no salte entre GitHub y la herramienta de diseño. Cuando el producto arranque en local con su base de datos de desarrollo, las capturas de la PR saldrán de él y las vistas dejarán de tener historias (pregunta 208). No se automatiza: la herramienta de diseño y el navegador no pintan igual, píxel a píxel.

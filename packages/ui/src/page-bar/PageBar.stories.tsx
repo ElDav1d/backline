@@ -6,7 +6,7 @@ import { PageBarBottom, PageBarTop } from './PageBar'
 
 const meta = {
   component: PageBarTop,
-  args: { title: 'Crear la hoja' },
+  args: { title: 'Añadir un concierto' },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof PageBarTop>
 
@@ -29,7 +29,7 @@ export const TopBack: Story = {
 export const TopNoBack: Story = {
   play: async ({ canvas }) => {
     const title = canvas.getByRole('heading', { level: 1 })
-    await expect(title).toHaveTextContent('Crear la hoja')
+    await expect(title).toHaveTextContent('Añadir un concierto')
     assertColors(title, { color: 'color.ink' })
   },
 }
@@ -52,7 +52,7 @@ export const BottomOneAction: Story = {
   render: () => (
     <PageBarBottom label="Acciones">
       <Button variant="primary" type="button" waiting={false} waitingLabel="…">
-        Crear la hoja
+        Añadir un concierto
       </Button>
     </PageBarBottom>
   ),

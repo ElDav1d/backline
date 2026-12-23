@@ -47,7 +47,7 @@ it('opens under a title that has the focus', async () => {
 
   const title = await screen.findByRole('heading', {
     level: 1,
-    name: 'Crear la hoja',
+    name: 'Añadir un concierto',
   })
   await waitFor(() => {
     expect(title).toHaveFocus()
@@ -247,11 +247,11 @@ it('says it is creating, and does not let it be pressed again', async () => {
   await clickCreate()
 
   const creatingButton = await screen.findByRole('button', {
-    name: 'Creando…',
+    name: 'Añadiendo…',
   })
   expect(creatingButton).toHaveAttribute('aria-disabled', 'true')
   await clickWhileCreating(creatingButton)
-  const stillCreatingButton = screen.getByRole('button', { name: 'Creando…' })
+  const stillCreatingButton = screen.getByRole('button', { name: 'Añadiendo…' })
   expect(stillCreatingButton).toHaveAttribute('aria-disabled', 'true')
 })
 
@@ -267,10 +267,12 @@ it('says it could not create it, with the focus on the notice and what was writt
 
   const notice = await screen.findByRole('alert')
   const venueField = screen.getByRole('textbox', { name: /^sala$/i })
-  const createButton = screen.getByRole('button', { name: 'Crear la hoja' })
+  const createButton = screen.getByRole('button', {
+    name: 'Añadir un concierto',
+  })
   await waitFor(() => {
     expect(notice).toHaveTextContent(
-      'No se ha podido crear la hoja. Lo escrito sigue aquí: vuelve a intentarlo.',
+      'No se ha podido añadir el concierto. Lo escrito sigue aquí: vuelve a intentarlo.',
     )
   })
   await waitFor(() => {

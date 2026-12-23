@@ -1,11 +1,12 @@
 import type { Ref } from 'react'
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
-import { Notice } from 'ui/notice'
 import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import type { DayShown } from '../model/day-shown'
+import type { LastUpdated } from '../model/last-updated'
 import { DayBody } from './DayBody'
+import { SheetNotice } from '../views/SheetNotice'
 import styles from '../views/gig-sheet-page.module.css'
 
 interface DayViewProps {
@@ -13,6 +14,8 @@ interface DayViewProps {
   day: DayShown | null
   loading: boolean
   failed: boolean
+  // From when the data shown are; `null` while there are none.
+  lastUpdated: LastUpdated | null
   back: { href: string; name: string; onGo: () => void }
   onGo: (href: string) => void
   onTryAgain: () => void
@@ -25,6 +28,7 @@ export function DayView({
   day,
   loading,
   failed,
+  lastUpdated,
   back,
   onGo,
   onTryAgain,
@@ -42,7 +46,7 @@ export function DayView({
       <PageBarTop title={title} titleRef={titleRef} back={back} />
       <div className={styles.body}>
         <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-          <Notice kind="error">{failedMessage()}</Notice>
+          <SheetNotice failed={failedMessage()} lastUpdated={lastUpdated} />
         </div>
         {loading && (
           <p className={styles.text}>{texts.gigSheet.open.loading}</p>

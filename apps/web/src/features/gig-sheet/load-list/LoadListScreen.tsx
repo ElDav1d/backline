@@ -4,9 +4,10 @@ import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
 import { texts } from '@/shared/texts/es'
-import { useGigSheet } from '../data/gig-sheet'
+import { isWithoutSignal, useGigSheet } from '../data/gig-sheet'
 import { recallIdentity } from '../data/identity'
 import { loadListShownOf } from '../model/load-list-shown'
+import { sheetReadShownOf } from '../model/sheet-read'
 import { LoadListView } from './LoadListView'
 
 // What a band loads and what it does not. It starts with the band of whoever
@@ -29,6 +30,9 @@ export function LoadListScreen() {
     if (identity === null) router.replace(`${back}/quien`)
   }, [identity, router, back])
 
+  // A read that does not arrive, or that waits for the signal, leaves the
+  // last data on the screen, and says it could not load when there are none.
+  const readShown = sheetReadShownOf(read, isWithoutSignal(read), identity)
   const list = () => {
     if (read.data === undefined || identity === null) return null
     return loadListShownOf(read.data, picked ?? identity.band)
@@ -37,8 +41,9 @@ export function LoadListScreen() {
   return (
     <LoadListView
       list={list()}
-      loading={read.isPending || identity === null}
-      failed={read.isError && read.data === undefined}
+      loading={readShown.loading}
+      failed={readShown.failed}
+      lastUpdated={readShown.lastUpdated}
       back={{
         href: back,
         name: read.data?.venue ?? texts.gigSheet.open.title,

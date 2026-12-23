@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+import type { LastUpdated } from '../model/last-updated'
 import type { LoadListShown } from '../model/load-list-shown'
 import { LoadListView } from './LoadListView'
 
@@ -9,6 +10,7 @@ const meta = {
     list: null,
     loading: false,
     failed: false,
+    lastUpdated: null,
     back: { href: '/hojas/link-a', name: 'Venue A', onGo: fn() },
     onChooseBand: fn(),
     onTryAgain: fn(),
@@ -21,6 +23,15 @@ const meta = {
 export default meta
 
 type Story = StoryObj<typeof meta>
+
+const upToDate: LastUpdated = {
+  kind: 'info',
+  text: 'Actualizado hoy a las 12:40.',
+}
+const offline: LastUpdated = {
+  kind: 'tension',
+  text: 'Sin conexión. Esto es lo que había ayer a las 19:10; puede haber cambiado.',
+}
 
 const withPieces: LoadListShown = {
   band: '1',
@@ -42,10 +53,13 @@ const withPieces: LoadListShown = {
 
 export const Loading: Story = { args: { loading: true } }
 
-export const WithPieces: Story = { args: { list: withPieces } }
+export const WithPieces: Story = {
+  args: { list: withPieces, lastUpdated: upToDate },
+}
 
 export const Nothing: Story = {
   args: {
+    lastUpdated: upToDate,
     list: {
       ...withPieces,
       carry: [],
@@ -56,8 +70,13 @@ export const Nothing: Story = {
 
 export const NoPieces: Story = {
   args: {
+    lastUpdated: upToDate,
     list: { ...withPieces, carry: [], dontCarry: [], noPieces: true },
   },
 }
 
 export const Failed: Story = { args: { failed: true } }
+
+export const Offline: Story = {
+  args: { list: withPieces, lastUpdated: offline },
+}

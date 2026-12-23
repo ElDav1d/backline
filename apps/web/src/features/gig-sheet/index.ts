@@ -1,3 +1,4 @@
+export { GigsScreen } from './gigs/GigsScreen'
 export { ChoicesScreen } from './choices/ChoicesScreen'
 export { CreateGigSheetScreen } from './create-gig-sheet/CreateGigSheetScreen'
 export { GigSheetScreen } from './gig-sheet/GigSheetScreen'
