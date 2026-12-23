@@ -4,8 +4,8 @@ import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import type { ReplyShown } from '../model/wanted-shown'
 import styles from '../views/gig-sheet-page.module.css'
+import { Unavailable } from '../views/Unavailable'
 import { ReplyWithdrawForm } from './ReplyWithdrawForm'
-import { ReplyWithdrawUnavailable } from './ReplyWithdrawUnavailable'
 
 interface ReplyWithdrawViewProps {
   back: { href: string; name: string; onGo: () => void }
@@ -43,10 +43,12 @@ export function ReplyWithdrawView({
         back={back}
       />
       {unavailable !== null && (
-        <ReplyWithdrawUnavailable
-          unavailable={unavailable}
-          onTryAgain={onTryAgain}
-        />
+        <div className={styles.body}>
+          <Unavailable
+            failed={unavailable === 'failed'}
+            onTryAgain={onTryAgain}
+          />
+        </div>
       )}
       {reply !== null && (
         <ReplyWithdrawForm

@@ -266,6 +266,17 @@ export function replyTitleOf(shown: ReplyShown | null): string {
   return shown.title
 }
 
+// Where the screen of a reply goes back to: its wanted, which the piece names
+// once the reply is read, whether the session came or not, and the sheet until
+// then.
+export function replyBackOf(
+  shown: ReplyShown | null,
+  ofWanted: string,
+): { href: string; name: string } {
+  if (shown !== null) return shown.back
+  return { href: ofWanted, name: texts.gigSheet.open.title }
+}
+
 // The reply once it is read. Whoever can choose it also needs the address they
 // are signed in with, which choosing registers the deal with.
 export interface ReplyRead extends ReplyShown {

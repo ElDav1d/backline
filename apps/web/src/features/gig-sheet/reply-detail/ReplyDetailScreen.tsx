@@ -10,6 +10,7 @@ import {
   useSessionEmail,
 } from '../data/gig-sheet'
 import {
+  replyBackOf,
   replyDetailUnavailableOf,
   replyReadOf,
   replyShown,
@@ -66,7 +67,7 @@ export function ReplyDetailScreen() {
   return (
     <ReplyDetailView
       title={replyTitleOf(shown)}
-      ofWanted={`/hojas/${link}/se-busca/${wanted}`}
+      back={replyBackOf(shown, `/hojas/${link}/se-busca/${wanted}`)}
       reply={readReply}
       unavailable={replyDetailUnavailableOf(shown, {
         sheet,

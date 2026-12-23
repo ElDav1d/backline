@@ -13,8 +13,7 @@ import styles from '../views/gig-sheet-page.module.css'
 
 interface ReplyDetailViewProps {
   title: string
-  // Where the wanted of the reply is, to go back to it.
-  ofWanted: string
+  back: { href: string; name: string }
   // `null` until the sheet, the replies and the session are read.
   reply: ReplyRead | null
   // The reply cannot be shown until it is read.
@@ -135,7 +134,7 @@ function failedText(
 // screen of contract-photo/reply-detail/reply-detail.md.
 export function ReplyDetailView({
   title,
-  ofWanted,
+  back,
   reply,
   unavailable,
   withdrawn,
@@ -149,12 +148,6 @@ export function ReplyDetailView({
 }: ReplyDetailViewProps) {
   const t = texts.gigSheet.replyDetail
   const canChoose = reply !== null && reply.canChoose
-  // Until the reply is read, back goes to the wanted, which the sheet names.
-  const back = () => {
-    if (reply === null)
-      return { href: ofWanted, name: texts.gigSheet.open.title }
-    return reply.back
-  }
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
@@ -162,9 +155,9 @@ export function ReplyDetailView({
         title={title}
         titleRef={titleRef}
         back={{
-          ...back(),
+          ...back,
           onGo: () => {
-            onGo(back().href)
+            onGo(back.href)
           },
         }}
       />
