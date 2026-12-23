@@ -104,10 +104,19 @@ export function gigsShownOf(list: GigList): GigsShown {
 }
 
 // The list is not read without signal: a read that does not arrive says so.
-// While it arrives there is nothing to say.
+// Whoever has to identify themselves is not told it failed: they are sent away.
 export function gigsFailedOf(
   read: { data: unknown },
   withoutSignal: boolean,
+  mustIdentify: boolean,
 ): boolean {
-  return read.data === undefined && withoutSignal
+  return read.data === undefined && withoutSignal && !mustIdentify
+}
+
+// The list is still on its way, and the first read may take a minute.
+export function gigsLoadingOf(
+  read: { isPending: boolean },
+  withoutSignal: boolean,
+): boolean {
+  return read.isPending && !withoutSignal
 }

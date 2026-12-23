@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
+import { NotSignedIn } from '@/shared/identify/not-signed-in'
 import type { GigSheetForm } from '../model/gig-sheet-form'
 import type { Choice } from '../model/choices'
 import type { Identity } from '../model/identity'
@@ -109,6 +110,7 @@ const GIG_SHEETS_KEY = ['gig-sheets']
 
 async function readList(): Promise<GigList> {
   const response = await fetch(`${API_BASE}/gig-sheets`)
+  if (response.status === 401) throw new NotSignedIn()
   if (!response.ok) throw new Error('The gigs could not be read')
   return (await response.json()) as GigList
 }

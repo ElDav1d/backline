@@ -92,6 +92,8 @@ export const texts = {
     empty:
       'Todavía no tienes ninguno. Añade el primero y apunta qué se comparte esa noche y quién lo pone. Comencemos ya.',
     add: 'Añadir un concierto',
+    // Provisional: it is not yet in contract-photo/gigs/gigs.md.
+    loading: 'Cargando tu lista. La primera vez puede tardar un minuto.',
     failed:
       'No se han podido cargar tus conciertos. Comprueba la conexión y vuelve a intentarlo.',
     tryAgain: 'Volver a intentarlo',

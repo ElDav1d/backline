@@ -492,6 +492,15 @@ it('lets a page test import its page and the shared code of the tests', async ()
   expect(broken).toEqual([])
 })
 
+it('lets the test of a layout import the layout next to it', async () => {
+  const broken = await brokenBy(
+    'app/(session)/__tests__/Gigs.Session.test.tsx',
+    "import Layout from '../layout'\nexport { Layout }\n",
+  )
+
+  expect(broken).toEqual([])
+})
+
 it('rejects a test that imports from the __tests__ of another page, naming the guide', async () => {
   const broken = await brokenBy(
     TEST,

@@ -7,6 +7,7 @@ const meta = {
   component: GigsView,
   args: {
     gigs: null,
+    loading: false,
     failed: false,
     addHref: '/hojas/nueva',
     onTryAgain: fn(),
@@ -61,5 +62,7 @@ export const WithGigs: Story = { args: { gigs: withGigs } }
 export const Empty: Story = {
   args: { gigs: { upcoming: [], past: [], none: true } },
 }
+
+export const Loading: Story = { args: { loading: true } }
 
 export const Failed: Story = { args: { failed: true } }
