@@ -110,7 +110,12 @@ test('a deal opened once is painted again without signal', async ({
 }) => {
   // Arrange
   await page.goto('/tratos/1?identificado')
-  await expect(page.getByRole('alert')).toHaveText(/no se ha podido cargar/i)
+  // By its text: Next.js keeps an alert of its own, for screen readers. And
+  // with time: a refused read is tried again before it says so.
+  const notLoaded = page
+    .getByRole('alert')
+    .filter({ hasText: /no se ha podido cargar/i })
+  await expect(notLoaded).toBeVisible({ timeout: 15_000 })
   await untilSaved(page)
   await untilTheRestOfThePageIsSaved(page)
   await loseTheSignal(context, page)
@@ -119,9 +124,7 @@ test('a deal opened once is painted again without signal', async ({
   await page.reload()
 
   // Assert
-  await expect(page.getByRole('alert')).toHaveText(/no se ha podido cargar/i, {
-    timeout: 15_000,
-  })
+  await expect(notLoaded).toBeVisible({ timeout: 15_000 })
 })
 
 // The control of the network that does not answer: a page never opened does
