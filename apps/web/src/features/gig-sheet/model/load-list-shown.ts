@@ -63,13 +63,11 @@ export function loadListShownOf(
 ): LoadListShown {
   const list = loadListOf(sheet.pieces, band)
   const rows = (loaded: LoadedPiece<PieceOfTheListShown>[]) =>
-    loaded.map(
-      ({ piece, way }): LoadedRowShown => ({
-        id: piece.id,
-        name: piece.name,
-        datum: datumOf(way, sheet),
-      }),
-    )
+    loaded.map(({ piece, way }): LoadedRowShown => ({
+      id: piece.id,
+      name: piece.name,
+      datum: datumOf(way, sheet),
+    }))
   return {
     band: String(band),
     bands: sheet.bands.map(({ id, name }) => ({

@@ -41,7 +41,7 @@ export function rowsOf(png: Buffer): Rows {
   const width = png.readUInt32BE(16)
   const height = png.readUInt32BE(20)
   const chunks: Buffer[] = []
-  for (let at = 8; at < png.length; ) {
+  for (let at = 8; at < png.length;) {
     const length = png.readUInt32BE(at)
     if (png.toString('latin1', at + 4, at + 8) === 'IDAT')
       chunks.push(png.subarray(at + 8, at + 8 + length))

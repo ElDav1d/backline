@@ -1,11 +1,7 @@
 // The state of a piece of the gig sheet, from who provides it, what the bands
 // said about it and whether it is asked for in public.
 export type PieceStatus =
-  | 'uncovered'
-  | 'wanted'
-  | 'unanswered'
-  | 'covered'
-  | 'travels'
+  'uncovered' | 'wanted' | 'unanswered' | 'covered' | 'travels'
 
 export interface PieceFacts {
   // Whether a band of the lineup or the venue provides it.

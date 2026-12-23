@@ -21,9 +21,7 @@ export function whoOfBand(band: number): string {
 
 // Who provides, as the API takes it.
 export type Who =
-  | { kind: 'nobody' }
-  | { kind: 'venue' }
-  | { kind: 'band'; band: number }
+  { kind: 'nobody' } | { kind: 'venue' } | { kind: 'band'; band: number }
 
 export function whoOf(selected: string): Who {
   if (selected === VENUE) return { kind: 'venue' }

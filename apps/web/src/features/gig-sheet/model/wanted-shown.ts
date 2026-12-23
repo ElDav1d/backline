@@ -139,15 +139,13 @@ export function wantedShown(
   const day = deadlineDay(asked.deadline)
   const bandName = (id: number | null) =>
     sheet.bands.find((band) => band.id === id)?.name ?? ''
-  const rows = read.replies.map(
-    (reply): ReplyRowShown => ({
-      id: reply.id,
-      title: reply.piece ?? piece.name,
-      datum: t.datum(priceShown(reply.price), reply.vouched),
-      href: `/hojas/${sheet.link}/se-busca/${String(wanted)}/respuestas/${String(reply.id)}`,
-      chosen: (read.chosen ?? null) === reply.id,
-    }),
-  )
+  const rows = read.replies.map((reply): ReplyRowShown => ({
+    id: reply.id,
+    title: reply.piece ?? piece.name,
+    datum: t.datum(priceShown(reply.price), reply.vouched),
+    href: `/hojas/${sheet.link}/se-busca/${String(wanted)}/respuestas/${String(reply.id)}`,
+    chosen: (read.chosen ?? null) === reply.id,
+  }))
   const ofPiece = pathOfPiece(sheet, piece.id)
   return {
     title: piece.name,
@@ -173,11 +171,7 @@ export function wantedShown(
 // Where the reply stands, as the screen of a reply draws it: the states of
 // contract-photo/reply-detail/reply-detail.md that come from the API.
 export type ReplyStanding =
-  | 'open'
-  | 'chosen'
-  | 'expired'
-  | 'declined'
-  | 'open-other-chosen'
+  'open' | 'chosen' | 'expired' | 'declined' | 'open-other-chosen'
 
 // What the screen of a reply shows, from the reply and its wanted.
 export interface ReplyShown {
