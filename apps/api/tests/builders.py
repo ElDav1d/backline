@@ -9,8 +9,11 @@ import psycopg
 
 from app.adapters.postgres.deal_repository import PostgresDealRepository
 from app.adapters.postgres.gig_sheet_repository import PostgresGigSheetRepository
+from app.adapters.postgres.sign_in_code_repository import (
+    PostgresSignInCodeRepository,
+)
 from app.adapters.postgres.wanted_repository import PostgresWantedRepository
-from app.application.tokens import new_token
+from app.application.tokens import digest, new_token
 from app.domain.deal import Deal
 from app.domain.gig_sheet import Band, GigSheet, Piece
 from app.domain.wanted import PlanB, Reply, Wanted
@@ -284,3 +287,11 @@ def addresses_of_replies(wanted_id: int) -> dict[int, str]:
     with _connect() as connection:
         replies = PostgresWantedRepository(connection).replies_of(wanted_id)
         return {reply.id: reply.email for reply in replies}
+
+
+def address_of_deal_link(token: str) -> str | None:
+    """The address the link of a deal keeps, by the query of the product that
+    opens it, or `None` if the link is not kept."""
+    with _connect() as connection:
+        found = PostgresSignInCodeRepository(connection).find_deal_link(digest(token))
+        return None if found is None else found.email

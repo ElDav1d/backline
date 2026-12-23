@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.adapters.clock import FixedClock
 from app.adapters.email import Outbox
-from tests.builders import GigSheetBuilder
+from tests.builders import GigSheetBuilder, address_of_deal_link
 from tests.session import sign_in, token_in
 from tools.example_gigs import load, remove
 
@@ -97,10 +97,11 @@ def test_removes_them_with_what_was_replied_and_agreed_and_nothing_else(
     reply = client.get(replies).json()["replies"][0]["id"]
     client.put(f"/gig-sheets/{link}/wanted/{wanted}/choice", json={"reply": reply})
     deal_link = token_in(outbox.last_to(SUPPLIER).body)
+    assert address_of_deal_link(deal_link) == SUPPLIER
 
     removed = remove(database_url)
 
     assert removed == 3
     assert [gig["link"] for gig in listed(client)] == [other]
     assert client.get(f"/wanted/{wanted}").status_code == 404
-    assert client.post("/deals/1/link", json={"token": deal_link}).status_code == 404
+    assert address_of_deal_link(deal_link) is None
