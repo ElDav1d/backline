@@ -10,8 +10,9 @@ import {
   useSessionEmail,
 } from '../data/gig-sheet'
 import {
+  replyBackOf,
   replyDetailUnavailableOf,
-  youAcceptOf,
+  replyReadOf,
   replyShown,
   replyTitleOf,
 } from '../model/wanted-shown'
@@ -45,6 +46,7 @@ export function ReplyDetailScreen() {
     return replyShown(sheet, Number(wanted), Number(reply), found)
   }
   const shown = shownOf()
+  const readReply = replyReadOf(shown, session.data)
 
   // Back from withdrawing the choice, the reply says so until it is chosen.
   const withdrawn =
@@ -65,9 +67,8 @@ export function ReplyDetailScreen() {
   return (
     <ReplyDetailView
       title={replyTitleOf(shown)}
-      ofWanted={`/hojas/${link}/se-busca/${wanted}`}
-      reply={shown}
-      youAccept={youAcceptOf(shown, session.data)}
+      back={replyBackOf(shown, `/hojas/${link}/se-busca/${wanted}`)}
+      reply={readReply}
       unavailable={replyDetailUnavailableOf(shown, {
         sheet,
         replies: found,

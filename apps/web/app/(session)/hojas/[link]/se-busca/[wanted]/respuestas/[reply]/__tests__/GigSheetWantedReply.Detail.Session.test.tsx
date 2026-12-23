@@ -148,3 +148,11 @@ it('reads a reply that cannot be chosen without a session', async () => {
   expect(waiting).not.toBeInTheDocument()
   expect(notice).not.toBeInTheDocument()
 })
+
+it('goes back to the piece by its name although the session did not come', async () => {
+  withTheSessionFailing()
+  render(<Page />)
+
+  const back = await screen.findByRole('link', { name: 'Pantalla de bajo' })
+  expect(back).toHaveAttribute('href', `/hojas/${linkMock}/se-busca/7`)
+})

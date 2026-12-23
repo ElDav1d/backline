@@ -67,6 +67,23 @@ function withTheRepliesFailingOnce() {
   )
 }
 
+// Holds the replies back until they are made to fail.
+function withTheRepliesFailingWhenTold() {
+  let fail = () => {}
+  const told = new Promise<void>((resolve) => {
+    fail = resolve
+  })
+  server.use(
+    http.get(repliesUrl, async () => {
+      await told
+      return new HttpResponse(null, { status: 503 })
+    }),
+  )
+  return () => {
+    fail()
+  }
+}
+
 function expectNothingToWithdraw() {
   const sentence = screen.queryByText(/le avisaremos por correo/i)
   const withdraw = screen.queryByRole('button', { name: 'Retirar la elección' })
@@ -150,4 +167,21 @@ it('tries again when asked, once the replies did not come', async () => {
 
   const said = await screen.findByText(/le avisaremos por correo/i)
   expect(said).toBeInTheDocument()
+})
+
+it('says the failure in a region that was already there, empty', async () => {
+  const failTheReplies = withTheRepliesFailingWhenTold()
+  render(<Page />)
+  await screen.findByRole('heading', {
+    level: 1,
+    name: '¿Retirar la elección?',
+  })
+  const region = screen.getByRole('alert')
+  expect(region).toBeEmptyDOMElement()
+
+  failTheReplies()
+
+  await waitFor(() => {
+    expect(region).toHaveTextContent(/no se ha podido cargar la hoja/i)
+  })
 })
