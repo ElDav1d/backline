@@ -592,6 +592,84 @@
         "title": "GigSheetEdit",
         "type": "object"
       },
+      "GigSheetListResponse": {
+        "properties": {
+          "past": {
+            "items": {
+              "$ref": "#/components/schemas/GigSheetListedResponse"
+            },
+            "title": "Past",
+            "type": "array"
+          },
+          "upcoming": {
+            "items": {
+              "$ref": "#/components/schemas/GigSheetListedResponse"
+            },
+            "title": "Upcoming",
+            "type": "array"
+          }
+        },
+        "required": [
+          "upcoming",
+          "past"
+        ],
+        "title": "GigSheetListResponse",
+        "type": "object"
+      },
+      "GigSheetListedResponse": {
+        "description": "What a row of the list of gig sheets needs of one.",
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "gig_date": {
+            "format": "date",
+            "title": "Gig Date",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "pieces": {
+            "title": "Pieces",
+            "type": "integer"
+          },
+          "resolved": {
+            "title": "Resolved",
+            "type": "integer"
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue"
+          }
+        },
+        "required": [
+          "link",
+          "gig_date",
+          "venue",
+          "city",
+          "pieces",
+          "resolved"
+        ],
+        "title": "GigSheetListedResponse",
+        "type": "object"
+      },
       "GigSheetResponse": {
         "properties": {
           "actions": {
@@ -2312,6 +2390,35 @@
       }
     },
     "/gig-sheets": {
+      "get": {
+        "operationId": "list_gig_sheets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GigSheetListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "summary": "List Gig Sheets",
+        "tags": [
+          "gig_sheet"
+        ]
+      },
       "post": {
         "operationId": "create_gig_sheet",
         "requestBody": {

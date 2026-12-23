@@ -68,6 +68,14 @@ class PostgresGigSheetRepository:
         assert found is not None
         return found
 
+    def of_organizer(self, organizer: str) -> list[GigSheet]:
+        with self._connection.cursor(row_factory=class_row(GigSheet)) as cursor:
+            return cursor.execute(
+                f"select {GIG_SHEET} from gig_sheet where organizer = %s"
+                " order by gig_date, id",
+                (organizer,),
+            ).fetchall()
+
     def set_gig_date(self, gig_sheet_id: int, gig_date: date) -> None:
         self._connection.execute(
             "update gig_sheet set gig_date = %s where id = %s",
