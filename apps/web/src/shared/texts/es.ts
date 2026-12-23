@@ -488,6 +488,25 @@ export const texts = {
       // «Juan reconfirmó el miércoles 16 de diciembre.»
       reconfirmedOrganizer: (supplier: string, day: string) =>
         `${supplier} reconfirmó el ${day}.`,
+      // «Ana ha cambiado la hora de entrega. Reconfirma la nueva, o cancela el
+      // trato si no puedes.» Only a change of the time of delivery is quoted.
+      deliveryChangedSupplier: (organizer: string) =>
+        `${organizer} ha cambiado la hora de entrega. Reconfirma la nueva, o cancela el trato si no puedes.`,
+      // «Has cambiado la hora de entrega y Juan todavía no ha reconfirmado la
+      // nueva. Si no contesta, llámalo.»
+      deliveryChangedOrganizer: (supplier: string) =>
+        `Has cambiado la hora de entrega y ${supplier} todavía no ha reconfirmado la nueva. Si no contesta, llámalo.`,
+      // The labels of the two times: whoever rents the piece brings it and
+      // picks it up; whoever organizes reads when it comes and goes.
+      deliverSupplier: 'Entregas a las',
+      pickUpSupplier: 'Recoges a las',
+      deliverOrganizer: 'Entrega a las',
+      pickUpOrganizer: 'Recoge a las',
+      reconfirm: 'Reconfirmar',
+      reconfirming: 'Reconfirmando…',
+      reconfirmFailed: 'No se ha podido reconfirmar. Vuelve a intentarlo.',
+      setTimes: 'Fijar los horarios',
+      changeTimes: 'Cambiar los horarios',
       // «Juan trae su pantalla de bajo el sábado 19 de diciembre. Pagáis 40 €
       // en mano: 20 € La primera banda y 20 € La segunda banda.»
       dealOrganizer: (supplier: string, piece: string, day: string) =>
@@ -513,6 +532,47 @@ export const texts = {
       organizerWho: (name: string) => `${name}, que organiza`,
       supplierWho: (name: string) => `${name}, que alquila`,
       toCall: 'Llamar',
+    },
+    // The form of the final times, contract-photo/deal-times/deal-times.md.
+    times: {
+      set: 'Fijar los horarios',
+      change: 'Cambiar los horarios',
+      setting: 'Fijando…',
+      // «Juan trae su pantalla de bajo a La sala el sábado 19 de diciembre.»
+      sentence: (
+        supplier: string,
+        piece: string,
+        venue: string | null,
+        day: string,
+      ) => {
+        const where = () => {
+          if (venue === null) return ''
+          return ` a ${venue}`
+        }
+        return `${supplier} trae su ${piece}${where()} el ${day}.`
+      },
+      delivery: 'Entrega a las',
+      pickup: 'Recogida a las',
+      reconfirmUntil: 'Reconfirmar hasta el',
+      // What the last day is for. The photo quotes it with the plan B of the
+      // venue, which the deal does not give: it ends at «el plan B», as the
+      // page of the deal does.
+      reconfirmUntilHelp: (supplier: string) =>
+        `El último día en que el plan B todavía puede entrar. Si ese día ${supplier} no ha reconfirmado, el trato se cancela y entra el plan B.`,
+      setConsequence: (supplier: string) =>
+        `Al fijarlos, a ${supplier} le llega un correo para que reconfirme.`,
+      changeConsequence: (supplier: string) =>
+        `Al cambiarlos, a ${supplier} le llega otra vez el correo para que reconfirme, con las horas y el plazo nuevos.`,
+      reconfirmedAlready: (supplier: string) =>
+        `${supplier} ya reconfirmó estas horas. Si cambias alguna, le llega un correo y tiene que reconfirmar la nueva.`,
+      notCancelled:
+        'Si no contesta, el trato no se cancela: lo verás «Sin reconfirmar» y te tocará llamarlo.',
+      pickupMissing: 'Pon la hora de recogida.',
+      // «Elige un día entre hoy y el sábado 19, el del concierto.»
+      reconfirmUntilOutOfRange: (gigDay: string) =>
+        `Elige un día entre hoy y el ${gigDay}, el del concierto.`,
+      failed:
+        'No se han podido fijar los horarios. Lo escrito sigue aquí: vuelve a intentarlo.',
     },
     decline: {
       // «¿No puedes llevar tu pantalla de bajo?»: «tu», without an article
