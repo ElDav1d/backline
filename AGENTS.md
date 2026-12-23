@@ -21,6 +21,7 @@ Este fichero es un índice.
 - **Cómo lanzar una sola prueba** está en la guía de pruebas de cada lado.
 - **Para lanzar los mutantes:** `pnpm mutants:permissions` o `pnpm mutants:domain` en el servidor, y `pnpm mutants:web` en el modelo de la web (unos 6 minutos). Cuándo corren en la CI, en `docs/agents/guards.md`.
 - **Para arrancar la API en local, y cómo se despliega:** `docs/agents/server.md`.
+- **Para cargar o borrar los conciertos de ejemplo:** `docs/agents/server.md`, «Los conciertos de ejemplo».
 - **Para lanzar un agente de fondo sobre un ticket:** `pnpm agents:launch <número> [resumen-en-ingles]`. `pnpm agents:summary` resume el registro de ejecuciones en los tres números de cada semana. Cómo funcionan, en `docs/agents/guards.md`.
 
 Las versiones están fijadas, y cada herramienta rechaza otra:

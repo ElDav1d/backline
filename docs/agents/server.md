@@ -75,6 +75,24 @@ uv run uvicorn app.main:app --reload
 - **La API queda en `http://localhost:8000`.** La web la encuentra con `API_URL=http://localhost:8000 pnpm --filter web dev`, desde la raíz.
 - **El servidor HTTP es Uvicorn,** declarado entre las dependencias de la API. En Render arranca igual, dentro de la imagen de `apps/api/Dockerfile`.
 
+## Los conciertos de ejemplo
+
+Los datos con los que se enseña el producto: tres fechas seguidas de una banda que viaja, con bandas, salas y personas inventadas, y «(ejemplo)» en el nombre de cada sala. La de Alicante es el punto de partida del guion de `docs/discovery/03-solucion.md`, «Demo»: su pantalla de bajo viaja y está lista para publicar el «se busca». La de Murcia está resuelta y la de Valencia tiene un «se busca» abierto.
+
+Desde `apps/api/`, con `DATABASE_URL` apuntando a la base de datos:
+
+```sh
+uv run python -m tools.example_gigs load <correo de quien organiza>
+uv run python -m tools.example_gigs remove
+```
+
+- **El correo es el de quien enseña la demo:** al identificarse con él, las tres fechas salen en su lista. Recibe también los avisos, así que tiene que ser suyo. No se escribe en el repositorio.
+- **`load` borra los que hubiera y los carga de nuevo,** con las fechas a tres semanas o más. Se lanza antes de cada demo: deja todo en su punto de partida. Las direcciones de las hojas cambian, y las escribe al terminar.
+- **Tras cargar, abre las hojas en el móvil de la demo antes de empezar.** Como sus direcciones son nuevas, el móvil vuelve a preguntar «¿Quién eres?», y hoy un fallo devuelve a esa pantalla al pulsar «Ver la hoja» (#80). Se sale recargando la página y pulsando «Ver la hoja» otra vez. Ese móvil ya no lo pregunta más en esa hoja.
+- **`remove` borra también lo que se respondió y se acordó en ellos.** Los distingue porque el enlace de su hoja empieza por `ejemplo-`, y no toca ningún otro.
+- **En producción los lanza David,** desde su máquina, con la `DATABASE_URL` de Neon, como la vuelta atrás de una migración. La imagen de Render no lleva `tools/`.
+- **La página pública de un «se busca» borrado** puede verse una vez más: la web la tiene guardada y la renueva en segundo plano, pasados 15 minutos, cuando alguien la abre.
+
 ## El despliegue
 
 La web va en Vercel, la API en Render y la base de datos en Neon, todo en planes gratuitos. Lo decidió el plan, en «Dónde se despliega».

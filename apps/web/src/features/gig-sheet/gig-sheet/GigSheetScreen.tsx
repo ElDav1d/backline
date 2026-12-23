@@ -1,11 +1,11 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
 import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useGigSheet } from '../data/gig-sheet'
-import { recallIdentity } from '../data/identity'
+import { useIdentity } from '../data/identity'
 import { gigSheetShownOf } from '../model/gig-sheet-shown'
 import { sheetReadShownOf } from '../model/sheet-read'
 import { GigSheetView } from './GigSheetView'
@@ -16,11 +16,8 @@ export function GigSheetScreen() {
   const { link } = useParams<{ link: string }>()
   const router = useRouter()
   const read = useGigSheet(link)
-  const [identity] = useState(() => recallIdentity(link))
   // Whoever has not said who they are on this device says it before anything.
-  useEffect(() => {
-    if (identity === null) router.replace(`/hojas/${link}/quien`)
-  }, [identity, router, link])
+  const identity = useIdentity(link)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const failedRef = useRef<HTMLDivElement>(null)
   useFocusOnMount(titleRef)

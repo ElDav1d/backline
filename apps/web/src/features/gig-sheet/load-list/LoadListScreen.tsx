@@ -1,11 +1,11 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
 import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useGigSheet } from '../data/gig-sheet'
-import { recallIdentity } from '../data/identity'
+import { useIdentity } from '../data/identity'
 import { loadListShownOf } from '../model/load-list-shown'
 import { sheetBackNameOf, sheetReadShownOf } from '../model/sheet-read'
 import { LoadListView } from './LoadListView'
@@ -17,7 +17,8 @@ export function LoadListScreen() {
   const { link } = useParams<{ link: string }>()
   const router = useRouter()
   const read = useGigSheet(link)
-  const [identity] = useState(() => recallIdentity(link))
+  // Nobody sees a list without saying who they are: it starts with their band.
+  const identity = useIdentity(link)
   // The band whose list is shown, once the person picked another one.
   const [picked, setPicked] = useState<number | null>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -25,10 +26,6 @@ export function LoadListScreen() {
   useFocusOnMount(titleRef)
 
   const back = `/hojas/${link}`
-  // Nobody sees a list without saying who they are: it starts with their band.
-  useEffect(() => {
-    if (identity === null) router.replace(`${back}/quien`)
-  }, [identity, router, back])
 
   // A read that does not arrive, or that waits for the signal, leaves the
   // last data on the screen, and says it could not load when there are none.

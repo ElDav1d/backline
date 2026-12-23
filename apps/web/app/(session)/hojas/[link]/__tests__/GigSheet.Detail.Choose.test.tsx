@@ -1,4 +1,5 @@
 import { navigation } from './setupTests'
+import { Activity } from 'react'
 import { expect, it } from 'vitest'
 import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
@@ -35,4 +36,37 @@ it('leads whoever said who they are to answer for their band', async () => {
   await clickChooseWhatFits()
 
   expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}/nos-vale`)
+})
+
+// Next.js keeps the screen it leaves, hidden, and shows it again as it was.
+it('shows the sheet to whoever says who they are and comes back to it', async () => {
+  withTheLink()
+  const { rerender } = render(
+    <Activity mode="visible">
+      <Page />
+    </Activity>,
+  )
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith(`/hojas/${linkMock}/quien`)
+  })
+  rerender(
+    <Activity mode="hidden">
+      <Page />
+    </Activity>,
+  )
+  whoSaidTheyAreAna()
+  navigation.replace.mockClear()
+
+  rerender(
+    <Activity mode="visible">
+      <Page />
+    </Activity>,
+  )
+
+  const title = await screen.findByRole('heading', {
+    level: 1,
+    name: 'Venue A',
+  })
+  expect(title).toBeInTheDocument()
+  expect(navigation.replace).not.toHaveBeenCalled()
 })
