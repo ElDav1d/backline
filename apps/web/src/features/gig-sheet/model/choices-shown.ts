@@ -66,6 +66,17 @@ function saidByOf(said: ReturnType<typeof saidBy>): string | null {
   return t.saidBy(declaredAs(said), whenOf(said.declared_at))
 }
 
+// What is chosen for a piece: what the person marked since, or the last thing
+// said.
+function chosenOf(
+  marked: Choice | undefined,
+  said: ReturnType<typeof saidBy>,
+): Choice | null {
+  if (marked !== undefined) return marked
+  if (said === undefined) return null
+  return said.decision
+}
+
 // The pieces `band` answers about, with what is known of each and what is
 // chosen: the last thing said, or what was marked since.
 export function piecesToChooseOf(
@@ -79,7 +90,7 @@ export function piecesToChooseOf(
       id: piece.id,
       name: piece.name,
       datum: datumOf(piece, sheet),
-      chosen: marked[piece.id] ?? said?.decision ?? null,
+      chosen: chosenOf(marked[piece.id], said),
       saidBy: saidByOf(said),
     }
   })

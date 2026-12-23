@@ -6,8 +6,11 @@ import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { texts } from '@/shared/texts/es'
 import { useGigSheet, useSaveChoices } from '../data/gig-sheet'
 import { useIdentity } from '../data/identity'
+import { bandNameInSheet } from '../model/bands'
 import { changes, type Choice } from '../model/choices'
 import { piecesToChooseOf, type PieceToChoose } from '../model/choices-shown'
+import { bandAnsweringOf } from '../model/identity'
+import { sheetBackNameOf } from '../model/sheet-read'
 import { ChoicesView } from './ChoicesView'
 
 // A band says, piece by piece, whether what there is fits it or it brings its
@@ -32,7 +35,7 @@ export function ChoicesScreen() {
 
   const sheet = read.data
   const t = texts.gigSheet.choices
-  const mine = identity?.band ?? 0
+  const mine = bandAnsweringOf(identity)
   const piecesToChoose = (): PieceToChoose[] => {
     if (sheet === undefined) return []
     return piecesToChooseOf(sheet, mine, marked)
@@ -62,13 +65,11 @@ export function ChoicesScreen() {
   return (
     <ChoicesView
       title={t.title}
-      answeringFor={t.answeringFor(
-        sheet?.bands.find((band) => band.id === mine)?.name ?? '',
-      )}
+      answeringFor={t.answeringFor(bandNameInSheet(sheet, mine))}
       pieces={piecesToChoose()}
       back={{
         href: back,
-        name: sheet?.venue ?? texts.gigSheet.open.title,
+        name: sheetBackNameOf(sheet),
         onGo: () => {
           router.push(back)
         },

@@ -3,12 +3,11 @@
 import { useParams, useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
-import { texts } from '@/shared/texts/es'
 import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useGigSheet } from '../data/gig-sheet'
 import { useIdentity } from '../data/identity'
 import { loadListShownOf } from '../model/load-list-shown'
-import { sheetReadShownOf } from '../model/sheet-read'
+import { sheetBackNameOf, sheetReadShownOf } from '../model/sheet-read'
 import { LoadListView } from './LoadListView'
 
 // What a band loads and what it does not. It starts with the band of whoever
@@ -44,7 +43,7 @@ export function LoadListScreen() {
       lastUpdated={readShown.lastUpdated}
       back={{
         href: back,
-        name: read.data?.venue ?? texts.gigSheet.open.title,
+        name: sheetBackNameOf(read.data),
         onGo: () => {
           router.push(back)
         },

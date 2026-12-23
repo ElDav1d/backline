@@ -50,7 +50,10 @@ export function DealTimesView({
   reconfirmUntilRef,
 }: DealTimesViewProps) {
   const t = texts.deal.times
-  const title = shown?.title ?? t.set
+  const title = () => {
+    if (shown === null) return t.set
+    return shown.title
+  }
   const back = () => {
     if (shown === null) return undefined
     const href = shown.dealHref
@@ -69,7 +72,7 @@ export function DealTimesView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={title} titleRef={titleRef} back={back()} />
+      <PageBarTop title={title()} titleRef={titleRef} back={back()} />
       <form
         noValidate
         onSubmit={(event) => {

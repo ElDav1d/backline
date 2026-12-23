@@ -10,7 +10,10 @@ import {
   useGigSheet,
   useReplies,
 } from '../data/gig-sheet'
+import { bandNameInSheet } from '../model/bands'
 import { whoOf } from '../model/piece-form'
+import { coverIsWaiting, pieceNameOf, wantedIdOf } from '../model/pieces'
+import { replyCountOf } from '../model/wanted-shown'
 import { CoverPieceView } from './CoverPieceView'
 
 // Confirms that a piece that is asked for is covered, which closes its wanted:
@@ -32,27 +35,27 @@ export function CoverPieceScreen() {
   const sheet = read.data
   const asked = sheet?.pieces.find(({ id }) => String(id) === piece)
   const who = whoOf(searchParams.get('quien') ?? '')
-  const replies = useReplies(link, asked?.wanted?.id ?? null)
-  const closeWanted = useCloseWanted(link, asked?.wanted?.id ?? null)
+  const wantedId = wantedIdOf(asked)
+  const replies = useReplies(link, wantedId)
+  const closeWanted = useCloseWanted(link, wantedId)
   // Without who provides it, it closes the wanted and nothing else.
   const choosing = who.kind !== 'nobody'
   // Where it was left: the wanted when closing it without choosing, else the
   // piece.
   const back = choosing
     ? `/hojas/${link}/piezas/${piece}`
-    : `/hojas/${link}/se-busca/${String(asked?.wanted?.id)}`
+    : `/hojas/${link}/se-busca/${String(wantedId)}`
   // A wanted that no longer admits replies has nothing to close.
   const nothingToClose = !choosing && asked?.wanted?.state === 'closed'
 
   const provider = (): string => {
     if (who.kind === 'venue') return t.providedByVenue
     if (who.kind === 'band') {
-      const name = sheet?.bands.find((band) => band.id === who.band)?.name
-      return t.providedBy(name ?? '')
+      return t.providedBy(bandNameInSheet(sheet, who.band))
     }
     return t.uncovered
   }
-  const count = replies.data?.replies.length ?? 0
+  const count = replyCountOf(replies.data)
   const repliesSaid = (): string | null => {
     if (count === 0) return null
     if (count === 1) return t.repliedOne
@@ -78,9 +81,7 @@ export function CoverPieceScreen() {
         return
       }
       // It is not said here: it is said in the wanted, which stays open.
-      router.push(
-        `/hojas/${link}/se-busca/${String(asked?.wanted?.id)}?cierre=fallido`,
-      )
+      router.push(`/hojas/${link}/se-busca/${String(wantedId)}?cierre=fallido`)
       return
     }
     const outcome = await cover.mutateAsync(who)
@@ -99,13 +100,16 @@ export function CoverPieceScreen() {
       replies={repliesSaid()}
       back={{
         href: back,
-        name: asked?.name ?? texts.gigSheet.open.title,
+        name: pieceNameOf(asked),
         onGo: () => {
           router.push(back)
         },
       }}
       unavailable={unavailable()}
-      waiting={cover.isPending || closeWanted.isPending}
+      waiting={coverIsWaiting({
+        covering: cover.isPending,
+        closing: closeWanted.isPending,
+      })}
       failed={failed}
       onClose={() => void close()}
       titleRef={titleRef}

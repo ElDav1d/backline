@@ -5,6 +5,7 @@ import {
   pluralCategory,
 } from '@/shared/texts/format'
 import { defaultLocale } from '@/shared/texts/locale'
+import { bandNameOf } from './bands'
 import { dayOf } from './gig-sheet-form'
 import { planBShown, type PlanBFacts } from './plan-b'
 import { dayInVenue } from './wanted-form'
@@ -129,16 +130,14 @@ export function wantedShown(
   read: RepliesFacts,
 ): WantedShown | null {
   const piece = sheet.pieces.find(({ wanted: asked }) => asked?.id === wanted)
-  const asked = piece?.wanted ?? null
+  if (piece === undefined) return null
+  const asked = piece.wanted
   // A closed one is not drawn: its replies went with it.
-  if (piece === undefined || asked === null || asked.state === 'closed') {
-    return null
-  }
+  if (asked === null || asked.state === 'closed') return null
   const t = texts.gigSheet.wanted
   const expired = asked.state === 'expired'
   const day = deadlineDay(asked.deadline)
-  const bandName = (id: number | null) =>
-    sheet.bands.find((band) => band.id === id)?.name ?? ''
+  const bandName = (id: number | null) => bandNameOf(sheet.bands, id)
   const rows = read.replies.map((reply): ReplyRowShown => ({
     id: reply.id,
     title: reply.piece ?? piece.name,
@@ -225,9 +224,10 @@ export function replyShown(
   read: RepliesFacts,
 ): ReplyShown | null {
   const piece = sheet.pieces.find(({ wanted: asked }) => asked?.id === wanted)
-  const asked = piece?.wanted ?? null
   const found = read.replies.find(({ id }) => id === reply)
-  if (piece === undefined || asked === null || found === undefined) return null
+  if (piece === undefined || found === undefined) return null
+  const asked = piece.wanted
+  if (asked === null) return null
   const standing = standingOf(asked.state, reply, read)
   const choosable = standing === 'open' || standing === 'open-other-chosen'
   const ofReply = `/hojas/${sheet.link}/se-busca/${String(wanted)}/respuestas/${String(reply)}`
@@ -252,4 +252,35 @@ export function replyShown(
       name: piece.name,
     },
   }
+}
+
+// How many replies a wanted has: none while they are not read.
+export function replyCountOf(read: RepliesFacts | undefined): number {
+  if (read === undefined) return 0
+  return read.replies.length
+}
+
+// The title of the screen of a reply while it is not read: the sheet's.
+export function replyTitleOf(shown: ReplyShown | null): string {
+  if (shown === null) return texts.gigSheet.open.title
+  return shown.title
+}
+
+// Where the screen of a reply goes back to, while it is not read: the wanted.
+export function replyBackOf(
+  shown: ReplyShown | null,
+  where: { link: string; wanted: string },
+): { href: string; name: string } {
+  if (shown !== null) return shown.back
+  return {
+    href: `/hojas/${where.link}/se-busca/${where.wanted}`,
+    name: texts.gigSheet.open.title,
+  }
+}
+
+// The piece a reply is for, as it is written after «su», empty while it is not
+// read.
+export function replyPieceOf(shown: ReplyShown | null): string {
+  if (shown === null) return ''
+  return shown.piece
 }

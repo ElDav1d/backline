@@ -52,3 +52,27 @@ export function formOf(identity: Identity | null): IdentityForm {
     role: identity.role,
   }
 }
+
+// The band whoever looks answers for: none, as 0, until they say who they are.
+export function bandAnsweringOf(identity: Identity | null): number {
+  if (identity === null) return 0
+  return identity.band
+}
+
+// The bands a person may say is theirs, for the selector: none while the sheet
+// is not read.
+export function bandsToBelongTo(
+  sheet: { bands: readonly { id: number; name: string }[] } | undefined,
+): { value: string; label: string }[] {
+  if (sheet === undefined) return []
+  return sheet.bands.map((band) => ({
+    value: String(band.id),
+    label: band.name,
+  }))
+}
+
+// The address of whoever is signed in, empty while the session is not read.
+export function sessionEmailOf(email: string | undefined): string {
+  if (email === undefined) return ''
+  return email
+}

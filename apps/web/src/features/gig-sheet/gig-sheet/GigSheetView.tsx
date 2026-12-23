@@ -35,6 +35,10 @@ export function GigSheetView({
   failedRef,
 }: GigSheetViewProps) {
   const t = texts.gigSheet
+  const title = () => {
+    if (sheet === null) return t.open.title
+    return sheet.venue
+  }
   const failedMessage = () => {
     if (!failed) return undefined
     return t.open.failed
@@ -42,7 +46,7 @@ export function GigSheetView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={sheet?.venue ?? t.open.title} titleRef={titleRef} />
+      <PageBarTop title={title()} titleRef={titleRef} />
       <div className={styles.main}>
         <div className={styles.body}>
           <div className={styles.notice} ref={failedRef} tabIndex={-1}>

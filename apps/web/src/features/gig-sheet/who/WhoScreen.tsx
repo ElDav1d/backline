@@ -6,6 +6,7 @@ import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { recallIdentity, rememberIdentity } from '../data/identity'
 import { useGigSheet } from '../data/gig-sheet'
 import {
+  bandsToBelongTo,
   formOf,
   hasErrors,
   identityErrors,
@@ -57,10 +58,7 @@ export function WhoScreen() {
   return (
     <WhoView
       form={form}
-      bands={(read.data?.bands ?? []).map((band) => ({
-        value: String(band.id),
-        label: band.name,
-      }))}
+      bands={bandsToBelongTo(read.data)}
       errors={errors}
       onNameChange={(name) => {
         setWritten((current) => ({ ...current, name }))

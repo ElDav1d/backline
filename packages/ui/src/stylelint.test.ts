@@ -1,10 +1,15 @@
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import stylelint from 'stylelint'
+import stylelint, { type LintResult } from 'stylelint'
 import { expect, it } from 'vitest'
 
 const root = join(import.meta.dirname, '..')
+
+function warningsIn([file]: LintResult[]) {
+  if (file === undefined) return []
+  return file.warnings
+}
 
 async function lint(code: string, path = 'src/button/Button.css') {
   const linted = await stylelint.lint({
@@ -12,8 +17,7 @@ async function lint(code: string, path = 'src/button/Button.css') {
     codeFilename: join(root, path),
     configFile: join(root, 'stylelint.config.js'),
   })
-  const [file] = linted.results
-  return { errored: linted.errored, warnings: file?.warnings ?? [] }
+  return { errored: linted.errored, warnings: warningsIn(linted.results) }
 }
 
 // The declarations, one by one, that the guard lets through or rejects.
