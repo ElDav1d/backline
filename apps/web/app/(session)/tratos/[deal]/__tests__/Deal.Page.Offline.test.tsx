@@ -187,3 +187,22 @@ it('reads even when the browser says, wrongly, that there is no signal', async (
 
   expect(notice).toBeVisible()
 })
+
+it('does not say it is without signal when the API refuses to show the deal it kept', async () => {
+  navigation.searchParams = new URLSearchParams({ identificado: '' })
+  withTheDealKeptSinceYesterday()
+  server.use(
+    http.get(
+      `${API_BASE}/deals/:deal`,
+      () => new HttpResponse(null, { status: 403 }),
+    ),
+  )
+  render(<Page />)
+  const status = await screen.findByRole('status')
+
+  await waitFor(() => {
+    expect(status).toHaveTextContent(/^Actualizado ayer a las 19:10\.$/)
+  })
+
+  expect(status).not.toHaveTextContent(/sin conexión/i)
+})

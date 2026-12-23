@@ -55,7 +55,10 @@ export function useStartSignIn() {
 }
 
 type CodeReason =
-  'wrong_code' | 'code_expired' | 'too_many_requests' | 'validation_failed'
+  | 'wrong_code'
+  | 'code_expired'
+  | 'too_many_requests'
+  | 'validation_failed'
 
 export function useConfirmCode() {
   return useMutation({

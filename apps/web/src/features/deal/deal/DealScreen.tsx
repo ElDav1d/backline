@@ -21,7 +21,8 @@ export function DealScreen() {
   // themselves and come back. Back with one and still refused, they are not a
   // party, and it is not tried again.
   const comesIdentified = searchParams.has('identificado')
-  const mustIdentify = read.error instanceof DealNotAllowed && !comesIdentified
+  const refused = read.error instanceof DealNotAllowed
+  const mustIdentify = refused && !comesIdentified
   useEffect(() => {
     if (!mustIdentify) return
     const back = `/tratos/${deal}?identificado`
@@ -29,7 +30,12 @@ export function DealScreen() {
   }, [mustIdentify, router, deal])
   // Without signal, the deal the device kept shows with its date; with none
   // kept, it says it could not load.
-  const readShown = dealReadShownOf(read, isWithoutSignal(read), mustIdentify)
+  const readShown = dealReadShownOf(
+    read,
+    isWithoutSignal(read),
+    mustIdentify,
+    refused,
+  )
   const shown = () => {
     if (read.data === undefined) return null
     return dealPageOf(read.data)

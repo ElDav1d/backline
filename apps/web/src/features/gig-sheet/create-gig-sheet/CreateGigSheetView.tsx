@@ -11,7 +11,11 @@ import styles from '../views/gig-sheet-page.module.css'
 
 // What a field of the form can change.
 type TextFieldName =
-  'venue' | 'city' | 'address' | 'contactName' | 'contactPhone'
+  | 'venue'
+  | 'city'
+  | 'address'
+  | 'contactName'
+  | 'contactPhone'
 type TimeFieldName = 'soundcheckTime' | 'gigTime' | 'endTime'
 
 interface CreateGigSheetViewProps {

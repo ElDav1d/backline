@@ -7,7 +7,9 @@ import { defaultLocale } from '@/shared/texts/locale'
 // longer does.
 
 export type ClosedReason =
-  'wanted_closed_by_deal' | 'wanted_expired' | 'wanted_closed_by_organizer'
+  | 'wanted_closed_by_deal'
+  | 'wanted_expired'
+  | 'wanted_closed_by_organizer'
 
 export interface OpenWanted {
   id: number
@@ -39,7 +41,8 @@ export interface OpenShown {
 }
 
 export type PageShown =
-  { open: OpenShown; closed: null } | { open: null; closed: ClosedState }
+  | { open: OpenShown; closed: null }
+  | { open: null; closed: ClosedState }
 
 const CLOSED: Record<ClosedReason, ClosedState> = {
   wanted_closed_by_deal: 'closed-deal',
