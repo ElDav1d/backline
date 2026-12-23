@@ -4,7 +4,7 @@ import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
-import type { ReplyShown } from '../model/wanted-shown'
+import type { ReplyRead, ReplyShown } from '../model/wanted-shown'
 import { Datum } from 'ui/datum'
 import { Check, Clock } from 'ui/pictograms'
 import { ButtonLink } from '../ui/ButtonLink'
@@ -13,14 +13,12 @@ import styles from '../views/gig-sheet-page.module.css'
 
 interface ReplyDetailViewProps {
   title: string
-  back: { href: string; name: string }
-  // `null` until the sheet and the replies are read.
-  reply: ReplyShown | null
+  // Where the wanted of the reply is, to go back to it.
+  ofWanted: string
+  // `null` until the sheet, the replies and the session are read.
+  reply: ReplyRead | null
   // The reply cannot be shown until it is read.
   unavailable: 'loading' | 'failed' | null
-  // The address of whoever organizes, in whose name choosing accepts the
-  // deal.
-  email: string
   // Whoever organizes has just withdrawn the choice of this reply.
   withdrawn: boolean
   // Choosing it is under way, or has just failed.
@@ -80,11 +78,9 @@ function StandingNotice({
 
 function Read({
   reply,
-  email,
   onGo,
 }: {
-  reply: ReplyShown
-  email: string
+  reply: ReplyRead
   onGo: (href: string) => void
 }) {
   const t = texts.gigSheet.replyDetail
@@ -104,7 +100,9 @@ function Read({
       {reply.canChoose && (
         <p className={styles.text}>{t.whatHappens(reply.whoToCall)}</p>
       )}
-      {reply.canChoose && <p className={styles.lead}>{t.youAccept(email)}</p>}
+      {reply.canChoose && (
+        <p className={styles.lead}>{t.youAccept(reply.email)}</p>
+      )}
       {otherChosen && <p className={styles.text}>{t.otherChosen}</p>}
       {reply.canWithdraw && (
         <div className={styles.actions}>
@@ -137,10 +135,9 @@ function failedText(
 // screen of contract-photo/reply-detail/reply-detail.md.
 export function ReplyDetailView({
   title,
-  back,
+  ofWanted,
   reply,
   unavailable,
-  email,
   withdrawn,
   waiting,
   chooseFailed,
@@ -152,6 +149,12 @@ export function ReplyDetailView({
 }: ReplyDetailViewProps) {
   const t = texts.gigSheet.replyDetail
   const canChoose = reply !== null && reply.canChoose
+  // Until the reply is read, back goes to the wanted, which the sheet names.
+  const back = () => {
+    if (reply === null)
+      return { href: ofWanted, name: texts.gigSheet.open.title }
+    return reply.back
+  }
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
@@ -159,9 +162,9 @@ export function ReplyDetailView({
         title={title}
         titleRef={titleRef}
         back={{
-          ...back,
+          ...back(),
           onGo: () => {
-            onGo(back.href)
+            onGo(back().href)
           },
         }}
       />
@@ -192,7 +195,7 @@ export function ReplyDetailView({
             {reply !== null && (
               <StandingNotice reply={reply} withdrawn={withdrawn} />
             )}
-            {reply !== null && <Read reply={reply} email={email} onGo={onGo} />}
+            {reply !== null && <Read reply={reply} onGo={onGo} />}
           </div>
           {canChoose && (
             <PageBarBottom label={texts.pageBar.actions}>

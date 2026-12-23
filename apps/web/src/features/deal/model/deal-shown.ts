@@ -199,3 +199,34 @@ export function goneOfLink(
   if (read?.kind !== 'gone') return null
   return dealGoneShown(GONE[read.code] ?? 'withdrawn', read.gone)
 }
+
+// What whoever was chosen is asked once the link opened the deal, as it is
+// written inside the sentences of the screen.
+export interface DeclineShown {
+  // The piece, as it is written after «tu».
+  piece: string
+  // Whoever organizes, by name, who is told.
+  organizer: string
+}
+
+export function declineShownOf(
+  read: DealLinkFacts | undefined,
+): DeclineShown | null {
+  if (read?.kind !== 'open') return null
+  const { terms } = read.deal
+  return {
+    piece: terms.piece.toLocaleLowerCase(defaultLocale),
+    organizer: terms.organizer_name ?? texts.deal.page.organizerUnnamed,
+  }
+}
+
+// Why the sentences to decline are not written: the link is still opening, or
+// it did not open the deal, or it does not let it be declined any more.
+export function declineUnavailableOf(
+  read: DealLinkFacts | undefined,
+  failed: boolean,
+): 'loading' | 'failed' | null {
+  if (read?.kind === 'open') return null
+  if (failed || read !== undefined) return 'failed'
+  return 'loading'
+}

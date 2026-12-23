@@ -16,16 +16,16 @@ const reply = {
   piece: 'pantalla de bajo',
   withdrawHref: '/hojas/link-a/se-busca/7/respuestas/1/retirar',
   back: { href: '/hojas/link-a/se-busca/7', name: 'Pantalla de bajo' },
+  email: 'ana@correo.es',
 } as const
 
 const meta = {
   component: ReplyDetailView,
   args: {
     title: 'Pantalla de bajo 4×10',
-    back: { href: '/hojas/link-a/se-busca/7', name: 'Pantalla de bajo' },
+    ofWanted: '/hojas/link-a/se-busca/7',
     reply,
     unavailable: null,
-    email: 'ana@correo.es',
     withdrawn: false,
     waiting: false,
     chooseFailed: false,
@@ -71,4 +71,12 @@ export const Withdrawn: Story = { args: { withdrawn: true } }
 
 export const OpenOtherChosen: Story = {
   args: { reply: { ...reply, standing: 'open-other-chosen' } },
+}
+
+export const Opening: Story = {
+  args: { title: 'La hoja del concierto', reply: null, unavailable: 'loading' },
+}
+
+export const NotOpened: Story = {
+  args: { title: 'La hoja del concierto', reply: null, unavailable: 'failed' },
 }

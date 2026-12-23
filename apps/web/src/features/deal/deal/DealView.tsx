@@ -4,7 +4,6 @@ import { LastUpdatedNotice } from '@/shared/last-updated/LastUpdatedNotice'
 import { Offline } from 'ui/pictograms'
 import type { LastUpdated } from '@/shared/last-updated/last-updated'
 import { Button } from 'ui/button'
-import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import type {
@@ -19,6 +18,7 @@ import { DealLabel } from './DealLabel'
 import { DealOutcome } from './DealOutcome'
 import { DealTimes } from './DealTimes'
 import { DealWhomToCall } from './DealWhomToCall'
+import { DealLoadFailed } from '../views/DealLoadFailed'
 import styles from '../views/deal.module.css'
 
 interface DealViewProps {
@@ -117,22 +117,6 @@ export function DealView({
           />
         </form>
       )}
-    </div>
-  )
-}
-
-function DealLoadFailed({ onTryAgain }: { onTryAgain: () => void }) {
-  const t = texts.deal.accept
-  return (
-    <div className={styles.body}>
-      <div className={styles.notice}>
-        <Notice kind="error">{t.loadFailed}</Notice>
-      </div>
-      <div className={styles.actions}>
-        <Button variant="secondary" onPress={onTryAgain}>
-          {t.tryAgain}
-        </Button>
-      </div>
     </div>
   )
 }

@@ -266,21 +266,49 @@ export function replyTitleOf(shown: ReplyShown | null): string {
   return shown.title
 }
 
-// Where the screen of a reply goes back to, while it is not read: the wanted.
-export function replyBackOf(
-  shown: ReplyShown | null,
-  where: { link: string; wanted: string },
-): { href: string; name: string } {
-  if (shown !== null) return shown.back
-  return {
-    href: `/hojas/${where.link}/se-busca/${where.wanted}`,
-    name: texts.gigSheet.open.title,
-  }
+// The reply once it is read, with the address whoever organizes is signed in
+// with: choosing it registers the deal in their name.
+export interface ReplyRead extends ReplyShown {
+  email: string
 }
 
-// The piece a reply is for, as it is written after «su», empty while it is not
-// read.
-export function replyPieceOf(shown: ReplyShown | null): string {
-  if (shown === null) return ''
-  return shown.piece
+export function replyReadOf(
+  shown: ReplyShown | null,
+  email: string | undefined,
+): ReplyRead | null {
+  if (shown === null || email === undefined) return null
+  return { ...shown, email }
+}
+
+// What the screens of a reply have read of the sheet and of its replies.
+interface ReplyReads {
+  sheet: unknown
+  replies: unknown
+  sheetFailed: boolean
+  repliesFailed: boolean
+}
+
+// Why the reply cannot be shown yet: it is still read, or it did not arrive.
+export function replyUnavailableOf(
+  shown: ReplyShown | null,
+  reads: ReplyReads,
+): 'loading' | 'failed' | null {
+  if (shown !== null) return null
+  if (reads.sheetFailed || reads.repliesFailed) return 'failed'
+  // Both were read and the wanted has no such reply.
+  if (reads.sheet !== undefined && reads.replies !== undefined) return 'failed'
+  return 'loading'
+}
+
+// The same, for the reply that is chosen: it also waits for the session, whose
+// address it writes.
+export function replyDetailUnavailableOf(
+  shown: ReplyShown | null,
+  reads: ReplyReads & { email: string | undefined; sessionFailed: boolean },
+): 'loading' | 'failed' | null {
+  const unavailable = replyUnavailableOf(shown, reads)
+  if (unavailable !== null) return unavailable
+  if (reads.email !== undefined) return null
+  if (reads.sessionFailed) return 'failed'
+  return 'loading'
 }

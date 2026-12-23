@@ -1,15 +1,19 @@
 import type { Ref } from 'react'
 import { texts } from '@/shared/texts/es'
-import { Button } from 'ui/button'
-import { Notice } from 'ui/notice'
-import { PageBarBottom, PageBarTop } from 'ui/page-bar'
+import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
+import type { ReplyShown } from '../model/wanted-shown'
 import styles from '../views/gig-sheet-page.module.css'
+import { ReplyWithdrawForm } from './ReplyWithdrawForm'
+import { ReplyWithdrawUnavailable } from './ReplyWithdrawUnavailable'
 
 interface ReplyWithdrawViewProps {
   back: { href: string; name: string; onGo: () => void }
-  // The piece that is asked for, as it is written after «su».
-  piece: string
+  // `null` until the sheet and the replies are read.
+  reply: ReplyShown | null
+  // The reply cannot be asked about until it is read.
+  unavailable: 'loading' | 'failed' | null
+  onTryAgain: () => void
   waiting: boolean
   failed: boolean
   onWithdraw: () => void
@@ -21,48 +25,38 @@ interface ReplyWithdrawViewProps {
 // chosen: the screen of contract-photo/reply-withdraw/reply-withdraw.md.
 export function ReplyWithdrawView({
   back,
-  piece,
+  reply,
+  unavailable,
+  onTryAgain,
   waiting,
   failed,
   onWithdraw,
   titleRef,
   failedRef,
 }: ReplyWithdrawViewProps) {
-  const t = texts.gigSheet.replyWithdraw
-  const failedMessage = () => {
-    if (!failed) return undefined
-    return t.failed
-  }
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={t.title} titleRef={titleRef} back={back} />
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          onWithdraw()
-        }}
-      >
-        <div className={styles.main}>
-          <div className={styles.body}>
-            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-              <Notice kind="error">{failedMessage()}</Notice>
-            </div>
-            <p className={styles.text}>{t.consequence(piece)}</p>
-          </div>
-          <PageBarBottom label={texts.pageBar.actions}>
-            <Button
-              variant="primary"
-              type="submit"
-              waiting={waiting}
-              waitingLabel={t.withdrawing}
-            >
-              {t.withdraw}
-            </Button>
-          </PageBarBottom>
-        </div>
-      </form>
+      <PageBarTop
+        title={texts.gigSheet.replyWithdraw.title}
+        titleRef={titleRef}
+        back={back}
+      />
+      {unavailable !== null && (
+        <ReplyWithdrawUnavailable
+          unavailable={unavailable}
+          onTryAgain={onTryAgain}
+        />
+      )}
+      {reply !== null && (
+        <ReplyWithdrawForm
+          piece={reply.piece}
+          waiting={waiting}
+          failed={failed}
+          onWithdraw={onWithdraw}
+          failedRef={failedRef}
+        />
+      )}
     </div>
   )
 }

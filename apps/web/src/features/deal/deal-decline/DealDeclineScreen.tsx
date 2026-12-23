@@ -4,7 +4,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { useDealLink, useDeclineDeal } from '../data/deal'
-import { organizerNameOf, pieceInSentenceOf } from '../model/deal-page'
+import { declineShownOf, declineUnavailableOf } from '../model/deal-shown'
 import { DealDeclineView } from './DealDeclineView'
 
 // Confirms that whoever was chosen cannot bring the piece. Once whoever
@@ -24,10 +24,6 @@ export function DealDeclineScreen() {
   useFocusWhen(failedRef, failures)
 
   const ofDeal = `/tratos/${deal}?token=${encodeURIComponent(token)}`
-  const terms = () => {
-    if (read.data?.kind !== 'open') return null
-    return read.data.deal.terms
-  }
 
   async function declineIt() {
     if (decline.isPending) return
@@ -43,8 +39,9 @@ export function DealDeclineScreen() {
 
   return (
     <DealDeclineView
-      piece={pieceInSentenceOf(terms())}
-      organizer={organizerNameOf(terms())}
+      terms={declineShownOf(read.data)}
+      unavailable={declineUnavailableOf(read.data, read.isError)}
+      onTryAgain={read.tryAgain}
       back={{
         href: ofDeal,
         onGo: () => {

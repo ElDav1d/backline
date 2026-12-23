@@ -1,16 +1,19 @@
 import type { Ref } from 'react'
 import { texts } from '@/shared/texts/es'
-import { Button } from 'ui/button'
-import { Notice } from 'ui/notice'
-import { PageBarBottom, PageBarTop } from 'ui/page-bar'
+import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
+import type { DeclineShown } from '../model/deal-shown'
+import { DealLoadFailed } from '../views/DealLoadFailed'
 import styles from '../views/deal.module.css'
+import { DealDeclineForm } from './DealDeclineForm'
 
 interface DealDeclineViewProps {
-  // The piece that is asked for, as it is written after «tu».
-  piece: string
-  // Whoever organizes, by name, who is told.
-  organizer: string
+  // What is asked, once the deal is read.
+  terms: DeclineShown | null
+  // The deal cannot be asked about until it is read: it is still opening, or it
+  // did not open, or it cannot be declined any more.
+  unavailable: 'loading' | 'failed' | null
+  onTryAgain: () => void
   back: { href: string; onGo: () => void }
   waiting: boolean
   failed: boolean
@@ -23,8 +26,9 @@ interface DealDeclineViewProps {
 // whoever organizes and cannot be undone: the screen of
 // contract-photo/deal-decline/deal-decline.md.
 export function DealDeclineView({
-  piece,
-  organizer,
+  terms,
+  unavailable,
+  onTryAgain,
   back,
   waiting,
   failed,
@@ -33,45 +37,28 @@ export function DealDeclineView({
   failedRef,
 }: DealDeclineViewProps) {
   const t = texts.deal.decline
-  const failedMessage = () => {
-    if (!failed) return undefined
-    return t.failed(organizer)
+  const title = () => {
+    if (terms === null) return texts.deal.page.title
+    return t.title(terms.piece)
   }
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop
-        title={t.title(piece)}
+        title={title()}
         titleRef={titleRef}
         back={{ ...back, name: t.back }}
       />
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          onDecline()
-        }}
-      >
-        <div className={styles.main}>
-          <div className={styles.body}>
-            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-              <Notice kind="error">{failedMessage()}</Notice>
-            </div>
-            <p className={styles.text}>{t.consequence(organizer)}</p>
-            <p className={styles.lead}>{t.irreversible}</p>
-          </div>
-          <PageBarBottom label={texts.pageBar.actions}>
-            <Button
-              variant="danger"
-              type="submit"
-              waiting={waiting}
-              waitingLabel={t.declining}
-            >
-              {t.decline}
-            </Button>
-          </PageBarBottom>
-        </div>
-      </form>
+      {unavailable === 'failed' && <DealLoadFailed onTryAgain={onTryAgain} />}
+      {terms !== null && (
+        <DealDeclineForm
+          terms={terms}
+          waiting={waiting}
+          failed={failed}
+          onDecline={onDecline}
+          failedRef={failedRef}
+        />
+      )}
     </div>
   )
 }

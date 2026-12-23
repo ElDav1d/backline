@@ -9,8 +9,12 @@ import {
   useReplies,
   useSessionEmail,
 } from '../data/gig-sheet'
-import { sessionEmailOf } from '../model/identity'
-import { replyBackOf, replyShown, replyTitleOf } from '../model/wanted-shown'
+import {
+  replyDetailUnavailableOf,
+  replyReadOf,
+  replyShown,
+  replyTitleOf,
+} from '../model/wanted-shown'
 import { ReplyDetailView } from './ReplyDetailView'
 
 // A reply to a wanted, read by whoever organizes, who chooses it here: its
@@ -41,14 +45,7 @@ export function ReplyDetailScreen() {
     return replyShown(sheet, Number(wanted), Number(reply), found)
   }
   const shown = shownOf()
-
-  const unavailableOf = () => {
-    if (shown !== null) return null
-    if (read.isError || replies.isError) return 'failed'
-    // Both were read and the wanted has no such reply.
-    if (sheet !== undefined && found !== undefined) return 'failed'
-    return 'loading'
-  }
+  const readReply = replyReadOf(shown, session.data)
 
   // Back from withdrawing the choice, the reply says so until it is chosen.
   const withdrawn =
@@ -69,10 +66,16 @@ export function ReplyDetailScreen() {
   return (
     <ReplyDetailView
       title={replyTitleOf(shown)}
-      back={replyBackOf(shown, { link, wanted })}
-      reply={shown}
-      unavailable={unavailableOf()}
-      email={sessionEmailOf(session.data)}
+      ofWanted={`/hojas/${link}/se-busca/${wanted}`}
+      reply={readReply}
+      unavailable={replyDetailUnavailableOf(shown, {
+        sheet,
+        replies: found,
+        sheetFailed: read.isError,
+        repliesFailed: replies.isError,
+        email: session.data,
+        sessionFailed: session.isError,
+      })}
       withdrawn={withdrawn}
       waiting={choose.isPending}
       chooseFailed={chooseFailed}
@@ -80,6 +83,7 @@ export function ReplyDetailScreen() {
       onTryAgain={() => {
         void read.refetch()
         void replies.refetch()
+        void session.refetch()
       }}
       onGo={(href) => {
         router.push(href)
