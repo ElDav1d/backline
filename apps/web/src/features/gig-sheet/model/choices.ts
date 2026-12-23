@@ -44,16 +44,6 @@ export function changes(
   })
 }
 
-// Whether the day of a decision is the day of `today`, in the clock of the
-// device.
-export function isSameDay(day: Date, today: Date): boolean {
-  return (
-    day.getFullYear() === today.getFullYear() &&
-    day.getMonth() === today.getMonth() &&
-    day.getDate() === today.getDate()
-  )
-}
-
 // Who says it: the name they declared and, when it was kept, their role.
 export function declaredAs(who: {
   declared_by: string

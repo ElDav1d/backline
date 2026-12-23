@@ -2,8 +2,9 @@
 
 import { useRouter } from 'next/navigation'
 import { useRef } from 'react'
+import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
-import { isWithoutSignal, useGigSheets } from '../data/gig-sheet'
+import { useGigSheets } from '../data/gig-sheet'
 import { gigsFailedOf, gigsShownOf } from '../model/gigs-shown'
 import { GigsView } from './GigsView'
 

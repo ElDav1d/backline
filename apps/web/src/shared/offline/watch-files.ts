@@ -1,3 +1,5 @@
+import { carriesASecret } from './secret-addresses'
+
 // The files of `/_next/static/` the page loads, the ones already loaded and
 // the ones that arrive later: a font, for one, is asked for once the text is
 // painted, after the page has mounted. Each one is handed over once. Returns
@@ -18,7 +20,10 @@ export function watchPagePayload(
   onPayloads: (urls: string[]) => void,
 ) {
   return watchLoaded(
-    (url) => url.pathname === page.pathname && url.searchParams.has('_rsc'),
+    (url) =>
+      url.pathname === page.pathname &&
+      url.searchParams.has('_rsc') &&
+      !carriesASecret(url),
     onPayloads,
   )
 }

@@ -1,7 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+import type { LastUpdated } from '@/shared/last-updated/last-updated'
 import type { DealPageShown } from '../model/deal-page'
 import { DealView } from './DealView'
+
+const upToDate: LastUpdated = {
+  kind: 'info',
+  text: 'Actualizado hoy a las 12:40.',
+}
+const offline: LastUpdated = {
+  kind: 'tension',
+  text: 'Sin conexión. Esto es lo que había ayer a las 19:10; puede haber cambiado.',
+}
 
 const supplierDeal =
   'Llevas tu pantalla de bajo a La sala, en Vitoria-Gasteiz, el sábado 19 de diciembre. Cobras 40 € en mano.'
@@ -63,6 +73,7 @@ const meta = {
   args: {
     deal: shown,
     failed: false,
+    lastUpdated: upToDate,
     onTryAgain: fn(),
     onGo: fn(),
     reconfirming: false,
@@ -113,29 +124,31 @@ export const ToReconfirmAgain: Story = {
   },
 }
 
-export const Reconfirmed: Story = {
-  args: {
-    deal: {
-      ...shown,
-      label: {
-        level: 'solved',
-        pictogram: 'check-disc',
-        word: 'Reconfirmado',
-      },
-      forTheDay: {
-        times: supplierTimes,
-        address: {
-          text: 'La sala, Calle Mayor, 12, Vitoria-Gasteiz',
-          mapHref: 'https://www.google.com/maps/search/?api=1&query=a',
-        },
-        contact: {
-          label: 'Ana, que organiza',
-          phone: '611 111 111',
-          callHref: 'tel:+34611111111',
-        },
-      },
+const reconfirmed = {
+  ...shown,
+  label: {
+    level: 'solved',
+    pictogram: 'check-disc',
+    word: 'Reconfirmado',
+  },
+  forTheDay: {
+    times: supplierTimes,
+    address: {
+      text: 'La sala, Calle Mayor, 12, Vitoria-Gasteiz',
+      mapHref: 'https://www.google.com/maps/search/?api=1&query=a',
+    },
+    contact: {
+      label: 'Ana, que organiza',
+      phone: '611 111 111',
+      callHref: 'tel:+34611111111',
     },
   },
+} satisfies DealPageShown
+
+export const Reconfirmed: Story = { args: { deal: reconfirmed } }
+
+export const Offline: Story = {
+  args: { deal: reconfirmed, lastUpdated: offline },
 }
 
 export const NotReconfirmed: Story = {
@@ -230,5 +243,5 @@ export const OrganizerNotReconfirmed: Story = {
 }
 
 export const Failed: Story = {
-  args: { deal: null, failed: true },
+  args: { deal: null, failed: true, lastUpdated: null },
 }

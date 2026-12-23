@@ -1,5 +1,8 @@
 import type { Ref } from 'react'
 import { texts } from '@/shared/texts/es'
+import { LastUpdatedNotice } from '@/shared/last-updated/LastUpdatedNotice'
+import { Offline } from 'ui/pictograms'
+import type { LastUpdated } from '@/shared/last-updated/last-updated'
 import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
@@ -17,6 +20,8 @@ interface DealViewProps {
   deal: DealPageShown | null
   // The page does not arrive: it says so, and it is tried again.
   failed: boolean
+  // From when the data shown are; `null` while there are none.
+  lastUpdated: LastUpdated | null
   onTryAgain: () => void
   onGo: (href: string) => void
   // Reconfirming: it waits, and says so if it could not.
@@ -32,6 +37,7 @@ interface DealViewProps {
 export function DealView({
   deal,
   failed,
+  lastUpdated,
   onTryAgain,
   onGo,
   reconfirming,
@@ -67,6 +73,7 @@ export function DealView({
         >
           <DealPage
             deal={deal}
+            lastUpdated={lastUpdated}
             onGo={onGo}
             reconfirming={reconfirming}
             reconfirmFailed={reconfirmFailed}
@@ -96,6 +103,7 @@ function DealLoadFailed({ onTryAgain }: { onTryAgain: () => void }) {
 
 interface DealPageProps {
   deal: DealPageShown
+  lastUpdated: LastUpdated | null
   onGo: (href: string) => void
   reconfirming: boolean
   reconfirmFailed: boolean
@@ -104,6 +112,7 @@ interface DealPageProps {
 
 function DealPage({
   deal,
+  lastUpdated,
   onGo,
   reconfirming,
   reconfirmFailed,
@@ -122,7 +131,11 @@ function DealPage({
     <div className={styles.main} data-action-at={actionAt}>
       <div className={styles.body}>
         <div className={styles.notice} ref={reconfirmFailedRef} tabIndex={-1}>
-          <Notice kind="error">{failedMessage()}</Notice>
+          <LastUpdatedNotice
+            failed={failedMessage()}
+            lastUpdated={lastUpdated}
+            offlinePictogram={<Offline />}
+          />
         </div>
         {deal.label !== null && <DealLabel label={deal.label} />}
         <div className={styles.what}>
