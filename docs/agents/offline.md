@@ -88,7 +88,8 @@ Las reglas de lo guardado son propias, en `apps/web/src/shared/offline/service-w
 
 | Caso | Resultado |
 |---|---|
-| Recargar sin señal la hoja, el día, la lista de carga y el trato, abiertos una sola vez | Funciona, con «Sin conexión» y la hora de lo guardado |
+| Recargar sin señal la hoja, el día y la lista de carga, abiertos una sola vez | Funciona, con «Sin conexión» y la hora de lo guardado |
+| Recargar sin señal el trato, abierto una sola vez | Sin comprobar a mano. Lo mide `e2e/tests/offline-reading.test.ts` con `/tratos/1?identificado` sin sesión, que pinta «No se ha podido cargar», y corre tras el despliegue. Tampoco se ha medido el camino de quien llega desde el correo: lo cubre `OfflineReading.test.tsx`, sin navegador |
 | Pasar sin señal de la hoja al día y a la lista por sus enlaces, y volver a la hoja por la barra de direcciones | Funciona |
 | La lista de carga sin señal y sin nada guardado | Dice que no se ha podido cargar. Antes se quedaba en «Abriendo la hoja» |
 | Leer el día guardado en un despliegue después de otro que cambia la web y el service worker, habiendo abierto otras pantallas con señal | Funciona |

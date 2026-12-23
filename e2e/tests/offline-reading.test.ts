@@ -104,6 +104,26 @@ test('a gig sheet opened once is painted again without signal', async ({
   })
 })
 
+test('a deal opened once is painted again without signal', async ({
+  context,
+  page,
+}) => {
+  // Arrange
+  await page.goto('/tratos/1?identificado')
+  await expect(page.getByRole('alert')).toHaveText(/no se ha podido cargar/i)
+  await untilSaved(page)
+  await untilTheRestOfThePageIsSaved(page)
+  await loseTheSignal(context, page)
+
+  // Act
+  await page.reload()
+
+  // Assert
+  await expect(page.getByRole('alert')).toHaveText(/no se ha podido cargar/i, {
+    timeout: 15_000,
+  })
+})
+
 // The control of the network that does not answer: a page never opened does
 // not arrive. If the network answered, it would.
 async function neverOpened(context: BrowserContext) {
@@ -137,8 +157,8 @@ async function untilSaved(page: Page) {
 
 // The address of a gig sheet carries its link, and Next.js asks for the rest
 // of the page apart, at the same address with `_rsc`: without it the page is
-// not painted. No sheet has this link: the screen paints all the same, and
-// says it could not load it.
+// not painted. No sheet has this link, and the deal is read without a session:
+// the screens paint all the same, and say they could not load it.
 const SOME_LINK = 'bm8tc2hlZXQtaGFzLXRoaXMtbGluay1lMmU'
 
 // Whoever opens a gig sheet says first who they are, on this device.
