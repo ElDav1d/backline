@@ -24,6 +24,7 @@ export const dealMock = {
   gig_sheet_link: null,
   piece_id: null,
   actions: ['read_deal', 'accept_deal', 'decline_deal'],
+  marked: null,
   terms: {
     piece: 'Pantalla de bajo',
     reply_piece: 'Pantalla de bajo',

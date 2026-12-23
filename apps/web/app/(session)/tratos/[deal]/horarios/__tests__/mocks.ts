@@ -21,6 +21,7 @@ export const closedMock = {
   gig_sheet_link: 'sheet-link-a',
   piece_id: 7,
   actions: ['read_deal', 'set_final_times', 'cancel_deal'],
+  marked: null,
   terms: {
     piece: 'Pantalla de bajo',
     reply_piece: 'Pantalla de bajo',

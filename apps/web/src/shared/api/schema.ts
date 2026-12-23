@@ -600,6 +600,7 @@ export interface components {
             gig_sheet_link: string | null;
             /** Id */
             id: number;
+            marked: components["schemas"]["MarkedResponse"] | null;
             /** Organizer Accepted At */
             organizer_accepted_at: string | null;
             /** Organizer Phone */
@@ -741,6 +742,7 @@ export interface components {
             pieces: number;
             /** Resolved */
             resolved: number;
+            to_mark: components["schemas"]["ToMarkResponse"] | null;
             /** Venue */
             venue: string | null;
         };
@@ -791,6 +793,18 @@ export interface components {
             /** Token */
             token: string;
         };
+        /**
+         * MarkedResponse
+         * @description What whoever asks marked of the other party, and when. Never the text
+         *     they wrote, nor what the other party marked.
+         */
+        MarkedResponse: {
+            /** Marked At */
+            marked_at: string | null;
+            outcome: components["schemas"]["Outcome"];
+            /** Reasons */
+            reasons: components["schemas"]["Reason"][];
+        };
         /** NoticesResponse */
         NoticesResponse: {
             /** Noticed */
@@ -803,7 +817,17 @@ export interface components {
         Outcome: "fulfilled" | "failed";
         /** OutcomeBody */
         OutcomeBody: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
             outcome: components["schemas"]["Outcome"];
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: components["schemas"]["Reason"][];
         };
         /** PieceAddition */
         PieceAddition: {
@@ -888,6 +912,13 @@ export interface components {
             band?: number | null;
             provided_by: components["schemas"]["Provider"] | null;
         };
+        /**
+         * Reason
+         * @description Why a party says the other one failed. The list is closed and there is
+         *     one for each party (question 193 of the plan).
+         * @enum {string}
+         */
+        Reason: "not_paid" | "piece_returned_damaged" | "not_on_time" | "piece_not_brought" | "arrived_late" | "piece_not_as_described" | "piece_not_working" | "other";
         /**
          * Reconfirmation
          * @description The two times whoever rents the piece had in front of them: they
@@ -1007,6 +1038,14 @@ export interface components {
             supplier_email: string | null;
             /** Venue */
             venue: string | null;
+        };
+        /**
+         * ToMarkResponse
+         * @description Whose outcome is left to mark.
+         */
+        ToMarkResponse: {
+            /** Name */
+            name: string;
         };
         /** ValidationError */
         ValidationError: {

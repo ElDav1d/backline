@@ -20,6 +20,7 @@ from app.application.wanted import (
     state_of,
     wanted_view,
 )
+from app.domain.deal import deal_state
 from app.domain.gig_sheet import (
     Band,
     BandDecision,
@@ -82,6 +83,9 @@ class GigSheetListed:
     pieces: int
     # How many of them have nothing missing.
     resolved: int
+    # Who rented a piece and whose outcome the organizer has yet to mark, the
+    # first one: only from the day after the gig, as in the deal.
+    to_mark: str | None
 
 
 @dataclass(frozen=True)
@@ -421,7 +425,39 @@ def _listed(
             rented=rented,
         ):
             resolved += 1
-    return GigSheetListed(gig_sheet, len(pieces), resolved)
+    return GigSheetListed(
+        gig_sheet,
+        len(pieces),
+        resolved,
+        _supplier_to_mark(gig_sheet, wanted, deals, clock),
+    )
+
+
+def _supplier_to_mark(
+    gig_sheet: GigSheet,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    clock: Clock,
+) -> str | None:
+    """The name of whoever rented the first piece whose outcome the organizer
+    has not marked: a deal is in `after_gig` for them by the same rule that
+    the page of the deal uses."""
+    for each in wanted.of_gig_sheet(gig_sheet.id):
+        deal = deals.chosen_of(each.id)
+        if deal is None:
+            continue
+        state = deal_state(
+            deal,
+            deadline=each.deadline,
+            gig_date=gig_sheet.gig_date,
+            zone=gig_time_zone(gig_sheet),
+            now=clock.now(),
+            asked_by=Who.ORGANIZER,
+        )
+        if state == State.AFTER_GIG:
+            assert deal.supplier_name is not None, "A closed deal has its supplier"
+            return deal.supplier_name
+    return None
 
 
 def _find(link: str, gig_sheets: GigSheetRepository) -> GigSheet:

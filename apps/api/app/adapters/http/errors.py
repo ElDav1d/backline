@@ -47,6 +47,11 @@ STATUS = {
     "reconfirm_until_out_of_range": 422,
     # The times changed since whoever rents the piece read them.
     "times_changed": 409,
+    # The reasons of a failed outcome: at least one, from the list of whoever
+    # marks it, and none with a fulfilled one.
+    "outcome_reasons_missing": 422,
+    "outcome_reason_unknown": 422,
+    "outcome_reasons_unexpected": 422,
     "too_many_requests": 429,
 }
 

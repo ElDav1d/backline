@@ -4,7 +4,13 @@ from fastapi.testclient import TestClient
 
 from app.adapters.clock import FixedClock
 from app.adapters.email import Outbox
-from tests.builders import DealBuilder, GigSheetBuilder, WantedBuilder
+from app.domain.gig_sheet import GigSheet
+from tests.builders import (
+    DealBuilder,
+    GigSheetBuilder,
+    SavedDeal,
+    WantedBuilder,
+)
 from tests.session import sign_in
 
 ORGANIZER = "organizer@example.test"
@@ -36,6 +42,7 @@ def test_lists_the_gig_sheets_of_whoever_is_signed_in_with_what_a_row_needs(
                 "city": "Madrid",
                 "pieces": 2,
                 "resolved": 0,
+                "to_mark": None,
             }
         ],
         "past": [],
@@ -230,6 +237,81 @@ def test_counts_a_piece_whose_wanted_ran_out_with_a_reply_when_a_band_brings_its
     row = client.get("/gig-sheets").json()["upcoming"][0]
 
     assert (row["pieces"], row["resolved"]) == (1, 1)
+
+
+def a_deal_of_the_gig_on_the_1st(name: str, sheet: GigSheet | None = None) -> SavedDeal:
+    gig = WantedBuilder().of(
+        GigSheetBuilder().organized_by(ORGANIZER).on(date(2030, 2, 1))
+    )
+    if sheet is not None:
+        gig = WantedBuilder().of_saved(sheet)
+    return (
+        DealBuilder()
+        .of(gig)
+        .with_supplier(f"{name[-1].lower()}@example.test")
+        .named(name)
+        .accepted_by_both()
+        .save()
+    )
+
+
+def test_says_whose_outcome_is_left_to_mark_from_the_day_after_the_gig(
+    client: TestClient, outbox: Outbox, clock: FixedClock
+) -> None:
+    a_deal_of_the_gig_on_the_1st("Supplier A")
+    clock.set(datetime(2030, 2, 1, 10, 0, tzinfo=UTC))
+    sign_in(client, outbox, ORGANIZER)
+    on_the_day = client.get("/gig-sheets").json()
+    clock.set(datetime(2030, 2, 2, 10, 0, tzinfo=UTC))
+
+    day_after = client.get("/gig-sheets").json()
+
+    assert on_the_day["upcoming"][0]["to_mark"] is None
+    assert day_after["past"][0]["to_mark"] == {"name": "Supplier A"}
+
+
+def test_names_the_first_to_mark_and_then_the_next(
+    client: TestClient, outbox: Outbox, clock: FixedClock
+) -> None:
+    first = a_deal_of_the_gig_on_the_1st("Supplier A")
+    second = a_deal_of_the_gig_on_the_1st("Supplier B", first.gig_sheet)
+    clock.set(datetime(2030, 2, 2, 10, 0, tzinfo=UTC))
+    sign_in(client, outbox, ORGANIZER)
+    before = client.get("/gig-sheets").json()["past"][0]["to_mark"]
+
+    client.post(f"/deals/{first.deal.id}/outcome", json={"outcome": "fulfilled"})
+    after_the_first = client.get("/gig-sheets").json()["past"][0]["to_mark"]
+    client.post(f"/deals/{second.deal.id}/outcome", json={"outcome": "fulfilled"})
+    after_the_second = client.get("/gig-sheets").json()["past"][0]["to_mark"]
+
+    assert before == {"name": "Supplier A"}
+    assert after_the_first == {"name": "Supplier B"}
+    assert after_the_second is None
+
+
+def test_says_nothing_to_mark_XX(
+    client: TestClient, outbox: Outbox, clock: FixedClock
+) -> None:
+    gig = GigSheetBuilder().organized_by(ORGANIZER).on(date(2030, 2, 1))
+    DealBuilder().of(WantedBuilder().of(gig)).save()
+    clock.set(datetime(2030, 2, 2, 10, 0, tzinfo=UTC))
+    sign_in(client, outbox, ORGANIZER)
+
+    row = client.get("/gig-sheets").json()["past"][0]
+
+    assert row["to_mark"] is None
+
+
+def test_tells_to_mark_only_to_the_organizer_of_the_gig(
+    client: TestClient, outbox: Outbox, clock: FixedClock
+) -> None:
+    a_deal_of_the_gig_on_the_1st("Supplier A")
+    clock.set(datetime(2030, 2, 2, 10, 0, tzinfo=UTC))
+    sign_in(client, outbox, "a@example.test")
+
+    listed = client.get("/gig-sheets").json()
+
+    assert listed == {"upcoming": [], "past": []}
 
 
 def test_counts_a_piece_whose_deal_is_closed_as_the_gig_sheet_does(

@@ -32,3 +32,31 @@ export const clickReconfirm = async () => {
   const reconfirm = await screen.findByRole('button', { name: 'Reconfirmar' })
   await user.click(reconfirm)
 }
+
+export const chooseOutcome = async (name: 'Sí, cumplió' | 'No, falló') => {
+  const user = userEvent.setup()
+  const option = await screen.findByRole('radio', { name })
+  await user.click(option)
+}
+
+export const tickReason = async (name: string) => {
+  const user = userEvent.setup()
+  const reason = await screen.findByRole('checkbox', { name })
+  await user.click(reason)
+}
+
+export const writeWhatHappened = async (text: string) => {
+  const user = userEvent.setup()
+  const field = await screen.findByRole('textbox', {
+    name: 'Si quieres, cuenta qué pasó',
+  })
+  await user.type(field, text)
+}
+
+export const clickMark = async () => {
+  const user = userEvent.setup()
+  const mark = await screen.findByRole('button', {
+    name: 'Marcar el resultado',
+  })
+  await user.click(mark)
+}

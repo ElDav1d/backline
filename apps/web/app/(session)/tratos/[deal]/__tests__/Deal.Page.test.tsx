@@ -241,12 +241,12 @@ it('gives the day of the gig, with its phone, on the day of the gig', async () =
   expect(call).toHaveAttribute('href', 'tel:+34611111111')
 })
 
-it('says the deal sentence the day after the gig', async () => {
+it('says what the gig was and the deal the day after the gig', async () => {
   withDeal(afterGigMock)
   render(<Page />)
 
   const deal = await screen.findByText(
-    'Llevas tu pantalla de bajo a La sala, en Vitoria-Gasteiz, el sábado 19 de diciembre. Cobras 40 € en mano.',
+    'El concierto fue el sábado 19 de diciembre, en La sala. El trato: llevar tu pantalla de bajo y cobrar 40 € en mano.',
   )
   expect(deal).toBeInTheDocument()
 })

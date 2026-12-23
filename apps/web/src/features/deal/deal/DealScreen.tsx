@@ -5,7 +5,20 @@ import { useRef, useState } from 'react'
 import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { useIdentifyAndReturn } from '@/shared/identify/useIdentifyAndReturn'
-import { DealNotAllowed, useDeal, useReconfirm } from '../data/deal'
+import {
+  DealNotAllowed,
+  useDeal,
+  useMarkOutcome,
+  useReconfirm,
+} from '../data/deal'
+import {
+  emptyOutcomeForm,
+  outcomeProblemsOf,
+  outcomeToSendOf,
+  reasonsToggledOf,
+  type OutcomeForm,
+  type OutcomeProblems,
+} from '../model/deal-outcome'
 import {
   dealPageShownOf,
   mustIdentifyFor,
@@ -22,6 +35,11 @@ export function DealScreen() {
   const reconfirm = useReconfirm(Number(deal))
   const [failures, setFailures] = useState(0)
   const [reconfirmFailed, setReconfirmFailed] = useState(false)
+  const markOutcome = useMarkOutcome(Number(deal))
+  const [outcomeForm, setOutcomeForm] = useState<OutcomeForm>(emptyOutcomeForm)
+  const [outcomeProblems, setOutcomeProblems] =
+    useState<OutcomeProblems | null>(null)
+  const [markFailed, setMarkFailed] = useState(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const reconfirmFailedRef = useRef<HTMLDivElement>(null)
   const searchParams = useSearchParams()
@@ -54,6 +72,18 @@ export function DealScreen() {
     setFailures((turn) => turn + 1)
   }
 
+  async function markIt() {
+    if (markOutcome.isPending) return
+    const found = outcomeProblemsOf(outcomeForm)
+    setOutcomeProblems(found)
+    setMarkFailed(false)
+    if (found !== null) return
+    const outcome = await markOutcome.mutateAsync(outcomeToSendOf(outcomeForm))
+    if (outcome.kind === 'done') return
+    setMarkFailed(true)
+    setFailures((turn) => turn + 1)
+  }
+
   return (
     <DealView
       deal={dealPageShownOf(read.data)}
@@ -66,6 +96,21 @@ export function DealScreen() {
       reconfirming={reconfirm.isPending}
       reconfirmFailed={reconfirmFailed}
       onReconfirm={() => void reconfirmIt()}
+      outcomeForm={outcomeForm}
+      outcomeProblems={outcomeProblems}
+      marking={markOutcome.isPending}
+      markFailed={markFailed}
+      onChoose={(choice) => {
+        setOutcomeForm({ ...outcomeForm, choice })
+      }}
+      onReasonChange={(reason, checked) => {
+        const reasons = reasonsToggledOf(outcomeForm.reasons, reason, checked)
+        setOutcomeForm({ ...outcomeForm, reasons })
+      }}
+      onNoteChange={(note) => {
+        setOutcomeForm({ ...outcomeForm, note })
+      }}
+      onMark={() => void markIt()}
       titleRef={titleRef}
       reconfirmFailedRef={reconfirmFailedRef}
     />

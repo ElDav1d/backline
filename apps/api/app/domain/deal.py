@@ -24,6 +24,64 @@ class Outcome(StrEnum):
     FAILED = "failed"
 
 
+class Reason(StrEnum):
+    """Why a party says the other one failed. The list is closed and there is
+    one for each party (question 193 of the plan)."""
+
+    # Whoever rents the piece, about the lineup.
+    NOT_PAID = "not_paid"
+    PIECE_RETURNED_DAMAGED = "piece_returned_damaged"
+    NOT_ON_TIME = "not_on_time"
+    # Whoever organizes, about whoever rents the piece.
+    PIECE_NOT_BROUGHT = "piece_not_brought"
+    ARRIVED_LATE = "arrived_late"
+    PIECE_NOT_AS_DESCRIBED = "piece_not_as_described"
+    PIECE_NOT_WORKING = "piece_not_working"
+    # Of both.
+    OTHER = "other"
+
+
+REASONS = {
+    Who.SUPPLIER: frozenset(
+        {
+            Reason.NOT_PAID,
+            Reason.PIECE_RETURNED_DAMAGED,
+            Reason.NOT_ON_TIME,
+            Reason.OTHER,
+        }
+    ),
+    Who.ORGANIZER: frozenset(
+        {
+            Reason.PIECE_NOT_BROUGHT,
+            Reason.ARRIVED_LATE,
+            Reason.PIECE_NOT_AS_DESCRIBED,
+            Reason.PIECE_NOT_WORKING,
+            Reason.OTHER,
+        }
+    ),
+}
+
+
+@dataclass(frozen=True)
+class Marking:
+    """What one party says of the other: the outcome and, if it failed, the
+    reasons and what they wrote."""
+
+    outcome: Outcome
+    reasons: tuple[Reason, ...] = ()
+    note: str | None = None
+
+
+@dataclass(frozen=True)
+class MarkedOutcome:
+    """What one party said of the other once the gig was played, and when.
+    `marked_at` is missing in what was marked before it was kept."""
+
+    outcome: Outcome
+    reasons: tuple[Reason, ...]
+    marked_at: datetime | None
+
+
 @dataclass(frozen=True)
 class Deal:
     id: int
@@ -56,6 +114,15 @@ class Deal:
     # after it was reconfirmed (question 186 of the plan).
     reconfirmed_delivery_time: time | None = None
     reconfirmed_pickup_time: time | None = None
+    # When each party marked the outcome, and, if they said it failed, why: the
+    # reasons they ticked and what they wrote. Neither is read by the other
+    # party nor by anyone else.
+    organizer_outcome_at: datetime | None = None
+    supplier_outcome_at: datetime | None = None
+    organizer_outcome_reasons: list[Reason] | None = None
+    supplier_outcome_reasons: list[Reason] | None = None
+    organizer_outcome_note: str | None = None
+    supplier_outcome_note: str | None = None
 
     @property
     def closed(self) -> bool:
@@ -208,12 +275,48 @@ def reconfirm_until(deadline: datetime, zone: ZoneInfo) -> date:
     return at_the_venue.date()
 
 
-def _marked_by(deal: Deal, who: Who) -> bool:
+def outcome_marked_by(deal: Deal, who: Who) -> MarkedOutcome | None:
+    """What `who` marked of the other party, if they did."""
     if who == Who.ORGANIZER:
-        return deal.organizer_outcome is not None
+        return _marked(
+            deal.organizer_outcome,
+            deal.organizer_outcome_reasons,
+            deal.organizer_outcome_at,
+        )
     if who == Who.SUPPLIER:
-        return deal.supplier_outcome is not None
-    return False
+        return _marked(
+            deal.supplier_outcome,
+            deal.supplier_outcome_reasons,
+            deal.supplier_outcome_at,
+        )
+    return None
+
+
+def _marked(
+    outcome: Outcome | None, reasons: list[Reason] | None, marked_at: datetime | None
+) -> MarkedOutcome | None:
+    if outcome is None:
+        return None
+    return MarkedOutcome(
+        outcome, tuple(Reason(each) for each in reasons or ()), marked_at
+    )
+
+
+def _marked_by(deal: Deal, who: Who) -> bool:
+    return outcome_marked_by(deal, who) is not None
+
+
+def check_reasons(who: Who, outcome: Outcome, reasons: Iterable[Reason]) -> None:
+    """Refuses reasons that do not go with the outcome: a failed one needs at
+    least one, and all of them from the list of whoever marks it. A fulfilled
+    one has none."""
+    chosen = set(reasons)
+    if outcome == Outcome.FULFILLED and chosen:
+        raise Refused("outcome_reasons_unexpected")
+    if outcome == Outcome.FAILED and not chosen:
+        raise Refused("outcome_reasons_missing")
+    if not chosen <= REASONS[who]:
+        raise Refused("outcome_reason_unknown")
 
 
 # How many times a wanted may be chosen, counting the replies chosen again, so

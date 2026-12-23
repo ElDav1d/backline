@@ -24,6 +24,7 @@ export const dealMock = {
   gig_sheet_link: null,
   piece_id: null,
   actions: ['read_deal', 'accept_deal', 'decline_deal'],
+  marked: null,
   terms: {
     piece: 'Pantalla de bajo',
     reply_piece: 'Pantalla de bajo',
@@ -162,9 +163,48 @@ export const gigDayMock = {
   state: 'gig_day',
 } satisfies DealResponse
 
+// The day after the gig, to be marked by whoever rents the piece.
 export const afterGigMock = {
   ...reconfirmedMock,
   state: 'after_gig',
+  actions: ['read_deal', 'mark_outcome'],
+} satisfies DealResponse
+
+// The same, for a deal that was never reconfirmed.
+export const afterGigUnconfirmedMock = {
+  ...closedMock,
+  state: 'after_gig',
+  actions: ['read_deal', 'mark_outcome'],
+} satisfies DealResponse
+
+// Marked: the API tells whoever marked it what they marked, and when.
+export const markedFulfilledMock = {
+  ...afterGigMock,
+  state: 'outcome_marked',
+  actions: ['read_deal'],
+  marked: {
+    outcome: 'fulfilled',
+    reasons: [],
+    marked_at: '2026-12-20T10:00:00Z',
+  },
+} satisfies DealResponse
+
+export const markedFailedMock = {
+  ...markedFulfilledMock,
+  marked: {
+    outcome: 'failed',
+    reasons: ['not_paid'],
+    marked_at: '2026-12-20T10:00:00Z',
+  },
+} satisfies DealResponse
+
+export const markedFailedManyMock = {
+  ...markedFulfilledMock,
+  marked: {
+    outcome: 'failed',
+    reasons: ['not_paid', 'not_on_time', 'other'],
+    marked_at: '2026-12-20T10:00:00Z',
+  },
 } satisfies DealResponse
 
 // Cancelled by one of its parties: the API says when, and not who.
@@ -178,4 +218,24 @@ export const cancelledMock = {
 export const organizerCancelledMock = {
   ...ofOrganizer(cancelledMock),
   actions: ['read_deal', 'publish_wanted'],
+} satisfies DealResponse
+
+// The same, as whoever organizes reads them.
+export const organizerAfterGigMock = {
+  ...ofOrganizer(afterGigMock),
+  actions: ['read_deal', 'mark_outcome'],
+} satisfies DealResponse
+
+export const organizerMarkedFulfilledMock = {
+  ...ofOrganizer(markedFulfilledMock),
+  actions: ['read_deal'],
+} satisfies DealResponse
+
+export const organizerMarkedFailedMock = {
+  ...ofOrganizer(markedFailedMock),
+  marked: {
+    outcome: 'failed',
+    reasons: ['piece_not_brought', 'arrived_late'],
+    marked_at: '2026-12-20T10:00:00Z',
+  },
 } satisfies DealResponse

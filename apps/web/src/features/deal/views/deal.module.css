@@ -237,3 +237,31 @@
   inline-size: 200px;
   max-inline-size: 100%;
 }
+
+/* The question of the day after the gig, in the page of the deal: its parts
+   are blocks of the page, one under the other (contract-photo/deal-outcome/
+   deal-outcome.md). */
+.outcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-page-gap);
+}
+
+/* The question is already the title of the section above the options: the
+   legend of the group says it again to a screen reader, and is not seen. */
+.question > fieldset > legend {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 0;
+  block-size: 0;
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- hidden from sight, but a screen reader reads it */
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The reasons and, under them, the text, which is optional. */
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-text-gap);
+}

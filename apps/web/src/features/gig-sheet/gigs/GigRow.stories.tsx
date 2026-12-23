@@ -52,6 +52,16 @@ export const Past: Story = {
   args: { gig: { ...covered, label: null } },
 }
 
+export const ToMark: Story = {
+  args: {
+    gig: {
+      ...covered,
+      datum: '¿Cumplió Juan?',
+      label: { kind: 'unmarked', word: 'Sin marcar' },
+    },
+  },
+}
+
 export const NoCity: Story = {
   args: {
     gig: {

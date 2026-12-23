@@ -247,6 +247,16 @@
             "title": "Id",
             "type": "integer"
           },
+          "marked": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarkedResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "organizer_accepted_at": {
             "anyOf": [
               {
@@ -388,6 +398,7 @@
           "gig_sheet_link",
           "piece_id",
           "actions",
+          "marked",
           "terms"
         ],
         "title": "DealResponse",
@@ -722,6 +733,16 @@
             "title": "Resolved",
             "type": "integer"
           },
+          "to_mark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToMarkResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "venue": {
             "anyOf": [
               {
@@ -740,7 +761,8 @@
           "venue",
           "city",
           "pieces",
-          "resolved"
+          "resolved",
+          "to_mark"
         ],
         "title": "GigSheetListedResponse",
         "type": "object"
@@ -928,6 +950,40 @@
         "title": "LinkConfirmation",
         "type": "object"
       },
+      "MarkedResponse": {
+        "description": "What whoever asks marked of the other party, and when. Never the text\nthey wrote, nor what the other party marked.",
+        "properties": {
+          "marked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marked At"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "outcome",
+          "reasons",
+          "marked_at"
+        ],
+        "title": "MarkedResponse",
+        "type": "object"
+      },
       "NoticesResponse": {
         "properties": {
           "noticed": {
@@ -951,8 +1007,22 @@
       },
       "OutcomeBody": {
         "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          },
           "outcome": {
             "$ref": "#/components/schemas/Outcome"
+          },
+          "reasons": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "title": "Reasons",
+            "type": "array"
           }
         },
         "required": [
@@ -1268,6 +1338,21 @@
         ],
         "title": "ProviderChoice",
         "type": "object"
+      },
+      "Reason": {
+        "description": "Why a party says the other one failed. The list is closed and there is\none for each party (question 193 of the plan).",
+        "enum": [
+          "not_paid",
+          "piece_returned_damaged",
+          "not_on_time",
+          "piece_not_brought",
+          "arrived_late",
+          "piece_not_as_described",
+          "piece_not_working",
+          "other"
+        ],
+        "title": "Reason",
+        "type": "string"
       },
       "Reconfirmation": {
         "description": "The two times whoever rents the piece had in front of them: they\nreconfirm those, and no others.",
@@ -1632,6 +1717,20 @@
           "supplier_email"
         ],
         "title": "TermsResponse",
+        "type": "object"
+      },
+      "ToMarkResponse": {
+        "description": "Whose outcome is left to mark.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ToMarkResponse",
         "type": "object"
       },
       "ValidationError": {

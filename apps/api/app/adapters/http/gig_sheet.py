@@ -121,6 +121,13 @@ class GigSheetResponse(BaseModel):
     actions: list[Action]
 
 
+class ToMarkResponse(BaseModel):
+    """Whose outcome is left to mark."""
+
+    # Whoever rented the piece.
+    name: str
+
+
 class GigSheetListedResponse(BaseModel):
     """What a row of the list of gig sheets needs of one."""
 
@@ -132,6 +139,9 @@ class GigSheetListedResponse(BaseModel):
     pieces: int
     # How many of the pieces have nothing missing.
     resolved: int
+    # The first outcome of a deal the organizer has yet to mark, from the day
+    # after the gig. `None` when there is none.
+    to_mark: ToMarkResponse | None
 
 
 class GigSheetListResponse(BaseModel):
@@ -259,6 +269,7 @@ def listed(row: GigSheetListed) -> GigSheetListedResponse:
         city=row.gig_sheet.city,
         pieces=row.pieces,
         resolved=row.resolved,
+        to_mark=None if row.to_mark is None else ToMarkResponse(name=row.to_mark),
     )
 
 
