@@ -9,7 +9,7 @@ import {
   useSaveNewPiece,
   useSaveChangedPiece,
 } from '../data/gig-sheet'
-import { admitsReplies, dealIsClosed, hasAWantedToRead } from '../model/pieces'
+import { admitsReplies, hasAWantedToRead } from '../model/pieces'
 import {
   NOBODY,
   VENUE,
@@ -19,6 +19,7 @@ import {
   whoOf,
   whoOfBand,
 } from '../model/piece-form'
+import { pieceShownOf } from '../model/piece-shown'
 import { PieceView } from './PieceView'
 
 // Adds a piece to the gig sheet, or changes one the sheet has.
@@ -134,17 +135,13 @@ export function PieceScreen() {
     setFailures((count) => count + 1)
   }
 
-  const rented = dealIsClosed(existing?.wanted)
   const nobodyLabel = () => {
-    if (rented) return t.rented
-    return t.nobody
+    if (existing === undefined) return t.nobody
+    return pieceShownOf(existing).nobody
   }
   const search = () => {
     if (existing === undefined) return null
-    // Its deal is closed: whoever rents it brings it, nobody looks for it.
-    if (rented) return null
-    if (current !== NOBODY) return null
-    if (!existing.actions.includes('publish_wanted')) return null
+    if (!pieceShownOf(existing).searchOffered) return null
     const href = `${back}/piezas/${String(existing.id)}/se-busca`
     return {
       href,

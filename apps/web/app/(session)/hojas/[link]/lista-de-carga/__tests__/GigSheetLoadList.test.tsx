@@ -358,3 +358,22 @@ it('keeps loading a piece the band provides, though its deal is closed', async (
   const carry = await screen.findByRole('list', { name: 'Cargáis' })
   expect(names(carry)).toEqual(['Drum kitLo ponéis para todo el cartelViaja'])
 })
+
+it('counts a piece as left to solve again once its deal is cancelled', async () => {
+  asAnaOfBandA()
+  withTheSheet({
+    ...gigSheetMock,
+    pieces: [
+      {
+        ...bassCabinetMock,
+        wanted: { ...closedDealWanted, deal_closed: false },
+      },
+    ],
+  })
+  render(<Page />)
+
+  await screen.findByRole('combobox', { name: 'De qué banda' })
+
+  const nothing = screen.queryByText(/^Nada\. Todo lo que usáis/)
+  expect(nothing).not.toBeInTheDocument()
+})

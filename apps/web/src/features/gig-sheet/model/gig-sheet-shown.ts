@@ -6,7 +6,6 @@ import { dayOf } from './gig-sheet-form'
 import {
   admitsReplies,
   countUncovered,
-  dealIsClosed,
   statusOf,
   type PieceStatus,
 } from './pieces'
@@ -82,7 +81,7 @@ export function gigSheetShownOf(sheet: SheetOfTheGig): GigSheetShown {
       ({ decision }) => decision === 'brings_own',
     )
     const asked = admitsReplies(piece.wanted?.state)
-    const rented = dealIsClosed(piece.wanted)
+    const rented = piece.wanted?.deal_closed === true
     // Once the deadline passed with no deal, the plan B enters. A piece that
     // somebody provides is covered before it matters.
     const planBEnters = piece.wanted?.state === 'expired'

@@ -53,11 +53,3 @@ export function admitsReplies(state: string | undefined): boolean {
 export function hasAWantedToRead(state: string | undefined): boolean {
   return admitsReplies(state) || state === 'expired'
 }
-
-// Whether the deal of the wanted of a piece is closed: whoever rents it brings
-// it, and nobody has to look for it anymore.
-export function dealIsClosed(
-  wanted: { deal_closed: boolean } | null | undefined,
-): boolean {
-  return wanted?.deal_closed === true
-}
