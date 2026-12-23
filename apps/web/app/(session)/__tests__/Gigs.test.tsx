@@ -135,6 +135,52 @@ it('shows a gig that is over with pieces missing without saying so', async () =>
   ])
 })
 
+it('asks in a gig that is over whether whoever rented the piece fulfilled, and says it is unmarked', async () => {
+  withTheGigs({
+    upcoming: [],
+    past: [{ ...pastGigMock, to_mark: { name: 'Juan' } }],
+  })
+  render(<Page />)
+
+  const past = await screen.findByRole('list', { name: 'Pasados' })
+
+  expect(rowsOf(past)).toEqual([
+    'City CViernes 11 de diciembreVenue C¿Cumplió Juan?Sin marcar',
+  ])
+  const label = within(past).getByText('Sin marcar')
+  expect(label).toBeVisible()
+})
+
+it('asks about whoever rented the piece even when the gig has no pieces left to count', async () => {
+  withTheGigs({
+    upcoming: [],
+    past: [
+      { ...pastGigMock, pieces: 0, resolved: 0, to_mark: { name: 'Marta' } },
+    ],
+  })
+  render(<Page />)
+
+  const past = await screen.findByRole('list', { name: 'Pasados' })
+
+  const question = within(past).getByText('¿Cumplió Marta?')
+  const noPieces = within(past).queryByText('Todavía sin piezas')
+  expect(question).toBeVisible()
+  expect(noPieces).not.toBeInTheDocument()
+})
+
+it('still goes to the gig sheet from a gig with something to mark', async () => {
+  withTheGigs({
+    upcoming: [],
+    past: [{ ...pastGigMock, to_mark: { name: 'Juan' } }],
+  })
+  render(<Page />)
+  await screen.findByRole('list', { name: 'Pasados' })
+
+  await clickGig('City C')
+
+  expect(navigation.push).toHaveBeenCalledWith('/hojas/link-past')
+})
+
 it('puts the venue in the title of a gig without a city, and does not repeat it', async () => {
   withTheGigs({ upcoming: [{ ...coveredGigMock, city: null }], past: [] })
   render(<Page />)

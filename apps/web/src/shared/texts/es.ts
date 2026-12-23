@@ -85,6 +85,10 @@ export const texts = {
         return `Falta ${String(missing)}`
       return `Faltan ${String(missing)}`
     },
+    // What is left to mark of a gig that is over: whether whoever rented the
+    // piece did their part, and the label that says it is yet to be answered.
+    didFulfil: (name: string) => `¿Cumplió ${name}?`,
+    unmarked: 'Sin marcar',
     empty:
       'Todavía no tienes ninguno. Añade el primero y apunta qué se comparte esa noche y quién lo pone. Comencemos ya.',
     add: 'Añadir un concierto',

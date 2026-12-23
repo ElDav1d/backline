@@ -117,9 +117,15 @@ class WantedBuilder:
         self._replies: list[tuple[str, str, str, str, bool]] = []
         self._closed_at: datetime | None = None
         self._plan_b: PlanB | None = None
+        self._saved_gig_sheet: GigSheet | None = None
 
     def of(self, gig_sheet: GigSheetBuilder) -> WantedBuilder:
         self._gig_sheet = gig_sheet
+        return self
+
+    def of_saved(self, gig_sheet: GigSheet) -> WantedBuilder:
+        """On a gig sheet that is already saved, to have several wanted on it."""
+        self._saved_gig_sheet = gig_sheet
         return self
 
     def for_piece(self, name: str, specs: str | None = None) -> WantedBuilder:
@@ -156,9 +162,21 @@ class WantedBuilder:
             return self._save(connection)
 
     def _save(self, connection: psycopg.Connection) -> SavedWanted:
-        saved = self._gig_sheet.with_piece(self._piece, self._specs)._save(
-            PostgresGigSheetRepository(connection)
-        )
+        gig_sheets = PostgresGigSheetRepository(connection)
+        if self._saved_gig_sheet is None:
+            saved = self._gig_sheet.with_piece(self._piece, self._specs)._save(
+                gig_sheets
+            )
+        else:
+            saved = SavedGigSheet(
+                self._saved_gig_sheet,
+                [],
+                [
+                    gig_sheets.add_piece(
+                        self._saved_gig_sheet.id, self._piece, self._specs
+                    )
+                ],
+            )
         wanted = PostgresWantedRepository(connection)
         published = wanted.add(
             gig_sheet_id=saved.gig_sheet.id,
@@ -189,6 +207,7 @@ class DealBuilder:
     def __init__(self) -> None:
         self._wanted = WantedBuilder()
         self._supplier = "supplier@example.test"
+        self._supplier_name = "Supplier A"
         self._accepted_at: datetime | None = None
         self._reconfirm_by: datetime | None = None
         self._times = (time(17, 0), time(0, 30))
@@ -200,6 +219,11 @@ class DealBuilder:
 
     def with_supplier(self, email: str) -> DealBuilder:
         self._supplier = email
+        return self
+
+    def named(self, name: str) -> DealBuilder:
+        """The name whoever rents the piece gives when they accept."""
+        self._supplier_name = name
         return self
 
     def accepted_by_both(self) -> DealBuilder:
@@ -227,7 +251,10 @@ class DealBuilder:
             if self._accepted_at is not None:
                 deals.accept_as_organizer(deal.id, self._accepted_at)
                 deals.accept_as_supplier(
-                    deal.id, self._accepted_at, name="Supplier A", phone="600 000 000"
+                    deal.id,
+                    self._accepted_at,
+                    name=self._supplier_name,
+                    phone="600 000 000",
                 )
             if self._reconfirm_by is not None:
                 delivery, pickup = self._times

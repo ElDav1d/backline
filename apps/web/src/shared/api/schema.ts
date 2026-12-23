@@ -742,6 +742,7 @@ export interface components {
             pieces: number;
             /** Resolved */
             resolved: number;
+            to_mark: components["schemas"]["ToMarkResponse"] | null;
             /** Venue */
             venue: string | null;
         };
@@ -1035,6 +1036,14 @@ export interface components {
             supplier_email: string | null;
             /** Venue */
             venue: string | null;
+        };
+        /**
+         * ToMarkResponse
+         * @description Whose outcome is left to mark.
+         */
+        ToMarkResponse: {
+            /** Name */
+            name: string;
         };
         /** ValidationError */
         ValidationError: {

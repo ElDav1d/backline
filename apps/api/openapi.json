@@ -733,6 +733,16 @@
             "title": "Resolved",
             "type": "integer"
           },
+          "to_mark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToMarkResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "venue": {
             "anyOf": [
               {
@@ -751,7 +761,8 @@
           "venue",
           "city",
           "pieces",
-          "resolved"
+          "resolved",
+          "to_mark"
         ],
         "title": "GigSheetListedResponse",
         "type": "object"
@@ -1701,6 +1712,20 @@
           "supplier_email"
         ],
         "title": "TermsResponse",
+        "type": "object"
+      },
+      "ToMarkResponse": {
+        "description": "Whose outcome is left to mark.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ToMarkResponse",
         "type": "object"
       },
       "ValidationError": {

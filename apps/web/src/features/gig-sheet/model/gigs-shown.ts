@@ -11,6 +11,8 @@ interface GigListed {
   city: string | null
   pieces: number
   resolved: number
+  // Whose outcome is yet to mark, once the gig is over.
+  to_mark: { name: string } | null
 }
 
 interface GigList {
@@ -19,8 +21,9 @@ interface GigList {
 }
 
 // The label of a gig that is still to come: nothing missing, or something is.
+// One that is over says it has an outcome left to mark.
 export interface GigLabelShown {
-  kind: 'solved' | 'missing'
+  kind: 'solved' | 'missing' | 'unmarked'
   word: string
 }
 
@@ -61,12 +64,16 @@ function venueOf(gig: GigListed): string | null {
 }
 
 function datumOf(gig: GigListed): string {
+  if (gig.to_mark !== null) return texts.gigs.didFulfil(gig.to_mark.name)
   if (gig.pieces === 0) return texts.gigs.noPieces
   return texts.gigs.resolved(gig.resolved, gig.pieces)
 }
 
 // The label of a gig that is over is none: what is missing no longer matters.
+// Unless something is left to mark.
 function labelOf(gig: GigListed, withLabel: boolean): GigLabelShown | null {
+  if (gig.to_mark !== null)
+    return { kind: 'unmarked', word: texts.gigs.unmarked }
   if (!withLabel || gig.pieces === 0) return null
   const missing = gig.pieces - gig.resolved
   if (missing === 0) return { kind: 'solved', word: texts.gigs.allSolved }
