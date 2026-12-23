@@ -24,22 +24,11 @@ import {
   readFolders,
   type Width,
 } from './lib/story-captures.ts'
-
-// The little of Playwright that this uses. It is a dependency of the UI
-// package, so it is imported from there.
-interface Page {
-  setViewportSize(size: { width: number; height: number }): Promise<void>
-  goto(url: string): Promise<unknown>
-  waitForSelector(selector: string): Promise<unknown>
-  waitForLoadState(state: 'networkidle' | 'load'): Promise<void>
-  evaluate(code: string): Promise<unknown>
-  screenshot(options: { fullPage: boolean }): Promise<Buffer>
-}
-interface Playwright {
-  chromium: {
-    launch(): Promise<{ newPage(): Promise<Page>; close(): Promise<void> }>
-  }
-}
+import {
+  type ChromiumLike,
+  openBrowser,
+  paintStory,
+} from './lib/capture-page.ts'
 
 const root = process.cwd()
 const url = process.env.STORYBOOK_URL ?? ''
@@ -66,11 +55,11 @@ const { pairs, without } = pairStories(
 )
 
 const ui = resolve(root, 'packages/ui')
-// A CommonJS module: what it exports comes under `default`.
+// A CommonJS module: what it exports comes under `default`. It is a
+// dependency of the UI package, so it is imported from there.
 const { default: playwright } = (await import(
   pathToFileURL(createRequire(`${ui}/package.json`).resolve('playwright')).href
-)) as { default: Playwright }
-const { chromium } = playwright
+)) as { default: { chromium: ChromiumLike } }
 
 interface Entry {
   id: string
@@ -82,12 +71,8 @@ const index = (await (await fetch(`${url}/index.json`)).json()) as {
 }
 const entries = Object.values(index.entries)
 
-// The width of a PNG is in its header.
-const widthOf = (png: Buffer): number => png.readUInt32BE(16)
-
 mkdirSync(out, { recursive: true })
-const browser = await chromium.launch()
-const page = await browser.newPage()
+const { page, close } = await openBrowser(playwright.chromium)
 const rendered: Rendered[] = []
 const missing = [...without.map(({ component, state }) => ({ component, state }))]
 
@@ -106,15 +91,11 @@ for (const pair of pairs) {
     const photo = readFileSync(
       resolve(root, 'contract-photo', pair.folder, 'captures', name),
     )
-    await page.setViewportSize({ width: widthOf(photo), height: 800 })
-    await page.goto(
+    const story = await paintStory(
+      page,
       `${url}/iframe.html?id=${entry.id}&viewMode=story&globals=theme:light`,
+      photo,
     )
-    await page.waitForSelector('.sb-show-main')
-    await page.waitForLoadState('networkidle')
-    await page.evaluate('document.fonts.ready')
-    const story = await page.screenshot({ fullPage: true })
-
     const base = `${pair.component}-${kebab(pair.state)}${suffix(width)}`
     writeFileSync(resolve(out, `${base}.photo.png`), photo)
     writeFileSync(resolve(out, `${base}.story.png`), story)
@@ -127,7 +108,7 @@ for (const pair of pairs) {
     })
   }
 }
-await browser.close()
+await close()
 
 writeFileSync(
   resolve(out, 'captures.json'),
