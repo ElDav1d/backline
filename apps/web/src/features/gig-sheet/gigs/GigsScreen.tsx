@@ -26,7 +26,8 @@ export function GigsScreen() {
   useIdentifyAndReturn(mustIdentify, '/?identificado')
   // The mark is of the trip: once the list arrives it goes from the address,
   // or a session that runs out later would be taken for one refused again.
-  const listArrived = read.data !== undefined
+  // The list kept from before the trip has not arrived: its read is refused.
+  const listArrived = read.isSuccess
   useEffect(() => {
     if (listArrived && comesIdentified) router.replace('/')
   }, [listArrived, comesIdentified, router])
