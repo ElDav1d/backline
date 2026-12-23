@@ -188,3 +188,40 @@ def test_the_wanted_of_a_piece_closed_without_a_deal_says_it_has_none_closed(
 
     wanted = read.json()["pieces"][0]["wanted"]
     assert (wanted["state"], wanted["deal_closed"]) == ("closed", False)
+
+
+def test_the_wanted_of_a_piece_whose_deal_was_cancelled_says_it_has_none_closed(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        DealBuilder()
+        .with_supplier("supplier@example.test")
+        .of(WantedBuilder().of(GigSheetBuilder()))
+        .accepted_by_both()
+        .save()
+    )
+    sign_in(client, outbox, "supplier@example.test")
+    client.post(f"/deals/{saved.deal.id}/cancellation")
+
+    read = client.get(f"/gig-sheets/{saved.gig_sheet.link}")
+
+    assert read.json()["pieces"][0]["wanted"]["deal_closed"] is False
+
+
+def test_the_wanted_of_a_piece_whose_deal_was_never_reconfirmed_in_time_says_it_has_none_closed(
+    client: TestClient, clock: FixedClock
+) -> None:
+    saved = (
+        DealBuilder()
+        .of(WantedBuilder().of(GigSheetBuilder()))
+        .accepted_by_both()
+        .to_reconfirm_by(datetime(2030, 1, 28, tzinfo=UTC))
+        .save()
+    )
+    before = client.get(f"/gig-sheets/{saved.gig_sheet.link}").json()
+    clock.set(datetime(2030, 1, 28, tzinfo=UTC))
+
+    after = client.get(f"/gig-sheets/{saved.gig_sheet.link}").json()
+
+    assert before["pieces"][0]["wanted"]["deal_closed"] is True
+    assert after["pieces"][0]["wanted"]["deal_closed"] is False

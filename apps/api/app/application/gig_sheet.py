@@ -410,7 +410,7 @@ def _listed(
     }
     resolved = 0
     for piece in pieces:
-        _, state, replied, _ = latest.get(
+        _, state, replied, rented = latest.get(
             piece.id, (None, State.NO_WANTED, False, False)
         )
         if is_resolved(
@@ -418,6 +418,7 @@ def _listed(
             asked=state in ADMITS_REPLIES,
             unanswered=state == State.EXPIRED and not replied,
             brings_own=piece.id in brings_own,
+            rented=rented,
         ):
             resolved += 1
     return GigSheetListed(gig_sheet, len(pieces), resolved)

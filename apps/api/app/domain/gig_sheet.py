@@ -72,12 +72,13 @@ class BandDecision:
 
 
 def is_resolved(
-    piece: Piece, *, asked: bool, unanswered: bool, brings_own: bool
+    piece: Piece, *, asked: bool, unanswered: bool, brings_own: bool, rented: bool
 ) -> bool:
-    """Whether nothing is missing for the piece: somebody provides it, or else,
-    when it is not asked for in public and its wanted did not run out with no
-    reply, a band brings its own and the piece travels."""
-    if piece.provided_by is not None:
+    """Whether nothing is missing for the piece: somebody provides it or
+    whoever rents it brings it, or else, when it is not asked for in public
+    and its wanted did not run out with no reply, a band brings its own and the
+    piece travels."""
+    if piece.provided_by is not None or rented:
         return True
     if asked or unanswered:
         return False

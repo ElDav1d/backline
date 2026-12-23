@@ -16,6 +16,7 @@ from app.domain.deal import (
     check_reconfirm_until,
     check_times_seen,
     check_whom_to_call,
+    covers_piece,
     deal_state,
     delivery_change_to_tell,
     gone_code,
@@ -370,6 +371,25 @@ def test_a_deal_without_times_is_on_the_day_of_the_gig() -> None:
 
 def test_never_reconfirmed_is_cancelled_the_moment_its_deadline_ends() -> None:
     assert _state(TIMES_SET, RECONFIRM_BY) == State.CANCELLED
+
+
+def test_a_closed_deal_covers_the_piece_while_it_is_not_cancelled() -> None:
+    assert covers_piece(CLOSED, datetime(2030, 1, 20, tzinfo=UTC))
+    assert covers_piece(TIMES_SET, datetime(2030, 1, 20, tzinfo=UTC))
+
+
+def test_a_deal_not_closed_does_not_cover_the_piece() -> None:
+    assert not covers_piece(replace(CLOSED, supplier_accepted_at=None), RECONFIRM_BY)
+
+
+def test_a_deal_cancelled_by_a_party_does_not_cover_the_piece() -> None:
+    cancelled = replace(CLOSED, cancelled_at=datetime(2030, 1, 15, tzinfo=UTC))
+
+    assert not covers_piece(cancelled, datetime(2030, 1, 20, tzinfo=UTC))
+
+
+def test_a_deal_never_reconfirmed_in_time_does_not_cover_the_piece() -> None:
+    assert not covers_piece(TIMES_SET, RECONFIRM_BY)
 
 
 @pytest.mark.parametrize(
