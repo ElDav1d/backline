@@ -3,9 +3,8 @@
 import { useParams, useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
-import { texts } from '@/shared/texts/es'
 import { useGigSheet, useReplies, useWithdrawChoice } from '../data/gig-sheet'
-import { replyPieceOf, replyShown } from '../model/wanted-shown'
+import { replyPieceOf, replyShown, replyTitleOf } from '../model/wanted-shown'
 import { ReplyWithdrawView } from './ReplyWithdrawView'
 
 // Confirms that whoever organizes withdraws the choice of a reply. Once it is
@@ -50,7 +49,7 @@ export function ReplyWithdrawScreen() {
     <ReplyWithdrawView
       back={{
         href: ofReply,
-        name: shown?.title ?? texts.gigSheet.open.title,
+        name: replyTitleOf(shown),
         onGo: () => {
           router.push(ofReply)
         },

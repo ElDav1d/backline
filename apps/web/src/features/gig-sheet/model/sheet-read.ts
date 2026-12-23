@@ -1,3 +1,4 @@
+import { texts } from '@/shared/texts/es'
 import type { Identity } from './identity'
 import {
   lastUpdatedOf,
@@ -42,4 +43,13 @@ function lastUpdatedShown(
 ): LastUpdated | null {
   if (!hasData) return null
   return lastUpdatedOf(updatedAt, withoutSignal)
+}
+
+// The sheet a screen goes back to, by its venue: without one, or while it is
+// not read, its title.
+export function sheetBackNameOf(
+  sheet: { venue: string | null } | undefined,
+): string {
+  if (sheet === undefined) return texts.gigSheet.open.title
+  return sheet.venue ?? texts.gigSheet.open.title
 }

@@ -28,6 +28,12 @@ async function bodyOf(response: Response): Promise<ErrorBody | null> {
   }
 }
 
+// The tries left with a code, when the API says them.
+function attemptsLeftOf(answer: ErrorBody | null): number | null {
+  if (answer === null) return null
+  return answer.attempts_left ?? null
+}
+
 async function ask(
   path: string,
   body: object,
@@ -43,7 +49,7 @@ async function ask(
   return {
     ok: false,
     reason: reason ?? 'unreachable',
-    attemptsLeft: answer?.attempts_left ?? null,
+    attemptsLeft: attemptsLeftOf(answer),
   }
 }
 

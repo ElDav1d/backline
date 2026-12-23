@@ -152,17 +152,21 @@ export function deadlineOf(day: string): string {
 
 // What the form of a wanted holds while the wanted is not read yet.
 export function editedDeadline(form: WantedForm | null): string {
-  return form?.deadline ?? ''
+  if (form === null) return ''
+  return form.deadline
 }
 
 export function editedPlanB(form: WantedForm | null): PlanBKind | null {
-  return form?.planB ?? null
+  if (form === null) return null
+  return form.planB
 }
 
 export function editedWho(form: WantedForm | null): string {
-  return form?.who ?? ''
+  if (form === null) return ''
+  return form.who
 }
 
 export function editedPlayedWith(form: WantedForm | null): string {
-  return form?.playedWith ?? ''
+  if (form === null) return ''
+  return form.playedWith
 }

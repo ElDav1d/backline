@@ -3,9 +3,9 @@
 import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
-import { texts } from '@/shared/texts/es'
 import { useEditWanted, useGigSheet, useReplies } from '../data/gig-sheet'
-import { VENUE, whoOf, whoOfBand } from '../model/piece-form'
+import { planBWhoOptionsOf, whoOf } from '../model/piece-form'
+import { pieceBackNameOf } from '../model/pieces'
 import {
   deadlineOf,
   editedDeadline,
@@ -124,7 +124,7 @@ export function EditWantedScreen() {
     <WantedEditView
       back={{
         href: back,
-        name: piece?.name ?? texts.gigSheet.open.title,
+        name: pieceBackNameOf(piece),
         onGo: () => {
           router.push(back)
         },
@@ -133,13 +133,7 @@ export function EditWantedScreen() {
       deadline={editedDeadline(form)}
       planB={editedPlanB(form)}
       who={editedWho(form)}
-      whoOptions={[
-        ...(sheet?.bands ?? []).map((band) => ({
-          value: whoOfBand(band.id),
-          label: band.name,
-        })),
-        { value: VENUE, label: texts.gigSheet.piece.venue },
-      ]}
+      whoOptions={planBWhoOptionsOf(sheet)}
       playedWith={editedPlayedWith(form)}
       problems={problems}
       waiting={edit.isPending}

@@ -50,7 +50,8 @@ export interface GigsShown {
 }
 
 function titleOf(gig: GigListed): string {
-  return gig.city ?? gig.venue ?? texts.gigSheet.open.title
+  if (gig.city !== null) return gig.city
+  return gig.venue ?? texts.gigSheet.open.title
 }
 
 function titleVoiceOf(gig: GigListed): GigRowShown['titleVoice'] {

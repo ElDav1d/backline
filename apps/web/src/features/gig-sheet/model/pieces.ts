@@ -1,3 +1,5 @@
+import { texts } from '@/shared/texts/es'
+
 // The state of a piece of the gig sheet, from who provides it, what the bands
 // said about it and whether it is asked for in public.
 export type PieceStatus =
@@ -56,11 +58,24 @@ export function hasAWantedToRead(state: string | undefined): boolean {
 
 // What the screen of a piece is called: the name of the piece, or the title of
 // a new one.
-export function pieceTitleOf(
-  name: string | undefined,
-  newTitle: string,
-): string {
-  return name ?? newTitle
+export function pieceTitleOf(piece: { name: string } | undefined): string {
+  if (piece === undefined) return texts.gigSheet.piece.newTitle
+  return piece.name
+}
+
+// The piece a screen goes back to, by its name: while it is not read, the
+// sheet's title.
+export function pieceBackNameOf(piece: { name: string } | undefined): string {
+  if (piece === undefined) return texts.gigSheet.open.title
+  return piece.name
+}
+
+// The wanted of a piece, by its number, if it has one.
+export function wantedIdOf(
+  piece: { wanted: { id: number } | null } | undefined,
+): number | null {
+  if (piece?.wanted == null) return null
+  return piece.wanted.id
 }
 
 // Who provides the piece cannot be chosen: the piece exists and the sheet does
@@ -68,7 +83,8 @@ export function pieceTitleOf(
 export function whoProvidesIsFixed(
   piece: { actions: string[] } | undefined,
 ): boolean {
-  return piece !== undefined && !piece.actions.includes('set_who_provides')
+  if (piece === undefined) return false
+  return !piece.actions.includes('set_who_provides')
 }
 
 // Covering a piece waits for its confirmation and for the close of its wanted.

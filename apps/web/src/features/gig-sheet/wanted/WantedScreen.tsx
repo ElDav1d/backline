@@ -3,8 +3,8 @@
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
-import { texts } from '@/shared/texts/es'
 import { useGigSheet, useReplies } from '../data/gig-sheet'
+import { sheetBackNameOf } from '../model/sheet-read'
 import { wantedShown, wantedTitleOf } from '../model/wanted-shown'
 import { WantedView } from './WantedView'
 
@@ -71,7 +71,7 @@ export function WantedScreen() {
       title={wantedTitleOf(piece)}
       back={{
         href: `/hojas/${link}`,
-        name: sheet?.venue ?? texts.gigSheet.open.title,
+        name: sheetBackNameOf(sheet),
       }}
       wanted={shown}
       unavailable={unavailableOf()}

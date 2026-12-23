@@ -31,6 +31,12 @@ export function returnPathOf(requested: string | null): string {
   return path.startsWith('//') ? '/' : path
 }
 
+// The address the person comes from, if they come from a task.
+export function cameFromOf(from: { path: string } | null): string | null {
+  if (from === null) return null
+  return from.path
+}
+
 // What the person was doing when they had to identify themselves, if the screen
 // knows it by its address. The name is never read from the address: an address
 // that carried it would let any link write in the screen.

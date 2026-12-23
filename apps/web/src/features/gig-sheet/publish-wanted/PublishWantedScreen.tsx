@@ -12,7 +12,8 @@ import {
   type WantedToPublish,
 } from '../data/gig-sheet'
 import { dayOf } from '../model/gig-sheet-form'
-import { VENUE, whoOf, whoOfBand } from '../model/piece-form'
+import { planBWhoOptionsOf, whoOf } from '../model/piece-form'
+import { pieceBackNameOf } from '../model/pieces'
 import {
   deadlineOf,
   emptyWantedForm,
@@ -108,7 +109,7 @@ export function PublishWantedScreen() {
       piece={pieceAsked()}
       back={{
         href: back,
-        name: asked?.name ?? texts.gigSheet.open.title,
+        name: pieceBackNameOf(asked),
         onGo: () => {
           router.push(back)
         },
@@ -117,13 +118,7 @@ export function PublishWantedScreen() {
       deadline={form.deadline}
       planB={form.planB}
       who={form.who}
-      whoOptions={[
-        ...(sheet?.bands ?? []).map((band) => ({
-          value: whoOfBand(band.id),
-          label: band.name,
-        })),
-        { value: VENUE, label: texts.gigSheet.piece.venue },
-      ]}
+      whoOptions={planBWhoOptionsOf(sheet)}
       playedWith={form.playedWith}
       problems={problems}
       waiting={publish.isPending}

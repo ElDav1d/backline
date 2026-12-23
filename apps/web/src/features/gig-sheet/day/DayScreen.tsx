@@ -11,7 +11,7 @@ import { useGigSheet } from '../data/gig-sheet'
 import { recallIdentity } from '../data/identity'
 import { dayShownOf } from '../model/day-shown'
 import { dayOf } from '../model/gig-sheet-form'
-import { sheetReadShownOf } from '../model/sheet-read'
+import { sheetBackNameOf, sheetReadShownOf } from '../model/sheet-read'
 import { DayView } from './DayView'
 
 // What a person looks at on the day of the gig: what to load, at what time,
@@ -56,7 +56,7 @@ export function DayScreen() {
       lastUpdated={readShown.lastUpdated}
       back={{
         href: back,
-        name: sheet?.venue ?? texts.gigSheet.open.title,
+        name: sheetBackNameOf(sheet),
         onGo: () => {
           router.push(back)
         },
