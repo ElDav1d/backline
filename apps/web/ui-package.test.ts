@@ -353,7 +353,7 @@ it('accepts a story that a test of the web renders the same, whatever its texts 
 const TWO_COMPONENTS = `
 const meta = {
   component: PageBarTop,
-  args: { title: 'Crear la hoja' },
+  args: { title: 'Añadir un concierto' },
 } satisfies Meta<typeof PageBarTop>
 
 export default meta
@@ -365,7 +365,7 @@ export const TopBack: Story = { args: { back: { href: '#' } } }
 export const BottomOneAction: Story = {
   render: () => (
     <PageBarBottom>
-      <Button variant="primary">Crear la hoja</Button>
+      <Button variant="primary">Añadir un concierto</Button>
     </PageBarBottom>
   ),
 }
@@ -381,7 +381,7 @@ it('takes the component of a story from its render, else from the metadata of it
     {
       component: 'PageBarTop',
       name: 'TopBack',
-      args: { title: 'Crear la hoja', back: true },
+      args: { title: 'Añadir un concierto', back: true },
     },
     {
       component: 'PageBarBottom',

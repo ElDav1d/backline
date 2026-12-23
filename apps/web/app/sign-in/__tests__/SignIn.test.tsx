@@ -174,7 +174,7 @@ it('offers to go back to creating the gig sheet when that is what the person was
   navigation.searchParams = new URLSearchParams('volver=/hojas/nueva')
   render(<Page />)
 
-  const back = await screen.findByRole('link', { name: 'Crear la hoja' })
+  const back = await screen.findByRole('link', { name: 'Añadir un concierto' })
   expect(back).toHaveAttribute('href', '/hojas/nueva')
 })
 
@@ -184,7 +184,7 @@ it('goes back to creating the gig sheet without the mark that says the person id
   )
   render(<Page />)
 
-  const back = await screen.findByRole('link', { name: 'Crear la hoja' })
+  const back = await screen.findByRole('link', { name: 'Añadir un concierto' })
   expect(back).toHaveAttribute('href', '/hojas/nueva')
 })
 
@@ -196,7 +196,7 @@ it.each([null, 'volver=/otra/pantalla', 'volver=/hojas/nueva/otra'])(
 
     await screen.findByRole('heading', { level: 1, name: 'Identifícate' })
     const links = screen.queryAllByRole('link', {
-      name: /volver|crear la hoja/i,
+      name: /volver|añadir un concierto/i,
     })
     expect(links).toHaveLength(0)
   },

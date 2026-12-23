@@ -173,7 +173,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List Gig Sheets */
+        get: operations["list_gig_sheets"];
         put?: never;
         /** Create Gig Sheet */
         post: operations["create_gig_sheet"];
@@ -715,6 +716,34 @@ export interface components {
              * Format: date
              */
             gig_date: string;
+        };
+        /** GigSheetListResponse */
+        GigSheetListResponse: {
+            /** Past */
+            past: components["schemas"]["GigSheetListedResponse"][];
+            /** Upcoming */
+            upcoming: components["schemas"]["GigSheetListedResponse"][];
+        };
+        /**
+         * GigSheetListedResponse
+         * @description What a row of the list of gig sheets needs of one.
+         */
+        GigSheetListedResponse: {
+            /** City */
+            city: string | null;
+            /**
+             * Gig Date
+             * Format: date
+             */
+            gig_date: string;
+            /** Link */
+            link: string;
+            /** Pieces */
+            pieces: number;
+            /** Resolved */
+            resolved: number;
+            /** Venue */
+            venue: string | null;
         };
         /** GigSheetResponse */
         GigSheetResponse: {
@@ -1586,6 +1615,35 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_gig_sheets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GigSheetListResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

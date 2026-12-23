@@ -75,3 +75,10 @@
   inline-size: 142px;
   max-inline-size: 100%;
 }
+
+/* A time has no pictogram of the browser: the photo does not draw it, and in
+   a browser that writes the time with «AM» or «PM» it leaves no room for it.
+   The field is still typed in, and a phone still opens its wheel. */
+.root[data-kind='time'] .box::-webkit-calendar-picker-indicator {
+  display: none;
+}
