@@ -24,6 +24,7 @@ import {
   whoOf,
   whoOfBand,
 } from '../model/piece-form'
+import { pieceShownOf } from '../model/piece-shown'
 import { PieceView } from './PieceView'
 
 // Adds a piece to the gig sheet, or changes one the sheet has.
@@ -139,10 +140,13 @@ export function PieceScreen() {
     setFailures((count) => count + 1)
   }
 
+  const nobodyLabel = () => {
+    if (existing === undefined) return t.nobody
+    return pieceShownOf(existing).nobody
+  }
   const search = () => {
     if (existing === undefined) return null
-    if (current !== NOBODY) return null
-    if (!existing.actions.includes('publish_wanted')) return null
+    if (!pieceShownOf(existing).searchOffered) return null
     const href = `${back}/piezas/${String(existing.id)}/se-busca`
     return {
       href,
@@ -165,7 +169,7 @@ export function PieceScreen() {
       specs={form.specs}
       who={who}
       whoOptions={[
-        { value: NOBODY, label: t.nobody },
+        { value: NOBODY, label: nobodyLabel() },
         ...bands,
         { value: VENUE, label: t.venue },
       ]}

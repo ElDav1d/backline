@@ -7,7 +7,9 @@ import {
   clickGig,
   clickTryAgain,
   withTheGigs,
+  withTheListNeverArriving,
   withTheReadFailingOnce,
+  withoutSession,
 } from './helpers'
 import {
   coveredGigMock,
@@ -135,6 +137,52 @@ it('shows a gig that is over with pieces missing without saying so', async () =>
   ])
 })
 
+it('asks in a gig that is over whether whoever rented the piece fulfilled, and says it is unmarked', async () => {
+  withTheGigs({
+    upcoming: [],
+    past: [{ ...pastGigMock, to_mark: { name: 'Juan' } }],
+  })
+  render(<Page />)
+
+  const past = await screen.findByRole('list', { name: 'Pasados' })
+
+  expect(rowsOf(past)).toEqual([
+    'City CViernes 11 de diciembreVenue C¿Cumplió Juan?Sin marcar',
+  ])
+  const label = within(past).getByText('Sin marcar')
+  expect(label).toBeVisible()
+})
+
+it('asks about whoever rented the piece even when the gig has no pieces left to count', async () => {
+  withTheGigs({
+    upcoming: [],
+    past: [
+      { ...pastGigMock, pieces: 0, resolved: 0, to_mark: { name: 'Marta' } },
+    ],
+  })
+  render(<Page />)
+
+  const past = await screen.findByRole('list', { name: 'Pasados' })
+
+  const question = within(past).getByText('¿Cumplió Marta?')
+  const noPieces = within(past).queryByText('Todavía sin piezas')
+  expect(question).toBeVisible()
+  expect(noPieces).not.toBeInTheDocument()
+})
+
+it('still goes to the gig sheet from a gig with something to mark', async () => {
+  withTheGigs({
+    upcoming: [],
+    past: [{ ...pastGigMock, to_mark: { name: 'Juan' } }],
+  })
+  render(<Page />)
+  await screen.findByRole('list', { name: 'Pasados' })
+
+  await clickGig('City C')
+
+  expect(navigation.push).toHaveBeenCalledWith('/hojas/link-past')
+})
+
 it('puts the venue in the title of a gig without a city, and does not repeat it', async () => {
   withTheGigs({ upcoming: [{ ...coveredGigMock, city: null }], past: [] })
   render(<Page />)
@@ -249,4 +297,93 @@ it('does not keep the list on the device, which does not say whose it is', async
   })
 
   expect(localStorage.getItem(DATA_CACHE_KEY)).not.toContain('link-covered')
+})
+
+it('says the list is loading while it arrives, and that the first time may take a minute', async () => {
+  withTheListNeverArriving()
+  render(<Page />)
+
+  const loading = await screen.findByText(
+    'Cargando tu lista. La primera vez puede tardar un minuto.',
+  )
+
+  expect(loading).toBeVisible()
+})
+
+it('does not say the list could not be loaded while it arrives', async () => {
+  withTheListNeverArriving()
+  render(<Page />)
+  await screen.findByRole('heading', { name: 'Tus conciertos' })
+
+  const failed = screen.queryByText(/No se han podido cargar tus conciertos/)
+
+  expect(failed).not.toBeInTheDocument()
+})
+
+it('stops saying the list is loading once it arrives', async () => {
+  render(<Page />)
+  await screen.findByRole('list', { name: 'Próximos' })
+
+  const loading = screen.queryByText(/^Cargando tu lista/)
+
+  expect(loading).not.toBeInTheDocument()
+})
+
+it('sends whoever is not identified to identify themselves, to come back to the list', async () => {
+  withoutSession()
+  render(<Page />)
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith(
+      '/sign-in?volver=%2F%3Fidentificado',
+    )
+  })
+})
+
+it('does not say the list could not be loaded to whoever is sent to identify themselves', async () => {
+  withoutSession()
+  render(<Page />)
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalled()
+  })
+
+  const failed = screen.queryByText(/No se han podido cargar tus conciertos/)
+
+  expect(failed).not.toBeInTheDocument()
+})
+
+it('says the list could not be loaded to whoever came back identified and is still refused', async () => {
+  navigation.searchParams = new URLSearchParams({ identificado: '' })
+  withoutSession()
+  render(<Page />)
+
+  const failed = await screen.findByText(
+    'No se han podido cargar tus conciertos. Comprueba la conexión y vuelve a intentarlo.',
+  )
+
+  expect(failed).toBeVisible()
+})
+
+it('does not send again whoever came back identified and is still refused', async () => {
+  navigation.searchParams = new URLSearchParams({ identificado: '' })
+  withoutSession()
+  render(<Page />)
+  await screen.findByRole('button', { name: 'Volver a intentarlo' })
+
+  expect(navigation.replace).not.toHaveBeenCalled()
+})
+
+it('takes the mark of coming back identified from the address once the list arrives', async () => {
+  navigation.searchParams = new URLSearchParams({ identificado: '' })
+  render(<Page />)
+  await screen.findByRole('list', { name: 'Próximos' })
+
+  expect(navigation.replace).toHaveBeenCalledWith('/')
+})
+
+it('leaves the address as it is when the list arrives to whoever did not come back identified', async () => {
+  render(<Page />)
+  await screen.findByRole('list', { name: 'Próximos' })
+
+  expect(navigation.replace).not.toHaveBeenCalled()
 })

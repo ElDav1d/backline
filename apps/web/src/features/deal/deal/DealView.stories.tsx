@@ -1,7 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+import type { LastUpdated } from '@/shared/last-updated/last-updated'
+import type { OutcomeForm } from '../model/deal-outcome'
 import type { DealPageShown } from '../model/deal-page'
 import { DealView } from './DealView'
+
+const upToDate: LastUpdated = {
+  kind: 'info',
+  text: 'Actualizado hoy a las 12:40.',
+}
+const offline: LastUpdated = {
+  kind: 'tension',
+  text: 'Sin conexión. Esto es lo que había ayer a las 19:10; puede haber cambiado.',
+}
 
 const supplierDeal =
   'Llevas tu pantalla de bajo a La sala, en Vitoria-Gasteiz, el sábado 19 de diciembre. Cobras 40 € en mano.'
@@ -26,6 +37,8 @@ const shown = {
   whomToCall: null,
   action: null,
   reconfirm: false,
+  outcome: null,
+  marked: null,
 } satisfies DealPageShown
 
 const supplierTimes = {
@@ -63,11 +76,20 @@ const meta = {
   args: {
     deal: shown,
     failed: false,
+    lastUpdated: upToDate,
     onTryAgain: fn(),
     onGo: fn(),
     reconfirming: false,
     reconfirmFailed: false,
     onReconfirm: fn(),
+    outcomeForm: { choice: null, reasons: [], note: '' },
+    outcomeProblems: null,
+    marking: false,
+    markFailed: false,
+    onChoose: fn(),
+    onReasonChange: fn(),
+    onNoteChange: fn(),
+    onMark: fn(),
     titleRef: { current: null },
     reconfirmFailedRef: { current: null },
   },
@@ -113,29 +135,31 @@ export const ToReconfirmAgain: Story = {
   },
 }
 
-export const Reconfirmed: Story = {
-  args: {
-    deal: {
-      ...shown,
-      label: {
-        level: 'solved',
-        pictogram: 'check-disc',
-        word: 'Reconfirmado',
-      },
-      forTheDay: {
-        times: supplierTimes,
-        address: {
-          text: 'La sala, Calle Mayor, 12, Vitoria-Gasteiz',
-          mapHref: 'https://www.google.com/maps/search/?api=1&query=a',
-        },
-        contact: {
-          label: 'Ana, que organiza',
-          phone: '611 111 111',
-          callHref: 'tel:+34611111111',
-        },
-      },
+const reconfirmed = {
+  ...shown,
+  label: {
+    level: 'solved',
+    pictogram: 'check-disc',
+    word: 'Reconfirmado',
+  },
+  forTheDay: {
+    times: supplierTimes,
+    address: {
+      text: 'La sala, Calle Mayor, 12, Vitoria-Gasteiz',
+      mapHref: 'https://www.google.com/maps/search/?api=1&query=a',
+    },
+    contact: {
+      label: 'Ana, que organiza',
+      phone: '611 111 111',
+      callHref: 'tel:+34611111111',
     },
   },
+} satisfies DealPageShown
+
+export const Reconfirmed: Story = { args: { deal: reconfirmed } }
+
+export const Offline: Story = {
+  args: { deal: reconfirmed, lastUpdated: offline },
 }
 
 export const NotReconfirmed: Story = {
@@ -229,6 +253,218 @@ export const OrganizerNotReconfirmed: Story = {
   },
 }
 
+const reconfirmedLabel = {
+  level: 'solved',
+  pictogram: 'check-disc',
+  word: 'Reconfirmado',
+} satisfies DealPageShown['label']
+
+const notReconfirmedLabel = {
+  level: 'none',
+  pictogram: 'clock',
+  word: 'Sin reconfirmar',
+} satisfies DealPageShown['label']
+
+const supplierGig =
+  'El concierto fue el sábado 19 de diciembre, en La sala. El trato: llevar tu pantalla de bajo y cobrar 40 € en mano.'
+
+const supplierReasons = [
+  { value: 'not_paid', label: 'No me pagaron lo acordado' },
+  { value: 'piece_returned_damaged', label: 'Me devolvieron la pieza dañada' },
+  { value: 'not_on_time', label: 'No estaban a la hora acordada' },
+  { value: 'other', label: 'Otro motivo' },
+]
+
+const toMark = {
+  ...shown,
+  label: reconfirmedLabel,
+  deal: supplierGig,
+  outcome: {
+    question: '¿Cumplió el cartel con lo acordado?',
+    whatIs:
+      'Te pagaron los 40 € en mano y recogiste tu pantalla de bajo como la dejaste.',
+    promise:
+      'Se guarda con el trato. Ana no lo ve, ni nadie de fuera. No se puede cambiar después.',
+    reasons: supplierReasons,
+  },
+} satisfies DealPageShown
+
+const unconfirmedToMark = {
+  ...toMark,
+  label: notReconfirmedLabel,
+} satisfies DealPageShown
+
+const fulfilled = {
+  choice: 'fulfilled',
+  reasons: [],
+  note: '',
+} satisfies OutcomeForm
+const failedWithoutReason = {
+  choice: 'failed',
+  reasons: [],
+  note: '',
+} satisfies OutcomeForm
+const failedWithReason = {
+  choice: 'failed',
+  reasons: ['not_paid'],
+  note: '',
+} satisfies OutcomeForm
+
+export const SupplierToMark: Story = {
+  args: { deal: toMark },
+}
+
+export const SupplierSelected: Story = {
+  args: { deal: toMark, outcomeForm: fulfilled },
+}
+
+export const SupplierError: Story = {
+  args: {
+    deal: toMark,
+    outcomeProblems: { choice: true, reasons: false },
+  },
+}
+
+export const SupplierWaiting: Story = {
+  args: { deal: toMark, outcomeForm: fulfilled, marking: true },
+}
+
+export const SupplierFailed: Story = {
+  args: { deal: toMark, outcomeForm: fulfilled, markFailed: true },
+}
+
+export const SupplierMarked: Story = {
+  args: {
+    deal: {
+      ...shown,
+      label: reconfirmedLabel,
+      deal: supplierGig,
+      marked: 'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+    },
+  },
+}
+
+export const SupplierReasons: Story = {
+  args: { deal: toMark, outcomeForm: failedWithReason },
+}
+
+export const SupplierReasonsError: Story = {
+  args: {
+    deal: toMark,
+    outcomeForm: failedWithoutReason,
+    outcomeProblems: { choice: false, reasons: true },
+  },
+}
+
+export const SupplierUnconfirmedToMark: Story = {
+  args: { deal: unconfirmedToMark },
+}
+
+export const SupplierMarkedFailed: Story = {
+  args: {
+    deal: {
+      ...shown,
+      label: reconfirmedLabel,
+      deal: supplierGig,
+      marked:
+        'Marcaste que el cartel falló, el domingo 20 de diciembre: no te pagaron lo acordado.',
+    },
+  },
+}
+
+const organizerToMark = {
+  ...organizer,
+  label: reconfirmedLabel,
+  lead: 'El concierto fue el sábado 19 de diciembre.',
+  deal: 'El trato: Juan traía su pantalla de bajo y cobraba 40 € en mano, 20 € de La primera banda y 20 € de La segunda banda.',
+  outcome: {
+    question: '¿Cumplió Juan con lo acordado?',
+    whatIs: 'Trajo su pantalla de bajo a su hora y era como la describió.',
+    promise:
+      'Se guarda con el trato. Juan no lo ve, ni nadie de fuera. No se puede cambiar después.',
+    reasons: [
+      { value: 'piece_not_brought', label: 'No trajo la pieza' },
+      { value: 'arrived_late', label: 'Llegó tarde' },
+      {
+        value: 'piece_not_as_described',
+        label: 'La pieza no era como la describió',
+      },
+      { value: 'piece_not_working', label: 'La pieza no funcionaba bien' },
+      { value: 'other', label: 'Otro motivo' },
+    ],
+  },
+} satisfies DealPageShown
+
+export const OrganizerToMark: Story = {
+  args: { deal: organizerToMark },
+}
+
+export const OrganizerReasons: Story = {
+  args: {
+    deal: organizerToMark,
+    outcomeForm: {
+      choice: 'failed',
+      reasons: ['piece_not_brought'],
+      note: '',
+    },
+  },
+}
+
+export const OrganizerMarked: Story = {
+  args: {
+    deal: {
+      ...organizer,
+      label: reconfirmedLabel,
+      lead: organizerToMark.lead,
+      deal: organizerToMark.deal,
+      marked: 'Marcaste que Juan cumplió, el domingo 20 de diciembre.',
+    },
+  },
+}
+
+const tablet = {
+  viewport: {
+    options: {
+      tablet: { name: '768 px', styles: { width: '768px', height: '1024px' } },
+    },
+  },
+}
+
+const desktop = {
+  viewport: {
+    options: {
+      desktop: {
+        name: '1280 px',
+        styles: { width: '1280px', height: '800px' },
+      },
+    },
+  },
+}
+
+export const SupplierToMarkTablet: Story = {
+  args: { deal: toMark },
+  parameters: tablet,
+  globals: { viewport: { value: 'tablet' } },
+}
+
+export const SupplierToMarkDesktop: Story = {
+  args: { deal: toMark },
+  parameters: desktop,
+  globals: { viewport: { value: 'desktop' } },
+}
+
+export const SupplierUnconfirmedToMarkTablet: Story = {
+  args: { deal: unconfirmedToMark },
+  parameters: tablet,
+  globals: { viewport: { value: 'tablet' } },
+}
+
+export const SupplierUnconfirmedToMarkDesktop: Story = {
+  args: { deal: unconfirmedToMark },
+  parameters: desktop,
+  globals: { viewport: { value: 'desktop' } },
+}
+
 export const Failed: Story = {
-  args: { deal: null, failed: true },
+  args: { deal: null, failed: true, lastUpdated: null },
 }

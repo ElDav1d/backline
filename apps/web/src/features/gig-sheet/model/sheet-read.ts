@@ -1,5 +1,8 @@
 import type { Identity } from './identity'
-import { lastUpdatedOf, type LastUpdated } from './last-updated'
+import {
+  lastUpdatedOf,
+  type LastUpdated,
+} from '@/shared/last-updated/last-updated'
 
 // What a screen that reads the sheet knows of its read.
 interface SheetRead {

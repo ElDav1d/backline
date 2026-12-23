@@ -4,6 +4,13 @@ import { defaultLocale } from '@/shared/texts/locale'
 import { mapLink, phoneInGroups, phoneLink } from '@/shared/texts/contact'
 import type { DealTerms } from './deal-shown'
 import { dealShown } from './deal-shown'
+import type { MarkedFacts, OutcomeShown } from './deal-outcome'
+import {
+  dealOfOrganizerAfterGig,
+  gigOfSupplier,
+  markedSentenceOf,
+  outcomeShownOf,
+} from './deal-outcome'
 
 // The deal as the API gives it to one of its two parties, as the page needs it.
 export interface DealFacts {
@@ -27,6 +34,8 @@ export interface DealFacts {
   gig_sheet_link: string | null
   piece_id: number | null
   actions: string[]
+  // What whoever reads the deal marked of the other party, once they did.
+  marked: MarkedFacts | null
   terms: DealTerms
 }
 
@@ -73,6 +82,10 @@ export interface DealPageShown {
   // Whoever rents the piece reconfirms the times, with a touch: on the desktop,
   // right under what is to be done (question 167 of the plan).
   reconfirm: boolean
+  // The day after the gig, what whoever reads the deal still has to say: whether
+  // the other party fulfilled it. Once said, the sentence that tells it.
+  outcome: OutcomeShown | null
+  marked: string | null
 }
 
 type Stage =
@@ -177,8 +190,20 @@ function dealOfOrganizer(deal: DealFacts): string {
   return `${brings} ${t.paidInHand(price)}${sharesOf(terms)}.`
 }
 
-function labelOf(stage: Stage): DealPageShown['label'] {
+// The day after the gig the deal is «Reconfirmado» or, if it never was, or a
+// change of its times was not reconfirmed, «Sin reconfirmar»: calm, because
+// there is nothing left to do about it (question 205 of the plan).
+function labelAfterGigOf(deal: DealFacts): DealPageShown['label'] {
   const t = texts.deal.page
+  if (deal.reconfirmed_at !== null && deal.changed_times.length === 0) {
+    return { level: 'solved', pictogram: 'check-disc', word: t.reconfirmed }
+  }
+  return { level: 'none', pictogram: 'clock', word: t.toReconfirm }
+}
+
+function labelOf(deal: DealFacts, stage: Stage): DealPageShown['label'] {
+  const t = texts.deal.page
+  if (stage === 'after-gig') return labelAfterGigOf(deal)
   if (stage === 'closed') {
     return { level: 'none', pictogram: 'check', word: t.closed }
   }
@@ -201,6 +226,7 @@ function onlyDeliveryChanged(deal: DealFacts): boolean {
 
 function leadOfSupplier(deal: DealFacts, stage: Stage): string | null {
   const t = texts.deal.page
+  if (stage === 'after-gig') return null
   if (stage === 'closed') {
     return t.closedSupplier(deal.terms.organizer_name ?? t.organizerUnnamed)
   }
@@ -224,6 +250,9 @@ function leadOfSupplier(deal: DealFacts, stage: Stage): string | null {
 
 function leadOfOrganizer(deal: DealFacts, stage: Stage): string | null {
   const t = texts.deal.page
+  if (stage === 'after-gig') {
+    return texts.deal.outcome.gigOrganizer(gigDayInSentence(deal.terms))
+  }
   const supplier = deal.supplier_name ?? ''
   if (stage === 'closed') return t.closedOrganizer(supplier)
   if (stage === 'to-reconfirm') {
@@ -248,6 +277,46 @@ function leadOfOrganizer(deal: DealFacts, stage: Stage): string | null {
   return null
 }
 
+// What the gig was: for whoever rents the piece, the day, the venue and the
+// deal in one paragraph; for whoever organizes, the deal after the day.
+function dealAfterGigOf(deal: DealFacts, organizes: boolean): string {
+  if (organizes) {
+    return dealOfOrganizerAfterGig(deal.terms, deal.supplier_name ?? '')
+  }
+  return gigOfSupplier(deal.terms, gigDayInSentence(deal.terms))
+}
+
+// What is left to say of the deal once the gig was played, and what was said.
+function outcomeOf(
+  deal: DealFacts,
+  stage: Stage,
+  organizes: boolean,
+): OutcomeShown | null {
+  if (stage !== 'after-gig' || !deal.actions.includes('mark_outcome')) {
+    return null
+  }
+  return outcomeShownOf(
+    deal.terms,
+    organizes,
+    deal.supplier_name ?? '',
+    deal.terms.organizer_name ?? texts.deal.page.organizerUnnamed,
+  )
+}
+
+function markedOf(
+  deal: DealFacts,
+  stage: Stage,
+  organizes: boolean,
+): string | null {
+  if (stage !== 'after-gig' || deal.marked === null) return null
+  return markedSentenceOf(
+    deal.marked,
+    organizes,
+    deal.supplier_name ?? '',
+    dayInSentence(deal.marked.marked_at),
+  )
+}
+
 // The deal in its terms, while it stands.
 function dealOf(
   deal: DealFacts,
@@ -255,6 +324,7 @@ function dealOf(
   organizes: boolean,
 ): string | null {
   if (stage === 'not-reconfirmed' || stage === 'cancelled') return null
+  if (stage === 'after-gig') return dealAfterGigOf(deal, organizes)
   if (organizes) return dealOfOrganizer(deal)
   return dealShown(deal.terms).deal
 }
@@ -382,7 +452,7 @@ export function dealPageOf(deal: DealFacts): DealPageShown {
   return {
     title: deal.terms.piece,
     back: backOf(deal),
-    label: labelOf(stage),
+    label: labelOf(deal, stage),
     lead,
     deal: dealOf(deal, stage, organizes),
     nextSteps: nextStepsOf(deal, stage),
@@ -391,6 +461,8 @@ export function dealPageOf(deal: DealFacts): DealPageShown {
     whomToCall: whomToCallOf(deal, stage),
     action: actionOf(deal, stage),
     reconfirm: !organizes && deal.actions.includes('reconfirm'),
+    outcome: outcomeOf(deal, stage, organizes),
+    marked: markedOf(deal, stage, organizes),
   }
 }
 
@@ -421,15 +493,6 @@ export function mustIdentifyFor(
   comesIdentified: boolean,
 ): boolean {
   return refused && !comesIdentified
-}
-
-// The page did not arrive, and it is not for want of a session.
-export function dealLoadFailed(
-  deal: DealFacts | undefined,
-  failed: boolean,
-  mustIdentify: boolean,
-): boolean {
-  return deal === undefined && failed && !mustIdentify
 }
 
 export function dealPageShownOf(

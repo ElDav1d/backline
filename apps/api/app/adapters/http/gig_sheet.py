@@ -84,6 +84,8 @@ class PieceWantedResponse(BaseModel):
     replied: bool
     # Whether it admits replies and its deadline is near.
     tense: bool
+    # Whether its deal is closed, so that whoever rents the piece brings it.
+    deal_closed: bool
     # `None` in a wanted from before the plan B was asked.
     plan_b: PlanBResponse | None
 
@@ -119,6 +121,13 @@ class GigSheetResponse(BaseModel):
     actions: list[Action]
 
 
+class ToMarkResponse(BaseModel):
+    """Whose outcome is left to mark."""
+
+    # Whoever rented the piece.
+    name: str
+
+
 class GigSheetListedResponse(BaseModel):
     """What a row of the list of gig sheets needs of one."""
 
@@ -130,6 +139,9 @@ class GigSheetListedResponse(BaseModel):
     pieces: int
     # How many of the pieces have nothing missing.
     resolved: int
+    # The first outcome of a deal the organizer has yet to mark, from the day
+    # after the gig. `None` when there is none.
+    to_mark: ToMarkResponse | None
 
 
 class GigSheetListResponse(BaseModel):
@@ -194,6 +206,7 @@ def piece_wanted(asked: PieceAsked) -> PieceWantedResponse | None:
         deadline=asked.wanted.deadline,
         replied=asked.replied,
         tense=asked.tense,
+        deal_closed=asked.deal_closed,
         plan_b=None
         if plan_b is None
         else PlanBResponse(
@@ -256,6 +269,7 @@ def listed(row: GigSheetListed) -> GigSheetListedResponse:
         city=row.gig_sheet.city,
         pieces=row.pieces,
         resolved=row.resolved,
+        to_mark=None if row.to_mark is None else ToMarkResponse(name=row.to_mark),
     )
 
 

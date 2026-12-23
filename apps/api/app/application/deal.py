@@ -34,9 +34,11 @@ from app.application.wanted_emails import (
 from app.domain.deal import (
     Deal,
     FinalTime,
-    Outcome,
+    MarkedOutcome,
+    Marking,
     asks_reconfirm_by,
     changed_times,
+    check_reasons,
     check_reconfirm_until,
     check_times_seen,
     deal_state,
@@ -44,6 +46,7 @@ from app.domain.deal import (
     gone_code,
     names_the_organizer,
     opens_session,
+    outcome_marked_by,
     reconfirm_deadline,
     reconfirm_until,
     share_of,
@@ -88,6 +91,9 @@ class DealView:
     # The times that changed since they were reconfirmed, which whoever rents
     # the piece reconfirms again.
     changed_times: list[FinalTime]
+    # What whoever asks marked of the other party, and nothing of what the
+    # other party marked.
+    marked: MarkedOutcome | None
 
 
 @dataclass(frozen=True)
@@ -405,7 +411,7 @@ def cancel_deal(
 def mark_outcome(
     deal_id: int,
     email: str | None,
-    outcome: Outcome,
+    marking: Marking,
     *,
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
@@ -413,14 +419,23 @@ def mark_outcome(
     clock: Clock,
 ) -> DealView:
     """Says, for each party whoever asks is, whether the other one fulfilled
-    the deal."""
+    the deal, and why not."""
     _lock(deal_id, wanted, deals)
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.MARK_OUTCOME, asked.state_for)
-    if _may(asked, Who.ORGANIZER, Action.MARK_OUTCOME):
-        deals.mark_outcome_as_organizer(deal_id, outcome)
-    if _may(asked, Who.SUPPLIER, Action.MARK_OUTCOME):
-        deals.mark_outcome_as_supplier(deal_id, outcome)
+    now = clock.now()
+    as_organizer = _may(asked, Who.ORGANIZER, Action.MARK_OUTCOME)
+    as_supplier = _may(asked, Who.SUPPLIER, Action.MARK_OUTCOME)
+    # Refuses before writing anything: whoever is both parties marks both, and
+    # the reasons have to be in the list of each.
+    if as_organizer:
+        check_reasons(Who.ORGANIZER, marking.outcome, marking.reasons)
+    if as_supplier:
+        check_reasons(Who.SUPPLIER, marking.outcome, marking.reasons)
+    if as_organizer:
+        deals.mark_outcome_as_organizer(deal_id, marking, now)
+    if as_supplier:
+        deals.mark_outcome_as_supplier(deal_id, marking, now)
     return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
 
 
@@ -473,7 +488,9 @@ def _ask(
     latest = latest_wanted_of_each_piece(
         gig_sheet.id, wanted=wanted, deals=deals, clock=clock
     )
-    piece_state = latest.get(its_wanted.piece_id, (None, State.NO_WANTED, False))[1]
+    piece_state = latest.get(
+        its_wanted.piece_id, (None, State.NO_WANTED, False, False)
+    )[1]
     today = now.astimezone(gig_time_zone(gig_sheet)).date()
     may_publish_again = today <= gig_sheet.gig_date and is_allowed(
         Who.ORGANIZER, Action.PUBLISH_WANTED, piece_state
@@ -536,6 +553,7 @@ def _view(asked: _Asked) -> DealView:
         by_organizer=Who.ORGANIZER in asked.whos,
         reconfirm_until=_reconfirm_until(asked),
         changed_times=changed_times(asked.deal),
+        marked=outcome_marked_by(asked.deal, party),
     )
 
 

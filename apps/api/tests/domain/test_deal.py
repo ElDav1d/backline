@@ -9,13 +9,16 @@ from app.domain.deal import (
     Deal,
     FinalTime,
     Outcome,
+    Reason,
     asks_reconfirm_by,
     changed_times,
     check_choices_left,
     check_choosable,
+    check_reasons,
     check_reconfirm_until,
     check_times_seen,
     check_whom_to_call,
+    covers_piece,
     deal_state,
     delivery_change_to_tell,
     gone_code,
@@ -372,6 +375,25 @@ def test_never_reconfirmed_is_cancelled_the_moment_its_deadline_ends() -> None:
     assert _state(TIMES_SET, RECONFIRM_BY) == State.CANCELLED
 
 
+def test_a_closed_deal_covers_the_piece_while_it_is_not_cancelled() -> None:
+    assert covers_piece(CLOSED, datetime(2030, 1, 20, tzinfo=UTC))
+    assert covers_piece(TIMES_SET, datetime(2030, 1, 20, tzinfo=UTC))
+
+
+def test_a_deal_not_closed_does_not_cover_the_piece() -> None:
+    assert not covers_piece(replace(CLOSED, supplier_accepted_at=None), RECONFIRM_BY)
+
+
+def test_a_deal_cancelled_by_a_party_does_not_cover_the_piece() -> None:
+    cancelled = replace(CLOSED, cancelled_at=datetime(2030, 1, 15, tzinfo=UTC))
+
+    assert not covers_piece(cancelled, datetime(2030, 1, 20, tzinfo=UTC))
+
+
+def test_a_deal_never_reconfirmed_in_time_does_not_cover_the_piece() -> None:
+    assert not covers_piece(TIMES_SET, RECONFIRM_BY)
+
+
 @pytest.mark.parametrize(
     ("deal", "expected"),
     [
@@ -490,3 +512,61 @@ def test_refuses_to_reconfirm_times_other_than_the_ones_there_are(
         check_times_seen(AT_FIVE, delivery, pickup)
 
     assert refused.value.code == "times_changed"
+
+
+@pytest.mark.parametrize(
+    ("who", "reasons"),
+    [
+        (Who.SUPPLIER, [Reason.NOT_PAID]),
+        (Who.SUPPLIER, [Reason.NOT_PAID, Reason.PIECE_RETURNED_DAMAGED]),
+        (Who.SUPPLIER, [Reason.NOT_ON_TIME, Reason.OTHER]),
+        (Who.ORGANIZER, [Reason.PIECE_NOT_BROUGHT]),
+        (Who.ORGANIZER, [Reason.ARRIVED_LATE, Reason.PIECE_NOT_WORKING]),
+        (Who.ORGANIZER, [Reason.PIECE_NOT_AS_DESCRIBED, Reason.OTHER]),
+    ],
+)
+def test_a_failed_outcome_takes_one_or_more_reasons_of_the_list_of_whoever_marks_it(
+    who: Who, reasons: list[Reason]
+) -> None:
+    check_reasons(who, Outcome.FAILED, reasons)
+
+
+@pytest.mark.parametrize("who", [Who.SUPPLIER, Who.ORGANIZER])
+def test_a_fulfilled_outcome_takes_no_reasons(who: Who) -> None:
+    check_reasons(who, Outcome.FULFILLED, [])
+
+
+@pytest.mark.parametrize("who", [Who.SUPPLIER, Who.ORGANIZER])
+def test_refuses_a_failed_outcome_without_a_reason(who: Who) -> None:
+    with pytest.raises(Refused) as refused:
+        check_reasons(who, Outcome.FAILED, [])
+
+    assert refused.value.code == "outcome_reasons_missing"
+
+
+@pytest.mark.parametrize("who", [Who.SUPPLIER, Who.ORGANIZER])
+def test_refuses_reasons_with_a_fulfilled_outcome(who: Who) -> None:
+    with pytest.raises(Refused) as refused:
+        check_reasons(who, Outcome.FULFILLED, [Reason.OTHER])
+
+    assert refused.value.code == "outcome_reasons_unexpected"
+
+
+@pytest.mark.parametrize(
+    ("who", "reasons"),
+    [
+        (Who.SUPPLIER, [Reason.ARRIVED_LATE]),
+        (Who.SUPPLIER, [Reason.NOT_PAID, Reason.PIECE_NOT_BROUGHT]),
+        (Who.SUPPLIER, [Reason.PIECE_NOT_WORKING]),
+        (Who.ORGANIZER, [Reason.NOT_PAID]),
+        (Who.ORGANIZER, [Reason.PIECE_NOT_BROUGHT, Reason.NOT_ON_TIME]),
+        (Who.ORGANIZER, [Reason.PIECE_RETURNED_DAMAGED]),
+    ],
+)
+def test_refuses_a_reason_that_is_not_in_the_list_of_whoever_marks_it(
+    who: Who, reasons: list[Reason]
+) -> None:
+    with pytest.raises(Refused) as refused:
+        check_reasons(who, Outcome.FAILED, reasons)
+
+    assert refused.value.code == "outcome_reason_unknown"

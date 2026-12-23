@@ -10,6 +10,7 @@ export const coveredGigMock = {
   city: 'City A',
   pieces: 5,
   resolved: 5,
+  to_mark: null,
 } satisfies GigListed
 
 export const missingGigMock = {
@@ -19,6 +20,7 @@ export const missingGigMock = {
   city: 'City B',
   pieces: 5,
   resolved: 4,
+  to_mark: null,
 } satisfies GigListed
 
 export const pastGigMock = {
@@ -28,6 +30,7 @@ export const pastGigMock = {
   city: 'City C',
   pieces: 5,
   resolved: 5,
+  to_mark: null,
 } satisfies GigListed
 
 export const gigListMock = {

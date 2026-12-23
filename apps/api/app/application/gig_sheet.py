@@ -20,6 +20,7 @@ from app.application.wanted import (
     state_of,
     wanted_view,
 )
+from app.domain.deal import deal_state
 from app.domain.gig_sheet import (
     Band,
     BandDecision,
@@ -56,6 +57,9 @@ class PieceAsked:
     replied: bool
     # Whether it admits replies and its deadline is near.
     tense: bool
+    # Whether the deal of the wanted is closed: whoever rents the piece brings
+    # it.
+    deal_closed: bool
     actions: list[Action]
 
 
@@ -79,6 +83,9 @@ class GigSheetListed:
     pieces: int
     # How many of them have nothing missing.
     resolved: int
+    # Who rented a piece and whose outcome the organizer has yet to mark, the
+    # first one: only from the day after the gig, as in the deal.
+    to_mark: str | None
 
 
 @dataclass(frozen=True)
@@ -407,15 +414,50 @@ def _listed(
     }
     resolved = 0
     for piece in pieces:
-        _, state, replied = latest.get(piece.id, (None, State.NO_WANTED, False))
+        _, state, replied, rented = latest.get(
+            piece.id, (None, State.NO_WANTED, False, False)
+        )
         if is_resolved(
             piece,
             asked=state in ADMITS_REPLIES,
             unanswered=state == State.EXPIRED and not replied,
             brings_own=piece.id in brings_own,
+            rented=rented,
         ):
             resolved += 1
-    return GigSheetListed(gig_sheet, len(pieces), resolved)
+    return GigSheetListed(
+        gig_sheet,
+        len(pieces),
+        resolved,
+        _supplier_to_mark(gig_sheet, wanted, deals, clock),
+    )
+
+
+def _supplier_to_mark(
+    gig_sheet: GigSheet,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    clock: Clock,
+) -> str | None:
+    """The name of whoever rented the first piece whose outcome the organizer
+    has not marked: a deal is in `after_gig` for them by the same rule that
+    the page of the deal uses."""
+    for each in wanted.of_gig_sheet(gig_sheet.id):
+        deal = deals.chosen_of(each.id)
+        if deal is None:
+            continue
+        state = deal_state(
+            deal,
+            deadline=each.deadline,
+            gig_date=gig_sheet.gig_date,
+            zone=gig_time_zone(gig_sheet),
+            now=clock.now(),
+            asked_by=Who.ORGANIZER,
+        )
+        if state == State.AFTER_GIG:
+            assert deal.supplier_name is not None, "A closed deal has its supplier"
+            return deal.supplier_name
+    return None
 
 
 def _find(link: str, gig_sheets: GigSheetRepository) -> GigSheet:
@@ -476,20 +518,22 @@ def _build(
     gig_sheet: GigSheet,
     whos: frozenset[Who],
     gig_sheets: GigSheetRepository,
-    latest: dict[int, tuple[Wanted, State, bool]],
+    latest: dict[int, tuple[Wanted, State, bool, bool]],
     now: datetime | None = None,
 ) -> GigSheetView:
     pieces = gig_sheets.pieces_of(gig_sheet.id)
     asked: dict[int, PieceAsked] = {}
     for piece in pieces:
-        found, state, replied = latest.get(piece.id, (None, State.NO_WANTED, False))
+        found, state, replied, deal_closed = latest.get(
+            piece.id, (None, State.NO_WANTED, False, False)
+        )
         tense = (
             found is not None
             and now is not None
             and deadline_is_near(found, state, now)
         )
         asked[piece.id] = PieceAsked(
-            found, state, replied, tense, allowed_on_piece(whos, state)
+            found, state, replied, tense, deal_closed, allowed_on_piece(whos, state)
         )
     return GigSheetView(
         gig_sheet=gig_sheet,

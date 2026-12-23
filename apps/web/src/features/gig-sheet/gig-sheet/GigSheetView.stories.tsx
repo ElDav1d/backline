@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import type { LastUpdated } from '../model/last-updated'
+import type { LastUpdated } from '@/shared/last-updated/last-updated'
 import type { PieceShown } from '../model/gig-sheet-shown'
 import { GigSheetView } from './GigSheetView'
 
@@ -55,6 +55,13 @@ const guitarCombo: PieceShown = {
   status: 'travels',
   tense: false,
   href: '/hojas/link-a/piezas/3',
+}
+
+// Provisional text: the photo does not say who brings it (#383).
+const rented: PieceShown = {
+  ...bassCabinet,
+  datum: 'La trae quien la alquila',
+  status: 'covered',
 }
 
 const wantedFar: PieceShown = {
@@ -154,6 +161,18 @@ export const PlanBEnters: Story = {
     sheet: {
       ...withPieces,
       uncovered: [planBEnters],
+    },
+  },
+}
+
+export const Rented: Story = {
+  args: {
+    lastUpdated: upToDate,
+    sheet: {
+      ...withPieces,
+      sentence: 'Todo resuelto. Mucha mierda.',
+      uncovered: [],
+      solved: [rented, drumKit],
     },
   },
 }

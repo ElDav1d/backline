@@ -12,9 +12,12 @@ export interface PieceFacts {
   asked: boolean
   // Whether its wanted ran out and nobody replied.
   unanswered: boolean
+  // Whether the deal of its wanted is closed: whoever rents it brings it.
+  rented: boolean
 }
 
-// A piece somebody provides is covered. One nobody provides is asked for while
+// A piece somebody provides or whose deal is closed is covered. One nobody
+// provides is asked for while
 // its wanted admits replies. Else it is covered too, in its own way, when a
 // band brings its own: it travels. Anything else is uncovered.
 export function statusOf({
@@ -22,8 +25,9 @@ export function statusOf({
   someoneBringsOwn,
   asked,
   unanswered,
+  rented,
 }: PieceFacts) {
-  if (provided) return 'covered' satisfies PieceStatus
+  if (provided || rented) return 'covered' satisfies PieceStatus
   if (asked) return 'wanted' satisfies PieceStatus
   if (unanswered) return 'unanswered' satisfies PieceStatus
   if (someoneBringsOwn) return 'travels' satisfies PieceStatus

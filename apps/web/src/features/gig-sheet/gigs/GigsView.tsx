@@ -12,6 +12,7 @@ import { GigsBody } from './GigsBody'
 interface GigsViewProps {
   // `null` while it is read or when it could not be.
   gigs: GigsShown | null
+  loading: boolean
   failed: boolean
   // Where the form to add a gig is.
   addHref: string
@@ -22,6 +23,7 @@ interface GigsViewProps {
 
 export function GigsView({
   gigs,
+  loading,
   failed,
   addHref,
   onTryAgain,
@@ -45,6 +47,7 @@ export function GigsView({
           <div className={styles.notice}>
             <Notice kind="error">{failedMessage()}</Notice>
           </div>
+          {loading && <p className={styles.text}>{t.loading}</p>}
           {failed && (
             <div className={styles.actions}>
               <Button variant="secondary" onPress={onTryAgain}>

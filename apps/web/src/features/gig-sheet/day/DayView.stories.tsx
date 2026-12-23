@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import type { LastUpdated } from '../model/last-updated'
+import type { LastUpdated } from '@/shared/last-updated/last-updated'
 import type { DayShown } from '../model/day-shown'
 import { DayView } from './DayView'
 

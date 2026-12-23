@@ -20,7 +20,7 @@ from app.adapters.http.session_cookie import SecureCookies, keep_session
 from app.application import deal
 from app.application.deal import DealView, NewTimes, SeenTimes, WhomToCall
 from app.application.ports import SessionRepository
-from app.domain.deal import FinalTime, Outcome
+from app.domain.deal import FinalTime, Marking, Outcome, Reason
 from app.domain.permissions import Action, State
 
 router = APIRouter(tags=["deal"])
@@ -50,6 +50,16 @@ class TermsResponse(BaseModel):
     supplier_email: str | None
 
 
+class MarkedResponse(BaseModel):
+    """What whoever asks marked of the other party, and when. Never the text
+    they wrote, nor what the other party marked."""
+
+    outcome: Outcome
+    reasons: list[Reason]
+    # Missing in what was marked before the day was kept.
+    marked_at: datetime | None
+
+
 class DealResponse(BaseModel):
     id: int
     state: State
@@ -77,6 +87,8 @@ class DealResponse(BaseModel):
     gig_sheet_link: str | None
     piece_id: int | None
     actions: list[Action]
+    # What whoever asks marked of the other party, once they did.
+    marked: MarkedResponse | None
     terms: TermsResponse
 
 
@@ -119,6 +131,25 @@ class Reconfirmation(BaseModel):
 class OutcomeBody(BaseModel):
     # Whether the other party fulfilled the deal.
     outcome: Outcome
+    # Why not: one or more of the closed list of whoever marks it, and what
+    # they wrote, which is optional.
+    reasons: list[Reason] = []
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] = ""
+
+    def marking(self) -> Marking:
+        return Marking(
+            self.outcome, tuple(dict.fromkeys(self.reasons)), self.note or None
+        )
+
+
+def marked_of(view: DealView) -> MarkedResponse | None:
+    if view.marked is None:
+        return None
+    return MarkedResponse(
+        outcome=view.marked.outcome,
+        reasons=list(view.marked.reasons),
+        marked_at=view.marked.marked_at,
+    )
 
 
 def answer(view: DealView) -> DealResponse:
@@ -140,6 +171,7 @@ def answer(view: DealView) -> DealResponse:
         gig_sheet_link=view.gig_sheet.link if view.by_organizer else None,
         piece_id=view.wanted.piece_id if view.by_organizer else None,
         actions=view.actions,
+        marked=marked_of(view),
         terms=TermsResponse(
             piece=view.wanted.name,
             reply_piece=view.reply.piece,
@@ -349,7 +381,7 @@ def mark_outcome(
         deal.mark_outcome(
             deal_id,
             email,
-            body.outcome,
+            body.marking(),
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,
