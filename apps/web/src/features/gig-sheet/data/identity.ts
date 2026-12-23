@@ -1,3 +1,5 @@
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import { DECLARED_IDENTITY_KEY_PREFIX } from '@/shared/data-cache/data-cache-key'
 import type { Identity } from '../model/identity'
 
@@ -11,12 +13,33 @@ export function rememberIdentity(link: string, identity: Identity): void {
   localStorage.setItem(key(link), JSON.stringify(identity))
 }
 
-export function recallIdentity(link: string): Identity | null {
-  const saved = localStorage.getItem(key(link))
+function savedIdentity(link: string): string | null {
+  return localStorage.getItem(key(link))
+}
+
+function identityOfSaved(saved: string | null): Identity | null {
   if (saved === null) return null
   try {
     return JSON.parse(saved) as Identity
   } catch {
     return null
   }
+}
+
+export function recallIdentity(link: string): Identity | null {
+  return identityOfSaved(savedIdentity(link))
+}
+
+// Who the person said they were, read each time the screen is shown: Next.js
+// keeps the screen it leaves, so what they said meanwhile must be read again.
+// Whoever has not said it is sent to say it before anything.
+export function useIdentity(link: string): Identity | null {
+  const router = useRouter()
+  const [saved, setSaved] = useState(() => savedIdentity(link))
+  useEffect(() => {
+    const found = savedIdentity(link)
+    if (identityOfSaved(found) === null) router.replace(`/hojas/${link}/quien`)
+    setSaved(found)
+  }, [link, router])
+  return identityOfSaved(saved)
 }
