@@ -156,7 +156,7 @@ def deal_state(
         if deal.withdrawn_at is not None:
             return State.CHOICE_WITHDRAWN
         return State.EXPIRED if now >= deadline else State.CHOSEN
-    if deal.cancelled_at is not None or _not_reconfirmed_in_time(deal, now):
+    if is_cancelled(deal, now):
         return State.CANCELLED
     today = now.astimezone(zone).date()
     if today > gig_date:
@@ -170,6 +170,18 @@ def deal_state(
     if deal.reconfirmed_at is not None:
         return State.RECONFIRMED
     return State.CLOSED
+
+
+def is_cancelled(deal: Deal, now: datetime) -> bool:
+    """Cancelled by one of its parties, or never reconfirmed by its deadline."""
+    return deal.cancelled_at is not None or _not_reconfirmed_in_time(deal, now)
+
+
+def covers_piece(deal: Deal, now: datetime) -> bool:
+    """Whether whoever rents the piece brings it: its deal is closed and not
+    cancelled, nor for not being reconfirmed in time. A cancelled deal leaves
+    the piece uncovered again."""
+    return deal.closed and not is_cancelled(deal, now)
 
 
 def _reconfirmation_pending(deal: Deal) -> bool:

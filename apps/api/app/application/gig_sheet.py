@@ -57,6 +57,9 @@ class PieceAsked:
     replied: bool
     # Whether it admits replies and its deadline is near.
     tense: bool
+    # Whether the deal of the wanted is closed: whoever rents the piece brings
+    # it.
+    deal_closed: bool
     actions: list[Action]
 
 
@@ -411,12 +414,15 @@ def _listed(
     }
     resolved = 0
     for piece in pieces:
-        _, state, replied = latest.get(piece.id, (None, State.NO_WANTED, False))
+        _, state, replied, rented = latest.get(
+            piece.id, (None, State.NO_WANTED, False, False)
+        )
         if is_resolved(
             piece,
             asked=state in ADMITS_REPLIES,
             unanswered=state == State.EXPIRED and not replied,
             brings_own=piece.id in brings_own,
+            rented=rented,
         ):
             resolved += 1
     return GigSheetListed(
@@ -512,20 +518,22 @@ def _build(
     gig_sheet: GigSheet,
     whos: frozenset[Who],
     gig_sheets: GigSheetRepository,
-    latest: dict[int, tuple[Wanted, State, bool]],
+    latest: dict[int, tuple[Wanted, State, bool, bool]],
     now: datetime | None = None,
 ) -> GigSheetView:
     pieces = gig_sheets.pieces_of(gig_sheet.id)
     asked: dict[int, PieceAsked] = {}
     for piece in pieces:
-        found, state, replied = latest.get(piece.id, (None, State.NO_WANTED, False))
+        found, state, replied, deal_closed = latest.get(
+            piece.id, (None, State.NO_WANTED, False, False)
+        )
         tense = (
             found is not None
             and now is not None
             and deadline_is_near(found, state, now)
         )
         asked[piece.id] = PieceAsked(
-            found, state, replied, tense, allowed_on_piece(whos, state)
+            found, state, replied, tense, deal_closed, allowed_on_piece(whos, state)
         )
     return GigSheetView(
         gig_sheet=gig_sheet,

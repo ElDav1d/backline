@@ -157,6 +157,9 @@ export const texts = {
       solvedSection: 'Resueltas',
       add: 'Añadir una pieza',
       nobodyYet: 'Nadie la pone todavía',
+      // Provisional: the photo does not say who brings a piece whose deal is
+      // closed (#383).
+      rented: 'La trae quien la alquila',
       providedBy: (band: string) => `La pone ${band}`,
       providedByVenue: 'La pone la sala',
       bringsOwn: (band: string) => `${band} trae el suyo`,
@@ -270,6 +273,8 @@ export const texts = {
       specsExample: 'Por ejemplo, 4×10, a 8\u00A0Ω',
       who: 'Quién la pone',
       nobody: 'Nadie todavía',
+      // Provisional: the photo does not draw the piece with a closed deal (#383).
+      rented: 'La trae quien la alquila',
       venue: 'La sala',
       nameError: 'Escribe qué pieza es.',
       save: 'Guardar',

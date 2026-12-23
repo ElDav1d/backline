@@ -254,3 +254,85 @@ it('has the public page of the wanted generated again once the specs of its piec
     expect(regenerated).toEqual(['7'])
   })
 })
+
+// A piece whose deal is closed: whoever rents it brings it.
+const rentedBassCabinetMock = {
+  ...bassCabinetMock,
+  wanted: {
+    ...askedBassCabinetMock.wanted,
+    state: 'closed' as const,
+    deal_closed: true,
+  },
+} satisfies GigSheetResponse['pieces'][number]
+
+const rentedBassCabinetFor = (
+  actions: GigSheetResponse['actions'],
+): GigSheetResponse => ({
+  ...gigSheetWithPiecesMock,
+  actions,
+  pieces: [rentedBassCabinetMock],
+})
+
+function withTheSheetOf(sheet: GigSheetResponse) {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () => HttpResponse.json(sheet)),
+  )
+}
+
+it('says whoever organizes that whoever rents a piece with a closed deal brings it, and does not offer to look outside', async () => {
+  onThePieceOf(1)
+  withTheSheetOf(
+    rentedBassCabinetFor(['read_gig_sheet', 'edit_gig_sheet', 'edit_piece']),
+  )
+  render(<Page />)
+
+  await screen.findByRole('heading', { level: 1, name: 'Bass cabinet' })
+  const who = screen.getByRole('combobox', { name: /quién la pone/i })
+  expect(who).toHaveDisplayValue('La trae quien la alquila')
+  const publishLink = screen.queryByRole('link', { name: publishLinkName })
+  expect(publishLink).not.toBeInTheDocument()
+  const line = screen.queryByText(
+    'Si nadie del cartel la tiene, búscala fuera.',
+  )
+  expect(line).not.toBeInTheDocument()
+})
+
+it('says whoever has only the link that whoever rents a piece with a closed deal brings it', async () => {
+  onThePieceOf(1)
+  withTheSheetOf(rentedBassCabinetFor(['read_gig_sheet', 'edit_piece']))
+  render(<Page />)
+
+  await screen.findByRole('heading', { level: 1, name: 'Bass cabinet' })
+  const who = screen.getByRole('combobox', { name: /quién la pone/i })
+  expect(who).toHaveDisplayValue('La trae quien la alquila')
+  const publishLink = screen.queryByRole('link', { name: publishLinkName })
+  expect(publishLink).not.toBeInTheDocument()
+})
+
+it('offers to look for a piece outside again when its wanted was closed with no deal', async () => {
+  onThePieceOf(1)
+  withTheSheetOf({
+    ...gigSheetWithPiecesMock,
+    pieces: [
+      {
+        ...bassCabinetMock,
+        wanted: {
+          ...askedBassCabinetMock.wanted,
+          state: 'closed' as const,
+          deal_closed: false,
+        },
+      },
+    ],
+  })
+  render(<Page />)
+
+  const publishLink = await screen.findByRole('link', {
+    name: publishLinkName,
+  })
+  expect(publishLink).toHaveAttribute(
+    'href',
+    `/hojas/${linkMock}/piezas/1/se-busca`,
+  )
+  const who = screen.getByRole('combobox', { name: /quién la pone/i })
+  expect(who).toHaveDisplayValue('Nadie todavía')
+})

@@ -312,3 +312,54 @@ def test_tells_to_mark_only_to_the_organizer_of_the_gig(
     listed = client.get("/gig-sheets").json()
 
     assert listed == {"upcoming": [], "past": []}
+
+
+def test_counts_a_piece_whose_deal_is_closed_as_the_gig_sheet_does(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        DealBuilder()
+        .of(WantedBuilder().of(GigSheetBuilder().organized_by(ORGANIZER)))
+        .accepted_by_both()
+        .save()
+    )
+    sign_in(client, outbox, ORGANIZER)
+
+    sheet = client.get(f"/gig-sheets/{saved.gig_sheet.link}").json()
+    row = client.get("/gig-sheets").json()["upcoming"][0]
+
+    assert sheet["pieces"][0]["wanted"]["deal_closed"] is True
+    assert (row["pieces"], row["resolved"]) == (1, 1)
+
+
+def test_does_not_count_a_piece_whose_deal_was_cancelled(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        DealBuilder()
+        .with_supplier("supplier@example.test")
+        .of(WantedBuilder().of(GigSheetBuilder().organized_by(ORGANIZER)))
+        .accepted_by_both()
+        .save()
+    )
+    sign_in(client, outbox, "supplier@example.test")
+    client.post(f"/deals/{saved.deal.id}/cancellation")
+    sign_in(client, outbox, ORGANIZER)
+
+    row = client.get("/gig-sheets").json()["upcoming"][0]
+
+    assert (row["pieces"], row["resolved"]) == (1, 0)
+
+
+def test_does_not_count_a_piece_whose_deal_was_never_reconfirmed_in_time(
+    client: TestClient, outbox: Outbox, clock: FixedClock
+) -> None:
+    DealBuilder().of(
+        WantedBuilder().of(GigSheetBuilder().organized_by(ORGANIZER))
+    ).accepted_by_both().to_reconfirm_by(datetime(2030, 1, 28, tzinfo=UTC)).save()
+    sign_in(client, outbox, ORGANIZER)
+    clock.set(datetime(2030, 1, 28, tzinfo=UTC))
+
+    row = client.get("/gig-sheets").json()["upcoming"][0]
+
+    assert (row["pieces"], row["resolved"]) == (1, 0)
