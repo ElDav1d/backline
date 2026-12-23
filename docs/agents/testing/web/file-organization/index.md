@@ -81,6 +81,7 @@ Cada página que existe hoy en `apps/web/app/`, con la carpeta de sus pruebas y 
 
 | Dirección | La página | Carpeta de sus pruebas, dentro de `apps/web/app/` | Fichero principal |
 |---|---|---|---|
+| `/` | La lista de los conciertos que organiza quien está identificado, a la que lleva la marca | `(session)/__tests__/` | `Gigs.test.tsx` |
 | `/ejemplo` | El ejemplo de página pública del esqueleto: enseña si la API responde | `ejemplo/__tests__/` | `Example.test.tsx` |
 | `/ejemplo/con-sesion` | El ejemplo de página con sesión del esqueleto | `(session)/ejemplo/con-sesion/__tests__/` | `ExampleWithSession.test.tsx` |
 | `/hojas/nueva` | Escribir una hoja nueva | `hojas/nueva/__tests__/` | `GigSheetCreate.test.tsx` |

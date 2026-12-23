@@ -1,0 +1,240 @@
+import { navigation } from './setupTests'
+import { expect, it } from 'vitest'
+import { render, screen, within } from '@/testing/render'
+import Page from '../page'
+import {
+  clickGig,
+  clickTryAgain,
+  withTheGigs,
+  withTheReadFailingOnce,
+} from './helpers'
+import {
+  coveredGigMock,
+  gigListMock,
+  missingGigMock,
+  noGigsMock,
+  pastGigMock,
+} from './mocks'
+
+function rowsOf(list: HTMLElement) {
+  return within(list)
+    .getAllByRole('listitem')
+    .map((row) => row.textContent)
+}
+
+it('shows the gigs to come and the ones that are over, each in its list', async () => {
+  render(<Page />)
+
+  const upcoming = await screen.findByRole('list', { name: 'Próximos' })
+  const past = screen.getByRole('list', { name: 'Pasados' })
+  const upcomingRows = within(upcoming).getAllByRole('listitem')
+  const pastRows = within(past).getAllByRole('listitem')
+  expect(upcomingRows).toHaveLength(2)
+  expect(pastRows).toHaveLength(1)
+})
+
+it('titles the page with a heading, and each list with a subheading', async () => {
+  render(<Page />)
+  await screen.findByRole('list', { name: 'Próximos' })
+
+  const title = screen.getByRole('heading', { level: 1 })
+  const sections = screen.getAllByRole('heading', { level: 2 })
+  expect(title).toHaveTextContent('Tus conciertos')
+  expect(sections.map((section) => section.textContent)).toEqual([
+    'Próximos',
+    'Pasados',
+  ])
+})
+
+it('moves the focus to the title when it opens', async () => {
+  render(<Page />)
+  await screen.findByRole('list', { name: 'Próximos' })
+
+  const title = screen.getByRole('heading', { level: 1 })
+  expect(title).toHaveFocus()
+})
+
+it('says in a gig to come with every piece solved that nothing is missing', async () => {
+  withTheGigs({ upcoming: [coveredGigMock], past: [] })
+  render(<Page />)
+
+  const upcoming = await screen.findByRole('list', { name: 'Próximos' })
+
+  expect(rowsOf(upcoming)).toEqual([
+    'City AViernes 8 de eneroVenue A5 de 5 resueltasTodo resuelto',
+  ])
+})
+
+it('says in a gig to come how many pieces are missing', async () => {
+  withTheGigs({ upcoming: [missingGigMock], past: [] })
+  render(<Page />)
+
+  const upcoming = await screen.findByRole('list', { name: 'Próximos' })
+
+  expect(rowsOf(upcoming)).toEqual([
+    'City BViernes 15 de eneroVenue B4 de 5 resueltasFalta 1',
+  ])
+})
+
+it('says how many are missing in the plural', async () => {
+  withTheGigs({ upcoming: [{ ...missingGigMock, resolved: 3 }], past: [] })
+  render(<Page />)
+
+  const upcoming = await screen.findByRole('list', { name: 'Próximos' })
+
+  const label = within(upcoming).getByText('Faltan 2')
+  expect(label).toBeVisible()
+})
+
+it('says in the singular that the only piece of a gig is solved', async () => {
+  withTheGigs({
+    upcoming: [{ ...coveredGigMock, pieces: 1, resolved: 1 }],
+    past: [],
+  })
+  render(<Page />)
+
+  const upcoming = await screen.findByRole('list', { name: 'Próximos' })
+
+  const count = within(upcoming).getByText('1 de 1 resuelta')
+  expect(count).toBeVisible()
+})
+
+it('says that a gig without pieces has none, and has no label', async () => {
+  withTheGigs({
+    upcoming: [{ ...coveredGigMock, pieces: 0, resolved: 0 }],
+    past: [],
+  })
+  render(<Page />)
+
+  const upcoming = await screen.findByRole('list', { name: 'Próximos' })
+
+  expect(rowsOf(upcoming)).toEqual([
+    'City AViernes 8 de eneroVenue ATodavía sin piezas',
+  ])
+})
+
+it('shows a gig that is over with its count and no label', async () => {
+  render(<Page />)
+
+  const past = await screen.findByRole('list', { name: 'Pasados' })
+
+  expect(rowsOf(past)).toEqual([
+    'City CViernes 11 de diciembreVenue C5 de 5 resueltas',
+  ])
+})
+
+it('shows a gig that is over with pieces missing without saying so', async () => {
+  withTheGigs({ upcoming: [], past: [{ ...pastGigMock, resolved: 2 }] })
+  render(<Page />)
+
+  const past = await screen.findByRole('list', { name: 'Pasados' })
+
+  expect(rowsOf(past)).toEqual([
+    'City CViernes 11 de diciembreVenue C2 de 5 resueltas',
+  ])
+})
+
+it('puts the venue in the title of a gig without a city, and does not repeat it', async () => {
+  withTheGigs({ upcoming: [{ ...coveredGigMock, city: null }], past: [] })
+  render(<Page />)
+
+  const upcoming = await screen.findByRole('list', { name: 'Próximos' })
+
+  const title = within(upcoming).getByRole('link', { name: 'Venue A' })
+  expect(title).toBeVisible()
+  expect(rowsOf(upcoming)).toEqual([
+    'Venue AViernes 8 de enero5 de 5 resueltasTodo resuelto',
+  ])
+})
+
+it('keeps the whole name of a city that is long', async () => {
+  const longCity = 'Villanueva de la Serena de los Caballeros del Camino Real'
+  withTheGigs({ upcoming: [{ ...coveredGigMock, city: longCity }], past: [] })
+  render(<Page />)
+
+  const title = await screen.findByRole('link', { name: longCity })
+
+  expect(title).toBeVisible()
+})
+
+it('leads each gig to its sheet through its title', async () => {
+  render(<Page />)
+
+  const title = await screen.findByRole('link', { name: 'City A' })
+
+  expect(title).toHaveAttribute('href', '/hojas/link-covered')
+})
+
+it('goes to the sheet when its gig is pressed', async () => {
+  render(<Page />)
+
+  await clickGig('City B')
+
+  expect(navigation.push).toHaveBeenCalledWith('/hojas/link-missing')
+})
+
+it('leads to the form that adds a gig', async () => {
+  render(<Page />)
+
+  const add = await screen.findByRole('link', { name: 'Añadir un concierto' })
+
+  expect(add).toHaveAttribute('href', '/hojas/nueva')
+})
+
+it('says what to do when whoever organizes has no gig, and offers to add one', async () => {
+  withTheGigs(noGigsMock)
+  render(<Page />)
+
+  const add = await screen.findByRole('link', { name: 'Añadir un concierto' })
+
+  const text = screen.getByText(
+    'Todavía no tienes ninguno. Añade el primero y apunta qué se comparte esa noche y quién lo pone. Comencemos ya.',
+  )
+  expect(text).toBeVisible()
+  expect(add).toBeVisible()
+})
+
+it('has no sections when whoever organizes has no gig', async () => {
+  withTheGigs(noGigsMock)
+  render(<Page />)
+  await screen.findByRole('link', { name: 'Añadir un concierto' })
+
+  const sections = screen.queryByRole('heading', { level: 2 })
+
+  expect(sections).not.toBeInTheDocument()
+})
+
+it('says the list could not be loaded, and offers to try again', async () => {
+  withTheReadFailingOnce(gigListMock)
+  render(<Page />)
+
+  const tryAgain = await screen.findByRole('button', {
+    name: 'Volver a intentarlo',
+  })
+
+  const notice = screen.getByText(
+    'No se han podido cargar tus conciertos. Comprueba la conexión y vuelve a intentarlo.',
+  )
+  expect(notice).toBeVisible()
+  expect(tryAgain).toBeVisible()
+})
+
+it('does not offer to add a gig when the list could not be loaded', async () => {
+  withTheReadFailingOnce(gigListMock)
+  render(<Page />)
+  await screen.findByRole('button', { name: 'Volver a intentarlo' })
+
+  const add = screen.queryByRole('link', { name: 'Añadir un concierto' })
+
+  expect(add).not.toBeInTheDocument()
+})
+
+it('shows the gigs when it is tried again and the list arrives', async () => {
+  withTheReadFailingOnce(gigListMock)
+  render(<Page />)
+
+  await clickTryAgain()
+
+  const upcoming = await screen.findByRole('list', { name: 'Próximos' })
+  expect(upcoming).toBeVisible()
+})
