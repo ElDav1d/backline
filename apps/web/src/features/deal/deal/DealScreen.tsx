@@ -4,13 +4,9 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
+import { NotAllowed } from '@/shared/identify/not-signed-in'
 import { useIdentifyAndReturn } from '@/shared/identify/useIdentifyAndReturn'
-import {
-  DealNotAllowed,
-  useDeal,
-  useMarkOutcome,
-  useReconfirm,
-} from '../data/deal'
+import { useDeal, useMarkOutcome, useReconfirm } from '../data/deal'
 import {
   emptyOutcomeForm,
   outcomeProblemsOf,
@@ -55,7 +51,7 @@ export function DealScreen() {
   // Whoever is not allowed to read it may only lack a session: they identify
   // themselves and come back. Back with one and still refused, they are not a
   // party, and it is not tried again.
-  const refused = read.error instanceof DealNotAllowed
+  const refused = read.error instanceof NotAllowed
   const mustIdentify = mustIdentifyFor(
     refused,
     searchParams.has('identificado'),
@@ -86,10 +82,9 @@ export function DealScreen() {
     setMarkFailed(false)
     if (found !== null) return
     const outcome = await markOutcome.mutateAsync(outcomeToSendOf(outcomeForm))
-    if (outcome.kind === 'done') {
-      setMarks((turn) => turn + 1)
-      return
-    }
+    // Done or not, the deal read again may say it was marked.
+    setMarks((turn) => turn + 1)
+    if (outcome.kind === 'done') return
     setMarkFailed(true)
     setFailures((turn) => turn + 1)
   }

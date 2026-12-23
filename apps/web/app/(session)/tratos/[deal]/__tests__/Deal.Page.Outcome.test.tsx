@@ -533,6 +533,24 @@ it('does not say it could not save when the deal says it was marked', async () =
   expect(notice).not.toBeInTheDocument()
 })
 
+it('gives the focus to the sentence when the deal says it was marked although the answer got lost', async () => {
+  withMarkingLostButMarked()
+  render(<Page />)
+
+  await chooseOutcome('Sí, cumplió')
+  await clickMark()
+
+  await theMarkedSentenceIs(
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+  )
+  const sentence = screen.getByText(
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+  )
+  await waitFor(() => {
+    expect(sentence).toHaveFocus()
+  })
+})
+
 it('gives the focus to the sentence that says what was marked', async () => {
   withMarking(markedFulfilledMock)
   render(<Page />)
