@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
+import { NotSignedIn } from '@/shared/identify/not-signed-in'
 import type { GigSheetForm } from '../model/gig-sheet-form'
 import type { Choice } from '../model/choices'
 import type { Identity } from '../model/identity'
@@ -112,12 +113,9 @@ export type GigList = components['schemas']['GigSheetListResponse']
 
 const GIG_SHEETS_KEY = ['gig-sheets']
 
-// The API does not know who asks: they have no session.
-export class GigsNotSignedIn extends Error {}
-
 async function readList(): Promise<GigList> {
   const response = await fetch(`${API_BASE}/gig-sheets`)
-  if (response.status === 401) throw new GigsNotSignedIn()
+  if (response.status === 401) throw new NotSignedIn()
   if (!response.ok) throw new Error('The gigs could not be read')
   return (await response.json()) as GigList
 }

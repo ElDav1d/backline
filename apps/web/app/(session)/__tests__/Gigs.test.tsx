@@ -326,3 +326,18 @@ it('does not send again whoever came back identified and is still refused', asyn
 
   expect(navigation.replace).not.toHaveBeenCalled()
 })
+
+it('takes the mark of coming back identified from the address once the list arrives', async () => {
+  navigation.searchParams = new URLSearchParams({ identificado: '' })
+  render(<Page />)
+  await screen.findByRole('list', { name: 'Próximos' })
+
+  expect(navigation.replace).toHaveBeenCalledWith('/')
+})
+
+it('leaves the address as it is when the list arrives to whoever did not come back identified', async () => {
+  render(<Page />)
+  await screen.findByRole('list', { name: 'Próximos' })
+
+  expect(navigation.replace).not.toHaveBeenCalled()
+})

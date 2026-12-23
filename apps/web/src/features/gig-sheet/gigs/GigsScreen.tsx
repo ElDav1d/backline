@@ -1,15 +1,12 @@
 'use client'
 
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
+import { NotSignedIn } from '@/shared/identify/not-signed-in'
 import { mustIdentifyFor } from '@/shared/identify/must-identify'
 import { useIdentifyAndReturn } from '@/shared/identify/useIdentifyAndReturn'
-import {
-  GigsNotSignedIn,
-  isWithoutSignal,
-  useGigSheets,
-} from '../data/gig-sheet'
+import { isWithoutSignal, useGigSheets } from '../data/gig-sheet'
 import { gigsFailedOf, gigsLoadingOf, gigsShownOf } from '../model/gigs-shown'
 import { GigsView } from './GigsView'
 
@@ -23,10 +20,16 @@ export function GigsScreen() {
   // with one and still refused, the list could not be loaded.
   const comesIdentified = useSearchParams().has('identificado')
   const mustIdentify = mustIdentifyFor(
-    read.error instanceof GigsNotSignedIn,
+    read.error instanceof NotSignedIn,
     comesIdentified,
   )
   useIdentifyAndReturn(mustIdentify, '/?identificado')
+  // The mark is of the trip: once the list arrives it goes from the address,
+  // or a session that runs out later would be taken for one refused again.
+  const listArrived = read.data !== undefined
+  useEffect(() => {
+    if (listArrived && comesIdentified) router.replace('/')
+  }, [listArrived, comesIdentified, router])
   const withoutSignal = isWithoutSignal(read)
 
   const shown = () => {
