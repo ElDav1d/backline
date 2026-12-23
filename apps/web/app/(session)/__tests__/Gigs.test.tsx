@@ -1,6 +1,7 @@
 import { navigation } from './setupTests'
 import { expect, it } from 'vitest'
-import { render, screen, within } from '@/testing/render'
+import { DATA_CACHE_KEY } from '@/shared/data-cache/data-cache-key'
+import { render, screen, waitFor, within } from '@/testing/render'
 import Page from '../page'
 import {
   clickGig,
@@ -237,4 +238,15 @@ it('shows the gigs when it is tried again and the list arrives', async () => {
 
   const upcoming = await screen.findByRole('list', { name: 'Próximos' })
   expect(upcoming).toBeVisible()
+})
+
+it('does not keep the list on the device, which does not say whose it is', async () => {
+  render(<Page />)
+  await screen.findByRole('list', { name: 'Próximos' })
+
+  await waitFor(() => {
+    expect(localStorage.getItem(DATA_CACHE_KEY)).not.toBeNull()
+  })
+
+  expect(localStorage.getItem(DATA_CACHE_KEY)).not.toContain('link-covered')
 })

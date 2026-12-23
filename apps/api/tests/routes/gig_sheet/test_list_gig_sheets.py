@@ -175,3 +175,58 @@ def test_a_gig_sheet_without_pieces_has_none_of_them(
 
     assert (row["pieces"], row["resolved"]) == (0, 0)
     assert (row["venue"], row["city"]) == (None, None)
+
+
+def test_does_not_count_a_piece_whose_wanted_ran_out_with_no_reply_even_if_a_band_brings_its_own(
+    client: TestClient, outbox: Outbox, clock: FixedClock
+) -> None:
+    saved = (
+        WantedBuilder()
+        .of(GigSheetBuilder().organized_by(ORGANIZER).with_band("Band A"))
+        .with_deadline(datetime(2030, 1, 10, tzinfo=UTC))
+        .save()
+    )
+    link = saved.gig_sheet.link
+    band = client.get(f"/gig-sheets/{link}").json()["bands"][0]["id"]
+    client.put(
+        f"/gig-sheets/{link}/pieces/{saved.wanted.piece_id}/decisions/{band}",
+        json={
+            "decision": "brings_own",
+            "declared_by": "Drummer A",
+            "declared_role": "drums",
+        },
+    )
+    clock.set(datetime(2030, 1, 10, 0, 0, tzinfo=UTC))
+    sign_in(client, outbox, ORGANIZER)
+
+    row = client.get("/gig-sheets").json()["upcoming"][0]
+
+    assert (row["pieces"], row["resolved"]) == (1, 0)
+
+
+def test_counts_a_piece_whose_wanted_ran_out_with_a_reply_when_a_band_brings_its_own(
+    client: TestClient, outbox: Outbox, clock: FixedClock
+) -> None:
+    saved = (
+        WantedBuilder()
+        .of(GigSheetBuilder().organized_by(ORGANIZER).with_band("Band A"))
+        .with_deadline(datetime(2030, 1, 10, tzinfo=UTC))
+        .replied_by("replier@example.test")
+        .save()
+    )
+    link = saved.gig_sheet.link
+    band = client.get(f"/gig-sheets/{link}").json()["bands"][0]["id"]
+    client.put(
+        f"/gig-sheets/{link}/pieces/{saved.wanted.piece_id}/decisions/{band}",
+        json={
+            "decision": "brings_own",
+            "declared_by": "Drummer A",
+            "declared_role": "drums",
+        },
+    )
+    clock.set(datetime(2030, 1, 10, 0, 0, tzinfo=UTC))
+    sign_in(client, outbox, ORGANIZER)
+
+    row = client.get("/gig-sheets").json()["upcoming"][0]
+
+    assert (row["pieces"], row["resolved"]) == (1, 1)

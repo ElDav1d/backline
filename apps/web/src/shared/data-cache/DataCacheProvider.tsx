@@ -16,11 +16,16 @@ import { SAVED_FOR_SECONDS } from './saved-for'
 // How long what a screen read stays saved on the device.
 const SAVED_FOR = SAVED_FOR_SECONDS * 1000
 
+// The list of the gigs of whoever organizes is never saved: the screen is not
+// read without signal, and what is saved does not say whose it is.
+const NEVER_SAVED = 'gig-sheets'
+
 // What is saved: what has data, read not longer ago than SAVED_FOR. Also when
 // reading it again failed: the data are still the last ones, and without them
 // the next screen opened without signal would have nothing to show.
 function isStillSaved(query: Query): boolean {
   return (
+    query.queryKey[0] !== NEVER_SAVED &&
     query.state.data !== undefined &&
     query.state.dataUpdatedAt > Date.now() - SAVED_FOR
   )
