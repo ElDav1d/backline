@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { texts } from '@/shared/texts/es'
 import { Option, OptionGroup } from 'ui/option'
 import { TextField } from 'ui/text-field'
@@ -39,6 +40,15 @@ export function DealOutcome({
     return t.reasonsMissing
   }
   const failed = form.choice === 'failed'
+  const firstOptionRef = useRef<HTMLInputElement>(null)
+  const reasonsRef = useRef<HTMLDivElement>(null)
+  // With an error the focus goes to the first thing to fix, each time the
+  // person tries, so that a screen reader says it.
+  useEffect(() => {
+    if (problems === null) return
+    if (problems.choice) firstOptionRef.current?.focus()
+    else reasonsRef.current?.querySelector('input')?.focus()
+  }, [problems])
   return (
     <div className={styles.outcome}>
       <section className={styles.section}>
@@ -51,6 +61,7 @@ export function DealOutcome({
             kind="radio"
             group="outcome"
             label={t.fulfilled}
+            ref={firstOptionRef}
             checked={form.choice === 'fulfilled'}
             onChoose={() => {
               onChoose('fulfilled')
@@ -68,7 +79,7 @@ export function DealOutcome({
         </OptionGroup>
       </div>
       {failed && (
-        <div className={styles.reasons}>
+        <div className={styles.reasons} ref={reasonsRef}>
           <OptionGroup question={t.reasonsQuestion} error={reasonsError()}>
             {outcome.reasons.map((reason) => (
               <Option

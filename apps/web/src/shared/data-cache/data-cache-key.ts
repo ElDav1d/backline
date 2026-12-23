@@ -15,5 +15,6 @@ export const DECLARED_IDENTITY_KEY_PREFIX = 'declared-identity:'
 // the API answers changes shape, as when each piece gained its «se busca»: a
 // device then drops what it saved before, which a screen would fail to paint.
 // Not on every deploy: what was saved has to be read after one. 2: the deal
-// gained its final times and which of them changed.
-export const DATA_VERSION = '2'
+// gained its final times and which of them changed. 3: the deal gained what
+// its party marked of the other once the gig was played.
+export const DATA_VERSION = '3'

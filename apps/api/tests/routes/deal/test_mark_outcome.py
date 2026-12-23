@@ -220,3 +220,30 @@ def test_does_not_mark_before_the_day_after_the_gig(
     assert refused.status_code == 403
     assert refused.json() == {"code": "not_allowed"}
     assert client.get(f"/deals/{deal_id}").json()["marked"] is None
+
+
+def test_whoever_is_both_parties_marks_nothing_with_a_reason_of_only_one_list(
+    client: TestClient, outbox: Outbox, clock: FixedClock
+) -> None:
+    saved = (
+        DealBuilder()
+        .of(
+            WantedBuilder().of(
+                GigSheetBuilder().organized_by("both@example.test").on(date(2030, 2, 1))
+            )
+        )
+        .with_supplier("both@example.test")
+        .accepted_by_both()
+        .save()
+    )
+    clock.set(datetime(2030, 2, 2, 10, 0, tzinfo=UTC))
+    sign_in(client, outbox, "both@example.test")
+
+    refused = client.post(
+        f"/deals/{saved.deal.id}/outcome",
+        json={"outcome": "failed", "reasons": ["arrived_late"]},
+    )
+
+    assert refused.status_code == 422
+    assert refused.json() == {"code": "outcome_reason_unknown"}
+    assert client.get(f"/deals/{saved.deal.id}").json()["marked"] is None

@@ -424,11 +424,17 @@ def mark_outcome(
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.MARK_OUTCOME, asked.state_for)
     now = clock.now()
-    if _may(asked, Who.ORGANIZER, Action.MARK_OUTCOME):
+    as_organizer = _may(asked, Who.ORGANIZER, Action.MARK_OUTCOME)
+    as_supplier = _may(asked, Who.SUPPLIER, Action.MARK_OUTCOME)
+    # Refuses before writing anything: whoever is both parties marks both, and
+    # the reasons have to be in the list of each.
+    if as_organizer:
         check_reasons(Who.ORGANIZER, marking.outcome, marking.reasons)
-        deals.mark_outcome_as_organizer(deal_id, marking, now)
-    if _may(asked, Who.SUPPLIER, Action.MARK_OUTCOME):
+    if as_supplier:
         check_reasons(Who.SUPPLIER, marking.outcome, marking.reasons)
+    if as_organizer:
+        deals.mark_outcome_as_organizer(deal_id, marking, now)
+    if as_supplier:
         deals.mark_outcome_as_supplier(deal_id, marking, now)
     return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
 

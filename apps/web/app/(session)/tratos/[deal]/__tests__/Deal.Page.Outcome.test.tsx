@@ -448,3 +448,43 @@ it('can try again after it could not save', async () => {
     'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
   )
 })
+
+it('gives the focus to the first option when it is sent without choosing', async () => {
+  withMarking(markedFulfilledMock)
+  render(<Page />)
+
+  await clickMark()
+
+  const fulfilled = await screen.findByRole('radio', { name: 'Sí, cumplió' })
+  await waitFor(() => {
+    expect(fulfilled).toHaveFocus()
+  })
+})
+
+it('gives the focus to the first reason when it failed without one', async () => {
+  withMarking(markedFailedMock)
+  render(<Page />)
+
+  await chooseOutcome('No, falló')
+  await clickMark()
+
+  const firstReason = await screen.findByRole('checkbox', {
+    name: 'No me pagaron lo acordado',
+  })
+  await waitFor(() => {
+    expect(firstReason).toHaveFocus()
+  })
+})
+
+it('gives the focus to the notice when it could not save', async () => {
+  withMarkingFailing()
+  render(<Page />)
+
+  await chooseOutcome('Sí, cumplió')
+  await clickMark()
+
+  const alert = await screen.findByRole('alert')
+  await waitFor(() => {
+    expect(alert.parentElement).toHaveFocus()
+  })
+})
