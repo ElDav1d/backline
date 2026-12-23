@@ -1,9 +1,9 @@
-from datetime import date, datetime
+from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response
-from pydantic import AwareDatetime, BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 
 from app.adapters.http.asker import Email
 from app.adapters.http.dependencies import get_session_repository, get_web_url
@@ -18,9 +18,9 @@ from app.adapters.http.gig_sheet import (
 )
 from app.adapters.http.session_cookie import SecureCookies, keep_session
 from app.application import deal
-from app.application.deal import DealView, WhomToCall
+from app.application.deal import DealView, NewTimes, SeenTimes, WhomToCall
 from app.application.ports import SessionRepository
-from app.domain.deal import Outcome
+from app.domain.deal import FinalTime, Outcome
 from app.domain.permissions import Action, State
 
 router = APIRouter(tags=["deal"])
@@ -56,8 +56,16 @@ class DealResponse(BaseModel):
     organizer_accepted_at: datetime | None
     supplier_accepted_at: datetime | None
     reconfirm_by: datetime | None
+    # The last day to reconfirm, at the venue: `reconfirm_by` is when it ends.
+    reconfirm_until: date | None
     reconfirmed_at: datetime | None
     cancelled_at: datetime | None
+    # The final times, at the venue.
+    delivery_time: time | None
+    pickup_time: time | None
+    # The times that changed since whoever rents the piece reconfirmed them:
+    # they reconfirm them again, without a deadline (question 186 of the plan).
+    changed_times: list[FinalTime]
     # Whom to call, as whoever rents the piece wrote it when they accepted, and
     # the phone of whoever organizes. Both parties read them once the deal is
     # closed: before, neither has accepted yet.
@@ -91,8 +99,21 @@ class DealLink(BaseModel):
 
 
 class FinalTimes(BaseModel):
-    # Until when whoever rents the piece may reconfirm.
-    reconfirm_by: AwareDatetime
+    """The time of delivery and the time of pickup, at the venue, and the
+    last day to reconfirm them, which is asked only while the deal was never
+    reconfirmed."""
+
+    delivery_time: time
+    pickup_time: time
+    reconfirm_until: date | None = None
+
+
+class Reconfirmation(BaseModel):
+    """The two times whoever rents the piece had in front of them: they
+    reconfirm those, and no others."""
+
+    delivery_time: time
+    pickup_time: time
 
 
 class OutcomeBody(BaseModel):
@@ -107,8 +128,12 @@ def answer(view: DealView) -> DealResponse:
         organizer_accepted_at=view.deal.organizer_accepted_at,
         supplier_accepted_at=view.deal.supplier_accepted_at,
         reconfirm_by=view.deal.reconfirm_by,
+        reconfirm_until=view.reconfirm_until,
         reconfirmed_at=view.deal.reconfirmed_at,
         cancelled_at=view.deal.cancelled_at,
+        delivery_time=view.deal.delivery_time,
+        pickup_time=view.deal.pickup_time,
+        changed_times=view.changed_times,
         supplier_name=view.deal.supplier_name if view.deal.closed else None,
         supplier_phone=view.deal.supplier_phone if view.deal.closed else None,
         organizer_phone=view.gig_sheet.contact_phone if view.deal.closed else None,
@@ -235,7 +260,7 @@ def decline_deal(
     )
 
 
-@router.put("/deals/{deal_id}/times", responses=errors(403, 404, 422))
+@router.put("/deals/{deal_id}/times", responses=errors(403, 404, 422, 503))
 def set_final_times(
     deal_id: int,
     body: FinalTimes,
@@ -243,24 +268,33 @@ def set_final_times(
     gig_sheets: GigSheets,
     wanted_store: WantedStore,
     deals: Deals,
+    mailer: TheMailer,
     clock: TheClock,
+    web_url: Annotated[str, Depends(get_web_url)],
 ) -> DealResponse:
     return answer(
         deal.set_final_times(
             deal_id,
             email,
-            body.reconfirm_by,
+            NewTimes(
+                delivery=body.delivery_time,
+                pickup=body.pickup_time,
+                reconfirm_until=body.reconfirm_until,
+            ),
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,
+            mailer=mailer,
             clock=clock,
+            web_url=web_url,
         )
     )
 
 
-@router.post("/deals/{deal_id}/reconfirmation", responses=errors(403, 404))
+@router.post("/deals/{deal_id}/reconfirmation", responses=errors(403, 404, 409, 422))
 def reconfirm(
     deal_id: int,
+    body: Reconfirmation,
     email: Email,
     gig_sheets: GigSheets,
     wanted_store: WantedStore,
@@ -271,6 +305,7 @@ def reconfirm(
         deal.reconfirm(
             deal_id,
             email,
+            SeenTimes(delivery=body.delivery_time, pickup=body.pickup_time),
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,

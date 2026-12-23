@@ -1,11 +1,15 @@
 'use client'
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { isWithoutSignal } from '@/shared/data-cache/without-signal'
-import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
-import { DealNotAllowed, useDeal } from '../data/deal'
-import { dealPageOf } from '../model/deal-page'
+import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
+import { DealNotAllowed, useDeal, useReconfirm } from '../data/deal'
+import {
+  dealPageShownOf,
+  mustIdentifyFor,
+  timesSeenOf,
+} from '../model/deal-page'
 import { dealReadShownOf } from '../model/deal-read'
 import { DealView } from './DealView'
 
@@ -14,15 +18,22 @@ export function DealScreen() {
   const { deal } = useParams<{ deal: string }>()
   const router = useRouter()
   const read = useDeal(Number(deal))
+  const reconfirm = useReconfirm(Number(deal))
+  const [failures, setFailures] = useState(0)
+  const [reconfirmFailed, setReconfirmFailed] = useState(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const reconfirmFailedRef = useRef<HTMLDivElement>(null)
   const searchParams = useSearchParams()
   useFocusOnMount(titleRef)
+  useFocusWhen(reconfirmFailedRef, failures)
   // Whoever is not allowed to read it may only lack a session: they identify
   // themselves and come back. Back with one and still refused, they are not a
   // party, and it is not tried again.
-  const comesIdentified = searchParams.has('identificado')
   const refused = read.error instanceof DealNotAllowed
-  const mustIdentify = refused && !comesIdentified
+  const mustIdentify = mustIdentifyFor(
+    refused,
+    searchParams.has('identificado'),
+  )
   useEffect(() => {
     if (!mustIdentify) return
     const back = `/tratos/${deal}?identificado`
@@ -36,21 +47,30 @@ export function DealScreen() {
     mustIdentify,
     refused,
   )
-  const shown = () => {
-    if (read.data === undefined) return null
-    return dealPageOf(read.data)
+
+  async function reconfirmIt() {
+    if (reconfirm.isPending) return
+    setReconfirmFailed(false)
+    const outcome = await reconfirm.mutateAsync(timesSeenOf(read.data))
+    if (outcome.kind === 'done') return
+    setReconfirmFailed(true)
+    setFailures((turn) => turn + 1)
   }
 
   return (
     <DealView
-      deal={shown()}
+      deal={dealPageShownOf(read.data)}
       failed={readShown.failed}
       lastUpdated={readShown.lastUpdated}
       onTryAgain={() => void read.refetch()}
       onGo={(href) => {
         router.push(href)
       }}
+      reconfirming={reconfirm.isPending}
+      reconfirmFailed={reconfirmFailed}
+      onReconfirm={() => void reconfirmIt()}
       titleRef={titleRef}
+      reconfirmFailedRef={reconfirmFailedRef}
     />
   )
 }

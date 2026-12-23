@@ -91,7 +91,30 @@ async function create(form: GigSheetForm): Promise<CreateOutcome> {
 }
 
 export function useCreateGigSheet() {
-  return useMutation({ mutationFn: create })
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: create,
+    // The list of the gigs of whoever organizes has one more.
+    onSuccess: async (outcome) => {
+      if (outcome.kind !== 'created') return
+      await client.invalidateQueries({ queryKey: GIG_SHEETS_KEY })
+    },
+  })
+}
+
+// What a row of the list of gigs needs of each gig sheet of whoever organizes.
+export type GigList = components['schemas']['GigSheetListResponse']
+
+const GIG_SHEETS_KEY = ['gig-sheets']
+
+async function readList(): Promise<GigList> {
+  const response = await fetch(`${API_BASE}/gig-sheets`)
+  if (!response.ok) throw new Error('The gigs could not be read')
+  return (await response.json()) as GigList
+}
+
+export function useGigSheets() {
+  return useQuery({ queryKey: GIG_SHEETS_KEY, queryFn: readList })
 }
 
 async function read(link: string): Promise<GigSheet> {

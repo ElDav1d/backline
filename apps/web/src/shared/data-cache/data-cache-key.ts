@@ -14,5 +14,6 @@ export const DECLARED_IDENTITY_KEY_PREFIX = 'declared-identity:'
 // The shape of the data saved on the device. It is raised by hand when what
 // the API answers changes shape, as when each piece gained its «se busca»: a
 // device then drops what it saved before, which a screen would fail to paint.
-// Not on every deploy: what was saved has to be read after one.
-export const DATA_VERSION = '1'
+// Not on every deploy: what was saved has to be read after one. 2: the deal
+// gained its final times and which of them changed.
+export const DATA_VERSION = '2'
