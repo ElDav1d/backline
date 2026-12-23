@@ -266,18 +266,25 @@ export function replyTitleOf(shown: ReplyShown | null): string {
   return shown.title
 }
 
-// The reply once it is read, with the address whoever organizes is signed in
-// with: choosing it registers the deal in their name.
+// The reply once it is read. Whoever can choose it also needs the address they
+// are signed in with, which choosing registers the deal with.
 export interface ReplyRead extends ReplyShown {
-  email: string
+  // The sentence that says in whose name choosing accepts the deal; `null`
+  // when the reply cannot be chosen.
+  youAccept: string | null
 }
 
 export function replyReadOf(
   shown: ReplyShown | null,
   email: string | undefined,
 ): ReplyRead | null {
-  if (shown === null || email === undefined) return null
-  return { ...shown, email }
+  if (shown === null) return null
+  if (!shown.canChoose) return { ...shown, youAccept: null }
+  if (email === undefined) return null
+  return {
+    ...shown,
+    youAccept: texts.gigSheet.replyDetail.youAccept(email),
+  }
 }
 
 // What the screens of a reply have read of the sheet and of its replies.
@@ -300,15 +307,15 @@ export function replyUnavailableOf(
   return 'loading'
 }
 
-// The same, for the reply that is chosen: it also waits for the session, whose
-// address it writes.
+// The same, for the reply that is chosen: whoever can choose it also waits for
+// the session, whose address it writes. A reply that cannot be chosen is read
+// without a session.
 export function replyDetailUnavailableOf(
   shown: ReplyShown | null,
   reads: ReplyReads & { email: string | undefined; sessionFailed: boolean },
 ): 'loading' | 'failed' | null {
-  const unavailable = replyUnavailableOf(shown, reads)
-  if (unavailable !== null) return unavailable
-  if (reads.email !== undefined) return null
+  if (shown === null) return replyUnavailableOf(shown, reads)
+  if (!shown.canChoose || reads.email !== undefined) return null
   if (reads.sessionFailed) return 'failed'
   return 'loading'
 }

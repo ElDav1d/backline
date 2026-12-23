@@ -16,7 +16,8 @@ const reply = {
   piece: 'pantalla de bajo',
   withdrawHref: '/hojas/link-a/se-busca/7/respuestas/1/retirar',
   back: { href: '/hojas/link-a/se-busca/7', name: 'Pantalla de bajo' },
-  email: 'ana@correo.es',
+  youAccept:
+    'Al elegirla, aceptas el trato por el cartel: queda registrado a tu nombre, con tu correo ana@correo.es y la fecha de hoy.',
 } as const
 
 const meta = {

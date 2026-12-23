@@ -100,8 +100,8 @@ function Read({
       {reply.canChoose && (
         <p className={styles.text}>{t.whatHappens(reply.whoToCall)}</p>
       )}
-      {reply.canChoose && (
-        <p className={styles.lead}>{t.youAccept(reply.email)}</p>
+      {reply.youAccept !== null && (
+        <p className={styles.lead}>{reply.youAccept}</p>
       )}
       {otherChosen && <p className={styles.text}>{t.otherChosen}</p>}
       {reply.canWithdraw && (

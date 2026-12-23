@@ -8,7 +8,9 @@ import { clickTryAgain } from './helpers'
 import {
   choosableRepliesMock,
   contactSheetMock,
+  gigSheetMock,
   linkMock,
+  repliesMock,
   sessionMock,
 } from './mocks'
 
@@ -37,6 +39,18 @@ function withTheSessionFailingOnce() {
       failing = false
       return new HttpResponse(null, { status: 503 })
     }),
+  )
+}
+
+function withAReplyThatCannotBeChosenAndNoSession() {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () =>
+      HttpResponse.json(gigSheetMock),
+    ),
+    http.get(`${API_BASE}/gig-sheets/:link/wanted/:wanted/replies`, () =>
+      HttpResponse.json(repliesMock),
+    ),
+    http.get(sessionUrl, () => new HttpResponse(null, { status: 401 })),
   )
 }
 
@@ -107,4 +121,22 @@ it('tries again when asked, once the session did not come', async () => {
 
   const said = await screen.findByText(/con tu correo organizer@mail\.test/)
   expect(said).toBeInTheDocument()
+})
+
+it('reads a reply that cannot be chosen without a session', async () => {
+  withAReplyThatCannotBeChosenAndNoSession()
+  render(<Page />)
+
+  const title = await screen.findByRole('heading', {
+    level: 1,
+    name: 'Pantalla de bajo 4×10, a 8 Ω',
+  })
+  expect(title).toBeInTheDocument()
+  const waiting = screen.queryByText(
+    'Abriendo la hoja. La primera vez puede tardar un minuto.',
+  )
+  const notice = screen.queryByText(/no se ha podido cargar/i)
+  expectNothingToChoose()
+  expect(waiting).not.toBeInTheDocument()
+  expect(notice).not.toBeInTheDocument()
 })
