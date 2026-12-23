@@ -1722,13 +1722,18 @@
       "ToMarkResponse": {
         "description": "Whose outcome is left to mark.",
         "properties": {
+          "deal": {
+            "title": "Deal",
+            "type": "integer"
+          },
           "name": {
             "title": "Name",
             "type": "string"
           }
         },
         "required": [
-          "name"
+          "name",
+          "deal"
         ],
         "title": "ToMarkResponse",
         "type": "object"

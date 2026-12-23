@@ -258,7 +258,7 @@ def a_deal_of_the_gig_on_the_1st(name: str, sheet: GigSheet | None = None) -> Sa
 def test_says_whose_outcome_is_left_to_mark_from_the_day_after_the_gig(
     client: TestClient, outbox: Outbox, clock: FixedClock
 ) -> None:
-    a_deal_of_the_gig_on_the_1st("Supplier A")
+    first = a_deal_of_the_gig_on_the_1st("Supplier A")
     clock.set(datetime(2030, 2, 1, 10, 0, tzinfo=UTC))
     sign_in(client, outbox, ORGANIZER)
     on_the_day = client.get("/gig-sheets").json()
@@ -267,7 +267,10 @@ def test_says_whose_outcome_is_left_to_mark_from_the_day_after_the_gig(
     day_after = client.get("/gig-sheets").json()
 
     assert on_the_day["upcoming"][0]["to_mark"] is None
-    assert day_after["past"][0]["to_mark"] == {"name": "Supplier A"}
+    assert day_after["past"][0]["to_mark"] == {
+        "name": "Supplier A",
+        "deal": first.deal.id,
+    }
 
 
 def test_names_the_first_to_mark_and_then_the_next(
@@ -284,8 +287,8 @@ def test_names_the_first_to_mark_and_then_the_next(
     client.post(f"/deals/{second.deal.id}/outcome", json={"outcome": "fulfilled"})
     after_the_second = client.get("/gig-sheets").json()["past"][0]["to_mark"]
 
-    assert before == {"name": "Supplier A"}
-    assert after_the_first == {"name": "Supplier B"}
+    assert before == {"name": "Supplier A", "deal": first.deal.id}
+    assert after_the_first == {"name": "Supplier B", "deal": second.deal.id}
     assert after_the_second is None
 
 

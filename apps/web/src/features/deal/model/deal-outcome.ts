@@ -170,3 +170,15 @@ export function outcomeToSendOf(form: OutcomeForm): OutcomeToSend {
   }
   return { outcome: 'fulfilled', reasons: [], note: '' }
 }
+
+// What is still wrong once the form changed: a problem goes away as soon as
+// what it asked for is done.
+export function problemsLeftOf(
+  form: OutcomeForm,
+  problems: OutcomeProblems | null,
+): OutcomeProblems | null {
+  if (problems === null) return null
+  if (problems.choice && form.choice === null) return problems
+  if (problems.reasons && form.reasons.length === 0) return problems
+  return null
+}
