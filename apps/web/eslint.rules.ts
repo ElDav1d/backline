@@ -1008,8 +1008,10 @@ const readableTernaries: Rule.RuleModule = {
   },
 }
 
+// A `??`, or the `??=` that assigns with it.
 const isNullish = (node: Syntax) =>
-  node.type === 'LogicalExpression' && node.operator === '??'
+  (node.type === 'LogicalExpression' && node.operator === '??') ||
+  (node.type === 'AssignmentExpression' && node.operator === '??=')
 const isChain = (node: Syntax) => node.type === 'ChainExpression'
 
 // Where the climb from a `??` to the rest of its expression ends.
@@ -1044,7 +1046,7 @@ const readableNullish: Rule.RuleModule = {
   create(context) {
     const keys = context.sourceCode.visitorKeys
     return {
-      LogicalExpression(node: Rule.Node) {
+      ':matches(LogicalExpression, AssignmentExpression)'(node: Rule.Node) {
         const nullish = node as unknown as Syntax
         if (!isNullish(nullish)) return
         const inside = childrenOf(nullish, keys)
@@ -1055,13 +1057,10 @@ const readableNullish: Rule.RuleModule = {
           expressionHolds(one, keys, isChain),
         )
         let child = nullish
-        for (
-          let up = nullish.parent;
-          up && !endsExpression(up);
-          child = up, up = up.parent
-        ) {
+        for (let up = nullish.parent; up; child = up, up = up.parent) {
           // The outer `??` holds this one, and is the one reported.
           if (isNullish(up)) return
+          if (endsExpression(up)) break
           if (isChain(up)) nextToChain = true
           if (
             besides(up, child, keys).some((one) =>
@@ -1397,6 +1396,25 @@ function decides(node: Syntax): boolean {
   )
 }
 
+const isFunctionExpression = (node: Syntax) =>
+  node.type === 'ArrowFunctionExpression' || node.type === 'FunctionExpression'
+
+// Whether a node of a property decides, at any depth. A function given to be
+// called later is not looked into: the one that is the value of the property,
+// or of a property of an object literal inside it. Any other is: one called at
+// once, or given to a call, as in a `map`.
+function holdsDecision(node: Syntax, keys: SourceCode.VisitorKeys): boolean {
+  if (decides(node)) return true
+  if (OWN_EXPRESSION.has(node.type) && !isFunctionExpression(node)) return false
+  return childrenOf(node, keys).some((child) => {
+    const calledLater =
+      node.type === 'Property' &&
+      child === node.value &&
+      isFunctionExpression(child)
+    return !calledLater && holdsDecision(child, keys)
+  })
+}
+
 // A screen has no logic of its own: a decision written in a property, at any
 // depth of its expression, is a function of the model, with a name. A name, a
 // member access, a call, a literal and a function given to be called later
@@ -1411,10 +1429,12 @@ const screenPropertyDoesNotDecide: Rule.RuleModule = {
       JSXAttribute(attribute: Rule.Node) {
         const value = (attribute as unknown as Tree).value as Tree | null
         if (value?.type !== 'JSXExpressionContainer') return
-        if (expressionHolds(value.expression as Syntax, keys, decides))
+        const written = value.expression as Syntax
+        if (isFunctionExpression(written)) return
+        if (holdsDecision(written, keys))
           context.report({
             node: attribute,
-            message: `Una pantalla no tiene lógica propia: una comparación, una negación, un \`&&\`, un \`||\` o un \`??\` en una propiedad, también dentro de una llamada, un array o un objeto, es una decisión, y la toma una función pura del modelo, con nombre, que la pantalla solo llama. Esta regla no se salta con un comentario. ${NO_LOGIC}, «Tener lógica propia».`,
+            message: `Una pantalla no tiene lógica propia: una comparación, una negación, un \`&&\`, un \`||\` o un \`??\` en una propiedad, también dentro de una llamada, un array, un objeto o la función que recibe un \`map\`, es una decisión, y la toma una función pura del modelo, con nombre, que la pantalla solo llama. Esta regla no se salta con un comentario. ${NO_LOGIC}, «Tener lógica propia».`,
           })
       },
     }

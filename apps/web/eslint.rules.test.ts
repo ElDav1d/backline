@@ -722,6 +722,58 @@ it('rejects a decision written in a property of a screen, and lets a name, a mem
   }
 })
 
+it('looks inside a function of a property that is called at once or given to a call, and lets the one that is given to be called later through', async () => {
+  const code = (property: string) =>
+    `export function DayScreen({ list, id, go }: { list: (string | null)[]; id: string | null; go: (href: string) => void }) {\n  return <Day ${property} />\n}\n`
+  const wrong = [
+    "name={(() => id ?? 'none')()}",
+    "name={(function () { return id ?? 'none' })()}",
+    "name={(() => { if (id === null) return 'none'; return id })()}",
+    "names={list.map((one) => one ?? '')}",
+    'names={list.filter((one) => one !== null)}',
+    "names={namesOf(list, (one) => one ?? '')}",
+    "names={new Names((one) => one ?? '')}",
+    "names={[() => id ?? 'none']}",
+    "back={{ name: (() => id ?? 'none')() }}",
+    "back={{ names: list.map((one) => one ?? '') }}",
+    "onGo={later(() => { go(id ?? '/') })}",
+    "back={{ [id ?? 'none']: () => { go('/') } }}",
+  ]
+  for (const property of wrong) {
+    const broken = await screenRulesBroken(
+      'src/features/gig-sheet/day/DayScreen.tsx',
+      code(property),
+    )
+
+    expect(broken, property).toEqual([
+      'backline/screen-property-does-not-decide',
+    ])
+  }
+  const allowed = [
+    'name={(() => nameOf(id))()}',
+    'names={list.map((one) => nameOf(one))}',
+    'names={list.filter((one) => isNamed(one))}',
+    'names={namesOf(list, (one) => nameOf(one))}',
+    'names={new Names((one) => nameOf(one))}',
+    'names={[() => nameOf(id)]}',
+    'onGo={later(() => { go(hrefOf(id)) })}',
+    "onGo={() => { go(id ?? '/') }}",
+    "onGo={function () { go(id ?? '/') }}",
+    "back={{ onGo: () => { go(id ?? '/') } }}",
+    "back={{ onGo() { go(id ?? '/') } }}",
+    "back={{ sheet: { onGo: () => { go(id ?? '/') } } }}",
+    "rows={list.map((one) => ({ onGo: () => { go(one ?? '/') } }))}",
+  ]
+  for (const property of allowed) {
+    const broken = await screenRulesBroken(
+      'src/features/gig-sheet/day/DayScreen.tsx',
+      code(property),
+    )
+
+    expect(broken, property).toEqual([])
+  }
+})
+
 it('names the guide in the message of a decision written in a property of a screen', async () => {
   const messages = await messagesOf(
     'src/features/gig-sheet/day/DayScreen.tsx',
@@ -993,6 +1045,69 @@ it('leaves a ?? on its own alone, and a ?. on its own', async () => {
     "export const X = () => <p title={a ?? ''}>{form?.day}</p>\n",
   ]
 
+  for (const code of right) {
+    const broken = await nullishBroken(VIEW, WITH_FORM + code)
+
+    expect(broken, code).toEqual([])
+  }
+})
+
+it('rejects a ??= next to a ?. or to a ??, and leaves one on its own alone', async () => {
+  const inFunction = (statement: string) =>
+    `${WITH_FORM}export function read(x: string | null, days: Record<string, string | null>) {\n  ${statement}\n  return x\n}\n`
+  const wrong = [
+    'x ??= form?.day',
+    'x ??= String(form?.day)',
+    'x ??= a ?? b',
+    'x ??= (a ?? b)!.trim()',
+    "days[form?.day as string] ??= ''",
+    "days[a ?? ''] ??= ''",
+    '(x ??= a)?.trim()',
+    "x = (x ??= a) ?? ''",
+    'x ??= days.day ??= a',
+  ]
+  for (const statement of wrong) {
+    const broken = await nullishBroken(VIEW, inFunction(statement))
+
+    expect(broken, statement).toEqual([NULLISH])
+  }
+  const right = [
+    "x ??= ''",
+    'x ??= a',
+    'x ??= dayOf({ day: form!.day })',
+    'x ||= String(form?.day)',
+    'x = String(form?.day)',
+  ]
+  for (const statement of right) {
+    const broken = await nullishBroken(VIEW, inFunction(statement))
+
+    expect(broken, statement).toEqual([])
+  }
+})
+
+it('tells the parts of an expression apart in a ?.[ ], a new, a default value and an assignment', async () => {
+  const wrong = [
+    "export const x = form?.['day'] ?? ''\n",
+    "export const x = form?.[a ?? '']\n",
+    "export const x = new Date(form?.day ?? '')\n",
+    'export const x = new (form?.read ?? Date)()\n',
+    "export const x = new (form?.read as never)(a ?? '')\n",
+    "export const x = (day = form?.day ?? '') => day\n",
+    "export const { x = form?.day ?? '' } = {}\n",
+    "export let x = ''\nx = form?.day ?? ''\n",
+  ]
+  for (const code of wrong) {
+    const broken = await nullishBroken(VIEW, WITH_FORM + code)
+
+    expect(broken, code).toEqual([NULLISH])
+  }
+  const right = [
+    "export const x = form?.['day']\n",
+    "export const x = new Map(form?.day, a ?? '')\n",
+    "export const x = (day = form?.day, name = a ?? '') => [day, name]\n",
+    "export const x = ({ [String(form?.day)]: day = a ?? '' }) => day\n",
+    "const days: Record<string, string> = {}\ndays[String(form?.day)] = a ?? ''\nexport { days }\n",
+  ]
   for (const code of right) {
     const broken = await nullishBroken(VIEW, WITH_FORM + code)
 

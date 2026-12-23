@@ -41,7 +41,8 @@ Los papeles de un recorrido:
 | `ui/` | Los componentes de vista extraídos de una vista, en `features/<recorrido>/ui/`. Lo reciben todo por propiedades. Importan solo componentes de `packages/ui` y otros de su `ui/` | Importar modelo, datos, pantalla o vistas |
 | Pantalla | Junta los otros tres. Es el único sitio con hooks de datos. Es lo que se llama `*Screen.tsx` o `use*.ts` dentro de la carpeta de una pantalla | Tener lógica propia |
 
-- **Tener lógica propia incluye decidir dentro de una propiedad.** Una comparación, una negación, un `&&`, un `||` o un `??` en una propiedad de una pantalla no se escribe, tampoco dentro de una llamada, un array o un objeto: la decide una función pura del modelo, con nombre, y la pantalla la llama. La función que se pasa para llamarla después, como `onChange`, no cuenta. Lo comprueba `backline/screen-property-does-not-decide`, que ningún comentario puede saltarse.
+- **Tener lógica propia incluye decidir dentro de una propiedad.** Una comparación, una negación, un `&&`, un `||` o un `??` en una propiedad de una pantalla no se escribe, tampoco dentro de una llamada, un array o un objeto: la decide una función pura del modelo, con nombre, y la pantalla la llama. Lo comprueba `backline/screen-property-does-not-decide`, que ningún comentario puede saltarse.
+- **Solo se exime la función que se pasa para llamarla después:** la que es el valor directo de la propiedad, `onChange={(x) => …}`, o el valor directo de una propiedad de un objeto literal dentro de ella, `back={{ onGo: () => … }}`. En cualquier otra la regla mira dentro: la invocada en el acto, `a={(() => x ?? 'n')()}`, y la que se pasa a `map`, a `filter` o a cualquier otra llamada, `a={list.map((v) => v ?? '')}`. Un trozo de JSX dentro de la propiedad no se mira como parte de ella: cada una de sus propiedades se comprueba por su cuenta.
 
 ```tsx
 // Antes: la pantalla decide dentro de la propiedad
@@ -206,7 +207,7 @@ const hasReplies = replies.length > 0
 Un `x ?? ''` suelto se lee de un vistazo. Junto a un `?.` hay que pararse a pensar cuál de los dos falta.
 
 - **Un `??` no va junto a un `?.` en la misma expresión,** ni dos `??` encadenados (`a ?? b ?? c`). Lo decide una función con buen nombre, con `if` y `return` temprano, o pasos con nombre.
-- **Tampoco se escribe lo mismo con otra forma:** ni `||` en lugar de `??`, ni un ternario, ni `x && x.y`, ni la misma expresión partida en dos constantes cuyo nombre no dice nada.
+- **Un `??=` cuenta como un `??`:** `x ??= a?.b` y `x ??= a ?? b` no se escriben, y `x ??= ''` sí.
 - **Las otras propiedades de un objeto, los otros elementos de un array y los otros argumentos de una llamada** son expresiones aparte: `{ day: form?.day, name: name ?? '' }` pasa.
 
 ```ts
@@ -222,7 +223,8 @@ if (gig.city !== null) return gig.city
 return gig.venue ?? texts.gigSheet.open.title
 ```
 
-- **Lo comprueba ESLint, en la web y en el paquete,** con `backline/readable-nullish`, que ningún comentario puede saltarse. Quedan fuera, por su nombre en la configuración, cuatro ficheros de pruebas escritos antes de la regla.
+- **Esto lo comprueba ESLint, en la web y en el paquete,** con `backline/readable-nullish`, que ningún comentario puede saltarse. Vale también en las pruebas y en las historias.
+- **Esto no lo comprueba ESLint, y lo mira quien revisa:** que no se escriba lo mismo con otra forma. Ni `||` en lugar de `??`, ni `x && x.y`, ni la misma expresión partida en constantes cuyo nombre no dice nada. Un ternario de «algo o nada» tampoco vale, y ese sí lo rechaza el lint, con las reglas de «Los ternarios».
 
 ## Lo que vigila la CI en el paquete de componentes UI
 
