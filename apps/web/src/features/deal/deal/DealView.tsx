@@ -4,10 +4,16 @@ import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
+import type {
+  OutcomeChoice,
+  OutcomeForm,
+  OutcomeProblems,
+} from '../model/deal-outcome'
 import type { DealPageShown } from '../model/deal-page'
 import { ButtonLink } from '../ui/ButtonLink'
 import { DealDay } from './DealDay'
 import { DealLabel } from './DealLabel'
+import { DealOutcome } from './DealOutcome'
 import { DealTimes } from './DealTimes'
 import { DealWhomToCall } from './DealWhomToCall'
 import styles from '../views/deal.module.css'
@@ -23,6 +29,17 @@ interface DealViewProps {
   reconfirming: boolean
   reconfirmFailed: boolean
   onReconfirm: () => void
+  // The day after the gig, whoever reads the deal says whether the other party
+  // fulfilled it: what they chose so far, what is wrong with it, and the wait
+  // and the failure of saving it.
+  outcomeForm: OutcomeForm
+  outcomeProblems: OutcomeProblems | null
+  marking: boolean
+  markFailed: boolean
+  onChoose: (choice: OutcomeChoice) => void
+  onReasonChange: (reason: string, checked: boolean) => void
+  onNoteChange: (note: string) => void
+  onMark: () => void
   titleRef: Ref<HTMLHeadingElement>
   reconfirmFailedRef: Ref<HTMLDivElement>
 }
@@ -37,6 +54,14 @@ export function DealView({
   reconfirming,
   reconfirmFailed,
   onReconfirm,
+  outcomeForm,
+  outcomeProblems,
+  marking,
+  markFailed,
+  onChoose,
+  onReasonChange,
+  onNoteChange,
+  onMark,
   titleRef,
   reconfirmFailedRef,
 }: DealViewProps) {
@@ -62,7 +87,8 @@ export function DealView({
           noValidate
           onSubmit={(event) => {
             event.preventDefault()
-            onReconfirm()
+            if (deal.outcome === null) onReconfirm()
+            else onMark()
           }}
         >
           <DealPage
@@ -70,6 +96,13 @@ export function DealView({
             onGo={onGo}
             reconfirming={reconfirming}
             reconfirmFailed={reconfirmFailed}
+            outcomeForm={outcomeForm}
+            outcomeProblems={outcomeProblems}
+            marking={marking}
+            markFailed={markFailed}
+            onChoose={onChoose}
+            onReasonChange={onReasonChange}
+            onNoteChange={onNoteChange}
             reconfirmFailedRef={reconfirmFailedRef}
           />
         </form>
@@ -99,6 +132,13 @@ interface DealPageProps {
   onGo: (href: string) => void
   reconfirming: boolean
   reconfirmFailed: boolean
+  outcomeForm: OutcomeForm
+  outcomeProblems: OutcomeProblems | null
+  marking: boolean
+  markFailed: boolean
+  onChoose: (choice: OutcomeChoice) => void
+  onReasonChange: (reason: string, checked: boolean) => void
+  onNoteChange: (note: string) => void
   reconfirmFailedRef: Ref<HTMLDivElement>
 }
 
@@ -107,12 +147,20 @@ function DealPage({
   onGo,
   reconfirming,
   reconfirmFailed,
+  outcomeForm,
+  outcomeProblems,
+  marking,
+  markFailed,
+  onChoose,
+  onReasonChange,
+  onNoteChange,
   reconfirmFailedRef,
 }: DealPageProps) {
-  const { action } = deal
+  const { action, outcome } = deal
   const failedMessage = () => {
-    if (!reconfirmFailed) return undefined
-    return texts.deal.page.reconfirmFailed
+    if (reconfirmFailed) return texts.deal.page.reconfirmFailed
+    if (markFailed) return texts.deal.outcome.markFailed
+    return undefined
   }
   // On the desktop «Reconfirmar» goes right under what is to be done, the
   // sentence that asks it and the deal (question 167 of the plan); every other
@@ -137,6 +185,17 @@ function DealPage({
             <DealTimes times={deal.times} />
           </dl>
         )}
+        {deal.marked !== null && <p className={styles.lead}>{deal.marked}</p>}
+        {outcome !== null && (
+          <DealOutcome
+            outcome={outcome}
+            form={outcomeForm}
+            problems={outcomeProblems}
+            onChoose={onChoose}
+            onReasonChange={onReasonChange}
+            onNoteChange={onNoteChange}
+          />
+        )}
         {deal.forTheDay !== null && <DealDay day={deal.forTheDay} />}
         {deal.whomToCall !== null && (
           <DealWhomToCall contact={deal.whomToCall} />
@@ -151,6 +210,18 @@ function DealPage({
             waitingLabel={texts.deal.page.reconfirming}
           >
             {texts.deal.page.reconfirm}
+          </Button>
+        </PageBarBottom>
+      )}
+      {outcome !== null && (
+        <PageBarBottom label={texts.pageBar.actions}>
+          <Button
+            variant="primary"
+            type="submit"
+            waiting={marking}
+            waitingLabel={texts.deal.outcome.marking}
+          >
+            {texts.deal.outcome.mark}
           </Button>
         </PageBarBottom>
       )}

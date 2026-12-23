@@ -131,6 +131,23 @@ export function useReconfirm(deal: number) {
   })
 }
 
+// Says whether the other party fulfilled the deal and, if it failed, why: the
+// reasons of the closed list and, if they want, what happened. Done or not, the
+// deal is read again: it tells what was marked.
+export function useMarkOutcome(deal: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (marking: {
+      outcome: string
+      reasons: string[]
+      note: string
+    }) => post(deal, 'outcome', marking),
+    onSettled: async () => {
+      await client.invalidateQueries({ queryKey: ['deal', deal] })
+    },
+  })
+}
+
 // The two times as the fields of the system give them, `17:00`, and the last
 // day to reconfirm as `2026-12-17`, only while the deal was never reconfirmed.
 export interface FinalTimesSent {
