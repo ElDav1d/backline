@@ -6,6 +6,7 @@ import { dayOf } from './gig-sheet-form'
 import {
   admitsReplies,
   countUncovered,
+  dealIsClosed,
   statusOf,
   type PieceStatus,
 } from './pieces'
@@ -81,7 +82,7 @@ export function gigSheetShownOf(sheet: SheetOfTheGig): GigSheetShown {
       ({ decision }) => decision === 'brings_own',
     )
     const asked = admitsReplies(piece.wanted?.state)
-    const rented = piece.wanted?.deal_closed === true
+    const rented = dealIsClosed(piece.wanted)
     // Once the deadline passed with no deal, the plan B enters. A piece that
     // somebody provides is covered before it matters.
     const planBEnters = piece.wanted?.state === 'expired'
@@ -97,7 +98,7 @@ export function gigSheetShownOf(sheet: SheetOfTheGig): GigSheetShown {
       if (piece.provided_by === 'band')
         return t.providedBy(bandName(piece.band))
       // The sheet does not say who brings it: the deal does.
-      if (rented) return ''
+      if (rented) return t.rented
       if (asked && piece.wanted !== null) {
         const day = dayOf(dayInVenue(new Date(piece.wanted.deadline)))
         return t.until(formatDayAndMonth(day, defaultLocale))

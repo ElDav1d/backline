@@ -57,6 +57,13 @@ const guitarCombo: PieceShown = {
   href: '/hojas/link-a/piezas/3',
 }
 
+// Provisional text: the photo does not say who brings it (#383).
+const rented: PieceShown = {
+  ...bassCabinet,
+  datum: 'La trae quien la alquila',
+  status: 'covered',
+}
+
 const wantedFar: PieceShown = {
   ...bassCabinet,
   datum: 'Hasta el 12 de diciembre',
@@ -154,6 +161,18 @@ export const PlanBEnters: Story = {
     sheet: {
       ...withPieces,
       uncovered: [planBEnters],
+    },
+  },
+}
+
+export const Rented: Story = {
+  args: {
+    lastUpdated: upToDate,
+    sheet: {
+      ...withPieces,
+      sentence: 'Todo resuelto. Mucha mierda.',
+      uncovered: [],
+      solved: [rented, drumKit],
     },
   },
 }

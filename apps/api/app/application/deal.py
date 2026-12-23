@@ -473,7 +473,9 @@ def _ask(
     latest = latest_wanted_of_each_piece(
         gig_sheet.id, wanted=wanted, deals=deals, clock=clock
     )
-    piece_state = latest.get(its_wanted.piece_id, (None, State.NO_WANTED, False))[1]
+    piece_state = latest.get(
+        its_wanted.piece_id, (None, State.NO_WANTED, False, False)
+    )[1]
     today = now.astimezone(gig_time_zone(gig_sheet)).date()
     may_publish_again = today <= gig_sheet.gig_date and is_allowed(
         Who.ORGANIZER, Action.PUBLISH_WANTED, piece_state

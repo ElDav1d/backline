@@ -375,7 +375,9 @@ it('says a piece whose deal is closed is covered, among the solved', async () =>
 
   const solved = await screen.findByRole('list', { name: 'Resueltas' })
   const rows = within(solved).getAllByRole('listitem')
-  expect(rows.map((row) => row.textContent)).toEqual(['Bass cabinetCubierta'])
+  expect(rows.map((row) => row.textContent)).toEqual([
+    'Bass cabinetLa trae quien la alquilaCubierta',
+  ])
   const sentence = screen.getByText('Todo resuelto. Mucha mierda.')
   expect(sentence).toBeVisible()
 })

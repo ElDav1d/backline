@@ -410,7 +410,9 @@ def _listed(
     }
     resolved = 0
     for piece in pieces:
-        _, state, replied = latest.get(piece.id, (None, State.NO_WANTED, False))
+        _, state, replied, _ = latest.get(
+            piece.id, (None, State.NO_WANTED, False, False)
+        )
         if is_resolved(
             piece,
             asked=state in ADMITS_REPLIES,
