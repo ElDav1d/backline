@@ -16,6 +16,10 @@ wanted,name,public,,La pieza que se busca: es lo primero que enseña su página
 reply,email,private,responde.senuelo@example.test,"El correo de quien responde: no se le enseña a nadie, tampoco a quien organiza"
 deal,organizer_outcome,closed_list,,Solo dice si cumplió o falló
 deal,supplier_outcome,closed_list,,Solo dice si cumplió o falló
+deal,organizer_outcome_reasons,private,motivo-senuelo-de-quien-organiza,"Los motivos que marca quien organiza cuando dice que quien alquila falló. Lo que marca una parte no lo ve nadie de fuera, y la base de datos no limita la columna a unos valores fijos"
+deal,organizer_outcome_note,private,Falló el señuelo de Celedonia,"Lo que cuenta quien organiza cuando dice que quien alquila falló: texto libre, que puede nombrar a una persona. Lo que marca una parte no lo ve nadie de fuera"
+deal,supplier_outcome_reasons,private,motivo-senuelo-de-quien-alquila,"Los motivos que marca quien alquila cuando dice que el cartel falló. Lo que marca una parte no lo ve nadie de fuera, y la base de datos no limita la columna a unos valores fijos"
+deal,supplier_outcome_note,private,No pagó el señuelo de Florencio,"Lo que cuenta quien alquila cuando dice que el cartel falló: texto libre, que puede nombrar a una persona. Lo que marca una parte no lo ve nadie de fuera"
 deal,supplier_name,private,Florencio Señuelo,"El nombre de una persona: el que escribe quien alquila al aceptar el trato. Solo lo ven las dos partes"
 deal,supplier_phone,private,600 55 02 02,"El teléfono de una persona: el que escribe quien alquila al aceptar el trato, para el día del concierto. Solo lo ven las dos partes"
 sign_in_code,email,private,codigo.senuelo@example.test,El correo de quien pide entrar

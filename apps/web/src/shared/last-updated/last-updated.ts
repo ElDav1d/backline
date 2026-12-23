@@ -1,8 +1,7 @@
 import { texts } from '@/shared/texts/es'
 import { defaultLocale } from '@/shared/texts/locale'
 import { formatDayAndMonth, formatTime } from '@/shared/texts/format'
-import { isSameDay } from './choices'
-import { isDayBefore } from './day'
+import { isDayBefore, isSameDay } from './days'
 
 // What the notice says of the data a screen shows: from when they are, with
 // signal or without it. «Leer sin cobertura», in contract-photo/README.md.

@@ -2,11 +2,12 @@
 
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef } from 'react'
+import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
 import { NotSignedIn } from '@/shared/identify/not-signed-in'
 import { mustIdentifyFor } from '@/shared/identify/must-identify'
 import { useIdentifyAndReturn } from '@/shared/identify/useIdentifyAndReturn'
-import { isWithoutSignal, useGigSheets } from '../data/gig-sheet'
+import { useGigSheets } from '../data/gig-sheet'
 import { gigsFailedOf, gigsLoadingOf, gigsShownOf } from '../model/gigs-shown'
 import { GigsView } from './GigsView'
 

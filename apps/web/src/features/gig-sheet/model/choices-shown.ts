@@ -1,10 +1,10 @@
 import { texts } from '@/shared/texts/es'
 import { defaultLocale } from '@/shared/texts/locale'
 import { formatDayAndMonth } from '@/shared/texts/format'
+import { isSameDay } from '@/shared/last-updated/days'
 import { bandNameOf } from './bands'
 import {
   declaredAs,
-  isSameDay,
   piecesToAnswer,
   type PieceOfTheSheet,
   saidBy,
