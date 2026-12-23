@@ -4,9 +4,10 @@ import { Button } from 'ui/button'
 import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import type { LoadListShown } from '../model/load-list-shown'
-import type { LastUpdated } from '../model/last-updated'
+import type { LastUpdated } from '@/shared/last-updated/last-updated'
 import { Select } from '../ui/Select'
-import { SheetNotice } from '../views/SheetNotice'
+import { LastUpdatedNotice } from '@/shared/last-updated/LastUpdatedNotice'
+import { Offline } from 'ui/pictograms'
 import styles from '../views/gig-sheet-page.module.css'
 import { LoadListLists } from './LoadListLists'
 
@@ -46,7 +47,11 @@ export function LoadListView({
       <PageBarTop title={t.title} titleRef={titleRef} back={back} />
       <div className={styles.body}>
         <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-          <SheetNotice failed={failedMessage()} lastUpdated={lastUpdated} />
+          <LastUpdatedNotice
+            failed={failedMessage()}
+            lastUpdated={lastUpdated}
+            offlinePictogram={<Offline />}
+          />
         </div>
         {loading && (
           <p className={styles.text}>{texts.gigSheet.open.loading}</p>

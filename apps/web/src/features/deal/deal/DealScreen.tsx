@@ -2,9 +2,11 @@
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef } from 'react'
+import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
 import { DealNotAllowed, useDeal } from '../data/deal'
 import { dealPageOf } from '../model/deal-page'
+import { dealReadShownOf } from '../model/deal-read'
 import { DealView } from './DealView'
 
 // The page of the deal, where each of its two parties sees in what point it is.
@@ -25,6 +27,9 @@ export function DealScreen() {
     const back = `/tratos/${deal}?identificado`
     router.replace(`/sign-in?volver=${encodeURIComponent(back)}`)
   }, [mustIdentify, router, deal])
+  // Without signal, the deal the device kept shows with its date; with none
+  // kept, it says it could not load.
+  const readShown = dealReadShownOf(read, isWithoutSignal(read), mustIdentify)
   const shown = () => {
     if (read.data === undefined) return null
     return dealPageOf(read.data)
@@ -33,7 +38,8 @@ export function DealScreen() {
   return (
     <DealView
       deal={shown()}
-      failed={read.data === undefined && read.isError && !mustIdentify}
+      failed={readShown.failed}
+      lastUpdated={readShown.lastUpdated}
       onTryAgain={() => void read.refetch()}
       onGo={(href) => {
         router.push(href)
