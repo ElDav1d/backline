@@ -45,10 +45,28 @@ export default defineConfig(
     rules: {
       '@eslint-community/eslint-comments/require-description': 'error',
       '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
-      // A nested ternary has no way out, not even with a comment.
+      // These rules have no way out, not even with a comment.
       '@eslint-community/eslint-comments/no-restricted-disable': [
         'error',
         'backline/no-nested-ternary',
+        'backline/readable-nullish',
+        'backline/screen-property-does-not-decide',
+      ],
+      // Nor with one that configures the rule, as `/* eslint <rule>: off */`.
+      '@eslint-community/eslint-comments/no-use': [
+        'error',
+        {
+          allow: [
+            'eslint-disable',
+            'eslint-disable-line',
+            'eslint-disable-next-line',
+            'eslint-enable',
+            'eslint-env',
+            'exported',
+            'global',
+            'globals',
+          ],
+        },
       ],
     },
   },
@@ -90,8 +108,19 @@ export default defineConfig(
     rules: {
       'backline/no-nested-ternary': 'error',
       'backline/readable-ternaries': 'error',
+      'backline/readable-nullish': 'error',
       'backline/jsx-and-needs-boolean': 'error',
     },
+  },
+  {
+    // The tests written before the rule of the `??`. No other file is let
+    // through, and none is added: a new test follows the rule.
+    files: [
+      'src/lint.test.ts',
+      'src/storybook/token-color.test.ts',
+      'src/stylelint.test.ts',
+    ],
+    rules: { 'backline/readable-nullish': 'off' },
   },
   {
     // A function inside a component does not return JSX: what draws a part of

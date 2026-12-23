@@ -681,6 +681,15 @@ it('rejects a decision written in a property of a screen, and lets a name, a mem
     'loading={read.isPending && id !== null}',
     'loading={read.isPending || id === null}',
     "name={id ?? 'none'}",
+    "name={(read.data ?? '').toLocaleLowerCase('es')}",
+    "name={nameOf(id ?? 'none')}",
+    'loading={isLoading(!read.isPending)}',
+    'loading={isLoading({ pending: read.isPending || id === null })}',
+    "names={['day', id ?? 'none']}",
+    "names={[...(id ?? 'none')]}",
+    "back={{ name: id ?? 'none', onGo: () => go('/') }}",
+    'name={`day ${id === null}`}',
+    'name={(id !== null) as unknown as string}',
   ]
   for (const property of wrong) {
     const broken = await screenRulesBroken(
@@ -696,6 +705,9 @@ it('rejects a decision written in a property of a screen, and lets a name, a mem
     'loading={read.isPending}',
     'loading={id}',
     'loading={isLoading(read, id)}',
+    'loading={isLoading({ pending: read.isPending, id })}',
+    'names={[nameOf(id), read.data]}',
+    "back={{ href: '/', onGo: () => { if (id !== null) go(id ?? '/') } }}",
     'name="day"',
     'count={3}',
     'onGo={(href) => {\n go(href)\n }}',
@@ -915,6 +927,117 @@ it('does not let a comment turn off the rule of the nested ternaries, and lets o
     '@eslint-community/eslint-comments/no-restricted-disable',
   ])
   expect(other).toEqual([])
+})
+
+const NULLISH = 'backline/readable-nullish'
+
+async function nullishBroken(path: string, code: string): Promise<string[]> {
+  const broken = await rulesBroken(path, code)
+  return broken.filter((rule) => rule === NULLISH)
+}
+
+const WITH_FORM =
+  'declare const form: { day?: string; read?: (day: string) => string } | null\ndeclare const a: string | null\ndeclare const b: string | null\n'
+
+it('rejects a ?. next to a ?? in the same expression, in the web and at any depth', async () => {
+  const wrong = [
+    "export const x = form?.day ?? ''\n",
+    "export const x = (form?.day ?? '').trim()\n",
+    "export const x = String(form?.day) ?? ''\n",
+    'export const x = a ?? form?.day\n',
+    "export const x = form?.read?.(a ?? '')\n",
+    'export const x = (a ?? b)?.length\n',
+    "export const x = form?.day === (a ?? '')\n",
+    "export const x = `${form?.day} ${a ?? ''}`\n",
+    "export const x = { day: form?.day ?? '' }\n",
+    "export const x = () => form?.day ?? ''\n",
+  ]
+
+  for (const path of [
+    VIEW,
+    'src/features/gig-sheet/model/day.ts',
+    'src/features/gig-sheet/day/DayScreen.tsx',
+    'src/shared/focus/focus.ts',
+    'app/page.tsx',
+  ])
+    for (const code of wrong) {
+      const broken = await nullishBroken(path, WITH_FORM + code)
+
+      expect(broken, `${path}: ${code}`).toEqual([NULLISH])
+    }
+})
+
+it('rejects two ?? chained', async () => {
+  const wrong = [
+    "export const x = a ?? b ?? ''\n",
+    "export const x = a ?? (b ?? '')\n",
+    "export const x = (a ?? b)!.trim() ?? ''\n",
+  ]
+
+  for (const code of wrong) {
+    const broken = await nullishBroken(VIEW, WITH_FORM + code)
+
+    expect(broken, code).toEqual([NULLISH])
+  }
+})
+
+it('leaves a ?? on its own alone, and a ?. on its own', async () => {
+  const right = [
+    "export const x = a ?? ''\n",
+    'export const x = form?.day\n',
+    "export const x = { day: form?.day, name: a ?? '' }\n",
+    "export const x = [form?.day, a ?? '']\n",
+    "export const x = String(form?.day, a ?? '')\n",
+    "export const x = { day: a ?? '', name: b ?? '' }\n",
+    "export const x = [a, b].map((one) => one ?? '') ?? []\n",
+    "export const X = () => <p title={a ?? ''}>{form?.day}</p>\n",
+  ]
+
+  for (const code of right) {
+    const broken = await nullishBroken(VIEW, WITH_FORM + code)
+
+    expect(broken, code).toEqual([])
+  }
+})
+
+it('says in the message of a tangled ?? where the rule is written', async () => {
+  const [nextToChain] = await messagesOf(
+    VIEW,
+    `${WITH_FORM}export const x = form?.day ?? ''\n`,
+    NULLISH,
+  )
+  const [chained] = await messagesOf(
+    VIEW,
+    `${WITH_FORM}export const x = a ?? b ?? ''\n`,
+    NULLISH,
+  )
+
+  expect(nextToChain).toContain('docs/agents/web.md, «Los `?.` y los `??`»')
+  expect(chained).toContain('docs/agents/web.md, «Los `?.` y los `??`»')
+})
+
+it('does not let a comment turn off the rule of the screen properties nor the one of the ??', async () => {
+  const screen = 'src/features/gig-sheet/day/DayScreen.tsx'
+  const code = (comment: string) =>
+    `${comment}\nexport const DayScreen = ({ a }: { a: string | null }) => <Day name={a ?? ''} />\n`
+
+  for (const rule of [NULLISH, 'backline/screen-property-does-not-decide']) {
+    const disabled = await rulesBroken(
+      screen,
+      code(`// eslint-disable-next-line ${rule} -- a reason`),
+    )
+    const configured = await rulesBroken(
+      screen,
+      code(`/* eslint ${rule}: "off" -- a reason */`),
+    )
+
+    expect(disabled, rule).toContain(
+      '@eslint-community/eslint-comments/no-restricted-disable',
+    )
+    expect(configured, rule).toContain(
+      '@eslint-community/eslint-comments/no-use',
+    )
+  }
 })
 
 // The rule of the `&&` needs the types: it is checked with the web's own

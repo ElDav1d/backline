@@ -16,6 +16,7 @@ const NAMES = 'GLOSSARY.md, «En el código»'
 const STYLES = 'docs/agents/web.md, «Los estilos»'
 const TERNARIES = 'docs/agents/web.md, «Los ternarios»'
 const FOLDERS = 'docs/agents/web.md, «Una carpeta por pantalla»'
+const NULLISH = 'docs/agents/web.md, «Los `?.` y los `??`»'
 const SCREENS = 'docs/agents/web.md, «La pantalla no declara funciones»'
 const NO_LOGIC = 'docs/agents/web.md, «Los cuatro papeles de un recorrido»'
 
@@ -903,6 +904,27 @@ const OWN_EXPRESSION = new Set([
   'JSXExpressionContainer',
 ])
 
+// The nodes right under a node.
+function childrenOf(node: Syntax, keys: SourceCode.VisitorKeys): Syntax[] {
+  return (keys[node.type] ?? [])
+    .flatMap((key) => (node as unknown as Record<string, unknown>)[key])
+    .filter((one): one is Syntax => typeof one === 'object' && one !== null)
+}
+
+// Whether a node is, or holds in its own expression at any depth, one that
+// the condition looks for.
+function expressionHolds(
+  node: Syntax,
+  keys: SourceCode.VisitorKeys,
+  isWanted: (one: Syntax) => boolean,
+): boolean {
+  if (isWanted(node)) return true
+  if (OWN_EXPRESSION.has(node.type)) return false
+  return childrenOf(node, keys).some((child) =>
+    expressionHolds(child, keys, isWanted),
+  )
+}
+
 // Whether a node holds a `??`, `||` or `&&` in its own expression, at any
 // depth.
 function holdsLogical(
@@ -910,18 +932,7 @@ function holdsLogical(
   keys: SourceCode.VisitorKeys,
 ): boolean {
   if (!node) return false
-  if (node.type === 'LogicalExpression') return true
-  if (OWN_EXPRESSION.has(node.type)) return false
-  return (keys[node.type] ?? []).some((key) => {
-    const child = (node as unknown as Record<string, unknown>)[key]
-    const children = Array.isArray(child) ? child : [child]
-    return children.some(
-      (one) =>
-        typeof one === 'object' &&
-        one !== null &&
-        holdsLogical(one as Syntax, keys),
-    )
-  })
+  return expressionHolds(node, keys, ({ type }) => type === 'LogicalExpression')
 }
 
 // Whether a ternary is inside a `??`, `||` or `&&` of its own expression.
@@ -992,6 +1003,82 @@ const readableTernaries: Rule.RuleModule = {
           report(
             'Dentro de un atributo no se decide: el valor llega ya decidido, con nombre.',
           )
+      },
+    }
+  },
+}
+
+const isNullish = (node: Syntax) =>
+  node.type === 'LogicalExpression' && node.operator === '??'
+const isChain = (node: Syntax) => node.type === 'ChainExpression'
+
+// Where the climb from a `??` to the rest of its expression ends.
+function endsExpression(node: Syntax): boolean {
+  return (
+    OWN_EXPRESSION.has(node.type) ||
+    /(Statement|Declarator|Definition|Pattern)$/.test(node.type) ||
+    node.type === 'AssignmentExpression'
+  )
+}
+
+// What a node puts together with one of its children in a single expression.
+// The other properties of an object, the other items of an array and the
+// other arguments of a call are expressions of their own.
+function besides(
+  node: Syntax,
+  child: Syntax,
+  keys: SourceCode.VisitorKeys,
+): Syntax[] {
+  if (node.type === 'ObjectExpression' || node.type === 'ArrayExpression')
+    return []
+  const { callee } = node as unknown as { callee?: Syntax }
+  if (callee) return callee === child ? [] : [callee]
+  return childrenOf(node, keys).filter((one) => one !== child)
+}
+
+// A `??` on its own is read at a glance. Next to a `?.`, or to another `??`,
+// it has to be worked out. There is no way out: the rule cannot be turned off
+// with a comment, see `no-restricted-disable` in the configuration.
+const readableNullish: Rule.RuleModule = {
+  meta: { type: 'problem', schema: [] },
+  create(context) {
+    const keys = context.sourceCode.visitorKeys
+    return {
+      LogicalExpression(node: Rule.Node) {
+        const nullish = node as unknown as Syntax
+        if (!isNullish(nullish)) return
+        const inside = childrenOf(nullish, keys)
+        const chained = inside.some((one) =>
+          expressionHolds(one, keys, isNullish),
+        )
+        let nextToChain = inside.some((one) =>
+          expressionHolds(one, keys, isChain),
+        )
+        let child = nullish
+        for (
+          let up = nullish.parent;
+          up && !endsExpression(up);
+          child = up, up = up.parent
+        ) {
+          // The outer `??` holds this one, and is the one reported.
+          if (isNullish(up)) return
+          if (isChain(up)) nextToChain = true
+          if (
+            besides(up, child, keys).some((one) =>
+              expressionHolds(one, keys, isChain),
+            )
+          )
+            nextToChain = true
+        }
+        const report = (message: string) => {
+          context.report({
+            node,
+            message: `${message} Se parte en pasos con nombre, o lo decide una función con \`if\` y \`return\` temprano, y esta regla no se salta con un comentario. ${NULLISH}.`,
+          })
+        }
+        if (nextToChain)
+          report('Un `??` no va junto a un `?.` en la misma expresión.')
+        else if (chained) report('Dos `??` no se encadenan.')
       },
     }
   },
@@ -1301,28 +1388,33 @@ const screenDeclaresOnlyItsComponent: Rule.RuleModule = {
 
 const COMPARISONS = new Set(['==', '===', '!=', '!==', '<', '<=', '>', '>='])
 
-// A screen has no logic of its own: a decision written in a property is a
-// function of the model, with a name. A name, a member access, a call, a
-// literal and an arrow function pass.
+// Whether a node decides: a comparison, a negation, `&&`, `||` or `??`.
+function decides(node: Syntax): boolean {
+  if (node.type === 'LogicalExpression') return true
+  if (node.type === 'UnaryExpression') return node.operator === '!'
+  return (
+    node.type === 'BinaryExpression' && COMPARISONS.has(node.operator ?? '')
+  )
+}
+
+// A screen has no logic of its own: a decision written in a property, at any
+// depth of its expression, is a function of the model, with a name. A name, a
+// member access, a call, a literal and a function given to be called later
+// pass. There is no way out with a comment, as in `readable-nullish`.
 const screenPropertyDoesNotDecide: Rule.RuleModule = {
   meta: { type: 'problem', schema: [] },
   create(context) {
     const path = fromRoot(context.filename)
     if (!/^src\/features\/.+\/[^/]*Screen\.tsx$/.test(path)) return {}
+    const keys = context.sourceCode.visitorKeys
     return {
       JSXAttribute(attribute: Rule.Node) {
         const value = (attribute as unknown as Tree).value as Tree | null
         if (value?.type !== 'JSXExpressionContainer') return
-        const expression = value.expression as Tree
-        const decides =
-          expression.type === 'LogicalExpression' ||
-          (expression.type === 'BinaryExpression' &&
-            COMPARISONS.has(expression.operator as string)) ||
-          (expression.type === 'UnaryExpression' && expression.operator === '!')
-        if (decides)
+        if (expressionHolds(value.expression as Syntax, keys, decides))
           context.report({
             node: attribute,
-            message: `Una pantalla no tiene lógica propia: una comparación, una negación, un \`&&\`, un \`||\` o un \`??\` en una propiedad es una decisión, y la toma una función pura del modelo, con nombre, que la pantalla solo llama. ${NO_LOGIC}, «Tener lógica propia».`,
+            message: `Una pantalla no tiene lógica propia: una comparación, una negación, un \`&&\`, un \`||\` o un \`??\` en una propiedad, también dentro de una llamada, un array o un objeto, es una decisión, y la toma una función pura del modelo, con nombre, que la pantalla solo llama. Esta regla no se salta con un comentario. ${NO_LOGIC}, «Tener lógica propia».`,
           })
       },
     }
@@ -1352,6 +1444,7 @@ export const backline = {
     'class-name-is-styles': classNameIsStyles,
     'no-nested-ternary': noNestedTernary,
     'readable-ternaries': readableTernaries,
+    'readable-nullish': readableNullish,
     'jsx-and-needs-boolean': jsxAndNeedsBoolean,
     'no-jsx-function-in-component': noJsxFunctionInComponent,
     'journey-root-only-folders': journeyRootOnlyFolders,

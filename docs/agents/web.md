@@ -41,7 +41,15 @@ Los papeles de un recorrido:
 | `ui/` | Los componentes de vista extraídos de una vista, en `features/<recorrido>/ui/`. Lo reciben todo por propiedades. Importan solo componentes de `packages/ui` y otros de su `ui/` | Importar modelo, datos, pantalla o vistas |
 | Pantalla | Junta los otros tres. Es el único sitio con hooks de datos. Es lo que se llama `*Screen.tsx` o `use*.ts` dentro de la carpeta de una pantalla | Tener lógica propia |
 
-- **Tener lógica propia incluye decidir dentro de una propiedad.** Una comparación, una negación, un `&&`, un `||` o un `??` como valor de una propiedad de una pantalla no se escribe: la decide una función pura del modelo, con nombre, y la pantalla la llama. Lo comprueba `backline/screen-property-does-not-decide`.
+- **Tener lógica propia incluye decidir dentro de una propiedad.** Una comparación, una negación, un `&&`, un `||` o un `??` en una propiedad de una pantalla no se escribe, tampoco dentro de una llamada, un array o un objeto: la decide una función pura del modelo, con nombre, y la pantalla la llama. La función que se pasa para llamarla después, como `onChange`, no cuenta. Lo comprueba `backline/screen-property-does-not-decide`, que ningún comentario puede saltarse.
+
+```tsx
+// Antes: la pantalla decide dentro de la propiedad
+<DealDeclineView piece={(terms()?.piece ?? '').toLocaleLowerCase(defaultLocale)} />
+
+// Después: la pantalla llama a una función del modelo
+<DealDeclineView piece={pieceInSentenceOf(terms())} />
+```
 
 La regla de importación, que comprueba la CI:
 
@@ -193,6 +201,29 @@ const hasReplies = replies.length > 0
 
 - **Lo comprueba ESLint, en la web y en el paquete,** con las reglas `backline/no-nested-ternary`, que rechaza el ternario anidado y que ningún comentario puede saltarse (lo impide `no-restricted-disable`), `backline/readable-ternaries`, que rechaza los otros tres casos de arriba, también cuando el `??`, `||` o `&&` va más adentro de la misma expresión, y `backline/jsx-and-needs-boolean`, que rechaza un `&&` que pinta, entre las llaves del JSX o con un elemento a su derecha, como en un `map` o un `return`, cuyo lado izquierdo no es un booleano. La segunda necesita los tipos: se compara (`items.length > 0`) o se le da nombre. Cada mensaje dice dónde está la regla. Los ternarios de una prueba o de una historia valen igual.
 
+## Los `?.` y los `??`
+
+Un `x ?? ''` suelto se lee de un vistazo. Junto a un `?.` hay que pararse a pensar cuál de los dos falta.
+
+- **Un `??` no va junto a un `?.` en la misma expresión,** ni dos `??` encadenados (`a ?? b ?? c`). Lo decide una función con buen nombre, con `if` y `return` temprano, o pasos con nombre.
+- **Tampoco se escribe lo mismo con otra forma:** ni `||` en lugar de `??`, ni un ternario, ni `x && x.y`, ni la misma expresión partida en dos constantes cuyo nombre no dice nada.
+- **Las otras propiedades de un objeto, los otros elementos de un array y los otros argumentos de una llamada** son expresiones aparte: `{ day: form?.day, name: name ?? '' }` pasa.
+
+```ts
+// Antes
+return form?.deadline ?? ''
+return gig.city ?? gig.venue ?? texts.gigSheet.open.title
+
+// Después
+if (form === null) return ''
+return form.deadline
+
+if (gig.city !== null) return gig.city
+return gig.venue ?? texts.gigSheet.open.title
+```
+
+- **Lo comprueba ESLint, en la web y en el paquete,** con `backline/readable-nullish`, que ningún comentario puede saltarse. Quedan fuera, por su nombre en la configuración, cuatro ficheros de pruebas escritos antes de la regla.
+
 ## Lo que vigila la CI en el paquete de componentes UI
 
 `pnpm check:web` lanza las pruebas de la web con su cobertura y, después, `apps/web/check-ui-package.ts`, que mira que `packages/ui` guarde solo lo que usan las pantallas (pregunta 146 del plan), que sus componentes no acepten `className` ni `style` y que ningún componente se repita en el `ui/` de dos recorridos. Falla en estos casos, y dice el componente, la línea o la historia:
@@ -220,7 +251,7 @@ Un sinónimo prohibido lo rechaza el lint, en todo nombre que declara el código
 
 ## Saltarse una regla
 
-Una regla del lint se salta solo en una línea, con un comentario que la nombra y dice por qué detrás de ` -- `. El lint rechaza el que no nombra la regla o no dice por qué. Vale igual en `packages/ui`.
+Una regla del lint se salta solo en una línea, con un comentario que la nombra y dice por qué detrás de ` -- `. El lint rechaza el que no nombra la regla o no dice por qué, y el que la configura, como `/* eslint <regla>: off */`. Tres no se saltan nunca: `backline/no-nested-ternary`, `backline/readable-nullish` y `backline/screen-property-does-not-decide`. Vale igual en `packages/ui`.
 
 ```ts
 // eslint-disable-next-line no-restricted-globals -- la sonda de salud no pasa por la caché de datos
