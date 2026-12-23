@@ -35,7 +35,7 @@ export function recallIdentity(link: string): Identity | null {
 // Whoever has not said it is sent to say it before anything.
 export function useIdentity(link: string): Identity | null {
   const router = useRouter()
-  const [saved, setSaved] = useState<string | null>(null)
+  const [saved, setSaved] = useState(() => savedIdentity(link))
   useEffect(() => {
     const found = savedIdentity(link)
     if (identityOfSaved(found) === null) router.replace(`/hojas/${link}/quien`)
