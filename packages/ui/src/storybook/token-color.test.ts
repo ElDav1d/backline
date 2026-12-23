@@ -6,13 +6,20 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+// The name of the token a style is told, empty when it is told none.
+function tokenIn(color: string): string {
+  const told = /var\(--([\w-]+)\)/.exec(color)
+  if (told === null) return ''
+  return told[1] ?? ''
+}
+
 // jsdom does not resolve `var()`: the computed colours are given by hand, and
 // the probe of the token reads the one its style was told.
 function withColors(colors: Record<string, string>, element: Element) {
   vi.spyOn(window, 'getComputedStyle').mockImplementation((target) => {
     if (target === element) return colors as unknown as CSSStyleDeclaration
     const probe = target as HTMLElement
-    const token = /var\(--([\w-]+)\)/.exec(probe.style.color)?.[1] ?? ''
+    const token = tokenIn(probe.style.color)
     return { color: tokens[token] ?? '' } as CSSStyleDeclaration
   })
 }

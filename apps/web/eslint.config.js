@@ -109,12 +109,6 @@ export default defineConfig(
     },
   },
   {
-    // The tests written before the rule of the `??`. No other file is let
-    // through, and none is added: a new test follows the rule.
-    files: ['src/headers.test.ts'],
-    rules: { 'backline/readable-nullish': 'off' },
-  },
-  {
     // The folders of the journeys: a screen has its own, and the root of a
     // journey holds only folders and its entries. A screen declares its
     // component and nothing else.

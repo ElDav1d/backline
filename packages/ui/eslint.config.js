@@ -113,16 +113,6 @@ export default defineConfig(
     },
   },
   {
-    // The tests written before the rule of the `??`. No other file is let
-    // through, and none is added: a new test follows the rule.
-    files: [
-      'src/lint.test.ts',
-      'src/storybook/token-color.test.ts',
-      'src/stylelint.test.ts',
-    ],
-    rules: { 'backline/readable-nullish': 'off' },
-  },
-  {
     // A function inside a component does not return JSX: what draws a part of
     // a component is another component, with a name.
     files: ['src/**/*.tsx'],

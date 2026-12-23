@@ -12,9 +12,14 @@ const eslint = new ESLint({
   overrideConfig: tseslint.configs.disableTypeChecked,
 })
 
+function messagesIn([linted]: ESLint.LintResult[]) {
+  if (linted === undefined) return []
+  return linted.messages
+}
+
 async function rulesBroken(path: string, code: string): Promise<string[]> {
-  const [linted] = await eslint.lintText(code, { filePath: path })
-  return (linted?.messages ?? []).map(({ ruleId }) => ruleId ?? 'parsing')
+  const linted = await eslint.lintText(code, { filePath: path })
+  return messagesIn(linted).map(({ ruleId }) => ruleId ?? 'parsing')
 }
 
 it('rejects a component that calls the network on its own', async () => {
@@ -162,8 +167,8 @@ it('lets the event of the interface through in a story and in the helpers of a t
 })
 
 async function messagesOf(path: string, code: string): Promise<string[]> {
-  const [linted] = await eslint.lintText(code, { filePath: path })
-  return (linted?.messages ?? []).map(({ message }) => message)
+  const linted = await eslint.lintText(code, { filePath: path })
+  return messagesIn(linted).map(({ message }) => message)
 }
 
 const HELPERS = 'src/button/__tests__/helpers.ts'
@@ -286,11 +291,11 @@ it('rejects a ternary inside another, with an undefined or null branch, mixed wi
 })
 
 it('says where the rule of the ternaries is written', async () => {
-  const [linted] = await eslint.lintText(
+  const linted = await eslint.lintText(
     `${WITH_PROPS}const x = a ? 1 : undefined\n`,
     { filePath: COMPONENT },
   )
-  const messages = (linted?.messages ?? [])
+  const messages = messagesIn(linted)
     .filter(({ ruleId }) => ruleId === TERNARY || ruleId === NESTED)
     .map(({ message }) => message)
 
@@ -319,6 +324,47 @@ it('does not let a comment turn off the rule of the nested ternaries', async () 
   ])
 })
 
+const NULLISH = 'backline/readable-nullish'
+
+it('rejects a ?. next to a ?? and two ?? chained, and leaves a ?? on its own alone', async () => {
+  const nextToChain = await rulesBroken(
+    COMPONENT,
+    `${WITH_PROPS}export const x = String(a)?.at(0) ?? ''\n`,
+  )
+  const chained = await rulesBroken(
+    COMPONENT,
+    `${WITH_PROPS}export const x = a ?? b ?? c\n`,
+  )
+  const alone = await rulesBroken(
+    COMPONENT,
+    `${WITH_PROPS}export const x = a ?? b\n`,
+  )
+
+  expect(nextToChain).toContain(NULLISH)
+  expect(chained).toContain(NULLISH)
+  expect(alone).not.toContain(NULLISH)
+})
+
+it('does not let a comment turn off the rule of the ??', async () => {
+  const code = `${WITH_PROPS}export const x = a ?? b ?? c\n`
+  const disabled = await rulesBroken(
+    COMPONENT,
+    code.replace(
+      'export',
+      `// eslint-disable-next-line ${NULLISH} -- a reason\nexport`,
+    ),
+  )
+  const configured = await rulesBroken(
+    COMPONENT,
+    `/* eslint ${NULLISH}: "off" -- a reason */\n${code}`,
+  )
+
+  expect(disabled).toContain(
+    '@eslint-community/eslint-comments/no-restricted-disable',
+  )
+  expect(configured).toContain('@eslint-community/eslint-comments/no-use')
+})
+
 // The rule of the `&&` needs the types: it is checked with the package's own
 // configuration, in a file that exists only while the test runs.
 it('rejects an && that paints with a left side that is not a boolean, and lets a boolean through', async () => {
@@ -329,8 +375,8 @@ it('rejects an && that paints with a left side that is not a boolean, and lets a
     'export function Probe({ list, name }: { list: string[]; name: string }) {\n  const hasList = list.length > 0\n'
   const paint = async (body: string): Promise<string[]> => {
     writeFileSync(file, `${header}  ${body}\n}\n`)
-    const [linted] = await typed.lintFiles([file])
-    return (linted?.messages ?? [])
+    const linted = await typed.lintFiles([file])
+    return messagesIn(linted)
       .map(({ ruleId }) => ruleId ?? 'parsing')
       .filter((rule) => rule === 'backline/jsx-and-needs-boolean')
   }
