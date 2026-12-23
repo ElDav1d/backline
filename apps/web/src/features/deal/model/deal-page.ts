@@ -487,15 +487,6 @@ export function mustIdentifyFor(
   return refused && !comesIdentified
 }
 
-// The page did not arrive, and it is not for want of a session.
-export function dealLoadFailed(
-  deal: DealFacts | undefined,
-  failed: boolean,
-  mustIdentify: boolean,
-): boolean {
-  return deal === undefined && failed && !mustIdentify
-}
-
 export function dealPageShownOf(
   deal: DealFacts | undefined,
 ): DealPageShown | null {
