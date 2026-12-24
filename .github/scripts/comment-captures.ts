@@ -34,7 +34,20 @@ const { rendered, without } = JSON.parse(readFileSync(listFile, 'utf8')) as {
   without: { component: string; state: string }[]
 }
 
-const lines = [MARKER, '## Capturas de las historias, junto a la foto', '']
+// The order to copy before merging, with the number of this pull request in it.
+const VERIFY = `/verify la PR #${pullRequest}, con la web y la API reales en local (docs/agents/server.md). Usa una base de datos aparte, los conciertos de ejemplo y correos inventados. No cambies ficheros del repositorio. Lee la revisión externa de la PR y señala qué hallazgos no estaban ya en ella.`
+
+const lines = [
+  MARKER,
+  '## Capturas de las historias, junto a la foto',
+  '',
+  '> **Antes de fusionar:** si esta PR cambia lo que una pantalla lee de la API o le envía, lanza esto en una sesión de Claude Code, con Docker abierto:',
+  '',
+  '```',
+  VERIFY,
+  '```',
+  '',
+]
 if (rendered.length > 0)
   lines.push(
     'En el tema claro. La foto a la izquierda y la historia a la derecha:',

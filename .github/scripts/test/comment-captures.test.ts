@@ -76,4 +76,41 @@ describe('the comment of the captures of the stories', () => {
   it('writes nothing when no story was touched', () => {
     assert.deepEqual(comment(null), [])
   })
+
+  it('puts the reminder to run /verify, with the number of the pull request, before the table', () => {
+    const [call = []] = comment(LIST)
+    const body = call.at(-1) ?? ''
+    const order = `/verify la PR #12, con la web y la API reales en local (docs/agents/server.md).`
+
+    assert.ok(body.includes('**Antes de fusionar:**'))
+    assert.ok(body.includes('```\n' + order))
+    assert.ok(body.indexOf('**Antes de fusionar:**') < body.indexOf('| Estado | Ancho |'))
+  })
+
+  it('puts the order in a code block, to copy it at once', () => {
+    const [call = []] = comment(LIST)
+    const body = call.at(-1) ?? ''
+    const block = body.match(/```\n([^`]*)\n```/)
+
+    assert.ok(block, body)
+    assert.ok(block[1]?.startsWith('/verify la PR #12, '))
+    assert.ok(block[1]?.includes('No cambies ficheros del repositorio.'))
+  })
+
+  it('still reminds when the comment only lists stories without capture', () => {
+    const [call = []] = comment({ rendered: [], without: LIST.without })
+    const body = call.at(-1) ?? ''
+
+    assert.ok(body.includes('**Antes de fusionar:**'))
+    assert.ok(body.includes('```\n/verify la PR #12, '))
+    assert.ok(body.includes('`IdentifyEmail/NoCapture`'))
+  })
+
+  it('reminds once when the comment is updated', () => {
+    const [call = []] = comment(LIST, '77')
+    const body = call.at(-1) ?? ''
+
+    assert.equal(body.split('**Antes de fusionar:**').length - 1, 1)
+    assert.equal(body.split('/verify la PR #').length - 1, 1)
+  })
 })
