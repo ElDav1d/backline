@@ -4,7 +4,7 @@ Identificador: `gigs`. Es una pantalla, no un componente UI.
 
 ## Para qué sirve
 
-La lista de los conciertos que organizas: de un vistazo, cuántas piezas tiene resueltas cada uno y si falta algo. Es la pantalla a la que lleva la marca. Cada concierto lleva a su hoja, `contract-photo/gig-sheet/gig-sheet.md`. Decidido en las preguntas 250 a 252 del plan.
+La lista de los conciertos que organizas: de un vistazo, cuántas piezas tiene resueltas cada uno y si falta algo. Es la pantalla a la que lleva la marca. Cada concierto lleva a su hoja, `contract-photo/gig-sheet/gig-sheet.md`, salvo el que tiene un resultado por marcar, que lleva a la página del trato. Decidido en las preguntas 250 a 252 del plan.
 
 ## Anatomía
 
@@ -54,6 +54,7 @@ De arriba abajo:
 | `no-city` | La hoja no tiene ciudad | El que le toque | La que le toque |
 | `long-city` | El nombre de la ciudad no cabe en una línea | El que le toque | La que le toque |
 
+- **La fila de `to-mark`, «¿Cumplió Juan?», lleva a la página del trato** mientras quede algo por marcar: `contract-photo/deal-outcome/deal-outcome.md`. Sin nada por marcar, a la hoja, como las demás.
 - **`to-mark` pregunta por quien alquiló la pieza,** con su nombre. Si hay varios sin marcar, sale el primero; al marcarlo, sale el siguiente.
 - **Sin ciudad, la sala sube al título,** en el estilo `subheading`, y no se repite debajo. La voz de las ciudades es solo para nombres de ciudad.
 - **Una ciudad larga parte en las líneas que necesite** y la fila crece hacia abajo. Nada se corta.
