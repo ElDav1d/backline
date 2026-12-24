@@ -67,6 +67,15 @@ from app.domain.wanted import Reply, Wanted, plan_b_of
 
 
 @dataclass(frozen=True)
+class DealPlanB:
+    """The plan B of the wanted of a deal, with its band by name."""
+
+    band: str | None
+    venue: bool
+    played_with: str | None
+
+
+@dataclass(frozen=True)
 class DealView:
     deal: Deal
     # The state for whoever asks.
@@ -86,6 +95,9 @@ class DealView:
     # Whether whoever asks is whoever organizes: only they read the link of
     # their gig sheet.
     by_organizer: bool
+    # What happens with the piece without a deal. Only for whoever organizes
+    # (question 188 of the plan).
+    plan_b: DealPlanB | None
     # The last day to reconfirm, at the venue.
     reconfirm_until: date | None
     # The times that changed since they were reconfirmed, which whoever rents
@@ -105,6 +117,7 @@ class _Asked:
     gig_sheet: GigSheet
     reply: Reply
     payers: list[str]
+    plan_b: DealPlanB | None
     whos: frozenset[Who]
     state_for: Callable[[Who], State]
     # Whether whoever organizes may still publish another wanted of the piece.
@@ -496,8 +509,33 @@ def _ask(
         Who.ORGANIZER, Action.PUBLISH_WANTED, piece_state
     )
     return _Asked(
-        deal, its_wanted, gig_sheet, reply, payers, whos, state_for, may_publish_again
+        deal,
+        its_wanted,
+        gig_sheet,
+        reply,
+        payers,
+        _plan_b(its_wanted, gig_sheet, gig_sheets),
+        whos,
+        state_for,
+        may_publish_again,
     )
+
+
+def _plan_b(
+    found: Wanted, gig_sheet: GigSheet, gig_sheets: GigSheetRepository
+) -> DealPlanB | None:
+    plan_b = plan_b_of(found)
+    if plan_b is None:
+        return None
+    band = next(
+        (
+            each.name
+            for each in gig_sheets.bands_of(gig_sheet.id)
+            if each.id == plan_b.band_id
+        ),
+        None,
+    )
+    return DealPlanB(band, plan_b.venue, plan_b.played_with)
 
 
 def _gone(asked: _Asked, gig_sheets: GigSheetRepository) -> Refused:
@@ -551,6 +589,7 @@ def _view(asked: _Asked) -> DealView:
         share=_share(asked),
         by_replier=bool(asked.whos & {Who.REPLIER, Who.SUPPLIER}),
         by_organizer=Who.ORGANIZER in asked.whos,
+        plan_b=asked.plan_b if Who.ORGANIZER in asked.whos else None,
         reconfirm_until=_reconfirm_until(asked),
         changed_times=changed_times(asked.deal),
         marked=outcome_marked_by(asked.deal, party),

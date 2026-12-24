@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 from fastapi.testclient import TestClient
 
 from app.adapters.email import Outbox
+from app.domain.wanted import PlanB
 from tests.builders import DealBuilder, GigSheetBuilder, WantedBuilder
 from tests.session import sign_in
 
@@ -30,6 +31,7 @@ def test_returns_the_deal_with_what_the_chosen_replier_may_do(
         "organizer_phone",
         "pickup_time",
         "piece_id",
+        "plan_b",
         "reconfirm_by",
         "reconfirm_until",
         "reconfirmed_at",
@@ -51,6 +53,7 @@ def test_returns_the_deal_with_what_the_chosen_replier_may_do(
     assert answer["reconfirmed_at"] is None
     assert answer["cancelled_at"] is None
     assert answer["marked"] is None
+    assert answer["plan_b"] is None
     assert answer["actions"] == ["read_deal", "accept_deal", "decline_deal"]
     terms = answer["terms"]
     assert sorted(terms) == [
@@ -66,6 +69,7 @@ def test_returns_the_deal_with_what_the_chosen_replier_may_do(
         "share",
         "supplier_email",
         "venue",
+        "vouched",
     ]
     assert terms["piece"] == "combo"
     assert terms["reply_piece"] == "combo"
@@ -79,6 +83,7 @@ def test_returns_the_deal_with_what_the_chosen_replier_may_do(
     assert terms["payers"] == []
     assert terms["share"] is None
     assert terms["supplier_email"] == "replier@example.test"
+    assert terms["vouched"] is False
 
 
 def test_returns_the_terms_whoever_was_chosen_reads_before_accepting(
@@ -203,6 +208,117 @@ def test_gives_the_gig_sheet_and_the_piece_only_to_whoever_organizes(
     assert organizers["piece_id"] == saved.wanted.piece_id
     assert suppliers["gig_sheet_link"] is None
     assert suppliers["piece_id"] is None
+
+
+def test_tells_both_parties_that_somebody_of_the_lineup_knows_the_supplier(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        DealBuilder()
+        .of(
+            WantedBuilder().of(GigSheetBuilder().organized_by("organizer@example.test"))
+        )
+        .with_supplier("supplier@example.test")
+        .vouched()
+        .accepted_by_both()
+        .save()
+    )
+
+    for email in ("organizer@example.test", "supplier@example.test"):
+        sign_in(client, outbox, email)
+        answer = client.get(f"/deals/{saved.deal.id}").json()
+
+        assert answer["terms"]["vouched"] is True
+
+
+def read_by_both(
+    client: TestClient, outbox: Outbox, wanted: WantedBuilder
+) -> tuple[dict[str, object], str]:
+    """A closed deal of `wanted`: what whoever organizes reads of its plan B,
+    and the whole answer whoever rents the piece gets."""
+    saved = (
+        DealBuilder()
+        .of(wanted)
+        .with_supplier("supplier@example.test")
+        .accepted_by_both()
+        .save()
+    )
+    sign_in(client, outbox, "organizer@example.test")
+    organizers = client.get(f"/deals/{saved.deal.id}").json()
+    sign_in(client, outbox, "supplier@example.test")
+    suppliers = client.get(f"/deals/{saved.deal.id}")
+    assert suppliers.json()["plan_b"] is None
+    return organizers["plan_b"], suppliers.text
+
+
+def test_gives_the_band_of_the_plan_b_only_to_whoever_organizes(
+    client: TestClient, outbox: Outbox
+) -> None:
+    sheet = (
+        GigSheetBuilder()
+        .organized_by("organizer@example.test")
+        .with_band("Band A")
+        .save()
+    )
+    wanted = (
+        WantedBuilder()
+        .of_saved(sheet.gig_sheet)
+        .with_plan_b(PlanB(band_id=sheet.bands[0].id))
+    )
+
+    plan_b, suppliers = read_by_both(client, outbox, wanted)
+
+    assert plan_b == {"band": "Band A", "venue": False, "played_with": None}
+    assert "Band A" not in suppliers
+
+
+def test_gives_the_venue_of_the_plan_b_only_to_whoever_organizes(
+    client: TestClient, outbox: Outbox
+) -> None:
+    wanted = (
+        WantedBuilder()
+        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .with_plan_b(PlanB(venue=True))
+    )
+
+    plan_b, _ = read_by_both(client, outbox, wanted)
+
+    assert plan_b == {"band": None, "venue": True, "played_with": None}
+
+
+def test_gives_what_the_plan_b_is_played_with_only_to_whoever_organizes(
+    client: TestClient, outbox: Outbox
+) -> None:
+    wanted = (
+        WantedBuilder()
+        .of(GigSheetBuilder().organized_by("organizer@example.test"))
+        .with_plan_b(PlanB(played_with="the combo of the venue"))
+    )
+
+    plan_b, suppliers = read_by_both(client, outbox, wanted)
+
+    assert plan_b == {
+        "band": None,
+        "venue": False,
+        "played_with": "the combo of the venue",
+    }
+    assert "the combo of the venue" not in suppliers
+
+
+def test_does_not_give_the_plan_b_to_whoever_was_chosen_before_accepting(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        DealBuilder()
+        .of(WantedBuilder().with_plan_b(PlanB(venue=True)))
+        .with_supplier("replier@example.test")
+        .save()
+    )
+    sign_in(client, outbox, "replier@example.test")
+
+    answer = client.get(f"/deals/{saved.deal.id}").json()
+
+    assert answer["plan_b"] is None
 
 
 def test_says_when_it_was_reconfirmed_and_when_it_was_cancelled(

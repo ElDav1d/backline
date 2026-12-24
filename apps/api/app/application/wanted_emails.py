@@ -69,9 +69,9 @@ def no_longer_wanted(to: str, wanted: Wanted, gig_sheet: GigSheet) -> Email:
 
 def _plan_b_text(plan_b: PlanB, band_names: dict[int, str]) -> str:
     if plan_b.band_id is not None:
-        return f"la pone {band_names[plan_b.band_id]}"
+        return f"{band_names[plan_b.band_id]} pone la pieza"
     if plan_b.venue:
-        return "la pone la sala"
+        return "la sala pone la pieza"
     return f"se toca con {plan_b.played_with}"
 
 
