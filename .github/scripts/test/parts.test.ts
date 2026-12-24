@@ -89,3 +89,21 @@ describe('the captures of the stories', () => {
     })
   }
 })
+
+describe('the script of the demo', () => {
+  const cases: [description: string, path: string, demo: string][] = [
+    ['when it touches the web', 'apps/web/src/page.ts', 'true'],
+    ['when it touches the UI package', 'packages/ui/src/button.ts', 'true'],
+    ['when it touches the API', 'apps/api/app/main.py', 'true'],
+    ['when it touches the end-to-end tests', 'e2e/tests/demo-script.ts', 'true'],
+    ['when it touches the CI, which plays it', '.github/workflows/ci.yml', 'true'],
+    ['not when it touches only the documents', 'docs/notes.md', 'false'],
+    ['not when it touches only a hook', '.claude/hooks/stop.ts', 'false'],
+    ['not when no part reads what it touches', 'README.md', 'false'],
+  ]
+  for (const [description, path, demo] of cases) {
+    it(`is played ${description}`, () => {
+      assert.equal(outputsFor(path).demo, demo)
+    })
+  }
+})

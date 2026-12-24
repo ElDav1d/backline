@@ -57,7 +57,7 @@ Someone who replies to a "wanted" notice cannot open the gig sheet, because it c
 | API | `apps/api/` | Python and FastAPI, SQL by hand on PostgreSQL, Alembic, pytest, mutmut |
 | Executable specifications | `specs/` | CSV tables, run by `apps/api/tests/specs/` |
 | Approved design | `contract-photo/` | Tokens, a spec sheet and a capture of each state, from Penpot |
-| End to end | `e2e/` | Playwright, after every deploy |
+| End to end | `e2e/` | Playwright: the demo script on every pull request that touches the web, the UI package, the API or `e2e/`, the rest after every deploy |
 | Guards and launcher | `.claude/hooks/`, `.githooks/`, `.github/`, `scripts/agents/` | TypeScript run by Node, no build |
 | Documents | `docs/` | Discovery, decisions (`docs/adr/`), agent guides |
 
