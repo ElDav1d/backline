@@ -70,7 +70,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Acción | «No puedo llevarla»; mientras espera, «Avisando…» |
 | Aviso `failed` | «No se ha podido avisar a Ana. Vuelve a intentarlo.» |
 
-- **El título nombra la pieza con «tu», sin artículo.** Ningún texto fijo pone artículo, «otra» ni un adjetivo concordado delante del nombre de la pieza: se usa «tu», «su» o «tu «se busca» de…». Los pronombres de «la pieza» y el plan B, «tocar con la pantalla que hay en la sala», se quedan como están. Decidido en la pregunta 219 del plan.
+- **El título nombra la pieza con «tu», sin artículo.** Ningún texto fijo pone artículo, «otra» ni un adjetivo concordado delante del nombre de la pieza: se usa «tu», «su» o «tu «se busca» de…». Los pronombres de «la pieza» se quedan como están. Decidido en la pregunta 219 del plan. El plan B se dice como manda la pregunta 257.
 - **Los nombres de personas, bandas y salas, el correo, el teléfono, la dirección y las fechas de las capturas son de muestra.**
 
 ## Requisitos propios

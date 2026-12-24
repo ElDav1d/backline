@@ -31,8 +31,9 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | La barra de abajo | `PageBar`, `bottom` / `one-action`, con «Marcar el resultado» |
 
 - **Desaparecen las horas, «Para el día» y «Cancelar el trato»:** ya no hay nada que hacer con ellos.
-- **Una vez marcado,** el bloque de la pregunta y la barra de abajo se van, y en su lugar queda una frase en `strong` que dice qué se marcó y cuándo. Sin botón.
+- **Una vez marcado,** el bloque de la pregunta y la barra de abajo se van, y en su lugar queda una frase en `strong` que dice qué se marcó y cuándo. Quien escribió un texto lo ve debajo, entrecomillado, en un párrafo `body`. Sin barra y sin acciones, en ningún ancho.
 - **El hueco entre bloques es `space.page.gap`,** y entre un título de sección y lo suyo, `space.text.gap`, como dice la ficha del texto.
+- **Hay 12 px entre «qué es cumplir», las opciones y la promesa, y entre «¿Qué falló?…» y sus casillas.** Leído del nodo.
 - **El contenido lleva `space.page.inline` a cada lado.**
 - **El mensaje de error de un grupo de opciones lleva debajo el mismo hueco que encima,** `space.field.message`, para que no se pegue a lo siguiente. Decidido por David el 19 de diciembre, en la pregunta 198.
 
@@ -47,18 +48,27 @@ La columna «Quién» dice quién lo ve.
 | `supplier-error` | Alquila | Sin elegir | Envía sin elegir | Las dos opciones en error y, debajo, «Elige una de las dos.» |
 | `supplier-waiting` | Alquila | Guardando | Tras pulsar el botón | El botón espera y dice «Guardando…» |
 | `supplier-failed` | Alquila | No se ha podido guardar | Falla al guardar | El aviso de error arriba. Lo elegido sigue marcado y se puede reintentar |
-| `supplier-marked` | Alquila | Marcado, cumplió | Ya marcó | Una frase en `strong`: «Marcaste que el cartel cumplió, el domingo 20 de diciembre.» Sin botón |
+| `supplier-marked` | Alquila | Marcado, cumplió | Ya marcó | Una frase en `strong`: «Marcaste que el cartel cumplió, el domingo 20 de diciembre. Gente seria.» Sin barra ni acciones |
 | `supplier-reasons` | Alquila | Falló, con motivos | Marcó «No, falló» | Debajo aparecen los motivos, casillas, uno o varios, y un texto opcional |
 | `supplier-reasons-error` | Alquila | Falló, sin motivo marcado | Envía sin marcar ninguno | Las casillas en error y, debajo, «Marca al menos un motivo.». El texto no basta |
 | `supplier-unconfirmed-to-mark` | Alquila | Por marcar, sin reconfirmar | El día después del concierto, si no reconfirmó una hora cambiada (preguntas 186 y 197) | Como `supplier-to-mark`, con la etiqueta «Sin reconfirmar» en calma. Lo demás, igual |
-| `supplier-marked-failed` | Alquila | Marcado, falló | Ya marcó | «Marcaste que el cartel falló, el domingo 20 de diciembre» y el motivo marcado. Sin botón |
+| `supplier-marked-failed` | Alquila | Marcado, falló | Ya marcó | La frase con los motivos marcados y, si escribió algo, su texto entrecomillado. Sin barra ni acciones |
 | `organizer-to-mark` | Organiza | Por marcar | El día después del concierto | La pregunta sobre quien alquila. Elegido, sin elegir, guardando y fallo: como en quien alquila, sin dibujar |
 | `organizer-reasons` | Organiza | Falló, con motivos | Marcó «No, falló» | Lo mismo, con la lista de lo que puede fallar a quien alquila |
-| `organizer-marked` | Organiza | Marcado | Ya marcó | «Marcaste que Juan cumplió, el domingo 20 de diciembre.» Sin botón |
+| `organizer-marked` | Organiza | Marcado, cumplió | Ya marcó | «Marcaste que Juan cumplió, el domingo 20 de diciembre. Así da gusto.» Sin barra ni acciones |
+| `organizer-marked-failed` | Organiza | Marcado, falló | Ya marcó | La frase con los motivos marcados y, si escribió algo, su texto entrecomillado. Sin barra ni acciones |
 | `supplier-to-mark-tablet` | Alquila | Por marcar | | El de móvil, en tablet |
 | `supplier-to-mark-desktop` | Alquila | Por marcar | | El de móvil, en escritorio |
 | `supplier-unconfirmed-to-mark-tablet` | Alquila | Por marcar, sin reconfirmar | | El de móvil, en tablet |
 | `supplier-unconfirmed-to-mark-desktop` | Alquila | Por marcar, sin reconfirmar | | El de móvil, en escritorio |
+| `supplier-marked-tablet` | Alquila | Marcado, cumplió | | El de móvil, en tablet |
+| `supplier-marked-desktop` | Alquila | Marcado, cumplió | | El de móvil, en escritorio |
+| `organizer-marked-tablet` | Organiza | Marcado, cumplió | | El de móvil, en tablet |
+| `organizer-marked-desktop` | Organiza | Marcado, cumplió | | El de móvil, en escritorio |
+| `supplier-marked-failed-tablet` | Alquila | Marcado, falló | | El de móvil, en tablet |
+| `supplier-marked-failed-desktop` | Alquila | Marcado, falló | | El de móvil, en escritorio |
+| `organizer-marked-failed-tablet` | Organiza | Marcado, falló | | El de móvil, en tablet |
+| `organizer-marked-failed-desktop` | Organiza | Marcado, falló | | El de móvil, en escritorio |
 
 - **Si la página no carga, es el estado `failed` u `organizer-failed` de `contract-photo/deal/deal.md`:** es la misma página y se carga igual. No se dibuja otra vez.
 - **Sin conexión, con algo guardado, es el estado `offline` de `contract-photo/deal/deal.md`.** No tiene tableros propios.
@@ -85,7 +95,7 @@ La columna «Quién» dice quién lo ve.
 
 - **Solo hay un punto de corte.** Los anchos de 390, 768 y 1280 px son los de las capturas, no puntos de corte.
 - **La columna no cambia de orden ni de estructura** de un ancho a otro.
-- **Los tres anchos están dibujados en dos estados:** `supplier-to-mark` y `supplier-unconfirmed-to-mark`. Los demás se construyen igual.
+- **Los tres anchos están dibujados en seis estados:** `supplier-to-mark`, `supplier-unconfirmed-to-mark`, `supplier-marked`, `organizer-marked`, `supplier-marked-failed` y `organizer-marked-failed`. Los demás se construyen igual.
 - **En móvil y en tablet no lleva la cabecera con la marca.** En escritorio sí. Ver `contract-photo/page-header/page-header.md`.
 
 ## Con teclado y con lector de pantalla
@@ -105,16 +115,23 @@ La columna «Quién» dice quién lo ve.
 | El concierto, alquila | «El concierto fue el sábado 19 de diciembre, en La sala. El trato: llevar tu pantalla de bajo y cobrar 40 € en mano.» |
 | El concierto, organiza | «El concierto fue el sábado 19 de diciembre.» y «El trato: Juan traía su pantalla de bajo y cobraba 40 € en mano, 20 € de La primera banda y 20 € de La segunda banda.» |
 | La pregunta | «¿Cumplió el cartel con lo acordado?» o «¿Cumplió Juan con lo acordado?» |
-| Qué es cumplir, alquila | «Te pagaron los 40 € en mano y recogiste tu pantalla de bajo como la dejaste.» |
-| Qué es cumplir, organiza | «Trajo su pantalla de bajo a su hora y era como la describió.» |
+| Qué es cumplir, alquila | «Te pagaron los 40 € en mano y recogiste tu pantalla de bajo tal como estaba.» |
+| Qué es cumplir, organiza | «Trajo su pantalla de bajo a su hora y tal como dijo.» |
 | Opciones | «Sí, cumplió» y «No, falló» |
 | Promesa | «Se guarda con el trato. Ana no lo ve, ni nadie de fuera. No se puede cambiar después.» (quien organiza, «Juan no lo ve…») |
 | Motivos | «¿Qué falló? Marca todo lo que pasó.» y «Si quieres, cuenta qué pasó» |
 | Errores | «Elige una de las dos.» y «Marca al menos un motivo.» |
 | Acción | «Marcar el resultado»; mientras espera, «Guardando…» |
 | Aviso si no se guarda | «No se ha podido guardar el resultado. Vuelve a intentarlo.» |
-| Marcado | «Marcaste que el cartel cumplió, el domingo 20 de diciembre.», «Marcaste que Juan cumplió, el domingo 20 de diciembre.» y «Marcaste que el cartel falló, el domingo 20 de diciembre: no te pagaron lo acordado.» |
+| Marcado, cumplió | «Marcaste que el cartel cumplió, el domingo 20 de diciembre. Gente seria.» y «Marcaste que Juan cumplió, el domingo 20 de diciembre. Así da gusto.» «Gente seria.» y «Así da gusto.» salen solo después de marcar que cumplió |
+| Marcado, falló | «Marcaste que el cartel falló, el domingo 20 de diciembre: no te pagaron lo acordado, no estaban a la hora acordada y algo más.» y «Marcaste que Juan falló, el domingo 20 de diciembre: no trajo la pieza y llegó tarde.» |
+| Los motivos en la frase, sobre el cartel | «no te pagaron lo acordado», «te devolvieron la pieza dañada» y «no estaban a la hora acordada» |
+| Los motivos en la frase, sobre quien alquila | «no trajo la pieza», «llegó tarde», «la pieza no era como la describió» y «la pieza no funcionaba bien» |
+| El texto de quien marcó | «Escribiste: «Me dieron 30 € en vez de 40.»», en un párrafo `body` bajo la frase |
 
+- **Los motivos se unen en la frase** con comas y, antes del último, «y». Están construidos en `texts.deal.outcome`, en la web.
+- **«Otro motivo» junto a otros** acaba la frase en «…y algo más.». Si es el único, la frase termina en la fecha.
+- **El texto libre solo lo ve quien lo escribió** (pregunta 256). Sin texto, no hay párrafo. La otra parte no lo ve, ni nadie de fuera.
 - **Los nombres de personas, bandas y salas, los precios y las fechas de las capturas son de muestra.**
 
 ## Requisitos propios
@@ -127,7 +144,6 @@ La columna «Quién» dice quién lo ve.
 - No lleva pantalla de confirmar (pregunta 192).
 - No tiene palabra de estado nueva: la etiqueta sigue en «Reconfirmado» o en «Sin reconfirmar» (pregunta 205).
 - No dibuja lo de quien organiza en elegido, sin elegir, guardando y fallo: son los de quien alquila con su texto.
-- No dice cómo se compone la frase del resultado cuando se marcan varios motivos ni cuando se escribe texto: el dibujo enseña un solo motivo.
 - No explica en la página que el trato no se reconfirmó: la etiqueta basta (pregunta 205).
 - No dibuja el día después de un trato cancelado: no pasa por aquí.
 - No cambia de estructura en escritorio: no hay segunda columna.
@@ -145,13 +161,10 @@ Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-800
 | `supplier-error` | Móvil, 390 px | `outcome / supplier-error` | `bc8d00ff-0fd3-8012-8009-1d7c8283fc43` | ![](captures/supplier-error.light.png) | ![](captures/supplier-error.dark.png) |
 | `supplier-waiting` | Móvil, 390 px | `outcome / supplier-waiting` | `bc8d00ff-0fd3-8012-8009-1d7d63efa1c6` | ![](captures/supplier-waiting.light.png) | ![](captures/supplier-waiting.dark.png) |
 | `supplier-failed` | Móvil, 390 px | `outcome / supplier-failed` | `bc8d00ff-0fd3-8012-8009-1d7df34b7d73` | ![](captures/supplier-failed.light.png) | ![](captures/supplier-failed.dark.png) |
-| `supplier-marked` | Móvil, 390 px | `outcome / supplier-marked` | `bc8d00ff-0fd3-8012-8009-1d7e498c49f9` | ![](captures/supplier-marked.light.png) | ![](captures/supplier-marked.dark.png) |
 | `supplier-reasons` | Móvil, 390 px | `outcome / supplier-reasons` | `bc8d00ff-0fd3-8012-8009-1d8731fef705` | ![](captures/supplier-reasons.light.png) | ![](captures/supplier-reasons.dark.png) |
 | `supplier-reasons-error` | Móvil, 390 px | `outcome / supplier-reasons-error` | `bc8d00ff-0fd3-8012-8009-1d87d37cc3c7` | ![](captures/supplier-reasons-error.light.png) | ![](captures/supplier-reasons-error.dark.png) |
-| `supplier-marked-failed` | Móvil, 390 px | `outcome / supplier-marked-failed` | `bc8d00ff-0fd3-8012-8009-1d8920973c30` | ![](captures/supplier-marked-failed.light.png) | ![](captures/supplier-marked-failed.dark.png) |
 | `organizer-to-mark` | Móvil, 390 px | `outcome / organizer-to-mark` | `bc8d00ff-0fd3-8012-8009-1d7f16e65a7a` | ![](captures/organizer-to-mark.light.png) | ![](captures/organizer-to-mark.dark.png) |
 | `organizer-reasons` | Móvil, 390 px | `outcome / organizer-reasons` | `bc8d00ff-0fd3-8012-8009-1d89755e375d` | ![](captures/organizer-reasons.light.png) | ![](captures/organizer-reasons.dark.png) |
-| `organizer-marked` | Móvil, 390 px | `outcome / organizer-marked` | `bc8d00ff-0fd3-8012-8009-1d80284f2b40` | ![](captures/organizer-marked.light.png) | ![](captures/organizer-marked.dark.png) |
 | `supplier-to-mark-tablet` | Tablet, 768 px | `outcome / supplier-to-mark / tablet` | `bc8d00ff-0fd3-8012-8009-1d81034c22dc` | ![](captures/supplier-to-mark-tablet.light.png) | ![](captures/supplier-to-mark-tablet.dark.png) |
 | `supplier-to-mark-desktop` | Escritorio, 1280 px | `outcome / supplier-to-mark / desktop` | `bc8d00ff-0fd3-8012-8009-1d814c64ec12` | ![](captures/supplier-to-mark-desktop.light.png) | ![](captures/supplier-to-mark-desktop.dark.png) |
 | `supplier-unconfirmed-to-mark` | Móvil, 390 px | `outcome / supplier-unconfirmed-to-mark` | `7e2dd792-bb9e-8068-8009-204b2db17187` | ![](captures/supplier-unconfirmed-to-mark.light.png) | ![](captures/supplier-unconfirmed-to-mark.dark.png) |
@@ -162,3 +175,22 @@ Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-800
 - **La etiqueta es una copia desligada de `StatusLabel`:** el componente no deja cambiar el color ni el pictograma en una copia.
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.
+
+Los del resultado ya marcado son de otra página, «Sesión 14 · #384 · los textos del trato», `eceb016d-9f7f-8037-8009-2437dfa9bce4`. Sustituyen a los nodos que tenían los estados que ya existían, y añaden `organizer-marked-failed`.
+
+| Estado | Ancho | Nombre del tablero | Identificador del nodo | De día | De noche |
+|---|---|---|---|---|---|
+| `supplier-marked` | Móvil, 390 px | `outcome / supplier-marked / v2` | `8603e8a8-9aba-808f-8009-252272e23647` | ![](captures/supplier-marked.light.png) | ![](captures/supplier-marked.dark.png) |
+| `supplier-marked-tablet` | Tablet, 768 px | `outcome / supplier-marked / v2 / tablet` | `8603e8a8-9aba-808f-8009-252a9bc9c6ba` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+| `supplier-marked-desktop` | Escritorio, 1280 px | `outcome / supplier-marked / v2 / desktop` | `8603e8a8-9aba-808f-8009-252a9bec8abd` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+| `organizer-marked` | Móvil, 390 px | `outcome / organizer-marked / v2` | `8603e8a8-9aba-808f-8009-252272e271bf` | ![](captures/organizer-marked.light.png) | ![](captures/organizer-marked.dark.png) |
+| `organizer-marked-tablet` | Tablet, 768 px | `outcome / organizer-marked / v2 / tablet` | `8603e8a8-9aba-808f-8009-252a9f2d9c87` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+| `organizer-marked-desktop` | Escritorio, 1280 px | `outcome / organizer-marked / v2 / desktop` | `8603e8a8-9aba-808f-8009-252a9f54f2eb` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+| `supplier-marked-failed` | Móvil, 390 px | `outcome / supplier-marked-failed / v2` | `8603e8a8-9aba-808f-8009-252272e271db` | ![](captures/supplier-marked-failed.light.png) | ![](captures/supplier-marked-failed.dark.png) |
+| `supplier-marked-failed-tablet` | Tablet, 768 px | `outcome / supplier-marked-failed / v2 / tablet` | `8603e8a8-9aba-808f-8009-252a9c0b33cd` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+| `supplier-marked-failed-desktop` | Escritorio, 1280 px | `outcome / supplier-marked-failed / v2 / desktop` | `8603e8a8-9aba-808f-8009-252a9c290591` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+| `organizer-marked-failed` | Móvil, 390 px | `outcome / organizer-marked-failed` | `8603e8a8-9aba-808f-8009-2525bcb95c69` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+| `organizer-marked-failed-tablet` | Tablet, 768 px | `outcome / organizer-marked-failed / tablet` | `8603e8a8-9aba-808f-8009-252a9f74c542` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+| `organizer-marked-failed-desktop` | Escritorio, 1280 px | `outcome / organizer-marked-failed / desktop` | `8603e8a8-9aba-808f-8009-252a9f955bbc` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
+
+- **Las capturas de móvil de `supplier-marked`, `organizer-marked` y `supplier-marked-failed` son anteriores a este cambio.** Mandan el nodo y los textos de esta ficha.
