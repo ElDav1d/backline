@@ -25,6 +25,39 @@ const whomToCall = {
   callHref: 'tel:+34600000000',
 }
 
+const agreed = {
+  title: 'Todo lo acordado',
+  hint: 'La pieza, el dinero, la recogida y quién aceptó',
+  blocks: [
+    {
+      title: 'La pieza',
+      paragraphs: [
+        'Pantalla de bajo 4×10, a 8 Ω. Con ruedas. Tiene una esquina golpeada, pero suena bien.',
+      ],
+    },
+    {
+      title: 'Entrega y recogida',
+      paragraphs: [
+        'En La sala, Calle Mayor, 12, Vitoria-Gasteiz. Se entrega antes de la prueba de sonido, a las 17:00, y se recoge al acabar, sobre las 0:30.',
+      ],
+    },
+    {
+      title: 'El dinero',
+      paragraphs: [
+        '40 €, en mano al entregar. Lo pagan La primera banda y La segunda banda, que la usan: 20 € cada una.',
+        'Si algo se rompe, lo paga quien lo rompe.',
+      ],
+    },
+    {
+      title: 'Las dos partes',
+      paragraphs: [
+        'Alquila Juan. Por el cartel, Ana, que organiza. Alguien del cartel conoce a Juan.',
+        'Ana lo aceptó el lunes 14 de diciembre a las 21:05, y Juan el martes 15 a las 18:20.',
+      ],
+    },
+  ],
+}
+
 const shown = {
   title: 'Pantalla de bajo',
   back: null,
@@ -39,7 +72,7 @@ const shown = {
   reconfirm: false,
   outcome: null,
   marked: null,
-  agreed: null,
+  agreed,
 } satisfies DealPageShown
 
 const supplierTimes = {
@@ -137,39 +170,6 @@ export const ToReconfirmAgain: Story = {
   },
 }
 
-const agreed = {
-  title: 'Todo lo acordado',
-  hint: 'La pieza, el dinero, la recogida y quién aceptó',
-  blocks: [
-    {
-      title: 'La pieza',
-      paragraphs: [
-        'Pantalla de bajo 4×10, a 8 Ω. Con ruedas. Tiene una esquina golpeada, pero suena bien.',
-      ],
-    },
-    {
-      title: 'Entrega y recogida',
-      paragraphs: [
-        'En La sala, Calle Mayor, 12, Vitoria-Gasteiz. Se entrega antes de la prueba de sonido, a las 17:00, y se recoge al acabar, sobre las 0:30.',
-      ],
-    },
-    {
-      title: 'El dinero',
-      paragraphs: [
-        '40 €, en mano al entregar. Lo pagan La primera banda y La segunda banda, que la usan: 20 € cada una.',
-        'Si algo se rompe, lo paga quien lo rompe.',
-      ],
-    },
-    {
-      title: 'Las dos partes',
-      paragraphs: [
-        'Alquila Juan. Por el cartel, Ana, que organiza. Alguien del cartel conoce a Juan.',
-        'Ana lo aceptó el lunes 14 de diciembre a las 21:05, y Juan el martes 15 a las 18:20.',
-      ],
-    },
-  ],
-}
-
 const reconfirmed = {
   ...shown,
   label: {
@@ -194,7 +194,7 @@ const reconfirmed = {
 export const Reconfirmed: Story = { args: { deal: reconfirmed } }
 
 export const ReconfirmedOpen: Story = {
-  args: { deal: { ...reconfirmed, forTheDay: null, agreed } },
+  args: { deal: { ...reconfirmed, forTheDay: null } },
   play: async ({ canvas, userEvent }) => {
     const summary = canvas.getByText('Todo lo acordado')
 
