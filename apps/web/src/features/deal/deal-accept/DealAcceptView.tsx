@@ -10,7 +10,7 @@ import type {
 } from '../model/deal-shown'
 import { DealAcceptForm } from './DealAcceptForm'
 import { DealAcceptGone } from './DealAcceptGone'
-import { DealAcceptLoadFailed } from './DealAcceptLoadFailed'
+import { DealLoadFailed } from '../views/DealLoadFailed'
 import styles from '../views/deal.module.css'
 
 interface DealAcceptViewProps {
@@ -57,7 +57,7 @@ export function DealAcceptView({
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={t.title} titleRef={titleRef} />
       {gone !== null && <DealAcceptGone gone={gone} />}
-      {openingFailed && <DealAcceptLoadFailed onTryAgain={onTryAgain} />}
+      {openingFailed && <DealLoadFailed onTryAgain={onTryAgain} />}
       {waitsForAcceptance && deal !== null && (
         <DealAcceptForm deal={deal} {...accepting} />
       )}

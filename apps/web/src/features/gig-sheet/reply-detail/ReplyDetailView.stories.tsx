@@ -16,6 +16,8 @@ const reply = {
   piece: 'pantalla de bajo',
   withdrawHref: '/hojas/link-a/se-busca/7/respuestas/1/retirar',
   back: { href: '/hojas/link-a/se-busca/7', name: 'Pantalla de bajo' },
+  youAccept:
+    'Al elegirla, aceptas el trato por el cartel: queda registrado a tu nombre, con tu correo ana@correo.es y la fecha de hoy.',
 } as const
 
 const meta = {
@@ -25,7 +27,6 @@ const meta = {
     back: { href: '/hojas/link-a/se-busca/7', name: 'Pantalla de bajo' },
     reply,
     unavailable: null,
-    email: 'ana@correo.es',
     withdrawn: false,
     waiting: false,
     chooseFailed: false,
@@ -71,4 +72,22 @@ export const Withdrawn: Story = { args: { withdrawn: true } }
 
 export const OpenOtherChosen: Story = {
   args: { reply: { ...reply, standing: 'open-other-chosen' } },
+}
+
+export const Opening: Story = {
+  args: {
+    title: 'La hoja del concierto',
+    back: { href: '/hojas/link-a/se-busca/7', name: 'La hoja del concierto' },
+    reply: null,
+    unavailable: 'loading',
+  },
+}
+
+export const NotOpened: Story = {
+  args: {
+    title: 'La hoja del concierto',
+    back: { href: '/hojas/link-a/se-busca/7', name: 'La hoja del concierto' },
+    reply: null,
+    unavailable: 'failed',
+  },
 }

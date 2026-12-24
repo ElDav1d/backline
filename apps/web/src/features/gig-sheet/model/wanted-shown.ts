@@ -266,21 +266,67 @@ export function replyTitleOf(shown: ReplyShown | null): string {
   return shown.title
 }
 
-// Where the screen of a reply goes back to, while it is not read: the wanted.
+// Where the screen of a reply goes back to: its wanted, which the piece names
+// once the reply is read, whether the session came or not, and the sheet until
+// then.
 export function replyBackOf(
   shown: ReplyShown | null,
-  where: { link: string; wanted: string },
+  ofWanted: string,
 ): { href: string; name: string } {
   if (shown !== null) return shown.back
+  return { href: ofWanted, name: texts.gigSheet.open.title }
+}
+
+// The reply once it is read. Whoever can choose it also needs the address they
+// are signed in with, which choosing registers the deal with.
+export interface ReplyRead extends ReplyShown {
+  // The sentence that says in whose name choosing accepts the deal; `null`
+  // when the reply cannot be chosen.
+  youAccept: string | null
+}
+
+export function replyReadOf(
+  shown: ReplyShown | null,
+  email: string | undefined,
+): ReplyRead | null {
+  if (shown === null) return null
+  if (!shown.canChoose) return { ...shown, youAccept: null }
+  if (email === undefined) return null
   return {
-    href: `/hojas/${where.link}/se-busca/${where.wanted}`,
-    name: texts.gigSheet.open.title,
+    ...shown,
+    youAccept: texts.gigSheet.replyDetail.youAccept(email),
   }
 }
 
-// The piece a reply is for, as it is written after «su», empty while it is not
-// read.
-export function replyPieceOf(shown: ReplyShown | null): string {
-  if (shown === null) return ''
-  return shown.piece
+// What the screens of a reply have read of the sheet and of its replies.
+interface ReplyReads {
+  sheet: unknown
+  replies: unknown
+  sheetFailed: boolean
+  repliesFailed: boolean
+}
+
+// Why the reply cannot be shown yet: it is still read, or it did not arrive.
+export function replyUnavailableOf(
+  shown: ReplyShown | null,
+  reads: ReplyReads,
+): 'loading' | 'failed' | null {
+  if (shown !== null) return null
+  if (reads.sheetFailed || reads.repliesFailed) return 'failed'
+  // Both were read and the wanted has no such reply.
+  if (reads.sheet !== undefined && reads.replies !== undefined) return 'failed'
+  return 'loading'
+}
+
+// The same, for the reply that is chosen: whoever can choose it also waits for
+// the session, whose address it writes. A reply that cannot be chosen is read
+// without a session.
+export function replyDetailUnavailableOf(
+  shown: ReplyShown | null,
+  reads: ReplyReads & { email: string | undefined; sessionFailed: boolean },
+): 'loading' | 'failed' | null {
+  if (shown === null) return replyUnavailableOf(shown, reads)
+  if (!shown.canChoose || reads.email !== undefined) return null
+  if (reads.sessionFailed) return 'failed'
+  return 'loading'
 }

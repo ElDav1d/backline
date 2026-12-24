@@ -5,8 +5,9 @@ import { DealDeclineView } from './DealDeclineView'
 const meta = {
   component: DealDeclineView,
   args: {
-    piece: 'pantalla de bajo',
-    organizer: 'Ana',
+    terms: { piece: 'pantalla de bajo', organizer: 'Ana' },
+    unavailable: null,
+    onTryAgain: fn(),
     back: { href: '/tratos/1?token=t', onGo: fn() },
     waiting: false,
     failed: false,
@@ -26,3 +27,7 @@ export const Confirm: Story = {}
 export const Waiting: Story = { args: { waiting: true } }
 
 export const Failed: Story = { args: { failed: true } }
+
+export const Opening: Story = { args: { terms: null, unavailable: 'loading' } }
+
+export const NotOpened: Story = { args: { terms: null, unavailable: 'failed' } }

@@ -46,10 +46,10 @@ Los papeles de un recorrido:
 
 ```tsx
 // Antes: la pantalla decide dentro de la propiedad
-<DealDeclineView piece={(terms()?.piece ?? '').toLocaleLowerCase(defaultLocale)} />
+<DealDeclineView terms={read.data?.kind === 'open' ? read.data.deal.terms : null} />
 
 // Después: la pantalla llama a una función del modelo
-<DealDeclineView piece={pieceInSentenceOf(terms())} />
+<DealDeclineView terms={declineShownOf(read.data)} />
 ```
 
 La regla de importación, que comprueba la CI:
