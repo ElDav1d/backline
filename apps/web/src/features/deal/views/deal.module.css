@@ -256,13 +256,13 @@
   max-inline-size: 100%;
 }
 
-/* The question of the day after the gig, in the page of the deal: its parts
-   are blocks of the page, one under the other (contract-photo/deal-outcome/
+/* The question of the day after the gig, in the page of the deal: one block,
+   with the gap of a text between its parts (contract-photo/deal-outcome/
    deal-outcome.md). */
 .outcome {
   display: flex;
   flex-direction: column;
-  gap: var(--space-page-gap);
+  gap: var(--space-text-gap);
 }
 
 /* The question is already the title of the section above the options: the
@@ -282,4 +282,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-text-gap);
+}
+
+/* A legend is not laid out by the gap of its group: the one between «¿Qué
+   falló?» and its boxes goes in it. */
+.reasons > fieldset > legend {
+  padding-block-end: var(--space-text-gap);
 }

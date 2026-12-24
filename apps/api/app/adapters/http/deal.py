@@ -63,11 +63,13 @@ class DealPlanBResponse(BaseModel):
 
 
 class MarkedResponse(BaseModel):
-    """What whoever asks marked of the other party, and when. Never the text
-    they wrote, nor what the other party marked."""
+    """What whoever asks marked of the other party, and when. Never what
+    the other party marked, nor the text they wrote."""
 
     outcome: Outcome
     reasons: list[Reason]
+    # What they wrote, which only they read (question 256 of the plan).
+    note: str | None
     # Missing in what was marked before the day was kept.
     marked_at: datetime | None
 
@@ -164,6 +166,7 @@ def marked_of(view: DealView) -> MarkedResponse | None:
     return MarkedResponse(
         outcome=view.marked.outcome,
         reasons=list(view.marked.reasons),
+        note=view.marked.note,
         marked_at=view.marked.marked_at,
     )
 
