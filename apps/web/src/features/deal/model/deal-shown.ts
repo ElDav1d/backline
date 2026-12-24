@@ -17,6 +17,8 @@ export interface DealTerms {
   payers: string[]
   share: string | null
   supplier_email: string | null
+  // Whether somebody of the lineup knows whoever rents the piece.
+  vouched: boolean
 }
 
 // What may still be read of a deal its replier may no longer read.

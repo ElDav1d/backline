@@ -28,7 +28,7 @@ it('says until when it admits replies', async () => {
 it('says what the plan B is', async () => {
   render(<Page />)
 
-  const planB = await screen.findByText('Plan B: la pone Band B.')
+  const planB = await screen.findByText('Plan B: Band B pone la pieza.')
   expect(planB).toBeInTheDocument()
 })
 

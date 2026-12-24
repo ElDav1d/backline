@@ -213,11 +213,11 @@ it('puts tension on a wanted only when its deadline is near', async () => {
 it.each([
   {
     planB: { provided_by: 'band', band: 1, played_with: null },
-    said: 'Entra el plan B: la pone Band A.',
+    said: 'Entra el plan B: Band A pone la pieza.',
   },
   {
     planB: { provided_by: 'venue', band: null, played_with: null },
-    said: 'Entra el plan B: la pone la sala.',
+    said: 'Entra el plan B: la sala pone la pieza.',
   },
   {
     planB: {
@@ -275,7 +275,7 @@ it('keeps saying uncovered for a wanted that ran out with replies', async () => 
   const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
   const rows = within(uncovered).getAllByRole('listitem')
   expect(rows.map((row) => row.textContent)).toEqual([
-    'Bass cabinetEntra el plan B: la pone Band A.Sin cubrir',
+    'Bass cabinetEntra el plan B: Band A pone la pieza.Sin cubrir',
   ])
 })
 

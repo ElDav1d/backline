@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn } from 'storybook/test'
+import { expect, fn } from 'storybook/test'
 import type { LastUpdated } from '@/shared/last-updated/last-updated'
 import type { OutcomeForm } from '../model/deal-outcome'
 import type { DealPageShown } from '../model/deal-page'
@@ -39,6 +39,7 @@ const shown = {
   reconfirm: false,
   outcome: null,
   marked: null,
+  agreed: null,
 } satisfies DealPageShown
 
 const supplierTimes = {
@@ -127,13 +128,46 @@ export const ToReconfirmAgain: Story = {
   args: {
     deal: {
       ...toReconfirm,
-      lead: 'Ana ha cambiado la hora de entrega. Reconfirma la nueva, o cancela el trato si no puedes.',
+      lead: 'Ana ha cambiado las horas de entrega y de recogida de tu pantalla de bajo. Reconfirma las nuevas, o cancela el trato si no puedes a esas horas.',
       times: {
-        ...supplierTimes,
         delivery: { label: 'Entregas a las', value: '16:00' },
+        pickup: { label: 'Recoges a la', value: '1:00' },
       },
     },
   },
+}
+
+const agreed = {
+  title: 'Todo lo acordado',
+  hint: 'La pieza, el dinero, la recogida y quién aceptó',
+  blocks: [
+    {
+      title: 'La pieza',
+      paragraphs: [
+        'Pantalla de bajo 4×10, a 8 Ω. Con ruedas. Tiene una esquina golpeada, pero suena bien.',
+      ],
+    },
+    {
+      title: 'Entrega y recogida',
+      paragraphs: [
+        'En La sala, Calle Mayor, 12, Vitoria-Gasteiz. Se entrega antes de la prueba de sonido, a las 17:00, y se recoge al acabar, sobre las 0:30.',
+      ],
+    },
+    {
+      title: 'El dinero',
+      paragraphs: [
+        '40 €, en mano al entregar. Lo pagan La primera banda y La segunda banda, que la usan: 20 € cada una.',
+        'Si algo se rompe, lo paga quien lo rompe.',
+      ],
+    },
+    {
+      title: 'Las dos partes',
+      paragraphs: [
+        'Alquila Juan. Por el cartel, Ana, que organiza. Alguien del cartel conoce a Juan.',
+        'Ana lo aceptó el lunes 14 de diciembre a las 21:05, y Juan el martes 15 a las 18:20.',
+      ],
+    },
+  ],
 }
 
 const reconfirmed = {
@@ -158,6 +192,23 @@ const reconfirmed = {
 } satisfies DealPageShown
 
 export const Reconfirmed: Story = { args: { deal: reconfirmed } }
+
+export const ReconfirmedOpen: Story = {
+  args: { deal: { ...reconfirmed, forTheDay: null, agreed } },
+  play: async ({ canvas, userEvent }) => {
+    const summary = canvas.getByText('Todo lo acordado')
+
+    await userEvent.click(summary)
+
+    const piece = canvas.getByRole('heading', { level: 2, name: 'La pieza' })
+    await expect(piece).toBeVisible()
+    summary.closest('summary')?.blur()
+  },
+}
+
+export const Loading: Story = {
+  args: { deal: null, lastUpdated: null },
+}
 
 export const Offline: Story = {
   args: { deal: reconfirmed, lastUpdated: offline },
@@ -208,10 +259,10 @@ export const OrganizerToReconfirmAgain: Story = {
     deal: {
       ...organizer,
       label: { level: 'pending', pictogram: 'clock', word: 'Sin reconfirmar' },
-      lead: 'Has cambiado la hora de entrega y Juan todavía no ha reconfirmado la nueva. Si no contesta, llámalo.',
+      lead: 'Has cambiado las horas a las que Juan entrega y recoge su pantalla de bajo, y todavía no ha reconfirmado las nuevas. Si no contesta, pégale un toque por si acaso.',
       times: {
-        ...organizerTimes,
         delivery: { label: 'Entrega a las', value: '16:00' },
+        pickup: { label: 'Recoge a la', value: '1:00' },
       },
       whomToCall,
       action: changeTimes,
@@ -241,7 +292,7 @@ export const OrganizerNotReconfirmed: Story = {
     deal: {
       ...organizer,
       label: { level: 'urgent', pictogram: 'cross', word: 'Cancelado' },
-      lead: 'Juan no reconfirmó hasta el jueves 17 de diciembre y el trato se canceló.',
+      lead: 'Juan no reconfirmó hasta el jueves 17 de diciembre y el trato se canceló: ya no trae su pantalla de bajo a La sala el sábado 19. Entra el plan B: La primera banda pone la pieza.',
       deal: null,
       nextSteps:
         'La hoja y las listas de carga ya lo dicen. Avisa a las bandas del cartel. Si te da tiempo, puedes publicar otro «se busca».',

@@ -13,6 +13,7 @@ import type {
 } from '../model/deal-outcome'
 import type { DealPageShown } from '../model/deal-page'
 import { ButtonLink } from '../ui/ButtonLink'
+import { DealAgreed } from './DealAgreed'
 import { DealDay } from './DealDay'
 import { DealLabel } from './DealLabel'
 import { DealOutcome } from './DealOutcome'
@@ -22,7 +23,7 @@ import { DealLoadFailed } from '../views/DealLoadFailed'
 import styles from '../views/deal.module.css'
 
 interface DealViewProps {
-  // The deal, once it is read.
+  // The deal, once it is read. With none and no failure, it is opening.
   deal: DealPageShown | null
   // The page does not arrive: it says so, and it is tried again.
   failed: boolean
@@ -88,11 +89,17 @@ export function DealView({
       },
     }
   }
+  const loading = deal === null && !failed
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={title()} titleRef={titleRef} back={back()} />
       {failed && <DealLoadFailed onTryAgain={onTryAgain} />}
+      {loading && (
+        <div className={styles.body}>
+          <p className={styles.text}>{texts.deal.page.loading}</p>
+        </div>
+      )}
       {deal !== null && (
         <form
           noValidate
@@ -209,6 +216,7 @@ function DealPage({
         {deal.whomToCall !== null && (
           <DealWhomToCall contact={deal.whomToCall} />
         )}
+        {deal.agreed !== null && <DealAgreed agreed={deal.agreed} />}
       </div>
       {deal.reconfirm && (
         <PageBarBottom label={texts.pageBar.actions}>

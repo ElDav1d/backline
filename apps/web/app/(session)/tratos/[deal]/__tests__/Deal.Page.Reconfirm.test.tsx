@@ -7,6 +7,7 @@ import Page from '../page'
 import { clickReconfirm } from './helpers'
 import {
   pickupChangedMock,
+  bothChangedMock,
   reconfirmedMock,
   toReconfirmAgainMock,
   toReconfirmMock,
@@ -179,7 +180,7 @@ it('says who changed the time of delivery after it was reconfirmed', async () =>
   render(<Page />)
 
   const lead = await screen.findByText(
-    'Ana ha cambiado la hora de entrega. Reconfirma la nueva, o cancela el trato si no puedes.',
+    'Ana ha cambiado la hora de entrega de tu pantalla de bajo. Reconfirma la nueva, o cancela el trato si no puedes a esa hora.',
   )
   expect(lead).toBeInTheDocument()
 })
@@ -200,13 +201,40 @@ it('gives the new time of delivery after a change', async () => {
   expect(delivery.nextElementSibling).toHaveTextContent('16:30')
 })
 
-it('says nothing it was not told when the time of pickup changed', async () => {
+it('says who changed the time of pickup after it was reconfirmed', async () => {
   withDeal(pickupChangedMock)
   render(<Page />)
 
-  await screen.findByRole('heading', { level: 1, name: 'Pantalla de bajo' })
-  const delivery = screen.queryByText(/ha cambiado la hora de entrega/)
-  expect(delivery).not.toBeInTheDocument()
+  const lead = await screen.findByText(
+    'Ana ha cambiado la hora de recogida de tu pantalla de bajo. Reconfirma la nueva, o cancela el trato si no puedes a esa hora.',
+  )
+  expect(lead).toBeInTheDocument()
+})
+
+it('says who changed both times after they were reconfirmed', async () => {
+  withDeal(bothChangedMock)
+  render(<Page />)
+
+  const lead = await screen.findByText(
+    'Ana ha cambiado las horas de entrega y de recogida de tu pantalla de bajo. Reconfirma las nuevas, o cancela el trato si no puedes a esas horas.',
+  )
+  expect(lead).toBeInTheDocument()
+})
+
+it('labels a pickup at one o’clock in the singular', async () => {
+  withDeal(pickupChangedMock)
+  render(<Page />)
+
+  const pickup = await screen.findByText('Recoges a la')
+  expect(pickup.nextElementSibling).toHaveTextContent('1:00')
+})
+
+it('labels a delivery at one o’clock in the singular', async () => {
+  withDeal({ ...toReconfirmMock, delivery_time: '01:30:00' })
+  render(<Page />)
+
+  const delivery = await screen.findByText('Entregas a la')
+  expect(delivery.nextElementSibling).toHaveTextContent('1:30')
 })
 
 it('offers to reconfirm the new time after a change', async () => {

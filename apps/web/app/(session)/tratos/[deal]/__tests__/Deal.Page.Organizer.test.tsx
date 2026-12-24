@@ -98,13 +98,51 @@ it('says who reconfirmed and when', async () => {
   expect(lead).toBeInTheDocument()
 })
 
-it('says the deal is cancelled when it was not reconfirmed in time', async () => {
+it('says what fails, where, when and who brings the piece instead', async () => {
   withDeal(organizerNotReconfirmedMock)
   render(<Page />)
 
   const lead = await screen.findByText(
-    'Juan no reconfirmó hasta el jueves 17 de diciembre y el trato se canceló.',
+    'Juan no reconfirmó hasta el jueves 17 de diciembre y el trato se canceló: ya no trae su pantalla de bajo a La sala el sábado 19. Entra el plan B: Band A pone la pieza.',
   )
+  expect(lead).toBeInTheDocument()
+})
+
+it('says the venue brings the piece as the plan B', async () => {
+  withDeal({
+    ...organizerNotReconfirmedMock,
+    plan_b: { band: null, venue: true, played_with: null },
+  })
+  render(<Page />)
+
+  const lead = await screen.findByText(
+    /Entra el plan B: la sala pone la pieza\.$/,
+  )
+  expect(lead).toBeInTheDocument()
+})
+
+it('says what is played with as the plan B', async () => {
+  withDeal({
+    ...organizerNotReconfirmedMock,
+    plan_b: {
+      band: null,
+      venue: false,
+      played_with: 'la pantalla que hay en la sala',
+    },
+  })
+  render(<Page />)
+
+  const lead = await screen.findByText(
+    /Entra el plan B: se toca con la pantalla que hay en la sala\.$/,
+  )
+  expect(lead).toBeInTheDocument()
+})
+
+it('names no plan B of a wanted that was published without one', async () => {
+  withDeal({ ...organizerNotReconfirmedMock, plan_b: null })
+  render(<Page />)
+
+  const lead = await screen.findByText(/el sábado 19\. Entra el plan B\.$/)
   expect(lead).toBeInTheDocument()
 })
 

@@ -9,6 +9,8 @@ import {
   organizerNotReconfirmedMock,
   organizerReconfirmedMock,
   organizerToReconfirmAgainMock,
+  organizerPickupChangedMock,
+  organizerBothChangedMock,
   organizerToReconfirmMock,
 } from './mocks'
 
@@ -87,9 +89,45 @@ it('says the new time is not reconfirmed yet and to call if there is no answer',
   render(<Page />)
 
   const lead = await screen.findByText(
-    'Has cambiado la hora de entrega y Juan todavía no ha reconfirmado la nueva. Si no contesta, llámalo.',
+    'Has cambiado la hora a la que Juan entrega su pantalla de bajo, y todavía no ha reconfirmado la nueva. Si no contesta, pégale un toque por si acaso.',
   )
   expect(lead).toBeInTheDocument()
+})
+
+it('says the new time of pickup is not reconfirmed yet', async () => {
+  withDeal(organizerPickupChangedMock)
+  render(<Page />)
+
+  const lead = await screen.findByText(
+    'Has cambiado la hora a la que Juan recoge su pantalla de bajo, y todavía no ha reconfirmado la nueva. Si no contesta, pégale un toque por si acaso.',
+  )
+  expect(lead).toBeInTheDocument()
+})
+
+it('says the two new times are not reconfirmed yet', async () => {
+  withDeal(organizerBothChangedMock)
+  render(<Page />)
+
+  const lead = await screen.findByText(
+    'Has cambiado las horas a las que Juan entrega y recoge su pantalla de bajo, y todavía no ha reconfirmado las nuevas. Si no contesta, pégale un toque por si acaso.',
+  )
+  expect(lead).toBeInTheDocument()
+})
+
+it('labels a pickup at one o’clock in the singular for whoever organizes', async () => {
+  withDeal(organizerPickupChangedMock)
+  render(<Page />)
+
+  const pickup = await screen.findByText('Recoge a la')
+  expect(pickup.nextElementSibling).toHaveTextContent('1:00')
+})
+
+it('labels a delivery at one o’clock in the singular for whoever organizes', async () => {
+  withDeal({ ...organizerToReconfirmMock, delivery_time: '01:00:00' })
+  render(<Page />)
+
+  const delivery = await screen.findByText('Entrega a la')
+  expect(delivery.nextElementSibling).toHaveTextContent('1:00')
 })
 
 it('names no deadline once a time changed after it was reconfirmed', async () => {

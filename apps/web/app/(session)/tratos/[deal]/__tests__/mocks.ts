@@ -23,6 +23,7 @@ export const dealMock = {
   organizer_phone: null,
   gig_sheet_link: null,
   piece_id: null,
+  plan_b: null,
   actions: ['read_deal', 'accept_deal', 'decline_deal'],
   marked: null,
   terms: {
@@ -38,6 +39,7 @@ export const dealMock = {
     payers: ['Band A', 'Band B'],
     share: '20.00',
     supplier_email: 'supplier-a@mail.test',
+    vouched: false,
   },
 } satisfies DealResponse
 
@@ -109,13 +111,20 @@ export const toReconfirmAgainMock = {
   actions: ['read_deal', 'reconfirm', 'cancel_deal'],
 } satisfies DealResponse
 
-// The same, after a change of the time of pickup, whose sentence the photo
-// does not quote.
+// The same, after a change of the time of pickup, to one o'clock.
 export const pickupChangedMock = {
   ...toReconfirmAgainMock,
   delivery_time: '17:00:00',
   pickup_time: '01:00:00',
   changed_times: ['pickup'],
+} satisfies DealResponse
+
+// The same, after a change of both.
+export const bothChangedMock = {
+  ...toReconfirmAgainMock,
+  delivery_time: '16:30:00',
+  pickup_time: '01:00:00',
+  changed_times: ['delivery', 'pickup'],
 } satisfies DealResponse
 
 export const notReconfirmedMock = {
@@ -131,6 +140,7 @@ function ofOrganizer(deal: DealResponse) {
     ...deal,
     gig_sheet_link: 'sheet-link-a',
     piece_id: 7,
+    plan_b: { band: 'Band A', venue: false, played_with: null },
     terms: { ...deal.terms, supplier_email: null },
   } satisfies DealResponse
 }
@@ -148,6 +158,8 @@ export const organizerToReconfirmMock = standingOfOrganizer(toReconfirmMock)
 export const organizerReconfirmedMock = standingOfOrganizer(reconfirmedMock)
 export const organizerToReconfirmAgainMock =
   standingOfOrganizer(toReconfirmAgainMock)
+export const organizerPickupChangedMock = standingOfOrganizer(pickupChangedMock)
+export const organizerBothChangedMock = standingOfOrganizer(bothChangedMock)
 export const organizerNotReconfirmedMock = {
   ...ofOrganizer(notReconfirmedMock),
   actions: ['read_deal', 'publish_wanted'],
