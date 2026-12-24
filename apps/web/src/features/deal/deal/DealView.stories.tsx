@@ -517,6 +517,54 @@ export const SupplierUnconfirmedToMarkDesktop: Story = {
   globals: { viewport: { value: 'desktop' } },
 }
 
+export const LoadingTablet: Story = {
+  args: Loading.args,
+  parameters: tablet,
+  globals: { viewport: { value: 'tablet' } },
+}
+
+export const LoadingDesktop: Story = {
+  args: Loading.args,
+  parameters: desktop,
+  globals: { viewport: { value: 'desktop' } },
+}
+
+export const ToReconfirmAgainTablet: Story = {
+  args: ToReconfirmAgain.args,
+  parameters: tablet,
+  globals: { viewport: { value: 'tablet' } },
+}
+
+export const ToReconfirmAgainDesktop: Story = {
+  args: ToReconfirmAgain.args,
+  parameters: desktop,
+  globals: { viewport: { value: 'desktop' } },
+}
+
+export const OrganizerToReconfirmAgainTablet: Story = {
+  args: OrganizerToReconfirmAgain.args,
+  parameters: tablet,
+  globals: { viewport: { value: 'tablet' } },
+}
+
+export const OrganizerToReconfirmAgainDesktop: Story = {
+  args: OrganizerToReconfirmAgain.args,
+  parameters: desktop,
+  globals: { viewport: { value: 'desktop' } },
+}
+
+export const OrganizerNotReconfirmedTablet: Story = {
+  args: OrganizerNotReconfirmed.args,
+  parameters: tablet,
+  globals: { viewport: { value: 'tablet' } },
+}
+
+export const OrganizerNotReconfirmedDesktop: Story = {
+  args: OrganizerNotReconfirmed.args,
+  parameters: desktop,
+  globals: { viewport: { value: 'desktop' } },
+}
+
 export const Failed: Story = {
   args: { deal: null, failed: true, lastUpdated: null },
 }
