@@ -7,6 +7,7 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from app.application.ports import Email
+from app.domain.deal import TimesBefore
 from app.domain.gig_sheet import GigSheet
 from app.domain.wanted import PlanB, Reply, Wanted
 
@@ -402,9 +403,11 @@ class FinalTimes:
     deal_link: str
 
 
-def _time(at: time) -> str:
-    """«17:00», «0:30»."""
-    return f"{at.hour}:{at.minute:02d}"
+def _at(at: time) -> str:
+    """«a las 17:00», «a las 0:30». From 1:00 to 1:59, «a la 1:00» (question 261
+    of the plan)."""
+    article = "la" if at.hour == 1 else "las"
+    return f"a {article} {at.hour}:{at.minute:02d}"
 
 
 def _times_subject(stage: str, times: FinalTimes) -> str:
@@ -432,9 +435,9 @@ def to_reconfirm(times: FinalTimes, reconfirm_until: date, *, changed: bool) -> 
         body=(
             f"{organizer} {did} las horas del {_long_day(gig_sheet.gig_date)}"
             f"{in_the_venue}:\n"
-            f"Entrega: a las {_time(times.delivery)}, antes de la prueba de "
+            f"Entrega: {_at(times.delivery)}, antes de la prueba de "
             "sonido.\n"
-            f"Recogida: a las {_time(times.pickup)}, al acabar.\n\n"
+            f"Recogida: {_at(times.pickup)}, al acabar.\n\n"
             "Si te van bien, reconfírmalo hasta el "
             f"{_long_day(reconfirm_until)}:\n{times.deal_link}\n\n"
             f"Si no te van bien, llama a {organizer}: {gig_sheet.contact_phone}. "
@@ -443,25 +446,38 @@ def to_reconfirm(times: FinalTimes, reconfirm_until: date, *, changed: bool) -> 
     )
 
 
-def delivery_changed(times: FinalTimes, before: time) -> Email:
+def _was(before: time | None) -> str:
+    """What a time was when it was reconfirmed, or that it is still that one."""
+    if before is None:
+        return ", como estaba."
+    return f". Antes era {_at(before)}."
+
+
+def times_changed(times: FinalTimes, before: TimesBefore) -> Email:
     """To whoever rents the piece, when whoever organizes changes the time of
-    delivery after they reconfirmed it: they reconfirm the new one. It names
-    no deadline, so it is the same on the day of the gig (questions 186 and
-    197 of the plan)."""
+    delivery, the time of pickup or both after they reconfirmed them: they
+    reconfirm what is new. It names no deadline, so it is the same on the day
+    of the gig (questions 186 and 197 of the plan)."""
     gig_sheet = times.gig_sheet
     organizer = gig_sheet.contact_name
     in_the_venue = f" en {gig_sheet.venue}" if gig_sheet.venue else ""
+    stage, what, new = "Nueva hora, reconfírmala", "la hora de entrega", "la nueva hora"
+    if before.delivery is None:
+        what = "la hora de recogida"
+    elif before.pickup is not None:
+        stage = "Nuevas horas, reconfírmalas"
+        what = "las horas de entrega y de recogida"
+        new = "las nuevas horas"
     return Email(
         to=times.to,
-        subject=_times_subject("Nueva hora, reconfírmala", times),
+        subject=_times_subject(stage, times),
         body=(
-            f"{organizer} ha cambiado la hora de entrega de tu "
+            f"{organizer} ha cambiado {what} de tu "
             f"{times.wanted.name}{in_the_venue}, el "
             f"{_long_day(gig_sheet.gig_date)}:\n"
-            f"Entrega: a las {_time(times.delivery)}. Antes era a las "
-            f"{_time(before)}.\n"
-            f"Recogida: a las {_time(times.pickup)}, como estaba.\n\n"
-            f"Reconfirma la nueva hora en el trato:\n{times.deal_link}\n\n"
+            f"Entrega: {_at(times.delivery)}{_was(before.delivery)}\n"
+            f"Recogida: {_at(times.pickup)}{_was(before.pickup)}\n\n"
+            f"Reconfirma {new} en el trato:\n{times.deal_link}\n\n"
             "Si ya no te va bien, di desde el mismo enlace que no puedes: el "
             f"trato se cancela y {organizer} lo sabrá al momento."
         ),
