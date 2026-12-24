@@ -1,4 +1,5 @@
 import type { Ref } from 'react'
+import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
@@ -54,6 +55,7 @@ export function WhoView({
     <div className={styles.brandedScreen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <main className={styles.landmark}>
+        <TabTitle bar={t.title} />
         <PageBarTop title={t.title} titleRef={titleRef} />
         <form
           noValidate

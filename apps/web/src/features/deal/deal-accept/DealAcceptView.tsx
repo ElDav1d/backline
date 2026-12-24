@@ -1,4 +1,5 @@
 import type { Ref } from 'react'
+import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
 import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
@@ -56,6 +57,7 @@ export function DealAcceptView({
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <main className={styles.landmark}>
+        <TabTitle bar={t.title} />
         <PageBarTop title={t.title} titleRef={titleRef} />
         {gone !== null && <DealAcceptGone gone={gone} />}
         {openingFailed && <DealLoadFailed onTryAgain={onTryAgain} />}

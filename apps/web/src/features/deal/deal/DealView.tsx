@@ -1,4 +1,5 @@
 import type { Ref } from 'react'
+import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
 import { LastUpdatedNotice } from '@/shared/last-updated/LastUpdatedNotice'
 import { Offline } from 'ui/pictograms'
@@ -94,6 +95,7 @@ export function DealView({
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <main className={styles.landmark}>
+        <TabTitle bar={title()} />
         <PageBarTop title={title()} titleRef={titleRef} back={back()} />
         {failed && <DealLoadFailed onTryAgain={onTryAgain} />}
         {loading && (

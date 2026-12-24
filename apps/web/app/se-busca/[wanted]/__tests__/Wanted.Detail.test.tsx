@@ -34,6 +34,20 @@ it('shows the piece, where and when, its specs and until when it can be replied 
   expect(whatToDo).toBeInTheDocument()
 })
 
+it('leaves the title of the tab to its metadata while it can be replied to', async () => {
+  render(await openThePage(today))
+
+  expect(document.title).toBe('')
+})
+
+it('titles the tab with the brand alone once it is closed', async () => {
+  withTheWantedClosed('wanted_closed_by_deal')
+
+  render(await openThePage(today))
+
+  expect(document.title).toBe('bookliner')
+})
+
 it('puts the focus on the title when it opens', async () => {
   render(await openThePage(today))
 

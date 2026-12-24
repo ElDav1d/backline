@@ -1,4 +1,5 @@
 import type { Ref } from 'react'
+import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
@@ -67,6 +68,7 @@ export function WantedEditView({
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <main className={styles.landmark}>
+        <TabTitle bar={t.title} />
         <PageBarTop title={t.title} titleRef={titleRef} back={back} />
         {unavailable !== null && (
           <div className={styles.body}>

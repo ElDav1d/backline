@@ -5,10 +5,11 @@ import { WakeApi } from '@/shared/api/WakeApi'
 import { OfflineReading } from '@/shared/offline/OfflineReading'
 import '@/styles/global.css'
 
+// No `title` here: each screen writes its own, and a second one in the head
+// would take its place in the tab at times.
 // On an iPhone, the web added to the home screen opens without the bars of the
 // browser, as an installed one.
 export const metadata: Metadata = {
-  title: texts.brand.name,
   appleWebApp: { capable: true, title: texts.brand.name },
 }
 

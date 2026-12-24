@@ -79,3 +79,14 @@ it('says it could not open it, and tries again when asked', async () => {
   })
   expect(title).toBeVisible()
 })
+
+it('titles the tab as the bar, while the sheet is read and once it arrives', async () => {
+  withTheLink()
+  render(<Page />)
+
+  const whileReading = document.title
+  await screen.findByRole('heading', { level: 1, name: 'Venue A' })
+
+  expect(whileReading).toBe('La hoja del concierto · bookliner')
+  expect(document.title).toBe('Venue A · bookliner')
+})

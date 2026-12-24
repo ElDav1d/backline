@@ -1,6 +1,7 @@
 'use client'
 
 import { useSyncExternalStore, type ReactNode } from 'react'
+import { TabTitle } from '@/shared/tab-title/TabTitle'
 
 // A screen with a session shows what the device saved, which the server does
 // not know. Painted on the server, React would find different data while
@@ -11,11 +12,9 @@ export function BrowserOnly({ children }: { children: ReactNode }) {
     () => true,
     () => false,
   )
-  const shown = () => {
-    if (!inBrowser) return null
-    return children
-  }
-  return shown()
+  // Until the screen is painted there is no bar: the tab says the brand.
+  if (!inBrowser) return <TabTitle />
+  return children
 }
 
 function noSubscription() {

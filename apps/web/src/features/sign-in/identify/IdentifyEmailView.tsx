@@ -5,6 +5,7 @@ import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import { TextField } from 'ui/text-field'
+import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
 import styles from '../views/sign-in-page.module.css'
 
@@ -50,6 +51,7 @@ export function IdentifyEmailView({
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <main className={styles.landmark}>
+        <TabTitle bar={texts.signIn.title} />
         <PageBarTop
           title={texts.signIn.title}
           titleRef={titleRef}
