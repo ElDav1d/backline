@@ -1617,7 +1617,7 @@ Ordenados por lo que pueden costar.
 | Cómo se comprueba la identidad | Por correo, con un enlace y un código |
 | Por qué canal llegan los avisos | Por correo, y solo los que salen de un hecho |
 | Cuánto puede pesar una página | Sigue sin cifra. Se fija al medir el esqueleto desplegado |
-| Las condiciones de uso y la política de datos | Siguen abiertas, con su ticket y su fecha tope |
+| Las condiciones de uso y la política de datos | Siguen abiertas, con su ticket y su fecha tope. Lo mínimo de la política de datos entra en la entrega del 31 (pregunta 260): #418, #419, #420 y #421 |
 
 ## Rastro de la entrevista
 
