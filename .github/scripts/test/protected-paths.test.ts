@@ -16,6 +16,10 @@ const DEPLOYMENT = [
   'apps/web/vercel.json',
   'apps/api/Dockerfile',
 ]
+const E2E_CONFIGS = [
+  'e2e/playwright.config.ts',
+  'e2e/playwright.demo.config.ts',
+]
 const ON_MAIN = {
   [LINT_CONFIG]: '',
   [SPECIFICATION]: '',
@@ -25,6 +29,7 @@ const ON_MAIN = {
   [GLOSSARY]: '',
   [ROOT_PACKAGE]: '',
   ...Object.fromEntries(DEPLOYMENT.map((path) => [path, ''])),
+  ...Object.fromEntries(E2E_CONFIGS.map((path) => [path, ''])),
 }
 const TICKETS = {
   7: { title: 'Hoja: crear una hoja y abrirla por su enlace' },
@@ -75,6 +80,24 @@ describe('a pull request that changes a protected path', () => {
 
       assert.equal(result.status, 1)
       assert.match(result.stdout, /está protegido \(el despliegue\)/)
+      assert.match(result.stdout, /«Entorno:» o «Esqueleto:»/)
+    })
+
+    for (const link of ['Closes #18', 'Closes #21']) {
+      it(`passes when it changes ${path} and ${link.toLowerCase()}`, () => {
+        const result = pullRequest(link, [path])
+
+        assert.equal(result.status, 0, result.stdout)
+      })
+    }
+  }
+
+  for (const path of E2E_CONFIGS) {
+    it(`fails when it changes ${path} for a ticket that is not an environment or a skeleton one`, () => {
+      const result = pullRequest('Closes #7', [path])
+
+      assert.equal(result.status, 1)
+      assert.match(result.stdout, /está protegido \(las pruebas\)/)
       assert.match(result.stdout, /«Entorno:» o «Esqueleto:»/)
     })
 
