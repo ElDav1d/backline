@@ -24,7 +24,8 @@ export default defineConfig({
   // The whole script is one test.
   timeout: 120_000,
   reporter: process.env.CI ? 'github' : 'list',
-  use: { baseURL: WEB_URL },
+  // An action that finds nothing to act on says so before the test runs out.
+  use: { baseURL: WEB_URL, actionTimeout: 15_000 },
   projects: [{ name: 'demo', use: devices['Desktop Chrome'] }],
   // One after the other: the web is built with the API already up.
   webServer: [
