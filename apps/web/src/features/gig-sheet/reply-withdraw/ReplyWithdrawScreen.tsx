@@ -4,7 +4,11 @@ import { useParams, useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { useGigSheet, useReplies, useWithdrawChoice } from '../data/gig-sheet'
-import { replyPieceOf, replyShown, replyTitleOf } from '../model/wanted-shown'
+import {
+  replyShown,
+  replyTitleOf,
+  replyUnavailableOf,
+} from '../model/wanted-shown'
 import { ReplyWithdrawView } from './ReplyWithdrawView'
 
 // Confirms that whoever organizes withdraws the choice of a reply. Once it is
@@ -54,7 +58,17 @@ export function ReplyWithdrawScreen() {
           router.push(ofReply)
         },
       }}
-      piece={replyPieceOf(shown)}
+      reply={shown}
+      unavailable={replyUnavailableOf(shown, {
+        sheet: read.data,
+        replies: replies.data,
+        sheetFailed: read.isError,
+        repliesFailed: replies.isError,
+      })}
+      onTryAgain={() => {
+        void read.refetch()
+        void replies.refetch()
+      }}
       waiting={withdraw.isPending}
       failed={failed}
       onWithdraw={() => void withdrawIt()}

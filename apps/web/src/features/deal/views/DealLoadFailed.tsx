@@ -1,14 +1,10 @@
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
-import styles from '../views/deal.module.css'
+import styles from './deal.module.css'
 
-// The link could not be opened: it says so, and it is tried again.
-export function DealAcceptLoadFailed({
-  onTryAgain,
-}: {
-  onTryAgain: () => void
-}) {
+// What the screens of the deal say when it could not be opened, and tried again.
+export function DealLoadFailed({ onTryAgain }: { onTryAgain: () => void }) {
   const t = texts.deal.accept
   return (
     <div className={styles.body}>
