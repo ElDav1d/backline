@@ -48,6 +48,18 @@ class TermsResponse(BaseModel):
     # The address in whose name whoever rents the piece accepts. Only to
     # them: nobody else reads it, whoever organizes neither.
     supplier_email: str | None
+    # Whether whoever replied said that somebody of the lineup knows them.
+    vouched: bool
+
+
+class DealPlanBResponse(BaseModel):
+    """What happens with the piece without a deal, by one of its three: the
+    name of the band of the lineup that brings it, the venue, or what it is
+    played with."""
+
+    band: str | None
+    venue: bool
+    played_with: str | None
 
 
 class MarkedResponse(BaseModel):
@@ -86,6 +98,10 @@ class DealResponse(BaseModel):
     # the deal. Only they read them: the link opens the sheet.
     gig_sheet_link: str | None
     piece_id: int | None
+    # The plan B of the wanted, only to whoever organizes: whoever rents the
+    # piece never reads it (question 188 of the plan). `None` too in a wanted
+    # from before it was asked.
+    plan_b: DealPlanBResponse | None
     actions: list[Action]
     # What whoever asks marked of the other party, once they did.
     marked: MarkedResponse | None
@@ -152,6 +168,16 @@ def marked_of(view: DealView) -> MarkedResponse | None:
     )
 
 
+def plan_b_answer(view: DealView) -> DealPlanBResponse | None:
+    if view.plan_b is None:
+        return None
+    return DealPlanBResponse(
+        band=view.plan_b.band,
+        venue=view.plan_b.venue,
+        played_with=view.plan_b.played_with,
+    )
+
+
 def answer(view: DealView) -> DealResponse:
     return DealResponse(
         id=view.deal.id,
@@ -170,6 +196,7 @@ def answer(view: DealView) -> DealResponse:
         organizer_phone=view.gig_sheet.contact_phone if view.deal.closed else None,
         gig_sheet_link=view.gig_sheet.link if view.by_organizer else None,
         piece_id=view.wanted.piece_id if view.by_organizer else None,
+        plan_b=plan_b_answer(view),
         actions=view.actions,
         marked=marked_of(view),
         terms=TermsResponse(
@@ -185,6 +212,7 @@ def answer(view: DealView) -> DealResponse:
             payers=view.payers,
             share=view.share,
             supplier_email=view.reply.email if view.by_replier else None,
+            vouched=view.reply.vouched,
         ),
     )
 

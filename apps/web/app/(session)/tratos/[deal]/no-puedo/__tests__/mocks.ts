@@ -23,6 +23,7 @@ export const dealMock = {
   organizer_phone: null,
   gig_sheet_link: null,
   piece_id: null,
+  plan_b: null,
   actions: ['read_deal', 'accept_deal', 'decline_deal'],
   marked: null,
   terms: {
@@ -38,6 +39,7 @@ export const dealMock = {
     payers: ['Band A', 'Band B'],
     share: '20.00',
     supplier_email: 'supplier-a@mail.test',
+    vouched: false,
   },
 } satisfies DealResponse
 

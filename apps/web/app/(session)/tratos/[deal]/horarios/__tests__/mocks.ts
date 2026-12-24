@@ -20,6 +20,7 @@ export const closedMock = {
   organizer_phone: '611 111 111',
   gig_sheet_link: 'sheet-link-a',
   piece_id: 7,
+  plan_b: null,
   actions: ['read_deal', 'set_final_times', 'cancel_deal'],
   marked: null,
   terms: {
@@ -35,6 +36,7 @@ export const closedMock = {
     payers: ['Band A', 'Band B'],
     share: '20.00',
     supplier_email: null,
+    vouched: false,
   },
 } satisfies DealResponse
 

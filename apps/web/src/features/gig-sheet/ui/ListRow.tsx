@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { Chevron } from './Pictograms'
+import { Chevron } from 'ui/pictograms'
 import styles from './ListRow.module.css'
 
 interface ListRowProps {

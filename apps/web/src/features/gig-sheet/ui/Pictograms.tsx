@@ -1,5 +1,5 @@
 // The pictograms of contract-photo/pictograms/ that only this journey draws:
-// chevron.svg, megaphone.svg and van.svg. They take the colour of the text
+// megaphone.svg and van.svg. They take the colour of the text
 // around them and the size of whoever places them, and a screen reader skips
 // them. The ones that more than one journey draws are in `ui/pictograms`.
 
@@ -31,23 +31,6 @@ export function Megaphone() {
         strokeLinecap="round"
         d="M7.22 14.37 8.45 18.18"
       />
-    </svg>
-  )
-}
-
-// contract-photo/pictograms/chevron.svg.
-export function Chevron() {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2"
-      aria-hidden="true"
-    >
-      <path d="m7.5 4 6 6-6 6" />
     </svg>
   )
 }

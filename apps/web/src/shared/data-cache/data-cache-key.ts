@@ -16,5 +16,6 @@ export const DECLARED_IDENTITY_KEY_PREFIX = 'declared-identity:'
 // device then drops what it saved before, which a screen would fail to paint.
 // Not on every deploy: what was saved has to be read after one. 2: the deal
 // gained its final times and which of them changed. 3: the deal gained what
-// its party marked of the other once the gig was played.
-export const DATA_VERSION = '3'
+// its party marked of the other once the gig was played. 4: the deal
+// gained its plan B and whether the lineup knows whoever rents.
+export const DATA_VERSION = '4'

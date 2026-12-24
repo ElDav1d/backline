@@ -192,6 +192,44 @@
         "title": "DealLink",
         "type": "object"
       },
+      "DealPlanBResponse": {
+        "description": "What happens with the piece without a deal, by one of its three: the\nname of the band of the lineup that brings it, the venue, or what it is\nplayed with.",
+        "properties": {
+          "band": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band"
+          },
+          "played_with": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Played With"
+          },
+          "venue": {
+            "title": "Venue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "band",
+          "venue",
+          "played_with"
+        ],
+        "title": "DealPlanBResponse",
+        "type": "object"
+      },
       "DealResponse": {
         "properties": {
           "actions": {
@@ -303,6 +341,16 @@
             ],
             "title": "Piece Id"
           },
+          "plan_b": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DealPlanBResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reconfirm_by": {
             "anyOf": [
               {
@@ -397,6 +445,7 @@
           "organizer_phone",
           "gig_sheet_link",
           "piece_id",
+          "plan_b",
           "actions",
           "marked",
           "terms"
@@ -1700,6 +1749,10 @@
               }
             ],
             "title": "Venue"
+          },
+          "vouched": {
+            "title": "Vouched",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1714,7 +1767,8 @@
           "organizer_name",
           "payers",
           "share",
-          "supplier_email"
+          "supplier_email",
+          "vouched"
         ],
         "title": "TermsResponse",
         "type": "object"

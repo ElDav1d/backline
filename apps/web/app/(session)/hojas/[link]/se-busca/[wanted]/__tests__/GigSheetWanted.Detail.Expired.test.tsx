@@ -45,7 +45,7 @@ it('says the deadline is over and which plan B comes in', async () => {
   const over = await screen.findByText(
     'El plazo acabó el sábado 12 de diciembre.',
   )
-  const planB = screen.getByText('Entra el plan B: la pone Band B.')
+  const planB = screen.getByText('Entra el plan B: Band B pone la pieza.')
   expect(over).toBeInTheDocument()
   expect(planB).toBeInTheDocument()
 })

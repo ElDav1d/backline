@@ -65,8 +65,8 @@ def test_says_what_the_plan_b_is(
 
     bodies = [sent.body for sent in outbox.sent_to("organizer@example.test")]
     assert [body.split("\n\n")[1].split(" La hoja")[0] for body in bodies] == [
-        "Entra el plan B: la pone Band A.",
-        "Entra el plan B: la pone la sala.",
+        "Entra el plan B: Band A pone la pieza.",
+        "Entra el plan B: la sala pone la pieza.",
         "Entra el plan B: se toca con el combo de la sala.",
     ]
 

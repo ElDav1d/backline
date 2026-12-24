@@ -1,9 +1,17 @@
 import { texts } from '@/shared/texts/es'
-import { formatDayOfWeek, formatPrice, formatTime } from '@/shared/texts/format'
+import { formatPrice, formatWeekdayAndDay } from '@/shared/texts/format'
 import { defaultLocale } from '@/shared/texts/locale'
 import { mapLink, phoneInGroups, phoneLink } from '@/shared/texts/contact'
 import type { DealTerms } from './deal-shown'
 import { dealShown } from './deal-shown'
+import { agreedOf, type AgreedShown } from './deal-agreed'
+import {
+  dateInSentence,
+  dayInSentence,
+  dayOf as dayAtTheVenue,
+  isOneOClock,
+  timeShown,
+} from './venue-time'
 import type { MarkedFacts, OutcomeShown } from './deal-outcome'
 import {
   dealOfOrganizerAfterGig,
@@ -12,10 +20,18 @@ import {
   outcomeShownOf,
 } from './deal-outcome'
 
+export interface PlanBFacts {
+  band: string | null
+  venue: boolean
+  played_with: string | null
+}
+
 // The deal as the API gives it to one of its two parties, as the page needs it.
 export interface DealFacts {
   id: number
   state: string
+  organizer_accepted_at: string | null
+  supplier_accepted_at: string | null
   reconfirm_by: string | null
   // The last day to reconfirm, at the venue: `2026-12-17`.
   reconfirm_until: string | null
@@ -33,6 +49,9 @@ export interface DealFacts {
   // apart.
   gig_sheet_link: string | null
   piece_id: number | null
+  // What happens with the piece without a deal: only whoever organizes is
+  // given it.
+  plan_b: PlanBFacts | null
   actions: string[]
   // What whoever reads the deal marked of the other party, once they did.
   marked: MarkedFacts | null
@@ -86,6 +105,8 @@ export interface DealPageShown {
   // the other party fulfilled it. Once said, the sentence that tells it.
   outcome: OutcomeShown | null
   marked: string | null
+  // «Todo lo acordado», once the deal was closed.
+  agreed: AgreedShown | null
 }
 
 type Stage =
@@ -115,53 +136,8 @@ function stageOf(deal: DealFacts): Stage {
   return 'closed'
 }
 
-// Every gig is in the clock of its venue, and for now that is Madrid's, as in
-// the API.
-const VENUE_TIME_ZONE = 'Europe/Madrid'
-
-// «jueves 17 de diciembre»: the day an instant falls on at the venue, as it goes
-// inside a sentence.
-function dayInSentence(instant: string | null): string {
-  if (instant === null) return ''
-  const [year, month, day] = new Intl.DateTimeFormat('en-CA', {
-    timeZone: VENUE_TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  })
-    .format(new Date(instant))
-    .split('-')
-    .map(Number)
-  const written = formatDayOfWeek(
-    new Date(year ?? 0, (month ?? 1) - 1, day ?? 1),
-    defaultLocale,
-  )
-  return written.charAt(0).toLocaleLowerCase(defaultLocale) + written.slice(1)
-}
-
-// «jueves 17 de diciembre»: a day at the venue, `2026-12-17`, as it goes
-// inside a sentence.
-function dateInSentence(date: string | null): string {
-  if (date === null) return ''
-  const [year, month, day] = date.split('-').map(Number)
-  const written = formatDayOfWeek(
-    new Date(year ?? 0, (month ?? 1) - 1, day ?? 1),
-    defaultLocale,
-  )
-  return written.charAt(0).toLocaleLowerCase(defaultLocale) + written.slice(1)
-}
-
 function gigDayInSentence(terms: DealTerms): string {
   return dateInSentence(terms.gig_date)
-}
-
-// «17:00», «0:30»: a time at the venue, `17:00:00`, as it is read.
-export function timeShown(time: string): string {
-  const [hours, minutes] = time.split(':').map(Number)
-  return formatTime(
-    new Date(2000, 0, 1, hours ?? 0, minutes ?? 0),
-    defaultLocale,
-  )
 }
 
 function pieceInSentence(terms: DealTerms): string {
@@ -219,9 +195,61 @@ function labelOf(deal: DealFacts, stage: Stage): DealPageShown['label'] {
   return null
 }
 
-// The photo quotes the sentence of a change only for the time of delivery.
-function onlyDeliveryChanged(deal: DealFacts): boolean {
-  return deal.changed_times.length === 1 && deal.changed_times[0] === 'delivery'
+type ChangedSentences = 'delivery' | 'pickup' | 'both'
+
+// Which of the two times changed since they were reconfirmed.
+function changedOf(deal: DealFacts): ChangedSentences {
+  if (deal.changed_times.length > 1) return 'both'
+  if (deal.changed_times[0] === 'delivery') return 'delivery'
+  return 'pickup'
+}
+
+function changedForSupplier(deal: DealFacts): string {
+  const t = texts.deal.page
+  const sentence = {
+    delivery: t.deliveryChangedSupplier,
+    pickup: t.pickUpChangedSupplier,
+    both: t.bothChangedSupplier,
+  }[changedOf(deal)]
+  return sentence(
+    deal.terms.organizer_name ?? t.organizerUnnamed,
+    pieceInSentence(deal.terms),
+  )
+}
+
+function changedForOrganizer(deal: DealFacts): string {
+  const t = texts.deal.page
+  const sentence = {
+    delivery: t.deliveryChangedOrganizer,
+    pickup: t.pickUpChangedOrganizer,
+    both: t.bothChangedOrganizer,
+  }[changedOf(deal)]
+  return sentence(deal.supplier_name ?? '', pieceInSentence(deal.terms))
+}
+
+// «Entra el plan B: La primera banda pone la pieza.», in one of its three
+// forms (question 257 of the plan). `null` in a wanted from before it was
+// asked.
+function planBEntersOf(deal: DealFacts): string | null {
+  const t = texts.gigSheet.pieces
+  if (deal.plan_b == null) return null
+  const { band, venue, played_with: playedWith } = deal.plan_b
+  if (band !== null) return t.planBEnters(t.planB.providedBy(band))
+  if (venue) return t.planBEnters(t.planB.providedByVenue)
+  if (playedWith === null) return null
+  return t.planBEnters(t.planB.playedWith(playedWith))
+}
+
+function notReconfirmedForOrganizer(deal: DealFacts): string {
+  const t = texts.deal.page
+  return t.notReconfirmedOrganizer(
+    deal.supplier_name ?? '',
+    dateInSentence(deal.reconfirm_until),
+    pieceInSentence(deal.terms),
+    deal.terms.venue,
+    formatWeekdayAndDay(dayAtTheVenue(deal.terms.gig_date), defaultLocale),
+    planBEntersOf(deal),
+  )
 }
 
 function leadOfSupplier(deal: DealFacts, stage: Stage): string | null {
@@ -233,12 +261,7 @@ function leadOfSupplier(deal: DealFacts, stage: Stage): string | null {
   if (stage === 'to-reconfirm') {
     return t.toReconfirmSupplier(dateInSentence(deal.reconfirm_until))
   }
-  if (stage === 'to-reconfirm-again') {
-    if (!onlyDeliveryChanged(deal)) return null
-    return t.deliveryChangedSupplier(
-      deal.terms.organizer_name ?? t.organizerUnnamed,
-    )
-  }
+  if (stage === 'to-reconfirm-again') return changedForSupplier(deal)
   if (stage === 'not-reconfirmed') {
     return t.notReconfirmedSupplier(
       dateInSentence(deal.reconfirm_until),
@@ -261,19 +284,11 @@ function leadOfOrganizer(deal: DealFacts, stage: Stage): string | null {
       dateInSentence(deal.reconfirm_until),
     )
   }
-  if (stage === 'to-reconfirm-again') {
-    if (!onlyDeliveryChanged(deal)) return null
-    return t.deliveryChangedOrganizer(supplier)
-  }
+  if (stage === 'to-reconfirm-again') return changedForOrganizer(deal)
   if (stage === 'reconfirmed') {
     return t.reconfirmedOrganizer(supplier, dayInSentence(deal.reconfirmed_at))
   }
-  if (stage === 'not-reconfirmed') {
-    return t.notReconfirmedOrganizer(
-      supplier,
-      dateInSentence(deal.reconfirm_until),
-    )
-  }
+  if (stage === 'not-reconfirmed') return notReconfirmedForOrganizer(deal)
   return null
 }
 
@@ -348,13 +363,15 @@ function addressOf(terms: DealTerms): { text: string; mapHref: string } | null {
 function timesOf(deal: DealFacts, organizes: boolean): TimesShown | null {
   if (deal.delivery_time === null || deal.pickup_time === null) return null
   const t = texts.deal.page
+  const deliver = organizes ? t.deliverOrganizer : t.deliverSupplier
+  const pickUp = organizes ? t.pickUpOrganizer : t.pickUpSupplier
   return {
     delivery: {
-      label: organizes ? t.deliverOrganizer : t.deliverSupplier,
+      label: deliver(t.at(isOneOClock(deal.delivery_time))),
       value: timeShown(deal.delivery_time),
     },
     pickup: {
-      label: organizes ? t.pickUpOrganizer : t.pickUpSupplier,
+      label: pickUp(t.at(isOneOClock(deal.pickup_time))),
       value: timeShown(deal.pickup_time),
     },
   }
@@ -441,6 +458,11 @@ function nextStepsOf(deal: DealFacts, stage: Stage): string | null {
   return texts.deal.page.organizerNextSteps
 }
 
+function agreedOnThePageOf(deal: DealFacts, stage: Stage): AgreedShown | null {
+  if (stage === 'not-closed') return null
+  return agreedOf(deal)
+}
+
 // The page of the deal, for whoever is one of its two parties. Whoever
 // organizes is the one the API gives the link of the gig sheet.
 export function dealPageOf(deal: DealFacts): DealPageShown {
@@ -463,6 +485,7 @@ export function dealPageOf(deal: DealFacts): DealPageShown {
     reconfirm: !organizes && deal.actions.includes('reconfirm'),
     outcome: outcomeOf(deal, stage, organizes),
     marked: markedOf(deal, stage, organizes),
+    agreed: agreedOnThePageOf(deal, stage),
   }
 }
 

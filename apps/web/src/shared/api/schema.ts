@@ -586,6 +586,20 @@ export interface components {
             /** Token */
             token: string;
         };
+        /**
+         * DealPlanBResponse
+         * @description What happens with the piece without a deal, by one of its three: the
+         *     name of the band of the lineup that brings it, the venue, or what it is
+         *     played with.
+         */
+        DealPlanBResponse: {
+            /** Band */
+            band: string | null;
+            /** Played With */
+            played_with: string | null;
+            /** Venue */
+            venue: boolean;
+        };
         /** DealResponse */
         DealResponse: {
             /** Actions */
@@ -609,6 +623,7 @@ export interface components {
             pickup_time: string | null;
             /** Piece Id */
             piece_id: number | null;
+            plan_b: components["schemas"]["DealPlanBResponse"] | null;
             /** Reconfirm By */
             reconfirm_by: string | null;
             /** Reconfirm Until */
@@ -1038,6 +1053,8 @@ export interface components {
             supplier_email: string | null;
             /** Venue */
             venue: string | null;
+            /** Vouched */
+            vouched: boolean;
         };
         /**
          * ToMarkResponse

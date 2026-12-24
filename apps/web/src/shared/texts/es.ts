@@ -172,11 +172,11 @@ export const texts = {
       },
       // «Hasta el martes 15 de diciembre»: how long a wanted admits replies.
       until: (day: string) => `Hasta el ${day}`,
-      // «Entra el plan B: la pone Band A.»
+      // «Entra el plan B: Band A pone la pieza.»
       planBEnters: (what: string) => `Entra el plan B: ${what}.`,
       planB: {
-        providedBy: (band: string) => `la pone ${band}`,
-        providedByVenue: 'la pone la sala',
+        providedBy: (band: string) => `${band} pone la pieza`,
+        providedByVenue: 'la sala pone la pieza',
         playedWith: (what: string) => `se toca con ${what}`,
         // A wanted from before the plan B was asked.
         none: 'sin plan B',
@@ -323,7 +323,7 @@ export const texts = {
     wanted: {
       // «Hasta el sábado 12 de diciembre.»
       until: (day: string) => `Hasta el ${day}.`,
-      // «Plan B: la pone Band A.»
+      // «Plan B: Band A pone la pieza.»
       planB: (what: string) => `Plan B: ${what}.`,
       // «El plazo acabó el sábado 12 de diciembre.»
       over: (day: string) => `El plazo acabó el ${day}.`,
@@ -499,20 +499,33 @@ export const texts = {
       // «Juan reconfirmó el miércoles 16 de diciembre.»
       reconfirmedOrganizer: (supplier: string, day: string) =>
         `${supplier} reconfirmó el ${day}.`,
-      // «Ana ha cambiado la hora de entrega. Reconfirma la nueva, o cancela el
-      // trato si no puedes.» Only a change of the time of delivery is quoted.
-      deliveryChangedSupplier: (organizer: string) =>
-        `${organizer} ha cambiado la hora de entrega. Reconfirma la nueva, o cancela el trato si no puedes.`,
-      // «Has cambiado la hora de entrega y Juan todavía no ha reconfirmado la
-      // nueva. Si no contesta, llámalo.»
-      deliveryChangedOrganizer: (supplier: string) =>
-        `Has cambiado la hora de entrega y ${supplier} todavía no ha reconfirmado la nueva. Si no contesta, llámalo.`,
+      // «Ana ha cambiado la hora de recogida de tu pantalla de bajo.
+      // Reconfirma la nueva, o cancela el trato si no puedes a esa hora.»
+      deliveryChangedSupplier: (organizer: string, piece: string) =>
+        `${organizer} ha cambiado la hora de entrega de tu ${piece}. Reconfirma la nueva, o cancela el trato si no puedes a esa hora.`,
+      pickUpChangedSupplier: (organizer: string, piece: string) =>
+        `${organizer} ha cambiado la hora de recogida de tu ${piece}. Reconfirma la nueva, o cancela el trato si no puedes a esa hora.`,
+      bothChangedSupplier: (organizer: string, piece: string) =>
+        `${organizer} ha cambiado las horas de entrega y de recogida de tu ${piece}. Reconfirma las nuevas, o cancela el trato si no puedes a esas horas.`,
+      // «Has cambiado la hora a la que Juan recoge su pantalla de bajo, y
+      // todavía no ha reconfirmado la nueva. Si no contesta, pégale un toque
+      // por si acaso.»
+      deliveryChangedOrganizer: (supplier: string, piece: string) =>
+        `Has cambiado la hora a la que ${supplier} entrega su ${piece}, y todavía no ha reconfirmado la nueva. Si no contesta, pégale un toque por si acaso.`,
+      pickUpChangedOrganizer: (supplier: string, piece: string) =>
+        `Has cambiado la hora a la que ${supplier} recoge su ${piece}, y todavía no ha reconfirmado la nueva. Si no contesta, pégale un toque por si acaso.`,
+      bothChangedOrganizer: (supplier: string, piece: string) =>
+        `Has cambiado las horas a las que ${supplier} entrega y recoge su ${piece}, y todavía no ha reconfirmado las nuevas. Si no contesta, pégale un toque por si acaso.`,
       // The labels of the two times: whoever rents the piece brings it and
-      // picks it up; whoever organizes reads when it comes and goes.
-      deliverSupplier: 'Entregas a las',
-      pickUpSupplier: 'Recoges a las',
-      deliverOrganizer: 'Entrega a las',
-      pickUpOrganizer: 'Recoge a las',
+      // picks it up; whoever organizes reads when it comes and goes. One
+      // o'clock, from 1:00 to 1:59, is said «a la» (question 261 of the plan).
+      at: (oneOClock: boolean) => (oneOClock ? 'a la' : 'a las'),
+      deliverSupplier: (at: string) => `Entregas ${at}`,
+      pickUpSupplier: (at: string) => `Recoges ${at}`,
+      deliverOrganizer: (at: string) => `Entrega ${at}`,
+      pickUpOrganizer: (at: string) => `Recoge ${at}`,
+      // The second paragraph while the deal opens, under «El trato».
+      loading: 'Abriendo el trato. La primera vez puede tardar un minuto.',
       reconfirm: 'Reconfirmar',
       reconfirming: 'Reconfirmando…',
       reconfirmFailed: 'No se ha podido reconfirmar. Vuelve a intentarlo.',
@@ -530,9 +543,28 @@ export const texts = {
       notReconfirmedSupplier: (day: string, piece: string) =>
         `No reconfirmaste hasta el ${day} y el trato se canceló: ya no hace falta que lleves tu ${piece}.`,
       // «Juan no reconfirmó hasta el jueves 17 de diciembre y el trato se
-      // canceló.»
-      notReconfirmedOrganizer: (supplier: string, day: string) =>
-        `${supplier} no reconfirmó hasta el ${day} y el trato se canceló.`,
+      // canceló: ya no trae su pantalla de bajo a La sala el sábado 19. Entra
+      // el plan B: La primera banda pone la pieza.» Without a venue on the
+      // sheet, «ya no trae su pantalla de bajo el sábado 19»; a wanted from
+      // before the plan B was asked, «Entra el plan B.»
+      notReconfirmedOrganizer: (
+        supplier: string,
+        day: string,
+        piece: string,
+        venue: string | null,
+        gigDay: string,
+        planB: string | null,
+      ) => {
+        const where = () => {
+          if (venue === null) return ''
+          return ` a ${venue}`
+        }
+        const enters = () => {
+          if (planB === null) return 'Entra el plan B.'
+          return planB
+        }
+        return `${supplier} no reconfirmó hasta el ${day} y el trato se canceló: ya no trae su ${piece}${where()} el ${gigDay}. ${enters()}`
+      },
       organizerNextSteps:
         'La hoja y las listas de carga ya lo dicen. Avisa a las bandas del cartel. Si te da tiempo, puedes publicar otro «se busca».',
       publishAnother: 'Publicar otro «se busca»',
@@ -543,6 +575,48 @@ export const texts = {
       organizerWho: (name: string) => `${name}, que organiza`,
       supplierWho: (name: string) => `${name}, que alquila`,
       toCall: 'Llamar',
+      // «Todo lo acordado», the third level of the page.
+      agreed: {
+        title: 'Todo lo acordado',
+        hint: 'La pieza, el dinero, la recogida y quién aceptó',
+        piece: 'La pieza',
+        handOver: 'Entrega y recogida',
+        // «En La sala, Calle Mayor, 12, Vitoria-Gasteiz. Se entrega antes de
+        // la prueba de sonido, a las 17:00, y se recoge al acabar, sobre las
+        // 0:30.»
+        where: (where: string) => `En ${where}. `,
+        handOverAt: (delivery: string, pickup: string) =>
+          `Se entrega antes de la prueba de sonido, ${delivery}, y se recoge al acabar, sobre ${pickup}.`,
+        // Provisional: the photo does not quote it without times nor a place.
+        handOverUntimed:
+          'Se entrega antes de la prueba de sonido y se recoge al acabar. Las horas se fijan unos días antes.',
+        // «a las 17:00», «la 1:00».
+        at: (oneOClock: boolean, time: string) =>
+          oneOClock ? `a la ${time}` : `a las ${time}`,
+        about: (oneOClock: boolean, time: string) =>
+          oneOClock ? `la ${time}` : `las ${time}`,
+        money: 'El dinero',
+        parties: 'Las dos partes',
+        // «Alquila Juan. Por el cartel, Ana, que organiza.»
+        rents: (supplier: string) => `Alquila ${supplier}.`,
+        forTheLineup: (organizer: string) =>
+          `Por el cartel, ${organizer}, que organiza.`,
+        // Provisional: the photo does not quote it without the name.
+        forTheLineupUnnamed: 'Por el cartel, quien organiza.',
+        vouched: (supplier: string) =>
+          `Alguien del cartel conoce a ${supplier}.`,
+        // «Ana lo aceptó el lunes 14 de diciembre a las 21:05, y Juan el
+        // martes 15 a las 18:20.»
+        accepted: (
+          organizer: string,
+          organizerDay: string,
+          organizerAt: string,
+          supplier: string,
+          supplierDay: string,
+          supplierAt: string,
+        ) =>
+          `${organizer} lo aceptó el ${organizerDay} ${organizerAt}, y ${supplier} el ${supplierDay} ${supplierAt}.`,
+      },
     },
     // The page of the deal from the day after the gig, where each party says
     // whether the other one fulfilled it: contract-photo/deal-outcome/
