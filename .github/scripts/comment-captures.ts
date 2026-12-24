@@ -1,6 +1,8 @@
 // Comments on the pull request the images that `render-captures.ts` made: it
 // shows them in a table, one row per state and width with the photo and the
-// story in columns, and, apart, lists the stories without a capture. If the pull request already has this comment, it updates
+// story in columns, and, apart, lists the stories without a capture. Before the
+// table it reminds to run `/verify` on the pull request, with its number, in a
+// code block to copy. If the pull request already has this comment, it updates
 // it instead of adding another.
 //
 // Usage, from the root of a clone, after `render-captures.ts`:

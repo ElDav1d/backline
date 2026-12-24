@@ -23,6 +23,8 @@ const LIST = {
   ],
   without: [{ component: 'IdentifyEmail', state: 'NoCapture' }],
 }
+const ORDER =
+  '/verify la PR #12, con la web y la API reales en local (docs/agents/server.md). Usa una base de datos aparte, los conciertos de ejemplo y correos inventados. No cambies ficheros del repositorio. Lee la revisión externa de la PR y señala qué hallazgos no estaban ya en ella.'
 const IMAGES = 'https://images.example/owner/name/story-captures/pr-12'
 
 // What the CI asks GitHub to do on pull request 12 after rendering `list`
@@ -80,10 +82,10 @@ describe('the comment of the captures of the stories', () => {
   it('puts the reminder to run /verify, with the number of the pull request, before the table', () => {
     const [call = []] = comment(LIST)
     const body = call.at(-1) ?? ''
-    const order = `/verify la PR #12, con la web y la API reales en local (docs/agents/server.md).`
 
     assert.ok(body.includes('**Antes de fusionar:**'))
-    assert.ok(body.includes('```\n' + order))
+    assert.ok(body.includes('```\n' + ORDER + '\n```'))
+    assert.ok(body.indexOf('```\n' + ORDER) < body.indexOf('| Estado | Ancho |'))
     assert.ok(body.indexOf('**Antes de fusionar:**') < body.indexOf('| Estado | Ancho |'))
   })
 
@@ -92,9 +94,7 @@ describe('the comment of the captures of the stories', () => {
     const body = call.at(-1) ?? ''
     const block = body.match(/```\n([^`]*)\n```/)
 
-    assert.ok(block, body)
-    assert.ok(block[1]?.startsWith('/verify la PR #12, '))
-    assert.ok(block[1]?.includes('No cambies ficheros del repositorio.'))
+    assert.equal(block?.[1], ORDER)
   })
 
   it('still reminds when the comment only lists stories without capture', () => {
