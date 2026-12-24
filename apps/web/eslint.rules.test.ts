@@ -510,6 +510,12 @@ it('leaves out the service worker that the build writes', async () => {
   expect(ignored).toBe(true)
 })
 
+it('leaves out what the build keeps in .next', async () => {
+  const ignored = await eslint.isPathIgnored('.next/server/app/page.js')
+
+  expect(ignored).toBe(true)
+})
+
 // What a rule of the folders, the screens and the components says, and no
 // other: the code of these tests is not written to pass them all.
 const OF_THE_SCREENS = new Set([

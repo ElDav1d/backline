@@ -25,7 +25,7 @@ No hay pruebas por capa por sistema. Una capa tiene pruebas propias cuando la de
 - **Si la del guion falla por un fallo del producto,** no se cambia el guion para que pase.
 - **Antes de nada, las de lo desplegado despiertan la API,** que en el plan gratuito tarda en torno a un minuto.
 - **Localizan igual que las de las páginas de la web:** por rol y nombre accesible, con el valor esperado escrito a mano.
-- **En local, el guion se lanza con una sola orden,** desde la raíz: `pnpm --filter e2e test:demo`. Necesita Docker en marcha y los puertos 3000 y 8000 libres, porque levanta y apaga la API y la web. Las demás, con la API y la web ya levantadas: `WEB_URL=http://localhost:3000 pnpm --filter e2e test`. La primera vez, `pnpm --filter e2e exec playwright install chromium`.
+- **En local, el guion se lanza con una sola orden,** desde la raíz: `pnpm --filter e2e test:demo`. Necesita Docker en marcha y los puertos 3000 y 8000 libres, porque levanta y apaga la API y la web. Deja la web compilada en `apps/web/.next`: si después los tipos de `pnpm check:web` fallan por una página que no existe, borra esa carpeta. Las demás, con la API y la web ya levantadas: `WEB_URL=http://localhost:3000 pnpm --filter e2e test`. La primera vez, `pnpm --filter e2e exec playwright install chromium`.
 
 ## En la web
 
