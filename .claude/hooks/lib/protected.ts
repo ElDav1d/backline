@@ -91,6 +91,12 @@ export const PROTECTED: ProtectedEntry[] = [
   { path: 'apps/web/vitest.config.ts', what: 'las pruebas', guard: true },
   { path: 'packages/ui/vitest.config.ts', what: 'las pruebas', guard: true },
   { path: 'e2e/playwright.config.ts', what: 'las pruebas', guard: true },
+  // The config of the demo script, which the CI of each pull request runs.
+  {
+    path: 'e2e/playwright.demo.config.ts',
+    what: 'las pruebas',
+    guard: true,
+  },
   { path: 'apps/api/pytest.ini', what: 'las pruebas', guard: true },
   { path: 'apps/api/tests/conftest.py', what: 'las pruebas', guard: true },
   // The guards of the server's tests, of the migrations and of the bodies of

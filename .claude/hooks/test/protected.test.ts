@@ -25,11 +25,16 @@ const DEPLOYMENT = [
   'apps/web/vercel.json',
   'apps/api/Dockerfile',
 ]
+const E2E_CONFIGS = [
+  'e2e/playwright.config.ts',
+  'e2e/playwright.demo.config.ts',
+]
 const ON_MAIN = {
   [LINT_CONFIG]: '',
   [SPECIFICATION]: '',
   [SWITCH]: OPEN,
   ...Object.fromEntries(DEPLOYMENT.map((path) => [path, ''])),
+  ...Object.fromEntries(E2E_CONFIGS.map((path) => [path, ''])),
 }
 const GRANTED: SessionKind = { ...BACKGROUND, BACKLINE_GUARDS: '1' }
 
@@ -88,6 +93,21 @@ describe('before a session writes a file', () => {
 
       assert.equal(result.status, 2)
       assert.match(result.stderr, /el despliegue/)
+    })
+
+    it(`lets a granted session write ${path}`, () => {
+      const result = attemptToWrite(root, path, GRANTED)
+
+      assert.equal(result.status, 0, result.stderr)
+    })
+  }
+
+  for (const path of E2E_CONFIGS) {
+    it(`refuses ${path} to a background session without the grant`, () => {
+      const result = attemptToWrite(root, path, BACKGROUND, 'Edit')
+
+      assert.equal(result.status, 2)
+      assert.match(result.stderr, /las pruebas/)
     })
 
     it(`lets a granted session write ${path}`, () => {
