@@ -56,13 +56,15 @@ export function DealAcceptView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <TabTitle bar={t.title} />
-      <PageBarTop title={t.title} titleRef={titleRef} />
-      {gone !== null && <DealAcceptGone gone={gone} />}
-      {openingFailed && <DealLoadFailed onTryAgain={onTryAgain} />}
-      {waitsForAcceptance && deal !== null && (
-        <DealAcceptForm deal={deal} {...accepting} />
-      )}
+      <main className={styles.landmark}>
+        <TabTitle bar={t.title} />
+        <PageBarTop title={t.title} titleRef={titleRef} />
+        {gone !== null && <DealAcceptGone gone={gone} />}
+        {openingFailed && <DealLoadFailed onTryAgain={onTryAgain} />}
+        {waitsForAcceptance && deal !== null && (
+          <DealAcceptForm deal={deal} {...accepting} />
+        )}
+      </main>
     </div>
   )
 }

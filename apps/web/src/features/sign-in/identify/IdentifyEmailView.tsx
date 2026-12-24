@@ -50,49 +50,51 @@ export function IdentifyEmailView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <TabTitle bar={texts.signIn.title} />
-      <PageBarTop
-        title={texts.signIn.title}
-        titleRef={titleRef}
-        back={back ?? undefined}
-      />
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          onSend()
-        }}
-      >
-        <div className={styles.body}>
-          <Notice kind="info" pictogram={<Clock />}>
-            {slowMessage()}
-          </Notice>
-          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">{failedMessage()}</Notice>
+      <main className={styles.landmark}>
+        <TabTitle bar={texts.signIn.title} />
+        <PageBarTop
+          title={texts.signIn.title}
+          titleRef={titleRef}
+          back={back ?? undefined}
+        />
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            onSend()
+          }}
+        >
+          <div className={styles.body}>
+            <Notice kind="info" pictogram={<Clock />}>
+              {slowMessage()}
+            </Notice>
+            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+              <Notice kind="error">{failedMessage()}</Notice>
+            </div>
+            <p>{texts.signIn.intro}</p>
+            <TextField
+              label={texts.signIn.emailLabel}
+              type="email"
+              autoComplete="email"
+              placeholder={texts.signIn.emailExample}
+              value={email}
+              onChange={onEmailChange}
+              error={error ?? undefined}
+              ref={emailRef}
+            />
           </div>
-          <p>{texts.signIn.intro}</p>
-          <TextField
-            label={texts.signIn.emailLabel}
-            type="email"
-            autoComplete="email"
-            placeholder={texts.signIn.emailExample}
-            value={email}
-            onChange={onEmailChange}
-            error={error ?? undefined}
-            ref={emailRef}
-          />
-        </div>
-        <PageBarBottom label={texts.pageBar.actions}>
-          <Button
-            variant="primary"
-            type="submit"
-            waiting={waiting}
-            waitingLabel={texts.signIn.sending}
-          >
-            {texts.signIn.send}
-          </Button>
-        </PageBarBottom>
-      </form>
+          <PageBarBottom label={texts.pageBar.actions}>
+            <Button
+              variant="primary"
+              type="submit"
+              waiting={waiting}
+              waitingLabel={texts.signIn.sending}
+            >
+              {texts.signIn.send}
+            </Button>
+          </PageBarBottom>
+        </form>
+      </main>
     </div>
   )
 }

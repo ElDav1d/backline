@@ -92,36 +92,38 @@ export function DealView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <TabTitle bar={title()} />
-      <PageBarTop title={title()} titleRef={titleRef} back={back()} />
-      {failed && <DealLoadFailed onTryAgain={onTryAgain} />}
-      {deal !== null && (
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (deal.outcome === null) onReconfirm()
-            else onMark()
-          }}
-        >
-          <DealPage
-            deal={deal}
-            lastUpdated={lastUpdated}
-            onGo={onGo}
-            reconfirming={reconfirming}
-            reconfirmFailed={reconfirmFailed}
-            outcomeForm={outcomeForm}
-            outcomeProblems={outcomeProblems}
-            marking={marking}
-            markFailed={markFailed}
-            onChoose={onChoose}
-            onReasonChange={onReasonChange}
-            onNoteChange={onNoteChange}
-            reconfirmFailedRef={reconfirmFailedRef}
-            markedRef={markedRef}
-          />
-        </form>
-      )}
+      <main className={styles.landmark}>
+        <TabTitle bar={title()} />
+        <PageBarTop title={title()} titleRef={titleRef} back={back()} />
+        {failed && <DealLoadFailed onTryAgain={onTryAgain} />}
+        {deal !== null && (
+          <form
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (deal.outcome === null) onReconfirm()
+              else onMark()
+            }}
+          >
+            <DealPage
+              deal={deal}
+              lastUpdated={lastUpdated}
+              onGo={onGo}
+              reconfirming={reconfirming}
+              reconfirmFailed={reconfirmFailed}
+              outcomeForm={outcomeForm}
+              outcomeProblems={outcomeProblems}
+              marking={marking}
+              markFailed={markFailed}
+              onChoose={onChoose}
+              onReasonChange={onReasonChange}
+              onNoteChange={onNoteChange}
+              reconfirmFailedRef={reconfirmFailedRef}
+              markedRef={markedRef}
+            />
+          </form>
+        )}
+      </main>
     </div>
   )
 }

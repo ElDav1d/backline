@@ -83,84 +83,86 @@ export function ReplyView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <TabTitle bar={t.title} />
-      <PageBarTop
-        title={t.title}
-        titleRef={titleRef}
-        back={{ href: wanted.backHref, name: wanted.back }}
-      />
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          onSend()
-        }}
-      >
-        <div className={styles.body}>
-          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-            <Notice kind="error">{failedMessage()}</Notice>
-          </div>
-          <p className={styles.text}>{wanted.whatFor}</p>
-          <TextField
-            label={t.piece}
-            placeholder={t.pieceExample}
-            maxLength={PIECE_MAX_LENGTH}
-            value={form.piece}
-            onChange={onPieceChange}
-            error={pieceError()}
-            ref={pieceRef}
-          />
-          <TextField
-            label={t.specs}
-            variant="textarea"
-            placeholder={t.specsExample}
-            maxLength={SPECS_MAX_LENGTH}
-            value={form.specs}
-            onChange={onSpecsChange}
-            error={specsError()}
-            ref={specsRef}
-          />
-          <TextField
-            label={t.price}
-            variant="amount"
-            placeholder={t.priceExample}
-            suffix={t.currency}
-            value={form.price}
-            onChange={onPriceChange}
-            error={priceError()}
-            ref={priceRef}
-          />
-          <TextField
-            label={t.email}
-            type="email"
-            autoComplete="email"
-            placeholder={t.emailExample}
-            help={t.emailWhy}
-            value={form.email}
-            onChange={onEmailChange}
-            error={emailError()}
-            ref={emailRef}
-          />
-          <OptionGroup question={t.vouchQuestion}>
-            <Option
-              kind="checkbox"
-              label={t.vouch}
-              checked={form.vouched}
-              onChange={onVouchedChange}
+      <main className={styles.landmark}>
+        <TabTitle bar={t.title} />
+        <PageBarTop
+          title={t.title}
+          titleRef={titleRef}
+          back={{ href: wanted.backHref, name: wanted.back }}
+        />
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            onSend()
+          }}
+        >
+          <div className={styles.body}>
+            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+              <Notice kind="error">{failedMessage()}</Notice>
+            </div>
+            <p className={styles.text}>{wanted.whatFor}</p>
+            <TextField
+              label={t.piece}
+              placeholder={t.pieceExample}
+              maxLength={PIECE_MAX_LENGTH}
+              value={form.piece}
+              onChange={onPieceChange}
+              error={pieceError()}
+              ref={pieceRef}
             />
-          </OptionGroup>
-        </div>
-        <PageBarBottom label={texts.pageBar.actions}>
-          <Button
-            variant="primary"
-            type="submit"
-            waiting={waiting}
-            waitingLabel={t.sending}
-          >
-            {t.send}
-          </Button>
-        </PageBarBottom>
-      </form>
+            <TextField
+              label={t.specs}
+              variant="textarea"
+              placeholder={t.specsExample}
+              maxLength={SPECS_MAX_LENGTH}
+              value={form.specs}
+              onChange={onSpecsChange}
+              error={specsError()}
+              ref={specsRef}
+            />
+            <TextField
+              label={t.price}
+              variant="amount"
+              placeholder={t.priceExample}
+              suffix={t.currency}
+              value={form.price}
+              onChange={onPriceChange}
+              error={priceError()}
+              ref={priceRef}
+            />
+            <TextField
+              label={t.email}
+              type="email"
+              autoComplete="email"
+              placeholder={t.emailExample}
+              help={t.emailWhy}
+              value={form.email}
+              onChange={onEmailChange}
+              error={emailError()}
+              ref={emailRef}
+            />
+            <OptionGroup question={t.vouchQuestion}>
+              <Option
+                kind="checkbox"
+                label={t.vouch}
+                checked={form.vouched}
+                onChange={onVouchedChange}
+              />
+            </OptionGroup>
+          </div>
+          <PageBarBottom label={texts.pageBar.actions}>
+            <Button
+              variant="primary"
+              type="submit"
+              waiting={waiting}
+              waitingLabel={t.sending}
+            >
+              {t.send}
+            </Button>
+          </PageBarBottom>
+        </form>
+      </main>
     </div>
   )
 }

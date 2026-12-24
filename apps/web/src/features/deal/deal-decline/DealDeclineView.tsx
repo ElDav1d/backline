@@ -45,22 +45,24 @@ export function DealDeclineView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <TabTitle bar={title()} />
-      <PageBarTop
-        title={title()}
-        titleRef={titleRef}
-        back={{ ...back, name: t.back }}
-      />
-      {unavailable === 'failed' && <DealLoadFailed onTryAgain={onTryAgain} />}
-      {terms !== null && (
-        <DealDeclineForm
-          terms={terms}
-          waiting={waiting}
-          failed={failed}
-          onDecline={onDecline}
-          failedRef={failedRef}
+      <main className={styles.landmark}>
+        <TabTitle bar={title()} />
+        <PageBarTop
+          title={title()}
+          titleRef={titleRef}
+          back={{ ...back, name: t.back }}
         />
-      )}
+        {unavailable === 'failed' && <DealLoadFailed onTryAgain={onTryAgain} />}
+        {terms !== null && (
+          <DealDeclineForm
+            terms={terms}
+            waiting={waiting}
+            failed={failed}
+            onDecline={onDecline}
+            failedRef={failedRef}
+          />
+        )}
+      </main>
     </div>
   )
 }

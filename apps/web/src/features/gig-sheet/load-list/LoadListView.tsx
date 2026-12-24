@@ -45,41 +45,43 @@ export function LoadListView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <TabTitle bar={t.title} />
-      <PageBarTop title={t.title} titleRef={titleRef} back={back} />
-      <div className={styles.body}>
-        <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-          <LastUpdatedNotice
-            failed={failedMessage()}
-            lastUpdated={lastUpdated}
-            offlinePictogram={<Offline />}
-          />
-        </div>
-        {loading && (
-          <p className={styles.text}>{texts.gigSheet.open.loading}</p>
-        )}
-        {failed && (
-          <div className={styles.actions}>
-            <Button variant="secondary" onPress={onTryAgain}>
-              {t.tryAgain}
-            </Button>
-          </div>
-        )}
-        {list !== null && (
-          <>
-            <Select
-              label={t.band}
-              value={list.band}
-              onChange={onChooseBand}
-              options={list.bands}
+      <main className={styles.landmark}>
+        <TabTitle bar={t.title} />
+        <PageBarTop title={t.title} titleRef={titleRef} back={back} />
+        <div className={styles.body}>
+          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+            <LastUpdatedNotice
+              failed={failedMessage()}
+              lastUpdated={lastUpdated}
+              offlinePictogram={<Offline />}
             />
-            {/* The lists change when the band does: a screen reader says it. */}
-            <div className={styles.lists} aria-live="polite">
-              <LoadListLists shown={list} />
+          </div>
+          {loading && (
+            <p className={styles.text}>{texts.gigSheet.open.loading}</p>
+          )}
+          {failed && (
+            <div className={styles.actions}>
+              <Button variant="secondary" onPress={onTryAgain}>
+                {t.tryAgain}
+              </Button>
             </div>
-          </>
-        )}
-      </div>
+          )}
+          {list !== null && (
+            <>
+              <Select
+                label={t.band}
+                value={list.band}
+                onChange={onChooseBand}
+                options={list.bands}
+              />
+              {/* The lists change when the band does: a screen reader says it. */}
+              <div className={styles.lists} aria-live="polite">
+                <LoadListLists shown={list} />
+              </div>
+            </>
+          )}
+        </div>
+      </main>
     </div>
   )
 }

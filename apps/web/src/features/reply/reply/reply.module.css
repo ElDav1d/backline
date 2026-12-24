@@ -2,6 +2,12 @@
    whole width and the action goes in the bar at the bottom; from there it is
    size.column, centred, and the action goes under the content. The breakpoint
    is written as a number: a media query cannot read a property. */
+/* The landmark of the page, which takes no box of its own: the screen lays out its
+   content as if it were not there. */
+.landmark {
+  display: contents;
+}
+
 .screen {
   display: flex;
   flex: 1;
@@ -11,7 +17,7 @@
 /* The form is only the owner of the submit: its body and its bar are laid out
    by the screen, so that the bar, which sticks to the bottom of the window,
    always comes after the whole body. */
-.screen > form {
+.landmark > form {
   display: contents;
 }
 
