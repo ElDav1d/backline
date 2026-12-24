@@ -494,3 +494,24 @@ export function dealPageShownOf(
   if (deal === undefined) return null
   return dealPageOf(deal)
 }
+
+// Whether to say that the outcome could not be saved: not when the deal, read
+// again, says it was marked, whether the answer got lost or it was marked
+// elsewhere.
+export function markFailedShownOf(
+  markFailed: boolean,
+  deal: DealPageShown | null,
+): boolean {
+  if (deal === null) return false
+  return markFailed && deal.outcome !== null
+}
+
+// The turn the sentence that says what was marked takes the focus: once it is
+// there, after marking from this page.
+export function markedTurnOf(
+  deal: DealPageShown | null,
+  marks: number,
+): number {
+  if (deal === null || deal.marked === null) return 0
+  return marks
+}

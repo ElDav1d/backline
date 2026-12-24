@@ -1,6 +1,6 @@
 import { navigation, server } from './setupTests'
 import { delay, http, HttpResponse } from 'msw'
-import { beforeEach, expect, it } from 'vitest'
+import { beforeEach, expect, it, vi } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor, within } from '@/testing/render'
 import Page from '../page'
@@ -486,5 +486,141 @@ it('gives the focus to the notice when it could not save', async () => {
   const alert = await screen.findByRole('alert')
   await waitFor(() => {
     expect(alert.parentElement).toHaveFocus()
+  })
+})
+
+// Marking fails, but the deal that is read again says it was marked: by
+// another tab, or the answer got lost.
+function withMarkingLostButMarked() {
+  server.use(
+    http.post(`${API_BASE}/deals/:deal/outcome`, () => {
+      withDeal(markedFulfilledMock)
+      return new HttpResponse(null, { status: 409 })
+    }),
+  )
+}
+
+function withDealRefused() {
+  server.use(
+    http.get(
+      `${API_BASE}/deals/:deal`,
+      () => new HttpResponse(null, { status: 403 }),
+    ),
+  )
+}
+
+// The session ran out: marking is refused, and so is reading the deal again.
+function withTheSessionLost() {
+  server.use(
+    http.post(`${API_BASE}/deals/:deal/outcome`, () => {
+      withDealRefused()
+      return new HttpResponse(null, { status: 403 })
+    }),
+  )
+}
+
+it('does not say it could not save when the deal says it was marked', async () => {
+  withMarkingLostButMarked()
+  render(<Page />)
+
+  await chooseOutcome('Sí, cumplió')
+  await clickMark()
+
+  await theMarkedSentenceIs(
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+  )
+  const notice = screen.queryByText(/No se ha podido guardar el resultado/)
+  expect(notice).not.toBeInTheDocument()
+})
+
+it('gives the focus to the sentence when the deal says it was marked although the answer got lost', async () => {
+  withMarkingLostButMarked()
+  render(<Page />)
+
+  await chooseOutcome('Sí, cumplió')
+  await clickMark()
+
+  await theMarkedSentenceIs(
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+  )
+  const sentence = screen.getByText(
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+  )
+  await waitFor(() => {
+    expect(sentence).toHaveFocus()
+  })
+})
+
+it('gives the focus to the sentence that says what was marked', async () => {
+  withMarking(markedFulfilledMock)
+  render(<Page />)
+
+  await chooseOutcome('Sí, cumplió')
+  await clickMark()
+
+  await theMarkedSentenceIs(
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+  )
+  const sentence = screen.getByText(
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+  )
+  await waitFor(() => {
+    expect(sentence).toHaveFocus()
+  })
+})
+
+it('takes away «Elige una de las dos.» once one is chosen', async () => {
+  render(<Page />)
+  await clickMark()
+  await screen.findByRole('group', {
+    name: '¿Cumplió el cartel con lo acordado?',
+    description: 'Elige una de las dos.',
+  })
+
+  await chooseOutcome('Sí, cumplió')
+
+  const message = screen.queryByText('Elige una de las dos.')
+  expect(message).not.toBeInTheDocument()
+})
+
+it('takes away «Marca al menos un motivo.» once a reason is ticked', async () => {
+  render(<Page />)
+  await chooseOutcome('No, falló')
+  await clickMark()
+  await screen.findByRole('group', {
+    name: '¿Qué falló? Marca todo lo que pasó.',
+    description: 'Marca al menos un motivo.',
+  })
+
+  await tickReason('No me pagaron lo acordado')
+
+  const message = screen.queryByText('Marca al menos un motivo.')
+  expect(message).not.toBeInTheDocument()
+})
+
+it('brings the message of a reason missing into view', async () => {
+  const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
+  render(<Page />)
+  await chooseOutcome('No, falló')
+
+  await clickMark()
+
+  const message = await screen.findByText('Marca al menos un motivo.')
+  await waitFor(() => {
+    expect(scrolled.mock.contexts).toContain(message.parentElement)
+  })
+})
+
+it('sends whoever lost the session to identify themselves without waiting', async () => {
+  withTheSessionLost()
+  render(<Page />)
+  await chooseOutcome('Sí, cumplió')
+
+  await clickMark()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith(
+      '/sign-in?volver=%2Ftratos%2F1%3Fidentificado',
+    )
   })
 })

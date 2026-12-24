@@ -126,6 +126,8 @@ class ToMarkResponse(BaseModel):
 
     # Whoever rented the piece.
     name: str
+    # The deal of that piece.
+    deal: int
 
 
 class GigSheetListedResponse(BaseModel):
@@ -269,7 +271,9 @@ def listed(row: GigSheetListed) -> GigSheetListedResponse:
         city=row.gig_sheet.city,
         pieces=row.pieces,
         resolved=row.resolved,
-        to_mark=None if row.to_mark is None else ToMarkResponse(name=row.to_mark),
+        to_mark=None
+        if row.to_mark is None
+        else ToMarkResponse(name=row.to_mark.supplier_name, deal=row.to_mark.deal_id),
     )
 
 

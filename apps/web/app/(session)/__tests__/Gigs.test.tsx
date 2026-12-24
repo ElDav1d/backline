@@ -140,7 +140,7 @@ it('shows a gig that is over with pieces missing without saying so', async () =>
 it('asks in a gig that is over whether whoever rented the piece fulfilled, and says it is unmarked', async () => {
   withTheGigs({
     upcoming: [],
-    past: [{ ...pastGigMock, to_mark: { name: 'Juan' } }],
+    past: [{ ...pastGigMock, to_mark: { name: 'Juan', deal: 7 } }],
   })
   render(<Page />)
 
@@ -157,7 +157,12 @@ it('asks about whoever rented the piece even when the gig has no pieces left to 
   withTheGigs({
     upcoming: [],
     past: [
-      { ...pastGigMock, pieces: 0, resolved: 0, to_mark: { name: 'Marta' } },
+      {
+        ...pastGigMock,
+        pieces: 0,
+        resolved: 0,
+        to_mark: { name: 'Marta', deal: 8 },
+      },
     ],
   })
   render(<Page />)
@@ -170,11 +175,21 @@ it('asks about whoever rented the piece even when the gig has no pieces left to 
   expect(noPieces).not.toBeInTheDocument()
 })
 
-it('still goes to the gig sheet from a gig with something to mark', async () => {
+it('goes to the deal from a gig with something to mark', async () => {
   withTheGigs({
     upcoming: [],
-    past: [{ ...pastGigMock, to_mark: { name: 'Juan' } }],
+    past: [{ ...pastGigMock, to_mark: { name: 'Juan', deal: 7 } }],
   })
+  render(<Page />)
+  await screen.findByRole('list', { name: 'Pasados' })
+
+  await clickGig('City C')
+
+  expect(navigation.push).toHaveBeenCalledWith('/tratos/7')
+})
+
+it('goes to the gig sheet from a gig with nothing to mark', async () => {
+  withTheGigs({ upcoming: [], past: [pastGigMock] })
   render(<Page />)
   await screen.findByRole('list', { name: 'Pasados' })
 

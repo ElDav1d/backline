@@ -42,15 +42,21 @@ export function DealOutcome({
   const failed = form.choice === 'failed'
   const firstOptionRef = useRef<HTMLInputElement>(null)
   const reasonsRef = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
   // With an error the focus goes to the first thing to fix, each time the
   // person tries, so that a screen reader says it.
   useEffect(() => {
     if (problems === null) return
     if (problems.choice) firstOptionRef.current?.focus()
     else reasonsRef.current?.querySelector('input')?.focus()
+    // The message is under the options: on a phone the bar of the bottom would
+    // cover it.
+    rootRef.current
+      ?.querySelector('[aria-invalid] > p')
+      ?.scrollIntoView({ block: 'nearest' })
   }, [problems])
   return (
-    <div className={styles.outcome}>
+    <div className={styles.outcome} ref={rootRef}>
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>{outcome.question}</h2>
         <p className={styles.text}>{outcome.whatIs}</p>

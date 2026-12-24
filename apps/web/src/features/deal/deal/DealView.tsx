@@ -47,6 +47,7 @@ interface DealViewProps {
   onMark: () => void
   titleRef: Ref<HTMLHeadingElement>
   reconfirmFailedRef: Ref<HTMLDivElement>
+  markedRef: Ref<HTMLParagraphElement>
 }
 
 // Where each of the two parties sees in what point the deal is and what is
@@ -70,6 +71,7 @@ export function DealView({
   onMark,
   titleRef,
   reconfirmFailedRef,
+  markedRef,
 }: DealViewProps) {
   const title = () => {
     if (deal === null) return texts.deal.page.title
@@ -114,6 +116,7 @@ export function DealView({
             onReasonChange={onReasonChange}
             onNoteChange={onNoteChange}
             reconfirmFailedRef={reconfirmFailedRef}
+            markedRef={markedRef}
           />
         </form>
       )}
@@ -135,6 +138,7 @@ interface DealPageProps {
   onReasonChange: (reason: string, checked: boolean) => void
   onNoteChange: (note: string) => void
   reconfirmFailedRef: Ref<HTMLDivElement>
+  markedRef: Ref<HTMLParagraphElement>
 }
 
 function DealPage({
@@ -151,6 +155,7 @@ function DealPage({
   onReasonChange,
   onNoteChange,
   reconfirmFailedRef,
+  markedRef,
 }: DealPageProps) {
   const { action, outcome } = deal
   const failedMessage = () => {
@@ -185,7 +190,11 @@ function DealPage({
             <DealTimes times={deal.times} />
           </dl>
         )}
-        {deal.marked !== null && <p className={styles.lead}>{deal.marked}</p>}
+        {deal.marked !== null && (
+          <p className={styles.marked} ref={markedRef} tabIndex={-1}>
+            {deal.marked}
+          </p>
+        )}
         {outcome !== null && (
           <DealOutcome
             outcome={outcome}

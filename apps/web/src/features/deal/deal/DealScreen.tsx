@@ -4,23 +4,22 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
+import { NotAllowed } from '@/shared/identify/not-signed-in'
 import { useIdentifyAndReturn } from '@/shared/identify/useIdentifyAndReturn'
-import {
-  DealNotAllowed,
-  useDeal,
-  useMarkOutcome,
-  useReconfirm,
-} from '../data/deal'
+import { useDeal, useMarkOutcome, useReconfirm } from '../data/deal'
 import {
   emptyOutcomeForm,
   outcomeProblemsOf,
   outcomeToSendOf,
+  problemsLeftOf,
   reasonsToggledOf,
   type OutcomeForm,
   type OutcomeProblems,
 } from '../model/deal-outcome'
 import {
   dealPageShownOf,
+  markedTurnOf,
+  markFailedShownOf,
   mustIdentifyFor,
   timesSeenOf,
 } from '../model/deal-page'
@@ -40,15 +39,19 @@ export function DealScreen() {
   const [outcomeProblems, setOutcomeProblems] =
     useState<OutcomeProblems | null>(null)
   const [markFailed, setMarkFailed] = useState(false)
+  const [marks, setMarks] = useState(0)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const reconfirmFailedRef = useRef<HTMLDivElement>(null)
+  const markedRef = useRef<HTMLParagraphElement>(null)
   const searchParams = useSearchParams()
   useFocusOnMount(titleRef)
   useFocusWhen(reconfirmFailedRef, failures)
+  const shown = dealPageShownOf(read.data)
+  useFocusWhen(markedRef, markedTurnOf(shown, marks))
   // Whoever is not allowed to read it may only lack a session: they identify
   // themselves and come back. Back with one and still refused, they are not a
   // party, and it is not tried again.
-  const refused = read.error instanceof DealNotAllowed
+  const refused = read.error instanceof NotAllowed
   const mustIdentify = mustIdentifyFor(
     refused,
     searchParams.has('identificado'),
@@ -79,6 +82,8 @@ export function DealScreen() {
     setMarkFailed(false)
     if (found !== null) return
     const outcome = await markOutcome.mutateAsync(outcomeToSendOf(outcomeForm))
+    // Done or not, the deal read again may say it was marked.
+    setMarks((turn) => turn + 1)
     if (outcome.kind === 'done') return
     setMarkFailed(true)
     setFailures((turn) => turn + 1)
@@ -86,7 +91,7 @@ export function DealScreen() {
 
   return (
     <DealView
-      deal={dealPageShownOf(read.data)}
+      deal={shown}
       failed={readShown.failed}
       lastUpdated={readShown.lastUpdated}
       onTryAgain={() => void read.refetch()}
@@ -99,13 +104,17 @@ export function DealScreen() {
       outcomeForm={outcomeForm}
       outcomeProblems={outcomeProblems}
       marking={markOutcome.isPending}
-      markFailed={markFailed}
+      markFailed={markFailedShownOf(markFailed, shown)}
       onChoose={(choice) => {
-        setOutcomeForm({ ...outcomeForm, choice })
+        const form = { ...outcomeForm, choice }
+        setOutcomeForm(form)
+        setOutcomeProblems(problemsLeftOf(form, outcomeProblems))
       }}
       onReasonChange={(reason, checked) => {
         const reasons = reasonsToggledOf(outcomeForm.reasons, reason, checked)
-        setOutcomeForm({ ...outcomeForm, reasons })
+        const form = { ...outcomeForm, reasons }
+        setOutcomeForm(form)
+        setOutcomeProblems(problemsLeftOf(form, outcomeProblems))
       }}
       onNoteChange={(note) => {
         setOutcomeForm({ ...outcomeForm, note })
@@ -113,6 +122,7 @@ export function DealScreen() {
       onMark={() => void markIt()}
       titleRef={titleRef}
       reconfirmFailedRef={reconfirmFailedRef}
+      markedRef={markedRef}
     />
   )
 }

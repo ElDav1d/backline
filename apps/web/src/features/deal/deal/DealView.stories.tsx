@@ -92,6 +92,7 @@ const meta = {
     onMark: fn(),
     titleRef: { current: null },
     reconfirmFailedRef: { current: null },
+    markedRef: { current: null },
   },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof DealView>

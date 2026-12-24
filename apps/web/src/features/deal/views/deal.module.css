@@ -136,6 +136,16 @@
   word-spacing: var(--font-word-spacing-strong);
 }
 
+/* The sentence of what was marked takes the focus once it is saved, only to be
+   read: nothing in it is operated, so it shows no ring. */
+.marked {
+  composes: lead;
+}
+
+.marked:focus {
+  outline: none;
+}
+
 /* The rows draw their own rule under each one, so the list has no gap. */
 .rows {
   margin: 0;

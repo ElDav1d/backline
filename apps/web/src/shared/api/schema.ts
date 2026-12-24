@@ -1044,6 +1044,8 @@ export interface components {
          * @description Whose outcome is left to mark.
          */
         ToMarkResponse: {
+            /** Deal */
+            deal: number;
             /** Name */
             name: string;
         };

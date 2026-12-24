@@ -11,8 +11,8 @@ interface GigListed {
   city: string | null
   pieces: number
   resolved: number
-  // Whose outcome is yet to mark, once the gig is over.
-  to_mark: { name: string } | null
+  // Whose outcome is yet to mark, once the gig is over, and of which deal.
+  to_mark: { name: string; deal: number } | null
 }
 
 interface GigList {
@@ -64,6 +64,13 @@ function venueOf(gig: GigListed): string | null {
   return gig.venue
 }
 
+// The row goes to the deal while an outcome is left to mark, and to the gig
+// sheet when none is.
+function hrefOf(gig: GigListed): string {
+  if (gig.to_mark !== null) return `/tratos/${String(gig.to_mark.deal)}`
+  return `/hojas/${gig.link}`
+}
+
 function datumOf(gig: GigListed): string {
   if (gig.to_mark !== null) return texts.gigs.didFulfil(gig.to_mark.name)
   if (gig.pieces === 0) return texts.gigs.noPieces
@@ -84,7 +91,7 @@ function labelOf(gig: GigListed, withLabel: boolean): GigLabelShown | null {
 function rowOf(gig: GigListed, withLabel: boolean): GigRowShown {
   return {
     link: gig.link,
-    href: `/hojas/${gig.link}`,
+    href: hrefOf(gig),
     title: titleOf(gig),
     titleVoice: titleVoiceOf(gig),
     day: formatDayOfWeek(dayOf(gig.gig_date), defaultLocale),

@@ -76,6 +76,14 @@ class GigSheetView:
 
 
 @dataclass(frozen=True)
+class ToMark:
+    """The deal whose outcome is left to mark."""
+
+    deal_id: int
+    supplier_name: str
+
+
+@dataclass(frozen=True)
 class GigSheetListed:
     """What a row of the list says of a gig sheet."""
 
@@ -85,7 +93,7 @@ class GigSheetListed:
     resolved: int
     # Who rented a piece and whose outcome the organizer has yet to mark, the
     # first one: only from the day after the gig, as in the deal.
-    to_mark: str | None
+    to_mark: ToMark | None
 
 
 @dataclass(frozen=True)
@@ -438,8 +446,8 @@ def _supplier_to_mark(
     wanted: WantedRepository,
     deals: DealRepository,
     clock: Clock,
-) -> str | None:
-    """The name of whoever rented the first piece whose outcome the organizer
+) -> ToMark | None:
+    """The deal of whoever rented the first piece whose outcome the organizer
     has not marked: a deal is in `after_gig` for them by the same rule that
     the page of the deal uses."""
     for each in wanted.of_gig_sheet(gig_sheet.id):
@@ -456,7 +464,7 @@ def _supplier_to_mark(
         )
         if state == State.AFTER_GIG:
             assert deal.supplier_name is not None, "A closed deal has its supplier"
-            return deal.supplier_name
+            return ToMark(deal.id, deal.supplier_name)
     return None
 
 

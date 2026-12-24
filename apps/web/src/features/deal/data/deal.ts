@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
+import { NotAllowed } from '@/shared/identify/not-signed-in'
 
 type DealResponse = components['schemas']['DealResponse']
 type DealGoneBody = components['schemas']['DealGoneBody']
@@ -64,13 +65,9 @@ export function useDealLink(deal: number, token: string) {
   }
 }
 
-// The API does not let whoever asks read the deal: they have no session, or
-// they are not one of its two parties.
-export class DealNotAllowed extends Error {}
-
 async function read(deal: number): Promise<DealResponse> {
   const response = await fetch(`${API_BASE}/deals/${String(deal)}`)
-  if (response.status === 403) throw new DealNotAllowed()
+  if (response.status === 403) throw new NotAllowed()
   if (!response.ok) throw new Error('The deal could not be read')
   return (await response.json()) as DealResponse
 }
