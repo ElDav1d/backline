@@ -6,9 +6,9 @@ import {
 } from './offline.js'
 
 // The script of the demo, of docs/discovery/03-solucion.md, «Demo», with the
-// two phones it is shown on. It starts from two people already identified. How
-// they get to be so on what is deployed, and how what this creates is deleted
-// afterwards, is not decided (#80): until then no test runs it.
+// two phones it is shown on. The CI plays it on each pull request, against a
+// system started there (../demo/demo.test.ts). No test plays it on what is
+// deployed: that is left for #80.
 
 export interface Demo {
   // The phone of the band that travels, with a session.
