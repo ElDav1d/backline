@@ -79,10 +79,11 @@
   gap: var(--space-bar-gap);
 }
 
-/* Stretched to the width of the bar by the column. */
+/* Stretched to the width of the bar by the column. A label that does not fit
+   in the bar, at 320 px or with the text at 200 %, breaks into lines: the
+   button grows down, it does not leave the bar. */
 .actions > * {
   flex: none;
-  min-width: max-content;
 }
 
 /* The breakpoint is `size.breakpoint.desktop`; a media query cannot read a

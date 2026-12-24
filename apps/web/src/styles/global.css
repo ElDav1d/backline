@@ -18,4 +18,8 @@ body {
   font-size: var(--font-size-body);
   line-height: var(--font-leading-body);
   word-spacing: var(--font-word-spacing-regular);
+  /* A word longer than the line, as the name of a venue or the heading with
+     the text at 200 %, breaks instead of leaving the screen: at 320 px nothing
+     scrolls sideways. */
+  overflow-wrap: anywhere;
 }
