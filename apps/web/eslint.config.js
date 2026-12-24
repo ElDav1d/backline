@@ -28,9 +28,10 @@ const CALLS_THE_NETWORK =
   'Solo el papel de datos llama a la API. docs/agents/web.md, «Los cuatro papeles de un recorrido».'
 
 export default defineConfig(
-  // The service worker that `serwist build` writes after `next build`. It is
-  // bundled code, and its source is src/shared/offline/service-worker.ts.
-  globalIgnores(['public/sw.js']),
+  // What a build leaves, none of it written by hand: what `next build` and
+  // `next dev` keep in .next, and the service worker that `serwist build`
+  // writes, whose source is src/shared/offline/service-worker.ts.
+  globalIgnores(['.next/**', 'public/sw.js']),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   {

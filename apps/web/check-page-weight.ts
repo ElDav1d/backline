@@ -17,8 +17,8 @@ import {
 } from './page-weight.ts'
 
 const WEB = process.cwd()
-// The build leaves `.next`, which the lint reads as code: it is deleted once
-// measured, with what `next dev` kept there.
+// The build, made against the stand-in, is deleted once measured, with what
+// `next dev` kept there.
 const DIST = '.next'
 const GUIDE = 'docs/agents/web.md, «El peso de las páginas públicas»'
 
