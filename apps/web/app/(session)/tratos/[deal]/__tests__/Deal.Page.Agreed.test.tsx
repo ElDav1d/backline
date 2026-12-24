@@ -39,9 +39,10 @@ it('keeps what was agreed closed, saying what is inside', async () => {
 
   const agreed = await screen.findByRole('group', { name: 'Todo lo acordado' })
   expect(agreed).not.toHaveAttribute('open')
-  expect(agreed).toHaveTextContent(
+  const hint = screen.getByText(
     'La pieza, el dinero, la recogida y quién aceptó',
   )
+  expect(hint).toBeInTheDocument()
 })
 
 it('says which piece it is and how it is', async () => {

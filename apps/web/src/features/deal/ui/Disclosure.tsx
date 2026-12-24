@@ -12,23 +12,24 @@ interface DisclosureProps {
 // A block of text that is not needed at first sight, shown inside the same
 // page: contract-photo/disclosure/disclosure.md. It is the browser's own
 // `<details>`, which a screen reader announces as collapsed or expanded. The
-// name of the control is its title alone.
+// hint is outside the `<summary>`, so that the name of the control is its
+// title alone; the box around both is what is seen as the control.
 export function Disclosure({ title, hint, children }: DisclosureProps) {
   const titleId = useId()
   return (
-    <details className={styles.root} aria-labelledby={titleId}>
-      <summary className={styles.summary} aria-labelledby={titleId}>
-        <span className={styles.heading}>
+    <div className={styles.root}>
+      <details className={styles.details} aria-labelledby={titleId}>
+        <summary className={styles.summary}>
           <span id={titleId} className={styles.title}>
             {title}
           </span>
           <span className={styles.chevron}>
             <Chevron />
           </span>
-        </span>
-        <span className={styles.hint}>{hint}</span>
-      </summary>
-      <div className={styles.content}>{children}</div>
-    </details>
+        </summary>
+        <div className={styles.content}>{children}</div>
+      </details>
+      <p className={styles.hint}>{hint}</p>
+    </div>
   )
 }
