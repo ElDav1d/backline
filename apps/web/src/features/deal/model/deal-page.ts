@@ -227,17 +227,23 @@ function changedForOrganizer(deal: DealFacts): string {
   return sentence(deal.supplier_name ?? '', pieceInSentence(deal.terms))
 }
 
-// «Entra el plan B: La primera banda pone la pieza.», in one of its three
-// forms (question 257 of the plan). `null` in a wanted from before it was
-// asked.
-function planBEntersOf(deal: DealFacts): string | null {
-  const t = texts.gigSheet.pieces
+// «La primera banda pone la pieza», in one of its three forms (question 257 of
+// the plan). `null` in a wanted from before it was asked.
+export function planBOf(deal: DealFacts): string | null {
+  const t = texts.gigSheet.pieces.planB
   if (deal.plan_b == null) return null
   const { band, venue, played_with: playedWith } = deal.plan_b
-  if (band !== null) return t.planBEnters(t.planB.providedBy(band))
-  if (venue) return t.planBEnters(t.planB.providedByVenue)
+  if (band !== null) return t.providedBy(band)
+  if (venue) return t.providedByVenue
   if (playedWith === null) return null
-  return t.planBEnters(t.planB.playedWith(playedWith))
+  return t.playedWith(playedWith)
+}
+
+// «Entra el plan B: La primera banda pone la pieza.»
+function planBEntersOf(deal: DealFacts): string | null {
+  const planB = planBOf(deal)
+  if (planB === null) return null
+  return texts.gigSheet.pieces.planBEnters(planB)
 }
 
 function notReconfirmedForOrganizer(deal: DealFacts): string {
@@ -488,6 +494,9 @@ export function dealPageOf(deal: DealFacts): DealPageShown {
     agreed: agreedOnThePageOf(deal, stage),
   }
 }
+
+// Why the times could not be reconfirmed: it failed, or there was no signal.
+export type ReconfirmFailure = 'failed' | 'offline'
 
 // The two times whoever rents the piece has in front of them, which is what
 // they reconfirm.

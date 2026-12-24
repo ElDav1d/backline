@@ -12,7 +12,7 @@ import type {
   OutcomeForm,
   OutcomeProblems,
 } from '../model/deal-outcome'
-import type { DealPageShown } from '../model/deal-page'
+import type { DealPageShown, ReconfirmFailure } from '../model/deal-page'
 import { ButtonLink } from '../ui/ButtonLink'
 import { DealAgreed } from './DealAgreed'
 import { DealDay } from './DealDay'
@@ -32,9 +32,9 @@ interface DealViewProps {
   lastUpdated: LastUpdated | null
   onTryAgain: () => void
   onGo: (href: string) => void
-  // Reconfirming: it waits, and says so if it could not.
+  // Reconfirming: it waits, and says why if it could not.
   reconfirming: boolean
-  reconfirmFailed: boolean
+  reconfirmFailure: ReconfirmFailure | null
   onReconfirm: () => void
   // The day after the gig, whoever reads the deal says whether the other party
   // fulfilled it: what they chose so far, what is wrong with it, and the wait
@@ -61,7 +61,7 @@ export function DealView({
   onTryAgain,
   onGo,
   reconfirming,
-  reconfirmFailed,
+  reconfirmFailure,
   onReconfirm,
   outcomeForm,
   outcomeProblems,
@@ -117,7 +117,7 @@ export function DealView({
               lastUpdated={lastUpdated}
               onGo={onGo}
               reconfirming={reconfirming}
-              reconfirmFailed={reconfirmFailed}
+              reconfirmFailure={reconfirmFailure}
               outcomeForm={outcomeForm}
               outcomeProblems={outcomeProblems}
               marking={marking}
@@ -140,7 +140,7 @@ interface DealPageProps {
   lastUpdated: LastUpdated | null
   onGo: (href: string) => void
   reconfirming: boolean
-  reconfirmFailed: boolean
+  reconfirmFailure: ReconfirmFailure | null
   outcomeForm: OutcomeForm
   outcomeProblems: OutcomeProblems | null
   marking: boolean
@@ -157,7 +157,7 @@ function DealPage({
   lastUpdated,
   onGo,
   reconfirming,
-  reconfirmFailed,
+  reconfirmFailure,
   outcomeForm,
   outcomeProblems,
   marking,
@@ -170,7 +170,8 @@ function DealPage({
 }: DealPageProps) {
   const { action, outcome } = deal
   const failedMessage = () => {
-    if (reconfirmFailed) return texts.deal.page.reconfirmFailed
+    if (reconfirmFailure === 'offline') return texts.deal.page.reconfirmOffline
+    if (reconfirmFailure === 'failed') return texts.deal.page.reconfirmFailed
     if (markFailed) return texts.deal.outcome.markFailed
     return undefined
   }

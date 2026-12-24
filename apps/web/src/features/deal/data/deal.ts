@@ -80,13 +80,18 @@ export function useDeal(deal: number) {
   })
 }
 
-export type DealActionOutcome = { kind: 'done' } | { kind: 'failed' }
+// `offline` is when there was no signal to ask: nothing was done.
+export type DealActionOutcome =
+  { kind: 'done' } | { kind: 'failed' } | { kind: 'offline' }
 
 async function post(
   deal: number,
   path: string,
   body?: unknown,
 ): Promise<DealActionOutcome> {
+  // It is asked even so, as the browser may be wrong. If the signal went only
+  // midway, nobody knows whether it arrived: that is a failure.
+  const withoutSignal = !window.navigator.onLine
   try {
     const response = await fetch(`${API_BASE}/deals/${String(deal)}/${path}`, {
       method: 'POST',
@@ -95,7 +100,7 @@ async function post(
     })
     if (!response.ok) return { kind: 'failed' }
   } catch {
-    return { kind: 'failed' }
+    return { kind: withoutSignal ? 'offline' : 'failed' }
   }
   return { kind: 'done' }
 }
@@ -116,14 +121,16 @@ export function useDeclineDeal(deal: number) {
 
 // Reconfirms the final times whoever rents the piece has in front of them, as
 // the API gives them: `17:00:00`. Done or not, the deal is read again: if they
-// changed meanwhile, the page shows the new ones.
+// changed meanwhile, the page shows the new ones. Only once done is that read
+// waited for: without signal it would wait for the signal to come back.
 export function useReconfirm(deal: number) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (seen: { delivery_time: string; pickup_time: string }) =>
       post(deal, 'reconfirmation', seen),
-    onSettled: async () => {
-      await client.invalidateQueries({ queryKey: ['deal', deal] })
+    onSuccess: async (outcome) => {
+      const readAgain = client.invalidateQueries({ queryKey: ['deal', deal] })
+      if (outcome.kind === 'done') await readAgain
     },
   })
 }

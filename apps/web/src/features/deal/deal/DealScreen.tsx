@@ -22,6 +22,7 @@ import {
   markFailedShownOf,
   mustIdentifyFor,
   timesSeenOf,
+  type ReconfirmFailure,
 } from '../model/deal-page'
 import { dealReadShownOf } from '../model/deal-read'
 import { DealView } from './DealView'
@@ -33,7 +34,8 @@ export function DealScreen() {
   const read = useDeal(Number(deal))
   const reconfirm = useReconfirm(Number(deal))
   const [failures, setFailures] = useState(0)
-  const [reconfirmFailed, setReconfirmFailed] = useState(false)
+  const [reconfirmFailure, setReconfirmFailure] =
+    useState<ReconfirmFailure | null>(null)
   const markOutcome = useMarkOutcome(Number(deal))
   const [outcomeForm, setOutcomeForm] = useState<OutcomeForm>(emptyOutcomeForm)
   const [outcomeProblems, setOutcomeProblems] =
@@ -68,10 +70,10 @@ export function DealScreen() {
 
   async function reconfirmIt() {
     if (reconfirm.isPending) return
-    setReconfirmFailed(false)
+    setReconfirmFailure(null)
     const outcome = await reconfirm.mutateAsync(timesSeenOf(read.data))
     if (outcome.kind === 'done') return
-    setReconfirmFailed(true)
+    setReconfirmFailure(outcome.kind)
     setFailures((turn) => turn + 1)
   }
 
@@ -99,7 +101,7 @@ export function DealScreen() {
         router.push(href)
       }}
       reconfirming={reconfirm.isPending}
-      reconfirmFailed={reconfirmFailed}
+      reconfirmFailure={reconfirmFailure}
       onReconfirm={() => void reconfirmIt()}
       outcomeForm={outcomeForm}
       outcomeProblems={outcomeProblems}
