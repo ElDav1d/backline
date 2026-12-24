@@ -10,6 +10,7 @@ import { watchPagePayload, watchStaticFiles } from './watch-files'
 // network. It does not reload the page when the network comes back: a form
 // half filled in would be lost, and the data cache asks again on its own.
 export function OfflineReading({ children }: { children: ReactNode }) {
+  const pathname = usePathname()
   return (
     <SerwistProvider
       swUrl="/sw.js"
@@ -19,15 +20,14 @@ export function OfflineReading({ children }: { children: ReactNode }) {
       {/* Apart, so that reading the query does not leave the whole page to be
           rendered in the browser. */}
       <Suspense fallback={null}>
-        <SaveWhatTheWorkerMissed />
+        <SaveWhatTheWorkerMissed pathname={pathname} />
       </Suspense>
       {children}
     </SerwistProvider>
   )
 }
 
-function SaveWhatTheWorkerMissed() {
-  const pathname = usePathname()
+function SaveWhatTheWorkerMissed({ pathname }: { pathname: string }) {
   const query = useSearchParams().toString()
   const missed = useRef(false)
   useEffect(() => {
