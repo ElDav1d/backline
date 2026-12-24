@@ -47,7 +47,7 @@ export function IdentifyEmailView({
     return texts.signIn.sendFailed
   }
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop
         title={texts.signIn.title}
@@ -91,6 +91,6 @@ export function IdentifyEmailView({
           </Button>
         </PageBarBottom>
       </form>
-    </div>
+    </main>
   )
 }

@@ -39,7 +39,7 @@ export function GigsView({
     onGo(addHref)
   }
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={t.title} titleRef={titleRef} />
       <div className={styles.main}>
@@ -65,6 +65,6 @@ export function GigsView({
           </PageBarBottom>
         )}
       </div>
-    </div>
+    </main>
   )
 }

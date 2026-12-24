@@ -89,7 +89,7 @@ export function DealView({
     }
   }
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={title()} titleRef={titleRef} back={back()} />
       {failed && <DealLoadFailed onTryAgain={onTryAgain} />}
@@ -120,7 +120,7 @@ export function DealView({
           />
         </form>
       )}
-    </div>
+    </main>
   )
 }
 

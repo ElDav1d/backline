@@ -95,7 +95,7 @@ export function CreateGigSheetView({
     return t.bandError
   }
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={t.title} titleRef={titleRef} />
       <form
@@ -234,6 +234,6 @@ export function CreateGigSheetView({
           </Button>
         </PageBarBottom>
       </form>
-    </div>
+    </main>
   )
 }

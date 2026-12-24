@@ -46,20 +46,20 @@ export function WantedPublicView({
   if (open === null) {
     const notice = CLOSED[closed ?? 'closed-expired']
     return (
-      <div className={styles.screen}>
+      <main className={styles.screen}>
         {header}
-        <main className={styles.body}>
+        <div className={styles.body}>
           <ClosedNotice pictogram={notice.pictogram} titleRef={titleRef}>
             {notice.text}
           </ClosedNotice>
-        </main>
-      </div>
+        </div>
+      </main>
     )
   }
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       {header}
-      <main className={styles.body}>
+      <div className={styles.body}>
         <h1 className={styles.title} ref={titleRef} tabIndex={-1}>
           <span className={styles.label}>{t.wanted}</span>{' '}
           <span className={styles.piece}>{open.piece}</span>
@@ -73,10 +73,10 @@ export function WantedPublicView({
           <Datum label={t.deadline} value={open.deadline} />
         </dl>
         <p className={styles.text}>{t.whatToDo}</p>
-      </main>
+      </div>
       <PageBarBottom label={texts.pageBar.actions}>
         <ButtonLink href={open.replyHref}>{t.reply}</ButtonLink>
       </PageBarBottom>
-    </div>
+    </main>
   )
 }

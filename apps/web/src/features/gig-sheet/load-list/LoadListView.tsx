@@ -42,7 +42,7 @@ export function LoadListView({
     return t.failed
   }
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={t.title} titleRef={titleRef} back={back} />
       <div className={styles.body}>
@@ -78,6 +78,6 @@ export function LoadListView({
           </>
         )}
       </div>
-    </div>
+    </main>
   )
 }

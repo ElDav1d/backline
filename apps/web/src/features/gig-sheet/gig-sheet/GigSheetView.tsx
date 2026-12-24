@@ -44,7 +44,7 @@ export function GigSheetView({
     return t.open.failed
   }
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={title()} titleRef={titleRef} />
       <div className={styles.main}>
@@ -70,6 +70,6 @@ export function GigSheetView({
           <GigSheetChooseBar chooseHref={sheet.chooseHref} onGo={onGo} />
         )}
       </div>
-    </div>
+    </main>
   )
 }

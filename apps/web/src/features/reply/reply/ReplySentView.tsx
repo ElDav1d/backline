@@ -20,10 +20,10 @@ export function ReplySentView({
 }: ReplySentViewProps) {
   const t = texts.reply.sent
   return (
-    <div className={styles.brandedScreen}>
+    <main className={styles.brandedScreen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={t.title} titleRef={titleRef} />
-      <main className={styles.body}>
+      <div className={styles.body}>
         <p className={styles.lead}>{t.thanks}</p>
         <p className={styles.text}>
           {t.whatNext} <span className={styles.email}>{email}</span>
@@ -32,7 +32,7 @@ export function ReplySentView({
         <div className={styles.links}>
           <Link href={backHref}>{t.back}</Link>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   )
 }

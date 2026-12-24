@@ -70,7 +70,7 @@ export function DealTimesView({
     return t.failed
   }
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={title()} titleRef={titleRef} back={back()} />
       <form
@@ -111,7 +111,7 @@ export function DealTimesView({
           )}
         </div>
       </form>
-    </div>
+    </main>
   )
 }
 

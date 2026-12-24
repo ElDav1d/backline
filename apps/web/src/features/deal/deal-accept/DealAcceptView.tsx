@@ -53,7 +53,7 @@ export function DealAcceptView({
   const openingFailed = !isGone && loadFailed
   const waitsForAcceptance = !isGone && !loadFailed
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={t.title} titleRef={titleRef} />
       {gone !== null && <DealAcceptGone gone={gone} />}
@@ -61,6 +61,6 @@ export function DealAcceptView({
       {waitsForAcceptance && deal !== null && (
         <DealAcceptForm deal={deal} {...accepting} />
       )}
-    </div>
+    </main>
   )
 }

@@ -51,7 +51,7 @@ export function WhoView({
     return t.roleError
   }
   return (
-    <div className={styles.brandedScreen}>
+    <main className={styles.brandedScreen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={t.title} titleRef={titleRef} />
       <form
@@ -100,6 +100,6 @@ export function WhoView({
           </Button>
         </PageBarBottom>
       </form>
-    </div>
+    </main>
   )
 }

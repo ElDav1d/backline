@@ -261,7 +261,7 @@ export function WantedView({
 }: WantedViewProps) {
   const t = texts.gigSheet.wanted
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop
         title={title}
@@ -296,6 +296,6 @@ export function WantedView({
           />
         )}
       </div>
-    </div>
+    </main>
   )
 }

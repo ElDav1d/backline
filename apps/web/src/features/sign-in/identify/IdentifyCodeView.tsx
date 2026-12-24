@@ -53,7 +53,7 @@ export function IdentifyCodeView({
 }: IdentifyCodeViewProps) {
   if (locked) {
     return (
-      <div className={styles.screen}>
+      <main className={styles.screen}>
         <PageHeader
           href="/"
           name={texts.brand.name}
@@ -67,7 +67,7 @@ export function IdentifyCodeView({
         <div className={styles.body}>
           <p>{texts.signIn.code.locked}</p>
         </div>
-      </div>
+      </main>
     )
   }
   const noteShown = () => {
@@ -77,7 +77,7 @@ export function IdentifyCodeView({
   }
   const note = noteShown()
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop
         title={texts.signIn.code.title}
@@ -136,6 +136,6 @@ export function IdentifyCodeView({
           </Button>
         </PageBarBottom>
       </form>
-    </div>
+    </main>
   )
 }

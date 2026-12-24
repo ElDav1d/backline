@@ -149,7 +149,7 @@ export function ReplyDetailView({
   const t = texts.gigSheet.replyDetail
   const canChoose = reply !== null && reply.canChoose
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop
         title={title}
@@ -204,6 +204,6 @@ export function ReplyDetailView({
           )}
         </div>
       </form>
-    </div>
+    </main>
   )
 }

@@ -80,7 +80,7 @@ export function ReplyView({
     return t.emailMissing
   }
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop
         title={t.title}
@@ -159,6 +159,6 @@ export function ReplyView({
           </Button>
         </PageBarBottom>
       </form>
-    </div>
+    </main>
   )
 }

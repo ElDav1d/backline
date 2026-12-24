@@ -50,7 +50,7 @@ export function CoverPieceView({
   }
   const isUnavailable = unavailable !== null
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={title} titleRef={titleRef} back={back} />
       {isUnavailable && (
@@ -85,6 +85,6 @@ export function CoverPieceView({
           </PageBarBottom>
         </form>
       )}
-    </div>
+    </main>
   )
 }

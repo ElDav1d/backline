@@ -35,7 +35,7 @@ export function ReplyWithdrawView({
   failedRef,
 }: ReplyWithdrawViewProps) {
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop
         title={texts.gigSheet.replyWithdraw.title}
@@ -59,6 +59,6 @@ export function ReplyWithdrawView({
           failedRef={failedRef}
         />
       )}
-    </div>
+    </main>
   )
 }

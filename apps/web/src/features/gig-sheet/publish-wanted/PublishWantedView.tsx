@@ -79,7 +79,7 @@ export function PublishWantedView({
   }
   const shownPiece = readPiece()
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={t.title} titleRef={titleRef} back={back} />
       {shownPiece === null && (
@@ -139,6 +139,6 @@ export function PublishWantedView({
           </PageBarBottom>
         </form>
       )}
-    </div>
+    </main>
   )
 }

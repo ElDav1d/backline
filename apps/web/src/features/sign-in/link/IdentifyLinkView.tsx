@@ -39,7 +39,7 @@ export function IdentifyLinkView({
     return texts.signIn.link.expired
   }
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop title={title()} titleRef={titleRef} />
       <div className={styles.body}>
@@ -75,6 +75,6 @@ export function IdentifyLinkView({
           </PageBarBottom>
         </form>
       )}
-    </div>
+    </main>
   )
 }

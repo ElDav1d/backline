@@ -42,7 +42,7 @@ export function DealDeclineView({
     return t.title(terms.piece)
   }
   return (
-    <div className={styles.screen}>
+    <main className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <PageBarTop
         title={title()}
@@ -59,6 +59,6 @@ export function DealDeclineView({
           failedRef={failedRef}
         />
       )}
-    </div>
+    </main>
   )
 }
