@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "check": "prettier --check . && tsc --noEmit",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:demo": "playwright test --config playwright.demo.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
