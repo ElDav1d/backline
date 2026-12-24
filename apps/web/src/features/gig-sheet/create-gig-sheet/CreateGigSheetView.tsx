@@ -1,4 +1,5 @@
 import { useId, type Ref, type RefObject } from 'react'
+import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
 import { DateTime } from 'ui/date-time'
@@ -97,6 +98,7 @@ export function CreateGigSheetView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
+      <TabTitle bar={t.title} />
       <PageBarTop title={t.title} titleRef={titleRef} />
       <form
         noValidate

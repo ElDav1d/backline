@@ -1,4 +1,5 @@
 import type { Ref } from 'react'
+import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
 import { PageBarTop } from 'ui/page-bar'
@@ -46,6 +47,7 @@ export function GigSheetView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
+      <TabTitle bar={title()} />
       <PageBarTop title={title()} titleRef={titleRef} />
       <div className={styles.main}>
         <div className={styles.body}>

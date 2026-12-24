@@ -1,4 +1,5 @@
 import type { Ref } from 'react'
+import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
 import { DateTime } from 'ui/date-time'
@@ -72,6 +73,7 @@ export function DealTimesView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
+      <TabTitle bar={title()} />
       <PageBarTop title={title()} titleRef={titleRef} back={back()} />
       <form
         noValidate

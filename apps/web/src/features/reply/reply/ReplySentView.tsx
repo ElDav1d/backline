@@ -1,4 +1,5 @@
 import type { Ref } from 'react'
+import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
 import { Link } from 'ui/link'
 import { PageBarTop } from 'ui/page-bar'
@@ -22,6 +23,7 @@ export function ReplySentView({
   return (
     <div className={styles.brandedScreen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
+      <TabTitle bar={t.title} />
       <PageBarTop title={t.title} titleRef={titleRef} />
       <main className={styles.body}>
         <p className={styles.lead}>{t.thanks}</p>

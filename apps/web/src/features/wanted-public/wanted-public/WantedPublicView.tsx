@@ -1,4 +1,5 @@
 import type { Ref } from 'react'
+import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
 import { PageBarBottom } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
@@ -47,6 +48,7 @@ export function WantedPublicView({
     const notice = CLOSED[closed ?? 'closed-expired']
     return (
       <div className={styles.screen}>
+        <TabTitle />
         {header}
         <main className={styles.body}>
           <ClosedNotice pictogram={notice.pictogram} titleRef={titleRef}>

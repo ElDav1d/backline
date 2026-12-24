@@ -49,6 +49,13 @@ it('titles the page with a heading, and each list with a subheading', async () =
   ])
 })
 
+it('titles the tab with the title of the screen and the brand', async () => {
+  render(<Page />)
+  await screen.findByRole('list', { name: 'Próximos' })
+
+  expect(document.title).toBe('Tus conciertos · bookliner')
+})
+
 it('moves the focus to the title when it opens', async () => {
   render(<Page />)
   await screen.findByRole('list', { name: 'Próximos' })

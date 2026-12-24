@@ -1,4 +1,5 @@
 import type { Ref } from 'react'
+import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
 import { PageBarTop } from 'ui/page-bar'
@@ -44,6 +45,7 @@ export function LoadListView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
+      <TabTitle bar={t.title} />
       <PageBarTop title={t.title} titleRef={titleRef} back={back} />
       <div className={styles.body}>
         <div className={styles.notice} ref={failedRef} tabIndex={-1}>
