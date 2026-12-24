@@ -71,7 +71,7 @@
    measures it 160px and there is no token for it. */
 .root[data-variant='amount'] .control {
   /* stylelint-disable-next-line unit-disallowed-list -- the photo gives the box 160px and there is no token for it */
-  inline-size: 160px;
+  inline-size: 10rem;
   max-inline-size: 100%;
 }
 
@@ -109,7 +109,7 @@
   /* stylelint-disable-next-line unit-disallowed-list -- the design gives 6px between the digits and there is no token for it */
   --text-field-digit-gap: 6px;
   /* stylelint-disable-next-line unit-disallowed-list -- the photo gives the box 160px and there is no token for it */
-  inline-size: 160px;
+  inline-size: 10rem;
   max-inline-size: 100%;
   letter-spacing: var(--text-field-digit-gap);
   font-variant-numeric: tabular-nums;

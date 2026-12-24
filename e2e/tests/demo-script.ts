@@ -20,6 +20,8 @@ export interface Demo {
   // Opens the deal on the phone of whoever rents the piece, identified: in the
   // product it is the link of the email «Te han elegido».
   openTheDeal: (supplier: Page) => Promise<void>
+  // Looks at the page a phone is on, at the end of a step of the script.
+  checkTheStep: (page: Page, step: string) => Promise<void>
 }
 
 const VENUE = 'Sala Boya Torcida (prueba)'
@@ -32,6 +34,7 @@ export async function playTheDemo({
   supplier,
   supplierEmail,
   openTheDeal,
+  checkTheStep,
 }: Demo) {
   const sheet = await createTheSheet(band)
 
@@ -40,15 +43,19 @@ export async function playTheDemo({
   await expect(row(band, 'Base de batería')).toContainText('Cubierta')
   await expect(row(band, 'Base de batería')).toContainText(`La pone ${HOST}`)
   await expect(row(band, CABINET)).toContainText('Viaja')
+  await checkTheStep(band, '0:10 the sheet')
   await band.getByRole('link', { name: 'Ver la lista de carga' }).click()
   await expect(
     band.getByRole('list', { name: 'Cargáis', exact: true }),
   ).toContainText(CABINET)
+  await checkTheStep(band, '0:10 the load list')
 
   // 0:25. The wanted, with its deadline and its plan B.
   await band.goto(sheet)
   await band.getByRole('link', { name: CABINET }).click()
   await band.getByRole('link', { name: 'Publicar un «se busca»' }).click()
+  await expect(band.getByLabel('Fecha límite')).toBeVisible()
+  await checkTheStep(band, '0:25 the form of the wanted')
   await band.getByLabel('Fecha límite').fill(daysFromToday(10))
   await band.getByRole('radio', { name: 'Se toca con otra cosa' }).check()
   await band.getByLabel('Con qué se toca').fill('el 1×15 de la sala')
@@ -60,6 +67,7 @@ export async function playTheDemo({
     band.getByText('Plan B: se toca con el 1×15 de la sala.'),
   ).toBeVisible()
   const wanted = band.url()
+  await checkTheStep(band, '0:25 the wanted')
 
   // 0:40. Whoever rents opens the link they were sent, and replies without
   // identifying themselves.
@@ -67,7 +75,10 @@ export async function playTheDemo({
   await expect(supplier.getByRole('heading', { level: 1 })).toContainText(
     CABINET,
   )
+  await checkTheStep(supplier, '0:40 the wanted, seen by whoever rents')
   await supplier.getByRole('link', { name: 'Responder' }).click()
+  await expect(supplier.getByLabel('Qué pieza tienes')).toBeVisible()
+  await checkTheStep(supplier, '0:40 the reply form')
   await supplier.getByLabel('Qué pieza tienes').fill('Pantalla de bajo 4×10')
   await supplier.getByLabel('Especificaciones').fill('A 8 Ω, muy cuidada')
   await supplier.getByLabel('Cuánto pides').fill('40')
@@ -76,23 +87,28 @@ export async function playTheDemo({
   await expect(
     supplier.getByRole('heading', { name: 'Respuesta enviada' }),
   ).toBeVisible()
+  await checkTheStep(supplier, '0:40 the reply sent')
 
   // 1:00. The reply arrives and it is chosen, which proposes the deal.
   await band.goto(wanted)
   await expect(row(band, 'Pantalla de bajo 4×10')).toContainText('40')
+  await checkTheStep(band, '1:00 the replies')
   await band.getByRole('link', { name: 'Pantalla de bajo 4×10' }).click()
   await band.getByRole('button', { name: 'Elegir esta respuesta' }).click()
   await expect(band.getByText(/^La has elegido\./)).toBeVisible()
+  await checkTheStep(band, '1:00 the reply chosen')
 
   // 1:10. Whoever rents closes the deal.
   await openTheDeal(supplier)
   await expect(
     supplier.getByRole('heading', { name: 'Te han elegido' }),
   ).toBeVisible()
+  await checkTheStep(supplier, '1:10 the deal to close')
   await supplier.getByLabel('Tu nombre').fill('Bruno')
   await supplier.getByLabel('Tu teléfono').fill('000 000 000')
   await supplier.getByRole('button', { name: 'Aceptar el trato' }).click()
   await expect(supplier.getByText('Cerrado', { exact: true })).toBeVisible()
+  await checkTheStep(supplier, '1:10 the deal closed')
 
   // 1:25. The piece is covered, and the load list no longer has it.
   await band.goto(sheet)
@@ -102,22 +118,26 @@ export async function playTheDemo({
     'Base de batería',
   )
   await expect(row(band, CABINET)).toHaveCount(0)
+  await checkTheStep(band, '1:25 the load list without the piece')
 
   // 1:45, before 1:35, which leaves both phones without signal. The list of
   // their gigs: this one has nothing missing. The three dates in a row are the
   // example's, not this test's.
   await band.goto('/')
   await expect(row(band, 'Alicante')).toContainText('Todo resuelto')
+  await checkTheStep(band, '1:45 the list of gigs')
 
   // 1:35. Without signal, the sheet and the deal are still read.
   await band.goto(sheet)
   await expect(row(band, CABINET)).toContainText('Cubierta')
   await readsItWithoutSignal(band, '"deal_closed":true')
   await expect(row(band, CABINET)).toContainText('Cubierta')
+  await checkTheStep(band, '1:35 the sheet without signal')
   await supplier.goto(new URL(supplier.url()).pathname)
   await expect(supplier.getByText('Cerrado', { exact: true })).toBeVisible()
   await readsItWithoutSignal(supplier, VENUE)
   await expect(supplier.getByText('Cerrado', { exact: true })).toBeVisible()
+  await checkTheStep(supplier, '1:35 the deal without signal')
 }
 
 // The script starts with the sheet already created: here it is created as a

@@ -263,39 +263,41 @@ export function WantedView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop
-        title={title}
-        titleRef={titleRef}
-        back={{
-          ...back,
-          onGo: () => {
-            onGo(back.href)
-          },
-        }}
-      />
-      <div className={styles.body}>
-        <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-          <Notice kind="error">{problemOf(unavailable, closeFailed)}</Notice>
-        </div>
-        {unavailable === 'loading' && (
-          <p className={styles.text}>{texts.gigSheet.open.loading}</p>
-        )}
-        {unavailable === 'failed' && (
-          <div className={styles.actions}>
-            <Button variant="secondary" onPress={onTryAgain}>
-              {t.tryAgain}
-            </Button>
+      <main className={styles.landmark}>
+        <PageBarTop
+          title={title}
+          titleRef={titleRef}
+          back={{
+            ...back,
+            onGo: () => {
+              onGo(back.href)
+            },
+          }}
+        />
+        <div className={styles.body}>
+          <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+            <Notice kind="error">{problemOf(unavailable, closeFailed)}</Notice>
           </div>
-        )}
-        {wanted !== null && (
-          <Shown
-            wanted={wanted}
-            copied={copied}
-            onShare={onShare}
-            onGo={onGo}
-          />
-        )}
-      </div>
+          {unavailable === 'loading' && (
+            <p className={styles.text}>{texts.gigSheet.open.loading}</p>
+          )}
+          {unavailable === 'failed' && (
+            <div className={styles.actions}>
+              <Button variant="secondary" onPress={onTryAgain}>
+                {t.tryAgain}
+              </Button>
+            </div>
+          )}
+          {wanted !== null && (
+            <Shown
+              wanted={wanted}
+              copied={copied}
+              onShare={onShare}
+              onGo={onGo}
+            />
+          )}
+        </div>
+      </main>
     </div>
   )
 }

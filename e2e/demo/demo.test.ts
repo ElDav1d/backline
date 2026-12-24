@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { playTheDemo } from '../tests/demo-script.js'
+import { isAccessible } from './accessibility.js'
 import { lastInTheEmails } from './api-log.js'
 
 const BAND_EMAIL = 'banda@example.com'
@@ -16,6 +17,7 @@ test('the demo is played from the gig sheet to the closed deal, with its two pho
     band,
     supplier,
     supplierEmail: SUPPLIER_EMAIL,
+    checkTheStep: isAccessible,
     openTheDeal: async (page) => {
       // The link of the email «Te han elegido», which identifies them.
       await page.goto(await lastInTheEmails(/(\/tratos\/\d+\?token=\S+)/))

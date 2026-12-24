@@ -70,8 +70,11 @@ export const PARTS: Part[] = [
       ...SHARED,
     ],
   },
-  // The tests of the deployed system. They run after each deploy: in a pull
-  // request, only their format and their types are checked.
+  // The tests of the deployed system. Those of e2e/tests/ run after each
+  // deploy: in a pull request, only their format and their types are checked.
+  // The demo script, e2e/demo/, runs in the CI of each pull request that
+  // touches the web, the UI package, the API or this part (.github/scripts/
+  // parts.ts decides it).
   { name: 'e2e', paths: ['e2e/', ...FORMAT, ...SHARED] },
 ]
 

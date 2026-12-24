@@ -41,30 +41,32 @@ export function GigsView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={t.title} titleRef={titleRef} />
-      <div className={styles.main}>
-        <div className={styles.body}>
-          <div className={styles.notice}>
-            <Notice kind="error">{failedMessage()}</Notice>
-          </div>
-          {loading && <p className={styles.text}>{t.loading}</p>}
-          {failed && (
-            <div className={styles.actions}>
-              <Button variant="secondary" onPress={onTryAgain}>
-                {t.tryAgain}
-              </Button>
+      <main className={styles.landmark}>
+        <PageBarTop title={t.title} titleRef={titleRef} />
+        <div className={styles.main}>
+          <div className={styles.body}>
+            <div className={styles.notice}>
+              <Notice kind="error">{failedMessage()}</Notice>
             </div>
+            {loading && <p className={styles.text}>{t.loading}</p>}
+            {failed && (
+              <div className={styles.actions}>
+                <Button variant="secondary" onPress={onTryAgain}>
+                  {t.tryAgain}
+                </Button>
+              </div>
+            )}
+            {gigs !== null && <GigsBody gigs={gigs} onGo={onGo} />}
+          </div>
+          {gigs !== null && (
+            <PageBarBottom label={texts.pageBar.actions}>
+              <ButtonLink primary href={addHref} onGo={goToAdd}>
+                {t.add}
+              </ButtonLink>
+            </PageBarBottom>
           )}
-          {gigs !== null && <GigsBody gigs={gigs} onGo={onGo} />}
         </div>
-        {gigs !== null && (
-          <PageBarBottom label={texts.pageBar.actions}>
-            <ButtonLink primary href={addHref} onGo={goToAdd}>
-              {t.add}
-            </ButtonLink>
-          </PageBarBottom>
-        )}
-      </div>
+      </main>
     </div>
   )
 }

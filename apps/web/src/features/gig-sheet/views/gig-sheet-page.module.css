@@ -1,6 +1,12 @@
 /* The column of the gig sheet screens. Under the desktop breakpoint it takes
    the whole width; from there it is size.column, centred. The breakpoint is
    written as a number: a media query cannot read a property. */
+/* The landmark of the page, which takes no box of its own: the screen lays out its
+   content as if it were not there. */
+.landmark {
+  display: contents;
+}
+
 .screen {
   display: flex;
   flex: 1;
@@ -10,7 +16,7 @@
 /* The form is only the owner of the submit: its body and its bar are laid out
    by the screen, so that the bar, which sticks to the bottom of the window,
    always comes after the whole body. */
-.screen > form {
+.landmark > form {
   display: contents;
 }
 
@@ -167,7 +173,9 @@
   gap: var(--space-page-gap);
 }
 
-/* The two times, in equal parts; when they do not fit, one under the other. */
+/* The two times, in equal parts; when they do not fit, one under the other.
+   With the text at 200 % a time needs more than three targets: the base is
+   at least 5rem, which grows with the text. */
 .times {
   display: flex;
   flex-wrap: wrap;
@@ -176,7 +184,8 @@
 }
 
 .times > * {
-  flex: 1 1 calc(var(--size-target) * 3);
+  /* stylelint-disable-next-line unit-disallowed-list -- the base that a time needs follows the text size, and there is no token for it */
+  flex: 1 1 max(calc(var(--size-target) * 3), 5rem);
 }
 
 .data {
