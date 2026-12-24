@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react'
 import { Check, Dash } from 'ui/pictograms'
 import { StatusLabel } from 'ui/status-label'
 import type { GigLabelShown, GigRowShown } from '../model/gigs-shown'
-import { Chevron } from '../ui/Pictograms'
+import { Chevron } from 'ui/pictograms'
 import styles from './GigRow.module.css'
 
 interface GigRowProps {

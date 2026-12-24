@@ -1,6 +1,6 @@
 // The pictograms of contract-photo/pictograms/ that more than one journey, or
 // a component of this package, draws: back.svg, check.svg, check-disc.svg,
-// clock.svg, cross.svg, dash.svg and offline.svg. They take the colour of the text around
+// chevron.svg, clock.svg, cross.svg, dash.svg and offline.svg. They take the colour of the text around
 // them and the size of whoever places them, and a screen reader skips them: what they say is
 // always written beside them.
 
@@ -32,6 +32,22 @@ export function Check() {
       aria-hidden="true"
     >
       <path d="M4 10.5 8.5 15l8-9.5" />
+    </svg>
+  )
+}
+
+export function Chevron() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <path d="m7.5 4 6 6-6 6" />
     </svg>
   )
 }

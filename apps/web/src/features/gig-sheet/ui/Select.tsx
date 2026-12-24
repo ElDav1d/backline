@@ -1,6 +1,6 @@
 import { useId, type Ref } from 'react'
 import { Cross } from 'ui/pictograms'
-import { Chevron } from './Pictograms'
+import { Chevron } from 'ui/pictograms'
 import styles from './Select.module.css'
 
 interface SelectProps {
