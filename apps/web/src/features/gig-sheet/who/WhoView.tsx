@@ -51,55 +51,57 @@ export function WhoView({
     return t.roleError
   }
   return (
-    <main className={styles.brandedScreen}>
+    <div className={styles.brandedScreen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={t.title} titleRef={titleRef} />
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          onSubmit()
-        }}
-      >
-        <div className={styles.body}>
-          <p className={styles.text}>{t.text}</p>
-          <TextField
-            label={t.name}
-            placeholder={t.nameExample}
-            value={form.name}
-            onChange={onNameChange}
-            error={nameError()}
-            autoComplete="name"
-            ref={nameRef}
-          />
-          <Select
-            label={t.band}
-            value={form.band}
-            onChange={onBandChange}
-            options={[{ value: '', label: t.chooseBand }, ...bands]}
-            error={bandError()}
-            ref={bandRef}
-          />
-          <TextField
-            label={t.role}
-            placeholder={t.roleExample}
-            value={form.role}
-            onChange={onRoleChange}
-            error={roleError()}
-            ref={roleRef}
-          />
-        </div>
-        <PageBarBottom label={texts.pageBar.actions}>
-          <Button
-            variant="primary"
-            type="submit"
-            waiting={false}
-            waitingLabel={t.action}
-          >
-            {t.action}
-          </Button>
-        </PageBarBottom>
-      </form>
-    </main>
+      <main className={styles.landmark}>
+        <PageBarTop title={t.title} titleRef={titleRef} />
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            onSubmit()
+          }}
+        >
+          <div className={styles.body}>
+            <p className={styles.text}>{t.text}</p>
+            <TextField
+              label={t.name}
+              placeholder={t.nameExample}
+              value={form.name}
+              onChange={onNameChange}
+              error={nameError()}
+              autoComplete="name"
+              ref={nameRef}
+            />
+            <Select
+              label={t.band}
+              value={form.band}
+              onChange={onBandChange}
+              options={[{ value: '', label: t.chooseBand }, ...bands]}
+              error={bandError()}
+              ref={bandRef}
+            />
+            <TextField
+              label={t.role}
+              placeholder={t.roleExample}
+              value={form.role}
+              onChange={onRoleChange}
+              error={roleError()}
+              ref={roleRef}
+            />
+          </div>
+          <PageBarBottom label={texts.pageBar.actions}>
+            <Button
+              variant="primary"
+              type="submit"
+              waiting={false}
+              waitingLabel={t.action}
+            >
+              {t.action}
+            </Button>
+          </PageBarBottom>
+        </form>
+      </main>
+    </div>
   )
 }

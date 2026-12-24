@@ -79,66 +79,68 @@ export function PublishWantedView({
   }
   const shownPiece = readPiece()
   return (
-    <main className={styles.screen}>
+    <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={t.title} titleRef={titleRef} back={back} />
-      {shownPiece === null && (
-        <div className={styles.body}>
-          <Unavailable failed={unavailable === 'failed'} />
-        </div>
-      )}
-      {shownPiece !== null && (
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            onPublish()
-          }}
-        >
+      <main className={styles.landmark}>
+        <PageBarTop title={t.title} titleRef={titleRef} back={back} />
+        {shownPiece === null && (
           <div className={styles.body}>
-            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-              <Notice kind="error">{failedMessage()}</Notice>
-            </div>
-            <section className={styles.section} aria-labelledby="wanted-what">
-              <h2 id="wanted-what" className={styles.sectionTitle}>
-                {t.whatSection}
-              </h2>
-              <p className={styles.lead}>{shownPiece.name}</p>
-              {shownPiece.specs !== null && (
-                <p className={styles.text}>{shownPiece.specs}</p>
-              )}
-              <p className={styles.text}>{shownPiece.where}</p>
-              <p className={styles.text}>{t.whoSees}</p>
-            </section>
-            <WantedTerms
-              deadline={deadline}
-              planB={planB}
-              who={who}
-              whoOptions={whoOptions}
-              playedWith={playedWith}
-              problems={problems}
-              onDeadlineChange={onDeadlineChange}
-              onPlanBChange={onPlanBChange}
-              onWhoChange={onWhoChange}
-              onPlayedWithChange={onPlayedWithChange}
-              deadlineRef={deadlineRef}
-              planBRef={planBRef}
-              whoRef={whoRef}
-              playedWithRef={playedWithRef}
-            />
+            <Unavailable failed={unavailable === 'failed'} />
           </div>
-          <PageBarBottom label={texts.pageBar.actions}>
-            <Button
-              variant="primary"
-              type="submit"
-              waiting={waiting}
-              waitingLabel={t.publishing}
-            >
-              {t.publish}
-            </Button>
-          </PageBarBottom>
-        </form>
-      )}
-    </main>
+        )}
+        {shownPiece !== null && (
+          <form
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault()
+              onPublish()
+            }}
+          >
+            <div className={styles.body}>
+              <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+                <Notice kind="error">{failedMessage()}</Notice>
+              </div>
+              <section className={styles.section} aria-labelledby="wanted-what">
+                <h2 id="wanted-what" className={styles.sectionTitle}>
+                  {t.whatSection}
+                </h2>
+                <p className={styles.lead}>{shownPiece.name}</p>
+                {shownPiece.specs !== null && (
+                  <p className={styles.text}>{shownPiece.specs}</p>
+                )}
+                <p className={styles.text}>{shownPiece.where}</p>
+                <p className={styles.text}>{t.whoSees}</p>
+              </section>
+              <WantedTerms
+                deadline={deadline}
+                planB={planB}
+                who={who}
+                whoOptions={whoOptions}
+                playedWith={playedWith}
+                problems={problems}
+                onDeadlineChange={onDeadlineChange}
+                onPlanBChange={onPlanBChange}
+                onWhoChange={onWhoChange}
+                onPlayedWithChange={onPlayedWithChange}
+                deadlineRef={deadlineRef}
+                planBRef={planBRef}
+                whoRef={whoRef}
+                playedWithRef={playedWithRef}
+              />
+            </div>
+            <PageBarBottom label={texts.pageBar.actions}>
+              <Button
+                variant="primary"
+                type="submit"
+                waiting={waiting}
+                waitingLabel={t.publishing}
+              >
+                {t.publish}
+              </Button>
+            </PageBarBottom>
+          </form>
+        )}
+      </main>
+    </div>
   )
 }

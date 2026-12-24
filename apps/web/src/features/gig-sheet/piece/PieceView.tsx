@@ -72,68 +72,70 @@ export function PieceView({
   }
   const isUnavailable = unavailable !== null
   return (
-    <main className={styles.screen}>
+    <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={title} titleRef={titleRef} back={back} />
-      {isUnavailable && (
-        <div className={styles.body}>
-          <Unavailable failed={unavailable === 'failed'} />
-        </div>
-      )}
-      {!isUnavailable && (
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            onSave()
-          }}
-        >
+      <main className={styles.landmark}>
+        <PageBarTop title={title} titleRef={titleRef} back={back} />
+        {isUnavailable && (
           <div className={styles.body}>
-            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-              <Notice kind="error">{failedMessage()}</Notice>
-            </div>
-            <TextField
-              label={t.name}
-              placeholder={t.nameExample}
-              value={name}
-              onChange={onNameChange}
-              error={nameError()}
-              ref={nameRef}
-            />
-            <TextField
-              label={t.specs}
-              placeholder={t.specsExample}
-              value={specs}
-              onChange={onSpecsChange}
-            />
-            <Select
-              label={t.who}
-              value={who}
-              onChange={onWhoChange}
-              options={whoOptions}
-              disabled={whoDisabled}
-            />
-            {search !== null && <PieceSearch search={search} />}
-            {wanted.visible && (
-              <div className={styles.actions}>
-                <ButtonLink href={wanted.href} onGo={wanted.onGo}>
-                  {texts.gigSheet.wanted.see}
-                </ButtonLink>
-              </div>
-            )}
+            <Unavailable failed={unavailable === 'failed'} />
           </div>
-          <PageBarBottom label={texts.pageBar.actions}>
-            <Button
-              variant="primary"
-              type="submit"
-              waiting={waiting}
-              waitingLabel={t.saving}
-            >
-              {t.save}
-            </Button>
-          </PageBarBottom>
-        </form>
-      )}
-    </main>
+        )}
+        {!isUnavailable && (
+          <form
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault()
+              onSave()
+            }}
+          >
+            <div className={styles.body}>
+              <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+                <Notice kind="error">{failedMessage()}</Notice>
+              </div>
+              <TextField
+                label={t.name}
+                placeholder={t.nameExample}
+                value={name}
+                onChange={onNameChange}
+                error={nameError()}
+                ref={nameRef}
+              />
+              <TextField
+                label={t.specs}
+                placeholder={t.specsExample}
+                value={specs}
+                onChange={onSpecsChange}
+              />
+              <Select
+                label={t.who}
+                value={who}
+                onChange={onWhoChange}
+                options={whoOptions}
+                disabled={whoDisabled}
+              />
+              {search !== null && <PieceSearch search={search} />}
+              {wanted.visible && (
+                <div className={styles.actions}>
+                  <ButtonLink href={wanted.href} onGo={wanted.onGo}>
+                    {texts.gigSheet.wanted.see}
+                  </ButtonLink>
+                </div>
+              )}
+            </div>
+            <PageBarBottom label={texts.pageBar.actions}>
+              <Button
+                variant="primary"
+                type="submit"
+                waiting={waiting}
+                waitingLabel={t.saving}
+              >
+                {t.save}
+              </Button>
+            </PageBarBottom>
+          </form>
+        )}
+      </main>
+    </div>
   )
 }

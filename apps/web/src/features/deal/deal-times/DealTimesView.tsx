@@ -70,48 +70,50 @@ export function DealTimesView({
     return t.failed
   }
   return (
-    <main className={styles.screen}>
+    <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={title()} titleRef={titleRef} back={back()} />
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          onSend()
-        }}
-      >
-        <div className={styles.main}>
-          <div className={styles.body}>
-            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-              <Notice kind="error">{failedMessage()}</Notice>
+      <main className={styles.landmark}>
+        <PageBarTop title={title()} titleRef={titleRef} back={back()} />
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            onSend()
+          }}
+        >
+          <div className={styles.main}>
+            <div className={styles.body}>
+              <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+                <Notice kind="error">{failedMessage()}</Notice>
+              </div>
+              {shown !== null && (
+                <DealTimesFields
+                  shown={shown}
+                  form={form}
+                  problems={problems}
+                  reconfirmUntilError={reconfirmUntilError}
+                  onFieldChange={onFieldChange}
+                  pickupRef={pickupRef}
+                  reconfirmUntilRef={reconfirmUntilRef}
+                />
+              )}
             </div>
             {shown !== null && (
-              <DealTimesFields
-                shown={shown}
-                form={form}
-                problems={problems}
-                reconfirmUntilError={reconfirmUntilError}
-                onFieldChange={onFieldChange}
-                pickupRef={pickupRef}
-                reconfirmUntilRef={reconfirmUntilRef}
-              />
+              <PageBarBottom label={texts.pageBar.actions}>
+                <Button
+                  variant="primary"
+                  type="submit"
+                  waiting={waiting}
+                  waitingLabel={t.setting}
+                >
+                  {shown.title}
+                </Button>
+              </PageBarBottom>
             )}
           </div>
-          {shown !== null && (
-            <PageBarBottom label={texts.pageBar.actions}>
-              <Button
-                variant="primary"
-                type="submit"
-                waiting={waiting}
-                waitingLabel={t.setting}
-              >
-                {shown.title}
-              </Button>
-            </PageBarBottom>
-          )}
-        </div>
-      </form>
-    </main>
+        </form>
+      </main>
+    </div>
   )
 }
 

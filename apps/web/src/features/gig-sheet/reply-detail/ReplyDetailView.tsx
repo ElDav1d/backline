@@ -149,61 +149,63 @@ export function ReplyDetailView({
   const t = texts.gigSheet.replyDetail
   const canChoose = reply !== null && reply.canChoose
   return (
-    <main className={styles.screen}>
+    <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop
-        title={title}
-        titleRef={titleRef}
-        back={{
-          ...back,
-          onGo: () => {
-            onGo(back.href)
-          },
-        }}
-      />
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          onChoose()
-        }}
-      >
-        <div className={styles.main}>
-          <div className={styles.body}>
-            {unavailable === 'loading' && (
-              <p className={styles.text}>{texts.gigSheet.open.loading}</p>
-            )}
-            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-              <Notice kind="error">
-                {failedText(unavailable, chooseFailed)}
-              </Notice>
-            </div>
-            {unavailable === 'failed' && (
-              <div className={styles.actions}>
-                <Button variant="secondary" onPress={onTryAgain}>
-                  {texts.gigSheet.open.tryAgain}
-                </Button>
+      <main className={styles.landmark}>
+        <PageBarTop
+          title={title}
+          titleRef={titleRef}
+          back={{
+            ...back,
+            onGo: () => {
+              onGo(back.href)
+            },
+          }}
+        />
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            onChoose()
+          }}
+        >
+          <div className={styles.main}>
+            <div className={styles.body}>
+              {unavailable === 'loading' && (
+                <p className={styles.text}>{texts.gigSheet.open.loading}</p>
+              )}
+              <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+                <Notice kind="error">
+                  {failedText(unavailable, chooseFailed)}
+                </Notice>
               </div>
+              {unavailable === 'failed' && (
+                <div className={styles.actions}>
+                  <Button variant="secondary" onPress={onTryAgain}>
+                    {texts.gigSheet.open.tryAgain}
+                  </Button>
+                </div>
+              )}
+              {reply !== null && (
+                <StandingNotice reply={reply} withdrawn={withdrawn} />
+              )}
+              {reply !== null && <Read reply={reply} onGo={onGo} />}
+            </div>
+            {canChoose && (
+              <PageBarBottom label={texts.pageBar.actions}>
+                <Button
+                  variant="primary"
+                  type="submit"
+                  waiting={waiting}
+                  waitingLabel={t.choosing}
+                >
+                  {t.choose}
+                </Button>
+              </PageBarBottom>
             )}
-            {reply !== null && (
-              <StandingNotice reply={reply} withdrawn={withdrawn} />
-            )}
-            {reply !== null && <Read reply={reply} onGo={onGo} />}
           </div>
-          {canChoose && (
-            <PageBarBottom label={texts.pageBar.actions}>
-              <Button
-                variant="primary"
-                type="submit"
-                waiting={waiting}
-                waitingLabel={t.choosing}
-              >
-                {t.choose}
-              </Button>
-            </PageBarBottom>
-          )}
-        </div>
-      </form>
-    </main>
+        </form>
+      </main>
+    </div>
   )
 }

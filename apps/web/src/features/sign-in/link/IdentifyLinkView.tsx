@@ -39,42 +39,44 @@ export function IdentifyLinkView({
     return texts.signIn.link.expired
   }
   return (
-    <main className={styles.screen}>
+    <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={title()} titleRef={titleRef} />
-      <div className={styles.body}>
-        <Notice kind="info" pictogram={<Clock />}>
-          {slowMessage()}
-        </Notice>
-        <Notice kind="tension" pictogram={<Clock />}>
-          {expiredMessage()}
-        </Notice>
-        {expired && (
-          <div className={styles.actions}>
-            <Link href={askAnotherHref}>{texts.signIn.link.askAnother}</Link>
-          </div>
+      <main className={styles.landmark}>
+        <PageBarTop title={title()} titleRef={titleRef} />
+        <div className={styles.body}>
+          <Notice kind="info" pictogram={<Clock />}>
+            {slowMessage()}
+          </Notice>
+          <Notice kind="tension" pictogram={<Clock />}>
+            {expiredMessage()}
+          </Notice>
+          {expired && (
+            <div className={styles.actions}>
+              <Link href={askAnotherHref}>{texts.signIn.link.askAnother}</Link>
+            </div>
+          )}
+        </div>
+        {!expired && (
+          <form
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault()
+              onEnter()
+            }}
+          >
+            <PageBarBottom label={texts.pageBar.actions}>
+              <Button
+                variant="primary"
+                type="submit"
+                waiting={waiting}
+                waitingLabel={texts.signIn.link.entering}
+              >
+                {texts.signIn.link.enter}
+              </Button>
+            </PageBarBottom>
+          </form>
         )}
-      </div>
-      {!expired && (
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            onEnter()
-          }}
-        >
-          <PageBarBottom label={texts.pageBar.actions}>
-            <Button
-              variant="primary"
-              type="submit"
-              waiting={waiting}
-              waitingLabel={texts.signIn.link.entering}
-            >
-              {texts.signIn.link.enter}
-            </Button>
-          </PageBarBottom>
-        </form>
-      )}
-    </main>
+      </main>
+    </div>
   )
 }

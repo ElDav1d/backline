@@ -35,30 +35,32 @@ export function ReplyWithdrawView({
   failedRef,
 }: ReplyWithdrawViewProps) {
   return (
-    <main className={styles.screen}>
+    <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop
-        title={texts.gigSheet.replyWithdraw.title}
-        titleRef={titleRef}
-        back={back}
-      />
-      {unavailable !== null && (
-        <div className={styles.body}>
-          <Unavailable
-            failed={unavailable === 'failed'}
-            onTryAgain={onTryAgain}
-          />
-        </div>
-      )}
-      {reply !== null && (
-        <ReplyWithdrawForm
-          piece={reply.piece}
-          waiting={waiting}
-          failed={failed}
-          onWithdraw={onWithdraw}
-          failedRef={failedRef}
+      <main className={styles.landmark}>
+        <PageBarTop
+          title={texts.gigSheet.replyWithdraw.title}
+          titleRef={titleRef}
+          back={back}
         />
-      )}
-    </main>
+        {unavailable !== null && (
+          <div className={styles.body}>
+            <Unavailable
+              failed={unavailable === 'failed'}
+              onTryAgain={onTryAgain}
+            />
+          </div>
+        )}
+        {reply !== null && (
+          <ReplyWithdrawForm
+            piece={reply.piece}
+            waiting={waiting}
+            failed={failed}
+            onWithdraw={onWithdraw}
+            failedRef={failedRef}
+          />
+        )}
+      </main>
+    </div>
   )
 }

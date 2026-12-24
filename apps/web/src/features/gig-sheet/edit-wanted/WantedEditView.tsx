@@ -64,55 +64,57 @@ export function WantedEditView({
     return t.failed
   }
   return (
-    <main className={styles.screen}>
+    <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={t.title} titleRef={titleRef} back={back} />
-      {unavailable !== null && (
-        <div className={styles.body}>
-          <Unavailable failed={unavailable === 'failed'} />
-        </div>
-      )}
-      {unavailable === null && (
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            onSave()
-          }}
-        >
+      <main className={styles.landmark}>
+        <PageBarTop title={t.title} titleRef={titleRef} back={back} />
+        {unavailable !== null && (
           <div className={styles.body}>
-            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-              <Notice kind="error">{failedMessage()}</Notice>
-            </div>
-            <WantedTerms
-              deadline={deadline}
-              planB={planB}
-              who={who}
-              whoOptions={whoOptions}
-              playedWith={playedWith}
-              problems={problems}
-              onDeadlineChange={onDeadlineChange}
-              onPlanBChange={onPlanBChange}
-              onWhoChange={onWhoChange}
-              onPlayedWithChange={onPlayedWithChange}
-              deadlineRef={deadlineRef}
-              planBRef={planBRef}
-              whoRef={whoRef}
-              playedWithRef={playedWithRef}
-            />
+            <Unavailable failed={unavailable === 'failed'} />
           </div>
-          <PageBarBottom label={texts.pageBar.actions}>
-            <Button
-              variant="primary"
-              type="submit"
-              waiting={waiting}
-              waitingLabel={t.saving}
-            >
-              {t.save}
-            </Button>
-          </PageBarBottom>
-        </form>
-      )}
-    </main>
+        )}
+        {unavailable === null && (
+          <form
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault()
+              onSave()
+            }}
+          >
+            <div className={styles.body}>
+              <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+                <Notice kind="error">{failedMessage()}</Notice>
+              </div>
+              <WantedTerms
+                deadline={deadline}
+                planB={planB}
+                who={who}
+                whoOptions={whoOptions}
+                playedWith={playedWith}
+                problems={problems}
+                onDeadlineChange={onDeadlineChange}
+                onPlanBChange={onPlanBChange}
+                onWhoChange={onWhoChange}
+                onPlayedWithChange={onPlayedWithChange}
+                deadlineRef={deadlineRef}
+                planBRef={planBRef}
+                whoRef={whoRef}
+                playedWithRef={playedWithRef}
+              />
+            </div>
+            <PageBarBottom label={texts.pageBar.actions}>
+              <Button
+                variant="primary"
+                type="submit"
+                waiting={waiting}
+                waitingLabel={t.saving}
+              >
+                {t.save}
+              </Button>
+            </PageBarBottom>
+          </form>
+        )}
+      </main>
+    </div>
   )
 }

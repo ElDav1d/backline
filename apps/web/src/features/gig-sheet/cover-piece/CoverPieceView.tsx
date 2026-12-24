@@ -50,41 +50,43 @@ export function CoverPieceView({
   }
   const isUnavailable = unavailable !== null
   return (
-    <main className={styles.screen}>
+    <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={title} titleRef={titleRef} back={back} />
-      {isUnavailable && (
-        <div className={styles.body}>
-          <Unavailable failed={unavailable === 'failed'} />
-        </div>
-      )}
-      {!isUnavailable && (
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            onClose()
-          }}
-        >
+      <main className={styles.landmark}>
+        <PageBarTop title={title} titleRef={titleRef} back={back} />
+        {isUnavailable && (
           <div className={styles.body}>
-            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-              <Notice kind="error">{failedMessage()}</Notice>
-            </div>
-            <p className={styles.text}>{sentence(provider)}</p>
-            <p className={styles.lead}>{t.irreversible}</p>
+            <Unavailable failed={unavailable === 'failed'} />
           </div>
-          <PageBarBottom label={texts.pageBar.actions}>
-            <Button
-              variant="danger"
-              type="submit"
-              waiting={waiting}
-              waitingLabel={t.closing}
-            >
-              {t.close}
-            </Button>
-          </PageBarBottom>
-        </form>
-      )}
-    </main>
+        )}
+        {!isUnavailable && (
+          <form
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault()
+              onClose()
+            }}
+          >
+            <div className={styles.body}>
+              <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+                <Notice kind="error">{failedMessage()}</Notice>
+              </div>
+              <p className={styles.text}>{sentence(provider)}</p>
+              <p className={styles.lead}>{t.irreversible}</p>
+            </div>
+            <PageBarBottom label={texts.pageBar.actions}>
+              <Button
+                variant="danger"
+                type="submit"
+                waiting={waiting}
+                waitingLabel={t.closing}
+              >
+                {t.close}
+              </Button>
+            </PageBarBottom>
+          </form>
+        )}
+      </main>
+    </div>
   )
 }

@@ -2,6 +2,10 @@
    hand. It is a column as tall as the window, as the screens of the gig sheet
    are, so that the bar of the bottom goes after the whole content. The rest
    of its classes are those the screens of the gig sheet share. */
+.landmark {
+  composes: landmark from '../views/gig-sheet-page.module.css';
+}
+
 .screen {
   composes: brandedScreen from '../views/gig-sheet-page.module.css';
   display: flex;
