@@ -12,18 +12,20 @@ Cómo se prueba en este repositorio. La estrategia se decidió en `docs/discover
 |---|---|---|
 | Web | La de la página, usada como la usa una persona, y la de la ruta, pidiéndole lo que devuelve | Ninguna en el modelo. Solo los componentes UI del paquete tienen pruebas unitarias |
 | Servidor | La de la ruta HTTP contra un PostgreSQL de verdad | Pruebas unitarias de las reglas del dominio |
-| Sistema | El guion de la demo sobre lo desplegado | |
+| Sistema | El guion de la demo, en la CI de la PR | |
 
 No hay pruebas por capa por sistema. Una capa tiene pruebas propias cuando la de fuera no alcanza a cubrir sus combinaciones.
 
 ## De extremo a extremo
 
 - **Viven en `e2e/`,** fuera de las dos aplicaciones, y prueban el sistema entero con Playwright.
-- **Corren tras cada despliegue,** contra lo desplegado. En la PR solo se comprueban su formato y sus tipos. Cómo se despliega está en `docs/agents/server.md`.
-- **Antes de nada despiertan la API,** que en el plan gratuito tarda en torno a un minuto.
+- **Las de `e2e/tests/` corren tras cada despliegue,** contra lo desplegado. En la PR solo se comprueban su formato y sus tipos. Cómo se despliega está en `docs/agents/server.md`.
+- **La del guion de la demo, `e2e/demo/demo.test.ts`, corre en la CI de cada PR** que toca la web, el paquete de componentes UI, la API o `e2e/`, y no tras el despliegue. Ejecuta `playTheDemo`, de `e2e/tests/demo-script.ts`, contra un sistema propio. Lo levanta `e2e/playwright.demo.config.ts`: PostgreSQL, una base de datos nueva con las migraciones aplicadas, la API y la web compilada. Correrlo además sobre lo desplegado queda en el #80.
+- **Sus dos identidades salen del registro de la API,** que con `MAIL_TO_LOG=true` escribe los correos en vez de enviarlos: el código de la banda, y el enlace del trato, que identifica a quien alquila. El registro queda en `e2e/test-results/api.log`.
+- **Si la del guion falla por un fallo del producto,** no se cambia el guion para que pase.
+- **Antes de nada, las de lo desplegado despiertan la API,** que en el plan gratuito tarda en torno a un minuto.
 - **Localizan igual que las de las páginas de la web:** por rol y nombre accesible, con el valor esperado escrito a mano.
-- **El guion de la demo está en `e2e/tests/demo-script.ts` y todavía no lo lanza ninguna prueba:** falta decidir de dónde salen sus dos identidades y cómo se borra lo que crea (#80).
-- **En local,** con la API y la web levantadas: `WEB_URL=http://localhost:3000 pnpm --filter e2e test`, desde la raíz. La primera vez, `pnpm --filter e2e exec playwright install chromium`.
+- **En local, el guion se lanza con una sola orden,** desde la raíz: `pnpm --filter e2e test:demo`. Necesita Docker en marcha y los puertos 3000 y 8000 libres, porque levanta y apaga la API y la web. Deja la web compilada en `apps/web/.next`, que el lint de `pnpm check:web` lee y rechaza: bórrala antes de esa comprobación. Las demás, con la API y la web ya levantadas: `WEB_URL=http://localhost:3000 pnpm --filter e2e test`. La primera vez, `pnpm --filter e2e exec playwright install chromium`.
 
 ## En la web
 

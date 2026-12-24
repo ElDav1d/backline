@@ -71,11 +71,12 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 |---|---|
 | Título | «¿Cancelas el trato?» |
 | Consecuencia, alquila | «Le avisaremos a Ana, que organiza, y ya no tendrás que llevar tu pantalla de bajo. Queda escrito que lo cancelaste tú y cuándo.» |
-| Consecuencia, organiza | «Le avisaremos a Juan, que alquila, y entra el plan B: tocar con la pantalla que hay en la sala. Queda escrito que lo cancelaste tú y cuándo.» |
+| Consecuencia, organiza | «Le avisaremos a Juan, que alquila, y entra el plan B: se toca con la pantalla que hay en la sala. Queda escrito que lo cancelaste tú y cuándo.» El plan B es una de tres formas (pregunta 257): «La primera banda pone la pieza.», «la sala pone la pieza.» o «se toca con…» y con qué |
 | Aviso final | «No se puede deshacer.» |
 | Acción | «Cancelar el trato»; mientras espera, «Cancelando…» |
 | Aviso si no se cancela | «No se ha podido cancelar el trato. Vuelve a intentarlo.» |
 
+- **Las capturas y los nodos de quien organiza todavía dicen «tocar con…».** Manda el texto de esta ficha.
 - **Los nombres de personas, bandas y salas, y las fechas de las capturas son de muestra.**
 
 ## Requisitos propios

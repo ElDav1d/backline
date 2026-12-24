@@ -72,19 +72,20 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 |---|---|
 | Título | El nombre de la pieza |
 | Hasta cuándo | «Hasta el sábado 12 de diciembre.» Con su día |
-| Plan B | «Plan B: la pone» y la banda o la sala, o «Plan B: se toca» y con qué |
+| Plan B | «Plan B:» y una de tres formas (pregunta 257): «La primera banda pone la pieza.», «la sala pone la pieza.» o «se toca con…» y con qué |
 | Enlace | «Cambiar la fecha límite o el plan B» |
 | Botón de cerrar | «Cerrar el «se busca» sin elegir» |
 | Compartir | «Que lo vea quien pueda tenerla», «Envía el enlace a gente de la ciudad. Verán la pieza, el día y la sala, y nada más.» y «Compartir el enlace» |
 | Respuestas | «2 respuestas», con su número; con una, «1 respuesta»; sin ninguna, «Respuestas» y «Todavía no ha respondido nadie.» |
 | Dato de una respuesta | El precio: «40 €». Si le conocen, «40 €. Le conoce alguien del cartel» |
 | Etiqueta de la elegida | «Elegida» |
-| Vencido | «El plazo acabó el sábado 12 de diciembre.», «Entra el plan B: la pone» y quién, «Si todavía hay margen, puedes volver a buscarla.» y «Publicar otro «se busca»» |
+| Vencido | «El plazo acabó el sábado 12 de diciembre.», «Entra el plan B:» y una de las tres formas del plan B, «Si todavía hay margen, puedes volver a buscarla.» y «Publicar otro «se busca»» |
 | Vencido, con respuestas | «Se acabó el plazo sin trato.» y «Ya no se puede elegir ninguna.» |
 | Aviso si no se cierra | «No se ha podido cerrar. Sigue abierto: vuelve a intentarlo.» |
 | Aviso si no carga | «No se ha podido cargar el «se busca». Comprueba la conexión y vuelve a intentarlo.» |
 | Acción si no carga | «Volver a intentarlo» |
 
+- **Las capturas y los nodos todavía dicen el plan B con la forma anterior.** Manda el texto de esta ficha.
 - **Los nombres de personas, bandas y salas, el correo, el teléfono, la dirección y las fechas de las capturas son de muestra.**
 
 ## Requisitos propios

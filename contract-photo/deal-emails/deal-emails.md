@@ -16,6 +16,7 @@ Decidido por David el 19 de diciembre, en la pregunta 199: **los correos entran 
 - **Sin saludo ni firma.** De quien responde no se sabe el nombre hasta que acepta.
 - **El enlace va entre corchetes en el dibujo** y en el correo sale entero, en su propia línea, tras dos puntos.
 - **De:** `bookliner`, el nombre provisional del producto. **Para:** el correo de la parte a la que va.
+- **A la una se dice «a la 1:00».** Vale para toda hora de 1:00 a 1:59 (pregunta 261).
 - **El asunto** dice el trato y su etapa. Decidido en la pregunta 187: `bookliner - `, el nombre de la otra parte, dos puntos, la etapa y, tras « · », la pieza, la sala y el día. La etapa va delante para que se lea en el móvil, donde el asunto se corta.
   - **A quien alquila y a quien respondió,** el nombre es el de la persona de contacto de la hoja.
   - **A quien organiza,** el de quien alquila, desde que acepta. Antes no se sabe y el asunto va sin nombre: `bookliner - Respuesta nueva · …`. Son «Respuesta nueva», «No puede llevarla» y «Sin trato, entra el plan B».
@@ -33,13 +34,13 @@ Decidido por David el 19 de diciembre, en la pregunta 199: **los correos entran 
 | 4 | Elección retirada | Quien respondió | Quien organiza retira su elección antes de que la acepte (pregunta 181) | `bc8d00ff-0fd3-8012-8009-1c970ad93e34` |
 | 5 | Trato cerrado | Las dos partes, un texto para cada una | Quien alquila acepta el trato. Lleva el resumen de lo acordado | Quien organiza: `bc8d00ff-0fd3-8012-8009-1c960d109958`. Quien alquila: `bc8d00ff-0fd3-8012-8009-1c98081e4776` |
 | 6 | Toca reconfirmar | Quien alquila | Quien organiza fija las horas definitivas, o las cambia antes de que quien alquila reconfirme (pregunta 204). Tras un cambio solo cambia la primera frase | `bc8d00ff-0fd3-8012-8009-1c9860e8fe6e`. Tras un cambio: `2bc230ce-e62d-805f-8009-20153a254219` |
-| 7 | Cambio de horario | Quien alquila | Quien organiza cambia una hora después de la reconfirmación. El trato vuelve a «Sin reconfirmar» y hay que reconfirmar la nueva hora (pregunta 186). También el día del concierto: no hay excepción (pregunta 197) | `bc8d00ff-0fd3-8012-8009-1c98b5ae8ea0` |
+| 7 | Cambio de horario | Quien alquila | Quien organiza cambia la hora de entrega, la de recogida o las dos después de la reconfirmación. El trato vuelve a «Sin reconfirmar» y hay que reconfirmar lo nuevo (pregunta 186). También el día del concierto: no hay excepción (pregunta 197) | Cambia la entrega: `bc8d00ff-0fd3-8012-8009-1c98b5ae8ea0`. Cambia la recogida: `8603e8a8-9aba-808f-8009-252272e1dc04`. Cambian las dos: `8603e8a8-9aba-808f-8009-252603b7308a` |
 | 8 | Trato cancelado | La otra parte, un texto para cada una | Una de las dos cancela el trato ya cerrado (pregunta 38) | Quien organiza, porque cancela quien alquila: `bc8d00ff-0fd3-8012-8009-1c96645c6193`. Quien alquila, porque cancela quien organiza: `bc8d00ff-0fd3-8012-8009-1c9909b06bc6` |
 | 9 | Trato con otra persona | Quien respondió y no fue elegido | Se cierra el trato con otra respuesta (pregunta 152) | `bc8d00ff-0fd3-8012-8009-1c975d9bd880` |
 | 10 | Ya no se busca | Quien respondió | Quien organiza cierra el «se busca» sin elegir (pregunta 152) | `bc8d00ff-0fd3-8012-8009-1c97af8cf2bc` |
 | 11 | Sin trato, entra el plan B | Quien organiza | Vence la fecha límite de su «se busca» sin trato, haya respuestas o no. Una sola vez por «se busca». Lo envía una pasada diaria, aunque nadie abra la hoja (#311) | `a8eafb66-84d8-80e0-8009-21ab85d82562` |
 
-- **El que dice «horario» en el plan es el 7,** pero el correo no usa la palabra: su etapa es «Nueva hora, reconfírmala» y su cuerpo habla de «la hora de entrega».
+- **El que dice «horario» en el plan es el 7,** pero el correo no usa la palabra: su etapa es «Nueva hora, reconfírmala» o «Nuevas horas, reconfírmalas», y su cuerpo habla de «la hora de entrega», «la hora de recogida» o «las horas de entrega y de recogida».
 - **Los dos de «Trato cancelado» no son el mismo texto:** a quien organiza le dice que entra el plan B y que avise a las bandas del cartel; a quien alquila, que no tiene que hacer nada.
 - **El 11 es el único que sale de una fecha.** Lo decidió David el 21 de diciembre de 2026, en el #311. Sirve igual si nadie respondió que si respondieron y no hubo trato. Sigue sin haber correo de recordatorio (pregunta 37).
 
@@ -47,7 +48,9 @@ Decidido por David el 19 de diciembre, en la pregunta 199: **los correos entran 
 
 El asunto y el cuerpo, palabra por palabra. Las líneas con saltos son líneas del correo.
 
-**Ningún texto fijo pone artículo, «otra» ni un adjetivo concordado delante del nombre de la pieza:** se usa «tu», «su» o «tu «se busca» de…». Los pronombres de «la pieza» y el plan B, «tocar con la pantalla que hay en la sala», se quedan como están. Decidido en la pregunta 219 del plan.
+**Ningún texto fijo pone artículo, «otra» ni un adjetivo concordado delante del nombre de la pieza:** se usa «tu», «su» o «tu «se busca» de…». Los pronombres de «la pieza» se quedan como están. Decidido en la pregunta 219 del plan.
+
+**El plan B se dice de una de tres formas** (pregunta 257): «La primera banda pone la pieza.», «la sala pone la pieza.» o «se toca con…» y con qué. Los textos de abajo enseñan la última.
 
 ### 1 · Respuesta nueva
 
@@ -99,7 +102,7 @@ La persona que elegiste para tu «se busca» de pantalla de bajo no puede llevar
 Puedes elegir otra respuesta hasta el martes 15 de diciembre:
 [enlace a tu «se busca»]
 
-Si no eliges ninguna, entra el plan B: tocar con la pantalla que hay en la sala.
+Si no eliges ninguna, entra el plan B: se toca con la pantalla que hay en la sala.
 ```
 
 ### 4 · Elección retirada
@@ -206,7 +209,9 @@ Si no te van bien, llama a Ana: 611 111 111. Si no lo reconfirmas a tiempo, el t
 
 ### 7 · Cambio de horario
 
-A quien alquila. Nodo `bc8d00ff-0fd3-8012-8009-1c98b5ae8ea0`.
+A quien alquila. Tiene tres casos: cambia la entrega, la recogida o las dos.
+
+Cambia la entrega. Nodo `bc8d00ff-0fd3-8012-8009-1c98b5ae8ea0`.
 
 ```
 De: bookliner
@@ -223,8 +228,41 @@ Reconfirma la nueva hora en el trato:
 Si ya no te va bien, di desde el mismo enlace que no puedes: el trato se cancela y Ana lo sabrá al momento.
 ```
 
+Cambia la recogida. El asunto no cambia. Nodo `8603e8a8-9aba-808f-8009-252272e1dc04`.
+
+```
+De: bookliner
+Para: el correo de quien alquila
+Asunto: bookliner - Ana: Nueva hora, reconfírmala · pantalla de bajo, La sala, sábado 19
+
+Ana ha cambiado la hora de recogida de tu pantalla de bajo en La sala, el sábado 19 de diciembre:
+Entrega: a las 17:00, como estaba.
+Recogida: a la 1:00. Antes era a las 0:30.
+
+Reconfirma la nueva hora en el trato:
+[enlace al trato]
+
+Si ya no te va bien, di desde el mismo enlace que no puedes: el trato se cancela y Ana lo sabrá al momento.
+```
+
+Cambian las dos. Nodo `8603e8a8-9aba-808f-8009-252603b7308a`.
+
+```
+De: bookliner
+Para: el correo de quien alquila
+Asunto: bookliner - Ana: Nuevas horas, reconfírmalas · pantalla de bajo, La sala, sábado 19
+
+Ana ha cambiado las horas de entrega y de recogida de tu pantalla de bajo en La sala, el sábado 19 de diciembre:
+Entrega: a las 16:30. Antes era a las 17:00.
+Recogida: a la 1:00. Antes era a las 0:30.
+
+Reconfirma las nuevas horas en el trato:
+[enlace al trato]
+
+Si ya no te va bien, di desde el mismo enlace que no puedes: el trato se cancela y Ana lo sabrá al momento.
+```
+
 - **No nombra ninguna fecha límite,** y por eso vale también el día del concierto (pregunta 197): no hay otro texto para ese día.
-- **El dibujo solo enseña un cambio de la hora de entrega.** Cómo dice el correo un cambio de la hora de recogida, o de las dos, no está dibujado.
 
 ### 8 · Trato cancelado, a quien organiza
 
@@ -237,7 +275,7 @@ Asunto: bookliner - Juan: Trato cancelado · pantalla de bajo, La sala, sábado 
 
 Juan ha cancelado el trato: no puede llevar su pantalla de bajo a La sala el sábado 19 de diciembre.
 
-Entra el plan B: tocar con la pantalla que hay en la sala. La hoja y las listas de carga ya lo dicen; avisa a las bandas del cartel.
+Entra el plan B: se toca con la pantalla que hay en la sala. La hoja y las listas de carga ya lo dicen; avisa a las bandas del cartel.
 
 Si te da tiempo, puedes publicar otro «se busca» desde la hoja:
 [enlace a la hoja]
@@ -299,7 +337,7 @@ Asunto: bookliner - Sin trato, entra el plan B · pantalla de bajo, La sala, sá
 
 Tu «se busca» de pantalla de bajo para el sábado 19 de diciembre en La sala, Vitoria-Gasteiz, ha llegado a su fecha límite sin trato. Ya no admite respuestas.
 
-Entra el plan B: tocar con la pantalla que hay en la sala. La hoja y las listas de carga ya lo dicen; avisa a las bandas del cartel.
+Entra el plan B: se toca con la pantalla que hay en la sala. La hoja y las listas de carga ya lo dicen; avisa a las bandas del cartel.
 
 La hoja del concierto:
 [enlace a la hoja]
@@ -325,13 +363,13 @@ Doce tarjetas, todas del tablero `correo`, en la lámina «6 · Los correos del 
 | 5 | Trato cerrado, a quien organiza | `bc8d00ff-0fd3-8012-8009-1c960d109958` |
 | 5 | Trato cerrado, a quien alquila | `bc8d00ff-0fd3-8012-8009-1c98081e4776` |
 | 6 | Toca reconfirmar | `bc8d00ff-0fd3-8012-8009-1c9860e8fe6e` |
-| 7 | Cambio de horario | `bc8d00ff-0fd3-8012-8009-1c98b5ae8ea0` |
+| 7 | Cambio de horario, cambia la entrega | `bc8d00ff-0fd3-8012-8009-1c98b5ae8ea0` |
 | 8 | Trato cancelado, a quien organiza | `bc8d00ff-0fd3-8012-8009-1c96645c6193` |
 | 8 | Trato cancelado, a quien alquila | `bc8d00ff-0fd3-8012-8009-1c9909b06bc6` |
 | 9 | Trato con otra persona | `bc8d00ff-0fd3-8012-8009-1c975d9bd880` |
 | 10 | Ya no se busca | `bc8d00ff-0fd3-8012-8009-1c97af8cf2bc` |
 
-Los textos de los cuerpos de los correos 1 y 3 cambiaron por la pregunta 219, pero no sus identificadores ni sus asuntos.
+Los textos de los cuerpos de los correos 1 y 3 cambiaron por la pregunta 219, pero no sus identificadores ni sus asuntos. Los de los correos 3, 8 y 11 cambiaron después por la pregunta 257: sus tarjetas todavía dicen «tocar con…», y manda el texto de esta ficha.
 
 La tarjeta del correo 6 tras un cambio es de otra página, «Sesión 8 · #271 · cambiar los horarios antes de reconfirmar», `15972f73-5460-8090-8009-201145709d76`, lámina «1 · Cambiar los horarios antes de reconfirmar». Es una copia de la del 6, con los textos cambiados.
 
@@ -344,3 +382,10 @@ La tarjeta del correo 11 es de otra página, «Sesión 11 · #311 · el correo c
 | Nº | Correo | Identificador del nodo |
 |---|---|---|
 | 11 | Sin trato, entra el plan B | `a8eafb66-84d8-80e0-8009-21ab85d82562` |
+
+Las tarjetas del correo 7 con los otros dos cambios son de otra página, «Sesión 14 · #384 · los textos del trato», `eceb016d-9f7f-8037-8009-2437dfa9bce4`.
+
+| Nº | Correo | Nombre del tablero | Identificador del nodo |
+|---|---|---|---|
+| 7 | Cambio de horario, cambia la recogida | `correo 7 / cambia la recogida` | `8603e8a8-9aba-808f-8009-252272e1dc04` |
+| 7 | Cambio de horario, cambian las dos | `correo 7 / cambian las dos` | `8603e8a8-9aba-808f-8009-252603b7308a` |

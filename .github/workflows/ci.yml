@@ -1,5 +1,7 @@
 # Runs the check of each part a pull request touches, and of no other: format,
 # lint, types and tests. Then, if it touches the permissions, their mutants.
+# And if it touches the web, the UI package, the API or the end-to-end tests,
+# the script of the demo against the system started here.
 # The last job, `ci`, is the one `main` requires.
 
 name: CI
@@ -17,6 +19,7 @@ jobs:
       touched: ${{ steps.touched.outputs.parts }}
       permissions: ${{ steps.touched.outputs.permissions }}
       stories: ${{ steps.touched.outputs.stories }}
+      demo: ${{ steps.touched.outputs.demo }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,6 +59,32 @@ jobs:
         run: pnpm mutants:permissions
         # They take about a minute: a run that hangs stops here.
         timeout-minutes: 15
+        env:
+          UV_LOCKED: 1
+
+  # Plays the script of the demo against a system of its own: Playwright starts
+  # PostgreSQL, the API and the built web (e2e/playwright.demo.config.ts). It
+  # reads no secret and does not use the `production` environment: the emails
+  # are read from the log of the API.
+  demo:
+    needs: parts
+    if: needs.parts.outputs.demo == 'true'
+    runs-on: ubuntu-latest
+    # It takes a few minutes: a run that hangs stops here.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          working-directory: apps/api
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter e2e test:demo
         env:
           UV_LOCKED: 1
 
@@ -166,7 +195,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
   ci:
-    needs: [parts, check]
+    needs: [parts, check, demo]
     if: always()
     runs-on: ubuntu-latest
     steps:
