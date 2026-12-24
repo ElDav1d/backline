@@ -22,15 +22,17 @@ export function ReplySentView({
   return (
     <div className={styles.brandedScreen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={t.title} titleRef={titleRef} />
-      <main className={styles.body}>
-        <p className={styles.lead}>{t.thanks}</p>
-        <p className={styles.text}>
-          {t.whatNext} <span className={styles.email}>{email}</span>
-        </p>
-        <p className={styles.text}>{t.meanwhile}</p>
-        <div className={styles.links}>
-          <Link href={backHref}>{t.back}</Link>
+      <main className={styles.landmark}>
+        <PageBarTop title={t.title} titleRef={titleRef} />
+        <div className={styles.body}>
+          <p className={styles.lead}>{t.thanks}</p>
+          <p className={styles.text}>
+            {t.whatNext} <span className={styles.email}>{email}</span>
+          </p>
+          <p className={styles.text}>{t.meanwhile}</p>
+          <div className={styles.links}>
+            <Link href={backHref}>{t.back}</Link>
+          </div>
         </div>
       </main>
     </div>

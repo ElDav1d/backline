@@ -48,10 +48,12 @@ export function WantedPublicView({
     return (
       <div className={styles.screen}>
         {header}
-        <main className={styles.body}>
-          <ClosedNotice pictogram={notice.pictogram} titleRef={titleRef}>
-            {notice.text}
-          </ClosedNotice>
+        <main className={styles.landmark}>
+          <div className={styles.body}>
+            <ClosedNotice pictogram={notice.pictogram} titleRef={titleRef}>
+              {notice.text}
+            </ClosedNotice>
+          </div>
         </main>
       </div>
     )
@@ -59,24 +61,28 @@ export function WantedPublicView({
   return (
     <div className={styles.screen}>
       {header}
-      <main className={styles.body}>
-        <h1 className={styles.title} ref={titleRef} tabIndex={-1}>
-          <span className={styles.label}>{t.wanted}</span>{' '}
-          <span className={styles.piece}>{open.piece}</span>
-        </h1>
-        <div className={styles.where}>
-          {open.city !== null && <p className={styles.city}>{open.city}</p>}
-          <p className={styles.day}>{open.dayAndVenue}</p>
+      <main className={styles.landmark}>
+        <div className={styles.body}>
+          <h1 className={styles.title} ref={titleRef} tabIndex={-1}>
+            <span className={styles.label}>{t.wanted}</span>{' '}
+            <span className={styles.piece}>{open.piece}</span>
+          </h1>
+          <div className={styles.where}>
+            {open.city !== null && <p className={styles.city}>{open.city}</p>}
+            <p className={styles.day}>{open.dayAndVenue}</p>
+          </div>
+          <dl className={styles.data}>
+            {open.specs !== null && (
+              <Datum label={t.specs} value={open.specs} />
+            )}
+            <Datum label={t.deadline} value={open.deadline} />
+          </dl>
+          <p className={styles.text}>{t.whatToDo}</p>
         </div>
-        <dl className={styles.data}>
-          {open.specs !== null && <Datum label={t.specs} value={open.specs} />}
-          <Datum label={t.deadline} value={open.deadline} />
-        </dl>
-        <p className={styles.text}>{t.whatToDo}</p>
+        <PageBarBottom label={texts.pageBar.actions}>
+          <ButtonLink href={open.replyHref}>{t.reply}</ButtonLink>
+        </PageBarBottom>
       </main>
-      <PageBarBottom label={texts.pageBar.actions}>
-        <ButtonLink href={open.replyHref}>{t.reply}</ButtonLink>
-      </PageBarBottom>
     </div>
   )
 }

@@ -8,6 +8,7 @@ import '@/styles/global.css'
 // On an iPhone, the web added to the home screen opens without the bars of the
 // browser, as an installed one.
 export const metadata: Metadata = {
+  title: texts.brand.name,
   appleWebApp: { capable: true, title: texts.brand.name },
 }
 

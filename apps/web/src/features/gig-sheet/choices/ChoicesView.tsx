@@ -49,67 +49,69 @@ export function ChoicesView({
   return (
     <div className={styles.screen}>
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-      <PageBarTop title={title} titleRef={titleRef} back={back} />
-      {isUnavailable && (
-        <div className={styles.body}>
-          <Unavailable failed={unavailable === 'failed'} />
-        </div>
-      )}
-      {!isUnavailable && (
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            onSave()
-          }}
-        >
+      <main className={styles.landmark}>
+        <PageBarTop title={title} titleRef={titleRef} back={back} />
+        {isUnavailable && (
           <div className={styles.body}>
-            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-              <Notice kind="error">{failedMessage()}</Notice>
-            </div>
-            <p className={styles.text}>{answeringFor}</p>
-            {hasNoPieces && <p className={styles.text}>{t.noPieces}</p>}
-            {pieces.map((piece) => (
-              <div key={piece.id} className={styles.choice}>
-                <OptionGroup question={piece.name}>
-                  <p className={styles.text}>{piece.datum}</p>
-                  <Option
-                    kind="radio"
-                    group={`piece-${String(piece.id)}`}
-                    label={t.accepts}
-                    checked={piece.chosen === 'accepts_shared'}
-                    onChoose={() => {
-                      onChoose(piece.id, 'accepts_shared')
-                    }}
-                  />
-                  <Option
-                    kind="radio"
-                    group={`piece-${String(piece.id)}`}
-                    label={t.bringsOwn}
-                    checked={piece.chosen === 'brings_own'}
-                    onChoose={() => {
-                      onChoose(piece.id, 'brings_own')
-                    }}
-                  />
-                </OptionGroup>
-                {piece.saidBy !== null && (
-                  <p className={styles.text}>{piece.saidBy}</p>
-                )}
-              </div>
-            ))}
+            <Unavailable failed={unavailable === 'failed'} />
           </div>
-          <PageBarBottom label={texts.pageBar.actions}>
-            <Button
-              variant="primary"
-              type="submit"
-              waiting={waiting}
-              waitingLabel={t.saving}
-            >
-              {t.save}
-            </Button>
-          </PageBarBottom>
-        </form>
-      )}
+        )}
+        {!isUnavailable && (
+          <form
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault()
+              onSave()
+            }}
+          >
+            <div className={styles.body}>
+              <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+                <Notice kind="error">{failedMessage()}</Notice>
+              </div>
+              <p className={styles.text}>{answeringFor}</p>
+              {hasNoPieces && <p className={styles.text}>{t.noPieces}</p>}
+              {pieces.map((piece) => (
+                <div key={piece.id} className={styles.choice}>
+                  <OptionGroup question={piece.name}>
+                    <p className={styles.text}>{piece.datum}</p>
+                    <Option
+                      kind="radio"
+                      group={`piece-${String(piece.id)}`}
+                      label={t.accepts}
+                      checked={piece.chosen === 'accepts_shared'}
+                      onChoose={() => {
+                        onChoose(piece.id, 'accepts_shared')
+                      }}
+                    />
+                    <Option
+                      kind="radio"
+                      group={`piece-${String(piece.id)}`}
+                      label={t.bringsOwn}
+                      checked={piece.chosen === 'brings_own'}
+                      onChoose={() => {
+                        onChoose(piece.id, 'brings_own')
+                      }}
+                    />
+                  </OptionGroup>
+                  {piece.saidBy !== null && (
+                    <p className={styles.text}>{piece.saidBy}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+            <PageBarBottom label={texts.pageBar.actions}>
+              <Button
+                variant="primary"
+                type="submit"
+                waiting={waiting}
+                waitingLabel={t.saving}
+              >
+                {t.save}
+              </Button>
+            </PageBarBottom>
+          </form>
+        )}
+      </main>
     </div>
   )
 }
