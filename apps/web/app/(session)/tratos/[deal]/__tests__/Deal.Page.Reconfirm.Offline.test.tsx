@@ -68,6 +68,17 @@ function withReconfirmingRefused() {
   )
 }
 
+// The reconfirmation arrives and its answer gets lost: the deal, read again,
+// says it is reconfirmed.
+function withTheAnswerLost() {
+  server.use(
+    http.post(`${API_BASE}/deals/:deal/reconfirmation`, () => {
+      withDeal(reconfirmedMock)
+      return HttpResponse.error()
+    }),
+  )
+}
+
 beforeEach(() => {
   navigation.params = { deal: '1' }
   navigation.searchParams = new URLSearchParams()
@@ -166,4 +177,15 @@ it('says it could not reconfirm when it is refused and the browser is wrong abou
       'No se ha podido reconfirmar. Vuelve a intentarlo.',
     )
   })
+})
+
+it('does not say it could not reconfirm once the deal says it is reconfirmed', async () => {
+  withTheAnswerLost()
+  render(<Page />)
+
+  await clickReconfirm()
+
+  await screen.findByRole('region', { name: 'Para el día' })
+  const alert = screen.getByRole('alert')
+  expect(alert).toBeEmptyDOMElement()
 })

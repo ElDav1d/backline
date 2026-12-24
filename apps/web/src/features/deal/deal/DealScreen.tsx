@@ -21,6 +21,7 @@ import {
   markedTurnOf,
   markFailedShownOf,
   mustIdentifyFor,
+  reconfirmFailureShownOf,
   timesSeenOf,
   type ReconfirmFailure,
 } from '../model/deal-page'
@@ -101,7 +102,7 @@ export function DealScreen() {
         router.push(href)
       }}
       reconfirming={reconfirm.isPending}
-      reconfirmFailure={reconfirmFailure}
+      reconfirmFailure={reconfirmFailureShownOf(reconfirmFailure, shown)}
       onReconfirm={() => void reconfirmIt()}
       outcomeForm={outcomeForm}
       outcomeProblems={outcomeProblems}

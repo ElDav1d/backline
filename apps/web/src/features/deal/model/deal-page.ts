@@ -527,6 +527,17 @@ export function dealPageShownOf(
   return dealPageOf(deal)
 }
 
+// Why to say that the times could not be reconfirmed: not when the deal, read
+// again, no longer asks for it, as when it was reconfirmed and the answer got
+// lost.
+export function reconfirmFailureShownOf(
+  failure: ReconfirmFailure | null,
+  deal: DealPageShown | null,
+): ReconfirmFailure | null {
+  if (deal === null || !deal.reconfirm) return null
+  return failure
+}
+
 // Whether to say that the outcome could not be saved: not when the deal, read
 // again, says it was marked, whether the answer got lost or it was marked
 // elsewhere.
