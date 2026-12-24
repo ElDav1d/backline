@@ -17,13 +17,22 @@ test('the demo is played from the gig sheet to the closed deal, with its two pho
     band,
     supplier,
     supplierEmail: SUPPLIER_EMAIL,
-    checkTheStep: isAccessible,
+    checkTheStep: async (page, step) => {
+      await hasOneTitle(page, step)
+      await isAccessible(page, step)
+    },
     openTheDeal: async (page) => {
       // The link of the email «Te han elegido», which identifies them.
       await page.goto(await lastInTheEmails(/(\/tratos\/\d+\?token=\S+)/))
     },
   })
 })
+
+// The tab says one thing: with two titles, which one it shows depends on the
+// order in which they were mounted.
+async function hasOneTitle(page: Page, step: string) {
+  await expect(page.locator('title'), step).toHaveCount(1)
+}
 
 async function identify(page: Page, email: string) {
   await page.goto('/sign-in')
