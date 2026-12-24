@@ -125,6 +125,14 @@ it('waits for the sheet without writing its sentence', async () => {
   expectNothingToWithdraw()
 })
 
+it('says no failure once the reply is read', async () => {
+  render(<Page />)
+
+  const said = await screen.findByText(/le avisaremos por correo/i)
+  expect(said).toBeInTheDocument()
+  expectNoFailureSaid()
+})
+
 it('says it could not load when the replies do not come', async () => {
   withTheRepliesFailing()
   render(<Page />)
