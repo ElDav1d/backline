@@ -66,13 +66,13 @@
    to the time, and there is no token for either. */
 .root[data-kind='date'] .box {
   /* stylelint-disable-next-line unit-disallowed-list -- the photo gives the day 200px and there is no token for it */
-  inline-size: 200px;
+  inline-size: 12.5rem;
   max-inline-size: 100%;
 }
 
 .root[data-kind='time'] .box {
   /* stylelint-disable-next-line unit-disallowed-list -- the photo gives the time 142px and there is no token for it */
-  inline-size: 142px;
+  inline-size: 8.875rem;
   max-inline-size: 100%;
 }
 

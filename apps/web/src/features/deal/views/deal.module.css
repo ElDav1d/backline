@@ -180,10 +180,12 @@
   display: none;
 }
 
-/* The two times, side by side, each in half the column. */
+/* The two times, side by side, each in half the column; one under the other
+   when the text is so large that two do not fit. */
 .times {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* stylelint-disable-next-line unit-disallowed-list -- the width below which two times do not fit is in rem so that it follows the text size, and there is no token for it */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
   gap: var(--space-text-gap);
   margin: 0;
 }
@@ -244,7 +246,7 @@
    the photo draws (contract-photo/deal-times/deal-times.md). */
 .day {
   /* stylelint-disable-next-line unit-disallowed-list -- the photo gives the day 200px and there is no token for it */
-  inline-size: 200px;
+  inline-size: 12.5rem;
   max-inline-size: 100%;
 }
 
