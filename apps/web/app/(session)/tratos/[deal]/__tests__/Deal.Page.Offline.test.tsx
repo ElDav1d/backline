@@ -68,7 +68,7 @@ function theSignalComesBack() {
 }
 
 // What the device kept of the deal yesterday at 19:10.
-function withTheDealKeptSinceYesterday() {
+function withTheDealKeptSinceYesterday(version = DATA_VERSION) {
   const yesterday = new Date()
   yesterday.setDate(yesterday.getDate() - 1)
   yesterday.setHours(19, 10, 0, 0)
@@ -76,7 +76,7 @@ function withTheDealKeptSinceYesterday() {
     DATA_CACHE_KEY,
     JSON.stringify({
       timestamp: Date.now(),
-      buster: DATA_VERSION,
+      buster: version,
       clientState: {
         mutations: [],
         queries: [
@@ -129,6 +129,18 @@ it('shows what the phone kept, and says it is without signal', async () => {
   })
   const kept = screen.getByText('Reconfirmado')
   expect(kept).toBeVisible()
+})
+
+it('drops a deal kept before it gave the plan B and who vouches', async () => {
+  withTheDealKeptSinceYesterday('3')
+  withoutSignalOnThePhone()
+  render(<Page />)
+
+  const alert = await screen.findByRole('alert')
+
+  await waitFor(() => {
+    expect(alert).toHaveTextContent(/no se ha podido cargar el trato/i)
+  })
 })
 
 it('says it could not load when there is no signal and the phone kept nothing', async () => {
