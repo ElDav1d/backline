@@ -652,9 +652,9 @@ export const texts = {
         `¿Cumplió ${supplier} con lo acordado?`,
       // What fulfilling is, for each party.
       whatIsSupplier: (price: string, piece: string) =>
-        `Te pagaron los ${price} en mano y recogiste tu ${piece} como la dejaste.`,
+        `Te pagaron los ${price} en mano y recogiste tu ${piece} tal como estaba.`,
       whatIsOrganizer: (piece: string) =>
-        `Trajo su ${piece} a su hora y era como la describió.`,
+        `Trajo su ${piece} a su hora y tal como dijo.`,
       fulfilled: 'Sí, cumplió',
       failed: 'No, falló',
       // «Se guarda con el trato. Ana no lo ve, ni nadie de fuera. No se puede
@@ -684,28 +684,34 @@ export const texts = {
         piece_not_working: 'La pieza no funcionaba bien',
         other: 'Otro motivo',
       },
-      // «Marcaste que el cartel cumplió, el domingo 20 de diciembre.»
-      markedFulfilled: (who: string, day: string) =>
-        `Marcaste que ${who} cumplió${day}.`,
+      // «Marcaste que el cartel cumplió, el domingo 20 de diciembre. Gente
+      // seria.»
+      markedFulfilledSupplier: (who: string, day: string) =>
+        `Marcaste que ${who} cumplió${day}. Gente seria.`,
+      markedFulfilledOrganizer: (who: string, day: string) =>
+        `Marcaste que ${who} cumplió${day}. Así da gusto.`,
       // «Marcaste que el cartel falló, el domingo 20 de diciembre: no te
-      // pagaron lo acordado.» The photo draws one reason: with several, and
-      // the way each one goes in the sentence, it is provisional.
+      // pagaron lo acordado, no estaban a la hora acordada y algo más.»
       markedFailed: (who: string, day: string, reasons: string) =>
         `Marcaste que ${who} falló${day}: ${reasons}.`,
+      // With «Otro motivo» alone there is no reason to say.
+      markedFailedOnly: (who: string, day: string) =>
+        `Marcaste que ${who} falló${day}.`,
+      // «Otro motivo», next to others, at the end of the sentence.
+      somethingElse: 'algo más',
+      wrote: (note: string) => `Escribiste: «${note}»`,
       onDay: (day: string) => `, el ${day}`,
       theLineup: 'el cartel',
       supplierReasonsInSentence: {
         not_paid: 'no te pagaron lo acordado',
         piece_returned_damaged: 'te devolvieron la pieza dañada',
         not_on_time: 'no estaban a la hora acordada',
-        other: 'otro motivo',
       },
       organizerReasonsInSentence: {
         piece_not_brought: 'no trajo la pieza',
         arrived_late: 'llegó tarde',
         piece_not_as_described: 'la pieza no era como la describió',
         piece_not_working: 'la pieza no funcionaba bien',
-        other: 'otro motivo',
       },
       and: ' y ',
     },

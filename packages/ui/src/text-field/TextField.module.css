@@ -61,8 +61,13 @@
   pointer-events: none;
 }
 
-/* The area of text grows downwards with what is written. */
+/* The area of text takes three lines and grows downwards with what is
+   written. */
 .root[data-variant='textarea'] .box {
+  min-height: calc(
+    3 * var(--font-size-body) * var(--font-leading-body) + 2 *
+      (var(--space-control-block) + var(--border-control))
+  );
   field-sizing: content;
   resize: none;
 }

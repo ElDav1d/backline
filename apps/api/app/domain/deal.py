@@ -79,6 +79,7 @@ class MarkedOutcome:
 
     outcome: Outcome
     reasons: tuple[Reason, ...]
+    note: str | None
     marked_at: datetime | None
 
 
@@ -292,24 +293,29 @@ def outcome_marked_by(deal: Deal, who: Who) -> MarkedOutcome | None:
         return _marked(
             deal.organizer_outcome,
             deal.organizer_outcome_reasons,
+            deal.organizer_outcome_note,
             deal.organizer_outcome_at,
         )
     if who == Who.SUPPLIER:
         return _marked(
             deal.supplier_outcome,
             deal.supplier_outcome_reasons,
+            deal.supplier_outcome_note,
             deal.supplier_outcome_at,
         )
     return None
 
 
 def _marked(
-    outcome: Outcome | None, reasons: list[Reason] | None, marked_at: datetime | None
+    outcome: Outcome | None,
+    reasons: list[Reason] | None,
+    note: str | None,
+    marked_at: datetime | None,
 ) -> MarkedOutcome | None:
     if outcome is None:
         return None
     return MarkedOutcome(
-        outcome, tuple(Reason(each) for each in reasons or ()), marked_at
+        outcome, tuple(Reason(each) for each in reasons or ()), note, marked_at
     )
 
 

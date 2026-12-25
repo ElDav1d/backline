@@ -15,6 +15,9 @@ import {
   afterGigUnconfirmedMock,
   markedFailedManyMock,
   markedFailedMock,
+  markedFailedOnlyOtherMock,
+  markedFailedOtherFirstMock,
+  markedFailedWithNoteMock,
   markedFulfilledMock,
 } from './mocks'
 
@@ -101,7 +104,7 @@ it('says what fulfilling is for whoever rents the piece', async () => {
 
   await pageIsRead()
   const whatIs = screen.getByText(
-    'Te pagaron los 40 € en mano y recogiste tu pantalla de bajo como la dejaste.',
+    'Te pagaron los 40 € en mano y recogiste tu pantalla de bajo tal como estaba.',
   )
   expect(whatIs).toBeInTheDocument()
 })
@@ -210,7 +213,7 @@ it('sends that it was fulfilled', async () => {
   await clickMark()
 
   await theMarkedSentenceIs(
-    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre. Gente seria.',
   )
   expect(sent).toEqual([{ outcome: 'fulfilled', reasons: [], note: '' }])
 })
@@ -220,7 +223,7 @@ it('says what was marked, with the day', async () => {
   render(<Page />)
 
   await theMarkedSentenceIs(
-    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre. Gente seria.',
   )
 })
 
@@ -229,7 +232,7 @@ it('has no options once it was marked', async () => {
   render(<Page />)
 
   await theMarkedSentenceIs(
-    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre. Gente seria.',
   )
   const option = screen.queryByRole('radio')
   expect(option).not.toBeInTheDocument()
@@ -240,7 +243,7 @@ it('has no button once it was marked', async () => {
   render(<Page />)
 
   await theMarkedSentenceIs(
-    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre. Gente seria.',
   )
   const mark = screen.queryByRole('button', { name: 'Marcar el resultado' })
   expect(mark).not.toBeInTheDocument()
@@ -331,7 +334,7 @@ it('sends the reasons ticked and what was written', async () => {
   await clickMark()
 
   await theMarkedSentenceIs(
-    'Marcaste que el cartel falló, el domingo 20 de diciembre: no te pagaron lo acordado, no estaban a la hora acordada y otro motivo.',
+    'Marcaste que el cartel falló, el domingo 20 de diciembre: no te pagaron lo acordado, no estaban a la hora acordada y algo más.',
   )
   expect(sent).toEqual([
     {
@@ -369,7 +372,7 @@ it('sends no reasons when it was fulfilled after choosing that it failed', async
   await clickMark()
 
   await theMarkedSentenceIs(
-    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre. Gente seria.',
   )
   expect(sent).toEqual([{ outcome: 'fulfilled', reasons: [], note: '' }])
 })
@@ -388,23 +391,54 @@ it('says every reason that was marked when there are several', async () => {
   render(<Page />)
 
   await theMarkedSentenceIs(
-    'Marcaste que el cartel falló, el domingo 20 de diciembre: no te pagaron lo acordado, no estaban a la hora acordada y otro motivo.',
+    'Marcaste que el cartel falló, el domingo 20 de diciembre: no te pagaron lo acordado, no estaban a la hora acordada y algo más.',
   )
 })
 
-it('does not say the text that was written after marking', async () => {
-  withMarking(markedFailedMock)
+it('ends the sentence with «algo más» although «Otro motivo» was ticked first', async () => {
+  withDeal(markedFailedOtherFirstMock)
+  render(<Page />)
+
+  await theMarkedSentenceIs(
+    'Marcaste que el cartel falló, el domingo 20 de diciembre: no te pagaron lo acordado y algo más.',
+  )
+})
+
+it('ends the sentence in the day when «Otro motivo» is the only reason', async () => {
+  withDeal(markedFailedOnlyOtherMock)
+  render(<Page />)
+
+  await theMarkedSentenceIs(
+    'Marcaste que el cartel falló, el domingo 20 de diciembre.',
+  )
+})
+
+it('says the text that was written, in quotes, under the sentence', async () => {
+  withMarking(markedFailedWithNoteMock)
   render(<Page />)
 
   await chooseOutcome('No, falló')
   await tickReason('No me pagaron lo acordado')
-  await writeWhatHappened('Texto escrito')
+  await writeWhatHappened('Me dieron 30 € en vez de 40.')
   await clickMark()
 
   await theMarkedSentenceIs(
     'Marcaste que el cartel falló, el domingo 20 de diciembre: no te pagaron lo acordado.',
   )
-  const written = screen.queryByText(/Texto escrito/)
+  const sentence = screen.getByText(/Marcaste que el cartel falló/)
+  expect(sentence.nextElementSibling).toHaveTextContent(
+    'Escribiste: «Me dieron 30 € en vez de 40.»',
+  )
+})
+
+it('has no paragraph for the text when nothing was written', async () => {
+  withDeal(markedFailedMock)
+  render(<Page />)
+
+  await theMarkedSentenceIs(
+    'Marcaste que el cartel falló, el domingo 20 de diciembre: no te pagaron lo acordado.',
+  )
+  const written = screen.queryByText(/Escribiste/)
   expect(written).not.toBeInTheDocument()
 })
 
@@ -445,7 +479,7 @@ it('can try again after it could not save', async () => {
   await clickMark()
 
   await theMarkedSentenceIs(
-    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre. Gente seria.',
   )
 })
 
@@ -527,7 +561,7 @@ it('does not say it could not save when the deal says it was marked', async () =
   await clickMark()
 
   await theMarkedSentenceIs(
-    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre. Gente seria.',
   )
   const notice = screen.queryByText(/No se ha podido guardar el resultado/)
   expect(notice).not.toBeInTheDocument()
@@ -541,10 +575,10 @@ it('gives the focus to the sentence when the deal says it was marked although th
   await clickMark()
 
   await theMarkedSentenceIs(
-    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre. Gente seria.',
   )
   const sentence = screen.getByText(
-    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre. Gente seria.',
   )
   await waitFor(() => {
     expect(sentence).toHaveFocus()
@@ -559,10 +593,10 @@ it('gives the focus to the sentence that says what was marked', async () => {
   await clickMark()
 
   await theMarkedSentenceIs(
-    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre. Gente seria.',
   )
   const sentence = screen.getByText(
-    'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+    'Marcaste que el cartel cumplió, el domingo 20 de diciembre. Gente seria.',
   )
   await waitFor(() => {
     expect(sentence).toHaveFocus()

@@ -17,6 +17,7 @@ import { ButtonLink } from '../ui/ButtonLink'
 import { DealAgreed } from './DealAgreed'
 import { DealDay } from './DealDay'
 import { DealLabel } from './DealLabel'
+import { DealMarked } from './DealMarked'
 import { DealOutcome } from './DealOutcome'
 import { DealTimes } from './DealTimes'
 import { DealWhomToCall } from './DealWhomToCall'
@@ -208,9 +209,7 @@ function DealPage({
           </dl>
         )}
         {deal.marked !== null && (
-          <p className={styles.marked} ref={markedRef} tabIndex={-1}>
-            {deal.marked}
-          </p>
+          <DealMarked marked={deal.marked} sentenceRef={markedRef} />
         )}
         {outcome !== null && (
           <DealOutcome

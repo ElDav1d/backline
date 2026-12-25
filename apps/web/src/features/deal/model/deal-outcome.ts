@@ -4,10 +4,12 @@ import { defaultLocale } from '@/shared/texts/locale'
 import type { DealTerms } from './deal-shown'
 
 // What a party marked of the other one, as the API tells it to whoever marked
-// it: never what the other party marked, nor the text that was written.
+// it: never what the other party marked.
 export interface MarkedFacts {
   outcome: string
   reasons: string[]
+  // What they wrote, if they did.
+  note: string | null
   // Missing in what was marked before the day was kept.
   marked_at: string | null
 }
@@ -121,8 +123,47 @@ export function outcomeShownOf(
   }
 }
 
-// What was marked, in a sentence, for whoever marked it.
-export function markedSentenceOf(
+// What was marked, already written, for whoever marked it: the sentence and,
+// if they wrote something, their text.
+export interface MarkedShown {
+  sentence: string
+  wrote: string | null
+}
+
+// The reasons in the sentence, one after the other. «Otro motivo» says nothing
+// on its own: next to others it goes last, whenever it was ticked.
+function reasonsInSentence(reasons: string[], organizes: boolean): string {
+  const t = texts.deal.outcome
+  const words: Record<string, string> = organizes
+    ? t.organizerReasonsInSentence
+    : t.supplierReasonsInSentence
+  const said = reasons
+    .filter((reason) => reason !== 'other')
+    .map((reason) => words[reason] ?? '')
+  if (said.length === 0) return ''
+  if (reasons.includes('other')) said.push(t.somethingElse)
+  const last = said.at(-1) ?? ''
+  if (said.length === 1) return last
+  return `${said.slice(0, -1).join(', ')}${t.and}${last}`
+}
+
+export function markedShownOf(
+  marked: MarkedFacts,
+  organizes: boolean,
+  supplier: string,
+  day: string,
+): MarkedShown {
+  const wrote = () => {
+    if (marked.note === null) return null
+    return texts.deal.outcome.wrote(marked.note)
+  }
+  return {
+    sentence: markedSentenceOf(marked, organizes, supplier, day),
+    wrote: wrote(),
+  }
+}
+
+function markedSentenceOf(
   marked: MarkedFacts,
   organizes: boolean,
   supplier: string,
@@ -131,17 +172,13 @@ export function markedSentenceOf(
   const t = texts.deal.outcome
   const who = organizes ? supplier : t.theLineup
   const when = day === '' ? '' : t.onDay(day)
-  if (marked.outcome !== 'failed') return t.markedFulfilled(who, when)
-  const words: Record<string, string> = organizes
-    ? t.organizerReasonsInSentence
-    : t.supplierReasonsInSentence
-  const reasons = marked.reasons.map((reason) => words[reason] ?? '')
-  const last = reasons.at(-1) ?? ''
-  const all =
-    reasons.length === 1
-      ? last
-      : `${reasons.slice(0, -1).join(', ')}${t.and}${last}`
-  return t.markedFailed(who, when, all)
+  if (marked.outcome !== 'failed') {
+    if (organizes) return t.markedFulfilledOrganizer(who, when)
+    return t.markedFulfilledSupplier(who, when)
+  }
+  const reasons = reasonsInSentence(marked.reasons, organizes)
+  if (reasons === '') return t.markedFailedOnly(who, when)
+  return t.markedFailed(who, when, reasons)
 }
 
 export function outcomeProblemsOf(form: OutcomeForm): OutcomeProblems | null {

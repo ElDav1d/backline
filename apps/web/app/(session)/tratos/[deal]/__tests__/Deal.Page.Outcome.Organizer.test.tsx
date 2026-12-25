@@ -8,6 +8,7 @@ import { chooseOutcome, clickMark, tickReason } from './helpers'
 import {
   organizerAfterGigMock,
   organizerMarkedFailedMock,
+  organizerMarkedFailedWithNoteMock,
   organizerMarkedFulfilledMock,
 } from './mocks'
 
@@ -70,7 +71,7 @@ it('says what fulfilling is for whoever organizes', async () => {
 
   await pageIsRead()
   const whatIs = screen.getByText(
-    'Trajo su pantalla de bajo a su hora y era como la describió.',
+    'Trajo su pantalla de bajo a su hora y tal como dijo.',
   )
   expect(whatIs).toBeInTheDocument()
 })
@@ -132,7 +133,7 @@ it('sends that whoever rents the piece fulfilled', async () => {
   await clickMark()
 
   await theMarkedSentenceIs(
-    'Marcaste que Juan cumplió, el domingo 20 de diciembre.',
+    'Marcaste que Juan cumplió, el domingo 20 de diciembre. Así da gusto.',
   )
   expect(sent).toEqual([{ outcome: 'fulfilled', reasons: [], note: '' }])
 })
@@ -142,7 +143,7 @@ it('says what was marked, once they marked that whoever rents the piece fulfille
   render(<Page />)
 
   await theMarkedSentenceIs(
-    'Marcaste que Juan cumplió, el domingo 20 de diciembre.',
+    'Marcaste que Juan cumplió, el domingo 20 de diciembre. Así da gusto.',
   )
 })
 
@@ -152,6 +153,19 @@ it('says what was marked when they marked that it failed, with the reasons', asy
 
   await theMarkedSentenceIs(
     'Marcaste que Juan falló, el domingo 20 de diciembre: no trajo la pieza y llegó tarde.',
+  )
+})
+
+it('says the text that whoever organizes wrote, under the sentence', async () => {
+  withDeal(organizerMarkedFailedWithNoteMock)
+  render(<Page />)
+
+  await theMarkedSentenceIs(
+    'Marcaste que Juan falló, el domingo 20 de diciembre: no trajo la pieza y algo más.',
+  )
+  const sentence = screen.getByText(/Marcaste que Juan falló/)
+  expect(sentence.nextElementSibling).toHaveTextContent(
+    'Escribiste: «Avisó una hora antes.»',
   )
 })
 

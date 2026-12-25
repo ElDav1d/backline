@@ -197,6 +197,7 @@ export const markedFulfilledMock = {
   marked: {
     outcome: 'fulfilled',
     reasons: [],
+    note: null,
     marked_at: '2026-12-20T10:00:00Z',
   },
 } satisfies DealResponse
@@ -206,6 +207,7 @@ export const markedFailedMock = {
   marked: {
     outcome: 'failed',
     reasons: ['not_paid'],
+    note: null,
     marked_at: '2026-12-20T10:00:00Z',
   },
 } satisfies DealResponse
@@ -215,6 +217,38 @@ export const markedFailedManyMock = {
   marked: {
     outcome: 'failed',
     reasons: ['not_paid', 'not_on_time', 'other'],
+    note: null,
+    marked_at: '2026-12-20T10:00:00Z',
+  },
+} satisfies DealResponse
+
+// Marked with «Otro motivo» first and another one after it.
+export const markedFailedOtherFirstMock = {
+  ...markedFulfilledMock,
+  marked: {
+    outcome: 'failed',
+    reasons: ['other', 'not_paid'],
+    note: null,
+    marked_at: '2026-12-20T10:00:00Z',
+  },
+} satisfies DealResponse
+
+export const markedFailedOnlyOtherMock = {
+  ...markedFulfilledMock,
+  marked: {
+    outcome: 'failed',
+    reasons: ['other'],
+    note: null,
+    marked_at: '2026-12-20T10:00:00Z',
+  },
+} satisfies DealResponse
+
+export const markedFailedWithNoteMock = {
+  ...markedFulfilledMock,
+  marked: {
+    outcome: 'failed',
+    reasons: ['not_paid'],
+    note: 'Me dieron 30 € en vez de 40.',
     marked_at: '2026-12-20T10:00:00Z',
   },
 } satisfies DealResponse
@@ -248,6 +282,17 @@ export const organizerMarkedFailedMock = {
   marked: {
     outcome: 'failed',
     reasons: ['piece_not_brought', 'arrived_late'],
+    note: null,
+    marked_at: '2026-12-20T10:00:00Z',
+  },
+} satisfies DealResponse
+
+export const organizerMarkedFailedWithNoteMock = {
+  ...ofOrganizer(markedFailedMock),
+  marked: {
+    outcome: 'failed',
+    reasons: ['piece_not_brought', 'other'],
+    note: 'Avisó una hora antes.',
     marked_at: '2026-12-20T10:00:00Z',
   },
 } satisfies DealResponse

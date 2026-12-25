@@ -12,11 +12,11 @@ import {
   isOneOClock,
   timeShown,
 } from './venue-time'
-import type { MarkedFacts, OutcomeShown } from './deal-outcome'
+import type { MarkedFacts, MarkedShown, OutcomeShown } from './deal-outcome'
 import {
   dealOfOrganizerAfterGig,
   gigOfSupplier,
-  markedSentenceOf,
+  markedShownOf,
   outcomeShownOf,
 } from './deal-outcome'
 
@@ -102,9 +102,9 @@ export interface DealPageShown {
   // right under what is to be done (question 167 of the plan).
   reconfirm: boolean
   // The day after the gig, what whoever reads the deal still has to say: whether
-  // the other party fulfilled it. Once said, the sentence that tells it.
+  // the other party fulfilled it. Once said, what they marked.
   outcome: OutcomeShown | null
-  marked: string | null
+  marked: MarkedShown | null
   // «Todo lo acordado», once the deal was closed.
   agreed: AgreedShown | null
 }
@@ -328,9 +328,9 @@ function markedOf(
   deal: DealFacts,
   stage: Stage,
   organizes: boolean,
-): string | null {
+): MarkedShown | null {
   if (stage !== 'after-gig' || deal.marked === null) return null
-  return markedSentenceOf(
+  return markedShownOf(
     deal.marked,
     organizes,
     deal.supplier_name ?? '',

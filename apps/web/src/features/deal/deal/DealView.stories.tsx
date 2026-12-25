@@ -343,7 +343,7 @@ const toMark = {
   outcome: {
     question: '¿Cumplió el cartel con lo acordado?',
     whatIs:
-      'Te pagaron los 40 € en mano y recogiste tu pantalla de bajo como la dejaste.',
+      'Te pagaron los 40 € en mano y recogiste tu pantalla de bajo tal como estaba.',
     promise:
       'Se guarda con el trato. Ana no lo ve, ni nadie de fuera. No se puede cambiar después.',
     reasons: supplierReasons,
@@ -400,7 +400,11 @@ export const SupplierMarked: Story = {
       ...shown,
       label: reconfirmedLabel,
       deal: supplierGig,
-      marked: 'Marcaste que el cartel cumplió, el domingo 20 de diciembre.',
+      marked: {
+        sentence:
+          'Marcaste que el cartel cumplió, el domingo 20 de diciembre. Gente seria.',
+        wrote: null,
+      },
     },
   },
 }
@@ -427,8 +431,11 @@ export const SupplierMarkedFailed: Story = {
       ...shown,
       label: reconfirmedLabel,
       deal: supplierGig,
-      marked:
-        'Marcaste que el cartel falló, el domingo 20 de diciembre: no te pagaron lo acordado.',
+      marked: {
+        sentence:
+          'Marcaste que el cartel falló, el domingo 20 de diciembre: no te pagaron lo acordado, no estaban a la hora acordada y algo más.',
+        wrote: 'Escribiste: «Me dieron 30 € en vez de 40.»',
+      },
     },
   },
 }
@@ -440,7 +447,7 @@ const organizerToMark = {
   deal: 'El trato: Juan traía su pantalla de bajo y cobraba 40 € en mano, 20 € de La primera banda y 20 € de La segunda banda.',
   outcome: {
     question: '¿Cumplió Juan con lo acordado?',
-    whatIs: 'Trajo su pantalla de bajo a su hora y era como la describió.',
+    whatIs: 'Trajo su pantalla de bajo a su hora y tal como dijo.',
     promise:
       'Se guarda con el trato. Juan no lo ve, ni nadie de fuera. No se puede cambiar después.',
     reasons: [
@@ -478,7 +485,27 @@ export const OrganizerMarked: Story = {
       label: reconfirmedLabel,
       lead: organizerToMark.lead,
       deal: organizerToMark.deal,
-      marked: 'Marcaste que Juan cumplió, el domingo 20 de diciembre.',
+      marked: {
+        sentence:
+          'Marcaste que Juan cumplió, el domingo 20 de diciembre. Así da gusto.',
+        wrote: null,
+      },
+    },
+  },
+}
+
+export const OrganizerMarkedFailed: Story = {
+  args: {
+    deal: {
+      ...organizer,
+      label: reconfirmedLabel,
+      lead: organizerToMark.lead,
+      deal: organizerToMark.deal,
+      marked: {
+        sentence:
+          'Marcaste que Juan falló, el domingo 20 de diciembre: no trajo la pieza y llegó tarde.',
+        wrote: null,
+      },
     },
   },
 }
@@ -522,6 +549,54 @@ export const SupplierUnconfirmedToMarkTablet: Story = {
 
 export const SupplierUnconfirmedToMarkDesktop: Story = {
   args: { deal: unconfirmedToMark },
+  parameters: desktop,
+  globals: { viewport: { value: 'desktop' } },
+}
+
+export const SupplierMarkedTablet: Story = {
+  args: SupplierMarked.args,
+  parameters: tablet,
+  globals: { viewport: { value: 'tablet' } },
+}
+
+export const SupplierMarkedDesktop: Story = {
+  args: SupplierMarked.args,
+  parameters: desktop,
+  globals: { viewport: { value: 'desktop' } },
+}
+
+export const OrganizerMarkedTablet: Story = {
+  args: OrganizerMarked.args,
+  parameters: tablet,
+  globals: { viewport: { value: 'tablet' } },
+}
+
+export const OrganizerMarkedDesktop: Story = {
+  args: OrganizerMarked.args,
+  parameters: desktop,
+  globals: { viewport: { value: 'desktop' } },
+}
+
+export const SupplierMarkedFailedTablet: Story = {
+  args: SupplierMarkedFailed.args,
+  parameters: tablet,
+  globals: { viewport: { value: 'tablet' } },
+}
+
+export const SupplierMarkedFailedDesktop: Story = {
+  args: SupplierMarkedFailed.args,
+  parameters: desktop,
+  globals: { viewport: { value: 'desktop' } },
+}
+
+export const OrganizerMarkedFailedTablet: Story = {
+  args: OrganizerMarkedFailed.args,
+  parameters: tablet,
+  globals: { viewport: { value: 'tablet' } },
+}
+
+export const OrganizerMarkedFailedDesktop: Story = {
+  args: OrganizerMarkedFailed.args,
   parameters: desktop,
   globals: { viewport: { value: 'desktop' } },
 }
