@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.adapters.clock import FixedClock
@@ -298,3 +299,23 @@ def test_keeps_the_link_of_the_chosen_email_working_after_forgetting_origins(
 
     assert opened.status_code == 200
     assert client.get("/session").json()["email"] == "replier@example.test"
+
+
+def test_forgets_origins_even_when_a_notice_fails_unexpectedly(
+    client: TestClient,
+    clock: FixedClock,
+    outbox: Outbox,
+    deadline_notice_secret: str,
+) -> None:
+    # A plan B of a band that the gig sheet does not have breaks the notice.
+    WantedBuilder().with_deadline(PAST).with_plan_b(PlanB(band_id=99)).save()
+    ask_for_codes(client, times=20)
+    clock.advance(days=1, minutes=1)
+    with pytest.raises(KeyError):
+        notify(client, deadline_notice_secret)
+    clock.advance(days=-1, minutes=-1)
+
+    asked = client.post("/sign-in", json={"email": "supplier@example.test"})
+
+    assert asked.status_code == 204
+    assert len(outbox.sent_to("supplier@example.test")) == 1

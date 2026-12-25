@@ -8,8 +8,8 @@ from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from app.adapters.http.asker import Email
 from app.adapters.http.dependencies import (
+    forget_old_origins,
     get_deadline_notice_secret,
-    get_sign_in_code_repository,
     get_web_url,
 )
 from app.adapters.http.errors import errors
@@ -25,8 +25,7 @@ from app.adapters.http.gig_sheet import (
     WantedStore,
     Written,
 )
-from app.application import gig_sheet, sign_in, wanted
-from app.application.ports import SignInCodeRepository
+from app.application import gig_sheet, wanted
 from app.application.wanted import ReplyData, WantedPage, WantedView
 from app.domain.gig_sheet import Provider
 from app.domain.permissions import Action, State
@@ -453,7 +452,12 @@ def check_deadline_notice_secret(
 @router.post(
     "/deadline-notices",
     responses=errors(401),
-    dependencies=[Depends(check_deadline_notice_secret)],
+    # In this order: without the secret, nothing is erased. This is the only
+    # daily pass, so the erasing of old origins goes with it.
+    dependencies=[
+        Depends(check_deadline_notice_secret),
+        Depends(forget_old_origins),
+    ],
 )
 def notify_expired_wanted(
     gig_sheets: GigSheets,
@@ -462,18 +466,16 @@ def notify_expired_wanted(
     mailer: TheMailer,
     clock: TheClock,
     web_url: Annotated[str, Depends(get_web_url)],
-    codes: Annotated[SignInCodeRepository, Depends(get_sign_in_code_repository)],
 ) -> NoticesResponse:
     """For the daily workflow, not for a person: tells whoever organizes each
     wanted whose deadline passed with no deal."""
-    noticed = wanted.notify_expired_wanted(
-        gig_sheets=gig_sheets,
-        wanted=wanted_store,
-        deals=deals,
-        mailer=mailer,
-        clock=clock,
-        web_url=web_url,
+    return NoticesResponse(
+        noticed=wanted.notify_expired_wanted(
+            gig_sheets=gig_sheets,
+            wanted=wanted_store,
+            deals=deals,
+            mailer=mailer,
+            clock=clock,
+            web_url=web_url,
+        )
     )
-    # This is the only daily pass, so the erasing of old origins goes with it.
-    sign_in.forget_old_origins(codes=codes, clock=clock)
-    return NoticesResponse(noticed=noticed)

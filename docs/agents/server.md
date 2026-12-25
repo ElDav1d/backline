@@ -154,7 +154,7 @@ Los envía `POST /deadline-notices`, y la API no tiene tareas programadas: la ll
 
 La IP se guarda en `sign_in_code.origin` y solo la lee el tope por origen, que mira la última hora.
 
-- **La borra la pasada diaria,** `POST /deadline-notices`: deja vacío el `origin` de todo código pedido hace más de un día. El código y su enlace se quedan.
+- **La borra la pasada diaria,** `POST /deadline-notices`: deja vacío el `origin` de todo código pedido hace más de un día. El código y su enlace se quedan. Lo hace en una transacción propia, que se confirma antes de los avisos: un aviso que falle no deshace el borrado.
 - **Se guarda, como mucho, unos dos días:** el plazo es de un día y la pasada es una al día, así que un código pedido justo después de una pasada conserva la IP hasta la siguiente en la que ya tenga más de un día.
 - **Si la pasada no corre o falla,** la IP sigue ahí hasta la siguiente que salga bien.
 
