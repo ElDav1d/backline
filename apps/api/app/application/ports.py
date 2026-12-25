@@ -70,6 +70,11 @@ class SignInCodeRepository(Protocol):
 
     def count_from_origin(self, origin: str, since: datetime) -> int: ...
 
+    def forget_origins(self, asked_before: datetime) -> None:
+        """Erases the origin of every code asked for before then. The codes and
+        their links stay."""
+        ...
+
     def count_failed_attempts(self, email: str, since: datetime) -> int:
         """The wrong attempts on the address's codes sent since then."""
         ...

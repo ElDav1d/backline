@@ -19,6 +19,7 @@ from app.domain.sign_in import (
     may_ask_for_code,
     may_try_code,
     normalize_email,
+    origins_forgotten_before,
 )
 
 
@@ -65,6 +66,11 @@ def start_sign_in(
             ),
         )
     )
+
+
+def forget_old_origins(*, codes: SignInCodeRepository, clock: Clock) -> None:
+    """Erases where each code older than a day was asked from."""
+    codes.forget_origins(origins_forgotten_before(clock.now()))
 
 
 def confirm_sign_in_code(
