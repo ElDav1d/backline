@@ -118,8 +118,8 @@ Ninguno está en el repositorio. Un agente no los lee ni los escribe: los pone D
 |---|---|---|
 | `DATABASE_URL` | Render, en el grupo de variables `backline-api` | La conexión directa a Neon, sin pooling |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` y `SMTP_PASSWORD` | Render, en el grupo `backline-api` | El correo que envía la API. Sin `SMTP_HOST` la API no arranca |
-| `EMAIL_FROM` | Render, en el grupo `backline-api` | El remitente del correo. Sin ella, el envío falla. Se pone con el #145 |
-| `WEB_URL` | Render, en el grupo `backline-api` | El dominio de la web, para los enlaces del correo. Sin ella apuntan a `http://localhost:3000`. No es secreta. Se pone con el #145 |
+| `EMAIL_FROM` | Render, en el grupo `backline-api` | El remitente del correo. Sin ella, el envío falla. Se pone con el #445 |
+| `WEB_URL` | Render, en el grupo `backline-api` | El dominio de la web, para los enlaces del correo. Sin ella apuntan a `http://localhost:3000`. No es secreta. Se pone con el #445 |
 | `DEADLINE_NOTICE_SECRET` | Render, en el grupo `backline-api`, y los secretos del entorno `production` de Actions, para el flujo diario | Que solo ese flujo pueda pedir los avisos de «se busca» vencido. Sin ella, la ruta responde siempre 401 |
 | `WEB_PROXY_SECRET` | Render, en el grupo `backline-api`, y Vercel, en las variables del entorno de producción, con el mismo valor en los dos | Que la API se fíe de la dirección de quien usa la web. Ver «El origen detrás del proxy» |
 | `API_URL` | Vercel, en las variables del entorno de producción, de tipo Config y no Secret | Dónde está la API. No es secreta. Ver «Las variables de Vercel» |
