@@ -17,7 +17,10 @@ export function GigSheetPieces({ shown, onGo }: GigSheetPiecesProps) {
   const hasSolved = shown.solved.length > 0
   if (noPieces) {
     return (
-      <section aria-labelledby="gig-sheet-pieces">
+      <section
+        className={styles.section}
+        aria-labelledby="gig-sheet-pieces"
+      >
         <h2 id="gig-sheet-pieces" className={styles.sectionTitle}>
           {t.noneTitle}
         </h2>

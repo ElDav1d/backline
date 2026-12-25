@@ -8,6 +8,7 @@ import { PageHeader } from 'ui/page-header'
 import type { PlanBKind, WantedProblems } from '../model/wanted-form'
 import { WantedTerms } from '../views/WantedTerms'
 import styles from '../views/gig-sheet-page.module.css'
+import editStyles from './edit-wanted.module.css'
 import { Unavailable } from '../views/Unavailable'
 
 interface WantedEditViewProps {
@@ -83,7 +84,7 @@ export function WantedEditView({
               onSave()
             }}
           >
-            <div className={styles.body}>
+            <div className={editStyles.body}>
               <div className={styles.notice} ref={failedRef} tabIndex={-1}>
                 <Notice kind="error">{failedMessage()}</Notice>
               </div>

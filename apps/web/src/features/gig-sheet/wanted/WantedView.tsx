@@ -53,19 +53,21 @@ function State({ wanted }: { wanted: WantedShown }) {
       />
     )
   }
-  if (wanted.replies.length === 0) {
-    return (
-      <StatusLabel
-        level="urgent"
-        pictogram={<Dash />}
-        word={t.pieces.status.unanswered}
-      />
-    )
-  }
+  return (
+    <StatusLabel
+      level="urgent"
+      pictogram={<Dash />}
+      word={t.pieces.status.unanswered}
+    />
+  )
+}
+
+// What takes the place of the label once it expired with replies.
+function ExpiredNotice() {
   return (
     <div className={styles.notice}>
       <Notice kind="tension" pictogram={<Clock />}>
-        {t.wanted.expired}
+        {texts.gigSheet.wanted.expired}
       </Notice>
     </div>
   )
@@ -185,10 +187,12 @@ function Expired({ wanted, onGo }: RepliesProps) {
 
 function Shown({ wanted, copied, onShare, onGo }: ShownProps) {
   const t = texts.gigSheet.wanted
+  const expiredWithReplies = wanted.expired && wanted.replies.length > 0
   return (
     <>
-      <State wanted={wanted} />
+      {expiredWithReplies && <ExpiredNotice />}
       <div className={styles.section}>
+        {!expiredWithReplies && <State wanted={wanted} />}
         <p className={styles.lead}>{wanted.deadline}</p>
         {wanted.planB !== null && <p className={styles.text}>{wanted.planB}</p>}
         {wanted.canEdit && (

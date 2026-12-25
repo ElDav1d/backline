@@ -56,6 +56,11 @@
   gap: var(--space-text-gap);
 }
 
+/* A status label is as wide as its word, not as the column. */
+.section > [data-level] {
+  align-self: flex-start;
+}
+
 .sectionTitle {
   margin: 0;
   color: var(--color-ink);
@@ -146,10 +151,6 @@
   composes: text;
   font-weight: var(--font-weight-strong);
   word-spacing: var(--font-word-spacing-strong);
-}
-
-.body section > .sectionTitle {
-  margin-block-end: var(--space-text-gap);
 }
 
 /* The rows draw their own rule under each one, so the list has no gap. */

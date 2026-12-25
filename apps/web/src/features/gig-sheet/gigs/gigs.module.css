@@ -41,6 +41,12 @@
   composes: sectionTitle from '../views/gig-sheet-page.module.css';
 }
 
+/* The list keeps a second gap under each title of section, which the screens of
+   the gig sheet and of the wanted no longer have: #376 leaves it as it was. */
+.body section > .sectionTitle {
+  margin-block-end: var(--space-text-gap);
+}
+
 .rows {
   composes: rows from '../views/gig-sheet-page.module.css';
 }
