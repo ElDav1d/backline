@@ -829,11 +829,13 @@ Lo preguntó David: si el trato vive también en un correo. No: vive en el produ
 
 ### Desde dónde se envía el correo
 
-Decidido en la pregunta 36: por SMTP, desde una cuenta de Gmail nueva. David: «exacto, nueva cuenta, Last Responsible Moment».
+Decidido «de momento» en la pregunta 269, el 25 de diciembre: por SMTP con Resend, desde un dominio propio. Cambia la pregunta 36, que enviaba desde una cuenta de Gmail nueva.
 
-- **Decisión abierta:** comprar un dominio y enviar desde él.
+- **Lo que le toca a David:** comprar el dominio, verificarlo en Resend y poner las variables en Render. Está en el #445, para el lunes 28.
+- **Decisión abierta:** si la web usa también ese dominio. Es el D27, #13.
 - **Fecha tope:** antes de que use el producto alguien que no sea David, o cuando el nombre deje de ser provisional. Está en el #137.
-- **Lo que le toca a David:** crear la cuenta, con la verificación en dos pasos y su contraseña de aplicación. Va en el mismo ticket que las cuentas de alojamiento, para el jueves 10.
+
+Lo que sigue es lo que se comparó en la pregunta 36.
 
 El problema: sin un dominio propio, el servicio de correo previsto solo entrega a la dirección de su cuenta. Un trato necesita dos identidades distintas, así que eso no basta ni para la demo.
 
@@ -846,12 +848,14 @@ El problema: sin un dominio propio, el servicio de correo previsto solo entrega 
 - **La cuenta de Gmail sería nueva y solo para esto.** Su contraseña de aplicación da acceso al buzón entero, así que no debe ser la cuenta personal de nadie. La crea David.
 - **En los tests no se envía nada:** el adaptador de prueba guarda los mensajes. En local, el enlace sale por el registro.
 
-#### El SMTP no sale del plan gratuito de Render
+#### Qué SMTP sale del plan gratuito de Render
 
-Comprobado el 13 de diciembre, al revisar la PR del despliegue (#125), en la documentación de Render: su plan gratuito bloquea la salida a los puertos 25, 465 y 587. Esta decisión y la de coste cero (pregunta 30) no caben juntas. «Las dos opciones usan el mismo código» deja de valer desde Render gratuito: SMTP no sale, ni a Gmail ni a Resend.
+Comprobado el 13 de diciembre, al revisar la PR del despliegue (#125), en la documentación de Render: su plan gratuito bloquea la salida a los puertos 25, 465 y 587. Esta decisión y la de coste cero (pregunta 30) no caben juntas. De ahí se dedujo que ningún SMTP sale del plan gratuito.
 
-- **Decisión abierta:** cómo sale el correo desde producción. Pagar el primer plan de Render, que abre el 465 y el 587 y adelanta la decisión de pago del D23, o enviar por la API HTTPS de un proveedor, con un adaptador nuevo. Las opciones, sus pegas y la apuesta de Fable están en el D39, #145.
-- **Fecha tope:** el lunes 28, el día de la congelación, y solo para pagar el primer plan de Render, que no toca código. Las otras dos opciones piden un adaptador nuevo, que es un ticket de agente: caducan el miércoles 23, porque el 24 y el 25 no cuentan y el núcleo se cierra el 27. Venció el viernes 18 sin decidir, y David la llevó al último momento responsable el 22 de diciembre (pregunta 243). Mientras tanto, en producción no sale ningún correo: no se puede identificar nadie ni recorrer el trato sobre lo desplegado, que es el criterio 2 del 31.
+**Corregido el 25 de diciembre (pregunta 269):** Resend acepta también el puerto 2587, que Render no nombra entre los bloqueados. Usa STARTTLS, como ya hace el adaptador, y el puerto se elige con `SMTP_PORT`: no pide código. **Sin comprobar** que salga desde Render: se ve al enviar el primer correo, en el #445.
+
+- **Decisión abierta:** qué se hace si el 2587 no sale desde Render. Pagar su primer plan, que abre el 465 y el 587 y adelanta la decisión de pago del D23, o enviar por la API HTTPS de Resend, con un adaptador nuevo. Las opciones que se compararon están en el D39, #145.
+- **Fecha tope:** el lunes 28, el día de la congelación. Para entonces, pagar el primer plan es lo único que no toca código. Hasta que el #445 esté hecho, en producción no sale ningún correo: no se puede identificar nadie ni recorrer el trato sobre lo desplegado, que es el criterio 2 del 31.
 - **Lo que no espera a esta decisión:** la pantalla de identificarse se construye y se prueba sin enviar nada.
 
 ### Qué avisos entran
@@ -1617,7 +1621,7 @@ Ordenados por lo que pueden costar.
 | Cómo se comprueba la identidad | Por correo, con un enlace y un código |
 | Por qué canal llegan los avisos | Por correo, y solo los que salen de un hecho |
 | Cuánto puede pesar una página | Sigue sin cifra. Se fija al medir el esqueleto desplegado |
-| Las condiciones de uso y la política de datos | Siguen abiertas, con su ticket y su fecha tope. Lo mínimo de la política de datos entra en la entrega del 31 (pregunta 263): #418, #419 y #421. El borrado a mano (#420) espera a la primera petición (pregunta 266) |
+| Las condiciones de uso y la política de datos | Siguen abiertas, con su ticket y su fecha tope. Lo mínimo de la política de datos entra en la entrega del 31 (pregunta 263): #418, #419 y #421. Su texto es provisional y se itera en el #444 (pregunta 268). El borrado a mano (#420) espera a la primera petición (pregunta 266) |
 
 ## Rastro de la entrevista
 
