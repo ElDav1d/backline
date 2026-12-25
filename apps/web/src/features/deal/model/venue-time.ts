@@ -1,4 +1,8 @@
-import { formatDayOfWeek, formatTime } from '@/shared/texts/format'
+import {
+  formatDayOfWeek,
+  formatTime,
+  formatWeekdayAndDay,
+} from '@/shared/texts/format'
 import { defaultLocale } from '@/shared/texts/locale'
 
 // How the days and the times of a deal are read, at the venue.
@@ -45,6 +49,13 @@ export function dateInSentence(date: string | null): string {
 export function dayInSentence(instant: string | null): string {
   if (instant === null) return ''
   return dateInSentence(atTheVenue(instant).date)
+}
+
+// «martes 15»: the second day of a sentence leaves out the month it shares
+// with the first one.
+export function secondDayOf(date: string, first: string): string {
+  if (date.slice(0, 7) !== first.slice(0, 7)) return dateInSentence(date)
+  return formatWeekdayAndDay(dayOf(date), defaultLocale)
 }
 
 // «17:00», «0:30»: a time at the venue, `17:00:00`, as it is read.

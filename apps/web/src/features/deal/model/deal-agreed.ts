@@ -1,12 +1,10 @@
 import { texts } from '@/shared/texts/es'
-import { formatWeekdayAndDay } from '@/shared/texts/format'
-import { defaultLocale } from '@/shared/texts/locale'
 import { dealShown, type DealTerms } from './deal-shown'
 import {
   atTheVenue,
   dateInSentence,
-  dayOf,
   isOneOClock,
+  secondDayOf,
   timeShown,
 } from './venue-time'
 
@@ -45,13 +43,6 @@ function handOverOf(deal: AgreedFacts): string {
   const delivered = t.at(isOneOClock(delivery), timeShown(delivery))
   const pickedUp = t.about(isOneOClock(pickup), timeShown(pickup))
   return `${whereOf(deal.terms)}${t.handOverAt(delivered, pickedUp)}`
-}
-
-// «martes 15»: the second day of a sentence leaves out the month it shares
-// with the first one.
-function secondDayOf(date: string, first: string): string {
-  if (date.slice(0, 7) !== first.slice(0, 7)) return dateInSentence(date)
-  return formatWeekdayAndDay(dayOf(date), defaultLocale)
 }
 
 // «Ana lo aceptó el lunes 14 de diciembre a las 21:05, y Juan el martes 15 a

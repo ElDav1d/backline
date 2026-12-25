@@ -55,7 +55,7 @@ export function DealTimesScreen() {
   async function send() {
     if (facts === undefined || setTimes.isPending) return
     const mode = dealTimesModeOf(facts)
-    const found = dealTimesProblemsOf(form, mode)
+    const found = dealTimesProblemsOf(form, facts, new Date())
     setProblems(found)
     setFailed(false)
     if (found !== null) return
@@ -79,7 +79,7 @@ export function DealTimesScreen() {
       onTryAgain={() => void read.refetch()}
       form={form}
       problems={problems}
-      reconfirmUntilError={reconfirmUntilErrorOf(facts)}
+      reconfirmUntilError={reconfirmUntilErrorOf(facts, new Date())}
       waiting={setTimes.isPending}
       failed={failed}
       onFieldChange={(field, value) => {

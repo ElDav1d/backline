@@ -108,6 +108,29 @@ it('says what fails, where, when and who brings the piece instead', async () => 
   expect(lead).toBeInTheDocument()
 })
 
+it('names the month of the gig when it is not the one of the deadline', async () => {
+  withDeal({
+    ...organizerNotReconfirmedMock,
+    reconfirm_until: '2026-12-30',
+    terms: { ...organizerNotReconfirmedMock.terms, gig_date: '2027-01-15' },
+  })
+  render(<Page />)
+
+  const lead = await screen.findByText(
+    /ya no trae su pantalla de bajo a La sala el viernes 15 de enero\./,
+  )
+  expect(lead).toBeInTheDocument()
+})
+
+it('writes a number of only zeros as it was written', async () => {
+  withDeal({ ...organizerToReconfirmMock, supplier_phone: '000 000 000' })
+  render(<Page />)
+
+  const number = await screen.findByText('000 000 000')
+
+  expect(number).toBeVisible()
+})
+
 it('says the venue brings the piece as the plan B', async () => {
   withDeal({
     ...organizerNotReconfirmedMock,

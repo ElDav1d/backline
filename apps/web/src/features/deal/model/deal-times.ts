@@ -1,7 +1,8 @@
 import { texts } from '@/shared/texts/es'
-import { formatDayOfWeek, formatWeekdayAndDay } from '@/shared/texts/format'
+import { formatDayOfWeek } from '@/shared/texts/format'
 import { defaultLocale } from '@/shared/texts/locale'
 import { planBOf, type DealFacts } from './deal-page'
+import { atTheVenue, dayOf, secondDayOf } from './venue-time'
 
 // The form of the final times, as the fields of the system give them: `17:00`
 // and `2026-12-17`.
@@ -52,14 +53,9 @@ export function dealTimesModeOf(deal: DealFacts): DealTimesMode {
   return 'set'
 }
 
-function dateOf(date: string): Date {
-  const [year, month, day] = date.split('-').map(Number)
-  return new Date(year ?? 0, (month ?? 1) - 1, day ?? 1)
-}
-
 function sentenceOf(deal: DealFacts): string {
   const terms = deal.terms
-  const day = formatDayOfWeek(dateOf(terms.gig_date), defaultLocale)
+  const day = formatDayOfWeek(dayOf(terms.gig_date), defaultLocale)
   return texts.deal.times.sentence(
     deal.supplier_name ?? '',
     terms.piece.toLocaleLowerCase(defaultLocale),
@@ -147,16 +143,30 @@ export function dealTimesFormShownOf(
   return dealTimesFormOf(deal)
 }
 
-// What is wrong before sending, or `null` if nothing is. The range of the last
-// day is the API's to check: it knows today.
+// Today at the venue, `2026-12-17`: what the device's time zone says never
+// decides a day, as in the API.
+function todayAtTheVenue(now: Date): string {
+  return atTheVenue(now.toISOString()).date
+}
+
+// Whether the last day is missing or does not fall between today and the day
+// of the gig, both included, as the API checks it.
+function isWrongLastDay(day: string, now: Date, gigDate: string): boolean {
+  return day === '' || day < todayAtTheVenue(now) || day > gigDate
+}
+
+// What is wrong before sending, all at once, or `null` if nothing is.
 export function dealTimesProblemsOf(
   form: DealTimesForm,
-  mode: DealTimesMode,
+  deal: DealFacts,
+  now: Date,
 ): DealTimesProblems | null {
+  const asked = dealTimesModeOf(deal) !== 'change-reconfirmed'
   const problems = {
     delivery: form.delivery === '',
     pickup: form.pickup === '',
-    reconfirmUntil: mode !== 'change-reconfirmed' && form.reconfirmUntil === '',
+    reconfirmUntil:
+      asked && isWrongLastDay(form.reconfirmUntil, now, deal.terms.gig_date),
   }
   const any = problems.delivery || problems.pickup || problems.reconfirmUntil
   if (!any) return null
@@ -173,8 +183,11 @@ export function dealTimesToSendOf(
 }
 
 // «Elige un día entre hoy y el sábado 19, el del concierto.»
-export function reconfirmUntilErrorOf(deal: DealFacts | undefined): string {
+export function reconfirmUntilErrorOf(
+  deal: DealFacts | undefined,
+  now: Date,
+): string {
   if (deal === undefined) return ''
-  const day = formatWeekdayAndDay(dateOf(deal.terms.gig_date), defaultLocale)
+  const day = secondDayOf(deal.terms.gig_date, todayAtTheVenue(now))
   return texts.deal.times.reconfirmUntilOutOfRange(day)
 }
