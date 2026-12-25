@@ -2034,7 +2034,7 @@
   "paths": {
     "/deadline-notices": {
       "post": {
-        "description": "For the daily workflow, not for a person: tells whoever organizes each\nwanted whose deadline passed with no deal.",
+        "description": "For the daily workflow, not for a person: tells whoever organizes each\nwanted whose deadline passed with no deal. It also erases the IP of every\ncode asked for more than a day before.",
         "operationId": "notify_expired_wanted",
         "parameters": [
           {

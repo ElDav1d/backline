@@ -21,6 +21,7 @@ from app.adapters.postgres.sign_in_code_repository import (
     PostgresSignInCodeRepository,
 )
 from app.adapters.postgres.wanted_repository import PostgresWantedRepository
+from app.application import sign_in
 from app.application.ports import (
     Clock,
     DealRepository,
@@ -114,6 +115,18 @@ def secure_cookies_in(environment: Mapping[str, str]) -> bool:
 # could get a session cookie before its session is saved, or one whose save
 # then fails.
 Connection = Annotated[psycopg.Connection, Depends(get_connection, scope="function")]
+
+
+def forget_old_origins(
+    database_url: Annotated[str, Depends(get_database_url)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> None:
+    """Erases the old origins in a transaction of its own, committed before the
+    route runs: a notice that fails must not bring them back."""
+    with psycopg.connect(database_url) as connection:
+        sign_in.forget_old_origins(
+            codes=PostgresSignInCodeRepository(connection), clock=clock
+        )
 
 
 def get_health_repository(

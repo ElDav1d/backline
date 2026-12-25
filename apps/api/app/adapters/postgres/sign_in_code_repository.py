@@ -66,6 +66,14 @@ class PostgresSignInCodeRepository:
     def count_from_origin(self, origin: str, since: datetime) -> int:
         return self._count("origin", origin, since)
 
+    def forget_origins(self, asked_before: datetime) -> None:
+        # The row of a deal's link holds no address as its origin.
+        self._connection.execute(
+            "update sign_in_code set origin = ''"
+            " where created_at < %s and origin <> '' and deal_id is null",
+            (asked_before,),
+        )
+
     def count_failed_attempts(self, email: str, since: datetime) -> int:
         row = self._connection.execute(
             "select coalesce(sum(attempts), 0) from sign_in_code"

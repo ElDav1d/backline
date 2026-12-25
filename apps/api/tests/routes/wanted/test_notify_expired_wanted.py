@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.adapters.clock import FixedClock
@@ -11,6 +12,8 @@ from tests.builders import (
     WantedBuilder,
     wanted_still_to_notice,
 )
+from tests.deal_link import open_deal_link
+from tests.session import sign_in
 
 HEADER = "x-deadline-notice-secret"
 PAST = datetime(2029, 12, 31, tzinfo=UTC)
@@ -207,3 +210,108 @@ def test_answers_401_and_sends_nothing_when_the_deployment_secret_is_empty(
 
     assert empty.status_code == 401
     assert outbox.sent_to("organizer@example.test") == []
+
+
+def ask_for_codes(client: TestClient, *, times: int) -> None:
+    """Asks for codes from the one origin of the tests, each for its own address."""
+    for n in range(times):
+        client.post("/sign-in", json={"email": f"organizer{n}@example.test"})
+
+
+def test_stops_counting_the_origin_of_a_code_asked_for_more_than_a_day_before(
+    client: TestClient,
+    clock: FixedClock,
+    outbox: Outbox,
+    deadline_notice_secret: str,
+) -> None:
+    ask_for_codes(client, times=20)
+    clock.advance(days=1, minutes=1)
+    notify(client, deadline_notice_secret)
+    # Only the count of the last hour reads the origin: the clock goes back into
+    # that hour to see that it is gone.
+    clock.advance(days=-1, minutes=-1)
+
+    asked = client.post("/sign-in", json={"email": "supplier@example.test"})
+
+    assert asked.status_code == 204
+    assert len(outbox.sent_to("supplier@example.test")) == 1
+
+
+def test_keeps_counting_the_origin_of_a_code_asked_for_within_the_day(
+    client: TestClient,
+    clock: FixedClock,
+    outbox: Outbox,
+    deadline_notice_secret: str,
+) -> None:
+    ask_for_codes(client, times=20)
+    clock.advance(days=1)
+    notify(client, deadline_notice_secret)
+    clock.advance(days=-1)
+
+    asked = client.post("/sign-in", json={"email": "supplier@example.test"})
+
+    assert asked.status_code == 429
+    assert outbox.sent_to("supplier@example.test") == []
+
+
+def test_keeps_the_cap_per_origin_within_its_hour(
+    client: TestClient,
+    clock: FixedClock,
+    outbox: Outbox,
+    deadline_notice_secret: str,
+) -> None:
+    ask_for_codes(client, times=20)
+    clock.advance(minutes=59)
+    notify(client, deadline_notice_secret)
+
+    asked = client.post("/sign-in", json={"email": "supplier@example.test"})
+
+    assert asked.status_code == 429
+    assert outbox.sent_to("supplier@example.test") == []
+
+
+def test_keeps_the_link_of_the_chosen_email_working_after_forgetting_origins(
+    client: TestClient,
+    clock: FixedClock,
+    outbox: Outbox,
+    deadline_notice_secret: str,
+) -> None:
+    saved = (
+        WantedBuilder()
+        .of(GigSheetBuilder().with_contact("Ana"))
+        .replied_by("replier@example.test")
+        .save()
+    )
+    sign_in(client, outbox, "organizer@example.test")
+    client.put(
+        f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/choice",
+        json={"reply": saved.replies[0].id},
+    )
+    client.delete("/session")
+    clock.advance(days=2)
+    notify(client, deadline_notice_secret)
+
+    opened = open_deal_link(client, outbox, "replier@example.test")
+
+    assert opened.status_code == 200
+    assert client.get("/session").json()["email"] == "replier@example.test"
+
+
+def test_forgets_origins_even_when_a_notice_fails_unexpectedly(
+    client: TestClient,
+    clock: FixedClock,
+    outbox: Outbox,
+    deadline_notice_secret: str,
+) -> None:
+    # A plan B of a band that the gig sheet does not have breaks the notice.
+    WantedBuilder().with_deadline(PAST).with_plan_b(PlanB(band_id=99)).save()
+    ask_for_codes(client, times=20)
+    clock.advance(days=1, minutes=1)
+    with pytest.raises(KeyError):
+        notify(client, deadline_notice_secret)
+    clock.advance(days=-1, minutes=-1)
+
+    asked = client.post("/sign-in", json={"email": "supplier@example.test"})
+
+    assert asked.status_code == 204
+    assert len(outbox.sent_to("supplier@example.test")) == 1

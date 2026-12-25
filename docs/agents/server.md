@@ -26,7 +26,7 @@ La CI comprueba esta regla, con los contratos de `apps/api/.importlinter`. Si ne
 - **La hora la da el reloj, que es un puerto.** Ninguna regla pregunta la hora al sistema. Así las pruebas la fijan.
 - **La hora entra en el SQL como parámetro.** Ninguna consulta ni valor por defecto usa `now()`: la base de datos tiene su propio reloj, y las pruebas no lo fijan.
 - **Lo que depende de una fecha se calcula al leer.** Un «se busca» vencido o un trato sin reconfirmar a tiempo no los cambia ninguna tarea programada: el estado sale de comparar sus fechas con el reloj.
-  - **La excepción es `POST /deadline-notices`,** que avisa a quien organiza de cada «se busca» vencido sin trato. La llama una vez al día un flujo de GitHub Actions, con el secreto `DEADLINE_NOTICE_SECRET` en la cabecera `X-Deadline-Notice-Secret`; sin él responde 401. Lo marca con `wanted.deadline_noticed_at` para avisar una sola vez (también marca, sin enviar nada, el que tiene su trato cerrado, para no leerlo más), y si el correo no sale no lo marca y se avisa en la siguiente llamada.
+  - **La excepción es `POST /deadline-notices`,** que avisa a quien organiza de cada «se busca» vencido sin trato. La llama una vez al día un flujo de GitHub Actions, con el secreto `DEADLINE_NOTICE_SECRET` en la cabecera `X-Deadline-Notice-Secret`; sin él responde 401. Lo marca con `wanted.deadline_noticed_at` para avisar una sola vez (también marca, sin enviar nada, el que tiene su trato cerrado, para no leerlo más), y si el correo no sale no lo marca y se avisa en la siguiente llamada. La misma llamada borra la IP de los códigos viejos: ver «Cuánto se guarda la IP de quien pide un código».
 - **La fecha y los horarios del concierto se guardan en la hora de la sala, no como un instante.** La zona la da `gig_time_zone`, y el dominio la recibe como parámetro.
 - **El correo sale por su puerto.** En las pruebas no se envía nada.
 - **La validación de lo que entra y sale por HTTP vive en el borde,** con los modelos del framework. El dominio usa tipos de la biblioteca estándar.
@@ -149,6 +149,14 @@ Los envía `POST /deadline-notices`, y la API no tiene tareas programadas: la ll
 
 - **A mano:** pestaña Actions → «Deadline notices» → Run workflow, o `gh workflow run deadline-notices.yml`.
 - **GitHub desactiva** los flujos programados de un repositorio sin actividad durante 60 días: se reactiva desde Actions.
+
+### Cuánto se guarda la IP de quien pide un código
+
+La IP se guarda en `sign_in_code.origin` y solo la lee el tope por origen, que mira la última hora.
+
+- **La borra la pasada diaria,** `POST /deadline-notices`: deja vacío el `origin` de todo código pedido hace más de un día. El código y su enlace se quedan. Lo hace en una transacción propia, que se confirma antes de los avisos: un aviso que falle no deshace el borrado.
+- **Se guarda, como mucho, unos dos días:** el plazo es de un día y la pasada es una al día, así que un código pedido justo después de una pasada conserva la IP hasta la siguiente en la que ya tenga más de un día.
+- **Si la pasada no corre o falla,** la IP sigue ahí hasta la siguiente que salga bien.
 
 ### El origen detrás del proxy
 

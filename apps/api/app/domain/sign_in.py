@@ -13,6 +13,10 @@ CODE_WINDOW = timedelta(hours=1)
 CODES_PER_ADDRESS = 5
 CODES_PER_ORIGIN = 20
 
+# How long the origin of whoever asked for a code is kept. Only the cap per
+# origin reads it, and only for the last CODE_WINDOW.
+ORIGIN_KEPT = timedelta(days=1)
+
 # The cap on wrong attempts, so that nobody guesses a code by asking for new
 # ones, each with its own attempts, day after day.
 ATTEMPTS_WINDOW = timedelta(days=1)
@@ -35,6 +39,10 @@ def normalize_email(email: str) -> str:
 
 def codes_counted_since(now: datetime) -> datetime:
     return now - CODE_WINDOW
+
+
+def origins_forgotten_before(now: datetime) -> datetime:
+    return now - ORIGIN_KEPT
 
 
 def may_ask_for_code(*, for_address: int, from_origin: int) -> bool:

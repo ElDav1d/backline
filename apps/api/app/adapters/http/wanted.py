@@ -7,7 +7,11 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from app.adapters.http.asker import Email
-from app.adapters.http.dependencies import get_deadline_notice_secret, get_web_url
+from app.adapters.http.dependencies import (
+    forget_old_origins,
+    get_deadline_notice_secret,
+    get_web_url,
+)
 from app.adapters.http.errors import errors
 from app.adapters.http.gig_sheet import (
     Codes,
@@ -448,7 +452,12 @@ def check_deadline_notice_secret(
 @router.post(
     "/deadline-notices",
     responses=errors(401),
-    dependencies=[Depends(check_deadline_notice_secret)],
+    # In this order: without the secret, nothing is erased. This is the only
+    # daily pass, so the erasing of old origins goes with it.
+    dependencies=[
+        Depends(check_deadline_notice_secret),
+        Depends(forget_old_origins),
+    ],
 )
 def notify_expired_wanted(
     gig_sheets: GigSheets,
@@ -459,7 +468,8 @@ def notify_expired_wanted(
     web_url: Annotated[str, Depends(get_web_url)],
 ) -> NoticesResponse:
     """For the daily workflow, not for a person: tells whoever organizes each
-    wanted whose deadline passed with no deal."""
+    wanted whose deadline passed with no deal. It also erases the IP of every
+    code asked for more than a day before."""
     return NoticesResponse(
         noticed=wanted.notify_expired_wanted(
             gig_sheets=gig_sheets,
