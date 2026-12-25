@@ -1,7 +1,7 @@
-import { navigation } from './setupTests'
+import './setupTests'
 import { expect, it } from 'vitest'
 import { render, screen } from '@/testing/render'
-import { clickPrivacyLink, openThePage } from './helpers'
+import { openThePage } from './helpers'
 import { today } from './mocks'
 
 it('says next to the button who keeps what is written, and what for', async () => {
@@ -14,10 +14,12 @@ it('says next to the button who keeps what is written, and what for', async () =
   )
 })
 
-it('goes from there to what is done with the data', async () => {
+it('links from there to what is done with the data', async () => {
   render(await openThePage(today))
 
-  await clickPrivacyLink()
+  const link = await screen.findByRole('link', {
+    name: /qué hacemos con tus datos/i,
+  })
 
-  expect(navigation.push).toHaveBeenCalledWith('/privacidad')
+  expect(link).toHaveAttribute('href', '/privacidad')
 })
