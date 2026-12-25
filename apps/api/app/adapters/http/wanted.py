@@ -468,7 +468,8 @@ def notify_expired_wanted(
     web_url: Annotated[str, Depends(get_web_url)],
 ) -> NoticesResponse:
     """For the daily workflow, not for a person: tells whoever organizes each
-    wanted whose deadline passed with no deal."""
+    wanted whose deadline passed with no deal. It also erases the IP of every
+    code asked for more than a day before."""
     return NoticesResponse(
         noticed=wanted.notify_expired_wanted(
             gig_sheets=gig_sheets,

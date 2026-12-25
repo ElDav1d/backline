@@ -212,14 +212,10 @@ def test_answers_401_and_sends_nothing_when_the_deployment_secret_is_empty(
     assert outbox.sent_to("organizer@example.test") == []
 
 
-def ask_for_codes(client: TestClient, *, times: int) -> list[int]:
+def ask_for_codes(client: TestClient, *, times: int) -> None:
     """Asks for codes from the one origin of the tests, each for its own address."""
-    return [
-        client.post(
-            "/sign-in", json={"email": f"organizer{n}@example.test"}
-        ).status_code
-        for n in range(times)
-    ]
+    for n in range(times):
+        client.post("/sign-in", json={"email": f"organizer{n}@example.test"})
 
 
 def test_stops_counting_the_origin_of_a_code_asked_for_more_than_a_day_before(
