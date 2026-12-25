@@ -98,7 +98,7 @@ export function DealAcceptForm({
             <p className={styles.text}>{t.onlyOrganizer(deal.organizer)}</p>
           </section>
           <p className={styles.lead}>{t.signs(deal.email)}</p>
-          <PrivacyNotice line={texts.privacy.notice.acceptDeal} />
+          <PrivacyNotice line={texts.privacy.notice.acceptDeal} onGo={onGo} />
           <div className={styles.actions}>
             <ButtonLink
               href={declineHref}

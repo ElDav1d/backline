@@ -70,6 +70,9 @@ export function WhoScreen() {
         setWritten((current) => ({ ...current, role }))
       }}
       onSubmit={submit}
+      onGo={(href) => {
+        router.push(href)
+      }}
       titleRef={titleRef}
       nameRef={nameRef}
       bandRef={bandRef}

@@ -15,6 +15,7 @@ const meta = {
     onBandChange: fn(),
     onRoleChange: fn(),
     onSubmit: fn(),
+    onGo: fn(),
     titleRef: { current: null },
     nameRef: { current: null },
     bandRef: { current: null },

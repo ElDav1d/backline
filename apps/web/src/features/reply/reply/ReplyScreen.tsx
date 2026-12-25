@@ -109,6 +109,9 @@ export function ReplyScreen({ wanted }: ReplyScreenProps) {
         setForm((current) => ({ ...current, vouched }))
       }}
       onSend={() => void sendReply()}
+      onGo={(href) => {
+        router.push(href)
+      }}
       titleRef={titleRef}
       failedRef={failedRef}
       pieceRef={pieceRef}

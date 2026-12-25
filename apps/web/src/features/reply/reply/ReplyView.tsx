@@ -30,6 +30,7 @@ interface ReplyViewProps {
   onEmailChange: (email: string) => void
   onVouchedChange: (vouched: boolean) => void
   onSend: () => void
+  onGo: (href: string) => void
   titleRef: Ref<HTMLHeadingElement>
   failedRef: Ref<HTMLDivElement>
   pieceRef: Ref<HTMLInputElement>
@@ -53,6 +54,7 @@ export function ReplyView({
   onEmailChange,
   onVouchedChange,
   onSend,
+  onGo,
   titleRef,
   failedRef,
   pieceRef,
@@ -151,7 +153,7 @@ export function ReplyView({
                 onChange={onVouchedChange}
               />
             </OptionGroup>
-            <PrivacyNotice line={texts.privacy.notice.reply} />
+            <PrivacyNotice line={texts.privacy.notice.reply} onGo={onGo} />
           </div>
           <PageBarBottom label={texts.pageBar.actions}>
             <Button

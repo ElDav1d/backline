@@ -17,6 +17,7 @@ interface IdentifyEmailViewProps {
   email: string
   onEmailChange: (email: string) => void
   onSend: () => void
+  onGo: (href: string) => void
   // The text of the error of the field, when the email is missing something.
   error: string | null
   waiting: boolean
@@ -32,6 +33,7 @@ export function IdentifyEmailView({
   email,
   onEmailChange,
   onSend,
+  onGo,
   error,
   waiting,
   slow,
@@ -83,7 +85,7 @@ export function IdentifyEmailView({
               error={error ?? undefined}
               ref={emailRef}
             />
-            <PrivacyNotice line={texts.privacy.notice.signIn} />
+            <PrivacyNotice line={texts.privacy.notice.signIn} onGo={onGo} />
           </div>
           <PageBarBottom label={texts.pageBar.actions}>
             <Button

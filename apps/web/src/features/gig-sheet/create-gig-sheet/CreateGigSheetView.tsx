@@ -25,6 +25,7 @@ interface CreateGigSheetViewProps {
   onBandChange: (position: number, name: string) => void
   onAddBand: () => void
   onCreate: () => void
+  onGo: (href: string) => void
   // Which of the required fields is missing, once the person has tried to
   // create the gig sheet.
   problems: FormProblems
@@ -64,6 +65,7 @@ export function CreateGigSheetView({
   onBandChange,
   onAddBand,
   onCreate,
+  onGo,
   problems,
   waiting,
   failed,
@@ -226,7 +228,10 @@ export function CreateGigSheetView({
                 </Button>
               </div>
             </Section>
-            <PrivacyNotice line={texts.privacy.notice.createSheet} />
+            <PrivacyNotice
+              line={texts.privacy.notice.createSheet}
+              onGo={onGo}
+            />
           </div>
           <PageBarBottom label={texts.pageBar.actions}>
             <Button

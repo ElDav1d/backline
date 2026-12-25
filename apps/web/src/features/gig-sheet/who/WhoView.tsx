@@ -18,6 +18,7 @@ interface WhoViewProps {
   onBandChange: (band: string) => void
   onRoleChange: (role: string) => void
   onSubmit: () => void
+  onGo: (href: string) => void
   titleRef: Ref<HTMLHeadingElement>
   nameRef: Ref<HTMLInputElement>
   bandRef: Ref<HTMLSelectElement>
@@ -34,6 +35,7 @@ export function WhoView({
   onBandChange,
   onRoleChange,
   onSubmit,
+  onGo,
   titleRef,
   nameRef,
   bandRef,
@@ -92,7 +94,7 @@ export function WhoView({
               error={roleError()}
               ref={roleRef}
             />
-            <PrivacyNotice line={texts.privacy.notice.who} />
+            <PrivacyNotice line={texts.privacy.notice.who} onGo={onGo} />
           </div>
           <PageBarBottom label={texts.pageBar.actions}>
             <Button
