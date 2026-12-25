@@ -15,7 +15,7 @@ export function DealMarked({ marked, sentenceRef }: DealMarkedProps) {
       <p className={styles.marked} ref={sentenceRef} tabIndex={-1}>
         {marked.sentence}
       </p>
-      {marked.wrote !== null && <p className={styles.text}>{marked.wrote}</p>}
+      {marked.wrote !== null && <p className={styles.wrote}>{marked.wrote}</p>}
     </div>
   )
 }

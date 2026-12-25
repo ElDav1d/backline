@@ -811,7 +811,7 @@ export interface components {
         /**
          * MarkedResponse
          * @description What whoever asks marked of the other party, and when. Never what
-         *     the other party marked, nor the text they wrote.
+         *     the other party marked, nor the text the other party wrote.
          */
         MarkedResponse: {
             /** Marked At */

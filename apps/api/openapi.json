@@ -1000,7 +1000,7 @@
         "type": "object"
       },
       "MarkedResponse": {
-        "description": "What whoever asks marked of the other party, and when. Never what\nthe other party marked, nor the text they wrote.",
+        "description": "What whoever asks marked of the other party, and when. Never what\nthe other party marked, nor the text the other party wrote.",
         "properties": {
           "marked_at": {
             "anyOf": [

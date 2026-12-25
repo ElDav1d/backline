@@ -64,7 +64,7 @@ class DealPlanBResponse(BaseModel):
 
 class MarkedResponse(BaseModel):
     """What whoever asks marked of the other party, and when. Never what
-    the other party marked, nor the text they wrote."""
+    the other party marked, nor the text the other party wrote."""
 
     outcome: Outcome
     reasons: list[Reason]
