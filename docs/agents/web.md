@@ -23,7 +23,7 @@ Cómo está ordenado el código de la web y qué puede importar cada parte. El r
 
 ## El peso de las páginas públicas
 
-- **`pnpm check:web` compila la web y suma el JavaScript, con gzip, que carga cada página pública:** `/ejemplo`, el «se busca» y su respuesta. Falla si alguna pasa del tope. Lo hace `apps/web/check-page-weight.ts`, con las páginas y el tope en `apps/web/page-weight.ts`. Compila contra una API de pega que solo contesta la salud: no necesita la API.
+- **`pnpm check:web` compila la web y suma el JavaScript, con gzip, que carga cada página pública:** `/ejemplo`, `/privacidad`, el «se busca» y su respuesta. Falla si alguna pasa del tope. Lo hace `apps/web/check-page-weight.ts`, con las páginas y el tope en `apps/web/page-weight.ts`. Compila contra una API de pega que solo contesta la salud: no necesita la API.
 - **El tope es de 170 KB, y es provisional.** El punto de partida son los 134 KB de `/ejemplo` del plan; hoy la más pesada, la respuesta, pesa 150 KB. Lo confirma David.
 - **Una página pública nueva se añade a `PUBLIC_ROUTES`.** Si una cambia de dirección, también: la comprobación falla si la compilación no da el peso de una de las listadas.
 - **Si falla,** la salida dice qué página y cuánto carga. Lo que suele pesar es una dependencia nueva en el layout raíz o en una pantalla pública.

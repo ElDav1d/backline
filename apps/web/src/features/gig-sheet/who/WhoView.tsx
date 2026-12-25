@@ -1,6 +1,7 @@
 import type { Ref } from 'react'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
+import { PrivacyNotice } from '@/shared/privacy/PrivacyNotice'
 import { Button } from 'ui/button'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
@@ -91,6 +92,7 @@ export function WhoView({
               error={roleError()}
               ref={roleRef}
             />
+            <PrivacyNotice line={texts.privacy.notice.who} />
           </div>
           <PageBarBottom label={texts.pageBar.actions}>
             <Button

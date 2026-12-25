@@ -15,6 +15,97 @@ export const texts = {
     name: 'bookliner',
     toGigs: 'bookliner, tus conciertos',
   },
+  // What is done with a person's data. All of it is provisional and approved by
+  // David as such: it is copied from the comment of 25 December 2026 in #418,
+  // and the photo of the contract does not say it yet.
+  privacy: {
+    link: 'Qué hacemos con tus datos',
+    // Next to the button, on each screen where a person's data is written.
+    notice: {
+      signIn:
+        'David Vivó, responsable de bookliner, guarda tu correo para que puedas entrar. Puedes pedir verlo, corregirlo o borrarlo.',
+      reply:
+        'David Vivó, responsable de bookliner, guarda tu correo para avisarte si te eligen. Puedes pedir verlo, corregirlo o borrarlo.',
+      createSheet:
+        'David Vivó, responsable de bookliner, guarda estos datos para organizar el concierto. Puedes pedir verlos, corregirlos o borrarlos. Si son de otra persona, avísala antes.',
+      who: 'David Vivó, responsable de bookliner, guarda tu nombre y tu papel para que se sepa quién dijo qué. Puedes pedir verlos, corregirlos o borrarlos.',
+      acceptDeal:
+        'David Vivó, responsable de bookliner, guarda tu nombre y tu teléfono para este trato. Puedes pedir verlos, corregirlos o borrarlos.',
+    },
+    page: {
+      title: 'Qué hacemos con tus datos',
+      intro:
+        'bookliner sirve para repartir el equipo de un concierto entre las bandas que tocan. Guardamos solo lo que hace falta para eso. No vendemos tus datos ni ponemos publicidad.',
+      who: {
+        title: 'Quién responde de ellos',
+        text: 'David Vivó. Escríbele a dvivoes@yahoo.es.',
+      },
+      what: {
+        title: 'Qué guardamos y para qué',
+        points: [
+          {
+            lead: 'Tu correo,',
+            rest: ' si te identificas o respondes a un «se busca»: para que entres y para avisarte. No se lo enseñamos a otros usuarios.',
+          },
+          {
+            lead: 'El nombre y el teléfono de «A quién llamar»:',
+            rest: ' para el día del concierto. Los ve quien tenga el enlace de la hoja y quien cierre un trato para ese concierto.',
+          },
+          {
+            lead: 'Los nombres que se escriben en la hoja:',
+            rest: ' para saber quién dijo qué. Los ve quien tenga el enlace.',
+          },
+          {
+            lead: 'Lo acordado en un trato,',
+            rest: ' con el nombre y el teléfono de quien alquila: para que las dos partes sepan a qué se comprometieron. Solo lo ven ellas.',
+          },
+          {
+            lead: 'La dirección de internet (IP) desde la que pides un código:',
+            rest: ' para frenar abusos.',
+          },
+        ],
+        basis:
+          'Usamos tus datos para darte el servicio que pides. Los de otras personas que se escriben en la hoja, y la IP, por interés legítimo: organizar el concierto y frenar abusos.',
+        required:
+          'Sin correo no puedes entrar ni responder. Sin teléfono no puedes aceptar un trato.',
+      },
+      others: {
+        title: 'Si otra persona escribió tus datos',
+        text: 'Nos los dio quien rellenó la hoja del concierto. Tienes los mismos derechos que si los hubieras escrito tú. Si vas a escribir los de otra persona, avísala antes.',
+      },
+      howLong: {
+        title: 'Cuánto tiempo',
+        points: [
+          {
+            lead: 'La hoja, sus respuestas y sus tratos:',
+            rest: ' un año después del concierto, por si hay que aclarar algo de un trato.',
+          },
+          {
+            lead: 'El correo de una respuesta no elegida:',
+            rest: ' hasta que se cierra el «se busca». Si nadie lo cierra, lo mismo que la hoja.',
+          },
+          { lead: 'La IP:', rest: ' dos días como mucho.' },
+          {
+            lead: 'El correo con el que entras:',
+            rest: ' hasta que nos pidas borrarlo. Tu sesión se cierra sola a los 30 días sin usarla.',
+          },
+        ],
+      },
+      providers: {
+        title: 'Quién más los toca',
+        text: 'Las empresas que nos dan el servicio: Vercel (la web), Render y Neon (donde se procesan y se guardan los datos) y la que envía los correos. Algunas son de Estados Unidos y pueden tratar datos allí.',
+      },
+      rights: {
+        title: 'Tus derechos',
+        text: 'Escríbenos para ver tus datos, corregirlos, llevártelos, limitar su uso, oponerte a que los usemos o pedir que los borremos. Contestamos en un mes como máximo. Si crees que no lo hemos hecho bien, puedes reclamar ante la Agencia Española de Protección de Datos.',
+      },
+      browser: {
+        title: 'Lo que se queda en tu navegador',
+        text: 'Una cookie, solo para mantener tu sesión. También una copia de lo que has abierto, para leerlo sin cobertura: se borra al cerrar sesión. Si compartes el navegador, ciérrala al terminar. No hay cookies de publicidad ni de seguimiento.',
+      },
+      updated: 'Última actualización: 25 de diciembre de 2026',
+    },
+  },
   signIn: {
     title: 'Identifícate',
     intro:

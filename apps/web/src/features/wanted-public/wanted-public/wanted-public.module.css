@@ -98,6 +98,12 @@
   word-spacing: var(--font-word-spacing-regular);
 }
 
+/* The way to what is done with a person's data, at the foot. */
+.foot {
+  display: flex;
+  align-items: flex-start;
+}
+
 @media (width >= 1024px) {
   .body {
     flex: none;

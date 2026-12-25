@@ -1,6 +1,7 @@
 import { useId, type Ref, type RefObject } from 'react'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
+import { PrivacyNotice } from '@/shared/privacy/PrivacyNotice'
 import { Button } from 'ui/button'
 import { DateTime } from 'ui/date-time'
 import { Notice } from 'ui/notice'
@@ -225,6 +226,7 @@ export function CreateGigSheetView({
                 </Button>
               </div>
             </Section>
+            <PrivacyNotice line={texts.privacy.notice.createSheet} />
           </div>
           <PageBarBottom label={texts.pageBar.actions}>
             <Button

@@ -19,3 +19,11 @@ export const clickSeeTheSheet = async () => {
   const action = await screen.findByRole('button', { name: /^ver la hoja$/i })
   await user.click(action)
 }
+
+export const clickPrivacyLink = async () => {
+  const user = userEvent.setup()
+  const link = await screen.findByRole('link', {
+    name: 'Qué hacemos con tus datos',
+  })
+  await user.click(link)
+}

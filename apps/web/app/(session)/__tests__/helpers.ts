@@ -48,3 +48,11 @@ export const withoutSession = () => {
     ),
   )
 }
+
+export const clickPrivacyLink = async () => {
+  const user = userEvent.setup()
+  const link = await screen.findByRole('link', {
+    name: 'Qué hacemos con tus datos',
+  })
+  await user.click(link)
+}

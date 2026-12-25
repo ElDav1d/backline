@@ -1,6 +1,7 @@
 import type { Ref } from 'react'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
+import { PrivacyNotice } from '@/shared/privacy/PrivacyNotice'
 import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
@@ -150,6 +151,7 @@ export function ReplyView({
                 onChange={onVouchedChange}
               />
             </OptionGroup>
+            <PrivacyNotice line={texts.privacy.notice.reply} />
           </div>
           <PageBarBottom label={texts.pageBar.actions}>
             <Button

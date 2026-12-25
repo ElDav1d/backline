@@ -7,6 +7,7 @@ import { PageHeader } from 'ui/page-header'
 import { TextField } from 'ui/text-field'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
+import { PrivacyNotice } from '@/shared/privacy/PrivacyNotice'
 import styles from '../views/sign-in-page.module.css'
 
 interface IdentifyEmailViewProps {
@@ -82,6 +83,7 @@ export function IdentifyEmailView({
               error={error ?? undefined}
               ref={emailRef}
             />
+            <PrivacyNotice line={texts.privacy.notice.signIn} />
           </div>
           <PageBarBottom label={texts.pageBar.actions}>
             <Button
