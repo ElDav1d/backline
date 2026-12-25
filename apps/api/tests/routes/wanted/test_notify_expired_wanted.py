@@ -222,7 +222,10 @@ def ask_for_codes(client: TestClient, *, times: int) -> list[int]:
 
 
 def test_stops_counting_the_origin_of_a_code_asked_for_more_than_a_day_before(
-    client: TestClient, clock: FixedClock, deadline_notice_secret: str
+    client: TestClient,
+    clock: FixedClock,
+    outbox: Outbox,
+    deadline_notice_secret: str,
 ) -> None:
     ask_for_codes(client, times=20)
     clock.advance(days=1, minutes=1)
@@ -234,10 +237,14 @@ def test_stops_counting_the_origin_of_a_code_asked_for_more_than_a_day_before(
     asked = client.post("/sign-in", json={"email": "supplier@example.test"})
 
     assert asked.status_code == 204
+    assert len(outbox.sent_to("supplier@example.test")) == 1
 
 
 def test_keeps_counting_the_origin_of_a_code_asked_for_within_the_day(
-    client: TestClient, clock: FixedClock, deadline_notice_secret: str
+    client: TestClient,
+    clock: FixedClock,
+    outbox: Outbox,
+    deadline_notice_secret: str,
 ) -> None:
     ask_for_codes(client, times=20)
     clock.advance(days=1)
@@ -247,10 +254,14 @@ def test_keeps_counting_the_origin_of_a_code_asked_for_within_the_day(
     asked = client.post("/sign-in", json={"email": "supplier@example.test"})
 
     assert asked.status_code == 429
+    assert outbox.sent_to("supplier@example.test") == []
 
 
 def test_keeps_the_cap_per_origin_within_its_hour(
-    client: TestClient, clock: FixedClock, deadline_notice_secret: str
+    client: TestClient,
+    clock: FixedClock,
+    outbox: Outbox,
+    deadline_notice_secret: str,
 ) -> None:
     ask_for_codes(client, times=20)
     clock.advance(minutes=59)
@@ -259,6 +270,7 @@ def test_keeps_the_cap_per_origin_within_its_hour(
     asked = client.post("/sign-in", json={"email": "supplier@example.test"})
 
     assert asked.status_code == 429
+    assert outbox.sent_to("supplier@example.test") == []
 
 
 def test_keeps_the_link_of_the_chosen_email_working_after_forgetting_origins(
