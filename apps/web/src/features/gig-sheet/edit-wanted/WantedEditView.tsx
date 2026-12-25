@@ -83,7 +83,7 @@ export function WantedEditView({
               onSave()
             }}
           >
-            <div className={styles.editBody}>
+            <div className={styles.body}>
               <div className={styles.notice} ref={failedRef} tabIndex={-1}>
                 <Notice kind="error">{failedMessage()}</Notice>
               </div>
