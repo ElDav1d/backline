@@ -153,6 +153,17 @@
   word-spacing: var(--font-word-spacing-strong);
 }
 
+/* The screen that changes the deadline or the plan B keeps a second gap under
+   each title of section, which the one that publishes a wanted, with the same
+   two sections, no longer has: #376 leaves this one as it was. */
+.editBody {
+  composes: body;
+}
+
+.editBody section > h2 {
+  margin-block-end: var(--space-text-gap);
+}
+
 /* The rows draw their own rule under each one, so the list has no gap. */
 .rows {
   margin: 0;
