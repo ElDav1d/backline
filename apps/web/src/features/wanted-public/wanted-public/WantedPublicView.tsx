@@ -1,8 +1,6 @@
 import type { Ref } from 'react'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
-import { PRIVACY_PATH } from '@/shared/privacy/privacy-path'
-import { Link } from 'ui/link'
 import { PageBarBottom } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import { ButtonLink } from '../ui/ButtonLink'
@@ -57,9 +55,6 @@ export function WantedPublicView({
             <ClosedNotice pictogram={notice.pictogram} titleRef={titleRef}>
               {notice.text}
             </ClosedNotice>
-            <div className={styles.foot}>
-              <Link href={PRIVACY_PATH}>{texts.privacy.link}</Link>
-            </div>
           </div>
         </main>
       </div>
@@ -85,9 +80,6 @@ export function WantedPublicView({
             <Datum label={t.deadline} value={open.deadline} />
           </dl>
           <p className={styles.text}>{t.whatToDo}</p>
-          <div className={styles.foot}>
-            <Link href={PRIVACY_PATH}>{texts.privacy.link}</Link>
-          </div>
         </div>
         <PageBarBottom label={texts.pageBar.actions}>
           <ButtonLink href={open.replyHref}>{t.reply}</ButtonLink>
