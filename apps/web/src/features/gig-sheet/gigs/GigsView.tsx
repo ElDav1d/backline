@@ -61,7 +61,7 @@ export function GigsView({
               </div>
             )}
             {gigs !== null && <GigsBody gigs={gigs} onGo={onGo} />}
-            <div className={styles.actions}>
+            <div className={styles.links}>
               <Link
                 href={PRIVACY_PATH}
                 onGo={() => {

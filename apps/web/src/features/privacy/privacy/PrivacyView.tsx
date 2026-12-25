@@ -1,6 +1,7 @@
 import type { Ref } from 'react'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
+import { Link } from 'ui/link'
 import { PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
 import { PrivacyList } from './PrivacyList'
@@ -25,6 +26,9 @@ export function PrivacyView({ titleRef }: PrivacyViewProps) {
           <p className={styles.text}>{t.intro}</p>
           <PrivacySection title={t.who.title}>
             <p className={styles.text}>{t.who.text}</p>
+            <div className={styles.links}>
+              <Link href={`mailto:${t.who.email}`}>{t.who.email}</Link>
+            </div>
           </PrivacySection>
           <PrivacySection title={t.what.title}>
             <PrivacyList points={t.what.points} />

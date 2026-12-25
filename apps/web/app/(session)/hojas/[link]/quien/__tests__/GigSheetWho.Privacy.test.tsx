@@ -8,8 +8,10 @@ it('says next to the button who keeps what is written, and what for', async () =
   navigation.params = { link: linkMock }
   render(<Page />)
 
-  const line = await screen.findByText(/^david vivó, responsable/i)
+  const nameField = await screen.findByRole('textbox', { name: /tu nombre/i })
+  const line = screen.getByText(/david vivó, responsable de bookliner/i)
 
+  expect(nameField).toBeInTheDocument()
   expect(line).toHaveTextContent(
     'David Vivó, responsable de bookliner, guarda tu nombre y tu papel para que se sepa quién dijo qué. Puedes pedir verlos, corregirlos o borrarlos.',
   )

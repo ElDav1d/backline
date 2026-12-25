@@ -7,8 +7,12 @@ import { today } from './mocks'
 it('says next to the button who keeps what is written, and what for', async () => {
   render(await openThePage(today))
 
-  const line = await screen.findByText(/^david vivó, responsable/i)
+  const actionButton = await screen.findByRole('button', {
+    name: /enviar la respuesta/i,
+  })
+  const line = screen.getByText(/david vivó, responsable de bookliner/i)
 
+  expect(actionButton).toBeInTheDocument()
   expect(line).toHaveTextContent(
     'David Vivó, responsable de bookliner, guarda tu correo para avisarte si te eligen. Puedes pedir verlo, corregirlo o borrarlo.',
   )

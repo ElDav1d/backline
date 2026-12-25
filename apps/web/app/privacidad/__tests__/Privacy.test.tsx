@@ -1,6 +1,6 @@
 import './setupTests'
 import { expect, it } from 'vitest'
-import { render, screen, waitFor } from '@/testing/render'
+import { render, screen, waitFor, within } from '@/testing/render'
 import Page from '../page'
 
 it('asks what is done with the data under a title that has the focus', async () => {
@@ -20,7 +20,9 @@ it('says who answers for the data and how to write to them', () => {
   render(<Page />)
 
   const who = screen.getByRole('region', { name: 'Quién responde de ellos' })
-  expect(who).toHaveTextContent('David Vivó. Escríbele a dvivoes@yahoo.es.')
+  const address = within(who).getByRole('link', { name: /dvivoes@yahoo.es/i })
+  expect(who).toHaveTextContent('David Vivó. Escríbele a')
+  expect(address).toHaveAttribute('href', 'mailto:dvivoes@yahoo.es')
 })
 
 it('has a section for each thing it has to tell', () => {
@@ -53,4 +55,37 @@ it('says when it was last updated', () => {
   expect(updated).toHaveTextContent(
     'Última actualización: 25 de diciembre de 2026',
   )
+})
+
+it.each([
+  [
+    'Qué guardamos y para qué',
+    'Lo acordado en un trato, con el nombre, el correo y el teléfono de quien alquila: para que las dos partes sepan a qué se comprometieron. El correo no se lo enseñamos a la otra parte. Lo demás solo lo ven ellas.',
+  ],
+  [
+    'Si otra persona escribió tus datos',
+    'Nos los dio quien rellenó la hoja del concierto.',
+  ],
+  ['Quién más los toca', 'Vercel (la web), Render y Neon'],
+  ['Tus derechos', 'Contestamos en un mes como máximo.'],
+  [
+    'Lo que se queda en tu navegador',
+    'para leerlo sin cobertura. Si compartes el navegador, borra los datos de esta web al terminar.',
+  ],
+])('tells under «%s» what it has to tell', (name, sentence) => {
+  render(<Page />)
+
+  const section = screen.getByRole('region', { name })
+  expect(section).toHaveTextContent(sentence)
+})
+
+it('lists what is kept and for how long', () => {
+  render(<Page />)
+
+  const what = screen.getByRole('region', { name: 'Qué guardamos y para qué' })
+  const howLong = screen.getByRole('region', { name: 'Cuánto tiempo' })
+  const kept = within(what).getAllByRole('listitem')
+  const terms = within(howLong).getAllByRole('listitem')
+  expect(kept).toHaveLength(5)
+  expect(terms).toHaveLength(4)
 })

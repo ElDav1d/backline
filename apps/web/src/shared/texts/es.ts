@@ -15,9 +15,9 @@ export const texts = {
     name: 'bookliner',
     toGigs: 'bookliner, tus conciertos',
   },
-  // What is done with a person's data. All of it is provisional and approved by
-  // David as such: it is copied from the comment of 25 December 2026 in #418,
-  // and the photo of the contract does not say it yet.
+  // What is done with a person's data, approved by David: copied from the two
+  // comments of 25 December 2026 in #418. The photo of the contract does not say
+  // it yet.
   privacy: {
     link: 'Qué hacemos con tus datos',
     // Next to the button, on each screen where a person's data is written.
@@ -30,7 +30,7 @@ export const texts = {
         'David Vivó, responsable de bookliner, guarda estos datos para organizar el concierto. Puedes pedir verlos, corregirlos o borrarlos. Si son de otra persona, avísala antes.',
       who: 'David Vivó, responsable de bookliner, guarda tu nombre y tu papel para que se sepa quién dijo qué. Puedes pedir verlos, corregirlos o borrarlos.',
       acceptDeal:
-        'David Vivó, responsable de bookliner, guarda tu nombre y tu teléfono para este trato. Puedes pedir verlos, corregirlos o borrarlos.',
+        'David Vivó, responsable de bookliner, guarda tu nombre, tu correo y tu teléfono para este trato. Puedes pedir verlos, corregirlos o borrarlos.',
     },
     page: {
       title: 'Qué hacemos con tus datos',
@@ -38,7 +38,8 @@ export const texts = {
         'bookliner sirve para repartir el equipo de un concierto entre las bandas que tocan. Guardamos solo lo que hace falta para eso. No vendemos tus datos ni ponemos publicidad.',
       who: {
         title: 'Quién responde de ellos',
-        text: 'David Vivó. Escríbele a dvivoes@yahoo.es.',
+        text: 'David Vivó. Escríbele a',
+        email: 'dvivoes@yahoo.es',
       },
       what: {
         title: 'Qué guardamos y para qué',
@@ -57,7 +58,7 @@ export const texts = {
           },
           {
             lead: 'Lo acordado en un trato,',
-            rest: ' con el nombre y el teléfono de quien alquila: para que las dos partes sepan a qué se comprometieron. Solo lo ven ellas.',
+            rest: ' con el nombre, el correo y el teléfono de quien alquila: para que las dos partes sepan a qué se comprometieron. El correo no se lo enseñamos a la otra parte. Lo demás solo lo ven ellas.',
           },
           {
             lead: 'La dirección de internet (IP) desde la que pides un código:',
@@ -101,7 +102,7 @@ export const texts = {
       },
       browser: {
         title: 'Lo que se queda en tu navegador',
-        text: 'Una cookie, solo para mantener tu sesión. También una copia de lo que has abierto, para leerlo sin cobertura: se borra al cerrar sesión. Si compartes el navegador, ciérrala al terminar. No hay cookies de publicidad ni de seguimiento.',
+        text: 'Una cookie, solo para mantener tu sesión. También una copia de lo que has abierto, para leerlo sin cobertura. Si compartes el navegador, borra los datos de esta web al terminar. No hay cookies de publicidad ni de seguimiento.',
       },
       updated: 'Última actualización: 25 de diciembre de 2026',
     },
@@ -895,7 +896,7 @@ export const texts = {
     currency: '€',
     email: 'Tu correo',
     emailExample: 'Por ejemplo, ana@correo.es',
-    emailWhy: 'Solo es para avisarte si te eligen. No se lo enseñamos a nadie.',
+    emailWhy: 'No se lo enseñamos a otros usuarios.',
     vouchQuestion: '¿Te conocen?',
     vouch: 'Sí, alguien del cartel me conoce',
     pieceMissing: 'Escribe qué pieza tienes.',
