@@ -1,8 +1,9 @@
 import { texts } from '@/shared/texts/es'
 import { formatDayOfWeek } from '@/shared/texts/format'
+import { dayInVenue } from '@/shared/venue-day/venue-day'
 import { defaultLocale } from '@/shared/texts/locale'
 import { planBOf, type DealFacts } from './deal-page'
-import { atTheVenue, dayOf, secondDayOf } from './venue-time'
+import { dayOf, secondDayOf } from './venue-time'
 
 // The form of the final times, as the fields of the system give them: `17:00`
 // and `2026-12-17`.
@@ -143,16 +144,10 @@ export function dealTimesFormShownOf(
   return dealTimesFormOf(deal)
 }
 
-// Today at the venue, `2026-12-17`: what the device's time zone says never
-// decides a day, as in the API.
-function todayAtTheVenue(now: Date): string {
-  return atTheVenue(now.toISOString()).date
-}
-
 // Whether the last day is missing or does not fall between today and the day
 // of the gig, both included, as the API checks it.
 function isWrongLastDay(day: string, now: Date, gigDate: string): boolean {
-  return day === '' || day < todayAtTheVenue(now) || day > gigDate
+  return day === '' || day < dayInVenue(now) || day > gigDate
 }
 
 // What is wrong before sending, all at once, or `null` if nothing is.
@@ -188,6 +183,6 @@ export function reconfirmUntilErrorOf(
   now: Date,
 ): string {
   if (deal === undefined) return ''
-  const day = secondDayOf(deal.terms.gig_date, todayAtTheVenue(now))
+  const day = secondDayOf(deal.terms.gig_date, dayInVenue(now))
   return texts.deal.times.reconfirmUntilOutOfRange(day)
 }

@@ -5,10 +5,10 @@ import {
   pluralCategory,
 } from '@/shared/texts/format'
 import { defaultLocale } from '@/shared/texts/locale'
+import { dayInVenue } from '@/shared/venue-day/venue-day'
 import { bandNameOf } from './bands'
 import { dayOf } from './gig-sheet-form'
 import { planBShown, type PlanBFacts } from './plan-b'
-import { dayInVenue } from './wanted-form'
 
 // What the gig sheet says of the piece that is asked for.
 export interface WantedSheetFacts {
