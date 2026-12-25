@@ -49,6 +49,7 @@ interface DealViewProps {
   onMark: () => void
   titleRef: Ref<HTMLHeadingElement>
   reconfirmFailedRef: Ref<HTMLDivElement>
+  reconfirmRef: Ref<HTMLButtonElement>
   markedRef: Ref<HTMLParagraphElement>
 }
 
@@ -73,6 +74,7 @@ export function DealView({
   onMark,
   titleRef,
   reconfirmFailedRef,
+  reconfirmRef,
   markedRef,
 }: DealViewProps) {
   const title = () => {
@@ -126,6 +128,7 @@ export function DealView({
               onReasonChange={onReasonChange}
               onNoteChange={onNoteChange}
               reconfirmFailedRef={reconfirmFailedRef}
+              reconfirmRef={reconfirmRef}
               markedRef={markedRef}
             />
           </form>
@@ -149,6 +152,7 @@ interface DealPageProps {
   onReasonChange: (reason: string, checked: boolean) => void
   onNoteChange: (note: string) => void
   reconfirmFailedRef: Ref<HTMLDivElement>
+  reconfirmRef: Ref<HTMLButtonElement>
   markedRef: Ref<HTMLParagraphElement>
 }
 
@@ -166,6 +170,7 @@ function DealPage({
   onReasonChange,
   onNoteChange,
   reconfirmFailedRef,
+  reconfirmRef,
   markedRef,
 }: DealPageProps) {
   const { action, outcome } = deal
@@ -230,6 +235,7 @@ function DealPage({
             type="submit"
             waiting={reconfirming}
             waitingLabel={texts.deal.page.reconfirming}
+            ref={reconfirmRef}
           >
             {texts.deal.page.reconfirm}
           </Button>

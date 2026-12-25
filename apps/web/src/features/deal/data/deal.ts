@@ -90,7 +90,8 @@ async function post(
   body?: unknown,
 ): Promise<DealActionOutcome> {
   // It is asked even so, as the browser may be wrong. If the signal went only
-  // midway, nobody knows whether it arrived: that is a failure.
+  // midway, nobody knows whether it arrived: that is a failure. So is it if the
+  // signal is already back: there is nothing to wait for.
   const withoutSignal = !window.navigator.onLine
   try {
     const response = await fetch(`${API_BASE}/deals/${String(deal)}/${path}`, {
@@ -100,7 +101,8 @@ async function post(
     })
     if (!response.ok) return { kind: 'failed' }
   } catch {
-    return { kind: withoutSignal ? 'offline' : 'failed' }
+    const stillWithout = withoutSignal && !window.navigator.onLine
+    return { kind: stillWithout ? 'offline' : 'failed' }
   }
   return { kind: 'done' }
 }

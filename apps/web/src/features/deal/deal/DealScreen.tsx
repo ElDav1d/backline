@@ -1,7 +1,7 @@
 'use client'
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { NotAllowed } from '@/shared/identify/not-signed-in'
@@ -45,6 +45,7 @@ export function DealScreen() {
   const [marks, setMarks] = useState(0)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const reconfirmFailedRef = useRef<HTMLDivElement>(null)
+  const reconfirmRef = useRef<HTMLButtonElement>(null)
   const markedRef = useRef<HTMLParagraphElement>(null)
   const searchParams = useSearchParams()
   useFocusOnMount(titleRef)
@@ -68,6 +69,22 @@ export function DealScreen() {
     mustIdentify,
     refused,
   )
+
+  // Once the signal is back, the notice that said there was none leaves, and
+  // nothing is sent. If the focus was on it, it goes to reconfirming.
+  useEffect(() => {
+    if (reconfirmFailure !== 'offline') return
+    const onSignalBack = () => {
+      if (document.activeElement === reconfirmFailedRef.current) {
+        reconfirmRef.current?.focus()
+      }
+      setReconfirmFailure(null)
+    }
+    window.addEventListener('online', onSignalBack)
+    return () => {
+      window.removeEventListener('online', onSignalBack)
+    }
+  }, [reconfirmFailure])
 
   async function reconfirmIt() {
     if (reconfirm.isPending) return
@@ -125,6 +142,7 @@ export function DealScreen() {
       onMark={() => void markIt()}
       titleRef={titleRef}
       reconfirmFailedRef={reconfirmFailedRef}
+      reconfirmRef={reconfirmRef}
       markedRef={markedRef}
     />
   )

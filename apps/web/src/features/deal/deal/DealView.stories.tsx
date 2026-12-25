@@ -126,6 +126,7 @@ const meta = {
     onMark: fn(),
     titleRef: { current: null },
     reconfirmFailedRef: { current: null },
+    reconfirmRef: { current: null },
     markedRef: { current: null },
   },
   parameters: { layout: 'fullscreen' },
