@@ -28,7 +28,7 @@ from app.application.wanted_emails import (
     closed_to_supplier,
     deal_with_someone_else,
     declined,
-    delivery_changed,
+    times_changed,
     to_reconfirm,
 )
 from app.domain.deal import (
@@ -37,12 +37,12 @@ from app.domain.deal import (
     MarkedOutcome,
     Marking,
     asks_reconfirm_by,
+    change_to_tell,
     changed_times,
     check_reasons,
     check_reconfirm_until,
     check_times_seen,
     deal_state,
-    delivery_change_to_tell,
     gone_code,
     names_the_organizer,
     opens_session,
@@ -379,9 +379,9 @@ def set_final_times(
     deals.set_final_times(
         deal_id, delivery=times.delivery, pickup=times.pickup, reconfirm_by=None
     )
-    before = delivery_change_to_tell(deal, times.delivery, times.pickup)
+    before = change_to_tell(deal, times.delivery, times.pickup)
     if before is not None:
-        mailer.send(delivery_changed(told, before))
+        mailer.send(times_changed(told, before))
     return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
 
 

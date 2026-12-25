@@ -1,7 +1,7 @@
 'use client'
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { NotAllowed } from '@/shared/identify/not-signed-in'
@@ -21,7 +21,9 @@ import {
   markedTurnOf,
   markFailedShownOf,
   mustIdentifyFor,
+  reconfirmFailureShownOf,
   timesSeenOf,
+  type ReconfirmFailure,
 } from '../model/deal-page'
 import { dealReadShownOf } from '../model/deal-read'
 import { DealView } from './DealView'
@@ -33,7 +35,8 @@ export function DealScreen() {
   const read = useDeal(Number(deal))
   const reconfirm = useReconfirm(Number(deal))
   const [failures, setFailures] = useState(0)
-  const [reconfirmFailed, setReconfirmFailed] = useState(false)
+  const [reconfirmFailure, setReconfirmFailure] =
+    useState<ReconfirmFailure | null>(null)
   const markOutcome = useMarkOutcome(Number(deal))
   const [outcomeForm, setOutcomeForm] = useState<OutcomeForm>(emptyOutcomeForm)
   const [outcomeProblems, setOutcomeProblems] =
@@ -42,6 +45,7 @@ export function DealScreen() {
   const [marks, setMarks] = useState(0)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const reconfirmFailedRef = useRef<HTMLDivElement>(null)
+  const reconfirmRef = useRef<HTMLButtonElement>(null)
   const markedRef = useRef<HTMLParagraphElement>(null)
   const searchParams = useSearchParams()
   useFocusOnMount(titleRef)
@@ -66,12 +70,28 @@ export function DealScreen() {
     refused,
   )
 
+  // Once the signal is back, the notice that said there was none leaves, and
+  // nothing is sent. If the focus was on it, it goes to reconfirming.
+  useEffect(() => {
+    if (reconfirmFailure !== 'offline') return
+    const onSignalBack = () => {
+      if (document.activeElement === reconfirmFailedRef.current) {
+        reconfirmRef.current?.focus()
+      }
+      setReconfirmFailure(null)
+    }
+    window.addEventListener('online', onSignalBack)
+    return () => {
+      window.removeEventListener('online', onSignalBack)
+    }
+  }, [reconfirmFailure])
+
   async function reconfirmIt() {
     if (reconfirm.isPending) return
-    setReconfirmFailed(false)
+    setReconfirmFailure(null)
     const outcome = await reconfirm.mutateAsync(timesSeenOf(read.data))
     if (outcome.kind === 'done') return
-    setReconfirmFailed(true)
+    setReconfirmFailure(outcome.kind)
     setFailures((turn) => turn + 1)
   }
 
@@ -99,7 +119,7 @@ export function DealScreen() {
         router.push(href)
       }}
       reconfirming={reconfirm.isPending}
-      reconfirmFailed={reconfirmFailed}
+      reconfirmFailure={reconfirmFailureShownOf(reconfirmFailure, shown)}
       onReconfirm={() => void reconfirmIt()}
       outcomeForm={outcomeForm}
       outcomeProblems={outcomeProblems}
@@ -122,6 +142,7 @@ export function DealScreen() {
       onMark={() => void markIt()}
       titleRef={titleRef}
       reconfirmFailedRef={reconfirmFailedRef}
+      reconfirmRef={reconfirmRef}
       markedRef={markedRef}
     />
   )

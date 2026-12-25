@@ -317,7 +317,36 @@ def test_tells_the_time_of_delivery_that_was_reconfirmed_as_the_one_before(
     assert "Entrega: a las 16:00. Antes era a las 17:00.\n" in sent.body
 
 
-def test_does_not_say_the_pickup_is_as_it_was_once_it_changed(
+def test_tells_the_new_time_of_pickup_also_on_the_day_of_the_gig(
+    client: TestClient, outbox: Outbox, clock: FixedClock
+) -> None:
+    saved = _reconfirmed()
+    sign_in(client, outbox, "organizer@example.test")
+    clock.set(datetime(2030, 1, 19, 10, tzinfo=UTC))
+
+    client.put(
+        f"/deals/{saved.deal.id}/times",
+        json={"delivery_time": "17:00", "pickup_time": "01:00"},
+    )
+
+    sent = outbox.last_to("supplier@example.test")
+    assert sent.subject == (
+        "bookliner - Ana: Nueva hora, reconfírmala · pantalla de bajo, La sala, "
+        "sábado 19"
+    )
+    assert sent.body == (
+        "Ana ha cambiado la hora de recogida de tu pantalla de bajo en La sala, "
+        "el sábado 19 de enero:\n"
+        "Entrega: a las 17:00, como estaba.\n"
+        "Recogida: a la 1:00. Antes era a las 0:30.\n\n"
+        "Reconfirma la nueva hora en el trato:\n"
+        f"http://localhost:3000/tratos/{saved.deal.id}\n\n"
+        "Si ya no te va bien, di desde el mismo enlace que no puedes: el trato "
+        "se cancela y Ana lo sabrá al momento."
+    )
+
+
+def test_tells_whoever_rents_the_piece_both_new_times_once_the_two_changed(
     client: TestClient, outbox: Outbox
 ) -> None:
     saved = _reconfirmed()
@@ -332,4 +361,30 @@ def test_does_not_say_the_pickup_is_as_it_was_once_it_changed(
         json={"delivery_time": "16:30", "pickup_time": "01:00"},
     )
 
-    assert outbox.sent_to("supplier@example.test") == []
+    sent = outbox.last_to("supplier@example.test")
+    assert sent.subject == (
+        "bookliner - Ana: Nuevas horas, reconfírmalas · pantalla de bajo, "
+        "La sala, sábado 19"
+    )
+    assert sent.body == (
+        "Ana ha cambiado las horas de entrega y de recogida de tu pantalla de "
+        "bajo en La sala, el sábado 19 de enero:\n"
+        "Entrega: a las 16:30. Antes era a las 17:00.\n"
+        "Recogida: a la 1:00. Antes era a las 0:30.\n\n"
+        "Reconfirma las nuevas horas en el trato:\n"
+        f"http://localhost:3000/tratos/{saved.deal.id}\n\n"
+        "Si ya no te va bien, di desde el mismo enlace que no puedes: el trato "
+        "se cancela y Ana lo sabrá al momento."
+    )
+
+
+def test_says_one_o_clock_in_the_singular_when_asking_to_reconfirm(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = _deal().save()
+    sign_in(client, outbox, "organizer@example.test")
+
+    client.put(f"/deals/{saved.deal.id}/times", json={**TIMES, "pickup_time": "01:30"})
+
+    sent = outbox.last_to("supplier@example.test")
+    assert "Recogida: a la 1:30, al acabar.\n" in sent.body

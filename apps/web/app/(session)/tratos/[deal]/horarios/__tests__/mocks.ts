@@ -20,7 +20,11 @@ export const closedMock = {
   organizer_phone: '611 111 111',
   gig_sheet_link: 'sheet-link-a',
   piece_id: 7,
-  plan_b: null,
+  plan_b: {
+    band: null,
+    venue: false,
+    played_with: 'la pantalla que hay en la sala',
+  },
   actions: ['read_deal', 'set_final_times', 'cancel_deal'],
   marked: null,
   terms: {

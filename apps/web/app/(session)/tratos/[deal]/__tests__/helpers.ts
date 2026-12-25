@@ -33,6 +33,11 @@ export const clickReconfirm = async () => {
   await user.click(reconfirm)
 }
 
+export const moveBack = async () => {
+  const user = userEvent.setup()
+  await user.tab({ shift: true })
+}
+
 export const chooseOutcome = async (name: 'Sí, cumplió' | 'No, falló') => {
   const user = userEvent.setup()
   const option = await screen.findByRole('radio', { name })

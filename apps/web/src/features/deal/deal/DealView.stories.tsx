@@ -114,7 +114,7 @@ const meta = {
     onTryAgain: fn(),
     onGo: fn(),
     reconfirming: false,
-    reconfirmFailed: false,
+    reconfirmFailure: null,
     onReconfirm: fn(),
     outcomeForm: { choice: null, reasons: [], note: '' },
     outcomeProblems: null,
@@ -126,6 +126,7 @@ const meta = {
     onMark: fn(),
     titleRef: { current: null },
     reconfirmFailedRef: { current: null },
+    reconfirmRef: { current: null },
     markedRef: { current: null },
   },
   parameters: { layout: 'fullscreen' },
@@ -154,7 +155,15 @@ export const ToReconfirmWaiting: Story = {
 }
 
 export const ToReconfirmFailed: Story = {
-  args: { deal: toReconfirm, reconfirmFailed: true },
+  args: { deal: toReconfirm, reconfirmFailure: 'failed' },
+}
+
+export const ToReconfirmOffline: Story = {
+  args: {
+    deal: toReconfirm,
+    lastUpdated: offline,
+    reconfirmFailure: 'offline',
+  },
 }
 
 export const ToReconfirmAgain: Story = {
@@ -600,6 +609,66 @@ export const LoadingTablet: Story = {
 
 export const LoadingDesktop: Story = {
   args: Loading.args,
+  parameters: desktop,
+  globals: { viewport: { value: 'desktop' } },
+}
+
+export const ToReconfirmTablet: Story = {
+  args: ToReconfirm.args,
+  parameters: tablet,
+  globals: { viewport: { value: 'tablet' } },
+}
+
+export const ToReconfirmDesktop: Story = {
+  args: ToReconfirm.args,
+  parameters: desktop,
+  globals: { viewport: { value: 'desktop' } },
+}
+
+export const ToReconfirmOfflineTablet: Story = {
+  args: ToReconfirmOffline.args,
+  parameters: tablet,
+  globals: { viewport: { value: 'tablet' } },
+}
+
+export const ToReconfirmOfflineDesktop: Story = {
+  args: ToReconfirmOffline.args,
+  parameters: desktop,
+  globals: { viewport: { value: 'desktop' } },
+}
+
+export const ReconfirmedTablet: Story = {
+  args: Reconfirmed.args,
+  parameters: tablet,
+  globals: { viewport: { value: 'tablet' } },
+}
+
+export const ReconfirmedDesktop: Story = {
+  args: Reconfirmed.args,
+  parameters: desktop,
+  globals: { viewport: { value: 'desktop' } },
+}
+
+export const OrganizerClosedTablet: Story = {
+  args: OrganizerClosed.args,
+  parameters: tablet,
+  globals: { viewport: { value: 'tablet' } },
+}
+
+export const OrganizerClosedDesktop: Story = {
+  args: OrganizerClosed.args,
+  parameters: desktop,
+  globals: { viewport: { value: 'desktop' } },
+}
+
+export const OrganizerToReconfirmTablet: Story = {
+  args: OrganizerToReconfirm.args,
+  parameters: tablet,
+  globals: { viewport: { value: 'tablet' } },
+}
+
+export const OrganizerToReconfirmDesktop: Story = {
+  args: OrganizerToReconfirm.args,
   parameters: desktop,
   globals: { viewport: { value: 'desktop' } },
 }

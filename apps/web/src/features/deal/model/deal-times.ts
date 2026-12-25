@@ -1,7 +1,7 @@
 import { texts } from '@/shared/texts/es'
 import { formatDayOfWeek, formatWeekdayAndDay } from '@/shared/texts/format'
 import { defaultLocale } from '@/shared/texts/locale'
-import type { DealFacts } from './deal-page'
+import { planBOf, type DealFacts } from './deal-page'
 
 // The form of the final times, as the fields of the system give them: `17:00`
 // and `2026-12-17`.
@@ -84,7 +84,7 @@ export function dealTimesShownOf(
   const supplier = deal.supplier_name ?? ''
   const help = () => {
     if (mode === 'change-reconfirmed') return null
-    return t.reconfirmUntilHelp(supplier)
+    return t.reconfirmUntilHelp(supplier, planBOf(deal))
   }
   // Once reconfirmed, the photo opens with what a change does, in the place of
   // the deal in its terms.
@@ -127,12 +127,12 @@ export function reconfirmUntilOutOfRange(): DealTimesProblems {
   return { delivery: false, pickup: false, reconfirmUntil: true }
 }
 
-// The field the focus goes to: the first one whose error is said. The time
-// of delivery has no error to say yet (#384).
+// The field the focus goes to: the first one with an error.
 export function fieldToFocusOf(
   problems: DealTimesProblems | null,
-): 'pickup' | 'reconfirmUntil' | null {
+): keyof DealTimesForm | null {
   if (problems === null) return null
+  if (problems.delivery) return 'delivery'
   if (problems.pickup) return 'pickup'
   if (problems.reconfirmUntil) return 'reconfirmUntil'
   return null

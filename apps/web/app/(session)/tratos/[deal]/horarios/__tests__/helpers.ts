@@ -33,3 +33,11 @@ export const clickChange = async () => {
   })
   await user.click(change)
 }
+
+export const clickTryAgain = async () => {
+  const user = userEvent.setup()
+  const tryAgain = await screen.findByRole('button', {
+    name: 'Volver a intentarlo',
+  })
+  await user.click(tryAgain)
+}
