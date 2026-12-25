@@ -810,12 +810,14 @@ export interface components {
         };
         /**
          * MarkedResponse
-         * @description What whoever asks marked of the other party, and when. Never the text
-         *     they wrote, nor what the other party marked.
+         * @description What whoever asks marked of the other party, and when. Never what
+         *     the other party marked, nor the text the other party wrote.
          */
         MarkedResponse: {
             /** Marked At */
             marked_at: string | null;
+            /** Note */
+            note: string | null;
             outcome: components["schemas"]["Outcome"];
             /** Reasons */
             reasons: components["schemas"]["Reason"][];

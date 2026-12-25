@@ -106,24 +106,31 @@ def test_says_to_whoever_marks_it_what_they_marked_and_when(
     assert marked.json()["marked"] == {
         "outcome": "failed",
         "reasons": ["not_paid", "not_on_time"],
+        "note": "Nos dejaron esperando",
         "marked_at": "2030-02-02T10:00:00Z",
     }
     assert client.get(f"/deals/{deal_id}").json()["marked"] == marked.json()["marked"]
 
 
-def test_does_not_tell_the_text_they_wrote_nor_who_marked_it(
+def test_each_party_reads_only_the_text_they_wrote(
     client: TestClient, outbox: Outbox, clock: FixedClock
 ) -> None:
     deal_id = after_the_gig(client, clock)
+    outcome = f"/deals/{deal_id}/outcome"
+    failed = {"outcome": "failed", "reasons": ["other"]}
     sign_in(client, outbox, "supplier@example.test")
-    client.post(
-        f"/deals/{deal_id}/outcome",
-        json={"outcome": "failed", "reasons": ["other"], "note": "Texto-señuelo"},
-    )
+    client.post(outcome, json={**failed, "note": "Lo de quien alquila"})
+    sign_in(client, outbox, "organizer@example.test")
+    client.post(outcome, json={**failed, "note": "Lo de quien organiza"})
 
-    read = client.get(f"/deals/{deal_id}")
+    by_organizer = client.get(f"/deals/{deal_id}")
+    sign_in(client, outbox, "supplier@example.test")
+    by_supplier = client.get(f"/deals/{deal_id}")
 
-    assert "Texto-señuelo" not in read.text
+    assert by_organizer.json()["marked"]["note"] == "Lo de quien organiza"
+    assert "Lo de quien alquila" not in by_organizer.text
+    assert by_supplier.json()["marked"]["note"] == "Lo de quien alquila"
+    assert "Lo de quien organiza" not in by_supplier.text
 
 
 def test_the_other_party_does_not_read_what_was_marked(
@@ -173,6 +180,7 @@ def test_marks_a_fulfilled_outcome_without_reasons(
     assert client.get(f"/deals/{deal_id}").json()["marked"] == {
         "outcome": "fulfilled",
         "reasons": [],
+        "note": None,
         "marked_at": "2030-02-02T10:00:00Z",
     }
 
