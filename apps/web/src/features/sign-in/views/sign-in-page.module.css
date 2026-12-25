@@ -29,7 +29,7 @@
    as a gap: the regions of the notices are always in the page, empty, and an
    empty one must not leave a hole. */
 .body > :is(p, .text, .actions),
-.body > :has(> input),
+.body > :has(input):has(+ *),
 .body > :has([data-kind]) {
   margin-block-end: var(--space-page-gap);
 }
