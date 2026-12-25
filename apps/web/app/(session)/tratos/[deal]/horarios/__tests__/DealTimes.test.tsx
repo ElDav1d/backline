@@ -1,5 +1,7 @@
-import { navigation } from './setupTests'
+import { navigation, server } from './setupTests'
+import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
+import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
 import {
@@ -8,6 +10,15 @@ import {
   typePickup,
   typeReconfirmUntil,
 } from './helpers'
+import { closedMock } from './mocks'
+
+function withPlanB(planB: object | null) {
+  server.use(
+    http.get(`${API_BASE}/deals/:deal`, () =>
+      HttpResponse.json({ ...closedMock, plan_b: planB }),
+    ),
+  )
+}
 
 it('names the page after setting the times', async () => {
   render(<Page />)
@@ -49,7 +60,37 @@ it('starts with the last day to reconfirm empty', async () => {
   expect(day).toHaveValue('')
 })
 
-it('says what the last day to reconfirm is for', async () => {
+it('says what the last day to reconfirm is for, with what the plan B plays with', async () => {
+  render(<Page />)
+
+  const help = await screen.findByText(
+    'El último día en que el plan B todavía puede entrar. Si ese día Juan no ha reconfirmado, el trato se cancela y entra el plan B: se toca con la pantalla que hay en la sala.',
+  )
+  expect(help).toBeInTheDocument()
+})
+
+it('says the band that brings the piece in the plan B', async () => {
+  withPlanB({ band: 'La primera banda', venue: false, played_with: null })
+  render(<Page />)
+
+  const help = await screen.findByText(
+    'El último día en que el plan B todavía puede entrar. Si ese día Juan no ha reconfirmado, el trato se cancela y entra el plan B: La primera banda pone la pieza.',
+  )
+  expect(help).toBeInTheDocument()
+})
+
+it('says the venue brings the piece in the plan B', async () => {
+  withPlanB({ band: null, venue: true, played_with: null })
+  render(<Page />)
+
+  const help = await screen.findByText(
+    'El último día en que el plan B todavía puede entrar. Si ese día Juan no ha reconfirmado, el trato se cancela y entra el plan B: la sala pone la pieza.',
+  )
+  expect(help).toBeInTheDocument()
+})
+
+it('says only that the plan B enters when it was never asked', async () => {
+  withPlanB(null)
   render(<Page />)
 
   const help = await screen.findByText(

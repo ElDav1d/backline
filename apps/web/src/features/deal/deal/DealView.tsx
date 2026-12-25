@@ -12,7 +12,7 @@ import type {
   OutcomeForm,
   OutcomeProblems,
 } from '../model/deal-outcome'
-import type { DealPageShown } from '../model/deal-page'
+import type { DealPageShown, ReconfirmFailure } from '../model/deal-page'
 import { ButtonLink } from '../ui/ButtonLink'
 import { DealAgreed } from './DealAgreed'
 import { DealDay } from './DealDay'
@@ -33,9 +33,9 @@ interface DealViewProps {
   lastUpdated: LastUpdated | null
   onTryAgain: () => void
   onGo: (href: string) => void
-  // Reconfirming: it waits, and says so if it could not.
+  // Reconfirming: it waits, and says why if it could not.
   reconfirming: boolean
-  reconfirmFailed: boolean
+  reconfirmFailure: ReconfirmFailure | null
   onReconfirm: () => void
   // The day after the gig, whoever reads the deal says whether the other party
   // fulfilled it: what they chose so far, what is wrong with it, and the wait
@@ -50,6 +50,7 @@ interface DealViewProps {
   onMark: () => void
   titleRef: Ref<HTMLHeadingElement>
   reconfirmFailedRef: Ref<HTMLDivElement>
+  reconfirmRef: Ref<HTMLButtonElement>
   markedRef: Ref<HTMLParagraphElement>
 }
 
@@ -62,7 +63,7 @@ export function DealView({
   onTryAgain,
   onGo,
   reconfirming,
-  reconfirmFailed,
+  reconfirmFailure,
   onReconfirm,
   outcomeForm,
   outcomeProblems,
@@ -74,6 +75,7 @@ export function DealView({
   onMark,
   titleRef,
   reconfirmFailedRef,
+  reconfirmRef,
   markedRef,
 }: DealViewProps) {
   const title = () => {
@@ -118,7 +120,7 @@ export function DealView({
               lastUpdated={lastUpdated}
               onGo={onGo}
               reconfirming={reconfirming}
-              reconfirmFailed={reconfirmFailed}
+              reconfirmFailure={reconfirmFailure}
               outcomeForm={outcomeForm}
               outcomeProblems={outcomeProblems}
               marking={marking}
@@ -127,6 +129,7 @@ export function DealView({
               onReasonChange={onReasonChange}
               onNoteChange={onNoteChange}
               reconfirmFailedRef={reconfirmFailedRef}
+              reconfirmRef={reconfirmRef}
               markedRef={markedRef}
             />
           </form>
@@ -141,7 +144,7 @@ interface DealPageProps {
   lastUpdated: LastUpdated | null
   onGo: (href: string) => void
   reconfirming: boolean
-  reconfirmFailed: boolean
+  reconfirmFailure: ReconfirmFailure | null
   outcomeForm: OutcomeForm
   outcomeProblems: OutcomeProblems | null
   marking: boolean
@@ -150,6 +153,7 @@ interface DealPageProps {
   onReasonChange: (reason: string, checked: boolean) => void
   onNoteChange: (note: string) => void
   reconfirmFailedRef: Ref<HTMLDivElement>
+  reconfirmRef: Ref<HTMLButtonElement>
   markedRef: Ref<HTMLParagraphElement>
 }
 
@@ -158,7 +162,7 @@ function DealPage({
   lastUpdated,
   onGo,
   reconfirming,
-  reconfirmFailed,
+  reconfirmFailure,
   outcomeForm,
   outcomeProblems,
   marking,
@@ -167,11 +171,13 @@ function DealPage({
   onReasonChange,
   onNoteChange,
   reconfirmFailedRef,
+  reconfirmRef,
   markedRef,
 }: DealPageProps) {
   const { action, outcome } = deal
   const failedMessage = () => {
-    if (reconfirmFailed) return texts.deal.page.reconfirmFailed
+    if (reconfirmFailure === 'offline') return texts.deal.page.reconfirmOffline
+    if (reconfirmFailure === 'failed') return texts.deal.page.reconfirmFailed
     if (markFailed) return texts.deal.outcome.markFailed
     return undefined
   }
@@ -228,6 +234,7 @@ function DealPage({
             type="submit"
             waiting={reconfirming}
             waitingLabel={texts.deal.page.reconfirming}
+            ref={reconfirmRef}
           >
             {texts.deal.page.reconfirm}
           </Button>

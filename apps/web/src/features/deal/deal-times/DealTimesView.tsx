@@ -11,11 +11,15 @@ import type {
   DealTimesProblems,
   DealTimesShown,
 } from '../model/deal-times'
+import { DealLoadFailed } from '../views/DealLoadFailed'
 import styles from '../views/deal.module.css'
 
 interface DealTimesViewProps {
   // The deal, once it is read.
   shown: DealTimesShown | null
+  // The deal does not arrive: it says so, and it is tried again.
+  loadFailed: boolean
+  onTryAgain: () => void
   form: DealTimesForm
   problems: DealTimesProblems | null
   // What the last day says when it is wrong: it names the day of the gig.
@@ -28,6 +32,7 @@ interface DealTimesViewProps {
   titleRef: Ref<HTMLHeadingElement>
   failedRef: Ref<HTMLDivElement>
   // The fields whose error takes the focus.
+  deliveryRef: Ref<HTMLInputElement>
   pickupRef: Ref<HTMLInputElement>
   reconfirmUntilRef: Ref<HTMLInputElement>
 }
@@ -37,6 +42,8 @@ interface DealTimesViewProps {
 // contract-photo/deal-times/deal-times.md.
 export function DealTimesView({
   shown,
+  loadFailed,
+  onTryAgain,
   form,
   problems,
   reconfirmUntilError,
@@ -47,11 +54,13 @@ export function DealTimesView({
   onGo,
   titleRef,
   failedRef,
+  deliveryRef,
   pickupRef,
   reconfirmUntilRef,
 }: DealTimesViewProps) {
   const t = texts.deal.times
   const title = () => {
+    if (loadFailed) return t.notLoaded
     if (shown === null) return t.set
     return shown.title
   }
@@ -76,44 +85,48 @@ export function DealTimesView({
       <main className={styles.landmark}>
         <TabTitle bar={title()} />
         <PageBarTop title={title()} titleRef={titleRef} back={back()} />
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            onSend()
-          }}
-        >
-          <div className={styles.main}>
-            <div className={styles.body}>
-              <div className={styles.notice} ref={failedRef} tabIndex={-1}>
-                <Notice kind="error">{failedMessage()}</Notice>
+        {loadFailed && <DealLoadFailed onTryAgain={onTryAgain} />}
+        {!loadFailed && (
+          <form
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault()
+              onSend()
+            }}
+          >
+            <div className={styles.main}>
+              <div className={styles.body}>
+                <div className={styles.notice} ref={failedRef} tabIndex={-1}>
+                  <Notice kind="error">{failedMessage()}</Notice>
+                </div>
+                {shown !== null && (
+                  <DealTimesFields
+                    shown={shown}
+                    form={form}
+                    problems={problems}
+                    reconfirmUntilError={reconfirmUntilError}
+                    onFieldChange={onFieldChange}
+                    deliveryRef={deliveryRef}
+                    pickupRef={pickupRef}
+                    reconfirmUntilRef={reconfirmUntilRef}
+                  />
+                )}
               </div>
               {shown !== null && (
-                <DealTimesFields
-                  shown={shown}
-                  form={form}
-                  problems={problems}
-                  reconfirmUntilError={reconfirmUntilError}
-                  onFieldChange={onFieldChange}
-                  pickupRef={pickupRef}
-                  reconfirmUntilRef={reconfirmUntilRef}
-                />
+                <PageBarBottom label={texts.pageBar.actions}>
+                  <Button
+                    variant="primary"
+                    type="submit"
+                    waiting={waiting}
+                    waitingLabel={t.setting}
+                  >
+                    {shown.title}
+                  </Button>
+                </PageBarBottom>
               )}
             </div>
-            {shown !== null && (
-              <PageBarBottom label={texts.pageBar.actions}>
-                <Button
-                  variant="primary"
-                  type="submit"
-                  waiting={waiting}
-                  waitingLabel={t.setting}
-                >
-                  {shown.title}
-                </Button>
-              </PageBarBottom>
-            )}
-          </div>
-        </form>
+          </form>
+        )}
       </main>
     </div>
   )
@@ -125,6 +138,7 @@ interface DealTimesFieldsProps {
   problems: DealTimesProblems | null
   reconfirmUntilError: string
   onFieldChange: (field: keyof DealTimesForm, value: string) => void
+  deliveryRef: Ref<HTMLInputElement>
   pickupRef: Ref<HTMLInputElement>
   reconfirmUntilRef: Ref<HTMLInputElement>
 }
@@ -135,10 +149,15 @@ function DealTimesFields({
   problems,
   reconfirmUntilError,
   onFieldChange,
+  deliveryRef,
   pickupRef,
   reconfirmUntilRef,
 }: DealTimesFieldsProps) {
   const t = texts.deal.times
+  const deliveryError = () => {
+    if (problems?.delivery !== true) return undefined
+    return t.deliveryMissing
+  }
   const pickupError = () => {
     if (problems?.pickup !== true) return undefined
     return t.pickupMissing
@@ -158,6 +177,8 @@ function DealTimesFields({
           onChange={(value) => {
             onFieldChange('delivery', value)
           }}
+          error={deliveryError()}
+          ref={deliveryRef}
         />
         <DateTime
           kind="time"

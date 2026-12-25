@@ -100,7 +100,7 @@ it('says the deal is not cancelled if there is no answer to a change', async () 
   render(<Page />)
 
   const said = await screen.findByText(
-    'Si no contesta, el trato no se cancela: lo verás «Sin reconfirmar» y te tocará llamarlo.',
+    'Si no contesta, el trato no se cancela: lo verás «Sin reconfirmar» y tendrás que pegarle un toque.',
   )
   expect(said).toBeInTheDocument()
 })

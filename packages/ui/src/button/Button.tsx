@@ -1,3 +1,4 @@
+import type { Ref } from 'react'
 import styles from './Button.module.css'
 
 // The main action sends the form it is in; the secondary one does what it is
@@ -9,6 +10,7 @@ type ButtonProps = { children: string } & (
       type: 'button' | 'submit'
       waiting: boolean
       waitingLabel: string
+      ref?: Ref<HTMLButtonElement>
     }
   | {
       variant: 'secondary'
@@ -46,10 +48,11 @@ export function Button(props: ButtonProps) {
       </>
     )
   }
-  const { type, waiting, waitingLabel } = props
+  const { type, waiting, waitingLabel, ref } = props
   return (
     <>
       <button
+        ref={ref}
         type={type}
         className={styles.root}
         data-variant={props.variant}

@@ -10,7 +10,9 @@ from app.domain.deal import (
     FinalTime,
     Outcome,
     Reason,
+    TimesBefore,
     asks_reconfirm_by,
+    change_to_tell,
     changed_times,
     check_choices_left,
     check_choosable,
@@ -20,7 +22,6 @@ from app.domain.deal import (
     check_whom_to_call,
     covers_piece,
     deal_state,
-    delivery_change_to_tell,
     gone_code,
     names_the_organizer,
     opens_session,
@@ -471,17 +472,20 @@ def test_a_deadline_not_at_midnight_ends_the_day_it_falls_on_at_the_venue() -> N
 @pytest.mark.parametrize(
     ("deal", "delivery", "pickup", "expected"),
     [
-        # A first change of the time of delivery: it was the reconfirmed one.
-        (AT_FIVE, time(16, 30), time(0, 30), time(17, 0)),
+        # A first change of one time: it was the reconfirmed one.
+        (AT_FIVE, time(16, 30), time(0, 30), TimesBefore(time(17, 0), None)),
+        (AT_FIVE, time(17, 0), time(1, 0), TimesBefore(None, time(0, 30))),
+        (AT_FIVE, time(16, 30), time(1, 0), TimesBefore(time(17, 0), time(0, 30))),
         # A second one: it is still the reconfirmed one.
-        (CHANGED, time(16, 0), time(0, 30), time(17, 0)),
-        # The time of delivery does not change.
-        (AT_FIVE, time(17, 0), time(1, 0), None),
+        (CHANGED, time(16, 0), time(0, 30), TimesBefore(time(17, 0), None)),
+        # The other time changes later: both are to be reconfirmed.
+        (CHANGED, time(16, 30), time(1, 0), TimesBefore(time(17, 0), time(0, 30))),
+        # One goes back to the reconfirmed time and the other changes.
+        (CHANGED, time(17, 0), time(1, 0), TimesBefore(None, time(0, 30))),
+        # Nothing changes, reconfirmed or not.
+        (AT_FIVE, time(17, 0), time(0, 30), None),
         (CHANGED, time(16, 30), time(0, 30), None),
-        # The time of pickup changed too.
-        (AT_FIVE, time(16, 30), time(1, 0), None),
-        (replace(AT_FIVE, pickup_time=time(1, 0)), time(16, 30), time(1, 0), None),
-        # Back to the reconfirmed time: nothing to reconfirm.
+        # Back to the reconfirmed times: nothing to reconfirm.
         (CHANGED, time(17, 0), time(0, 30), None),
         # Never reconfirmed: the other email.
         (
@@ -490,12 +494,14 @@ def test_a_deadline_not_at_midnight_ends_the_day_it_falls_on_at_the_venue() -> N
             time(0, 30),
             None,
         ),
+        # Reconfirmed before the deal kept its times: nothing to say it was.
+        (RECONFIRMED, time(16, 30), time(0, 30), None),
     ],
 )
-def test_the_change_of_the_time_of_delivery_to_tell(
-    deal: Deal, delivery: time, pickup: time, expected: time | None
+def test_the_change_of_the_times_to_tell(
+    deal: Deal, delivery: time, pickup: time, expected: TimesBefore | None
 ) -> None:
-    assert delivery_change_to_tell(deal, delivery, pickup) == expected
+    assert change_to_tell(deal, delivery, pickup) == expected
 
 
 def test_reconfirms_the_times_that_were_read() -> None:

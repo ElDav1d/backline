@@ -217,22 +217,33 @@ def changed_times(deal: Deal) -> list[FinalTime]:
     return changed
 
 
-def delivery_change_to_tell(deal: Deal, delivery: time, pickup: time) -> time | None:
-    """The time of delivery whoever rents the piece reconfirmed, which the
-    email of a change says it was, when setting `delivery` and `pickup` changes
-    the time of delivery and leaves it the only one that differs from what they
-    reconfirmed. `None` if there is no such change to tell: the photo only
-    draws the email of a change of the time of delivery.
-    """
-    reconfirmed = deal.reconfirmed_delivery_time
-    if deal.reconfirmed_at is None or reconfirmed is None:
+@dataclass(frozen=True)
+class TimesBefore:
+    """What each time that changed was when whoever rents the piece reconfirmed
+    it. `None` in the one that is as it was."""
+
+    delivery: time | None
+    pickup: time | None
+
+
+def change_to_tell(deal: Deal, delivery: time, pickup: time) -> TimesBefore | None:
+    """What the email of a change says each time was, when setting `delivery`
+    and `pickup` changes the times there are and leaves them other than the
+    ones that were reconfirmed. `None` if there is no such change to tell."""
+    if (delivery, pickup) == (deal.delivery_time, deal.pickup_time):
         return None
-    if delivery == deal.delivery_time:
+    # The two are kept at once: a deal reconfirmed before it kept them has none.
+    if deal.reconfirmed_delivery_time is None:
         return None
-    after = replace(deal, delivery_time=delivery, pickup_time=pickup)
-    if changed_times(after) != [FinalTime.DELIVERY]:
+    changed = changed_times(replace(deal, delivery_time=delivery, pickup_time=pickup))
+    if not changed:
         return None
-    return reconfirmed
+    return TimesBefore(
+        delivery=(
+            deal.reconfirmed_delivery_time if FinalTime.DELIVERY in changed else None
+        ),
+        pickup=deal.reconfirmed_pickup_time if FinalTime.PICKUP in changed else None,
+    )
 
 
 def check_times_seen(deal: Deal, delivery: time, pickup: time) -> None:

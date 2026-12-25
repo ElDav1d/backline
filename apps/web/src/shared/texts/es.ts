@@ -529,6 +529,8 @@ export const texts = {
       reconfirm: 'Reconfirmar',
       reconfirming: 'Reconfirmando…',
       reconfirmFailed: 'No se ha podido reconfirmar. Vuelve a intentarlo.',
+      reconfirmOffline:
+        'Sin conexión. Todavía no has reconfirmado: vuelve a intentarlo cuando la recuperes.',
       setTimes: 'Fijar los horarios',
       changeTimes: 'Cambiar los horarios',
       // «Juan trae su pantalla de bajo el sábado 19 de diciembre. Pagáis 40 €
@@ -716,6 +718,9 @@ export const texts = {
     // The form of the final times, contract-photo/deal-times/deal-times.md.
     times: {
       set: 'Fijar los horarios',
+      // When the deal could not be loaded: its notice and its «Volver a
+      // intentarlo» are the ones of `accept`.
+      notLoaded: 'Los horarios',
       change: 'Cambiar los horarios',
       setting: 'Fijando…',
       // «Juan trae su pantalla de bajo a La sala el sábado 19 de diciembre.»
@@ -734,11 +739,17 @@ export const texts = {
       delivery: 'Entrega a las',
       pickup: 'Recogida a las',
       reconfirmUntil: 'Reconfirmar hasta el',
-      // What the last day is for. The photo quotes it with the plan B of the
-      // venue, which the deal does not give: it ends at «el plan B», as the
-      // page of the deal does.
-      reconfirmUntilHelp: (supplier: string) =>
-        `El último día en que el plan B todavía puede entrar. Si ese día ${supplier} no ha reconfirmado, el trato se cancela y entra el plan B.`,
+      // What the last day is for: «El último día en que el plan B todavía puede
+      // entrar. Si ese día Juan no ha reconfirmado, el trato se cancela y entra
+      // el plan B: se toca con la pantalla que hay en la sala.» A wanted from
+      // before the plan B was asked ends at «el plan B».
+      reconfirmUntilHelp: (supplier: string, planB: string | null) => {
+        const what = () => {
+          if (planB === null) return ''
+          return `: ${planB}`
+        }
+        return `El último día en que el plan B todavía puede entrar. Si ese día ${supplier} no ha reconfirmado, el trato se cancela y entra el plan B${what()}.`
+      },
       setConsequence: (supplier: string) =>
         `Al fijarlos, a ${supplier} le llega un correo para que reconfirme.`,
       changeConsequence: (supplier: string) =>
@@ -746,7 +757,8 @@ export const texts = {
       reconfirmedAlready: (supplier: string) =>
         `${supplier} ya reconfirmó estas horas. Si cambias alguna, le llega un correo y tiene que reconfirmar la nueva.`,
       notCancelled:
-        'Si no contesta, el trato no se cancela: lo verás «Sin reconfirmar» y te tocará llamarlo.',
+        'Si no contesta, el trato no se cancela: lo verás «Sin reconfirmar» y tendrás que pegarle un toque.',
+      deliveryMissing: 'Pon la hora de entrega.',
       pickupMissing: 'Pon la hora de recogida.',
       // «Elige un día entre hoy y el sábado 19, el del concierto.»
       reconfirmUntilOutOfRange: (gigDay: string) =>
