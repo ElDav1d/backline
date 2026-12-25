@@ -143,9 +143,10 @@
 }
 
 /* The sentence of what was marked takes the focus once it is saved, only to be
-   read: nothing in it is operated, so it shows no ring. */
+   read: nothing in it is operated, so it shows no ring. It names `text` too:
+   the built web does not follow what `lead` composes. */
 .marked {
-  composes: lead;
+  composes: text lead;
 }
 
 .marked:focus {
