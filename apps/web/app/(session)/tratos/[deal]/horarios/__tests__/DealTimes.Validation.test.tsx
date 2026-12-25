@@ -230,6 +230,25 @@ it.each([
   expect(navigation.push).not.toHaveBeenCalled()
 })
 
+// In the Canary Islands it is still the 14th when the 15th starts at the venue.
+it('takes today from the venue, whatever the time zone of the device says', async () => {
+  vi.setSystemTime(new Date('2026-12-14T23:01:00Z'))
+  acceptingAnyDay()
+  const before = process.env.TZ
+  process.env.TZ = 'Atlantic/Canary'
+  try {
+    render(<Page />)
+
+    await setWithTheDay('2026-12-14')
+  } finally {
+    process.env.TZ = before
+  }
+
+  const field = await screen.findByLabelText('Reconfirmar hasta el')
+  expect(field).toHaveAttribute('aria-invalid', 'true')
+  expect(navigation.push).not.toHaveBeenCalled()
+})
+
 it('says in its field that the API does not take the day', async () => {
   withTheDayOutOfRange()
   render(<Page />)
