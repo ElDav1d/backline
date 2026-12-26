@@ -50,3 +50,4 @@ not_reconfirmed,deals_kept,days_before_gig_supplier,,"Sin ninguna cancelación d
 cancelled_on_the_gig_day,deals_kept,days_before_gig_supplier,0,Cancelar el mismo día del concierto es cero días de antelación
 typical_notice,deals_kept,cancelled_by_supplier,3,Cuentan las tres cancelaciones
 typical_notice,deals_kept,days_before_gig_supplier,3,"Es la del caso típico, la mediana de 10, 3 y 0 días, como la tardanza de la primera respuesta"
+both_fulfilled,deals_kept,failed,0,"Las dos partes cumplieron, ambas lo reconocen, no hay fallo"
