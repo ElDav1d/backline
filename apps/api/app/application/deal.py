@@ -5,7 +5,6 @@ from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time
-from decimal import Decimal
 
 from app.application.ports import (
     Clock,
@@ -50,10 +49,9 @@ from app.domain.deal import (
     outcome_marked_by,
     reconfirm_deadline,
     reconfirm_until,
-    share_of,
 )
 from app.domain.fact import Fact, FactKind, days_before_gig
-from app.domain.gig_sheet import Decision, GigSheet
+from app.domain.gig_sheet import GigSheet
 from app.domain.permissions import (
     DEAL_ACTIONS,
     Action,
@@ -88,9 +86,6 @@ class DealView:
     gig_sheet: GigSheet
     # The chosen reply.
     reply: Reply
-    # The bands that pay for the piece, and what each one puts in.
-    payers: list[str]
-    share: Decimal | None
     # Whether whoever asks is whoever replied: only they read their own
     # address.
     by_replier: bool
@@ -118,7 +113,6 @@ class _Asked:
     wanted: Wanted
     gig_sheet: GigSheet
     reply: Reply
-    payers: list[str]
     plan_b: DealPlanB | None
     whos: frozenset[Who]
     state_for: Callable[[Who], State]
@@ -208,8 +202,6 @@ def _tell_closed(
         reply=reply,
         supplier_name=deal.supplier_name,
         supplier_phone=deal.supplier_phone,
-        payers=asked.payers,
-        share=_share(asked),
         closed_on=now.astimezone(gig_time_zone(asked.gig_sheet)).date(),
         deal_link=f"{web_url}/tratos/{deal.id}",
     )
@@ -227,27 +219,6 @@ def _tell_closed(
         with suppress(EmailNotSent):
             mailer.send(email)
     wanted.forget_addresses(asked.wanted.id, keep=reply.id)
-
-
-def _payers(
-    found: Wanted, gig_sheet: GigSheet, gig_sheets: GigSheetRepository
-) -> list[str]:
-    """The bands that said the piece is good for them: they share its price."""
-    sharing = {
-        decision.band_id
-        for decision in gig_sheets.decisions_of(gig_sheet.id)
-        if decision.piece_id == found.piece_id
-        and decision.decision == Decision.ACCEPTS_SHARED
-    }
-    return [
-        band.name for band in gig_sheets.bands_of(gig_sheet.id) if band.id in sharing
-    ]
-
-
-def _share(asked: _Asked) -> Decimal | None:
-    if not asked.payers or asked.reply.price is None:
-        return None
-    return share_of(asked.reply.price, len(asked.payers))
 
 
 def open_deal_link(
@@ -536,7 +507,6 @@ def _ask(
     reply = next(
         each for each in wanted.replies_of(its_wanted.id) if each.id == deal.reply_id
     )
-    payers = _payers(its_wanted, gig_sheet, gig_sheets)
     # The piece is asked for again from the state of its latest wanted, and
     # only while the gig has not been played.
     latest = latest_wanted_of_each_piece(
@@ -554,7 +524,6 @@ def _ask(
         its_wanted,
         gig_sheet,
         reply,
-        payers,
         _plan_b(its_wanted, gig_sheet, gig_sheets),
         whos,
         state_for,
@@ -626,8 +595,6 @@ def _view(asked: _Asked) -> DealView:
         wanted=asked.wanted,
         gig_sheet=asked.gig_sheet,
         reply=asked.reply,
-        payers=asked.payers,
-        share=_share(asked),
         by_replier=bool(asked.whos & {Who.REPLIER, Who.SUPPLIER}),
         by_organizer=Who.ORGANIZER in asked.whos,
         plan_b=asked.plan_b if Who.ORGANIZER in asked.whos else None,

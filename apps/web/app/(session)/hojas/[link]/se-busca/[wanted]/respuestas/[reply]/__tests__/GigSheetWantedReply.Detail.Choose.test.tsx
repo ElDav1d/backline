@@ -69,7 +69,7 @@ it('says choosing it accepts the deal in the name of whoever organizes', async (
   render(<Page />)
 
   const said = await screen.findByText(
-    'Al elegirla, aceptas el trato por el cartel: queda registrado a tu nombre, con tu correo organizer@mail.test y la fecha de hoy.',
+    'Al elegirla, aceptas el trato por el cartel: le pagas tú los 40 € y respondes si algo se rompe. Queda registrado a tu nombre, con tu correo organizer@mail.test y la fecha de hoy.',
   )
   expect(said).toBeInTheDocument()
 })

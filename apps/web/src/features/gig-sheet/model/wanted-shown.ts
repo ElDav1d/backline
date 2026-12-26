@@ -294,7 +294,7 @@ export function replyReadOf(
   if (email === undefined) return null
   return {
     ...shown,
-    youAccept: texts.gigSheet.replyDetail.youAccept(email),
+    youAccept: texts.gigSheet.replyDetail.youAccept(shown.price, email),
   }
 }
 

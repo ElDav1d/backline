@@ -90,9 +90,20 @@ it('says the price, who pays it and who pays what breaks', async () => {
 
   const money = await agreedPart('El dinero')
   expect(money).toHaveTextContent(
-    '40 €, en mano al entregar. Lo pagan Band A y Band B, que la usan: 20 € cada una.',
+    '40 €, en mano al entregar. Te los paga Ana, que organiza.',
   )
-  expect(money).toHaveTextContent('Si algo se rompe, lo paga quien lo rompe.')
+  expect(money).toHaveTextContent('Si algo se rompe, responde Ana.')
+})
+
+it('tells whoever organizes that they pay and answer for what breaks', async () => {
+  withDeal(organizerReconfirmedMock)
+  render(<Page />)
+
+  const money = await agreedPart('El dinero')
+  expect(money).toHaveTextContent(
+    '40 €, en mano al entregar. Se los pagas tú a Juan.',
+  )
+  expect(money).toHaveTextContent('Si algo se rompe, respondes tú.')
 })
 
 it('says who the two parties are and that the lineup knows one', async () => {

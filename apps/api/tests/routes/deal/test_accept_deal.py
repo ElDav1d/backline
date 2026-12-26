@@ -193,9 +193,8 @@ def test_sends_the_organizer_what_was_agreed(
         "Dónde: La sala, Calle Mayor, 12, Vitoria-Gasteiz.\n"
         "Entrega y recogida: antes de la prueba de sonido y al acabar. Las horas "
         "las fijas tú unos días antes, y Supplier A las reconfirma.\n"
-        "El dinero: 40 €, en mano al entregar. Lo pagan Band A y Band B, 20 € "
-        "cada una.\n"
-        "Si algo se rompe, lo paga quien lo rompe.\n"
+        "El dinero: 40 €, en mano al entregar. Se los pagas tú a Supplier A.\n"
+        "Si algo se rompe, respondes tú.\n"
         "A quién llamar: Supplier A, 600 000 000.\n\n"
         f"El trato, siempre al día:\nhttp://localhost:3000/tratos/{deal_id}\n\n"
         "Guarda este correo: es tu copia de lo acordado."
@@ -215,7 +214,11 @@ def test_sends_whoever_rents_it_whom_to_call(
         "Has aceptado el trato. Queda registrado a tu nombre, con tu correo y la "
         "fecha de hoy, martes 1 de enero.\n\n"
     )
-    assert "\nA quién llamar: Ana, 611 111 111.\n" in sent.body
+    assert (
+        "\nEl dinero: 40 €, en mano al entregar. Te los paga Ana, que organiza.\n"
+        "Si algo se rompe, responde Ana.\n"
+        "A quién llamar: Ana, 611 111 111.\n"
+    ) in sent.body
     assert (
         "Las horas se fijan unos días antes, y te pediremos que las reconfirmes."
         in sent.body

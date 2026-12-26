@@ -17,7 +17,7 @@ const offline: LastUpdated = {
 const supplierDeal =
   'Llevas tu pantalla de bajo a La sala, en Vitoria-Gasteiz, el sábado 19 de diciembre. Cobras 40 € en mano.'
 const organizerDeal =
-  'Juan trae su pantalla de bajo el sábado 19 de diciembre. Pagáis 40 € en mano: 20 € La primera banda y 20 € La segunda banda.'
+  'Juan trae su pantalla de bajo el sábado 19 de diciembre. Le pagas 40 € en mano.'
 
 const whomToCall = {
   label: 'Juan, que alquila',
@@ -44,8 +44,8 @@ const agreed = {
     {
       title: 'El dinero',
       paragraphs: [
-        '40 €, en mano al entregar. Lo pagan La primera banda y La segunda banda, que la usan: 20 € cada una.',
-        'Si algo se rompe, lo paga quien lo rompe.',
+        '40 €, en mano al entregar. Te los paga Ana, que organiza.',
+        'Si algo se rompe, responde Ana.',
       ],
     },
     {
@@ -99,10 +99,26 @@ const changeTimes = {
   primary: false,
 }
 
+// Whoever organizes reads the money in their own words.
+const organizerAgreed = {
+  ...agreed,
+  blocks: agreed.blocks.map((block) => {
+    if (block.title !== 'El dinero') return block
+    return {
+      ...block,
+      paragraphs: [
+        '40 €, en mano al entregar. Se los pagas tú a Juan.',
+        'Si algo se rompe, respondes tú.',
+      ],
+    }
+  }),
+}
+
 const organizer = {
   ...shown,
   back: { href: '/hojas/hoja-a', name: 'La sala' },
   deal: organizerDeal,
+  agreed: organizerAgreed,
 } satisfies DealPageShown
 
 const meta = {
@@ -445,7 +461,7 @@ const organizerToMark = {
   ...organizer,
   label: reconfirmedLabel,
   lead: 'El concierto fue el sábado 19 de diciembre.',
-  deal: 'El trato: Juan traía su pantalla de bajo y cobraba 40 € en mano, 20 € de La primera banda y 20 € de La segunda banda.',
+  deal: 'El trato: Juan traía su pantalla de bajo y cobraba 40 € en mano.',
   outcome: {
     question: '¿Cumplió Juan con lo acordado?',
     whatIs: 'Trajo su pantalla de bajo a su hora y tal como dijo.',

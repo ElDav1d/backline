@@ -62,7 +62,7 @@ it('says the day of the gig, strong, and the deal that was made', async () => {
   await pageIsRead()
   const day = screen.getByText('El concierto fue el sábado 19 de diciembre.')
   expect(day.nextElementSibling).toHaveTextContent(
-    'El trato: Juan traía su pantalla de bajo y cobraba 40 € en mano, 20 € de Band A y 20 € de Band B.',
+    'El trato: Juan traía su pantalla de bajo y cobraba 40 € en mano.',
   )
 })
 

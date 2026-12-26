@@ -17,7 +17,7 @@ const reply = {
   withdrawHref: '/hojas/link-a/se-busca/7/respuestas/1/retirar',
   back: { href: '/hojas/link-a/se-busca/7', name: 'Pantalla de bajo' },
   youAccept:
-    'Al elegirla, aceptas el trato por el cartel: queda registrado a tu nombre, con tu correo ana@correo.es y la fecha de hoy.',
+    'Al elegirla, aceptas el trato por el cartel: le pagas tú los 40 € y respondes si algo se rompe. Queda registrado a tu nombre, con tu correo ana@correo.es y la fecha de hoy.',
 } as const
 
 const meta = {

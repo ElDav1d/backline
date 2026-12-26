@@ -62,17 +62,6 @@ function priceOf(terms: DealTerms): string {
   return formatPrice(terms.price ?? '0', defaultLocale)
 }
 
-// «20 € de La primera banda y 20 € de La segunda banda».
-function sharesOfOutcome(terms: DealTerms): string {
-  if (terms.share === null || terms.payers.length === 0) return ''
-  const t = texts.deal.outcome
-  const share = formatPrice(terms.share, defaultLocale)
-  const each = terms.payers.map((band) => t.share(share, band))
-  const last = each.at(-1) ?? ''
-  if (each.length === 1) return t.sharedBy(last)
-  return t.sharedBy(`${each.slice(0, -1).join(', ')}${t.and}${last}`)
-}
-
 // What the gig was, for whoever rents the piece: the day, the venue and the
 // deal in one paragraph.
 export function gigOfSupplier(terms: DealTerms, day: string): string {
@@ -90,8 +79,7 @@ export function dealOfOrganizerAfterGig(
   supplier: string,
 ): string {
   const t = texts.deal.outcome
-  const brought = t.dealOrganizer(supplier, lower(terms.piece), priceOf(terms))
-  return `${brought}${sharesOfOutcome(terms)}.`
+  return t.dealOrganizer(supplier, lower(terms.piece), priceOf(terms))
 }
 
 export function outcomeShownOf(

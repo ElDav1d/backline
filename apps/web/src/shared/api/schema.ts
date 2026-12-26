@@ -1041,8 +1041,6 @@ export interface components {
             gig_date: string;
             /** Organizer Name */
             organizer_name: string | null;
-            /** Payers */
-            payers: string[];
             /** Piece */
             piece: string;
             /** Price */
@@ -1051,8 +1049,6 @@ export interface components {
             reply_piece: string | null;
             /** Reply Specs */
             reply_specs: string | null;
-            /** Share */
-            share: string | null;
             /** Supplier Email */
             supplier_email: string | null;
             /** Venue */

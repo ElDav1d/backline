@@ -8,9 +8,8 @@ const deal = {
     'Pantalla de bajo 4×10, a 8\u00A0Ω. Con ruedas. Tiene una esquina golpeada, pero suena bien.',
   handOver:
     'En La sala, Calle Mayor, 12, Vitoria-Gasteiz. Se entrega antes de la prueba de sonido y se recoge al acabar. Las horas se fijan unos días antes.',
-  money:
-    '40 €, en mano al entregar. Lo pagan La primera banda y La segunda banda, que la usan: 20 € cada una.',
-  broken: 'Si algo se rompe, lo paga quien lo rompe.',
+  money: '40 €, en mano al entregar. Te los paga Ana, que organiza.',
+  broken: 'Si algo se rompe, responde Ana.',
   organizer: 'Ana',
   email: 'juan@correo.es',
 }

@@ -4,7 +4,6 @@ it is in at each moment."""
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
-from decimal import ROUND_HALF_UP, Decimal
 from enum import StrEnum
 from zoneinfo import ZoneInfo
 
@@ -392,8 +391,3 @@ def check_whom_to_call(name: str | None, phone: str | None) -> None:
     (question 236 of the plan)."""
     if not name or not phone:
         raise Refused("gig_sheet_without_whom_to_call")
-
-
-def share_of(price: Decimal, payers: int) -> Decimal:
-    """What each band that pays puts in, to the cent."""
-    return (price / payers).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)

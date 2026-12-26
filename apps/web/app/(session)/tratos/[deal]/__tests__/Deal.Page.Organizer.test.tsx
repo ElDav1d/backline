@@ -50,7 +50,7 @@ it('says what the piece is, who pays and how much each band puts in', async () =
   render(<Page />)
 
   const deal = await screen.findByText(
-    'Juan trae su pantalla de bajo el sábado 19 de diciembre. Pagáis 40 € en mano: 20 € Band A y 20 € Band B.',
+    'Juan trae su pantalla de bajo el sábado 19 de diciembre. Le pagas 40 € en mano.',
   )
   expect(deal).toBeInTheDocument()
 })

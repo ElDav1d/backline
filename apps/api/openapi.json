@@ -1685,13 +1685,6 @@
             ],
             "title": "Organizer Name"
           },
-          "payers": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Payers",
-            "type": "array"
-          },
           "piece": {
             "title": "Piece",
             "type": "string"
@@ -1728,17 +1721,6 @@
               }
             ],
             "title": "Reply Specs"
-          },
-          "share": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Share"
           },
           "supplier_email": {
             "anyOf": [
@@ -1777,8 +1759,6 @@
           "city",
           "address",
           "organizer_name",
-          "payers",
-          "share",
           "supplier_email",
           "vouched"
         ],

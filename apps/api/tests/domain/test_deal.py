@@ -1,6 +1,5 @@
 from dataclasses import replace
 from datetime import UTC, date, datetime, time
-from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -27,7 +26,6 @@ from app.domain.deal import (
     opens_session,
     reconfirm_deadline,
     reconfirm_until,
-    share_of,
 )
 from app.domain.permissions import State, Who
 from app.domain.refusal import Refused
@@ -295,21 +293,6 @@ def test_a_reply_is_not_chosen_without_whom_to_call(
 
 def test_a_reply_is_chosen_with_whom_to_call() -> None:
     check_whom_to_call("Ana", "611 111 111")
-
-
-@pytest.mark.parametrize(
-    ("price", "payers", "expected"),
-    [
-        (Decimal(40), 2, Decimal("20.00")),
-        (Decimal(40), 3, Decimal("13.33")),
-        (Decimal("0.05"), 2, Decimal("0.03")),
-        (Decimal(40), 1, Decimal("40.00")),
-    ],
-)
-def test_each_band_that_pays_puts_in_its_share_to_the_cent(
-    price: Decimal, payers: int, expected: Decimal
-) -> None:
-    assert share_of(price, payers) == expected
 
 
 # Reconfirmed at 17:00 and 0:30, and then the time of delivery changed.
