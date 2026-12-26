@@ -54,7 +54,8 @@
   min-block-size: var(--size-target);
   /* The link is as tall as a target and takes no more room than its text: the
      padding it needs is given back as margin. A title taller than a target
-     needs neither. */
+     needs neither. The zero is written as a token times 0: a bare 0 is not
+     valid inside `min()`, and the margin would be dropped. */
   padding-block: calc((var(--size-target) - var(--title-line)) / 2);
   margin-block: min(
     calc(var(--size-target) * 0),
@@ -126,7 +127,7 @@
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: var(--space-row-column);
+  gap: var(--space-row-gap) var(--space-row-column);
 }
 
 .datum {
