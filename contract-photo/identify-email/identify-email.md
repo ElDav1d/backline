@@ -17,6 +17,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | El aviso | `Notice`. Solo en `waiting-slow`, de tipo `info`, y en `send-failed`, de tipo `error`. Va antes del texto |
 | El texto | Un párrafo en el estilo `body` |
 | El campo | `TextField`, variante `text` |
+| La línea y su enlace | «La línea junto al botón y el enlace», en `contract-photo/data-policy/data-policy.md`. Lo último del contenido, justo antes de la acción |
 | La acción | `Button`, `primary`, «Enviar» |
 
 - **El hueco entre bloques es `space.page.gap`,** y entre un título de sección y lo suyo, `space.text.gap`, como dice la ficha del texto.
@@ -69,6 +70,8 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Rótulo del campo | «Tu correo» |
 | Ejemplo del campo | «Por ejemplo, ana@correo.es» |
 | Error del campo | «A ese correo le falta algo. Escríbelo entero, como nombre@correo.es.» |
+| Línea junto al botón | «David Vivó, responsable de bookliner, guarda tu correo para que puedas entrar. Puedes pedir verlo, corregirlo o borrarlo.» |
+| Enlace a la política | «Qué hacemos con tus datos» |
 | Acción | «Enviar»; mientras espera, «Enviando…» |
 | Aviso si tarda | «Está tardando más de lo normal. Puede llevar un minuto: no tienes que hacer nada.» |
 | Aviso si falla | «No hemos podido enviarte el correo. Lo escrito sigue aquí: vuelve a intentarlo.» |
@@ -91,12 +94,14 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 ## Registro de nodos
 
-Tableros de la página «Sesión 4 · #33 · la identidad y la hoja del concierto», `19d0d958-8dfb-80ae-8009-18a79594153e`, del archivo de Penpot que dice `contract-photo/README.md`. Cada tablero se llama `identify-email / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`.
+Tableros de la página «Sesión 4 · #33 · la identidad y la hoja del concierto», `19d0d958-8dfb-80ae-8009-18a79594153e`, del archivo de Penpot que dice `contract-photo/README.md`. Cada tablero se llama `identify-email / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`. Los tres de `filled` están en la página «Sesión 15 · #418 · la política de datos», `8603e8a8-9aba-808f-8009-26dc0f72ca08`.
 
 | Estado | Ancho | Identificador del nodo | De día | De noche |
 |---|---|---|---|---|
 | `empty` | Móvil, 390 px | `19d0d958-8dfb-80ae-8009-18a83bf4d3fa` | ![](captures/empty.light.png) | ![](captures/empty.dark.png) |
-| `filled` | Móvil, 390 px | `19d0d958-8dfb-80ae-8009-18a8b7f13aee` | ![](captures/filled.light.png) | ![](captures/filled.dark.png) |
+| `filled` | Móvil, 390 px | `8603e8a8-9aba-808f-8009-26dda0ed4b00` | Sin captura | Sin captura |
+| `filled` | Tablet, 768 px | `8603e8a8-9aba-808f-8009-26dda0ed4ae1` | Sin captura | Sin captura |
+| `filled` | Escritorio, 1280 px | `8603e8a8-9aba-808f-8009-26dda0ed4ac4` | Sin captura | Sin captura |
 | `error` | Móvil, 390 px | `19d0d958-8dfb-80ae-8009-18a8df01267d` | ![](captures/error.light.png) | ![](captures/error.dark.png) |
 | `waiting` | Móvil, 390 px | `19d0d958-8dfb-80ae-8009-18a907178129` | ![](captures/waiting.light.png) | ![](captures/waiting.dark.png) |
 | `waiting-slow` | Móvil, 390 px | `19d0d958-8dfb-80ae-8009-18a9b2adc50d` | ![](captures/waiting-slow.light.png) | ![](captures/waiting-slow.dark.png) |
@@ -106,5 +111,7 @@ Tableros de la página «Sesión 4 · #33 · la identidad y la hoja del conciert
 
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
 - **Las capturas son anteriores al nombre «Añadir un concierto»:** su vuelta dice «Crear la hoja». Los nodos llevan el nombre nuevo.
-- **Los tres anchos están dibujados en un solo estado.** Los demás estados se construyen igual en los tres.
+- **Los tres anchos están dibujados en dos estados,** `filled` y `send-failed`. Los demás estados se construyen igual en los tres.
+- **El dibujo de los demás estados es anterior a la línea,** que se coloca igual. Sus capturas tampoco la llevan.
+- **Los ficheros `filled` de `captures/` son del nodo anterior,** `19d0d958-8dfb-80ae-8009-18a8b7f13aee`, sin la línea.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.

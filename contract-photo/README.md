@@ -54,6 +54,7 @@ Y las pantallas, cada una con su ficha y sus capturas:
 | La página del trato, desde el día siguiente: marcar el resultado | `deal-outcome/` |
 | Fijar los horarios y reconfirmar | `deal-times/` |
 | Cancelar el trato | `deal-cancel/` |
+| La política de datos | `data-policy/` |
 
 Y los correos del trato, que no son una pantalla: `deal-emails/`. **No tienen capturas ni manifiesto de capturas:** el contrato es el texto de su ficha, y no hay diseño de interfaz. Decidido en la pregunta 199.
 
@@ -114,12 +115,15 @@ Del archivo de Penpot «Sistema de diseño».
 | La página de la sesión de diseño 12, «Sesión 12 · #60 · leer sin cobertura» | `a8eafb66-84d8-80e0-8009-21c78d69cf6d` |
 | La página de la sesión de diseño 13, «Sesión 13 · #193 · la lista de conciertos» | `eceb016d-9f7f-8037-8009-22f4e75f71cf` |
 | La página de la sesión de diseño 14, «Sesión 14 · #384 · los textos del trato» | `eceb016d-9f7f-8037-8009-2437dfa9bce4` |
+| La página de la sesión de diseño 15, «Sesión 15 · #418 · la política de datos» | `8603e8a8-9aba-808f-8009-26dc0f72ca08` |
 
 Cada ficha registra sus nodos, y dice en qué página están. Los del campo de texto, el selector, la opción, la fecha y la hora, la barra de página y los seis pictogramas nuevos están en la página de la sesión de diseño 3; los demás, en la primera. Los de las pantallas y los de la cabecera de producto, en la página de la sesión de diseño 4. Los del «se busca», los dos estados nuevos de la pieza, el botón de peligro, el título grande y la fila sin etiqueta, en la de la sesión de diseño 5. Los del trato, es decir, las pantallas de `reply-detail/`, `reply-withdraw/`, `deal-accept/`, `deal-decline/`, `deal/`, `deal-outcome/`, `deal-times/` y `deal-cancel/`, las tarjetas de los correos de `deal-emails/` y los seis tableros del desplegable están en la página de la sesión de diseño 6. Los tres nodos nuevos de la fecha y la hora (`date` con `error`, y `time` con `empty` y con `error`, preguntas 190 y 198) están en la página de la sesión de diseño 3, dentro del contenedor `DateTime`. Los estados que cambiaron o nacieron en el #384, de `deal/`, `deal-times/`, `deal-outcome/` y `deal-emails/`, están en la página de la sesión de diseño 14. Solo esos nodos son contrato.
 
 Los de `identify-code/`, menos uno, están en la página de la sesión de diseño 5, `03a46d67-49b0-8045-8009-19a89d5d1e3a`: se volvieron a dibujar allí.
 
-Los de `gigs/` están en la página de la sesión de diseño 13.
+Los de `gigs/` están en la página de la sesión de diseño 13, menos los de `with-gigs`.
+
+En la página de la sesión de diseño 15 están los de `data-policy/` y los que se redibujaron con el enlace a la política: `with-gigs` de `gigs/`, `filled` de `identify-email/`, `reply/`, `gig-sheet-create/` y `gig-sheet-who/`, y `open` de `deal-accept/`.
 
 Los nueve tableros `offline` de `gig-sheet/`, `gig-sheet-load-list/` y `deal/` están en la página de la sesión de diseño 12.
 

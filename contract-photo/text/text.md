@@ -88,7 +88,7 @@ Los textos de las capturas son de muestra.
 - No tiene más niveles de título que dos.
 - No tiene cursiva.
 - No lleva el color de tensión.
-- No define listas, tablas ni citas: no están diseñadas.
+- No define listas, tablas ni citas: no están diseñadas. La excepción son las dos listas de `contract-photo/data-policy/data-policy.md`, que valen para esa pantalla.
 - No define el ancho de la columna en una pantalla ancha: no está diseñado.
 
 Si una pantalla necesita algo de esto, falta en la foto y se dice en el ticket.
