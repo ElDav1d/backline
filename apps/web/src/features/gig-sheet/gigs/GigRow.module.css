@@ -34,16 +34,32 @@
 }
 
 .first {
+  --title-line: calc(var(--font-size-city) * var(--font-leading-city));
+
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-row-column);
 }
 
+.first[data-voice='subheading'] {
+  --title-line: calc(var(--font-size-subheading) * var(--font-leading-heading));
+}
+
 .title {
   display: inline-flex;
   align-items: center;
+  box-sizing: border-box;
   min-inline-size: var(--size-target);
+  min-block-size: var(--size-target);
+  /* The link is as tall as a target and takes no more room than its text: the
+     padding it needs is given back as margin. A title taller than a target
+     needs neither. */
+  padding-block: calc((var(--size-target) - var(--title-line)) / 2);
+  margin-block: min(
+    calc(var(--size-target) * 0),
+    calc((var(--title-line) - var(--size-target)) / 2)
+  );
   color: var(--color-ink);
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -81,11 +97,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  block-size: calc(var(--font-size-city) * var(--font-leading-city));
-}
-
-.first[data-voice='subheading'] > .chevron {
-  block-size: calc(var(--font-size-subheading) * var(--font-leading-heading));
+  block-size: var(--title-line);
 }
 
 .chevron svg {
