@@ -84,13 +84,13 @@ Son los de `ListRow` con enlace: `rest`, `focus`, `pressed` y `pressed-focus`. E
 | Escritorio | `size.breakpoint.desktop`, 1024 px | La columna mide `size.column`, 576 px, y va centrada. No hay barra: la acción va al final de la lista, a la izquierda, y mide lo que su texto más su relleno |
 
 - **Solo hay un punto de corte.** Los anchos de 390, 768 y 1280 px son los de los tableros, no puntos de corte.
-- **La columna no cambia de orden ni de estructura** de un ancho a otro.
+- **La columna no cambia de orden ni de estructura** de un ancho a otro, con una excepción: el enlace a la política va antes de la acción en móvil y en tablet, y debajo de ella en escritorio.
 - **«Volver a intentarlo» va bajo el aviso en los tres,** a la izquierda, y mide lo que su texto más su relleno.
 - **Lleva la cabecera con la marca en los tres anchos:** es una pantalla sin tarea en curso. Ver `contract-photo/page-header/page-header.md`.
 
 ## Con teclado y con lector de pantalla
 
-- **El orden del foco es el de lectura,** de arriba abajo.
+- **El orden del foco es el de lectura,** de arriba abajo. La excepción, en escritorio: el enlace a la política recibe el foco antes que «Añadir un concierto», aunque se ve debajo. Decidido por David el 26 de diciembre de 2026, en la pregunta 270 del plan.
 - **El título es el `h1` de la página,** y cada título de sección, un `h2`.
 - **Al llegar a la pantalla, el foco va al título.**
 - **«Próximos» y «Pasados» son dos listas,** cada una con su título.
