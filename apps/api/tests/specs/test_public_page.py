@@ -158,11 +158,16 @@ def closed_lists(database_url: str) -> set[tuple[str, str]]:
     return {(table, column) for table, column in found}
 
 
-def not_closed_lists(decoys: list[Row], closed: set[tuple[str, str]]) -> list[str]:
+def not_closed_lists(
+    decoys: list[Row], closed: set[tuple[str, str]], columns: list[tuple[str, str]]
+) -> list[str]:
+    """A row written ahead, for a column the database does not have yet, is
+    not judged until a migration adds it: `columns` are the ones it has."""
     return [
         str(row)
         for row in decoys
         if row["content"] == "closed_list"
+        and (row["table"], row["column"]) in columns
         and (row["table"], row["column"]) not in closed
     ]
 
@@ -219,7 +224,11 @@ def test_every_column_that_can_hold_text_has_a_row(database_url: str) -> None:
 
 
 def test_every_closed_list_is_one_in_the_database(database_url: str) -> None:
-    free = not_closed_lists(rows("public_page_decoys.csv"), closed_lists(database_url))
+    free = not_closed_lists(
+        rows("public_page_decoys.csv"),
+        closed_lists(database_url),
+        text_columns(database_url),
+    )
 
     assert free == [], (
         "La base de datos no limita a unos valores fijos la columna de: "
@@ -267,9 +276,13 @@ def test_a_closed_list_the_database_does_not_limit_is_not_one() -> None:
         decoy_row(2, "kind", "closed_list", ""),
         decoy_row(3, "name", "closed_list", ""),
         decoy_row(4, "email", "private", "a@example.test"),
+        decoy_row(5, "ahead", "closed_list", ""),
     ]
+    columns = [("reply", "kind"), ("reply", "name"), ("reply", "email")]
 
-    assert not_closed_lists(decoys, {("reply", "kind")}) == ["public_page_decoys.csv:3"]
+    assert not_closed_lists(decoys, {("reply", "kind")}, columns) == [
+        "public_page_decoys.csv:3"
+    ]
 
 
 def test_a_row_that_does_not_fit_its_content_is_badly_written() -> None:
