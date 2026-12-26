@@ -134,8 +134,8 @@ Lo acordado:
 La pieza: pantalla de bajo 4×10, a 8 Ω. Con ruedas.
 Dónde: La sala, Calle Mayor, 12, Vitoria-Gasteiz.
 Entrega y recogida: antes de la prueba de sonido y al acabar. Las horas las fijas tú unos días antes, y Juan las reconfirma.
-El dinero: 40 €, en mano al entregar. Lo pagan La primera banda y La segunda banda, 20 € cada una.
-Si algo se rompe, lo paga quien lo rompe.
+El dinero: 40 €, en mano al entregar. Se los pagas tú a Juan.
+Si algo se rompe, respondes tú.
 A quién llamar: Juan, 600 000 000.
 
 El trato, siempre al día:
@@ -159,8 +159,8 @@ Lo acordado:
 La pieza: pantalla de bajo 4×10, a 8 Ω. Con ruedas.
 Dónde: La sala, Calle Mayor, 12, Vitoria-Gasteiz.
 Entrega y recogida: antes de la prueba de sonido y al acabar. Las horas se fijan unos días antes, y te pediremos que las reconfirmes.
-El dinero: 40 €, en mano al entregar. Lo pagan La primera banda y La segunda banda, 20 € cada una.
-Si algo se rompe, lo paga quien lo rompe.
+El dinero: 40 €, en mano al entregar. Te los paga Ana, que organiza.
+Si algo se rompe, responde Ana.
 A quién llamar: Ana, 611 111 111.
 
 El trato, siempre al día:

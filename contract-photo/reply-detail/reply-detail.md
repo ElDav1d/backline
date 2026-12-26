@@ -21,7 +21,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | El aviso | `Notice`. De tipo `info` en `chosen` y en `withdrawn`, `tension` en `expired` y `declined`, y `error` en `failed`. Va lo primero |
 | Lo que pide | `Datum` de tipo `plain`: «Pide» y el precio |
 | Su pieza | Un título de sección, «Su pieza», y lo que escribió quien respondió, en `body`. Si le conoce alguien del cartel, otra línea `body` lo dice |
-| Lo que pasa al elegir | Un párrafo `body` que dice qué le llega a quien alquila y qué verá, y un párrafo `strong` que dice que elegir es aceptar el trato a nombre de quien organiza |
+| Lo que pasa al elegir | Un párrafo `body` que dice qué le llega a quien alquila y qué verá, y un párrafo `strong` que dice que elegir es aceptar el trato a nombre de quien organiza, que paga y responde si algo se rompe (pregunta 276 del plan) |
 | La acción | `Button`. «Elegir esta respuesta», principal, en `open`, `failed`, `withdrawn` y `open-other-chosen`. «Retirar la elección», secundario, en `chosen` |
 
 - **El hueco entre bloques es `space.page.gap`,** y entre un título de sección y lo suyo, `space.text.gap`, como dice la ficha del texto.
@@ -82,7 +82,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Sección | «Su pieza», y debajo lo que escribió quien respondió |
 | Quién la conoce | «Le conoce alguien del cartel.» |
 | Lo que pasa al elegir | «Le enviaremos el trato a su correo. Cuando lo acepte, verá a quién llamar de tu hoja: Ana, 611 111 111.» |
-| Aviso de quien organiza | «Al elegirla, aceptas el trato por el cartel: queda registrado a tu nombre, con tu correo ana@correo.es y la fecha de hoy.», en `strong` |
+| Aviso de quien organiza | «Al elegirla, aceptas el trato por el cartel: le pagas tú los 40 € y respondes si algo se rompe. Queda registrado a tu nombre, con tu correo ana@correo.es y la fecha de hoy.», en `strong` |
 | Acción | «Elegir esta respuesta» |
 | Aviso `chosen` | «La has elegido. Le hemos enviado el trato a su correo, y se cierra cuando lo acepte. Hasta entonces puedes retirar la elección o elegir otra; si lo haces, le avisaremos.» |
 | Acción `chosen` | «Retirar la elección» |
