@@ -6,7 +6,7 @@ Identificador: `deal`. Es una pantalla, no un componente UI.
 
 ## Para qué sirve
 
-Es donde cada parte ve en qué punto está el trato y qué le toca hacer. Quien alquila ve lo que le toca y las horas que reconfirma; quien organiza, su acción y lo que paga cada banda. Cada parte ve lo suyo. Decidido en las preguntas 166 y 188 del plan.
+Es donde cada parte ve en qué punto está el trato y qué le toca hacer. Quien alquila ve lo que le toca y las horas que reconfirma; quien organiza, su acción y lo que paga. Cada parte ve lo suyo. Decidido en las preguntas 166 y 188 del plan.
 
 La página dice tres niveles, de lo más importante a lo menos: lo que toca (la etiqueta, una frase con el trato en sus términos y la única acción), lo que hace falta el día (las horas, la dirección y el teléfono de la otra parte) y todo lo acordado, en un desplegable de la misma página.
 
@@ -151,13 +151,13 @@ Cada estado lo ve una de las dos partes, salvo `loading`, que lo ven las dos, y 
 | Tras un cambio de las dos, organiza | «Has cambiado las horas a las que Juan entrega y recoge su pantalla de bajo, y todavía no ha reconfirmado las nuevas. Si no contesta, pégale un toque por si acaso.» |
 | Reconfirmado, organiza | «Juan reconfirmó el miércoles 16 de diciembre.» |
 | El trato, alquila | «Llevas tu pantalla de bajo a La sala, en Vitoria-Gasteiz, el sábado 19 de diciembre. Cobras 40 € en mano.» |
-| El trato, organiza | «Juan trae su pantalla de bajo el sábado 19 de diciembre. Pagáis 40 € en mano: 20 € La primera banda y 20 € La segunda banda.» |
+| El trato, organiza | «Juan trae su pantalla de bajo el sábado 19 de diciembre. Le pagas 40 € en mano.» |
 | Rótulos de las horas | «Entregas a las» y «Recoges a las» para quien alquila; «Entrega a las» y «Recoge a las» para quien organiza. Con una hora de 1:00 a 1:59, «Entregas a la», «Recoges a la», «Entrega a la» y «Recoge a la» |
 | El día | «Para el día», «Dirección» y «Abrir en el mapa», «Ana, que organiza» y «Llamar»; para quien organiza, «Juan, que alquila» y «Llamar» |
 | El desplegable | «Todo lo acordado» y, cerrado, «La pieza, el dinero, la recogida y quién aceptó» |
 | «Todo lo acordado», la pieza | «La pieza»: «Pantalla de bajo 4×10, a 8 Ω. Con ruedas. Tiene una esquina golpeada, pero suena bien.» |
 | «Todo lo acordado», entrega y recogida | «Entrega y recogida»: «En La sala, Calle Mayor, 12, Vitoria-Gasteiz. Se entrega antes de la prueba de sonido, a las 17:00, y se recoge al acabar, sobre las 0:30.» Sin horarios todavía, el texto de `contract-photo/deal-accept/deal-accept.md` |
-| «Todo lo acordado», el dinero | «El dinero»: «40 €, en mano al entregar. Lo pagan La primera banda y La segunda banda, que la usan: 20 € cada una.» y «Si algo se rompe, lo paga quien lo rompe.» |
+| «Todo lo acordado», el dinero | «El dinero»: quien alquila lee «40 €, en mano al entregar. Te los paga Ana, que organiza.» y «Si algo se rompe, responde Ana.»; quien organiza, «40 €, en mano al entregar. Se los pagas tú a Juan.» y «Si algo se rompe, respondes tú.» El trato no dice qué bandas usan la pieza ni cuánto pone cada una: pregunta 276 del plan |
 | «Todo lo acordado», las dos partes | «Las dos partes»: «Alquila Juan. Por el cartel, Ana, que organiza. Alguien del cartel conoce a Juan.» y «Ana lo aceptó el lunes 14 de diciembre a las 21:05, y Juan el martes 15 a las 18:20.» |
 | El aval | «Alguien del cartel conoce a Juan.», en «Las dos partes». Sin aval, esa frase no va |
 | Cancelado por no reconfirmar, alquila | «No reconfirmaste hasta el jueves 17 de diciembre y el trato se canceló: ya no hace falta que lleves tu pantalla de bajo.» |

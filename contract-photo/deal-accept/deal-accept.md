@@ -87,7 +87,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | El trato | «Llevas tu pantalla de bajo a La sala, en Vitoria-Gasteiz, el sábado 19 de diciembre. Cobras 40 € en mano.» |
 | La pieza | «La pieza» y la descripción que escribió quien respondió |
 | Entrega y recogida | «Entrega y recogida»; la sala con su dirección, cuándo se entrega y cuándo se recoge, y «Las horas se fijan unos días antes.» |
-| El dinero | «El dinero»; lo que se cobra y cuándo, quién paga y cuánto cada banda, y «Si algo se rompe, lo paga quien lo rompe.» |
+| El dinero | «El dinero»; «40 €, en mano al entregar. Te los paga Ana, que organiza.» y «Si algo se rompe, responde Ana.» Pregunta 276 del plan |
 | Para el día | «Para el día», «Tu nombre» («Cómo quieres que te llamen») y «Tu teléfono» («600 000 000»), y «Solo lo verá Ana, que organiza, para el día del concierto.» |
 | Lo que firma | «Al aceptar, el trato queda registrado a tu nombre, con tu correo juan@correo.es y la fecha de hoy.» |
 | Línea junto a las acciones | «David Vivó, responsable de bookliner, guarda tu nombre, tu correo y tu teléfono para este trato. Puedes pedir verlos, corregirlos o borrarlos.» |
@@ -126,22 +126,21 @@ Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-800
 
 | Estado | Ancho | Identificador del nodo | De día | De noche |
 |---|---|---|---|---|
-| `open` | Móvil, 390 px | `8603e8a8-9aba-808f-8009-26deb038afc1` | Sin captura | Sin captura |
+| `open` | Móvil, 390 px | `8603e8a8-9aba-808f-8009-26deb038afc1` | ![](captures/open.light.png) | ![](captures/open.dark.png) |
 | `missing-phone` | Móvil, 390 px | `bc5b3f23-b53a-8049-8009-1c1dca8959cf` | ![](captures/missing-phone.light.png) | ![](captures/missing-phone.dark.png) |
 | `missing-name` | Móvil, 390 px | `a8eafb66-84d8-80e0-8009-218b29826122` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 | `withdrawn` | Móvil, 390 px | `bc5b3f23-b53a-8049-8009-1c1de5cb2547` | ![](captures/withdrawn.light.png) | ![](captures/withdrawn.dark.png) |
 | `expired` | Móvil, 390 px | `bc5b3f23-b53a-8049-8009-1c1df8b00d6a` | ![](captures/expired.light.png) | ![](captures/expired.dark.png) |
 | `failed` | Móvil, 390 px | `bc5b3f23-b53a-8049-8009-1c1e0dabba8d` | ![](captures/failed.light.png) | ![](captures/failed.dark.png) |
 | `declined` | Móvil, 390 px | `bc8d00ff-0fd3-8012-8009-1c3ea5eff57c` | ![](captures/declined.light.png) | ![](captures/declined.dark.png) |
-| `open` | Tablet, 768 px | `8603e8a8-9aba-808f-8009-26deb038af9e` | Sin captura | Sin captura |
+| `open` | Tablet, 768 px | `8603e8a8-9aba-808f-8009-26deb038af9e` | ![](captures/open-tablet.light.png) | ![](captures/open-tablet.dark.png) |
 | `missing-name` | Tablet, 768 px | `a8eafb66-84d8-80e0-8009-219c50fb8265` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
-| `open` | Escritorio, 1280 px | `8603e8a8-9aba-808f-8009-26deb038af79` | Sin captura | Sin captura |
+| `open` | Escritorio, 1280 px | `8603e8a8-9aba-808f-8009-26deb038af79` | ![](captures/open-desktop.light.png) | ![](captures/open-desktop.dark.png) |
 | `missing-name` | Escritorio, 1280 px | `a8eafb66-84d8-80e0-8009-219c945530b9` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
 - **Los tres anchos están dibujados en dos estados,** `open` y `missing-name`.
 - **El dibujo de `missing-phone`, `missing-name` y `failed` es anterior a la línea,** que se coloca igual. Sus capturas tampoco la llevan. En `withdrawn`, `expired` y `declined` no va.
-- **Los ficheros `open` de `captures/` son de los nodos anteriores,** sin la línea: `bc5b3f23-b53a-8049-8009-1c1d50511886`, `bc8d00ff-0fd3-8012-8009-1c87af09b5dc` y `bc8d00ff-0fd3-8012-8009-1c88441be329`.
 - **`missing-name` está en la página «Sesión · #274»,** `1842b3ae-03d7-807a-8009-216bf2a44e54`, en la lámina «2 · Aceptar el trato: falta el nombre», rotulada «PROPUESTA» hasta que la PR se fusione. Está en móvil, tablet y escritorio, en la misma lámina, y se dibujó sin dar por hecho que se ve igual (decidido por David el 21 de diciembre de 2026). Es una copia de `missing-phone`: «Tu nombre» en `TextField` `error`, con el placeholder «Cómo quieres que te llamen» y el mensaje, y «Tu teléfono» en `TextField` `filled`, con «622 222 222» de muestra.
 - **Los tableros de confirmar «No puedo llevarla»** (`deal-accept / decline-confirm`, `decline-waiting` y `decline-failed`) son de `contract-photo/deal-decline/deal-decline.md`.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.

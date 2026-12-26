@@ -113,7 +113,7 @@ La columna «Quién» dice quién lo ve.
 | Qué | Texto |
 |---|---|
 | El concierto, alquila | «El concierto fue el sábado 19 de diciembre, en La sala. El trato: llevar tu pantalla de bajo y cobrar 40 € en mano.» |
-| El concierto, organiza | «El concierto fue el sábado 19 de diciembre.» y «El trato: Juan traía su pantalla de bajo y cobraba 40 € en mano, 20 € de La primera banda y 20 € de La segunda banda.» |
+| El concierto, organiza | «El concierto fue el sábado 19 de diciembre.» y «El trato: Juan traía su pantalla de bajo y cobraba 40 € en mano.» |
 | La pregunta | «¿Cumplió el cartel con lo acordado?» o «¿Cumplió Juan con lo acordado?» |
 | Qué es cumplir, alquila | «Te pagaron los 40 € en mano y recogiste tu pantalla de bajo tal como estaba.» |
 | Qué es cumplir, organiza | «Trajo su pantalla de bajo a su hora y tal como dijo.» |
