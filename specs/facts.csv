@@ -66,3 +66,11 @@ typical_notice,deal_closed,2027-01-04T09:00+01:00,2,2,2,,,,Otro trato queda cerr
 typical_notice,deal_cancelled,2027-01-13T09:00+01:00,2,2,2,supplier,,3,Quien alquila lo cancela tres días antes
 typical_notice,deal_closed,2027-01-04T09:00+01:00,3,3,3,,,,Un tercero queda cerrado para el mismo sábado
 typical_notice,deal_cancelled,2027-01-16T12:00+01:00,3,3,3,supplier,,0,Quien alquila lo cancela el mismo día
+not_reconfirmed_on_the_gig_day,deal_closed,2027-01-12T09:00+01:00,1,1,1,,,,El trato queda cerrado para el concierto del sábado 16
+not_reconfirmed_on_the_gig_day,deal_cancelled,2027-01-17T00:00+01:00,1,1,1,,,0,"El último día para reconfirmar es el mismo sábado y quien alquila no reconfirma: el plazo vence a medianoche, ya en domingo"
+failed_then_fulfilled,deal_closed,2027-01-12T09:00+01:00,1,1,1,,,,El trato queda cerrado para el concierto del sábado 16
+failed_then_fulfilled,outcome_marked,2027-01-17T11:00+01:00,1,1,1,organizer,failed,,Quien organiza marca que quien alquila falló: no apareció con la pieza
+failed_then_fulfilled,outcome_marked,2027-01-17T12:00+01:00,1,1,1,supplier,fulfilled,,Quien alquila marca una hora después que el cartel cumplió
+reply_without_publication,reply_received,2027-01-11T12:00+01:00,1,1,,,,,"Llega una respuesta a un «se busca» que ya estaba publicado cuando se empezaron a apuntar los hechos: su publicación no está apuntada"
+cancelled_without_closing,deal_cancelled,2027-01-13T09:00+01:00,1,1,1,supplier,,3,"Quien alquila cancela un trato que ya estaba cerrado cuando se empezaron a apuntar los hechos: su cierre no está apuntado"
+outcome_without_closing,outcome_marked,2027-01-17T11:00+01:00,1,1,1,organizer,failed,,"Quien organiza marca que quien alquila falló, en un trato que ya estaba cerrado cuando se empezaron a apuntar los hechos: su cierre no está apuntado"

@@ -1095,6 +1095,8 @@ Las tres consultas contestan a las hipótesis de `03-solucion.md` que hoy no tie
   - Se cuentan respuestas, no elecciones. La que quien organiza retira cuenta como elegida que no acabó en trato.
   - Un «falló» de cualquiera de las dos partes basta para que el trato cuente como fallido.
   - El trato que se cancela solo, porque nadie reconfirmó, va aparte de los que cancela una parte.
+  - Ese trato lo apunta la pasada diaria, una sola vez. Si su último día para reconfirmar era el del concierto, cuenta cero días de antelación: nunca es negativa (pregunta 274).
+  - Lo que ya existía cuando llegó la tabla no cuenta: ni la respuesta a un «se busca» cuya publicación no está apuntada, ni la cancelación o el resultado de un trato cuyo cierre no está apuntado (pregunta 275).
 - **La tabla no tiene columnas de texto libre,** y por eso no se buscan señuelos en ella (pregunta 273).
 
 ### La defensa sin agente, en concreto

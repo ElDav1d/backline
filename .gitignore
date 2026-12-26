@@ -9,3 +9,4 @@ dist/
 .claude/runs/
 test-results/
 .mutants/
+.DS_Store
