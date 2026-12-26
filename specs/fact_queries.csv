@@ -51,3 +51,12 @@ cancelled_on_the_gig_day,deals_kept,days_before_gig_supplier,0,Cancelar el mismo
 typical_notice,deals_kept,cancelled_by_supplier,3,Cuentan las tres cancelaciones
 typical_notice,deals_kept,days_before_gig_supplier,3,"Es la del caso típico, la mediana de 10, 3 y 0 días, como la tardanza de la primera respuesta"
 both_fulfilled,deals_kept,failed,0,"Las dos partes cumplieron, ambas lo reconocen, no hay fallo"
+not_reconfirmed_on_the_gig_day,deals_kept,cancelled_not_reconfirmed,1,"También se cancela solo el trato cuyo último día para reconfirmar era el del concierto"
+not_reconfirmed_on_the_gig_day,deals_kept,days_before_gig_not_reconfirmed,0,"El plazo vence ya al día siguiente del concierto, y la antelación es cero, sin margen, como cancelar el mismo día: nunca es negativa, que ensuciaría la mediana (decidido el 26 de diciembre)"
+failed_then_fulfilled,deals_kept,failed,1,"Un «falló» basta, lo marque quien lo marque y llegue antes o después del «cumplió» de la otra parte: no gana la última marca"
+failed_then_fulfilled,deals_kept,fulfilled,0,"El «cumplió» que llega después no borra el «falló»: quien organiza no pudo fiarse"
+reply_without_publication,wanted_replied,published,0,Su publicación no está apuntada
+reply_without_publication,wanted_replied,replied,0,"Solo cuenta la respuesta a un «se busca» cuya publicación está apuntada: si no, saldría «1 respondido de 0 publicados» (decidido el 26 de diciembre)"
+reply_without_publication,wanted_replied,hours_to_first_reply,,Sin saber cuándo se publicó no hay tardanza que dar
+cancelled_without_closing,deals_kept,closed,0,Su cierre no está apuntado
+cancelled_without_closing,deals_kept,cancelled_by_supplier,0,"Solo cuenta la cancelación de un trato cuyo cierre está apuntado: si no, saldrían más cancelados que cerrados"

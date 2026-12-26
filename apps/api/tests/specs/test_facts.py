@@ -44,9 +44,15 @@ carries besides `kind`, `at` and `wanted_id` is:
 `Who` is the one of `app/domain/permissions.py`, and only `organizer` and
 `supplier` are written in a fact. `Outcome` is the one of `app/domain/deal.py`.
 
+The cancellation that nobody did is recorded by the daily pass, `POST
+/deadline-notices`, because no request cancels that deal: its state is worked
+out on reading. It records it only once for each deal.
+
 `days_before_gig` is how many days are left until the day of the gig, at the
-venue, on the day the deal is cancelled: 0 on the day of the gig. Whoever
-records the fact works it out, so that no query needs the gig sheet.
+venue, on the day the deal is cancelled: 0 on the day of the gig. It is never
+negative: when the last day to reconfirm is the day of the gig, the deadline
+ends the day after it, and that cancellation counts 0 days. Whoever records the
+fact works it out, so that no query needs the gig sheet.
 
 
 Where they are kept
@@ -126,6 +132,11 @@ query, and the runner compares the one of each row with its cell `expected`.
         days_before_gig_not_reconfirmed: float | None
                                    The median of `days_before_gig` of the deals
                                    cancelled by each.
+
+What was already there when the table `fact` arrived has no fact of its start,
+and does not count: neither the reply to a wanted whose publication is not
+recorded, nor the cancellation or the outcome of a deal whose closing is not
+recorded. So no query says more replied than published.
 
 A median of an even number of values is the middle point of the two in the
 centre. One of no values is `None`, and its cell `expected` is empty.
