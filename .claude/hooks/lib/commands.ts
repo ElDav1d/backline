@@ -65,6 +65,9 @@ const PUSH_OPTIONS_WITH_VALUE = [
 const DEBUG_PORT = [/:9222(?!\d)/, /\/dev\/(tcp|udp)\/[^/]+\/9222(?!\d)/]
 // The programs that take the port as an argument of its own, after the host.
 const SOCKETS = ['nc', 'ncat', 'netcat', 'telnet']
+// The programs that only write or search for the address, as in a commit, a
+// pull request or a search.
+const CITING = ['git', 'gh', 'grep']
 // A word that is a redirection, such as `2>&1` or `&>`, not an argument.
 const REDIRECTION = /^(\d*|&)[<>]/
 const COMMIT_SHORT_OPTIONS_WITH_VALUE = 'mFCcuSt'
@@ -223,6 +226,8 @@ function wildcardReachesSecret(pattern: string): boolean {
 }
 
 function debugPortRefusal(words: Command): Refusal {
+  const program = words.find((word) => !ASSIGNMENT.test(word))
+  if (program !== undefined && CITING.includes(basename(program))) return null
   const named = words.some((word) =>
     DEBUG_PORT.some((pattern) => pattern.test(word)),
   )

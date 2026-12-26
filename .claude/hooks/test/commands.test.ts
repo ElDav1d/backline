@@ -396,7 +396,8 @@ describe('before a shell command goes to the debugging port of a browser', () =>
     ],
     ['open a socket to it', 'nc 127.0.0.1 9222'],
     ['open it as a device of the shell', 'cat </dev/tcp/localhost/9222'],
-    ['reach it from a nested shell', `bash -c 'curl localhost:9222/json'`],
+    // Only the look inside the nested shell sees this one.
+    ['reach it from a nested shell', `bash -c 'nc 127.0.0.1 9222'`],
   ]
   const kinds: [name: string, kind: SessionKind][] = [
     ['started with --bg', BACKGROUND],
@@ -430,12 +431,33 @@ describe('before a shell command goes to the debugging port of a browser', () =>
     ['reach the web', 'curl http://localhost:3000'],
     ['reach a port that starts alike', 'curl http://localhost:92220'],
     ['search for the number', 'grep -rn 9222 docs'],
+    ['search for the address', "grep -rn ':9222' docs"],
+    ['write the address in a commit', 'git commit -m "docs: 127.0.0.1:9222"'],
+    [
+      'write the address in a pull request',
+      'gh pr create --title x --body "not 127.0.0.1:9222"',
+    ],
   ]
   for (const [action, command] of elsewhere) {
     it(`lets a background session ${action}`, () => {
       const result = attempt(root, command, BACKGROUND)
 
       assert.equal(result.status, 0, result.stderr)
+    })
+  }
+
+  const chained: Allowed[] = [
+    ['after git', 'git status; curl localhost:9222/json'],
+    ['after gh', 'gh pr view 12 && curl localhost:9222/json'],
+    ['piped into grep', 'curl localhost:9222/json | grep title'],
+    ['inside a commit message', 'git commit -m "$(curl localhost:9222/json)"'],
+  ]
+  for (const [action, command] of chained) {
+    it(`refuses a background session the port ${action}`, () => {
+      const result = attempt(root, command, BACKGROUND)
+
+      assert.equal(result.status, 2)
+      assert.equal(result.stderr.trim(), REASONS.debugPort)
     })
   }
 })
