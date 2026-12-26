@@ -133,10 +133,11 @@ query, and the runner compares the one of each row with its cell `expected`.
                                    The median of `days_before_gig` of the deals
                                    cancelled by each.
 
-What was already there when the table `fact` arrived has no fact of its start,
-and does not count: neither the reply to a wanted whose publication is not
-recorded, nor the cancellation or the outcome of a deal whose closing is not
-recorded. So no query says more replied than published.
+Three facts do not count when the one they hang from is not recorded, as
+happens with what was already there when the table `fact` arrived: the reply to
+a wanted whose publication is not recorded, and the cancellation and the
+outcome of a deal whose closing is not recorded. So no query says more replied
+than published, nor more cancelled or marked than closed.
 
 A median of an even number of values is the middle point of the two in the
 centre. One of no values is `None`, and its cell `expected` is empty.
