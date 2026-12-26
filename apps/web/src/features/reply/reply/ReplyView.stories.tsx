@@ -21,6 +21,7 @@ const meta = {
     onEmailChange: fn(),
     onVouchedChange: fn(),
     onSend: fn(),
+    onGo: fn(),
     titleRef: { current: null },
     failedRef: { current: null },
     pieceRef: { current: null },

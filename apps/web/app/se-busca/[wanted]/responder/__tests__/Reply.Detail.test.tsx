@@ -54,13 +54,12 @@ it('does not ask who whoever replies is', async () => {
   expect(signIn).not.toBeInTheDocument()
 })
 
-it('says what the address is for, and that nobody is shown it', async () => {
+it('says under the address that no other user is shown it', async () => {
   render(await openThePage(today))
 
   const email = screen.getByRole('textbox', {
     name: 'Tu correo',
-    description:
-      'Solo es para avisarte si te eligen. No se lo enseñamos a nadie.',
+    description: 'No se lo enseñamos a otros usuarios.',
   })
   expect(email).toBeInTheDocument()
 })
@@ -158,7 +157,7 @@ it('says what is missing in each field, and puts the focus on the first', async 
   const email = screen.getByRole('textbox', {
     name: 'Tu correo',
     description:
-      'Solo es para avisarte si te eligen. No se lo enseñamos a nadie. A ese correo le falta algo. Escríbelo entero, como nombre@correo.es.',
+      'No se lo enseñamos a otros usuarios. A ese correo le falta algo. Escríbelo entero, como nombre@correo.es.',
   })
   expect(piece).toHaveFocus()
   expect(specs).toBeInvalid()

@@ -123,6 +123,9 @@ export function CreateGigSheetScreen() {
         setBandsAdded((count) => count + 1)
       }}
       onCreate={createSheet}
+      onGo={(href) => {
+        router.push(href)
+      }}
       problems={problems}
       waiting={create.isPending}
       failed={failed}
