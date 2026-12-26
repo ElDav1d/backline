@@ -193,4 +193,4 @@ Los del resultado ya marcado son de otra página, «Sesión 14 · #384 · los te
 | `organizer-marked-failed-tablet` | Tablet, 768 px | `outcome / organizer-marked-failed / tablet` | `8603e8a8-9aba-808f-8009-252a9f74c542` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 | `organizer-marked-failed-desktop` | Escritorio, 1280 px | `outcome / organizer-marked-failed / desktop` | `8603e8a8-9aba-808f-8009-252a9f955bbc` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 
-- **Las capturas de móvil de `supplier-marked`, `organizer-marked` y `supplier-marked-failed` son anteriores a este cambio.** Mandan el nodo y los textos de esta ficha.
+- **Las capturas de móvil de `supplier-marked` y `supplier-marked-failed` son anteriores a este cambio.** Mandan el nodo y los textos de esta ficha.

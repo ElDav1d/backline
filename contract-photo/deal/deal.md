@@ -255,7 +255,7 @@ Los de los textos del trato son de otra página, «Sesión 14 · #384 · los tex
 | `organizer-to-reconfirm-again-tablet` | Tablet, 768 px | `deal / organizer-to-reconfirm-again / both / tablet` | `8603e8a8-9aba-808f-8009-252a868a15c7` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 | `organizer-to-reconfirm-again-desktop` | Escritorio, 1280 px | `deal / organizer-to-reconfirm-again / both / desktop` | `8603e8a8-9aba-808f-8009-252a86ab57f4` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 
-- **Las capturas de móvil de `organizer-cancelled`, `organizer-done`, `organizer-not-reconfirmed`, `to-reconfirm-again` y `organizer-to-reconfirm-again` son anteriores a este cambio.** Mandan el nodo y los textos de esta ficha.
+- **Las capturas de móvil de `organizer-cancelled`, `organizer-done`, `organizer-not-reconfirmed` y `to-reconfirm-again` son anteriores a este cambio.** Mandan el nodo y los textos de esta ficha.
 - **`to-reconfirm-again` y `organizer-to-reconfirm-again` dibujan el cambio de las dos horas,** con la recogida a la 1:00. El de una sola hora es el mismo diseño con su frase.
 - **Los nodos y las capturas de `failed` y `organizer-failed` todavía dicen «Pantalla de bajo» en el título.** Manda «El trato»: la página no sabe el nombre de la pieza si no ha cargado.
 
