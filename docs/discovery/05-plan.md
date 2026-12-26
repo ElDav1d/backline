@@ -831,7 +831,8 @@ Lo preguntó David: si el trato vive también en un correo. No: vive en el produ
 
 Decidido «de momento» en la pregunta 269, el 25 de diciembre: por SMTP con Resend, desde un dominio propio. Cambia la pregunta 36, que enviaba desde una cuenta de Gmail nueva.
 
-- **Lo que le toca a David:** comprar el dominio, verificarlo en Resend y poner las variables en Render. Está en el #445, para el lunes 28.
+- **El dominio es `noroadie.com`,** comprado en Cloudflare el 26 de diciembre por 11,17 dólares al año, con renovación automática (pregunta 277). Su DNS se queda en Cloudflare: cambiarlo obliga a trasladar el dominio.
+- **El correo ya sale desde producción,** desde `avisos@noroadie.com`. El 26 de diciembre David verificó el dominio en Resend, puso las variables en Render y recibió un código que le sirvió para identificarse. Lo que falta por probar está en el #445.
 - **Decisión abierta:** si la web usa también ese dominio. Es el D27, #13.
 - **Fecha tope:** antes de que use el producto alguien que no sea David, o cuando el nombre deje de ser provisional. Está en el #137.
 
@@ -852,10 +853,9 @@ El problema: sin un dominio propio, el servicio de correo previsto solo entrega 
 
 Comprobado el 13 de diciembre, al revisar la PR del despliegue (#125), en la documentación de Render: su plan gratuito bloquea la salida a los puertos 25, 465 y 587. Esta decisión y la de coste cero (pregunta 30) no caben juntas. De ahí se dedujo que ningún SMTP sale del plan gratuito.
 
-**Corregido el 25 de diciembre (pregunta 269):** Resend acepta también el puerto 2587, que Render no nombra entre los bloqueados. Usa STARTTLS, como ya hace el adaptador, y el puerto se elige con `SMTP_PORT`: no pide código. **Sin comprobar** que salga desde Render: se ve al enviar el primer correo, en el #445.
+**Corregido el 25 de diciembre (pregunta 269):** Resend acepta también el puerto 2587, que Render no nombra entre los bloqueados. Usa STARTTLS, como ya hace el adaptador, y el puerto se elige con `SMTP_PORT`: no pide código. **Comprobado el 26 de diciembre:** sale desde el plan gratuito de Render.
 
-- **Decisión abierta:** qué se hace si el 2587 no sale desde Render. Pagar su primer plan, que abre el 465 y el 587 y adelanta la decisión de pago del D23, o enviar por la API HTTPS de Resend, con un adaptador nuevo. Las opciones que se compararon están en el D39, #145.
-- **Fecha tope:** el lunes 28, el día de la congelación. Para entonces, pagar el primer plan es lo único que no toca código. Hasta que el #445 esté hecho, en producción no sale ningún correo: no se puede identificar nadie ni recorrer el trato sobre lo desplegado, que es el criterio 2 del 31.
+- **Cerrada la decisión que dependía de ese puerto:** ni se paga Render por el correo ni hace falta un adaptador para la API de Resend. Las opciones que se compararon están en el D39, #145.
 - **Lo que no espera a esta decisión:** la pantalla de identificarse se construye y se prueba sin enviar nada.
 
 ### Qué avisos entran
@@ -1300,7 +1300,8 @@ Salió en la sesión de diseño 4 (#33), el 15 de diciembre. David, al ver las p
 - **Se parte en dos.** La cabecera es estructura: va en todas las pantallas y en los tres anchos, y añadirla después de la foto obligaría a redibujarlas. Se dibuja ahora, dentro del #33. El símbolo, el logotipo y el nombre definitivo son la decisión D41, con su ticket, y no bloquean el MVP.
 - **No se diseña ni el símbolo ni el logotipo, pero las pantallas se diseñan contando con ellos.** La marca tendrá dos partes: un símbolo cuadrado a la izquierda, que tiene que aguantar solo como icono de pestaña y como pantalla de arranque, y el nombre a la derecha. Las pantallas llevan su hueco, y cada parte se puede usar sin la otra.
 - **El nombre se escribe en la familia de la voz de las ciudades, en su peso 500,** para que no se confunda con un nombre de ciudad, que va en el 700. David propone además redondear los bordes de las letras, para que hablen el idioma de los pictogramas: eso es dibujo del logotipo, y es de D41. `04-direccion-visual.md` reservaba esa voz a la lista de una gira y a la tarjeta del «se busca»: se corrigió el 15 de diciembre.
-- **El nombre provisional es «bookliner».** Lo propuso David. Sustituye a «backline» en lo que lee el usuario. El repositorio, el dominio y los documentos siguen llamándose backline hasta D41: renombrarlos por un nombre provisional es trabajo que se repetiría.
+- **El nombre es «noroadie».** Lo decidió David el 26 de diciembre (pregunta 277, #448). Lo que lee el usuario sigue diciendo «bookliner» hasta que se cambie.
+- **El nombre provisional era «bookliner».** Lo propuso David. Sustituye a «backline» en lo que lee el usuario. El repositorio, el dominio y los documentos siguen llamándose backline hasta D41: renombrarlos por un nombre provisional es trabajo que se repetiría.
 - **Dónde aparece la cabecera.** En escritorio, siempre. En móvil y en tablet, solo donde no hay una tarea en curso: identificarse, la lista de conciertos y la página pública. Una pantalla con tarea en curso no lleva marca en esos dos anchos: se descartó llevar solo el símbolo. El nombre lleva a la lista de conciertos y no es el título de la pantalla. Decidido el 15 de diciembre.
 - **La marca lleva color, y es el de calma de la pregunta 142.** Fable y la otra voz de la sesión lo desaconsejaron: un color que está en la cabecera deja de decir «esto está resuelto» en una lista. Lo decidió David. Con la decisión de arriba, en móvil y en tablet la marca y una lista no coinciden casi nunca en la misma pantalla. El valor del color sigue abierto.
 - **Lo que cuesta.** La barra de página es un componente con foto: llevar la marca cambia su ficha y sus capturas. Sin medir.
