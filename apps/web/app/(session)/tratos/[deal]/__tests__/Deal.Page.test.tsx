@@ -150,9 +150,7 @@ it('gives the address of the day once reconfirmed', async () => {
   render(<Page />)
 
   const section = await screen.findByRole('region', { name: 'Para el día' })
-  const address = within(section).getByText(
-    'La sala, Calle Mayor, 12, Vitoria-Gasteiz',
-  )
+  const address = within(section).getByText('Calle Mayor, 12')
   expect(address).toBeInTheDocument()
 })
 

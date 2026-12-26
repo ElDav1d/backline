@@ -190,7 +190,7 @@ const reconfirmed = {
   forTheDay: {
     times: supplierTimes,
     address: {
-      text: 'La sala, Calle Mayor, 12, Vitoria-Gasteiz',
+      text: 'Calle Mayor, 12',
       mapHref: 'https://www.google.com/maps/search/?api=1&query=a',
     },
     contact: {
