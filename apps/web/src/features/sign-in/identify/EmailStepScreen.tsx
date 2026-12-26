@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { texts } from '@/shared/texts/es'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
@@ -20,6 +21,7 @@ export function EmailStepScreen({
   from: { path: string } | null
   onSent: (email: string) => void
 }) {
+  const router = useRouter()
   const start = useStartSignIn()
   const [email, setEmail] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -69,6 +71,9 @@ export function EmailStepScreen({
       email={email}
       onEmailChange={setEmail}
       onSend={() => void send()}
+      onGo={(href) => {
+        router.push(href)
+      }}
       error={error}
       waiting={start.isPending}
       slow={slow}

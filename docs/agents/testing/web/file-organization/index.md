@@ -100,6 +100,7 @@ Cada página que existe hoy en `apps/web/app/`, con la carpeta de sus pruebas y 
 | `/tratos/[deal]/no-puedo` | Confirmar que quien fue elegido no puede llevar la pieza | `(session)/tratos/[deal]/no-puedo/__tests__/` | `DealDecline.test.tsx` |
 | `/se-busca/[wanted]/responder` | Responder a un «se busca» sin identificarse | `se-busca/[wanted]/responder/__tests__/` | `Reply.Detail.test.tsx` |
 | `/sign-in` | Identificarse con el correo | `sign-in/__tests__/` | `SignIn.test.tsx` |
+| `/privacidad` | Qué se hace con los datos de una persona, leída sin identificarse | `privacidad/__tests__/` | `Privacy.test.tsx` |
 
 ## Cada carpeta de pruebas se basta sola
 

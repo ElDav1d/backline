@@ -1,6 +1,7 @@
 import type { Ref } from 'react'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
+import { PrivacyNotice } from '@/shared/privacy/PrivacyNotice'
 import { Button } from 'ui/button'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
@@ -17,6 +18,7 @@ interface WhoViewProps {
   onBandChange: (band: string) => void
   onRoleChange: (role: string) => void
   onSubmit: () => void
+  onGo: (href: string) => void
   titleRef: Ref<HTMLHeadingElement>
   nameRef: Ref<HTMLInputElement>
   bandRef: Ref<HTMLSelectElement>
@@ -33,6 +35,7 @@ export function WhoView({
   onBandChange,
   onRoleChange,
   onSubmit,
+  onGo,
   titleRef,
   nameRef,
   bandRef,
@@ -91,6 +94,7 @@ export function WhoView({
               error={roleError()}
               ref={roleRef}
             />
+            <PrivacyNotice line={texts.privacy.notice.who} onGo={onGo} />
           </div>
           <PageBarBottom label={texts.pageBar.actions}>
             <Button

@@ -25,6 +25,7 @@ const meta = {
     onBandChange: fn(),
     onAddBand: fn(),
     onCreate: fn(),
+    onGo: fn(),
     problems: { gigDate: false, venue: false, city: false, firstBand: false },
     waiting: false,
     failed: false,

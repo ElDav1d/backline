@@ -1,6 +1,7 @@
 import { useId, type Ref, type RefObject } from 'react'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
+import { PrivacyNotice } from '@/shared/privacy/PrivacyNotice'
 import { Button } from 'ui/button'
 import { DateTime } from 'ui/date-time'
 import { Notice } from 'ui/notice'
@@ -24,6 +25,7 @@ interface CreateGigSheetViewProps {
   onBandChange: (position: number, name: string) => void
   onAddBand: () => void
   onCreate: () => void
+  onGo: (href: string) => void
   // Which of the required fields is missing, once the person has tried to
   // create the gig sheet.
   problems: FormProblems
@@ -63,6 +65,7 @@ export function CreateGigSheetView({
   onBandChange,
   onAddBand,
   onCreate,
+  onGo,
   problems,
   waiting,
   failed,
@@ -225,6 +228,10 @@ export function CreateGigSheetView({
                 </Button>
               </div>
             </Section>
+            <PrivacyNotice
+              line={texts.privacy.notice.createSheet}
+              onGo={onGo}
+            />
           </div>
           <PageBarBottom label={texts.pageBar.actions}>
             <Button

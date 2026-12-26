@@ -25,6 +25,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Las condiciones | Tres bloques, cada uno con un título de sección y su texto `body`: «La pieza», «Entrega y recogida» y «El dinero» |
 | Para el día | Un título de sección y dos `TextField`, «Tu nombre» y «Tu teléfono», y una línea `body` que dice quién lo verá |
 | Lo que firma | Una frase `strong`: el trato queda registrado a su nombre, con su correo y la fecha de hoy |
+| La línea y su enlace | «La línea junto al botón y el enlace», en `contract-photo/data-policy/data-policy.md`. Justo antes de las acciones, así que va antes de «No puedo llevarla». Solo en los estados con formulario: `open`, `missing-phone`, `missing-name` y `failed` |
 | «No puedo llevarla» | `Button`, `secondary`, en la columna |
 | «Aceptar el trato» | `Button`, `primary`. En la barra de abajo en móvil y en tablet, y en la columna en escritorio |
 
@@ -89,6 +90,8 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | El dinero | «El dinero»; lo que se cobra y cuándo, quién paga y cuánto cada banda, y «Si algo se rompe, lo paga quien lo rompe.» |
 | Para el día | «Para el día», «Tu nombre» («Cómo quieres que te llamen») y «Tu teléfono» («600 000 000»), y «Solo lo verá Ana, que organiza, para el día del concierto.» |
 | Lo que firma | «Al aceptar, el trato queda registrado a tu nombre, con tu correo juan@correo.es y la fecha de hoy.» |
+| Línea junto a las acciones | «David Vivó, responsable de bookliner, guarda tu nombre, tu correo y tu teléfono para este trato. Puedes pedir verlos, corregirlos o borrarlos.» |
+| Enlace a la política | «Qué hacemos con tus datos» |
 | Acciones | «Aceptar el trato» y «No puedo llevarla» |
 | Error del nombre | «Escribe tu nombre: así sabrá quien organiza a quién llamar.» |
 | Error del teléfono | «Escribe tu teléfono: quien organiza lo necesita para el día.» |
@@ -119,24 +122,26 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 ## Registro de nodos
 
-Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-8009-1aecb5d4d4ed`, del archivo de Penpot que dice `contract-photo/README.md`, en la lámina «4 · Aceptar el trato, en los tres anchos». Cada tablero se llama `deal-accept / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`.
+Tableros de la página «Sesión 6 · #57 · el trato», `1a083b3a-2ed7-8051-8009-1aecb5d4d4ed`, del archivo de Penpot que dice `contract-photo/README.md`, en la lámina «4 · Aceptar el trato, en los tres anchos». Cada tablero se llama `deal-accept / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`. Los tres de `open` están en la página «Sesión 15 · #418 · la política de datos», `8603e8a8-9aba-808f-8009-26dc0f72ca08`.
 
 | Estado | Ancho | Identificador del nodo | De día | De noche |
 |---|---|---|---|---|
-| `open` | Móvil, 390 px | `bc5b3f23-b53a-8049-8009-1c1d50511886` | ![](captures/open.light.png) | ![](captures/open.dark.png) |
+| `open` | Móvil, 390 px | `8603e8a8-9aba-808f-8009-26deb038afc1` | Sin captura | Sin captura |
 | `missing-phone` | Móvil, 390 px | `bc5b3f23-b53a-8049-8009-1c1dca8959cf` | ![](captures/missing-phone.light.png) | ![](captures/missing-phone.dark.png) |
 | `missing-name` | Móvil, 390 px | `a8eafb66-84d8-80e0-8009-218b29826122` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 | `withdrawn` | Móvil, 390 px | `bc5b3f23-b53a-8049-8009-1c1de5cb2547` | ![](captures/withdrawn.light.png) | ![](captures/withdrawn.dark.png) |
 | `expired` | Móvil, 390 px | `bc5b3f23-b53a-8049-8009-1c1df8b00d6a` | ![](captures/expired.light.png) | ![](captures/expired.dark.png) |
 | `failed` | Móvil, 390 px | `bc5b3f23-b53a-8049-8009-1c1e0dabba8d` | ![](captures/failed.light.png) | ![](captures/failed.dark.png) |
 | `declined` | Móvil, 390 px | `bc8d00ff-0fd3-8012-8009-1c3ea5eff57c` | ![](captures/declined.light.png) | ![](captures/declined.dark.png) |
-| `open` | Tablet, 768 px | `bc8d00ff-0fd3-8012-8009-1c87af09b5dc` | ![](captures/open-tablet.light.png) | ![](captures/open-tablet.dark.png) |
+| `open` | Tablet, 768 px | `8603e8a8-9aba-808f-8009-26deb038af9e` | Sin captura | Sin captura |
 | `missing-name` | Tablet, 768 px | `a8eafb66-84d8-80e0-8009-219c50fb8265` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
-| `open` | Escritorio, 1280 px | `bc8d00ff-0fd3-8012-8009-1c88441be329` | ![](captures/open-desktop.light.png) | ![](captures/open-desktop.dark.png) |
+| `open` | Escritorio, 1280 px | `8603e8a8-9aba-808f-8009-26deb038af79` | Sin captura | Sin captura |
 | `missing-name` | Escritorio, 1280 px | `a8eafb66-84d8-80e0-8009-219c945530b9` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
 - **Los tres anchos están dibujados en dos estados,** `open` y `missing-name`.
+- **El dibujo de `missing-phone`, `missing-name` y `failed` es anterior a la línea,** que se coloca igual. Sus capturas tampoco la llevan. En `withdrawn`, `expired` y `declined` no va.
+- **Los ficheros `open` de `captures/` son de los nodos anteriores,** sin la línea: `bc5b3f23-b53a-8049-8009-1c1d50511886`, `bc8d00ff-0fd3-8012-8009-1c87af09b5dc` y `bc8d00ff-0fd3-8012-8009-1c88441be329`.
 - **`missing-name` está en la página «Sesión · #274»,** `1842b3ae-03d7-807a-8009-216bf2a44e54`, en la lámina «2 · Aceptar el trato: falta el nombre», rotulada «PROPUESTA» hasta que la PR se fusione. Está en móvil, tablet y escritorio, en la misma lámina, y se dibujó sin dar por hecho que se ve igual (decidido por David el 21 de diciembre de 2026). Es una copia de `missing-phone`: «Tu nombre» en `TextField` `error`, con el placeholder «Cómo quieres que te llamen» y el mensaje, y «Tu teléfono» en `TextField` `filled`, con «622 222 222» de muestra.
 - **Los tableros de confirmar «No puedo llevarla»** (`deal-accept / decline-confirm`, `decline-waiting` y `decline-failed`) son de `contract-photo/deal-decline/deal-decline.md`.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.

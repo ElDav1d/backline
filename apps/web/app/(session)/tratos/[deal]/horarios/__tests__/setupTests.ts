@@ -32,6 +32,10 @@ beforeAll(() => {
 })
 
 beforeEach(() => {
+  // The clock is fixed: what the form accepts as the last day depends on
+  // today. Only the date is faked, so that the waits go on.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-14T12:00:00Z'))
   localStorage.clear()
   sessionStorage.clear()
   vi.clearAllMocks()
@@ -42,6 +46,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   server.resetHandlers()
   vi.restoreAllMocks()
 })

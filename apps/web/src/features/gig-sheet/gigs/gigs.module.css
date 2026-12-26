@@ -44,3 +44,15 @@
 .rows {
   composes: rows from '../views/gig-sheet-page.module.css';
 }
+
+.links {
+  composes: links from '../views/gig-sheet-page.module.css';
+}
+
+/* On the desktop the link goes on its own row, under «Añadir un concierto»,
+   which in the page comes after it. */
+@media (width >= 1024px) {
+  .main > .body > .links {
+    order: 1;
+  }
+}

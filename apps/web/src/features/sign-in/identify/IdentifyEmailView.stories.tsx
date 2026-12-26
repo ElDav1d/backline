@@ -10,6 +10,7 @@ const meta = {
     email: '',
     onEmailChange: fn(),
     onSend: fn(),
+    onGo: fn(),
     error: null,
     waiting: false,
     slow: false,

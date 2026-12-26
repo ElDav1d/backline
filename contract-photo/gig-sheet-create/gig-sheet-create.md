@@ -20,6 +20,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | «A quién llamar» | Un título de sección y dos `TextField`: nombre y teléfono |
 | «Horarios» | Un título de sección, un párrafo `body` y tres `DateTime` de tipo `time`: prueba de sonido, concierto y final. Van uno debajo de otro |
 | «Las bandas del cartel» | Un título de sección, un `TextField` por banda, que se llaman «Banda 1», «Banda 2»…, y un `Button` `secondary`, «Añadir otra banda» |
+| La línea y su enlace | «La línea junto al botón y el enlace», en `contract-photo/data-policy/data-policy.md`. Lo último del contenido, justo antes de la acción |
 | La acción | `Button`, `primary`, «Añadir un concierto» |
 
 - **El hueco entre bloques es `space.page.gap`,** y entre un título de sección y lo suyo, `space.text.gap`, como dice la ficha del texto.
@@ -73,6 +74,8 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Ejemplos | «Por ejemplo, la sala de siempre», «Por ejemplo, Vitoria-Gasteiz», «Por ejemplo, Calle Mayor, 12», «Por ejemplo, Ana», «Por ejemplo, 600 000 000», «Por ejemplo, tu banda», «Por ejemplo, la banda de fuera» |
 | Texto de horarios | «Si todavía no se saben, déjalos vacíos.» |
 | Errores | «Elige el día del concierto.», «Escribe el nombre de la sala.», «Escribe la ciudad.» y «Escribe al menos una banda.» |
+| Línea junto al botón | «David Vivó, responsable de bookliner, guarda estos datos para organizar el concierto. Puedes pedir verlos, corregirlos o borrarlos. Si son de otra persona, avísala antes.» |
+| Enlace a la política | «Qué hacemos con tus datos» |
 | Acciones | «Añadir otra banda» y «Añadir un concierto»; mientras espera, «Añadiendo…» |
 | Aviso si falla | «No se ha podido añadir el concierto. Lo escrito sigue aquí: vuelve a intentarlo.» |
 
@@ -95,19 +98,21 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 ## Registro de nodos
 
-Tableros de la página «Sesión 10 · #296 · el campo Ciudad en la hoja del concierto», `b159de15-d571-801c-8009-2067453e072a`, del archivo de Penpot que dice `contract-photo/README.md`. Cada tablero se llama `gig-sheet-create / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`.
+Tableros de la página «Sesión 10 · #296 · el campo Ciudad en la hoja del concierto», `b159de15-d571-801c-8009-2067453e072a`, del archivo de Penpot que dice `contract-photo/README.md`. Cada tablero se llama `gig-sheet-create / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`. Los tres de `filled` están en la página «Sesión 15 · #418 · la política de datos», `8603e8a8-9aba-808f-8009-26dc0f72ca08`.
 
 | Estado | Ancho | Identificador del nodo | De día | De noche |
 |---|---|---|---|---|
 | `empty` | Móvil, 390 px | `b159de15-d571-801c-8009-2067f9d7bb15` | ![](captures/empty.light.png) | ![](captures/empty.dark.png) |
-| `filled` | Móvil, 390 px | `b159de15-d571-801c-8009-2067f9d7bb59` | ![](captures/filled.light.png) | ![](captures/filled.dark.png) |
+| `filled` | Móvil, 390 px | `8603e8a8-9aba-808f-8009-26dee7890327` | Sin captura | Sin captura |
 | `error` | Móvil, 390 px | `b159de15-d571-801c-8009-2067f9d7bb9d` | ![](captures/error.light.png) | ![](captures/error.dark.png) |
 | `failed` | Móvil, 390 px | `b159de15-d571-801c-8009-2067f9d7bbef` | ![](captures/failed.light.png) | ![](captures/failed.dark.png) |
 | `waiting` | Móvil, 390 px | `b159de15-d571-801c-8009-2067f9d7bc39` | ![](captures/waiting.light.png) | ![](captures/waiting.dark.png) |
-| `filled` | Tablet, 768 px | `b159de15-d571-801c-8009-2067f9d7bc7e` | ![](captures/filled-tablet.light.png) | ![](captures/filled-tablet.dark.png) |
-| `filled` | Escritorio, 1280 px | `b159de15-d571-801c-8009-2067f9d7bcc2` | ![](captures/filled-desktop.light.png) | ![](captures/filled-desktop.dark.png) |
+| `filled` | Tablet, 768 px | `8603e8a8-9aba-808f-8009-26dee78902df` | Sin captura | Sin captura |
+| `filled` | Escritorio, 1280 px | `8603e8a8-9aba-808f-8009-26dee788c1c6` | Sin captura | Sin captura |
 
 - **Las capturas de esta carpeta son anteriores al campo «Ciudad» y al nombre «Añadir un concierto»:** dicen «Crear la hoja». Se vuelven a sacar al implementar la vista (ver «Las capturas» en `docs/agents/contract-photo.md`, decidido en la pregunta 208).
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
 - **Los tres anchos están dibujados en un solo estado.** Los demás estados se construyen igual en los tres.
+- **El dibujo de los demás estados es anterior a la línea,** que se coloca igual. Sus capturas tampoco la llevan.
+- **Los ficheros `filled` de `captures/` son de los nodos anteriores,** sin la línea: `b159de15-d571-801c-8009-2067f9d7bb59`, `b159de15-d571-801c-8009-2067f9d7bc7e` y `b159de15-d571-801c-8009-2067f9d7bcc2`.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.

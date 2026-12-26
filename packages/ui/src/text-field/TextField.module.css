@@ -90,6 +90,8 @@
   align-items: flex-start;
   gap: var(--space-field-pictogram);
   margin: 0;
+  /* The same air as above it, so that it does not stick to what follows. */
+  padding-block-end: var(--space-field-message);
 }
 
 .pictogram {

@@ -1,5 +1,6 @@
 import type { Ref } from 'react'
 import { texts } from '@/shared/texts/es'
+import { PrivacyNotice } from '@/shared/privacy/PrivacyNotice'
 import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
 import { PageBarBottom } from 'ui/page-bar'
@@ -97,6 +98,7 @@ export function DealAcceptForm({
             <p className={styles.text}>{t.onlyOrganizer(deal.organizer)}</p>
           </section>
           <p className={styles.lead}>{t.signs(deal.email)}</p>
+          <PrivacyNotice line={texts.privacy.notice.acceptDeal} onGo={onGo} />
           <div className={styles.actions}>
             <ButtonLink
               href={declineHref}

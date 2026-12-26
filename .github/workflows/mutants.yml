@@ -44,10 +44,13 @@ jobs:
   web:
     runs-on: ubuntu-latest
     # The web mutants took 27 and a half minutes on 23 December, with 1,612
-    # mutants, and were cancelled at 30 minutes on 25 December: 2,377 mutants,
-    # about 40 minutes at 0.94 seconds each. The limit leaves margin while the
-    # model of the web grows; a run that hangs still stops here.
-    timeout-minutes: 60
+    # mutants, and were cancelled at 30 minutes on 25 December, with 2,377.
+    # On 26 December, 2,419 mutants took 59 minutes and 24 seconds (1.47
+    # seconds each), and the whole job 59 minutes and 56 seconds: the first
+    # complete run with the 60-minute limit, which it beat by 4 seconds. The
+    # limit leaves margin while the model of the web grows; a run that hangs
+    # still stops here.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1

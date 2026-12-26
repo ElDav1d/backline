@@ -82,6 +82,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 - No enseña el plan B ni cuántas respuestas hay.
 - No lleva precio.
+- No lleva el enlace a la política de datos, porque no pide datos: lo lleva el formulario de responder, `contract-photo/reply/reply.md`.
 - No dice qué pasa con un enlace que no existe: no está dibujado, y se pregunta en el ticket.
 - No cambia de estructura en escritorio: no hay segunda columna.
 - No lleva animación.

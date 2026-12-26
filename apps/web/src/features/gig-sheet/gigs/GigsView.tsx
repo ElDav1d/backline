@@ -1,7 +1,9 @@
 import type { Ref } from 'react'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
+import { PRIVACY_PATH } from '@/shared/privacy/privacy-path'
 import { Button } from 'ui/button'
+import { Link } from 'ui/link'
 import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
@@ -59,6 +61,16 @@ export function GigsView({
               </div>
             )}
             {gigs !== null && <GigsBody gigs={gigs} onGo={onGo} />}
+            <div className={styles.links}>
+              <Link
+                href={PRIVACY_PATH}
+                onGo={() => {
+                  onGo(PRIVACY_PATH)
+                }}
+              >
+                {texts.privacy.link}
+              </Link>
+            </div>
           </div>
           {gigs !== null && (
             <PageBarBottom label={texts.pageBar.actions}>

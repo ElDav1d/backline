@@ -8,6 +8,7 @@ import { gzipSync } from 'node:zlib'
 // their routes.
 export const PUBLIC_ROUTES = [
   '/ejemplo',
+  '/privacidad',
   '/se-busca/[wanted]',
   '/se-busca/[wanted]/responder',
 ]

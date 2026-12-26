@@ -1,14 +1,21 @@
 // How a phone number and an address are read and opened, wherever they are
 // shown: the gig sheet of the day, and the deal.
 
+// «00» followed by something else than another 0.
+function startsWithDoubleZero(digits: string): boolean {
+  return /^00(?!0)/.test(digits)
+}
+
 // The digits of a number, with its country code: a number written without one
-// is a Spanish one, and «00» is «+». `null` when it has no digits.
+// is a Spanish one, and «00» before a country code is «+». No country code
+// starts with 0, so «000 000 000», the phone of the example gigs, has none.
+// `null` when it has no digits.
 function internationalDigits(written: string): string | null {
   const trimmed = written.trim()
   const digits = trimmed.replace(/\D/g, '')
   if (digits === '') return null
   if (trimmed.startsWith('+')) return digits
-  if (digits.startsWith('00')) {
+  if (startsWithDoubleZero(digits)) {
     const international = digits.slice(2)
     if (international === '') return null
     return international
@@ -33,7 +40,9 @@ export function phoneInGroups(written: string): string {
   const spanish = digits.startsWith('34') && digits.length === 11
   const national = spanish ? digits.slice(2) : digits
   const written3 = national.replace(/(\d{3})(?=\d)/g, '$1 ')
-  const hadPrefix = /^\s*(\+|00)/.test(written)
+  const hadPrefix =
+    written.trim().startsWith('+') ||
+    startsWithDoubleZero(written.replace(/\D/g, ''))
   if (spanish) return hadPrefix ? `+34 ${written3}` : written3
   return `+${written3}`
 }
