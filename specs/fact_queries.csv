@@ -1,0 +1,53 @@
+scene,query,measure,expected,why
+empty,wanted_replied,published,0,Sin ningún hecho apuntado no hay nada que contar
+empty,wanted_replied,replied,0,Sin ningún hecho apuntado no hay nada que contar
+empty,wanted_replied,hours_to_first_reply,,Sin ninguna respuesta no hay tardanza que dar: no es cero
+first_reply_same_day,wanted_replied,published,1,Cuenta cada «se busca» publicado
+first_reply_same_day,wanted_replied,replied,1,Con una respuesta ya ha llegado a alguien que tiene la pieza (H20)
+first_reply_same_day,wanted_replied,hours_to_first_reply,2,"La tardanza son las horas entre que se publica y llega la primera respuesta: dice si el «se busca» llega a tiempo para el concierto"
+several_replies,wanted_replied,replied,1,"Se cuentan los «se busca» con respuesta, no las respuestas: tres respuestas a uno solo no son tres «se busca» que llegan a alguien"
+several_replies,wanted_replied,hours_to_first_reply,3,"Cuenta la primera respuesta, no las que llegan después"
+no_reply,wanted_replied,published,1,"Cuentan todos los publicados, también el que sigue abierto y sin respuesta: no se apunta cuándo deja de admitirlas (decidido el 25 de diciembre)"
+no_reply,wanted_replied,replied,0,Nadie respondió
+no_reply,wanted_replied,hours_to_first_reply,,Sin ninguna respuesta no hay tardanza que dar: no es cero
+typical_wait,wanted_replied,published,4,Cuentan los cuatro publicados
+typical_wait,wanted_replied,replied,3,El que nadie respondió no cuenta como respondido
+typical_wait,wanted_replied,hours_to_first_reply,3,"Es la del caso típico, la mediana de 2, 3 y 144 horas: una respuesta rezagada seis días no tapa que lo normal es recibirla el mismo día. La media diría 50 horas"
+two_waits,wanted_replied,hours_to_first_reply,3.5,"Con un número par de casos, la mediana es el punto medio de los dos del centro: entre 2 y 5 horas"
+empty,chosen_closed,chosen,0,Sin ningún hecho apuntado no hay nada que contar
+empty,chosen_closed,closed,0,Sin ningún hecho apuntado no hay nada que contar
+replied_not_chosen,chosen_closed,chosen,0,Una respuesta que nadie eligió no dice nada de si su autor se identificaría (H22)
+replied_not_chosen,chosen_closed,closed,0,Sin elección no hay trato
+chosen_waiting,chosen_closed,chosen,1,Cuenta desde que se elige
+chosen_waiting,chosen_closed,closed,0,"Mientras quien respondió no se identifica y acepta, no ha acabado en trato"
+chosen_and_closed,chosen_closed,chosen,1,Cuenta la respuesta elegida
+chosen_and_closed,chosen_closed,closed,1,Quien respondió aceptó identificarse y el trato se cerró (H22)
+another_chosen,chosen_closed,chosen,2,"La primera fue elegida aunque quien organiza cambiara de idea antes de que contestara: cuenta como elegida. No se apunta por qué no cerró (decidido el 26 de diciembre)"
+another_chosen,chosen_closed,closed,1,"Solo la segunda acabó en trato. El número sale algo pesimista para H22, y el porqué se mira en el trato"
+chosen_twice,chosen_closed,chosen,1,"Se cuentan respuestas, no elecciones: H22 habla de la persona que responde, no de cuántas veces se la eligió"
+chosen_twice,chosen_closed,closed,1,La respuesta acabó en trato a la segunda
+closed_then_cancelled,chosen_closed,closed,1,"Un trato cerrado que luego se cancela sí se cerró: quien respondió se identificó, que es lo que mide H22. La cancelación la cuenta la otra consulta"
+chosen_waiting,deals_kept,closed,0,Una respuesta elegida sin trato cerrado no es un trato que se pueda cumplir ni cancelar
+both_fulfilled,deals_kept,closed,1,"Cuenta un trato cerrado. La reconfirmación y los dos resultados son del mismo trato, no tres más"
+both_fulfilled,deals_kept,fulfilled,1,Las dos partes dicen que la otra cumplió
+both_fulfilled,deals_kept,unmarked,0,Ya tiene resultado
+one_marks_fulfilled,deals_kept,fulfilled,1,"Basta con que una parte marque que cumplió y la otra no diga lo contrario: si hicieran falta las dos, casi ningún trato saldría cumplido"
+one_says_failed,deals_kept,failed,1,"Un «falló» basta: H21 pregunta si las dos partes pueden fiarse, y una no pudo (decidido el 25 de diciembre)"
+one_says_failed,deals_kept,fulfilled,0,"Un trato está en un solo cajón, y el «falló» pesa más que el «cumplió» de la otra parte"
+nobody_marks,deals_kept,unmarked,1,"Sin ningún resultado marcado no se sabe si se cumplió: no se da por cumplido, tampoco con la reconfirmación hecha"
+nobody_marks,deals_kept,fulfilled,0,Reconfirmar no es cumplir
+cancelled_by_supplier,deals_kept,closed,1,Un trato cancelado sigue contando entre los cerrados: es de los que se pregunta cuántos se cumplen
+cancelled_by_supplier,deals_kept,cancelled_by_supplier,1,Lo canceló quien alquila
+cancelled_by_supplier,deals_kept,days_before_gig_supplier,3,"La antelación son los días que faltan hasta el del concierto: del miércoles al sábado, tres. Dice cuánto margen deja para el plan B"
+cancelled_by_supplier,deals_kept,unmarked,0,Un trato cancelado no espera resultado: no se puede marcar
+cancelled_by_organizer,deals_kept,cancelled_by_organizer,1,Lo canceló quien organiza
+cancelled_by_organizer,deals_kept,cancelled_by_supplier,0,"Se apunta a quien cancela, no a quien alquila por defecto"
+cancelled_by_organizer,deals_kept,days_before_gig_organizer,2,Del jueves al sábado van dos días
+not_reconfirmed,deals_kept,cancelled_not_reconfirmed,1,"El trato que se cancela solo porque nadie reconfirmó va aparte: distingue a quien avisa de quien desaparece, que es lo que la reconfirmación quiere destapar (decidido el 26 de diciembre)"
+not_reconfirmed,deals_kept,cancelled_by_supplier,0,"No se le apunta a quien alquila: no canceló, dejó de contestar"
+not_reconfirmed,deals_kept,days_before_gig_not_reconfirmed,1,"Su antelación se cuenta desde que vence el plazo para reconfirmar: acabó el jueves, así que es el viernes, a un día del concierto"
+not_reconfirmed,deals_kept,days_before_gig_supplier,,"Sin ninguna cancelación de quien alquila no hay antelación que dar: no es cero, que querría decir el mismo día"
+cancelled_on_the_gig_day,deals_kept,days_before_gig_supplier,0,Cancelar el mismo día del concierto es cero días de antelación
+typical_notice,deals_kept,cancelled_by_supplier,3,Cuentan las tres cancelaciones
+typical_notice,deals_kept,days_before_gig_supplier,3,"Es la del caso típico, la mediana de 10, 3 y 0 días, como la tardanza de la primera respuesta"
+both_fulfilled,deals_kept,failed,0,"Las dos partes cumplieron, ambas lo reconocen, no hay fallo"

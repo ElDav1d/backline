@@ -32,3 +32,6 @@ band_decision,declared_role,private,Baterista Señuelo del Cartel,"Lo que hace u
 wanted,plan_b_played_with,private,Con el combo señuelo de Celedonia,"El plan B «Con qué se toca»: texto libre de quien organiza, que puede nombrar a una persona. La página pública no lleva el plan B"
 reply,piece,private,Pantalla señuelo de Celedonia,"La pieza que tiene quien responde: texto libre de alguien sin identificar, que puede escribir su nombre o su teléfono. La lee quien organiza, y la página pública no lleva las respuestas"
 reply,specs,private,"Modelo señuelo, medio metro y un golpe","Cómo es la pieza de quien responde: texto libre de alguien sin identificar, que puede escribir su nombre o su teléfono. Lo lee quien organiza, y la página pública no lleva las respuestas"
+fact,kind,closed_list,,"Solo dice qué pasó: se publicó, llegó una respuesta, se eligió, se cerró, se reconfirmó, se canceló o se marcó el resultado. La tabla de hechos no tiene dónde escribir un nombre (decidido el 26 de diciembre)"
+fact,who,closed_list,,Solo dice qué parte del trato canceló o marcó: quien organiza o quien alquila
+fact,outcome,closed_list,,Solo dice si cumplió o falló

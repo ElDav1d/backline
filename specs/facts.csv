@@ -1,0 +1,68 @@
+scene,kind,at,wanted,reply,deal,who,outcome,days_before_gig,what
+first_reply_same_day,wanted_published,2027-01-11T10:00+01:00,1,,,,,,Se publica el «se busca» un lunes a las diez
+first_reply_same_day,reply_received,2027-01-11T12:00+01:00,1,1,,,,,Llega una respuesta a las dos horas
+several_replies,wanted_published,2027-01-11T10:00+01:00,1,,,,,,Se publica el «se busca» un lunes a las diez
+several_replies,reply_received,2027-01-11T13:00+01:00,1,1,,,,,Llega la primera respuesta a las tres horas
+several_replies,reply_received,2027-01-12T09:00+01:00,1,2,,,,,Llega otra respuesta al día siguiente
+no_reply,wanted_published,2027-01-11T10:00+01:00,1,,,,,,Se publica el «se busca» y nadie responde
+typical_wait,wanted_published,2027-01-11T10:00+01:00,1,,,,,,Se publica un «se busca» un lunes a las diez
+typical_wait,reply_received,2027-01-11T12:00+01:00,1,1,,,,,Su primera respuesta llega a las dos horas
+typical_wait,wanted_published,2027-01-11T10:00+01:00,2,,,,,,Se publica otro «se busca» a la misma hora
+typical_wait,reply_received,2027-01-11T13:00+01:00,2,2,,,,,Su primera respuesta llega a las tres horas
+typical_wait,wanted_published,2027-01-04T10:00+01:00,3,,,,,,Se publica un tercero la semana anterior
+typical_wait,reply_received,2027-01-10T10:00+01:00,3,3,,,,,Su primera respuesta llega a los seis días
+typical_wait,wanted_published,2027-01-11T10:00+01:00,4,,,,,,Se publica un cuarto y nadie responde
+two_waits,wanted_published,2027-01-11T10:00+01:00,1,,,,,,Se publica un «se busca» un lunes a las diez
+two_waits,reply_received,2027-01-11T12:00+01:00,1,1,,,,,Su primera respuesta llega a las dos horas
+two_waits,wanted_published,2027-01-11T10:00+01:00,2,,,,,,Se publica otro «se busca» a la misma hora
+two_waits,reply_received,2027-01-11T15:00+01:00,2,2,,,,,Su primera respuesta llega a las cinco horas
+replied_not_chosen,wanted_published,2027-01-11T10:00+01:00,1,,,,,,Se publica el «se busca»
+replied_not_chosen,reply_received,2027-01-11T12:00+01:00,1,1,,,,,Llega una respuesta y quien organiza no la elige
+chosen_waiting,wanted_published,2027-01-11T10:00+01:00,1,,,,,,Se publica el «se busca»
+chosen_waiting,reply_received,2027-01-11T12:00+01:00,1,1,,,,,Llega una respuesta
+chosen_waiting,reply_chosen,2027-01-11T18:00+01:00,1,1,1,,,,"Quien organiza la elige, y quien respondió no ha aceptado todavía"
+chosen_and_closed,wanted_published,2027-01-11T10:00+01:00,1,,,,,,Se publica el «se busca»
+chosen_and_closed,reply_received,2027-01-11T12:00+01:00,1,1,,,,,Llega una respuesta
+chosen_and_closed,reply_chosen,2027-01-11T18:00+01:00,1,1,1,,,,Quien organiza la elige
+chosen_and_closed,deal_closed,2027-01-12T09:00+01:00,1,1,1,,,,"Quien respondió se identifica y acepta: el trato queda cerrado"
+another_chosen,wanted_published,2027-01-11T10:00+01:00,1,,,,,,Se publica el «se busca»
+another_chosen,reply_received,2027-01-11T12:00+01:00,1,1,,,,,Llega una respuesta
+another_chosen,reply_received,2027-01-11T13:00+01:00,1,2,,,,,Llega otra respuesta
+another_chosen,reply_chosen,2027-01-11T14:00+01:00,1,1,1,,,,Quien organiza elige la primera
+another_chosen,reply_chosen,2027-01-11T18:00+01:00,1,2,2,,,,"Cambia de idea antes de que conteste: retira la elección y elige la segunda"
+another_chosen,deal_closed,2027-01-12T09:00+01:00,1,2,2,,,,El trato con la segunda queda cerrado
+chosen_twice,wanted_published,2027-01-11T10:00+01:00,1,,,,,,Se publica el «se busca»
+chosen_twice,reply_received,2027-01-11T12:00+01:00,1,1,,,,,Llega una respuesta
+chosen_twice,reply_chosen,2027-01-11T14:00+01:00,1,1,1,,,,Quien organiza la elige y después retira la elección
+chosen_twice,reply_chosen,2027-01-11T18:00+01:00,1,1,2,,,,Vuelve a elegir la misma respuesta
+chosen_twice,deal_closed,2027-01-12T09:00+01:00,1,1,2,,,,Esta vez el trato queda cerrado
+closed_then_cancelled,wanted_published,2027-01-11T10:00+01:00,1,,,,,,Se publica el «se busca»
+closed_then_cancelled,reply_received,2027-01-11T12:00+01:00,1,1,,,,,Llega una respuesta
+closed_then_cancelled,reply_chosen,2027-01-11T18:00+01:00,1,1,1,,,,Quien organiza la elige
+closed_then_cancelled,deal_closed,2027-01-12T09:00+01:00,1,1,1,,,,El trato queda cerrado
+closed_then_cancelled,deal_cancelled,2027-01-13T09:00+01:00,1,1,1,supplier,,3,Quien alquila lo cancela tres días antes del concierto del sábado
+both_fulfilled,deal_closed,2027-01-12T09:00+01:00,1,1,1,,,,El trato queda cerrado para el concierto del sábado 16
+both_fulfilled,deal_reconfirmed,2027-01-14T09:00+01:00,1,1,1,,,,Quien alquila reconfirma el jueves
+both_fulfilled,outcome_marked,2027-01-17T11:00+01:00,1,1,1,organizer,fulfilled,,Quien organiza marca que quien alquila cumplió
+both_fulfilled,outcome_marked,2027-01-17T12:00+01:00,1,1,1,supplier,fulfilled,,Quien alquila marca que el cartel cumplió
+one_marks_fulfilled,deal_closed,2027-01-12T09:00+01:00,1,1,1,,,,El trato queda cerrado para el concierto del sábado 16
+one_marks_fulfilled,outcome_marked,2027-01-17T11:00+01:00,1,1,1,organizer,fulfilled,,"Quien organiza marca que quien alquila cumplió, y quien alquila no marca nada"
+one_says_failed,deal_closed,2027-01-12T09:00+01:00,1,1,1,,,,El trato queda cerrado para el concierto del sábado 16
+one_says_failed,outcome_marked,2027-01-17T11:00+01:00,1,1,1,organizer,fulfilled,,Quien organiza marca que quien alquila cumplió
+one_says_failed,outcome_marked,2027-01-17T12:00+01:00,1,1,1,supplier,failed,,Quien alquila marca que el cartel falló: no le pagaron
+nobody_marks,deal_closed,2027-01-12T09:00+01:00,1,1,1,,,,El trato queda cerrado para el concierto del sábado 16
+nobody_marks,deal_reconfirmed,2027-01-14T09:00+01:00,1,1,1,,,,"Quien alquila reconfirma el jueves, y después del concierto nadie marca nada"
+cancelled_by_supplier,deal_closed,2027-01-12T09:00+01:00,1,1,1,,,,El trato queda cerrado para el concierto del sábado 16
+cancelled_by_supplier,deal_cancelled,2027-01-13T09:00+01:00,1,1,1,supplier,,3,Quien alquila avisa el miércoles de que no puede
+cancelled_by_organizer,deal_closed,2027-01-12T09:00+01:00,1,1,1,,,,El trato queda cerrado para el concierto del sábado 16
+cancelled_by_organizer,deal_cancelled,2027-01-14T09:00+01:00,1,1,1,organizer,,2,"El jueves la sala dice que tiene la pieza, y quien organiza cancela"
+not_reconfirmed,deal_closed,2027-01-12T09:00+01:00,1,1,1,,,,El trato queda cerrado para el concierto del sábado 16
+not_reconfirmed,deal_cancelled,2027-01-15T00:00+01:00,1,1,1,,,1,"Quien alquila no reconfirma antes del jueves a medianoche: el trato se cancela solo, sin que nadie lo cancele"
+cancelled_on_the_gig_day,deal_closed,2027-01-12T09:00+01:00,1,1,1,,,,El trato queda cerrado para el concierto del sábado 16
+cancelled_on_the_gig_day,deal_cancelled,2027-01-16T12:00+01:00,1,1,1,supplier,,0,Quien alquila cancela el mismo sábado a mediodía
+typical_notice,deal_closed,2027-01-04T09:00+01:00,1,1,1,,,,Un trato queda cerrado para el concierto del sábado 16
+typical_notice,deal_cancelled,2027-01-06T09:00+01:00,1,1,1,supplier,,10,Quien alquila lo cancela diez días antes
+typical_notice,deal_closed,2027-01-04T09:00+01:00,2,2,2,,,,Otro trato queda cerrado para el mismo sábado
+typical_notice,deal_cancelled,2027-01-13T09:00+01:00,2,2,2,supplier,,3,Quien alquila lo cancela tres días antes
+typical_notice,deal_closed,2027-01-04T09:00+01:00,3,3,3,,,,Un tercero queda cerrado para el mismo sábado
+typical_notice,deal_cancelled,2027-01-16T12:00+01:00,3,3,3,supplier,,0,Quien alquila lo cancela el mismo día
