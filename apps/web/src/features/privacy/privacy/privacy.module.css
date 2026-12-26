@@ -55,6 +55,11 @@
   list-style: none;
 }
 
+/* What a point is about, at the start of it. */
+.lead {
+  font-weight: var(--font-weight-strong);
+}
+
 /* The address of whoever answers, on a line of its own. */
 .links {
   display: flex;
