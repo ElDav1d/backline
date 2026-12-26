@@ -60,3 +60,4 @@ reply_without_publication,wanted_replied,replied,0,"Solo cuenta la respuesta a u
 reply_without_publication,wanted_replied,hours_to_first_reply,,Sin saber cuándo se publicó no hay tardanza que dar
 cancelled_without_closing,deals_kept,closed,0,Su cierre no está apuntado
 cancelled_without_closing,deals_kept,cancelled_by_supplier,0,"Solo cuenta la cancelación de un trato cuyo cierre está apuntado: si no, saldrían más cancelados que cerrados"
+failed_then_fulfilled,deals_kept,closed,1,"Es un solo trato cerrado, aunque lleve dos marcas que no coinciden"
