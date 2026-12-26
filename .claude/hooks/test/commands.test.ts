@@ -3,23 +3,29 @@ import { dirname } from 'node:path'
 import { before, describe, it } from 'node:test'
 import { REASONS } from '../lib/commands.ts'
 import {
+  BACKGROUND,
   environment,
   git,
   runHook,
   secondWorkingCopy,
   workingCopy,
   type HookResult,
+  type SessionKind,
 } from './helpers.ts'
 
 type Refused = [action: string, command: string, reason: RegExp]
 type Allowed = [action: string, command: string]
 
-function attempt(root: string, command: string): HookResult {
-  return runHook('pre-tool-use.ts', {
-    cwd: root,
-    tool_name: 'Bash',
-    tool_input: { command },
-  })
+function attempt(
+  root: string,
+  command: string,
+  kind?: SessionKind,
+): HookResult {
+  return runHook(
+    'pre-tool-use.ts',
+    { cwd: root, tool_name: 'Bash', tool_input: { command } },
+    environment(kind),
+  )
 }
 
 const COMMIT_THAT_QUOTES_REFUSED_COMMANDS = `git commit -m "$(cat <<'EOF'
@@ -368,4 +374,90 @@ describe('before a push, the folder it runs in', () => {
     assert.equal(result.status, 2)
     assert.match(result.stderr, /main/)
   })
+})
+
+describe('before a shell command goes to the debugging port of a browser', () => {
+  let root: string
+  before(() => {
+    root = workingCopy()
+  })
+
+  const toThePort: Allowed[] = [
+    ['ask it for its pages', 'curl -s http://127.0.0.1:9222/json/list'],
+    ['reach it by name', 'curl localhost:9222/json/version'],
+    ['reach it over IPv6', "curl 'http://[::1]:9222/json'"],
+    [
+      'reach it from a script',
+      `node -e "fetch('http://localhost:9222/json')"`,
+    ],
+    [
+      'point another DevTools server at it',
+      'npx chrome-devtools-mcp --browserUrl=http://127.0.0.1:9222',
+    ],
+    ['open a socket to it', 'nc 127.0.0.1 9222'],
+    ['open it as a device of the shell', 'cat </dev/tcp/localhost/9222'],
+    // Only the look inside the nested shell sees this one.
+    ['reach it from a nested shell', `bash -c 'nc 127.0.0.1 9222'`],
+  ]
+  const kinds: [name: string, kind: SessionKind][] = [
+    ['started with --bg', BACKGROUND],
+    ['in the cloud', { CLAUDE_CODE_REMOTE: 'true' }],
+    ['marked by the launcher', { BACKLINE_BACKGROUND: '1' }],
+  ]
+  for (const [action, command] of toThePort) {
+    it(`refuses a background session to ${action}`, () => {
+      const result = attempt(root, command, BACKGROUND)
+
+      assert.equal(result.status, 2)
+      assert.equal(result.stderr.trim(), REASONS.debugPort)
+    })
+
+    it(`lets a foreground session ${action}`, () => {
+      const result = attempt(root, command)
+
+      assert.equal(result.status, 0, result.stderr)
+    })
+  }
+
+  for (const [name, kind] of kinds) {
+    it(`refuses the port to a background session ${name}`, () => {
+      const result = attempt(root, 'curl localhost:9222/json', kind)
+
+      assert.equal(result.status, 2)
+    })
+  }
+
+  const elsewhere: Allowed[] = [
+    ['reach the web', 'curl http://localhost:3000'],
+    ['reach a port that starts alike', 'curl http://localhost:92220'],
+    ['search for the number', 'grep -rn 9222 docs'],
+    ['search for the address', "grep -rn ':9222' docs"],
+    ['write the address in a commit', 'git commit -m "docs: 127.0.0.1:9222"'],
+    [
+      'write the address in a pull request',
+      'gh pr create --title x --body "not 127.0.0.1:9222"',
+    ],
+  ]
+  for (const [action, command] of elsewhere) {
+    it(`lets a background session ${action}`, () => {
+      const result = attempt(root, command, BACKGROUND)
+
+      assert.equal(result.status, 0, result.stderr)
+    })
+  }
+
+  const chained: Allowed[] = [
+    ['after git', 'git status; curl localhost:9222/json'],
+    ['after gh', 'gh pr view 12 && curl localhost:9222/json'],
+    ['piped into grep', 'curl localhost:9222/json | grep title'],
+    ['inside a commit message', 'git commit -m "$(curl localhost:9222/json)"'],
+  ]
+  for (const [action, command] of chained) {
+    it(`refuses a background session the port ${action}`, () => {
+      const result = attempt(root, command, BACKGROUND)
+
+      assert.equal(result.status, 2)
+      assert.equal(result.stderr.trim(), REASONS.debugPort)
+    })
+  }
 })
