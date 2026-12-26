@@ -1088,6 +1088,14 @@ Las tres consultas contestan a las hipótesis de `03-solucion.md` que hoy no tie
 - **Van en la puerta de aprendizaje.** Son lo primero que se aplaza si aprieta el 31.
 - **No dependen de que haya usuarios.** El 31 se comprueban con hechos de prueba. Darán datos de verdad cuando haya un concierto real.
 - **El registro del propio trato no es esto.** Quién aceptó qué y cuándo, y quién canceló, se guarda en el trato y pertenece al núcleo.
+- **En el código se llaman hechos, `fact`,** porque el glosario prohíbe `event` (pregunta 271).
+- **Qué cuenta cada una** se decidió en la pregunta 272 y está, fila a fila, en `specs/fact_queries.csv`:
+  - Cuentan todos los «se busca» publicados, también los recién publicados.
+  - La tardanza de la primera respuesta y la antelación de una cancelación se resumen con la mediana. La antelación va en días hasta el del concierto.
+  - Se cuentan respuestas, no elecciones. La que quien organiza retira cuenta como elegida que no acabó en trato.
+  - Un «falló» de cualquiera de las dos partes basta para que el trato cuente como fallido.
+  - El trato que se cancela solo, porque nadie reconfirmó, va aparte de los que cancela una parte.
+- **La tabla no tiene columnas de texto libre,** y por eso no se buscan señuelos en ella (pregunta 273).
 
 ### La defensa sin agente, en concreto
 
