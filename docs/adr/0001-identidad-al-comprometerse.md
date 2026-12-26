@@ -1,6 +1,6 @@
 # La identidad se comprueba al comprometerse, no al entrar
 
-En backline solo se autentica quien se compromete. Quien organiza lo hace para crear la hoja del concierto, publicar un «se busca» y cerrar un trato. Quien responde a un «se busca» lo hace solo cuando lo eligen y cierra el trato. Los músicos de las bandas del cartel entran con el enlace de la hoja y dicen quiénes son, y cualquiera puede ver una petición y responder sin identificarse. Si una banda del cartel comparte una pieza alquilada, un miembro se identifica por ella.
+En backline solo se autentica quien se compromete. Quien organiza lo hace para crear la hoja del concierto, publicar un «se busca» y cerrar un trato. Quien responde a un «se busca» lo hace solo cuando lo eligen y cierra el trato. Los músicos de las bandas del cartel entran con el enlace de la hoja y dicen quiénes son, y cualquiera puede ver una petición y responder sin identificarse.
 
 Lo decidimos así por dos motivos. Cada paso previo baja la probabilidad de que alguien de fuera del cartel responda, y esa respuesta es la hipótesis sin evidencia de la que depende el producto. Y un trato sin identidad comprobada no deja nada sobre lo que construir reputación.
 
@@ -14,7 +14,7 @@ Lo decidimos así por dos motivos. Cada paso previo baja la probabilidad de que 
 
 - Cada trato queda unido a dos identidades comprobadas y guarda su resultado desde el primero, aunque el historial visible llegue en una iteración posterior. A quien cierra un trato hay que decirle que queda registrado.
 - Dentro del cartel no hay identidad comprobada. Quién dijo «nos vale» consta con el nombre que cada uno declara.
-- La reputación va en los dos sentidos y recae en quien firma: quien alquila, quien organiza y las bandas que comparten la pieza.
+- La reputación va en los dos sentidos y recae en quien firma: quien alquila y quien organiza, que responde por las bandas del cartel (pregunta 276 del plan).
 - Quien está identificado puede recibir avisos. Quien no lo está, no, porque no hay por dónde.
 - Cómo se comprueba la identidad, por correo o por teléfono, se decide en la sesión 2b.
-- El miembro que se identifica por una banda que comparte una pieza alquilada no entra en la primera matriz de permisos: por el cartel firma quien organiza. Es una decisión abierta, con su fecha tope en `docs/discovery/05-plan.md`, «Lo que fijó la matriz de permisos».
+- Por el cartel firma solo quien organiza, también cuando varias bandas comparten la pieza alquilada. Esta decisión pedía al principio que se identificara además un miembro de cada una. David lo quitó el 26 de diciembre (pregunta 276 del plan).

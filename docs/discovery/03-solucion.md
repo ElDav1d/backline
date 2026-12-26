@@ -159,12 +159,12 @@ La regla: mirar y responder no exige identificarse; comprometerse sí. Está raz
 | Usuario | Sin identificarse | Identificado |
 |---|---|---|
 | Quien organiza. Puede ser cualquiera del cartel | Nada | Crear la hoja, publicar los «se busca» y cerrar tratos |
-| Músicos de las bandas del cartel | Describir su equipo y decidir pieza a pieza | Solo si su banda comparte una pieza alquilada: un miembro por banda |
+| Músicos de las bandas del cartel | Describir su equipo y decidir pieza a pieza | Nada: por el cartel responde quien organiza |
 | Quien alquila: un músico de la ciudad, un espacio con backline o un proveedor de la escena | Ver un «se busca» y responder con su pieza y su precio | Cerrar el trato cuando lo eligen, reconfirmarlo y marcar el resultado |
 
 - **La sala no es usuario en el MVP.** Lo que tiene la sala lo apunta quien organiza. Si alquila una pieza, responde a un «se busca» como cualquiera.
 - **Quien está identificado y tiene un plazo recibe avisos:** respuesta nueva, te han elegido, toca reconfirmar, cambio de horario, el día y el día después. Quien no se identifica no los recibe, porque no hay por dónde.
-- **La reputación va en los dos sentidos.** Tras el concierto cada parte dice si la otra cumplió. En el lado del cartel recae en quien firma: quien organiza y las bandas que comparten la pieza. Se guarda desde el primer trato, y se enseña más adelante, cuando haya volumen.
+- **La reputación va en los dos sentidos.** Tras el concierto cada parte dice si la otra cumplió. En el lado del cartel recae en quien firma, que es quien organiza y responde por las bandas (pregunta 276). Se guarda desde el primer trato, y se enseña más adelante, cuando haya volumen.
 
 ## Recorridos
 
@@ -190,7 +190,7 @@ El de Alicante es una reconstrucción: así habría sido, no ocurrió.
 |---|---|---|---|
 | 1 | Encuentra el «se busca»: en el tablón público de su ciudad, en un buscador o porque se lo reenvían | Pieza y especificaciones, día, sala y hasta cuándo se puede responder | No |
 | 2 | Responde: describe su pieza, con modificaciones y estado, y dice su precio | Si alguien del cartel lo conoce, lo indica | No |
-| 3 | Lo eligen y recibe el trato | Pieza, entrega antes de la prueba de sonido, recogida al acabar, cuánto y quién paga, qué bandas la usan y «el que rompe paga» | No |
+| 3 | Lo eligen y recibe el trato | Pieza, entrega antes de la prueba de sonido, recogida al acabar, cuánto cobra, y que quien organiza se lo paga y responde si algo se rompe | No |
 | 4 | Se identifica y cierra el trato | Que queda registrado a su nombre | Sí |
 | 5 | Días antes recibe un aviso y reconfirma con un toque | Los horarios definitivos: prueba de sonido, concierto y final | Sí |
 | 6 | El día entrega la pieza y cobra en mano | Dirección, hora de entrega y teléfono de contacto, también sin cobertura | Sí |
@@ -203,7 +203,7 @@ El de Alicante es una reconstrucción: así habría sido, no ocurrió.
 - **El precio lo pone quien alquila,** al responder. El «se busca» no lleva importe. El cartel elige entre las respuestas, o no elige ninguna.
 - **Todo «se busca» lleva fecha límite y plan B.** Si ese día no hay trato cerrado, entra el plan B con margen. El plan B tiene nombre: qué banda pone la pieza o con qué se toca.
 - **Dentro del cartel no hay dinero.** Fuera sí, y el producto no lo mueve: se paga en mano al entregar.
-- **El coste se reparte** entre las bandas que usan la pieza.
+- **El trato es entre quien organiza y quien alquila.** Quien organiza paga, responde si algo se rompe y se lleva el resultado. Cómo se reparten las bandas el coste o una rotura lo arreglan con quien organiza, fuera del trato (pregunta 276).
 - **La zona la decide quien alquila,** no quien busca.
 - **El aval es un dato, no un filtro.** El trato dice si a quien alquila lo conoce alguien del cartel. Exigirlo dejaría el producto dentro del círculo de confianza, con menos surtido.
 - **Los horarios exactos se fijan al reconfirmar,** no al cerrar el trato, porque se conocen la semana anterior.
