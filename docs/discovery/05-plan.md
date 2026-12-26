@@ -832,7 +832,7 @@ Lo preguntó David: si el trato vive también en un correo. No: vive en el produ
 Decidido «de momento» en la pregunta 269, el 25 de diciembre: por SMTP con Resend, desde un dominio propio. Cambia la pregunta 36, que enviaba desde una cuenta de Gmail nueva.
 
 - **El dominio es `noroadie.com`,** comprado en Cloudflare el 26 de diciembre por 11,17 dólares al año, con renovación automática (pregunta 277). Su DNS se queda en Cloudflare: cambiarlo obliga a trasladar el dominio.
-- **Lo que le toca a David:** verificarlo en Resend y poner las variables en Render. Está en el #445, para el lunes 28.
+- **El correo ya sale desde producción,** desde `avisos@noroadie.com`. El 26 de diciembre David verificó el dominio en Resend, puso las variables en Render y recibió un código que le sirvió para identificarse. Lo que falta por probar está en el #445.
 - **Decisión abierta:** si la web usa también ese dominio. Es el D27, #13.
 - **Fecha tope:** antes de que use el producto alguien que no sea David, o cuando el nombre deje de ser provisional. Está en el #137.
 
@@ -853,10 +853,9 @@ El problema: sin un dominio propio, el servicio de correo previsto solo entrega 
 
 Comprobado el 13 de diciembre, al revisar la PR del despliegue (#125), en la documentación de Render: su plan gratuito bloquea la salida a los puertos 25, 465 y 587. Esta decisión y la de coste cero (pregunta 30) no caben juntas. De ahí se dedujo que ningún SMTP sale del plan gratuito.
 
-**Corregido el 25 de diciembre (pregunta 269):** Resend acepta también el puerto 2587, que Render no nombra entre los bloqueados. Usa STARTTLS, como ya hace el adaptador, y el puerto se elige con `SMTP_PORT`: no pide código. **Sin comprobar** que salga desde Render: se ve al enviar el primer correo, en el #445.
+**Corregido el 25 de diciembre (pregunta 269):** Resend acepta también el puerto 2587, que Render no nombra entre los bloqueados. Usa STARTTLS, como ya hace el adaptador, y el puerto se elige con `SMTP_PORT`: no pide código. **Comprobado el 26 de diciembre:** sale desde el plan gratuito de Render.
 
-- **Decisión abierta:** qué se hace si el 2587 no sale desde Render. Pagar su primer plan, que abre el 465 y el 587 y adelanta la decisión de pago del D23, o enviar por la API HTTPS de Resend, con un adaptador nuevo. Las opciones que se compararon están en el D39, #145.
-- **Fecha tope:** el lunes 28, el día de la congelación. Para entonces, pagar el primer plan es lo único que no toca código. Hasta que el #445 esté hecho, en producción no sale ningún correo: no se puede identificar nadie ni recorrer el trato sobre lo desplegado, que es el criterio 2 del 31.
+- **Cerrada la decisión que dependía de ese puerto:** ni se paga Render por el correo ni hace falta un adaptador para la API de Resend. Las opciones que se compararon están en el D39, #145.
 - **Lo que no espera a esta decisión:** la pantalla de identificarse se construye y se prueba sin enviar nada.
 
 ### Qué avisos entran
