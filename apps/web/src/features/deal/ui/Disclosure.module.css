@@ -20,12 +20,15 @@
   color: var(--color-inverse-ink);
 }
 
+/* The padding is counted from the outer edge of the box: the border is inside
+   it, so it is taken off the padding on every side that touches it. */
 .summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-field-inline);
-  padding: var(--space-row-block) var(--space-field-inline)
+  padding: calc(var(--space-row-block) - var(--border-control))
+    calc(var(--space-field-inline) - var(--border-control))
     var(--space-text-gap);
   list-style: none;
   cursor: pointer;
@@ -73,7 +76,8 @@
 
 .hint {
   margin: 0;
-  padding: 0 var(--space-field-inline) var(--space-row-block);
+  padding: 0 calc(var(--space-field-inline) - var(--border-control))
+    calc(var(--space-row-block) - var(--border-control));
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-regular);
   line-height: var(--font-leading-body);
@@ -94,5 +98,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-page-gap);
-  padding: 0 var(--space-field-inline) var(--space-row-block);
+  padding: 0 calc(var(--space-field-inline) - var(--border-control))
+    calc(var(--space-row-block) - var(--border-control));
 }

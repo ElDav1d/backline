@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-row-gap);
-  padding: 0 var(--space-row-inline) var(--space-row-block);
+  padding: var(--space-row-block) var(--space-row-inline);
   border-block-end: var(--border-rule) solid var(--color-ink);
   color: var(--color-ink);
   font-family: var(--font-family-work), sans-serif;
@@ -44,7 +44,6 @@
   display: inline-flex;
   align-items: center;
   min-inline-size: var(--size-target);
-  min-block-size: var(--size-target);
   color: var(--color-ink);
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -76,12 +75,17 @@
   inset: 0;
 }
 
-/* The arrow stays at the top, centred on the first line of the title. */
+/* The arrow stays at the top, as tall as one line of the title, so it is
+   centred on the first one. */
 .chevron {
   display: flex;
   flex: none;
   align-items: center;
-  min-block-size: var(--size-target);
+  block-size: calc(var(--font-size-city) * var(--font-leading-city));
+}
+
+.first[data-voice='subheading'] > .chevron {
+  block-size: calc(var(--font-size-subheading) * var(--font-leading-heading));
 }
 
 .chevron svg {
@@ -104,10 +108,11 @@
   overflow-wrap: anywhere;
 }
 
+/* A label that does not fit goes down alone, and stays on the right. */
 .count {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: var(--space-row-column);
 }

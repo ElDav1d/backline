@@ -32,7 +32,7 @@ export function GigRow({ gig, onGo }: GigRowProps) {
   }
   return (
     <li className={styles.root}>
-      <div className={styles.first}>
+      <div className={styles.first} data-voice={gig.titleVoice}>
         <a
           className={styles.title}
           data-voice={gig.titleVoice}

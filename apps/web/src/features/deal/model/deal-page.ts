@@ -356,15 +356,14 @@ function contactOf(label: string, phone: string | null): ContactShown | null {
   return { label, phone: phoneInGroups(phone), callHref: phoneLink(phone) }
 }
 
+// The street alone: the venue and the city are already in the sentence on top.
+// The map is still searched with the city, to find the right street.
 function addressOf(terms: DealTerms): { text: string; mapHref: string } | null {
-  const text = [terms.venue, terms.address, terms.city]
-    .filter((part) => part != null && part !== '')
-    .join(', ')
   if (terms.address == null || terms.address === '') return null
   const where = [terms.address, terms.city].filter(
     (part) => part != null && part !== '',
   )
-  return { text, mapHref: mapLink(where.join(', ')) }
+  return { text: terms.address, mapHref: mapLink(where.join(', ')) }
 }
 
 function timesOf(deal: DealFacts, organizes: boolean): TimesShown | null {
