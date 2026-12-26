@@ -73,3 +73,4 @@ failed_then_fulfilled,outcome_marked,2027-01-17T11:00+01:00,1,1,1,organizer,fail
 failed_then_fulfilled,outcome_marked,2027-01-17T12:00+01:00,1,1,1,supplier,fulfilled,,Quien alquila marca una hora después que el cartel cumplió
 reply_without_publication,reply_received,2027-01-11T12:00+01:00,1,1,,,,,"Llega una respuesta a un «se busca» que ya estaba publicado cuando se empezaron a apuntar los hechos: su publicación no está apuntada"
 cancelled_without_closing,deal_cancelled,2027-01-13T09:00+01:00,1,1,1,supplier,,3,"Quien alquila cancela un trato que ya estaba cerrado cuando se empezaron a apuntar los hechos: su cierre no está apuntado"
+outcome_without_closing,outcome_marked,2027-01-17T11:00+01:00,1,1,1,organizer,failed,,"Quien organiza marca que quien alquila falló, en un trato que ya estaba cerrado cuando se empezaron a apuntar los hechos: su cierre no está apuntado"
