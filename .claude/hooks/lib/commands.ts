@@ -1,6 +1,7 @@
 // The shell commands no agent session runs: merging a pull request, pushing to
 // main, forcing a push, skipping git hooks, reading a secret, and changing the
-// variables that say what kind of session this is.
+// variables that say what kind of session this is. And, only for a background
+// session, going to the debugging port of a browser.
 
 import { homedir } from 'node:os'
 import { basename, isAbsolute, join } from 'node:path'
@@ -19,10 +20,11 @@ export interface Folders {
 
 const MAIN = 'main'
 
-// Why each refusal says no. Every key here is a refusal with no exception, and
-// `.claude/settings.json` repeats it as `permissions.deny` rules: the second
-// layer. `.claude/hooks/test/deny-rules.test.ts` fails if a key has no entry in
-// its table of rules, or a rule belongs to no key.
+// Why each refusal says no. `.claude/settings.json` repeats as
+// `permissions.deny` rules, the second layer, those with no exception that a
+// rule can tell apart. `.claude/hooks/test/deny-rules.test.ts` fails if a key
+// has no entry in its table, its rules or why it has none, or a rule belongs to
+// no key.
 export const REASONS = {
   merge: 'Un agente no fusiona una PR: solo la fusiona David.',
   forcePush: 'No se fuerza un push.',
@@ -35,6 +37,8 @@ export const REASONS = {
     'Un agente no lee ni escribe secretos: ese fichero `.env` no se toca.',
   sessionVariables:
     'No se cambian las variables que dicen qué tipo de sesión es esta.',
+  debugPort:
+    'Una sesión de fondo no va al puerto de depuración 9222: detrás puede haber un Chrome con sesiones iniciadas. Usa tu propio navegador, el de Chrome DevTools.',
 } as const
 const SHELLS = ['bash', 'sh', 'zsh']
 const SESSION_VARIABLES =
@@ -56,6 +60,11 @@ const PUSH_OPTIONS_WITH_VALUE = [
   '--receive-pack',
   '--exec',
 ]
+// The ways a command line names the debugging port. A list of patterns: it does
+// not cover every shortcut, such as a port written into a variable.
+const DEBUG_PORT = [/:9222(?!\d)/, /\/dev\/(tcp|udp)\/[^/]+\/9222(?!\d)/]
+// The programs that take the port as an argument of its own, after the host.
+const SOCKETS = ['nc', 'ncat', 'netcat', 'telnet']
 // A word that is a redirection, such as `2>&1` or `&>`, not an argument.
 const REDIRECTION = /^(\d*|&)[<>]/
 const COMMIT_SHORT_OPTIONS_WITH_VALUE = 'mFCcuSt'
@@ -69,6 +78,7 @@ export function refusal(
   commandLine: string,
   folders: Folders,
   startsIn: string | null = null,
+  background = false,
 ): Refusal {
   for (const { words, patterns, earlier } of parseCommands(commandLine)) {
     const directory = folderAfter(earlier, startsIn, folders)
@@ -76,7 +86,8 @@ export function refusal(
       sessionVariableRefusal(words) ??
       hooksPathRefusal(words) ??
       secretRefusal(patterns) ??
-      nestedRefusal(words, folders, directory) ??
+      (background ? debugPortRefusal(words) : null) ??
+      nestedRefusal(words, folders, directory, background) ??
       gitRefusal(words, folders, directory) ??
       ghRefusal(words)
     if (reason) return reason
@@ -211,10 +222,19 @@ function wildcardReachesSecret(pattern: string): boolean {
   return matches(0, 0)
 }
 
+function debugPortRefusal(words: Command): Refusal {
+  const named = words.some((word) =>
+    DEBUG_PORT.some((pattern) => pattern.test(word)),
+  )
+  const socket = programIndex(words, SOCKETS) !== -1 && words.includes('9222')
+  return named || socket ? REASONS.debugPort : null
+}
+
 function nestedRefusal(
   words: Command,
   folders: Folders,
   directory: string | null,
+  background: boolean,
 ): Refusal {
   const shell = programIndex(words, SHELLS)
   if (shell !== -1) {
@@ -222,11 +242,14 @@ function nestedRefusal(
       (word, index) => index > shell && /^-[a-z]*c$/.test(word),
     )
     const script = flag === -1 ? undefined : words[flag + 1]
-    if (script !== undefined) return refusal(script, folders, directory)
+    if (script !== undefined)
+      return refusal(script, folders, directory, background)
   }
   const evaluated = programIndex(words, ['eval'])
-  if (evaluated !== -1)
-    return refusal(words.slice(evaluated + 1).join(' '), folders, directory)
+  if (evaluated !== -1) {
+    const script = words.slice(evaluated + 1).join(' ')
+    return refusal(script, folders, directory, background)
+  }
   return null
 }
 
