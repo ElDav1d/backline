@@ -831,7 +831,8 @@ Lo preguntó David: si el trato vive también en un correo. No: vive en el produ
 
 Decidido «de momento» en la pregunta 269, el 25 de diciembre: por SMTP con Resend, desde un dominio propio. Cambia la pregunta 36, que enviaba desde una cuenta de Gmail nueva.
 
-- **Lo que le toca a David:** comprar el dominio, verificarlo en Resend y poner las variables en Render. Está en el #445, para el lunes 28.
+- **El dominio es `noroadie.com`,** comprado en Cloudflare el 26 de diciembre por 11,17 dólares al año, con renovación automática (pregunta 277). Su DNS se queda en Cloudflare: cambiarlo obliga a trasladar el dominio.
+- **Lo que le toca a David:** verificarlo en Resend y poner las variables en Render. Está en el #445, para el lunes 28.
 - **Decisión abierta:** si la web usa también ese dominio. Es el D27, #13.
 - **Fecha tope:** antes de que use el producto alguien que no sea David, o cuando el nombre deje de ser provisional. Está en el #137.
 
@@ -1300,7 +1301,8 @@ Salió en la sesión de diseño 4 (#33), el 15 de diciembre. David, al ver las p
 - **Se parte en dos.** La cabecera es estructura: va en todas las pantallas y en los tres anchos, y añadirla después de la foto obligaría a redibujarlas. Se dibuja ahora, dentro del #33. El símbolo, el logotipo y el nombre definitivo son la decisión D41, con su ticket, y no bloquean el MVP.
 - **No se diseña ni el símbolo ni el logotipo, pero las pantallas se diseñan contando con ellos.** La marca tendrá dos partes: un símbolo cuadrado a la izquierda, que tiene que aguantar solo como icono de pestaña y como pantalla de arranque, y el nombre a la derecha. Las pantallas llevan su hueco, y cada parte se puede usar sin la otra.
 - **El nombre se escribe en la familia de la voz de las ciudades, en su peso 500,** para que no se confunda con un nombre de ciudad, que va en el 700. David propone además redondear los bordes de las letras, para que hablen el idioma de los pictogramas: eso es dibujo del logotipo, y es de D41. `04-direccion-visual.md` reservaba esa voz a la lista de una gira y a la tarjeta del «se busca»: se corrigió el 15 de diciembre.
-- **El nombre provisional es «bookliner».** Lo propuso David. Sustituye a «backline» en lo que lee el usuario. El repositorio, el dominio y los documentos siguen llamándose backline hasta D41: renombrarlos por un nombre provisional es trabajo que se repetiría.
+- **El nombre es «noroadie».** Lo decidió David el 26 de diciembre (pregunta 277, #448). Lo que lee el usuario sigue diciendo «bookliner» hasta que se cambie.
+- **El nombre provisional era «bookliner».** Lo propuso David. Sustituye a «backline» en lo que lee el usuario. El repositorio, el dominio y los documentos siguen llamándose backline hasta D41: renombrarlos por un nombre provisional es trabajo que se repetiría.
 - **Dónde aparece la cabecera.** En escritorio, siempre. En móvil y en tablet, solo donde no hay una tarea en curso: identificarse, la lista de conciertos y la página pública. Una pantalla con tarea en curso no lleva marca en esos dos anchos: se descartó llevar solo el símbolo. El nombre lleva a la lista de conciertos y no es el título de la pantalla. Decidido el 15 de diciembre.
 - **La marca lleva color, y es el de calma de la pregunta 142.** Fable y la otra voz de la sesión lo desaconsejaron: un color que está en la cabecera deja de decir «esto está resuelto» en una lista. Lo decidió David. Con la decisión de arriba, en móvil y en tablet la marca y una lista no coinciden casi nunca en la misma pantalla. El valor del color sigue abierto.
 - **Lo que cuesta.** La barra de página es un componente con foto: llevar la marca cambia su ficha y sus capturas. Sin medir.
