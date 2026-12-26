@@ -89,3 +89,14 @@ it('lists what is kept and for how long', () => {
   expect(kept).toHaveLength(5)
   expect(terms).toHaveLength(4)
 })
+
+it('opens each point with a label, which is not announced as strong', () => {
+  render(<Page />)
+
+  const points = screen.getAllByRole('listitem')
+  const stressed = points.flatMap((point) =>
+    within(point).queryAllByRole('strong'),
+  )
+  expect(points).toHaveLength(9)
+  expect(stressed).toStrictEqual([])
+})
