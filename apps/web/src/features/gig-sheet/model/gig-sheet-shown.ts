@@ -1,6 +1,7 @@
 import { texts } from '@/shared/texts/es'
 import { defaultLocale } from '@/shared/texts/locale'
 import { formatDayAndMonth, formatDayOfWeek } from '@/shared/texts/format'
+import { dayInVenue } from '@/shared/venue-day/venue-day'
 import { bandNameOf } from './bands'
 import { dayOf } from './gig-sheet-form'
 import {
@@ -10,7 +11,6 @@ import {
   type PieceStatus,
 } from './pieces'
 import { planBShown } from './plan-b'
-import { dayInVenue } from './wanted-form'
 
 export interface PieceShown {
   id: number

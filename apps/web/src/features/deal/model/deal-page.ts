@@ -1,5 +1,5 @@
 import { texts } from '@/shared/texts/es'
-import { formatPrice, formatWeekdayAndDay } from '@/shared/texts/format'
+import { formatPrice } from '@/shared/texts/format'
 import { defaultLocale } from '@/shared/texts/locale'
 import { mapLink, phoneInGroups, phoneLink } from '@/shared/texts/contact'
 import type { DealTerms } from './deal-shown'
@@ -8,8 +8,8 @@ import { agreedOf, type AgreedShown } from './deal-agreed'
 import {
   dateInSentence,
   dayInSentence,
-  dayOf as dayAtTheVenue,
   isOneOClock,
+  secondDayOf,
   timeShown,
 } from './venue-time'
 import type { MarkedFacts, MarkedShown, OutcomeShown } from './deal-outcome'
@@ -248,12 +248,13 @@ function planBEntersOf(deal: DealFacts): string | null {
 
 function notReconfirmedForOrganizer(deal: DealFacts): string {
   const t = texts.deal.page
+  const lastDay = deal.reconfirm_until ?? ''
   return t.notReconfirmedOrganizer(
     deal.supplier_name ?? '',
     dateInSentence(deal.reconfirm_until),
     pieceInSentence(deal.terms),
     deal.terms.venue,
-    formatWeekdayAndDay(dayAtTheVenue(deal.terms.gig_date), defaultLocale),
+    secondDayOf(deal.terms.gig_date, lastDay),
     planBEntersOf(deal),
   )
 }

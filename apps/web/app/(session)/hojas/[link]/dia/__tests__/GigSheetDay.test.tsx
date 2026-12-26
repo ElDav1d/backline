@@ -158,6 +158,18 @@ it('writes the number in groups', async () => {
   expect(whoToCall).toBeVisible()
 })
 
+it('writes a number of only zeros as it was written', async () => {
+  asAnaOfBandA()
+  withTheSheet({ ...gigSheetMock, contact_phone: '000 000 000' })
+  render(<Page />)
+
+  await screen.findByRole('link', { name: 'Llamar' })
+
+  const number = screen.getByText('000 000 000')
+
+  expect(number).toBeVisible()
+})
+
 it.each(['+34 600 11 22 33', '0034600112233'])(
   'calls the right number, and writes it in groups, when it has a prefix: %s',
   async (written) => {
