@@ -64,7 +64,7 @@ Llevar a la sala una pieza propia a cambio de lo pactado en un **trato**. Quien 
 _Evitar_: proveedor, arrendador; «poner» cuando hay dinero de por medio
 
 **Trato**:
-Lo que acuerdan **quien organiza**, que responde por el **cartel**, y quien **alquila** una pieza: qué pieza, cuándo se entrega y se recoge, a cambio de qué y qué pasa si se rompe o si falla. Dentro del cartel no hay trato.
+Lo que acuerdan el **cartel** y quien **alquila** una pieza: qué pieza, cuándo se entrega y se recoge, a cambio de qué y qué pasa si se rompe o si falla. Dentro del cartel no hay trato.
 _Evitar_: contrato, reserva, pedido
 
 **Se busca**:
