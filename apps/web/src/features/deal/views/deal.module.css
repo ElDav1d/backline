@@ -142,6 +142,16 @@
   word-spacing: var(--font-word-spacing-strong);
 }
 
+/* The label takes the focus once reconfirmed, only to be read: like the
+   sentence of what was marked, it shows no ring. */
+.label {
+  margin: 0;
+}
+
+.label:focus {
+  outline: none;
+}
+
 /* The sentence of what was marked takes the focus once it is saved, only to be
    read: nothing in it is operated, so it shows no ring. It names `text` too:
    the built web does not follow what `lead` composes. */

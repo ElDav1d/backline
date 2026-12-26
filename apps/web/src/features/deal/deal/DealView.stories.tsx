@@ -128,6 +128,7 @@ const meta = {
     reconfirmFailedRef: { current: null },
     reconfirmRef: { current: null },
     markedRef: { current: null },
+    labelRef: { current: null },
   },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof DealView>

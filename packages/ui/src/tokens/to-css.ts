@@ -1,7 +1,8 @@
 // Turns the token file (two layers, two themes) into CSS custom properties.
 // The primitive layer holds values; the semantic layer, one set per theme,
 // points at it. Light is the default, dark follows the device, and a
-// `data-theme` attribute on the root overrides both.
+// `data-theme` attribute on the root overrides both. Each set says its
+// `color-scheme` too, so that the browser paints its own controls to match.
 
 interface Leaf {
   $value: string
@@ -53,8 +54,12 @@ export function tokensToCss(input: unknown): string {
       `--${name}`,
       resolveReference(value, known),
     ])
-  const light = semantic(tokens.semantic.light)
-  const dark = semantic(tokens.semantic.dark)
+  const themeOf = (scheme: 'light' | 'dark'): [string, string][] => [
+    ['color-scheme', scheme],
+    ...semantic(tokens.semantic[scheme]),
+  ]
+  const light = themeOf('light')
+  const dark = themeOf('dark')
 
   return [
     block(':root', [

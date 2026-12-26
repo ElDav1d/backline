@@ -58,6 +58,16 @@ function withReconfirmingPending() {
   )
 }
 
+// The deal is reconfirmed, but the answer never arrives.
+function withTheAnswerLost() {
+  server.use(
+    http.post(`${API_BASE}/deals/:deal/reconfirmation`, () => {
+      withDeal(reconfirmedMock)
+      return HttpResponse.error()
+    }),
+  )
+}
+
 function withReconfirmingFailing() {
   server.use(
     http.post(
@@ -88,6 +98,41 @@ it('says the deal is reconfirmed once reconfirmed', async () => {
 
   const label = await screen.findByText('Reconfirmado')
   expect(label).toBeInTheDocument()
+})
+
+it('moves the focus to the label once reconfirmed', async () => {
+  withReconfirming()
+  render(<Page />)
+
+  await clickReconfirm()
+
+  await waitFor(() => {
+    expect(document.activeElement).toHaveTextContent(/^Reconfirmado$/)
+  })
+})
+
+it('moves the focus to the label when it is reconfirmed although the answer got lost', async () => {
+  withTheAnswerLost()
+  render(<Page />)
+
+  await clickReconfirm()
+
+  await waitFor(() => {
+    expect(document.activeElement).toHaveTextContent(/^Reconfirmado$/)
+  })
+})
+
+it('gives the focus to the title on arriving at a reconfirmed deal', async () => {
+  withDeal(reconfirmedMock)
+  render(<Page />)
+
+  await screen.findByRole('region', { name: 'Para el día' })
+
+  const title = screen.getByRole('heading', {
+    level: 1,
+    name: 'Pantalla de bajo',
+  })
+  expect(title).toHaveFocus()
 })
 
 it('shows the new time when it changed before reconfirming', async () => {

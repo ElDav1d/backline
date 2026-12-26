@@ -52,6 +52,7 @@ interface DealViewProps {
   reconfirmFailedRef: Ref<HTMLDivElement>
   reconfirmRef: Ref<HTMLButtonElement>
   markedRef: Ref<HTMLParagraphElement>
+  labelRef: Ref<HTMLParagraphElement>
 }
 
 // Where each of the two parties sees in what point the deal is and what is
@@ -77,6 +78,7 @@ export function DealView({
   reconfirmFailedRef,
   reconfirmRef,
   markedRef,
+  labelRef,
 }: DealViewProps) {
   const title = () => {
     if (deal === null) return texts.deal.page.title
@@ -131,6 +133,7 @@ export function DealView({
               reconfirmFailedRef={reconfirmFailedRef}
               reconfirmRef={reconfirmRef}
               markedRef={markedRef}
+              labelRef={labelRef}
             />
           </form>
         )}
@@ -155,6 +158,7 @@ interface DealPageProps {
   reconfirmFailedRef: Ref<HTMLDivElement>
   reconfirmRef: Ref<HTMLButtonElement>
   markedRef: Ref<HTMLParagraphElement>
+  labelRef: Ref<HTMLParagraphElement>
 }
 
 function DealPage({
@@ -173,6 +177,7 @@ function DealPage({
   reconfirmFailedRef,
   reconfirmRef,
   markedRef,
+  labelRef,
 }: DealPageProps) {
   const { action, outcome } = deal
   const failedMessage = () => {
@@ -195,7 +200,9 @@ function DealPage({
             offlinePictogram={<Offline />}
           />
         </div>
-        {deal.label !== null && <DealLabel label={deal.label} />}
+        {deal.label !== null && (
+          <DealLabel label={deal.label} labelRef={labelRef} />
+        )}
         <div className={styles.what}>
           {deal.lead !== null && <p className={styles.lead}>{deal.lead}</p>}
           {deal.deal !== null && <p className={styles.text}>{deal.deal}</p>}

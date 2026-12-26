@@ -558,3 +558,13 @@ export function markedTurnOf(
   if (deal === null || deal.marked === null) return 0
   return marks
 }
+
+// The turn the label that says «Reconfirmado» takes the focus: once it is
+// there, after reconfirming from this page.
+export function reconfirmedTurnOf(
+  deal: DealPageShown | null,
+  reconfirms: number,
+): number {
+  if (deal === null || deal.label?.level !== 'solved') return 0
+  return reconfirms
+}

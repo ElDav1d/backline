@@ -21,6 +21,7 @@ import {
   markedTurnOf,
   markFailedShownOf,
   mustIdentifyFor,
+  reconfirmedTurnOf,
   reconfirmFailureShownOf,
   timesSeenOf,
   type ReconfirmFailure,
@@ -37,6 +38,7 @@ export function DealScreen() {
   const [failures, setFailures] = useState(0)
   const [reconfirmFailure, setReconfirmFailure] =
     useState<ReconfirmFailure | null>(null)
+  const [reconfirms, setReconfirms] = useState(0)
   const markOutcome = useMarkOutcome(Number(deal))
   const [outcomeForm, setOutcomeForm] = useState<OutcomeForm>(emptyOutcomeForm)
   const [outcomeProblems, setOutcomeProblems] =
@@ -47,11 +49,13 @@ export function DealScreen() {
   const reconfirmFailedRef = useRef<HTMLDivElement>(null)
   const reconfirmRef = useRef<HTMLButtonElement>(null)
   const markedRef = useRef<HTMLParagraphElement>(null)
+  const labelRef = useRef<HTMLParagraphElement>(null)
   const searchParams = useSearchParams()
   useFocusOnMount(titleRef)
   useFocusWhen(reconfirmFailedRef, failures)
   const shown = dealPageShownOf(read.data)
   useFocusWhen(markedRef, markedTurnOf(shown, marks))
+  useFocusWhen(labelRef, reconfirmedTurnOf(shown, reconfirms))
   // Whoever is not allowed to read it may only lack a session: they identify
   // themselves and come back. Back with one and still refused, they are not a
   // party, and it is not tried again.
@@ -90,6 +94,8 @@ export function DealScreen() {
     if (reconfirm.isPending) return
     setReconfirmFailure(null)
     const outcome = await reconfirm.mutateAsync(timesSeenOf(read.data))
+    // Done or not, the deal read again may say it is reconfirmed.
+    setReconfirms((turn) => turn + 1)
     if (outcome.kind === 'done') return
     setReconfirmFailure(outcome.kind)
     setFailures((turn) => turn + 1)
@@ -144,6 +150,7 @@ export function DealScreen() {
       reconfirmFailedRef={reconfirmFailedRef}
       reconfirmRef={reconfirmRef}
       markedRef={markedRef}
+      labelRef={labelRef}
     />
   )
 }

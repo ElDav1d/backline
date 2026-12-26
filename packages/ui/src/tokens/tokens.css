@@ -45,6 +45,7 @@
   --primitive-space-16: 16px;
   --primitive-space-24: 24px;
   --primitive-space-32: 32px;
+  color-scheme: light;
   --border-control: var(--primitive-border-2);
   --border-focus: var(--primitive-border-3);
   --border-rule: var(--primitive-border-1);
@@ -120,6 +121,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
+    color-scheme: dark;
     --border-control: var(--primitive-border-2);
     --border-focus: var(--primitive-border-3);
     --border-rule: var(--primitive-border-1);
@@ -195,6 +197,7 @@
 }
 
 :root[data-theme='dark'] {
+  color-scheme: dark;
   --border-control: var(--primitive-border-2);
   --border-focus: var(--primitive-border-3);
   --border-rule: var(--primitive-border-1);
@@ -269,6 +272,7 @@
 }
 
 :root[data-theme='light'] {
+  color-scheme: light;
   --border-control: var(--primitive-border-2);
   --border-focus: var(--primitive-border-3);
   --border-rule: var(--primitive-border-1);

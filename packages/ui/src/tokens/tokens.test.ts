@@ -43,6 +43,23 @@ it('lets a manual choice override the device preference', () => {
   )
 })
 
+// The controls the browser paints, as the pictogram of the calendar, follow
+// `color-scheme`, not the colours of the page.
+it('tells the browser the theme its own controls are painted in', () => {
+  const css = tokensToCss(tokens)
+
+  expect(css).toMatch(/:root\s*{[^}]*color-scheme:\s*light;/)
+  expect(css).toMatch(
+    /:root:not\(\[data-theme='light'\]\)\s*{[^}]*color-scheme:\s*dark;/,
+  )
+  expect(css).toMatch(
+    /:root\[data-theme='dark'\]\s*{[^}]*color-scheme:\s*dark;/,
+  )
+  expect(css).toMatch(
+    /:root\[data-theme='light'\]\s*{[^}]*color-scheme:\s*light;/,
+  )
+})
+
 it('rejects a reference to a token that does not exist', () => {
   const broken = {
     primitive: {},
