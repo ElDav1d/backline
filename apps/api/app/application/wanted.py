@@ -14,6 +14,7 @@ from app.application.ports import (
     Clock,
     DealRepository,
     EmailNotSent,
+    FactRepository,
     GigSheetRepository,
     Mailer,
     SignInCodeRepository,
@@ -35,6 +36,7 @@ from app.domain.deal import (
     check_whom_to_call,
     covers_piece,
 )
+from app.domain.fact import Fact, FactKind
 from app.domain.gig_sheet import GigSheet
 from app.domain.permissions import (
     WANTED_ACTIONS,
@@ -142,6 +144,7 @@ def reply(
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
     deals: DealRepository,
+    facts: FactRepository,
     mailer: Mailer,
     clock: Clock,
     web_url: str,
@@ -165,6 +168,9 @@ def reply(
         specs=data.specs,
         price=data.price,
         vouched=data.vouched,
+    )
+    facts.record(
+        Fact(FactKind.REPLY_RECEIVED, clock.now(), wanted_id, reply_id=added.id)
     )
     mailer.send(
         new_reply(
@@ -394,6 +400,7 @@ def choose_reply(
     wanted: WantedRepository,
     deals: DealRepository,
     codes: SignInCodeRepository,
+    facts: FactRepository,
     mailer: Mailer,
     clock: Clock,
     web_url: str,
@@ -420,6 +427,15 @@ def choose_reply(
         deals.withdraw(asked.deal.id, now)
     added = deals.add(wanted_id, reply_id)
     deals.accept_as_organizer(added.id, now)
+    facts.record(
+        Fact(
+            FactKind.REPLY_CHOSEN,
+            now,
+            wanted_id,
+            reply_id=reply_id,
+            deal_id=added.id,
+        )
+    )
     token = add_deal_link(found.email, added.id, codes=codes, clock=clock)
     # If this one is not sent, nothing is kept and nobody was told anything.
     mailer.send(

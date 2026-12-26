@@ -1,7 +1,15 @@
+from datetime import UTC, datetime
+
 from fastapi.testclient import TestClient
 
 from app.adapters.email import Outbox
-from tests.builders import DealBuilder, GigSheetBuilder, WantedBuilder
+from app.domain.fact import Fact, FactKind
+from tests.builders import (
+    DealBuilder,
+    GigSheetBuilder,
+    WantedBuilder,
+    recorded_facts,
+)
 from tests.deal_link import deal_link_in, open_deal_link
 from tests.session import code_in, sign_in
 
@@ -369,3 +377,33 @@ def test_returns_409_when_the_gig_sheet_does_not_say_whom_to_call(
         f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/replies"
     )
     assert read.json()["chosen"] is None
+
+
+def test_records_once_that_the_reply_was_chosen_however_often_it_is_sent(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        WantedBuilder()
+        .of(
+            GigSheetBuilder().organized_by("organizer@example.test").with_contact("Ana")
+        )
+        .replied_by("replier@example.test")
+        .save()
+    )
+    sign_in(client, outbox, "organizer@example.test")
+    choice = f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/choice"
+
+    client.put(choice, json={"reply": saved.replies[0].id})
+    client.put(choice, json={"reply": saved.replies[0].id})
+
+    open_deal_link(client, outbox, "replier@example.test")
+    deal_id, _ = deal_link_in(outbox.last_to("replier@example.test").body)
+    assert recorded_facts() == [
+        Fact(
+            FactKind.REPLY_CHOSEN,
+            datetime(2030, 1, 1, 12, tzinfo=UTC),
+            saved.wanted.id,
+            reply_id=saved.replies[0].id,
+            deal_id=deal_id,
+        )
+    ]

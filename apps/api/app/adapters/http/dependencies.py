@@ -14,6 +14,7 @@ from fastapi import Depends
 from app.adapters.clock import SystemClock
 from app.adapters.email import LogMailer, SmtpMailer
 from app.adapters.postgres.deal_repository import PostgresDealRepository
+from app.adapters.postgres.fact_repository import PostgresFactRepository
 from app.adapters.postgres.gig_sheet_repository import PostgresGigSheetRepository
 from app.adapters.postgres.health_repository import PostgresHealthRepository
 from app.adapters.postgres.session_repository import PostgresSessionRepository
@@ -25,6 +26,7 @@ from app.application import sign_in
 from app.application.ports import (
     Clock,
     DealRepository,
+    FactRepository,
     GigSheetRepository,
     HealthRepository,
     Mailer,
@@ -157,3 +159,7 @@ def get_wanted_repository(connection: Connection) -> WantedRepository:
 
 def get_deal_repository(connection: Connection) -> DealRepository:
     return PostgresDealRepository(connection)
+
+
+def get_fact_repository(connection: Connection) -> FactRepository:
+    return PostgresFactRepository(connection)

@@ -7,6 +7,7 @@ from datetime import date, datetime, time
 from app.application.ports import (
     Clock,
     DealRepository,
+    FactRepository,
     GigSheetRepository,
     Mailer,
     WantedRepository,
@@ -21,6 +22,7 @@ from app.application.wanted import (
     wanted_view,
 )
 from app.domain.deal import deal_state
+from app.domain.fact import Fact, FactKind
 from app.domain.gig_sheet import (
     Band,
     BandDecision,
@@ -354,6 +356,7 @@ def publish_wanted(
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
     deals: DealRepository,
+    facts: FactRepository,
     clock: Clock,
 ) -> WantedView:
     """Asks in public for a piece of the gig sheet, until a day and with a plan
@@ -382,6 +385,7 @@ def publish_wanted(
         deadline=deadline,
         plan_b=plan_b,
     )
+    facts.record(Fact(FactKind.WANTED_PUBLISHED, clock.now(), published.id))
     return wanted_view(
         published,
         gig_sheet,

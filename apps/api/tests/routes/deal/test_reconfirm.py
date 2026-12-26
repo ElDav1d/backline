@@ -4,7 +4,11 @@ from fastapi.testclient import TestClient
 
 from app.adapters.clock import FixedClock
 from app.adapters.email import Outbox
-from tests.builders import DealBuilder
+from app.domain.fact import Fact, FactKind
+from tests.builders import (
+    DealBuilder,
+    recorded_facts,
+)
 from tests.session import sign_in
 
 
@@ -96,3 +100,32 @@ def test_refuses_to_reconfirm_times_that_changed_since_they_were_read(
     assert reconfirmed.status_code == 409
     assert reconfirmed.json() == {"code": "times_changed"}
     assert client.get(f"/deals/{saved.deal.id}").json()["state"] == "times_set"
+
+
+def test_records_when_the_deal_was_reconfirmed(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        DealBuilder()
+        .with_supplier("supplier@example.test")
+        .accepted_by_both()
+        .to_reconfirm_by(datetime(2030, 1, 28, tzinfo=UTC))
+        .save()
+    )
+    sign_in(client, outbox, "supplier@example.test")
+
+    client.post(
+        f"/deals/{saved.deal.id}/reconfirmation",
+        json={"delivery_time": "17:00", "pickup_time": "00:30"},
+    )
+
+    assert client.get(f"/deals/{saved.deal.id}").json()["state"] == "reconfirmed"
+    assert recorded_facts() == [
+        Fact(
+            FactKind.DEAL_RECONFIRMED,
+            datetime(2030, 1, 1, 12, tzinfo=UTC),
+            saved.wanted.id,
+            reply_id=saved.deal.reply_id,
+            deal_id=saved.deal.id,
+        )
+    ]

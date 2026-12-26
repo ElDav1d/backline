@@ -16,8 +16,9 @@ export interface paths {
         /**
          * Notify Expired Wanted
          * @description For the daily workflow, not for a person: tells whoever organizes each
-         *     wanted whose deadline passed with no deal. It also erases the IP of every
-         *     code asked for more than a day before.
+         *     wanted whose deadline passed with no deal. It also records as cancelled
+         *     each deal nobody reconfirmed in time, and erases the IP of every code asked
+         *     for more than a day before.
          */
         post: operations["notify_expired_wanted"];
         delete?: never;

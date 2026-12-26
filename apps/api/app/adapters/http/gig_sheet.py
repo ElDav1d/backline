@@ -8,6 +8,7 @@ from app.adapters.http.asker import Email
 from app.adapters.http.dependencies import (
     get_clock,
     get_deal_repository,
+    get_fact_repository,
     get_gig_sheet_repository,
     get_mailer,
     get_sign_in_code_repository,
@@ -24,6 +25,7 @@ from app.application.gig_sheet import (
 from app.application.ports import (
     Clock,
     DealRepository,
+    FactRepository,
     GigSheetRepository,
     Mailer,
     SignInCodeRepository,
@@ -48,6 +50,7 @@ Specs = Annotated[
 GigSheets = Annotated[GigSheetRepository, Depends(get_gig_sheet_repository)]
 WantedStore = Annotated[WantedRepository, Depends(get_wanted_repository)]
 Deals = Annotated[DealRepository, Depends(get_deal_repository)]
+Facts = Annotated[FactRepository, Depends(get_fact_repository)]
 TheClock = Annotated[Clock, Depends(get_clock)]
 TheMailer = Annotated[Mailer, Depends(get_mailer)]
 Codes = Annotated[SignInCodeRepository, Depends(get_sign_in_code_repository)]

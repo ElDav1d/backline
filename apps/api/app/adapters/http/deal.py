@@ -11,6 +11,7 @@ from app.adapters.http.errors import errors
 from app.adapters.http.gig_sheet import (
     Codes,
     Deals,
+    Facts,
     GigSheets,
     TheClock,
     TheMailer,
@@ -249,6 +250,7 @@ def accept_deal(
     wanted_store: WantedStore,
     deals: Deals,
     mailer: TheMailer,
+    facts: Facts,
     clock: TheClock,
     web_url: Annotated[str, Depends(get_web_url)],
     body: Acceptance | None = None,
@@ -262,6 +264,7 @@ def accept_deal(
             wanted=wanted_store,
             deals=deals,
             mailer=mailer,
+            facts=facts,
             clock=clock,
             web_url=web_url,
         )
@@ -362,6 +365,7 @@ def reconfirm(
     gig_sheets: GigSheets,
     wanted_store: WantedStore,
     deals: Deals,
+    facts: Facts,
     clock: TheClock,
 ) -> DealResponse:
     return answer(
@@ -372,6 +376,7 @@ def reconfirm(
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,
+            facts=facts,
             clock=clock,
         )
     )
@@ -384,6 +389,7 @@ def cancel_deal(
     gig_sheets: GigSheets,
     wanted_store: WantedStore,
     deals: Deals,
+    facts: Facts,
     clock: TheClock,
 ) -> DealResponse:
     return answer(
@@ -393,6 +399,7 @@ def cancel_deal(
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,
+            facts=facts,
             clock=clock,
         )
     )
@@ -406,6 +413,7 @@ def mark_outcome(
     gig_sheets: GigSheets,
     wanted_store: WantedStore,
     deals: Deals,
+    facts: Facts,
     clock: TheClock,
 ) -> DealResponse:
     return answer(
@@ -416,6 +424,7 @@ def mark_outcome(
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,
+            facts=facts,
             clock=clock,
         )
     )

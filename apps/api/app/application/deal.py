@@ -3,7 +3,7 @@ state the deal is in for them, asks the permissions, and only then does it."""
 
 from collections.abc import Callable
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time
 from decimal import Decimal
 
@@ -11,6 +11,7 @@ from app.application.ports import (
     Clock,
     DealRepository,
     EmailNotSent,
+    FactRepository,
     GigSheetRepository,
     Mailer,
     SessionRepository,
@@ -51,6 +52,7 @@ from app.domain.deal import (
     reconfirm_until,
     share_of,
 )
+from app.domain.fact import Fact, FactKind, days_before_gig
 from app.domain.gig_sheet import Decision, GigSheet
 from app.domain.permissions import (
     DEAL_ACTIONS,
@@ -156,6 +158,7 @@ def accept_deal(
     wanted: WantedRepository,
     deals: DealRepository,
     mailer: Mailer,
+    facts: FactRepository,
     clock: Clock,
     web_url: str,
 ) -> DealView:
@@ -179,6 +182,7 @@ def accept_deal(
         )
     accepted = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     if accepted.deal.closed and not asked.deal.closed:
+        facts.record(_fact(FactKind.DEAL_CLOSED, accepted.deal, now))
         _tell_closed(accepted, gig_sheets, wanted, deals, mailer, now, web_url)
     return _view(accepted)
 
@@ -393,6 +397,7 @@ def reconfirm(
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
     deals: DealRepository,
+    facts: FactRepository,
     clock: Clock,
 ) -> DealView:
     """Reconfirms the final times, for whoever rents the piece: the ones they
@@ -401,7 +406,9 @@ def reconfirm(
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.RECONFIRM, asked.state_for)
     check_times_seen(asked.deal, seen.delivery, seen.pickup)
-    deals.reconfirm(deal_id, clock.now())
+    now = clock.now()
+    deals.reconfirm(deal_id, now)
+    facts.record(_fact(FactKind.DEAL_RECONFIRMED, asked.deal, now))
     return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
 
 
@@ -412,12 +419,32 @@ def cancel_deal(
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
     deals: DealRepository,
+    facts: FactRepository,
     clock: Clock,
 ) -> DealView:
     _lock(deal_id, wanted, deals)
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.CANCEL_DEAL, asked.state_for)
-    deals.cancel(deal_id, clock.now())
+    now = clock.now()
+    # Whoever is both parties cancels as whoever organizes.
+    who = (
+        Who.ORGANIZER
+        if _may(asked, Who.ORGANIZER, Action.CANCEL_DEAL)
+        else Who.SUPPLIER
+    )
+    deals.cancel(deal_id, now)
+    days = days_before_gig(
+        now,
+        gig_date=asked.gig_sheet.gig_date,
+        zone=gig_time_zone(asked.gig_sheet),
+    )
+    facts.record(
+        replace(
+            _fact(FactKind.DEAL_CANCELLED, asked.deal, now),
+            who=who,
+            days_before_gig=days,
+        )
+    )
     return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
 
 
@@ -429,6 +456,7 @@ def mark_outcome(
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
     deals: DealRepository,
+    facts: FactRepository,
     clock: Clock,
 ) -> DealView:
     """Says, for each party whoever asks is, whether the other one fulfilled
@@ -447,9 +475,22 @@ def mark_outcome(
         check_reasons(Who.SUPPLIER, marking.outcome, marking.reasons)
     if as_organizer:
         deals.mark_outcome_as_organizer(deal_id, marking, now)
+        facts.record(_marked_fact(asked.deal, now, Who.ORGANIZER, marking))
     if as_supplier:
         deals.mark_outcome_as_supplier(deal_id, marking, now)
+        facts.record(_marked_fact(asked.deal, now, Who.SUPPLIER, marking))
     return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
+
+
+def _fact(kind: FactKind, deal: Deal, at: datetime) -> Fact:
+    """A fact of a deal."""
+    return Fact(kind, at, deal.wanted_id, reply_id=deal.reply_id, deal_id=deal.id)
+
+
+def _marked_fact(deal: Deal, at: datetime, who: Who, marking: Marking) -> Fact:
+    """That `who` marked the outcome. Neither the reasons nor the note."""
+    fact = _fact(FactKind.OUTCOME_MARKED, deal, at)
+    return replace(fact, who=who, outcome=marking.outcome)
 
 
 def _lock(deal_id: int, wanted: WantedRepository, deals: DealRepository) -> None:
