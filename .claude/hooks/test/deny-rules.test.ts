@@ -81,6 +81,8 @@ const BASH: Record<Key, Entry | string> = {
     commands: ['git config core.hooksPath /dev/null'],
   },
   secret: 'files',
+  debugPort:
+    'only the hook: only a background session is refused, and a rule would refuse David too',
   sessionVariables:
     'only the hook: the ticket asks for no rule, and a rule cannot tell an assignment from a word',
 }

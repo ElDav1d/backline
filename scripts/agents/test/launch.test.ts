@@ -108,10 +108,17 @@ describe('launching an agent on a ticket', () => {
     assert.equal(session?.args.includes('--strict-mcp-config'), true)
     const servers = JSON.parse(
       readFileSync(option(session, '--mcp-config') ?? '', 'utf8'),
-    ) as { mcpServers: Record<string, unknown> }
+    ) as { mcpServers: Record<string, { args?: string[] }> }
     assert.deepEqual(Object.keys(servers.mcpServers), [
       'chrome-devtools',
       'penpot',
+    ])
+    // A browser of its own, never one already open on the machine.
+    assert.deepEqual(servers.mcpServers['chrome-devtools']?.args, [
+      '-y',
+      'chrome-devtools-mcp@1.17.0',
+      '--isolated',
+      '--headless',
     ])
   })
 
