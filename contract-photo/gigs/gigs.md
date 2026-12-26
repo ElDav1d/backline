@@ -19,6 +19,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, un es
 | «Pasados» | Un título de sección y una fila por concierto. Solo si hay alguno |
 | El texto | Un párrafo en el estilo `body`. Solo en `empty` |
 | «Volver a intentarlo» | `Button`, `secondary`. Solo en `failed`, bajo el aviso |
+| El enlace a la política | `Link`, «Qué hacemos con tus datos». Lleva a `contract-photo/data-policy/data-policy.md`, en la misma pestaña. Es lo último del contenido y sale en todos los estados. En móvil y en tablet, por encima de la barra de abajo; en escritorio, en su propia fila, debajo de «Añadir un concierto» |
 | La acción | `Button`, `primary`, «Añadir un concierto». Lleva a `contract-photo/gig-sheet-create/gig-sheet-create.md`. No sale en `failed` |
 
 - **El hueco entre bloques es `space.page.gap`,** y entre un título de sección y lo suyo, `space.text.gap`, como dice la ficha del texto.
@@ -83,13 +84,13 @@ Son los de `ListRow` con enlace: `rest`, `focus`, `pressed` y `pressed-focus`. E
 | Escritorio | `size.breakpoint.desktop`, 1024 px | La columna mide `size.column`, 576 px, y va centrada. No hay barra: la acción va al final de la lista, a la izquierda, y mide lo que su texto más su relleno |
 
 - **Solo hay un punto de corte.** Los anchos de 390, 768 y 1280 px son los de los tableros, no puntos de corte.
-- **La columna no cambia de orden ni de estructura** de un ancho a otro.
+- **La columna no cambia de orden ni de estructura** de un ancho a otro, con una excepción: el enlace a la política va antes de la acción en móvil y en tablet, y debajo de ella en escritorio.
 - **«Volver a intentarlo» va bajo el aviso en los tres,** a la izquierda, y mide lo que su texto más su relleno.
 - **Lleva la cabecera con la marca en los tres anchos:** es una pantalla sin tarea en curso. Ver `contract-photo/page-header/page-header.md`.
 
 ## Con teclado y con lector de pantalla
 
-- **El orden del foco es el de lectura,** de arriba abajo.
+- **El orden del foco es el de lectura,** de arriba abajo. La excepción, en escritorio: el enlace a la política recibe el foco antes que «Añadir un concierto», aunque se ve debajo. Decidido por David el 26 de diciembre de 2026, en la pregunta 270 del plan.
 - **El título es el `h1` de la página,** y cada título de sección, un `h2`.
 - **Al llegar a la pantalla, el foco va al título.**
 - **«Próximos» y «Pasados» son dos listas,** cada una con su título.
@@ -109,6 +110,7 @@ Son los de `ListRow` con enlace: `rest`, `focus`, `pressed` y `pressed-focus`. E
 | Acción | «Añadir un concierto» |
 | Aviso si falla | «No se han podido cargar tus conciertos. Comprueba la conexión y vuelve a intentarlo.» |
 | Acción si falla | «Volver a intentarlo» |
+| Enlace a la política | «Qué hacemos con tus datos» |
 
 - **Los nombres de personas y salas, las ciudades y las fechas de los tableros son de muestra.**
 
@@ -131,15 +133,15 @@ Son los de `ListRow` con enlace: `rest`, `focus`, `pressed` y `pressed-focus`. E
 
 ## Registro de nodos
 
-Tableros de la página «Sesión 13 · #193 · la lista de conciertos», `eceb016d-9f7f-8037-8009-22f4e75f71cf`, del archivo de Penpot que dice `contract-photo/README.md`.
+Tableros de la página «Sesión 13 · #193 · la lista de conciertos», `eceb016d-9f7f-8037-8009-22f4e75f71cf`, del archivo de Penpot que dice `contract-photo/README.md`. Los tres de `with-gigs` están en la página «Sesión 15 · #418 · la política de datos», `8603e8a8-9aba-808f-8009-26dc0f72ca08`.
 
 La pantalla. Cada tablero se llama `gigs / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`:
 
 | Estado | Ancho | Identificador del nodo |
 |---|---|---|
-| `with-gigs` | Móvil, 390 px | `eceb016d-9f7f-8037-8009-22f62f8f28b8` |
-| `with-gigs` | Tablet, 768 px | `eceb016d-9f7f-8037-8009-22f671bf2a17` |
-| `with-gigs` | Escritorio, 1280 px | `eceb016d-9f7f-8037-8009-22f6adbaedef` |
+| `with-gigs` | Móvil, 390 px | `8603e8a8-9aba-808f-8009-26dc751820ff` |
+| `with-gigs` | Tablet, 768 px | `8603e8a8-9aba-808f-8009-26dc7518680e` |
+| `with-gigs` | Escritorio, 1280 px | `8603e8a8-9aba-808f-8009-26dc7518e6b2` |
 | `empty` | Móvil, 390 px | `eceb016d-9f7f-8037-8009-22f6eaca1248` |
 | `empty` | Tablet, 768 px | `eceb016d-9f7f-8037-8009-22f710895f77` |
 | `empty` | Escritorio, 1280 px | `eceb016d-9f7f-8037-8009-22f743d53b73` |
@@ -163,6 +165,7 @@ La fila, suelta. Cada tablero se llama `GigRow / <caso o estado>`:
 | `pressed-focus` | `eceb016d-9f7f-8037-8009-22f5345808f4` |
 
 - **No hay capturas:** se sacan al implementar la vista (pregunta 208 del plan).
+- **El dibujo de `empty` y de `failed` es anterior al enlace a la política,** que se coloca igual.
 - **Las filas sueltas miden 358 px de ancho,** el de la lista en un móvil de 390 px. El ancho no es de la fila.
 - **La fila es una copia desligada de `ListRow`,** con las partes que añade. Lo que mide lo que comparten sale de la ficha de `ListRow`.
 - **La línea de abajo de cada fila no se ve en los tableros:** es el fallo de la herramienta de diseño que cuenta `contract-photo/README.md`. El nodo la lleva, con `border.rule` y `color.ink`, y es contrato en los dos temas.

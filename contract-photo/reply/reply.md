@@ -18,8 +18,9 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Qué pieza tienes | `TextField`, variante `text` |
 | Las especificaciones | `TextField`, variante `textarea` |
 | Cuánto pides | `TextField`, variante `amount`. Su caja no crece con el ancho |
-| Tu correo | `TextField`, variante `text`, y una línea `body` que dice para qué es |
+| Tu correo | `TextField`, variante `text`, y una línea `body` que dice quién no lo ve |
 | ¿Te conocen? | Un grupo con su pregunta y una `Option` de tipo `checkbox` |
+| La línea y su enlace | «La línea junto al botón y el enlace», en `contract-photo/data-policy/data-policy.md`. Lo último del contenido, justo antes de la acción |
 | La acción | `Button`, `primary`, «Enviar la respuesta» |
 
 - **El hueco entre bloques es `space.page.gap`,** y entre un título de sección y lo suyo, `space.text.gap`, como dice la ficha del texto.
@@ -70,9 +71,11 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Para qué es | «Para el sábado 19 de diciembre, en La sala, Vitoria-Gasteiz. Piden: 4×10, a 8 Ω.» |
 | Campos | «Qué pieza tienes», «Especificaciones», «Cuánto pides» y «Tu correo» |
 | Ejemplos | «Por ejemplo, pantalla de bajo 4×10», «Modelo, medidas y estado», «40» y «Por ejemplo, ana@correo.es» |
-| Debajo del correo | «Solo es para avisarte si te eligen. No se lo enseñamos a nadie.» |
+| Debajo del correo | «No se lo enseñamos a otros usuarios.» |
 | El aval | «¿Te conocen?» y «Sí, alguien del cartel me conoce» |
 | Errores | «Escribe qué pieza tienes.», «Escribe cómo es: modelo, medidas y estado.», «Escribe cuánto pides, en euros.» y «A ese correo le falta algo. Escríbelo entero, como nombre@correo.es.» |
+| Línea junto al botón | «David Vivó, responsable de bookliner, guarda tu correo para avisarte si te eligen. Puedes pedir verlo, corregirlo o borrarlo.» |
+| Enlace a la política | «Qué hacemos con tus datos» |
 | Acción | «Enviar la respuesta»; mientras espera, «Enviando…» |
 | Aviso si falla | «No se ha podido enviar la respuesta. Lo escrito sigue aquí: vuelve a intentarlo.» |
 
@@ -92,18 +95,20 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 ## Registro de nodos
 
-Tableros de la página «Sesión 5 · #41 · el «se busca», la respuesta y la tarjeta», `03a46d67-49b0-8045-8009-19a89d5d1e3a`, del archivo de Penpot que dice `contract-photo/README.md`. Cada tablero se llama `reply / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`.
+Tableros de la página «Sesión 5 · #41 · el «se busca», la respuesta y la tarjeta», `03a46d67-49b0-8045-8009-19a89d5d1e3a`, del archivo de Penpot que dice `contract-photo/README.md`. Cada tablero se llama `reply / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`. Los tres de `filled` están en la página «Sesión 15 · #418 · la política de datos», `8603e8a8-9aba-808f-8009-26dc0f72ca08`.
 
 | Estado | Ancho | Identificador del nodo | De día | De noche |
 |---|---|---|---|---|
 | `empty` | Móvil, 390 px | `03a46d67-49b0-8045-8009-19f1f4847a35` | ![](captures/empty.light.png) | ![](captures/empty.dark.png) |
-| `filled` | Móvil, 390 px | `03a46d67-49b0-8045-8009-19d0d7f8fa67` | ![](captures/filled.light.png) | ![](captures/filled.dark.png) |
+| `filled` | Móvil, 390 px | `8603e8a8-9aba-808f-8009-26de12d2c6da` | Sin captura | Sin captura |
 | `error` | Móvil, 390 px | `03a46d67-49b0-8045-8009-19f204be9291` | ![](captures/error.light.png) | ![](captures/error.dark.png) |
 | `waiting` | Móvil, 390 px | `03a46d67-49b0-8045-8009-19f20f34c054` | ![](captures/waiting.light.png) | ![](captures/waiting.dark.png) |
 | `failed` | Móvil, 390 px | `03a46d67-49b0-8045-8009-19f24bb2a35b` | ![](captures/failed.light.png) | ![](captures/failed.dark.png) |
-| `filled` | Tablet, 768 px | `03a46d67-49b0-8045-8009-19d10b2894dd` | ![](captures/filled-tablet.light.png) | ![](captures/filled-tablet.dark.png) |
-| `filled` | Escritorio, 1280 px | `03a46d67-49b0-8045-8009-19d11726c8f1` | ![](captures/filled-desktop.light.png) | ![](captures/filled-desktop.dark.png) |
+| `filled` | Tablet, 768 px | `8603e8a8-9aba-808f-8009-26de12d2c6b0` | Sin captura | Sin captura |
+| `filled` | Escritorio, 1280 px | `8603e8a8-9aba-808f-8009-26de12d2bdae` | Sin captura | Sin captura |
 
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
 - **Los tres anchos están dibujados en un solo estado.** Los demás estados se construyen igual en los tres.
+- **El dibujo de los demás estados es anterior a la línea,** que se coloca igual. Además, llevan bajo el correo la ayuda antigua: vale la de «Textos». Sus capturas, igual.
+- **Los ficheros `filled` de `captures/` son de los nodos anteriores,** sin la línea y con la ayuda antigua: `03a46d67-49b0-8045-8009-19d0d7f8fa67`, `03a46d67-49b0-8045-8009-19d10b2894dd` y `03a46d67-49b0-8045-8009-19d11726c8f1`.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.

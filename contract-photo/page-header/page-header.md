@@ -33,7 +33,7 @@ No tiene estados propios. La marca es un enlace, con el foco de `contract-photo/
 | Tablet | Sí | No |
 | Escritorio | Sí | Sí |
 
-- **Sin tarea en curso** son las pantallas de identificarse, «¿Quién eres?», la lista de conciertos y la página pública.
+- **Sin tarea en curso** son las pantallas de identificarse, «¿Quién eres?», la lista de conciertos, la página pública y la política de datos.
 - **Con tarea en curso** son las demás: la hoja, añadir un concierto, la pieza, «Qué nos vale», la lista de carga y la vista del día.
 - **Cada ficha de pantalla dice si la lleva.**
 - **En escritorio la cabecera cruza toda la pantalla** y la marca se queda a la izquierda. La columna de `size.column` sigue centrada debajo.

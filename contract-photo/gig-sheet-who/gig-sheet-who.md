@@ -18,6 +18,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | El nombre | `TextField` |
 | La banda | `Select`, con las bandas del cartel |
 | El papel | `TextField`. Texto libre: cada uno lo dice con sus palabras. Decidido el 15 de diciembre |
+| La línea y su enlace | «La línea junto al botón y el enlace», en `contract-photo/data-policy/data-policy.md`. Lo último del contenido, justo antes de la acción |
 | La acción | `Button`, `primary`, «Ver la hoja» |
 
 - **El hueco entre bloques es `space.page.gap`,** y entre un título de sección y lo suyo, `space.text.gap`, como dice la ficha del texto.
@@ -64,6 +65,8 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Campos | «Tu nombre», «Tu banda» y «Tu papel en la banda» |
 | Ejemplos | «Por ejemplo, Ana», «Elige una banda» y «Por ejemplo, batería» |
 | Errores | «Escribe tu nombre.», «Elige tu banda.» y «Escribe qué haces en la banda.» |
+| Línea junto al botón | «David Vivó, responsable de bookliner, guarda tu nombre y tu papel para que se sepa quién dijo qué. Puedes pedir verlos, corregirlos o borrarlos.» |
+| Enlace a la política | «Qué hacemos con tus datos» |
 | Acción | «Ver la hoja» |
 
 - **Los nombres de personas, bandas y salas, el correo, el teléfono, la dirección y las fechas de las capturas son de muestra.**
@@ -82,16 +85,18 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 
 ## Registro de nodos
 
-Tableros de la página «Sesión 4 · #33 · la identidad y la hoja del concierto», `19d0d958-8dfb-80ae-8009-18a79594153e`, del archivo de Penpot que dice `contract-photo/README.md`. Cada tablero se llama `gig-sheet-who / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`.
+Tableros de la página «Sesión 4 · #33 · la identidad y la hoja del concierto», `19d0d958-8dfb-80ae-8009-18a79594153e`, del archivo de Penpot que dice `contract-photo/README.md`. Cada tablero se llama `gig-sheet-who / <estado>`, y los de tablet y escritorio añaden ` / tablet` o ` / desktop`. Los tres de `filled` están en la página «Sesión 15 · #418 · la política de datos», `8603e8a8-9aba-808f-8009-26dc0f72ca08`.
 
 | Estado | Ancho | Identificador del nodo | De día | De noche |
 |---|---|---|---|---|
 | `empty` | Móvil, 390 px | `c2792e51-39a5-80c6-8009-198af652438e` | ![](captures/empty.light.png) | ![](captures/empty.dark.png) |
-| `filled` | Móvil, 390 px | `c2792e51-39a5-80c6-8009-198afac9ad39` | ![](captures/filled.light.png) | ![](captures/filled.dark.png) |
+| `filled` | Móvil, 390 px | `8603e8a8-9aba-808f-8009-26dda0ed4aa5` | Sin captura | Sin captura |
 | `error` | Móvil, 390 px | `c2792e51-39a5-80c6-8009-198aff0f550f` | ![](captures/error.light.png) | ![](captures/error.dark.png) |
-| `filled` | Tablet, 768 px | `c2792e51-39a5-80c6-8009-198b2fb8d132` | ![](captures/filled-tablet.light.png) | ![](captures/filled-tablet.dark.png) |
-| `filled` | Escritorio, 1280 px | `c2792e51-39a5-80c6-8009-198b31133fa5` | ![](captures/filled-desktop.light.png) | ![](captures/filled-desktop.dark.png) |
+| `filled` | Tablet, 768 px | `8603e8a8-9aba-808f-8009-26dda0ed4a86` | Sin captura | Sin captura |
+| `filled` | Escritorio, 1280 px | `8603e8a8-9aba-808f-8009-26dda0ed3e94` | Sin captura | Sin captura |
 
 - **Cada nodo está hecho con copias de los componentes del fichero.** Lo que mide cada parte sale de la ficha de su componente.
 - **Los tres anchos están dibujados en un solo estado.** Los demás estados se construyen igual en los tres.
+- **El dibujo de los demás estados es anterior a la línea,** que se coloca igual. Sus capturas tampoco la llevan.
+- **Los ficheros `filled` de `captures/` son de los nodos anteriores,** sin la línea: `c2792e51-39a5-80c6-8009-198afac9ad39`, `c2792e51-39a5-80c6-8009-198b2fb8d132` y `c2792e51-39a5-80c6-8009-198b31133fa5`.
 - **El texto al 200 % no está dibujado:** se comprueba al construir.
