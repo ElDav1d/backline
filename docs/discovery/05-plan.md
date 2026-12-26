@@ -802,7 +802,6 @@ Decidido en la pregunta 35. David: «sí, por correo». Y dejó abierto adónde 
 | Quien organiza | Escribe su correo y recibe un enlace y un código de 6 cifras. Vale cualquiera de los dos | Al crear la hoja |
 | Quien responde a un «se busca» | No se identifica. Deja un correo en la respuesta, «para avisarte si te eligen». No se comprueba y no lo ve nadie | Al responder |
 | Quien alquila, cuando lo eligen | Le llega el trato a ese correo. Abrir el enlace comprueba que el correo es suyo | Al cerrar el trato. Identificarse y cerrar son el mismo paso |
-| Un miembro de una banda que comparte una pieza alquilada | Igual que quien organiza | Al firmar por su banda |
 
 - **Sin contraseñas.** La sesión es una fila en PostgreSQL y una cookie que el navegador no deja leer a ningún script.
 - **Cumple el criterio 3.3.8 de WCAG 2.2:** no hay nada que memorizar ni que copiar a mano. El enlace basta, y el código se puede pegar.
@@ -824,7 +823,8 @@ Lo preguntó David: si el trato vive también en un correo. No: vive en el produ
 - **El trato es un registro en la base de datos, con su propia página.** Solo la ven las dos partes, identificadas.
 - **El correo es el aviso y la puerta.** Lleva el enlace a esa página.
 - **Por qué no puede vivir en el correo.** El trato cambia: los horarios se fijan al reconfirmar, pasa de un estado a otro y al final lleva el resultado. Y el día del concierto hay que poder leerlo sin cobertura, que es el criterio 7. Un correo es una copia parada.
-- **Lo que sí lleva el correo.** Al cerrar el trato, cada parte recibe un resumen de lo acordado: la pieza, la entrega y la recogida, el precio y quién paga. Es un justificante que queda fuera del producto. Es propuesta de Fable.
+- **Lo que sí lleva el correo.** Al cerrar el trato, cada parte recibe un resumen de lo acordado: la pieza, la entrega y la recogida, el precio y que lo paga quien organiza. Es un justificante que queda fuera del producto. Es propuesta de Fable.
+- **Las dos partes son quien organiza y quien alquila.** Quien organiza paga, responde si algo se rompe y se lleva el resultado, en nombre del cartel. El trato no dice qué bandas usan la pieza ni cuánto pone cada una: eso lo arreglan ellas con quien organiza, fuera del trato (pregunta 276).
 - **El trato guarda quién aceptó qué y cuándo.** Lo pide el ADR 0001: a quien cierra un trato hay que decirle que queda registrado.
 
 ### Desde dónde se envía el correo
@@ -957,7 +957,6 @@ Decisiones abiertas. Las que hay que resolver antes de que use el producto algui
 
 | Decisión | Qué vale hoy | Fecha tope |
 |---|---|---|
-| El firmante por banda en una pieza alquilada compartida, que pide el ADR 0001 | Por el cartel firma solo quien organiza, y sobre él recae el resultado. Añadirlo después es una tabla junto al trato, un quién nuevo en la matriz y un ticket, sin cambiar ninguna fila | Antes de enseñar la reputación, o del primer trato real en el que comparta la pieza una banda que no es la de quien organiza |
 | Que quien responde pueda cambiar o retirar su respuesta, con un enlace secreto | No puede. Una errata se arregla respondiendo otra vez | Sin fecha: depende de lo que enseñe el uso |
 | **Brecha conocida:** el enlace de una hoja no se puede cambiar. Si sale del cartel, porque alguien lo reenvía o lo conserva quien dejó una banda, un desconocido lee la persona de contacto, los nombres declarados y el precio de cada respuesta, y puede editar las piezas, quién pone cada una y los «nos vale» de cualquier banda | No hay forma de cerrarle la puerta: la hoja queda abierta hasta el final. Se acepta mientras el único usuario sea David. El arreglo previsto es una acción «cambiar el enlace», solo de quien organiza: cinco filas en la matriz y un ticket pequeño | Antes de que use el producto un cartel que no sea el de David. Bloquea el lanzamiento a desconocidos |
 | Que quien organiza no pueda alquilar al cartel una pieza suya | Puede responder a su propio «se busca» como cualquiera. El servidor identifica correos, no personas, y responder no exige identificarse: una regla aquí se saltaría con otro correo. Lo frena que el cartel ve la respuesta y que se paga en mano, delante de las bandas | Cuando haya usuarios autenticados en la plataforma, carteles que no se conocen o pagos dentro del producto |
