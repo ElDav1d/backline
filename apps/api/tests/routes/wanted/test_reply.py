@@ -4,7 +4,12 @@ from typing import Any
 from fastapi.testclient import TestClient
 
 from app.adapters.email import Outbox
-from tests.builders import GigSheetBuilder, WantedBuilder
+from app.domain.fact import Fact, FactKind
+from tests.builders import (
+    GigSheetBuilder,
+    WantedBuilder,
+    recorded_facts,
+)
 from tests.session import sign_in
 
 ORGANIZER = "organizer@example.test"
@@ -234,3 +239,22 @@ def test_a_wanted_takes_no_more_replies_than_a_person_can_choose_among(
     assert replied.status_code == 429
     assert replied.json() == {"code": "too_many_requests"}
     assert outbox.sent_to(ORGANIZER) == []
+
+
+def test_records_when_the_reply_arrived(client: TestClient, outbox: Outbox) -> None:
+    saved = WantedBuilder().save()
+
+    client.post(f"/wanted/{saved.wanted.id}/replies", json=reply_body())
+
+    sign_in(client, outbox, ORGANIZER)
+    [reply] = client.get(
+        f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/replies"
+    ).json()["replies"]
+    assert recorded_facts() == [
+        Fact(
+            FactKind.REPLY_RECEIVED,
+            datetime(2030, 1, 1, 12, tzinfo=UTC),
+            saved.wanted.id,
+            reply_id=reply["id"],
+        )
+    ]

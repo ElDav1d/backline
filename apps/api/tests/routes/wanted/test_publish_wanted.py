@@ -5,7 +5,12 @@ from fastapi.testclient import TestClient
 
 from app.adapters.clock import FixedClock
 from app.adapters.email import Outbox
-from tests.builders import GigSheetBuilder, WantedBuilder
+from app.domain.fact import Fact, FactKind
+from tests.builders import (
+    GigSheetBuilder,
+    WantedBuilder,
+    recorded_facts,
+)
 from tests.session import sign_in
 
 OTHER_PLAN_B = {"played_with": "Con el combo de la sala"}
@@ -342,3 +347,26 @@ def test_returns_409_when_the_piece_is_already_covered(
     assert published.json() == {"code": "piece_covered"}
     pieces = client.get(f"/gig-sheets/{link}").json()["pieces"]
     assert pieces[0]["wanted"] is None
+
+
+def test_records_when_the_wanted_was_published(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = (
+        GigSheetBuilder()
+        .organized_by("organizer@example.test")
+        .with_piece("amp_head")
+        .save()
+    )
+    sign_in(client, outbox, "organizer@example.test")
+
+    published = publish(client, saved.gig_sheet.link, saved.pieces[0].id).json()
+
+    assert client.get(f"/wanted/{published['id']}").status_code == 200
+    assert recorded_facts() == [
+        Fact(
+            FactKind.WANTED_PUBLISHED,
+            datetime(2030, 1, 1, 12, tzinfo=UTC),
+            published["id"],
+        )
+    ]

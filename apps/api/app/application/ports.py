@@ -6,6 +6,7 @@ from decimal import Decimal
 from typing import Protocol
 
 from app.domain.deal import Deal, Marking
+from app.domain.fact import Fact
 from app.domain.gig_sheet import Band, BandDecision, GigSheet, Piece, Provider
 from app.domain.session import Session
 from app.domain.sign_in import DealLink, SignInCode
@@ -221,6 +222,16 @@ class WantedRepository(Protocol):
         ...
 
 
+class FactRepository(Protocol):
+    def record(self, fact: Fact) -> None:
+        """Keeps the fact. A second cancellation of a deal is not kept."""
+        ...
+
+    def recorded(self) -> list[Fact]:
+        """All the facts, in the order they were recorded."""
+        ...
+
+
 class DealRepository(Protocol):
     def add(self, wanted_id: int, reply_id: int) -> Deal:
         """Raises `ChoiceConflict` if the wanted already has a chosen reply."""
@@ -277,6 +288,12 @@ class DealRepository(Protocol):
         ...
 
     def cancel(self, deal_id: int, cancelled_at: datetime) -> None: ...
+
+    def unreconfirmed_not_recorded(self, now: datetime) -> list[Deal]:
+        """The closed deals that nobody cancelled nor reconfirmed by their
+        deadline, and whose cancellation is not recorded, the oldest first.
+        Until the operation ends, no other one takes them."""
+        ...
 
     def mark_outcome_as_organizer(
         self, deal_id: int, marking: Marking, marked_at: datetime

@@ -1,10 +1,19 @@
+from dataclasses import replace
 from datetime import UTC, date, datetime
 
 from fastapi.testclient import TestClient
 
 from app.adapters.clock import FixedClock
 from app.adapters.email import Outbox
-from tests.builders import DealBuilder, GigSheetBuilder, WantedBuilder
+from app.domain.deal import Outcome
+from app.domain.fact import Fact, FactKind
+from app.domain.permissions import Who
+from tests.builders import (
+    DealBuilder,
+    GigSheetBuilder,
+    WantedBuilder,
+    recorded_facts,
+)
 from tests.session import sign_in
 
 
@@ -255,3 +264,41 @@ def test_whoever_is_both_parties_marks_nothing_with_a_reason_of_only_one_list(
     assert refused.status_code == 422
     assert refused.json() == {"code": "outcome_reason_unknown"}
     assert client.get(f"/deals/{saved.deal.id}").json()["marked"] is None
+
+
+def test_records_what_each_party_marked_of_the_other(
+    client: TestClient, outbox: Outbox, clock: FixedClock
+) -> None:
+    saved = (
+        DealBuilder()
+        .of(
+            WantedBuilder().of(
+                GigSheetBuilder()
+                .organized_by("organizer@example.test")
+                .on(date(2030, 2, 1))
+            )
+        )
+        .with_supplier("supplier@example.test")
+        .accepted_by_both()
+        .save()
+    )
+    clock.set(datetime(2030, 2, 2, 10, 0, tzinfo=UTC))
+    outcome = f"/deals/{saved.deal.id}/outcome"
+
+    sign_in(client, outbox, "organizer@example.test")
+    client.post(outcome, json={"outcome": "fulfilled"})
+    sign_in(client, outbox, "supplier@example.test")
+    client.post(outcome, json={"outcome": "failed", "reasons": ["not_paid"]})
+
+    assert client.get(f"/deals/{saved.deal.id}").json()["state"] == "outcome_marked"
+    marked = Fact(
+        FactKind.OUTCOME_MARKED,
+        datetime(2030, 2, 2, 10, tzinfo=UTC),
+        saved.wanted.id,
+        reply_id=saved.deal.reply_id,
+        deal_id=saved.deal.id,
+    )
+    assert recorded_facts() == [
+        replace(marked, who=Who.ORGANIZER, outcome=Outcome.FULFILLED),
+        replace(marked, who=Who.SUPPLIER, outcome=Outcome.FAILED),
+    ]

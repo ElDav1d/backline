@@ -1,14 +1,16 @@
-from datetime import date
+from datetime import UTC, date, datetime
 
 from fastapi.testclient import TestClient
 
 from app.adapters.email import Outbox
+from app.domain.fact import Fact, FactKind
 from tests.builders import (
     DealBuilder,
     GigSheetBuilder,
     SavedWanted,
     WantedBuilder,
     addresses_of_replies,
+    recorded_facts,
 )
 from tests.deal_link import deal_link_in, open_deal_link
 from tests.session import sign_in
@@ -337,3 +339,31 @@ def test_forgets_the_address_of_whoever_was_not_chosen(
         f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/replies"
     )
     assert [reply["id"] for reply in read.json()["replies"]] == [saved.replies[0].id]
+
+
+def test_records_once_that_the_deal_was_closed(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = chosen(
+        client,
+        outbox,
+        WantedBuilder()
+        .of(GigSheetBuilder().with_contact("Ana"))
+        .replied_by("replier@example.test"),
+    )
+    deal_id = deal_of(outbox, "replier@example.test")
+
+    client.post(f"/deals/{deal_id}/acceptance", json=SUPPLIER)
+    client.post(f"/deals/{deal_id}/acceptance", json=SUPPLIER)
+
+    assert client.get(f"/deals/{deal_id}").json()["state"] == "closed"
+    closed = [fact for fact in recorded_facts() if fact.kind == FactKind.DEAL_CLOSED]
+    assert closed == [
+        Fact(
+            FactKind.DEAL_CLOSED,
+            datetime(2030, 1, 1, 12, tzinfo=UTC),
+            saved.wanted.id,
+            reply_id=saved.replies[0].id,
+            deal_id=deal_id,
+        )
+    ]

@@ -16,6 +16,7 @@ from app.adapters.http.errors import errors
 from app.adapters.http.gig_sheet import (
     Codes,
     Deals,
+    Facts,
     GigSheets,
     Link,
     Name,
@@ -26,6 +27,7 @@ from app.adapters.http.gig_sheet import (
     Written,
 )
 from app.application import gig_sheet, wanted
+from app.application.facts import record_unreconfirmed_deals
 from app.application.wanted import ReplyData, WantedPage, WantedView
 from app.domain.gig_sheet import Provider
 from app.domain.permissions import Action, State
@@ -167,6 +169,7 @@ def publish_wanted(
     gig_sheets: GigSheets,
     wanted_store: WantedStore,
     deals: Deals,
+    facts: Facts,
     clock: TheClock,
 ) -> WantedResponse:
     return answer(
@@ -179,6 +182,7 @@ def publish_wanted(
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,
+            facts=facts,
             clock=clock,
         )
     )
@@ -314,6 +318,7 @@ def choose_reply(
     deals: Deals,
     codes: Codes,
     mailer: TheMailer,
+    facts: Facts,
     clock: TheClock,
     web_url: Annotated[str, Depends(get_web_url)],
 ) -> WantedResponse:
@@ -328,6 +333,7 @@ def choose_reply(
             deals=deals,
             codes=codes,
             mailer=mailer,
+            facts=facts,
             clock=clock,
             web_url=web_url,
         )
@@ -413,6 +419,7 @@ def reply(
     wanted_store: WantedStore,
     deals: Deals,
     mailer: TheMailer,
+    facts: Facts,
     clock: TheClock,
     web_url: Annotated[str, Depends(get_web_url)],
 ) -> WantedPageResponse:
@@ -431,6 +438,7 @@ def reply(
             wanted=wanted_store,
             deals=deals,
             mailer=mailer,
+            facts=facts,
             clock=clock,
             web_url=web_url,
         )
@@ -463,13 +471,23 @@ def notify_expired_wanted(
     gig_sheets: GigSheets,
     wanted_store: WantedStore,
     deals: Deals,
+    facts: Facts,
     mailer: TheMailer,
     clock: TheClock,
     web_url: Annotated[str, Depends(get_web_url)],
 ) -> NoticesResponse:
     """For the daily workflow, not for a person: tells whoever organizes each
-    wanted whose deadline passed with no deal. It also erases the IP of every
-    code asked for more than a day before."""
+    wanted whose deadline passed with no deal. It also records as cancelled
+    each deal nobody reconfirmed in time, and erases the IP of every code asked
+    for more than a day before."""
+    # Before any email goes out: if this fails, nothing was sent.
+    record_unreconfirmed_deals(
+        gig_sheets=gig_sheets,
+        wanted=wanted_store,
+        deals=deals,
+        facts=facts,
+        clock=clock,
+    )
     return NoticesResponse(
         noticed=wanted.notify_expired_wanted(
             gig_sheets=gig_sheets,

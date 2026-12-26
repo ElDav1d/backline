@@ -121,6 +121,20 @@ class PostgresDealRepository:
     def cancel(self, deal_id: int, cancelled_at: datetime) -> None:
         self._set(deal_id, "cancelled_at", cancelled_at)
 
+    def unreconfirmed_not_recorded(self, now: datetime) -> list[Deal]:
+        with self._connection.cursor(row_factory=class_row(Deal)) as cursor:
+            return cursor.execute(
+                f"select {DEAL} where deal.withdrawn_at is null"
+                " and deal.organizer_accepted_at is not null"
+                " and deal.supplier_accepted_at is not null"
+                " and deal.cancelled_at is null and deal.reconfirmed_at is null"
+                " and deal.reconfirm_by <= %s"
+                " and not exists (select 1 from fact where fact.deal_id = deal.id"
+                " and fact.kind = 'deal_cancelled')"
+                " order by deal.id for update of deal skip locked",
+                (now,),
+            ).fetchall()
+
     def mark_outcome_as_organizer(
         self, deal_id: int, marking: Marking, marked_at: datetime
     ) -> None:

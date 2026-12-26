@@ -8,6 +8,7 @@ from decimal import Decimal
 import psycopg
 
 from app.adapters.postgres.deal_repository import PostgresDealRepository
+from app.adapters.postgres.fact_repository import PostgresFactRepository
 from app.adapters.postgres.gig_sheet_repository import PostgresGigSheetRepository
 from app.adapters.postgres.sign_in_code_repository import (
     PostgresSignInCodeRepository,
@@ -15,6 +16,7 @@ from app.adapters.postgres.sign_in_code_repository import (
 from app.adapters.postgres.wanted_repository import PostgresWantedRepository
 from app.application.tokens import digest, new_token
 from app.domain.deal import Deal
+from app.domain.fact import Fact
 from app.domain.gig_sheet import Band, GigSheet, Piece
 from app.domain.wanted import PlanB, Reply, Wanted
 from tools.database import database_name, database_url
@@ -279,6 +281,12 @@ class DealBuilder:
             found = deals.find(deal.id)
             assert found is not None
             return SavedDeal(saved.gig_sheet, saved.wanted, found)
+
+
+def recorded_facts() -> list[Fact]:
+    """The facts recorded, by the query of the product."""
+    with _connect() as connection:
+        return PostgresFactRepository(connection).recorded()
 
 
 def wanted_still_to_notice(now: datetime) -> list[Wanted]:

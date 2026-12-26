@@ -1,15 +1,17 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.adapters.clock import FixedClock
 from app.adapters.email import Outbox
+from app.domain.fact import Fact, FactKind
 from app.domain.wanted import PlanB
 from tests.builders import (
     DealBuilder,
     GigSheetBuilder,
     WantedBuilder,
+    recorded_facts,
     wanted_still_to_notice,
 )
 from tests.deal_link import open_deal_link
@@ -315,3 +317,77 @@ def test_forgets_origins_even_when_a_notice_fails_unexpectedly(
 
     assert asked.status_code == 204
     assert len(outbox.sent_to("supplier@example.test")) == 1
+
+
+def test_records_once_the_deal_that_nobody_reconfirmed_in_time(
+    client: TestClient, outbox: Outbox, deadline_notice_secret: str
+) -> None:
+    saved = (
+        DealBuilder()
+        .of(WantedBuilder().of(GigSheetBuilder().on(date(2030, 2, 1))))
+        .with_supplier("supplier@example.test")
+        .accepted_by_both()
+        .to_reconfirm_by(datetime(2029, 12, 30, 23, tzinfo=UTC))
+        .save()
+    )
+
+    notify(client, deadline_notice_secret)
+    notify(client, deadline_notice_secret)
+
+    sign_in(client, outbox, "supplier@example.test")
+    read = client.get(f"/deals/{saved.deal.id}").json()
+    assert (read["state"], read["cancelled_at"]) == ("cancelled", None)
+    assert recorded_facts() == [
+        Fact(
+            FactKind.DEAL_CANCELLED,
+            datetime(2029, 12, 30, 23, tzinfo=UTC),
+            saved.wanted.id,
+            reply_id=saved.deal.reply_id,
+            deal_id=saved.deal.id,
+            days_before_gig=32,
+        )
+    ]
+
+
+def test_counts_no_days_when_the_last_day_to_reconfirm_was_the_gig(
+    client: TestClient, outbox: Outbox, deadline_notice_secret: str
+) -> None:
+    saved = (
+        DealBuilder()
+        .of(WantedBuilder().of(GigSheetBuilder().on(date(2029, 12, 31))))
+        .with_supplier("supplier@example.test")
+        .accepted_by_both()
+        # The end of 31 December at the venue.
+        .to_reconfirm_by(datetime(2029, 12, 31, 23, tzinfo=UTC))
+        .save()
+    )
+
+    notify(client, deadline_notice_secret)
+
+    sign_in(client, outbox, "supplier@example.test")
+    assert client.get(f"/deals/{saved.deal.id}").json()["state"] == "cancelled"
+    [fact] = recorded_facts()
+    assert fact.days_before_gig == 0
+
+
+def test_records_nothing_of_a_deal_reconfirmed_or_still_in_time(
+    client: TestClient, outbox: Outbox, deadline_notice_secret: str
+) -> None:
+    reconfirmed = (
+        DealBuilder()
+        .with_supplier("supplier@example.test")
+        .accepted_by_both()
+        .to_reconfirm_by(datetime(2029, 12, 30, tzinfo=UTC))
+        .reconfirmed_at(datetime(2029, 12, 29, tzinfo=UTC))
+        .save()
+    )
+    DealBuilder().with_supplier(
+        "other@example.test"
+    ).accepted_by_both().to_reconfirm_by(datetime(2030, 1, 28, tzinfo=UTC)).save()
+
+    notify(client, deadline_notice_secret)
+
+    sign_in(client, outbox, "supplier@example.test")
+    read = client.get(f"/deals/{reconfirmed.deal.id}").json()
+    assert read["state"] == "reconfirmed"
+    assert recorded_facts() == []
