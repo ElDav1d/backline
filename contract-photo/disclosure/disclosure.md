@@ -140,4 +140,4 @@ Los seis son tableros de la lámina «7 · El desplegable: estados» (`bc8d00ff-
 | Abierto | `open-focus` | `Disclosure / open / focus` | `bc8d00ff-0fd3-8012-8009-1ca211e04f36` | ![](captures/open-focus.light.png) | ![](captures/open-focus.dark.png) |
 
 - **El tablero con foco es la caja más el anillo,** que mide 14 px más en cada dirección: 372 por 134 px cerrado, 372 por 777 px abierto.
-- **Los de la caja cerrada miden 120 px de alto,** y los de la caja abierta, 763 px con el contenido de muestra.
+- **Los de la caja cerrada miden 120 px de alto,** y los de la caja abierta, 738 px con el contenido de muestra.

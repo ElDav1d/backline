@@ -113,7 +113,7 @@ La columna «Quién» dice quién lo ve.
 | Qué | Texto |
 |---|---|
 | El concierto, alquila | «El concierto fue el sábado 19 de diciembre, en La sala. El trato: llevar tu pantalla de bajo y cobrar 40 € en mano.» |
-| El concierto, organiza | «El concierto fue el sábado 19 de diciembre.» y «El trato: Juan traía su pantalla de bajo y cobraba 40 € en mano, 20 € de La primera banda y 20 € de La segunda banda.» |
+| El concierto, organiza | «El concierto fue el sábado 19 de diciembre.» y «El trato: Juan traía su pantalla de bajo y cobraba 40 € en mano.» |
 | La pregunta | «¿Cumplió el cartel con lo acordado?» o «¿Cumplió Juan con lo acordado?» |
 | Qué es cumplir, alquila | «Te pagaron los 40 € en mano y recogiste tu pantalla de bajo tal como estaba.» |
 | Qué es cumplir, organiza | «Trajo su pantalla de bajo a su hora y tal como dijo.» |
@@ -193,4 +193,4 @@ Los del resultado ya marcado son de otra página, «Sesión 14 · #384 · los te
 | `organizer-marked-failed-tablet` | Tablet, 768 px | `outcome / organizer-marked-failed / tablet` | `8603e8a8-9aba-808f-8009-252a9f74c542` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 | `organizer-marked-failed-desktop` | Escritorio, 1280 px | `outcome / organizer-marked-failed / desktop` | `8603e8a8-9aba-808f-8009-252a9f955bbc` | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) | Sin captura: se sacan al implementar la vista (pregunta 208 del plan) |
 
-- **Las capturas de móvil de `supplier-marked`, `organizer-marked` y `supplier-marked-failed` son anteriores a este cambio.** Mandan el nodo y los textos de esta ficha.
+- **Las capturas de móvil de `supplier-marked` y `supplier-marked-failed` son anteriores a este cambio.** Mandan el nodo y los textos de esta ficha.
