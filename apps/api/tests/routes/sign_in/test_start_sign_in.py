@@ -14,7 +14,9 @@ def test_sends_a_6_digit_code_and_a_link_when_someone_asks_for_access(
     asked = client.post("/sign-in", json={"email": "organizer@example.test"})
 
     assert asked.status_code == 204
-    body = outbox.last_to("organizer@example.test").body
+    sent = outbox.last_to("organizer@example.test")
+    assert sent.subject == "Tu código para entrar en noroadie"
+    body = sent.body
     assert re.search(r"\b\d{6}\b", body)
     assert re.search(r"https?://\S+/sign-in\?token=[\w-]{32,}", body)
 
