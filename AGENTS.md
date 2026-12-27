@@ -21,7 +21,7 @@ Este fichero es un índice.
 - **Para ver los componentes UI:** `pnpm --filter ui storybook`. Cómo se escribe una historia, en `docs/agents/contract-photo.md`.
 - **Cómo lanzar una sola prueba** está en la guía de pruebas de cada lado.
 - **Para lanzar los mutantes:** `pnpm mutants:permissions` o `pnpm mutants:domain` en el servidor, y `pnpm mutants:web` en el modelo de la web. Cuándo corren en la CI, en `docs/agents/guards/mutants.md`.
-- **Para arrancar la API en local, y cómo se despliega:** `docs/agents/server.md`.
+- **Para arrancar la API en local:** `docs/agents/server.md`. **Cómo se despliega:** `docs/agents/server/deploy.md`.
 - **Para cargar o borrar los conciertos de ejemplo:** `docs/agents/server.md`, «Los conciertos de ejemplo».
 - **Para lanzar un agente de fondo sobre un ticket:** `pnpm agents:launch <número> [resumen-en-ingles]`. Para uno en la nube, `pnpm agents:cloud-prompt <número> [resumen-en-ingles]` escribe su encargo. `pnpm agents:summary` resume el registro de ejecuciones en los tres números de cada semana. Cómo funcionan, en `docs/agents/guards/launcher.md`.
 
@@ -41,6 +41,7 @@ Lee la que toca tu ticket antes de empezar. Son cortas.
 | Si vas a tocar | Lee |
 |---|---|
 | El código de la API | `docs/agents/server.md` |
+| El despliegue o los secretos | `docs/agents/server/deploy.md` |
 | El código de la web o del paquete de componentes UI | `docs/agents/web.md` |
 | Cualquier prueba | `docs/agents/testing.md` |
 | Una rama, un commit o una PR | `docs/agents/git.md` |

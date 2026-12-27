@@ -1,7 +1,7 @@
 # Every morning, on main: asks the API to notify whoever organizes each wanted
 # whose deadline passed with no deal. The API has no scheduled tasks of its
 # own, so this workflow is the clock. See "Los avisos de «se busca» vencido" in
-# docs/agents/server.md.
+# docs/agents/server/deploy.md.
 
 name: Deadline notices
 

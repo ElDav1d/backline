@@ -2,6 +2,13 @@
 
 Cómo está ordenado el código de la web y qué puede importar cada parte. El razonamiento está en `docs/adr/0004-next-solo-presenta.md` y `docs/adr/0007-hexagonal-en-el-servidor-capas-en-la-web.md`.
 
+| Si vas a tocar | Abre |
+|---|---|
+| Un fichero de estilos, una clase o un `className` | `docs/agents/web/styles.md` |
+| Un ternario, un `&&` que pinta, un `?.` o un `??` | `docs/agents/web/conditionals.md` |
+| Un componente o una historia de `packages/ui`, el `ui/` de un recorrido o lo que falla en `check-ui-package.ts` | `docs/agents/web/ui-package.md` |
+| Cualquier otra cosa de la web | Esta página |
+
 ## La web solo presenta
 
 - **No hay lógica de negocio, ni acceso a la base de datos, ni acciones de servidor.** Todo dato pasa por la API.
@@ -108,7 +115,7 @@ Dentro de la carpeta de una pantalla, el papel lo dice el nombre del fichero: `*
 ### Una función dentro de un componente no devuelve JSX
 
 - **Lo que pinta un trozo de la vista es un componente con nombre, en su fichero,** en la carpeta de su pantalla. Recibe por propiedades lo que antes tomaba del cierre.
-- **Una función flecha dentro del componente sigue valiendo para decidir un valor,** como pide la regla de los ternarios: `pieceError`, `failedMessage`.
+- **Una función flecha dentro del componente sigue valiendo para decidir un valor,** como pide la regla de los ternarios: `pieceError`, `failedMessage`. Esa regla está en `docs/agents/web/conditionals.md`.
 - **La función que se pasa a un `map` no cuenta.**
 
 ### Un componente de `ui/` no se repite en dos recorridos
@@ -158,100 +165,6 @@ Lo comprueba ESLint, con `backline/journey-root-only-folders` (la raíz de un re
 - **Un componente UI no se implementa por adelantado, y no llega al paquete antes de tiempo.** Nace en la vista de la primera pantalla que lo necesita, se extrae al `ui/` de su recorrido al reordenar y sube a `packages/ui` cuando lo usa una segunda pantalla. El ciclo está en `docs/agents/testing/web/ui-component-unit-tests.md`.
 - **Solo se usan tokens semánticos.** Ningún color, espacio ni tamaño se escribe a mano: solo en `packages/ui/src/tokens/tokens.css`. En el CSS lo comprueba Stylelint, en la web y en el paquete, con `packages/ui/stylelint.config.js`, que dice también qué pasa sin token.
 - **Navegar es un enlace, nunca un botón.** Ir a una dirección se hace con un enlace. Un botón es para una acción, aunque después de hacerla navegue.
-
-## Los estilos
-
-Decidido el 19 de diciembre de 2026, en la pregunta 195 del plan. Antes eran CSS plano global, con clases tipo BEM y nada que impidiera que dos ficheros usaran la misma clase.
-
-- **Cada fichero de estilos de un componente o una pantalla es un `*.module.css`,** y su componente lo importa como `styles` y usa `styles.<clase>`. Las únicas hojas globales son los tokens y las fuentes. Una clase de un módulo es solo de ese módulo: por eso dos ficheros ya no chocan.
-- **Las clases nombran la estructura:** `.root`, `.label`, `.icon`. Sin `--` ni `__`, y sin empezar por `is`, `has` o `active`. Stylelint lo rechaza en los `*.module.css`, y rechaza también `:global`.
-- **El estado no va en la clase.** Un estado con atributo de accesibilidad se selecciona por él: `[aria-invalid='true']`, `[aria-disabled='true']`, `[aria-checked='true']`. Los demás, por un atributo `data-` que sale de una propiedad con un conjunto cerrado de valores: `data-variant={variant}` y `.root[data-variant='primary']`. Así el estado se lee igual en el CSS, en el DOM y en las pruebas, y no hay dos formas de decirlo.
-- **`className` es solo un acceso al módulo,** como `className={styles.root}`. ESLint rechaza una cadena, una plantilla, un ternario o una concatenación, y rechaza importar `clsx`, `classnames`, `class-variance-authority` y `tailwind-merge`. Con el estado en atributos no hay nada que componer.
-- **Un componente UI no acepta `className` ni `style`.** Las variantes se piden por propiedades. `check-ui-package.ts` falla si un componente que exporta el paquete los acepta.
-- **Una pantalla no toca las clases de un componente que no es suyo,** porque son del módulo de ese componente. Si necesita seleccionarlo, lo hace por su elemento o por su papel: `> header`, `> [role='group']`, `:has([data-kind])`. Un módulo solo admite selectores que lleven al menos una clase propia: `.screen > header`, no `header`.
-- **Por qué van al lint y a las comprobaciones y no solo aquí:** los agentes casi nunca abren la guía de su parte (medido en el #231). Cada mensaje de error dice dónde está la regla.
-
-## Los ternarios
-
-Decidido el 21 de diciembre de 2026, en la pregunta 225 del plan. Los TSX con ternarios a chorro se leen mal: los que eligen qué se pinta y los que van dentro de un atributo.
-
-- **Un ternario sencillo se queda,** si se lee con facilidad: elige entre dos cosas cortas, en una línea y fuera de un atributo. No se trata de quitarlos todos.
-- **No se anidan, sea cual sea la circunstancia.** Un ternario dentro de otro no se escribe nunca, y el lint no admite excepción con comentario.
-- **Un ternario no elige entre algo y nada.** Si una rama es `undefined` o `null`, no es un ternario:
-  - para pintar un elemento o no pintarlo, `&&`, con un booleano a la izquierda: un número o un texto pintarían `0` o una cadena vacía;
-  - para un valor, una función flecha con buen nombre, con `if` y `return` temprano.
-- **Dentro de un atributo no se decide,** ni con un ternario sencillo. El valor llega ya decidido, con nombre.
-- **Un ternario no se mezcla con `??`, `||` ni `&&` en la misma expresión.** Ni el ternario dentro de ellos ni ellos dentro del ternario. Se parte en pasos con nombre, o lo decide una función.
-- **Lo que no cabe en un ternario sencillo lo decide una función flecha con buen nombre,** con `if` y `return` temprano, o un componente pequeño con nombre.
-- **Una función por decisión,** no una función con parámetros para varias. Si dos campos deciden su error igual, salen dos funciones casi iguales. El nombre dice qué decide, no cómo: `pieceError`, no `getErrorOrUndefined`.
-- **«A chorro» no lo mide el lint.** Si una vista junta muchos ternarios sencillos y cuesta de leer, se sacan a funciones con nombre igualmente.
-
-```tsx
-// Se queda: sencillo y se lee
-<p>{isOpen ? t.open : t.closed}</p>
-
-// Antes: elige entre algo y nada, dentro de un atributo
-<TextField
-  label={t.piece}
-  error={problems?.piece ? t.pieceMissing : undefined}
-/>
-{replies.length > 0 ? <ReplyList replies={replies} /> : null}
-
-// Después
-const pieceError = () => {
-  if (!problems?.piece) return undefined
-  return t.pieceMissing
-}
-const hasReplies = replies.length > 0
-
-<TextField label={t.piece} error={pieceError()} />
-{hasReplies && <ReplyList replies={replies} />}
-```
-
-- **Lo comprueba ESLint, en la web y en el paquete,** con las reglas `backline/no-nested-ternary`, que rechaza el ternario anidado y que ningún comentario puede saltarse (lo impide `no-restricted-disable`), `backline/readable-ternaries`, que rechaza los otros tres casos de arriba, también cuando el `??`, `||` o `&&` va más adentro de la misma expresión, y `backline/jsx-and-needs-boolean`, que rechaza un `&&` que pinta, entre las llaves del JSX o con un elemento a su derecha, como en un `map` o un `return`, cuyo lado izquierdo no es un booleano. La segunda necesita los tipos: se compara (`items.length > 0`) o se le da nombre. Cada mensaje dice dónde está la regla. Los ternarios de una prueba o de una historia valen igual.
-
-## Los `?.` y los `??`
-
-Un `x ?? ''` suelto se lee de un vistazo. Junto a un `?.` hay que pararse a pensar cuál de los dos falta.
-
-- **Un `??` no va junto a un `?.` en la misma expresión,** ni dos `??` encadenados (`a ?? b ?? c`). Lo decide una función con buen nombre, con `if` y `return` temprano, o pasos con nombre.
-- **Un `??=` cuenta como un `??`:** `x ??= a?.b` y `x ??= a ?? b` no se escriben, y `x ??= ''` sí.
-- **Las otras propiedades de un objeto, los otros elementos de un array y los otros argumentos de una llamada** son expresiones aparte: `{ day: form?.day, name: name ?? '' }` pasa.
-
-```ts
-// Antes
-return form?.deadline ?? ''
-return gig.city ?? gig.venue ?? texts.gigSheet.open.title
-
-// Después
-if (form === null) return ''
-return form.deadline
-
-if (gig.city !== null) return gig.city
-return gig.venue ?? texts.gigSheet.open.title
-```
-
-- **Esto lo comprueba ESLint, en la web y en el paquete,** con `backline/readable-nullish`, que ningún comentario puede saltarse. Vale también en las pruebas y en las historias.
-- **Esto no lo comprueba ESLint, y lo mira quien revisa:** que no se escriba lo mismo con otra forma. Ni `||` en lugar de `??`, ni `x && x.y`, ni la misma expresión partida en constantes cuyo nombre no dice nada. Un ternario de «algo o nada» tampoco vale, y ese sí lo rechaza el lint, con las reglas de «Los ternarios».
-
-## Lo que vigila la CI en el paquete de componentes UI
-
-`pnpm check:web` lanza las pruebas de la web con su cobertura y, después, `apps/web/check-ui-package.ts`, que mira que `packages/ui` guarde solo lo que usan las pantallas (pregunta 146 del plan), que sus componentes no acepten `className` ni `style` y que ningún componente se repita en el `ui/` de dos recorridos. Falla en estos casos, y dice el componente, la línea o la historia:
-
-| Qué falla | Qué mira | Cómo se arregla |
-|---|---|---|
-| Un componente del paquete que no importan dos recorridos | Los `import` del código de `src/features/`, sin sus pruebas ni sus historias, y los de otro componente del paquete, que cuentan como un recorrido más. Un componente es cada función con mayúscula que exporta una entrada de `exports` de `packages/ui/package.json` | Si lo usa un solo recorrido, baja al `ui/` de ese recorrido, sin sus pruebas unitarias ni sus historias. Si no lo usa ninguno, se borra |
-| Una rama o una función del paquete que no recorre ninguna prueba de la web | La cobertura del código de `packages/ui/src`, medida con las pruebas de la web. Las del paquete no cuentan | Si una página usa ese estado, falta la prueba de esa página: se escribe. Si no lo usa ninguna, sobra: se quita del componente, con su historia |
-| Una historia del paquete que ninguna prueba de la web pinta igual | Las propiedades con que las pruebas de la web pintan cada componente, frente a los `args` de la historia y los de su fichero | Igual que la anterior: falta la prueba de la página, o la historia y su estado sobran |
-| Un componente de `ui/` con el mismo nombre en dos recorridos | Los ficheros `src/features/*/ui/*.tsx`, sin pruebas ni historias: cada función con mayúscula que exportan. `ButtonLink` queda fuera | Sube a `packages/ui`, como dice el ciclo de `docs/agents/testing/web/ui-component-unit-tests.md` |
-| Un componente del paquete que acepta `className` o `style` | Las propiedades de cada componente que exporta una entrada de `exports` | Se quita la propiedad y se pide la variante por una propiedad de valores cerrados, que sale a un atributo `data-` |
-
-- **Una prueba pinta un componente como su historia** si, para cada `arg` de la historia, una propiedad de valores cerrados, como una variante o un sí o no, tiene el mismo valor, y cualquier otra, como un texto o una función, está en las dos o falta en las dos. `null`, `false` y el texto vacío cuentan como que falta. Los textos no tienen que coincidir.
-- **El componente de una historia** es el del elemento raíz de su `render`, si lo tiene; si no, el `component` de los metadatos del fichero; y solo si no hay ninguno de los dos, el nombre del fichero. Una historia con `render` se compara con los atributos de ese elemento, no con los `args` del fichero. Una historia quita un `arg` del fichero con `undefined`.
-- **Un estado que no es una propiedad, como el foco o el pulsado,** pasa si alguna prueba pinta el componente con los mismos `args` que su historia.
-- **Los `args` de una historia se escriben como literales.** La comprobación los lee sin ejecutar el fichero, y un valor que no es literal cuenta solo por estar.
-- **Lo que pintan las pruebas lo apunta `src/testing/ui-renders.ts`,** en `coverage/ui-renders/`, y la cobertura queda en `coverage/coverage-final.json`. Para repetir solo esta parte, dentro de `apps/web/`: `pnpm vitest run --coverage && node check-ui-package.ts`.
-- **Las herramientas del paquete quedan fuera de la cobertura:** sus tokens, la comparación de estados y la medida del toque. Lo dice `apps/web/vitest.config.ts`.
 
 ## Los nombres
 

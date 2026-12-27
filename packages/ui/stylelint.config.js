@@ -32,7 +32,7 @@ const SYSTEM_COLOURS = words(
   'AccentColor|AccentColorText|ActiveText|ButtonBorder|ButtonFace|ButtonText|Canvas|CanvasText|Field|FieldText|GrayText|Highlight|HighlightText|LinkText|Mark|MarkText|SelectedItem|SelectedItemText|VisitedText',
 )
 
-const STYLES = 'docs/agents/web.md, «Los estilos»'
+const STYLES = 'docs/agents/web/styles.md, «Los estilos»'
 
 // A class names structure and nothing else: no `--`, no `__`, and no word of
 // state at the start. The state goes in an attribute.

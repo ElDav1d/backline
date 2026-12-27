@@ -13,10 +13,10 @@ const GLOSSARY = join(REPOSITORY, 'GLOSSARY.md')
 const ROLES = 'docs/agents/web.md, «Los cuatro papeles de un recorrido»'
 const PRESENTS = 'docs/agents/web.md, «La web solo presenta»'
 const NAMES = 'GLOSSARY.md, «En el código»'
-const STYLES = 'docs/agents/web.md, «Los estilos»'
-const TERNARIES = 'docs/agents/web.md, «Los ternarios»'
+const STYLES = 'docs/agents/web/styles.md, «Los estilos»'
+const TERNARIES = 'docs/agents/web/conditionals.md, «Los ternarios»'
 const FOLDERS = 'docs/agents/web.md, «Una carpeta por pantalla»'
-const NULLISH = 'docs/agents/web.md, «Los `?.` y los `??`»'
+const NULLISH = 'docs/agents/web/conditionals.md, «Los `?.` y los `??`»'
 const SCREENS = 'docs/agents/web.md, «La pantalla no declara funciones»'
 const NO_LOGIC = 'docs/agents/web.md, «Los cuatro papeles de un recorrido»'
 
