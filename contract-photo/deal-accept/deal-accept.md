@@ -90,7 +90,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | El dinero | «El dinero»; «40 €, en mano al entregar. Te los paga Ana, que organiza.» y «Si algo se rompe, responde Ana.» Pregunta 276 del plan |
 | Para el día | «Para el día», «Tu nombre» («Cómo quieres que te llamen») y «Tu teléfono» («600 000 000»), y «Solo lo verá Ana, que organiza, para el día del concierto.» |
 | Lo que firma | «Al aceptar, el trato queda registrado a tu nombre, con tu correo juan@correo.es y la fecha de hoy.» |
-| Línea junto a las acciones | «David Vivó, responsable de bookliner, guarda tu nombre, tu correo y tu teléfono para este trato. Puedes pedir verlos, corregirlos o borrarlos.» |
+| Línea junto a las acciones | «David Vivó, responsable de noroadie, guarda tu nombre, tu correo y tu teléfono para este trato. Puedes pedir verlos, corregirlos o borrarlos.» |
 | Enlace a la política | «Qué hacemos con tus datos» |
 | Acciones | «Aceptar el trato» y «No puedo llevarla» |
 | Error del nombre | «Escribe tu nombre: así sabrá quien organiza a quién llamar.» |

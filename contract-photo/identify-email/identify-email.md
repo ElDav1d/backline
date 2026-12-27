@@ -70,7 +70,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Rótulo del campo | «Tu correo» |
 | Ejemplo del campo | «Por ejemplo, ana@correo.es» |
 | Error del campo | «A ese correo le falta algo. Escríbelo entero, como nombre@correo.es.» |
-| Línea junto al botón | «David Vivó, responsable de bookliner, guarda tu correo para que puedas entrar. Puedes pedir verlo, corregirlo o borrarlo.» |
+| Línea junto al botón | «David Vivó, responsable de noroadie, guarda tu correo para que puedas entrar. Puedes pedir verlo, corregirlo o borrarlo.» |
 | Enlace a la política | «Qué hacemos con tus datos» |
 | Acción | «Enviar»; mientras espera, «Enviando…» |
 | Aviso si tarda | «Está tardando más de lo normal. Puede llevar un minuto: no tienes que hacer nada.» |

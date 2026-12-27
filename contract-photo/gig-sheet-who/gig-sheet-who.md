@@ -65,7 +65,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Campos | «Tu nombre», «Tu banda» y «Tu papel en la banda» |
 | Ejemplos | «Por ejemplo, Ana», «Elige una banda» y «Por ejemplo, batería» |
 | Errores | «Escribe tu nombre.», «Elige tu banda.» y «Escribe qué haces en la banda.» |
-| Línea junto al botón | «David Vivó, responsable de bookliner, guarda tu nombre y tu papel para que se sepa quién dijo qué. Puedes pedir verlos, corregirlos o borrarlos.» |
+| Línea junto al botón | «David Vivó, responsable de noroadie, guarda tu nombre y tu papel para que se sepa quién dijo qué. Puedes pedir verlos, corregirlos o borrarlos.» |
 | Enlace a la política | «Qué hacemos con tus datos» |
 | Acción | «Ver la hoja» |
 

@@ -74,7 +74,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Ejemplos | «Por ejemplo, la sala de siempre», «Por ejemplo, Vitoria-Gasteiz», «Por ejemplo, Calle Mayor, 12», «Por ejemplo, Ana», «Por ejemplo, 600 000 000», «Por ejemplo, tu banda», «Por ejemplo, la banda de fuera» |
 | Texto de horarios | «Si todavía no se saben, déjalos vacíos.» |
 | Errores | «Elige el día del concierto.», «Escribe el nombre de la sala.», «Escribe la ciudad.» y «Escribe al menos una banda.» |
-| Línea junto al botón | «David Vivó, responsable de bookliner, guarda estos datos para organizar el concierto. Puedes pedir verlos, corregirlos o borrarlos. Si son de otra persona, avísala antes.» |
+| Línea junto al botón | «David Vivó, responsable de noroadie, guarda estos datos para organizar el concierto. Puedes pedir verlos, corregirlos o borrarlos. Si son de otra persona, avísala antes.» |
 | Enlace a la política | «Qué hacemos con tus datos» |
 | Acciones | «Añadir otra banda» y «Añadir un concierto»; mientras espera, «Añadiendo…» |
 | Aviso si falla | «No se ha podido añadir el concierto. Lo escrito sigue aquí: vuelve a intentarlo.» |

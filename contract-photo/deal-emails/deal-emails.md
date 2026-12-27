@@ -15,11 +15,11 @@ Decidido por David el 19 de diciembre, en la pregunta 199: **los correos entran 
 - **De texto,** sin imágenes y sin botones, como el correo del código para entrar. Es la pregunta 37 y la nota 1 de la lámina 6.
 - **Sin saludo ni firma.** De quien responde no se sabe el nombre hasta que acepta.
 - **El enlace va entre corchetes en el dibujo** y en el correo sale entero, en su propia línea, tras dos puntos.
-- **De:** `bookliner`, el nombre provisional del producto. **Para:** el correo de la parte a la que va.
+- **De:** `noroadie`, el nombre del producto. **Para:** el correo de la parte a la que va.
 - **A la una se dice «a la 1:00».** Vale para toda hora de 1:00 a 1:59 (pregunta 261).
-- **El asunto** dice el trato y su etapa. Decidido en la pregunta 187: `bookliner - `, el nombre de la otra parte, dos puntos, la etapa y, tras « · », la pieza, la sala y el día. La etapa va delante para que se lea en el móvil, donde el asunto se corta.
+- **El asunto** dice el trato y su etapa. Decidido en la pregunta 187: `noroadie - `, el nombre de la otra parte, dos puntos, la etapa y, tras « · », la pieza, la sala y el día. La etapa va delante para que se lea en el móvil, donde el asunto se corta.
   - **A quien alquila y a quien respondió,** el nombre es el de la persona de contacto de la hoja.
-  - **A quien organiza,** el de quien alquila, desde que acepta. Antes no se sabe y el asunto va sin nombre: `bookliner - Respuesta nueva · …`. Son «Respuesta nueva», «No puede llevarla» y «Sin trato, entra el plan B».
+  - **A quien organiza,** el de quien alquila, desde que acepta. Antes no se sabe y el asunto va sin nombre: `noroadie - Respuesta nueva · …`. Son «Respuesta nueva», «No puede llevarla» y «Sin trato, entra el plan B».
 - **Lo que lee quien alquila no nombra el plan B.** Dice la fecha límite y que, si no reconfirma, el trato se cancela. Decidido en la pregunta 188. Quien organiza sí lo lee.
 - **Los nombres, la sala, la pieza, las fechas, los precios y los teléfonos son de muestra.** Los textos de abajo son el contrato en la forma y en las palabras; los datos se sustituyen por los del trato.
 - **El texto de cada correo está en el nodo, en este orden:** las tres líneas de cabecera, `De`, `Para` y `Asunto`, y debajo el cuerpo, un párrafo por bloque. En el nodo, el asunto va en `strong` y lo demás en `body`.
@@ -57,9 +57,9 @@ El asunto y el cuerpo, palabra por palabra. Las líneas con saltos son líneas d
 A quien organiza. Nodo `bc8d00ff-0fd3-8012-8009-1c93952ceeac`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo de quien organiza
-Asunto: bookliner - Respuesta nueva · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - Respuesta nueva · pantalla de bajo, La sala, sábado 19
 
 Alguien ha respondido a tu «se busca» de pantalla de bajo para el sábado 19 de diciembre en La sala, Vitoria-Gasteiz. Pide 40 €, y le conoce alguien del cartel.
 
@@ -74,9 +74,9 @@ Puedes esperar a que lleguen más: se puede responder hasta el martes 15 de dici
 A quien respondió. Nodo `bc8d00ff-0fd3-8012-8009-1c96b7ea1d35`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo que dejó al responder
-Asunto: bookliner - Ana: Te han elegido · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - Ana: Te han elegido · pantalla de bajo, La sala, sábado 19
 
 Ana, que organiza el concierto del sábado 19 de diciembre en La sala, Vitoria-Gasteiz, ha elegido tu pantalla de bajo 4×10. Cobras 40 € en mano.
 
@@ -93,9 +93,9 @@ La lámina 6 apunta que el enlace de este correo tiene que valer hasta la fecha 
 A quien organiza. Nodo `bc8d00ff-0fd3-8012-8009-1c95b8162b0e`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo de quien organiza
-Asunto: bookliner - No puede llevarla · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - No puede llevarla · pantalla de bajo, La sala, sábado 19
 
 La persona que elegiste para tu «se busca» de pantalla de bajo no puede llevar su pieza al concierto del sábado 19 de diciembre en La sala.
 
@@ -110,9 +110,9 @@ Si no eliges ninguna, entra el plan B: se toca con la pantalla que hay en la sal
 A quien respondió. Nodo `bc8d00ff-0fd3-8012-8009-1c970ad93e34`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo que dejó al responder
-Asunto: bookliner - Ana: Elección retirada · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - Ana: Elección retirada · pantalla de bajo, La sala, sábado 19
 
 Ana, que organiza el concierto del sábado 19 de diciembre en La sala, ha retirado su elección: ya no hace falta tu pantalla de bajo.
 
@@ -124,9 +124,9 @@ El enlace que te llegó ya no vale. No tienes que hacer nada.
 Nodo `bc8d00ff-0fd3-8012-8009-1c960d109958`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo de quien organiza
-Asunto: bookliner - Juan: Trato cerrado · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - Juan: Trato cerrado · pantalla de bajo, La sala, sábado 19
 
 Juan ha aceptado el trato: lleva su pantalla de bajo a La sala. Queda registrado, con la fecha de hoy, lunes 14 de diciembre.
 
@@ -149,9 +149,9 @@ Guarda este correo: es tu copia de lo acordado.
 Nodo `bc8d00ff-0fd3-8012-8009-1c98081e4776`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo de quien alquila
-Asunto: bookliner - Ana: Trato cerrado · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - Ana: Trato cerrado · pantalla de bajo, La sala, sábado 19
 
 Has aceptado el trato. Queda registrado a tu nombre, con tu correo y la fecha de hoy, lunes 14 de diciembre.
 
@@ -174,9 +174,9 @@ Guarda este correo: es tu copia de lo acordado.
 A quien alquila. Nodo `bc8d00ff-0fd3-8012-8009-1c9860e8fe6e`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo de quien alquila
-Asunto: bookliner - Ana: Reconfirma hasta el jueves 17 · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - Ana: Reconfirma hasta el jueves 17 · pantalla de bajo, La sala, sábado 19
 
 Ana ha fijado las horas del sábado 19 de diciembre en La sala:
 Entrega: a las 17:00, antes de la prueba de sonido.
@@ -191,9 +191,9 @@ Si no te van bien, llama a Ana: 611 111 111. Si no lo reconfirmas a tiempo, el t
 Tras un cambio de los horarios antes de reconfirmar, le llega otra vez, con las horas y el plazo nuevos. Solo cambia la primera frase. Nodo `2bc230ce-e62d-805f-8009-20153a254219`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo de quien alquila
-Asunto: bookliner - Ana: Reconfirma hasta el viernes 18 · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - Ana: Reconfirma hasta el viernes 18 · pantalla de bajo, La sala, sábado 19
 
 Ana ha cambiado las horas del sábado 19 de diciembre en La sala:
 Entrega: a las 16:30, antes de la prueba de sonido.
@@ -214,9 +214,9 @@ A quien alquila. Tiene tres casos: cambia la entrega, la recogida o las dos.
 Cambia la entrega. Nodo `bc8d00ff-0fd3-8012-8009-1c98b5ae8ea0`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo de quien alquila
-Asunto: bookliner - Ana: Nueva hora, reconfírmala · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - Ana: Nueva hora, reconfírmala · pantalla de bajo, La sala, sábado 19
 
 Ana ha cambiado la hora de entrega de tu pantalla de bajo en La sala, el sábado 19 de diciembre:
 Entrega: a las 16:30. Antes era a las 17:00.
@@ -231,9 +231,9 @@ Si ya no te va bien, di desde el mismo enlace que no puedes: el trato se cancela
 Cambia la recogida. El asunto no cambia. Nodo `8603e8a8-9aba-808f-8009-252272e1dc04`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo de quien alquila
-Asunto: bookliner - Ana: Nueva hora, reconfírmala · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - Ana: Nueva hora, reconfírmala · pantalla de bajo, La sala, sábado 19
 
 Ana ha cambiado la hora de recogida de tu pantalla de bajo en La sala, el sábado 19 de diciembre:
 Entrega: a las 17:00, como estaba.
@@ -248,9 +248,9 @@ Si ya no te va bien, di desde el mismo enlace que no puedes: el trato se cancela
 Cambian las dos. Nodo `8603e8a8-9aba-808f-8009-252603b7308a`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo de quien alquila
-Asunto: bookliner - Ana: Nuevas horas, reconfírmalas · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - Ana: Nuevas horas, reconfírmalas · pantalla de bajo, La sala, sábado 19
 
 Ana ha cambiado las horas de entrega y de recogida de tu pantalla de bajo en La sala, el sábado 19 de diciembre:
 Entrega: a las 16:30. Antes era a las 17:00.
@@ -269,9 +269,9 @@ Si ya no te va bien, di desde el mismo enlace que no puedes: el trato se cancela
 Cancela quien alquila. Nodo `bc8d00ff-0fd3-8012-8009-1c96645c6193`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo de quien organiza
-Asunto: bookliner - Juan: Trato cancelado · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - Juan: Trato cancelado · pantalla de bajo, La sala, sábado 19
 
 Juan ha cancelado el trato: no puede llevar su pantalla de bajo a La sala el sábado 19 de diciembre.
 
@@ -286,9 +286,9 @@ Si te da tiempo, puedes publicar otro «se busca» desde la hoja:
 Cancela quien organiza. Nodo `bc8d00ff-0fd3-8012-8009-1c9909b06bc6`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo de quien alquila
-Asunto: bookliner - Ana: Trato cancelado · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - Ana: Trato cancelado · pantalla de bajo, La sala, sábado 19
 
 Ana ha cancelado el trato: ya no hace falta que lleves tu pantalla de bajo a La sala el sábado 19 de diciembre.
 
@@ -303,9 +303,9 @@ El trato, ya cancelado:
 A quien respondió y no fue elegido. Nodo `bc8d00ff-0fd3-8012-8009-1c975d9bd880`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo que dejó al responder
-Asunto: bookliner - Ana: Trato con otra persona · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - Ana: Trato con otra persona · pantalla de bajo, La sala, sábado 19
 
 Gracias por responder al «se busca» de pantalla de bajo para el sábado 19 de diciembre en La sala, Vitoria-Gasteiz.
 
@@ -317,9 +317,9 @@ Quien organiza ha cerrado el trato con otra persona. No tienes que hacer nada.
 A quien respondió. Nodo `bc8d00ff-0fd3-8012-8009-1c97af8cf2bc`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo que dejó al responder
-Asunto: bookliner - Ana: Ya no se busca · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - Ana: Ya no se busca · pantalla de bajo, La sala, sábado 19
 
 Gracias por responder al «se busca» de pantalla de bajo para el sábado 19 de diciembre en La sala, Vitoria-Gasteiz.
 
@@ -331,9 +331,9 @@ Quien organiza ha cerrado el «se busca» sin elegir ninguna respuesta: ya no ne
 A quien organiza. Nodo `a8eafb66-84d8-80e0-8009-21ab85d82562`.
 
 ```
-De: bookliner
+De: noroadie
 Para: el correo de quien organiza
-Asunto: bookliner - Sin trato, entra el plan B · pantalla de bajo, La sala, sábado 19
+Asunto: noroadie - Sin trato, entra el plan B · pantalla de bajo, La sala, sábado 19
 
 Tu «se busca» de pantalla de bajo para el sábado 19 de diciembre en La sala, Vitoria-Gasteiz, ha llegado a su fecha límite sin trato. Ya no admite respuestas.
 

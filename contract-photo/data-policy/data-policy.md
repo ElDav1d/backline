@@ -73,7 +73,7 @@ El comienzo en negrita de un punto de lista es el que va en `font.weight.strong`
 | Qué | Texto |
 |---|---|
 | Título | «Qué hacemos con tus datos» |
-| Entrada | «bookliner sirve para repartir el equipo de un concierto entre las bandas que tocan. Guardamos solo lo que hace falta para eso. No vendemos tus datos ni ponemos publicidad.» |
+| Entrada | «noroadie sirve para repartir el equipo de un concierto entre las bandas que tocan. Guardamos solo lo que hace falta para eso. No vendemos tus datos ni ponemos publicidad.» |
 | Apartado 1 | «Quién responde de ellos» |
 | Quién | «David Vivó. Escríbele a» |
 | Correo | «dvivoes@yahoo.es» |
@@ -110,11 +110,11 @@ Es un párrafo `body` y, debajo, un `Link`, «Qué hacemos con tus datos», sepa
 
 | Pantalla | Texto de la línea |
 |---|---|
-| Identificarse, `identify-email` | «David Vivó, responsable de bookliner, guarda tu correo para que puedas entrar. Puedes pedir verlo, corregirlo o borrarlo.» |
-| Responder, `reply` | «David Vivó, responsable de bookliner, guarda tu correo para avisarte si te eligen. Puedes pedir verlo, corregirlo o borrarlo.» |
-| Añadir un concierto, `gig-sheet-create` | «David Vivó, responsable de bookliner, guarda estos datos para organizar el concierto. Puedes pedir verlos, corregirlos o borrarlos. Si son de otra persona, avísala antes.» |
-| Decir quién eres, `gig-sheet-who` | «David Vivó, responsable de bookliner, guarda tu nombre y tu papel para que se sepa quién dijo qué. Puedes pedir verlos, corregirlos o borrarlos.» |
-| Aceptar el trato, `deal-accept` | «David Vivó, responsable de bookliner, guarda tu nombre, tu correo y tu teléfono para este trato. Puedes pedir verlos, corregirlos o borrarlos.» |
+| Identificarse, `identify-email` | «David Vivó, responsable de noroadie, guarda tu correo para que puedas entrar. Puedes pedir verlo, corregirlo o borrarlo.» |
+| Responder, `reply` | «David Vivó, responsable de noroadie, guarda tu correo para avisarte si te eligen. Puedes pedir verlo, corregirlo o borrarlo.» |
+| Añadir un concierto, `gig-sheet-create` | «David Vivó, responsable de noroadie, guarda estos datos para organizar el concierto. Puedes pedir verlos, corregirlos o borrarlos. Si son de otra persona, avísala antes.» |
+| Decir quién eres, `gig-sheet-who` | «David Vivó, responsable de noroadie, guarda tu nombre y tu papel para que se sepa quién dijo qué. Puedes pedir verlos, corregirlos o borrarlos.» |
+| Aceptar el trato, `deal-accept` | «David Vivó, responsable de noroadie, guarda tu nombre, tu correo y tu teléfono para este trato. Puedes pedir verlos, corregirlos o borrarlos.» |
 
 ## Requisitos propios
 

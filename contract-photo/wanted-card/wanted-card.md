@@ -19,7 +19,7 @@ Mide 1200 × 630 px. Las medidas son del nodo, en píxeles de la imagen.
 | La ciudad | Su nombre | Voz de las ciudades, 700, a 96 | 72 y 268 |
 | El día | «Sábado 19 de diciembre» | Voz de trabajo, 700, a 56 | 72 y 378 |
 | El símbolo de la marca | El hueco, un cuadrado de 64 con las esquinas a 8 | | 72 y 496 |
-| El nombre de la marca | «bookliner» | Voz de las ciudades, 500, a 76 | 152 y 488 |
+| El nombre de la marca | «noroadie» | Voz de las ciudades, 500, a 76 | 152 y 488 |
 
 - **El interlineado de todos los textos es 1,05.**
 - **Los tamaños no son tokens:** esto es una imagen, no una página, y no crece con la letra del usuario.

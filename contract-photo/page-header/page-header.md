@@ -6,7 +6,7 @@ Identificador: `PageHeader`.
 
 Dice qué producto es y quién habla. Lleva la marca, y la marca lleva a la lista de conciertos. Va encima de la barra de página de arriba, `contract-photo/page-bar/page-bar.md`.
 
-**La marca es provisional y no está diseñada.** El nombre, «bookliner», es provisional. El símbolo es un hueco: un cuadrado liso. El nombre definitivo, el símbolo, el dibujo del logotipo y su color son la decisión D41 del plan, en el ticket #179. Esta ficha fija la estructura: dónde va la cabecera, qué mide y qué partes tiene. Decidido en las preguntas 142 y 143 del plan.
+**La marca no está diseñada.** El nombre es «noroadie», y es definitivo (pregunta 277 del plan). El símbolo es un hueco: un cuadrado liso. El símbolo, el dibujo del logotipo y su color son la decisión D41 del plan, en el ticket #179. Hasta entonces, las capturas llevan el nombre anterior. Esta ficha fija la estructura: dónde va la cabecera, qué mide y qué partes tiene. Decidido en las preguntas 142 y 143 del plan.
 
 ## Anatomía
 
@@ -63,7 +63,7 @@ No tiene estados propios. La marca es un enlace, con el foco de `contract-photo/
 ## Con teclado y con lector de pantalla
 
 - **La marca es un enlace a la lista de conciertos.** Es lo primero que recibe el foco en la pantalla.
-- **Su nombre accesible es el nombre del producto y adónde lleva:** «bookliner, tus conciertos».
+- **Su nombre accesible es el nombre del producto y adónde lleva:** «noroadie, tus conciertos».
 - **El nombre del producto no es el `h1`.** El encabezado principal de la página sigue siendo el título de la barra de página.
 - **El símbolo está oculto al lector de pantalla:** la marca la dice su nombre.
 - **La zona de toque de la marca mide `size.target` de alto,** aunque el símbolo y el nombre midan menos.
@@ -71,7 +71,7 @@ No tiene estados propios. La marca es un enlace, con el foco de `contract-photo/
 
 ## Textos
 
-- **El nombre:** «bookliner», en minúsculas. Es provisional.
+- **El nombre:** «noroadie», en minúsculas.
 
 ## Requisitos propios
 
