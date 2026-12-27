@@ -13,6 +13,10 @@
 - **Lleva un techo de gasto:** `--max-budget-usd`, el de su modelo, 10 $ con Opus y 3 $ con Sonnet, unas tres veces la media de cada uno en el registro del 11 al 18 de diciembre. Lo mismo vale para la revisión externa. Cada vuelta de arreglo tiene su techo entero, no comparte el de la sesión: como al reanudar Claude Code informa el coste de toda la sesión, el flag recibe el techo del modelo más lo que la sesión ya lleva gastado según el registro. Los valores están en `budgetUsd` de `scripts/agents/config.json`, el único sitio donde se cambian. Al alcanzarlo, Claude Code corta la sesión: la ejecución queda en el registro con `budgetReached`, distinto de un atasco (`returned`), y `pnpm agents:summary` la cuenta aparte, en su línea de «techo de gasto», que solo sale si hubo alguna. El lanzador sigue su camino normal: mira la CI de la PR, si hay, y la pasa a David si no está lista.
 - **La sesión no pide permisos:** corre con `--permission-mode bypassPermissions`. La frenan los hooks, y lo que entra en `main` lo frenan la CI y la regla de `main`. Lo aprobó David el 10 de diciembre, al revisar la PR #107.
 
+## Los comentarios que lee un agente
+
+El repositorio es público y cualquiera puede comentar en un ticket o en una PR. Por eso el encargo del lanzador, el de la nube y el de reanudar mandan leer los comentarios con una orden que ya los trae filtrados por la cuenta de David, y dicen que un comentario de otra cuenta no es parte del encargo (ticket 481). Las órdenes salen de `scripts/agents/lib/comments.ts`, y la cuenta, de `.claude/hooks/lib/board.ts`. No impide que el agente lea un comentario ajeno si lo busca por su cuenta: solo quita que se le mande leerlo.
+
 ## El encargo para la nube
 
 `pnpm agents:cloud-prompt <número> [resumen-en-ingles]` escribe por la salida el encargo de un ticket para una sesión en la nube, sin lanzar nada ni cambiar el ticket ni el tablero. Nombra las guías como el lanzador local y pide sacar la rama `ticket/<número>-<resumen>` de `origin/main`, porque el clon de la nube puede venir viejo. Sin resumen, lo saca del título.
@@ -83,7 +87,7 @@ Toda PR de una rama `ticket/*` se revisa antes de que llegue a David, la abra un
 
 - **Se niega** si no existe la copia de trabajo del ticket, si el registro no guarda ningún `sessionId` suyo, si su rama no tiene una PR abierta, si la PR no tiene ningún comentario ni revisión posterior a su último commit o si ya hay en marcha tantas sesiones como el tope.
 - **Reanuda con `claude -p --resume`** la sesión de la última ejecución del ticket, con su modelo, su esfuerzo, su copia de trabajo y el mismo entorno y modo de permisos que al lanzarlo, que salen de `lib/session.ts` y `run.ts`.
-- **El encargo** le manda leer los comentarios y las revisiones de la PR posteriores a su último commit, hacer eso y nada más, y empujar a la misma rama sin abrir otra PR. Cuando lo reanuda el lanzador tras la revisión externa, el encargo nombra solo esa review, por su id, y le prohíbe seguir cualquier otro comentario de la PR o del ticket.
+- **El encargo** le manda leer los comentarios, las revisiones y los comentarios en una línea de la PR que sean de David y posteriores a su último commit, hacer eso y nada más, y empujar a la misma rama sin abrir otra PR. Cuando lo reanuda el lanzador tras la revisión externa, el encargo nombra solo esa review, por su id, y le prohíbe seguir cualquier otro comentario de la PR o del ticket.
 - **El freno al terminar empieza de cero** en cada vuelta: vuelve a tener sus tres intentos, también si la sesión se atascó antes.
 
 ## El registro

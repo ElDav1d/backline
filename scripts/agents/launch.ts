@@ -6,6 +6,7 @@
 
 import { existsSync } from 'node:fs'
 import { BOARD, moveCard } from '../../.claude/hooks/lib/board.ts'
+import { NOT_THE_TASK, ticketComments } from './lib/comments.ts'
 import { guidesToRead } from './lib/guides.ts'
 import { mainRoot } from './lib/runs.ts'
 import {
@@ -37,7 +38,7 @@ function openBlockers(number: number, cwd: string): number {
 }
 
 function prompt(number: number, ticket: Ticket, branch: string): string {
-  return `Eres un agente de fondo. Tu encargo es el ticket #${number}, «${ticket.title}», que va abajo. Lee también sus comentarios, con \`gh issue view ${number} --comments\`, y cumple sus criterios de aceptación, ni más ni menos.
+  return `Eres un agente de fondo. Tu encargo es el ticket #${number}, «${ticket.title}», que va abajo. Lee también sus comentarios, con \`${ticketComments(number)}\`, y cumple sus criterios de aceptación, ni más ni menos. ${NOT_THE_TASK}
 
 Trabajas en esta copia de trabajo, en la rama \`${branch}\`, que sale de \`main\`. Empieza con \`pnpm install\`. Al terminar, con las comprobaciones en verde, empuja la rama y abre la PR contra \`main\` como dice \`docs/agents/git.md\`.
 
