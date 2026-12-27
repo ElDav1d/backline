@@ -6,6 +6,7 @@ import {
   changedFiles,
   GUIDES,
   readingOf,
+  type Reading,
   readTranscript,
   transcriptOf,
 } from './lib/guides.ts'
@@ -18,15 +19,22 @@ function percent(part: number, whole: number): string {
 function report(root: string, runs: Run[]): string {
   // A round only resumes a session: the launch is the run that reads.
   const launches = runs.filter((run) => !run.round && run.sessionId)
-  const measured = launches.flatMap((run) => {
+  const measured: ({ run: Run } & Reading)[] = []
+  // The runs nothing says what they changed: they are not "no part".
+  const unknown: Run[] = []
+  for (const run of launches) {
     const file = transcriptOf(run.sessionId ?? '')
-    if (!file) return []
+    if (!file) continue
     const changed = changedFiles(root, run.branch, run.startedAt)
-    return [
-      { run, ...readingOf(readTranscript(file), run.worktree, changed) },
-    ]
-  })
-  if (measured.length === 0) return 'No hay ninguna transcripción que medir.\n'
+    if (!changed) unknown.push(run)
+    else
+      measured.push({
+        run,
+        ...readingOf(readTranscript(file), run.worktree, changed),
+      })
+  }
+  if (measured.length === 0 && unknown.length === 0)
+    return 'No hay ninguna transcripción que medir.\n'
   const lines = measured.map(
     ({ run, parts, read, shell }) =>
       `#${run.ticket}: partes ${parts.join(', ') || 'ninguna con guía'}; Read ${read.map((g) => g.split('/').pop()).join(', ') || '-'}; shell ${shell.map((g) => g.split('/').pop()).join(', ') || '-'}`,
@@ -42,6 +50,11 @@ function report(root: string, runs: Run[]): string {
   })
   return `${[
     `Ejecuciones medidas: ${measured.length} de ${launches.length} lanzamientos`,
+    ...(unknown.length > 0
+      ? [
+          `Sin saber sus ficheros: ${unknown.length} (${unknown.map((run) => `#${run.ticket}`).join(', ')})`,
+        ]
+      : []),
     '',
     ...lines,
     '',
