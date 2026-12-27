@@ -10,6 +10,12 @@ const nextConfig: NextConfig = {
   // in docs/agents/, and versions change only through a ticket.
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // The version of the errors sent to Sentry: the commit being deployed, which
+  // GitHub Actions gives to the build.
+  env: { SENTRY_RELEASE: process.env.GITHUB_SHA ?? '' },
+  // The source maps of the browser's code, only for the deploy to upload them
+  // to Sentry and take them out of what it publishes (deploy.yml).
+  productionBrowserSourceMaps: process.env.SENTRY_SOURCE_MAPS === 'true',
   // The address of the sign-in screen carries where to return and, in the
   // email's link, a secret: it travels to no other site, and no other site
   // frames the screen. The address of a gig sheet is its link, a secret too,
