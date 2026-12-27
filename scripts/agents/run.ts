@@ -111,7 +111,7 @@ interface Review {
 }
 
 // Waits for the external review, which the cloud makes when the PR is opened
-// (docs/agents/guards.md, «La revisión externa»). Gives what it
+// (docs/agents/guards/launcher.md, «La revisión externa»). Gives what it
 // found and the id of the review: `no report` when it does not come in time.
 function cloudReview(run: Run): { findings: Outcome; review?: number } {
   const pr = pullRequestNumber(run)
