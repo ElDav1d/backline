@@ -67,7 +67,8 @@ None. Reading leaves no trace, and no email leaves either.
 - **Any other page,** like the public one of a "wanted", does not say from when it is. Its copy lasts a day and is used only when there is no network.
 - **A new version of the web does not erase what was kept,** unless the shape of the data changes.
 - **On a shared browser, the deal kept can be read by the next person,** and no screen signs out yet. It is one of the things to solve before opening to the public ([#137](https://github.com/ElDav1d/backline/issues/137)).
-- **It has not been tried on a real iPhone** ([#77](https://github.com/ElDav1d/backline/issues/77)). It has been measured in Chromium, and David tried on Safari for macOS that what was kept opens after a new version.
+- **Safari erases it sooner:** after 7 days without visiting the web, unless it is installed on the home screen.
+- **It has not been tried on a real iPhone** ([#137](https://github.com/ElDav1d/backline/issues/137)). It has been measured in Chromium, and David tried on Safari for macOS that what was kept opens after a new version.
 
 **Where it is in the code:** [`apps/web/src/shared/offline/`](../../apps/web/src/shared/offline/), [`apps/web/src/shared/data-cache/`](../../apps/web/src/shared/data-cache/) and [`docs/agents/offline.md`](../agents/offline.md), with what was measured.
 

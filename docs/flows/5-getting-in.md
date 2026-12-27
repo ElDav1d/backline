@@ -16,7 +16,7 @@ Reading a "wanted" notice and replying to it need no door at all.
 
 ```mermaid
 erDiagram
-  SIGN_IN_CODE |o--o| SESSION : opens
+  SIGN_IN_CODE |o--o{ SESSION : opens
   DEAL |o--o| SIGN_IN_CODE : "has as its link"
   SIGN_IN_CODE {
     text email
@@ -31,6 +31,8 @@ erDiagram
     datetime last_used_at
   }
 ```
+
+A code and the link sent with it open one session between the two. The link of "you have been chosen" opens one each time it is used, while the deal waits.
 
 There is no user table: an address is all there is. The code, the links of the emails and the session are stored as digests, so reading the database is not enough to get in. The link of a gig sheet is stored as it is, because the list of gigs has to build its address.
 
@@ -78,7 +80,7 @@ With the link of a gig sheet there is no session: the browser asks for a name, a
 | Out of tries | Five wrong ones |
 | Expired | Ten minutes have passed |
 
-Whoever asks for another code has to use the last one.
+Asking for another code leaves the previous one without use. The link of that earlier email still works until it expires, is used or its code runs out of tries.
 
 ## The events
 

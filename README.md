@@ -115,4 +115,4 @@ To start in a fresh clone: `nvm use`, `pnpm install` and `pnpm check`. The API t
 
 ## Status
 
-Started in December 2026. Every step of the first demo, on 31 December, is in `main`, and CI plays its script on the pull requests that touch the product. Until then: fixes, a manual accessibility pass ([#82](https://github.com/ElDav1d/backline/issues/82)) and a rehearsal on two phones ([#87](https://github.com/ElDav1d/backline/issues/87)). What the demo covers is in [`docs/discovery/03-solucion.md`](docs/discovery/03-solucion.md).
+Started in December 2026. Every step of the first demo, on 31 December, is in `main`, and CI plays its script on the pull requests that touch the product. Until then: fixes, a manual accessibility pass ([#82](https://github.com/ElDav1d/backline/issues/82)) and a rehearsal on two phones ([#87](https://github.com/ElDav1d/backline/issues/87)). What the demo covers is in [`docs/discovery/03-solucion.md`](docs/discovery/03-solucion.md), with one change: whoever rents the piece opens the "wanted" notice by its public link, because the city board that document names is not built.
