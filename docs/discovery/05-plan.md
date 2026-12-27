@@ -833,7 +833,7 @@ Decidido «de momento» en la pregunta 269, el 25 de diciembre: por SMTP con Res
 
 - **El dominio es `noroadie.com`,** comprado en Cloudflare el 26 de diciembre por 11,17 dólares al año, con renovación automática (pregunta 277). Su DNS se queda en Cloudflare: cambiarlo obliga a trasladar el dominio.
 - **El correo ya sale desde producción,** desde `avisos@noroadie.com`. El 26 de diciembre David verificó el dominio en Resend, puso las variables en Render y recibió un código que le sirvió para identificarse. Lo que falta por probar está en el #445.
-- **Decisión abierta:** si la web usa también ese dominio. Es el D27, #13.
+- **La web usa también ese dominio:** está en `https://noroadie.com` desde el 27 de diciembre (pregunta 278). `www.noroadie.com` redirige ahí, y la dirección de Vercel sigue abriendo la web.
 - **Fecha tope:** antes de que use el producto alguien que no sea David, o cuando el nombre deje de ser provisional. Está en el #137.
 
 Lo que sigue es lo que se comparó en la pregunta 36.
@@ -1106,6 +1106,8 @@ Ya estaba confirmada con la condición del servidor. Fable fija aquí la forma, 
 - **Cada una dura en torno a una hora y tiene tres partes.** David explica la pieza. Cambia una regla en vivo, del fichero de datos al código. Y encuentra un fallo que Fable ha plantado en una rama.
 - **El resultado se apunta** en el mismo registro de la carpeta de especificaciones.
 - **No bloquea la demo.** Cada una es un ticket de David con fecha.
+- **Las fechas cambiaron el 27 de diciembre, «de momento» (pregunta 279).** Los permisos, su especificación (#116) y su defensa (#58), el martes 29. La página pública (#117 y #69), las migraciones (#35 y #42) y los eventos (#118 y #83), después del 31.
+- **Decisión abierta:** qué día va cada una de esas tres. **Fecha tope:** el jueves 31, al cerrar la entrega.
 
 ### Cómo se protegen
 
@@ -1300,7 +1302,7 @@ Salió en la sesión de diseño 4 (#33), el 15 de diciembre. David, al ver las p
 - **Se parte en dos.** La cabecera es estructura: va en todas las pantallas y en los tres anchos, y añadirla después de la foto obligaría a redibujarlas. Se dibuja ahora, dentro del #33. El símbolo, el logotipo y el nombre definitivo son la decisión D41, con su ticket, y no bloquean el MVP.
 - **No se diseña ni el símbolo ni el logotipo, pero las pantallas se diseñan contando con ellos.** La marca tendrá dos partes: un símbolo cuadrado a la izquierda, que tiene que aguantar solo como icono de pestaña y como pantalla de arranque, y el nombre a la derecha. Las pantallas llevan su hueco, y cada parte se puede usar sin la otra.
 - **El nombre se escribe en la familia de la voz de las ciudades, en su peso 500,** para que no se confunda con un nombre de ciudad, que va en el 700. David propone además redondear los bordes de las letras, para que hablen el idioma de los pictogramas: eso es dibujo del logotipo, y es de D41. `04-direccion-visual.md` reservaba esa voz a la lista de una gira y a la tarjeta del «se busca»: se corrigió el 15 de diciembre.
-- **El nombre es «noroadie».** Lo decidió David el 26 de diciembre (pregunta 277, #448). Lo que lee el usuario sigue diciendo «bookliner» hasta que se cambie.
+- **El nombre es «noroadie».** Lo decidió David el 26 de diciembre (pregunta 277, #448). Lo que lee el usuario dice «noroadie» desde el 27 de diciembre (#475).
 - **El nombre provisional era «bookliner».** Lo propuso David. Sustituye a «backline» en lo que lee el usuario. El repositorio, el dominio y los documentos siguen llamándose backline hasta D41: renombrarlos por un nombre provisional es trabajo que se repetiría.
 - **Dónde aparece la cabecera.** En escritorio, siempre. En móvil y en tablet, solo donde no hay una tarea en curso: identificarse, la lista de conciertos y la página pública. Una pantalla con tarea en curso no lleva marca en esos dos anchos: se descartó llevar solo el símbolo. El nombre lleva a la lista de conciertos y no es el título de la pantalla. Decidido el 15 de diciembre.
 - **La marca lleva color, y es el de calma de la pregunta 142.** Fable y la otra voz de la sesión lo desaconsejaron: un color que está en la cabecera deja de decir «esto está resuelto» en una lista. Lo decidió David. Con la decisión de arriba, en móvil y en tablet la marca y una lista no coinciden casi nunca en la misma pantalla. El valor del color sigue abierto.
@@ -1617,7 +1619,7 @@ Ordenados por lo que pueden costar.
 | La sesión de diseño pide más criterio de David del previsto, y la revisión externa encuentra arreglos en cada PR de agente | El checkpoint del 15 de diciembre: los agentes fusionan de 7 a 12 PR al día, las horas de David que quedan hasta el 27 son unas 50 y lo que tiene con fecha suma unas 53 | El camino de Alicante primero, D16 partido en dos y la revisión externa antes de David, E19. Pregunta 156 |
 | La semana del 14 es la más cargada para David | Diseño casi a diario, tres especificaciones y una defensa | Las defensas no bloquean la demo, y las consultas de eventos son lo primero que se aplaza |
 | La API gratuita tarda en torno a un minuto en despertar | El plan gratuito del proveedor | Las tres medidas que lo tapan, y el plan de pago como decisión del lunes 28 |
-| El correo sale de una cuenta de Gmail | No hay dominio propio | Basta para la demo. Puede acabar en correo no deseado, y Google no recomienda las contraseñas de aplicación |
+| El correo sale de un dominio recién comprado | `noroadie.com` es del 26 de diciembre | Basta para la demo. Puede acabar en correo no deseado |
 | Solo caben dos agentes a la vez en la máquina de David | Tiene 8 GB de memoria | Probar la nube con el primer ticket de agente que esté listo (#40), el viernes 11 |
 | Nada impide por norma un push a `main` hasta que el repositorio sea público y estén los hooks | El plan gratuito de GitHub en un repositorio privado | Son los dos primeros pasos del martes 8 |
 | Varias piezas del stack acaban de cambiar de versión mayor | TypeScript 7, Storybook 11, Vitest 5 y PostgreSQL 19 | El primer ticket del entorno comprueba juntas las versiones elegidas |
