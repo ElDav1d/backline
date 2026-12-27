@@ -144,16 +144,6 @@ function pieceInSentence(terms: DealTerms): string {
   return terms.piece.toLocaleLowerCase(defaultLocale)
 }
 
-// «20 € La primera banda y 20 € La segunda banda».
-function sharesOf(terms: DealTerms): string {
-  if (terms.share === null || terms.payers.length === 0) return ''
-  const t = texts.deal.page
-  const share = formatPrice(terms.share, defaultLocale)
-  const each = terms.payers.map((band) => t.share(share, band))
-  if (each.length === 1) return t.paidBy(each[0] ?? '')
-  return t.paidBy(`${each.slice(0, -1).join(', ')} y ${each.at(-1) ?? ''}`)
-}
-
 function dealOfOrganizer(deal: DealFacts): string {
   const t = texts.deal.page
   const terms = deal.terms
@@ -163,7 +153,7 @@ function dealOfOrganizer(deal: DealFacts): string {
     pieceInSentence(terms),
     gigDayInSentence(terms),
   )
-  return `${brings} ${t.paidInHand(price)}${sharesOf(terms)}.`
+  return `${brings} ${t.paidInHand(price)}`
 }
 
 // The day after the gig the deal is «Reconfirmado» or, if it never was, or a
@@ -466,7 +456,7 @@ function nextStepsOf(deal: DealFacts, stage: Stage): string | null {
 
 function agreedOnThePageOf(deal: DealFacts, stage: Stage): AgreedShown | null {
   if (stage === 'not-closed') return null
-  return agreedOf(deal)
+  return agreedOf(deal, deal.gig_sheet_link !== null)
 }
 
 // The page of the deal, for whoever is one of its two parties. Whoever

@@ -61,12 +61,10 @@ def test_returns_the_deal_with_what_the_chosen_replier_may_do(
         "city",
         "gig_date",
         "organizer_name",
-        "payers",
         "piece",
         "price",
         "reply_piece",
         "reply_specs",
-        "share",
         "supplier_email",
         "venue",
         "vouched",
@@ -80,8 +78,6 @@ def test_returns_the_deal_with_what_the_chosen_replier_may_do(
     assert terms["city"] is None
     assert terms["address"] is None
     assert terms["organizer_name"] is None
-    assert terms["payers"] == []
-    assert terms["share"] is None
     assert terms["supplier_email"] == "replier@example.test"
     assert terms["vouched"] is False
 

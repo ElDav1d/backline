@@ -37,8 +37,6 @@ export const closedMock = {
     city: 'Vitoria-Gasteiz',
     address: 'Calle Mayor, 12',
     organizer_name: 'Ana',
-    payers: ['Band A', 'Band B'],
-    share: '20.00',
     supplier_email: null,
     vouched: false,
   },

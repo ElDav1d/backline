@@ -455,8 +455,8 @@ export const texts = {
       // llamar de tu hoja: Ana, 611 111 111.»
       whatHappens: (whoToCall: string) =>
         `Le enviaremos el trato a su correo. Cuando lo acepte, verá a quién llamar de tu hoja: ${whoToCall}.`,
-      youAccept: (email: string) =>
-        `Al elegirla, aceptas el trato por el cartel: queda registrado a tu nombre, con tu correo ${email} y la fecha de hoy.`,
+      youAccept: (price: string, email: string) =>
+        `Al elegirla, aceptas el trato por el cartel: le pagas tú los ${price} y respondes si algo se rompe. Queda registrado a tu nombre, con tu correo ${email} y la fecha de hoy.`,
       choose: 'Elegir esta respuesta',
       choosing: 'Eligiendo…',
       chosen:
@@ -522,13 +522,15 @@ export const texts = {
       money: 'El dinero',
       // «40 €, en mano al entregar.»
       inHand: (price: string) => `${price}, en mano al entregar.`,
-      // «Lo pagan La primera banda y La segunda banda, que la usan: 20 € cada
-      // una.»
-      paidByMany: (bands: string, share: string) =>
-        `Lo pagan ${bands}, que la usan: ${share} cada una.`,
-      // One band that pays is not drawn: said as the photo says many.
-      paidByOne: (band: string) => `Lo paga ${band}, que la usa.`,
-      broken: 'Si algo se rompe, lo paga quien lo rompe.',
+      // «Te los paga Ana, que organiza.» A deal whose sheet names nobody is
+      // not drawn.
+      paidBy: (organizer: string | null) =>
+        organizer === null
+          ? 'Te los paga quien organiza.'
+          : `Te los paga ${organizer}, que organiza.`,
+      // «Si algo se rompe, responde Ana.»
+      broken: (organizer: string | null) =>
+        `Si algo se rompe, responde ${organizer ?? 'quien organiza'}.`,
       forTheDay: 'Para el día',
       name: 'Tu nombre',
       nameExample: 'Cómo quieres que te llamen',
@@ -625,13 +627,11 @@ export const texts = {
         'Sin conexión. Todavía no has reconfirmado: vuelve a intentarlo cuando la recuperes.',
       setTimes: 'Fijar los horarios',
       changeTimes: 'Cambiar los horarios',
-      // «Juan trae su pantalla de bajo el sábado 19 de diciembre. Pagáis 40 €
-      // en mano: 20 € La primera banda y 20 € La segunda banda.»
+      // «Juan trae su pantalla de bajo el sábado 19 de diciembre. Le pagas 40 €
+      // en mano.»
       dealOrganizer: (supplier: string, piece: string, day: string) =>
         `${supplier} trae su ${piece} el ${day}.`,
-      paidInHand: (price: string) => `Pagáis ${price} en mano`,
-      paidBy: (shares: string) => `: ${shares}`,
-      share: (amount: string, band: string) => `${amount} ${band}`,
+      paidInHand: (price: string) => `Le pagas ${price} en mano.`,
       // «No reconfirmaste hasta el jueves 17 de diciembre y el trato se
       // canceló: ya no hace falta que lleves tu pantalla de bajo.»
       notReconfirmedSupplier: (day: string, piece: string) =>
@@ -695,6 +695,9 @@ export const texts = {
         rents: (supplier: string) => `Alquila ${supplier}.`,
         forTheLineup: (organizer: string) =>
           `Por el cartel, ${organizer}, que organiza.`,
+        // «Se los pagas tú a Juan.», what whoever organizes reads.
+        paidByYou: (supplier: string) => `Se los pagas tú a ${supplier}.`,
+        youAnswer: 'Si algo se rompe, respondes tú.',
         // Provisional: the photo does not quote it without the name.
         forTheLineupUnnamed: 'Por el cartel, quien organiza.',
         vouched: (supplier: string) =>
@@ -733,12 +736,9 @@ export const texts = {
       },
       // «El concierto fue el sábado 19 de diciembre.»
       gigOrganizer: (day: string) => `El concierto fue el ${day}.`,
-      // «El trato: Juan traía su pantalla de bajo y cobraba 40 € en mano, 20 €
-      // de La primera banda y 20 € de La segunda banda.»
+      // «El trato: Juan traía su pantalla de bajo y cobraba 40 € en mano.»
       dealOrganizer: (supplier: string, piece: string, price: string) =>
-        `El trato: ${supplier} traía su ${piece} y cobraba ${price} en mano`,
-      sharedBy: (shares: string) => `, ${shares}`,
-      share: (amount: string, band: string) => `${amount} de ${band}`,
+        `El trato: ${supplier} traía su ${piece} y cobraba ${price} en mano.`,
       questionSupplier: '¿Cumplió el cartel con lo acordado?',
       questionOrganizer: (supplier: string) =>
         `¿Cumplió ${supplier} con lo acordado?`,

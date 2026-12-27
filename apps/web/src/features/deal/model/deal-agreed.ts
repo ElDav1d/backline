@@ -1,5 +1,5 @@
 import { texts } from '@/shared/texts/es'
-import { dealShown, type DealTerms } from './deal-shown'
+import { dealShown, inHandOf, type DealTerms } from './deal-shown'
 import {
   atTheVenue,
   dateInSentence,
@@ -83,16 +83,27 @@ function partiesOf(deal: AgreedFacts): string[] {
   ]
 }
 
-export function agreedOf(deal: AgreedFacts): AgreedShown {
+// Each party reads who pays and who answers for what breaks in its own words.
+function moneyOf(deal: AgreedFacts, organizes: boolean): string[] {
   const t = texts.deal.page.agreed
-  const { piece, money, broken } = dealShown(deal.terms)
+  if (organizes) {
+    const paid = t.paidByYou(deal.supplier_name ?? '')
+    return [`${inHandOf(deal.terms)} ${paid}`, t.youAnswer]
+  }
+  const { money, broken } = dealShown(deal.terms)
+  return [money, broken]
+}
+
+export function agreedOf(deal: AgreedFacts, organizes: boolean): AgreedShown {
+  const t = texts.deal.page.agreed
+  const { piece } = dealShown(deal.terms)
   return {
     title: t.title,
     hint: t.hint,
     blocks: [
       { title: t.piece, paragraphs: [piece] },
       { title: t.handOver, paragraphs: [handOverOf(deal)] },
-      { title: t.money, paragraphs: [money, broken] },
+      { title: t.money, paragraphs: moneyOf(deal, organizes) },
       { title: t.parties, paragraphs: partiesOf(deal) },
     ],
   }

@@ -36,8 +36,6 @@ export const dealMock = {
     city: 'City A',
     address: 'Street A, 1',
     organizer_name: 'Organizer A',
-    payers: ['Band A', 'Band B'],
-    share: '20.00',
     supplier_email: 'supplier-a@mail.test',
     vouched: false,
   },

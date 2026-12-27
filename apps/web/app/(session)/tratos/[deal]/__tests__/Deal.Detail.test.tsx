@@ -51,13 +51,22 @@ it('says the deal in a sentence', async () => {
   expect(deal).toBeInTheDocument()
 })
 
-it('shows who pays and how much each band puts in', async () => {
+it('says whoever organizes pays, and never which bands do', async () => {
   render(<Page />)
 
   const paid = await screen.findByText(
-    '40 €, en mano al entregar. Lo pagan Band A y Band B, que la usan: 20 € cada una.',
+    '40 €, en mano al entregar. Te los paga Organizer A, que organiza.',
   )
   expect(paid).toBeInTheDocument()
+})
+
+it('says whoever organizes answers for what breaks', async () => {
+  render(<Page />)
+
+  const broken = await screen.findByText(
+    'Si algo se rompe, responde Organizer A.',
+  )
+  expect(broken).toBeInTheDocument()
 })
 
 it('shows the piece whoever replied wrote, and how it is', async () => {

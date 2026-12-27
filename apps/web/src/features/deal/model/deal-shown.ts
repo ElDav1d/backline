@@ -14,8 +14,6 @@ export interface DealTerms {
   city: string | null
   address: string | null
   organizer_name: string | null
-  payers: string[]
-  share: string | null
   supplier_email: string | null
   // Whether somebody of the lineup knows whoever rents the piece.
   vouched: boolean
@@ -50,12 +48,6 @@ function joined(parts: (string | null | undefined)[]): string | null {
   return written.join(', ')
 }
 
-// «La primera banda y La segunda banda», «A, B y C».
-function bandsShown(bands: string[]): string {
-  if (bands.length === 1) return bands[0] ?? ''
-  return `${bands.slice(0, -1).join(', ')} y ${bands.at(-1) ?? ''}`
-}
-
 function priceShown(price: string | null): string {
   if (price === null) return ''
   return formatPrice(price, defaultLocale)
@@ -68,8 +60,8 @@ export interface DealShown {
   // The piece whoever replied wrote, and how it is.
   piece: string
   handOver: string
-  // The money in a paragraph, and who pays what if something breaks in
-  // another.
+  // The money in a paragraph, and who answers if something breaks in
+  // another, as whoever rents the piece reads them.
   money: string
   broken: string
   // Whoever organizes, by name: «Ana».
@@ -77,16 +69,9 @@ export interface DealShown {
   email: string
 }
 
-function moneyOf(terms: DealTerms): string {
-  const t = texts.deal.accept
-  const inHand = t.inHand(priceShown(terms.price))
-  if (terms.payers.length > 1 && terms.share !== null) {
-    return `${inHand} ${t.paidByMany(bandsShown(terms.payers), priceShown(terms.share))}`
-  }
-  if (terms.payers.length === 1) {
-    return `${inHand} ${t.paidByOne(terms.payers[0] ?? '')}`
-  }
-  return inHand
+// «40 €, en mano al entregar.», which both parties read before who pays.
+export function inHandOf(terms: DealTerms): string {
+  return texts.deal.accept.inHand(priceShown(terms.price))
 }
 
 // «Pantalla de bajo 4×10, a 8 Ω. Con ruedas.»: what whoever replied wrote of
@@ -117,8 +102,8 @@ export function dealShown(terms: DealTerms): DealShown {
     handOver: t.handOverWhere(
       joined([terms.venue, terms.address, terms.city]) ?? '',
     ),
-    money: moneyOf(terms),
-    broken: t.broken,
+    money: `${inHandOf(terms)} ${t.paidBy(terms.organizer_name)}`,
+    broken: t.broken(terms.organizer_name),
     organizer: terms.organizer_name ?? '',
     email: terms.supplier_email ?? '',
   }

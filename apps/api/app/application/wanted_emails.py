@@ -253,13 +253,6 @@ def declined(
     )
 
 
-def _names(bands: list[str]) -> str:
-    """«La primera banda y La segunda banda», «A, B y C»."""
-    if len(bands) == 1:
-        return bands[0]
-    return f"{', '.join(bands[:-1])} y {bands[-1]}"
-
-
 @dataclass(frozen=True)
 class Agreed:
     """What a closed deal says, for the emails that summarize it."""
@@ -270,15 +263,14 @@ class Agreed:
     # Whom to call of whoever rents the piece.
     supplier_name: str
     supplier_phone: str
-    # The bands that pay for it, and what each one puts in.
-    payers: list[str]
-    share: Decimal | None
     # The day it was closed, at the venue.
     closed_on: date
     deal_link: str
 
 
-def _agreed_lines(agreed: Agreed, times: str, call: str) -> str:
+def _agreed_lines(
+    agreed: Agreed, *, times: str, paid: str, broken: str, call: str
+) -> str:
     gig_sheet = agreed.gig_sheet
     reply = agreed.reply
     assert reply.price is not None, "A chosen reply has its price"
@@ -290,21 +282,14 @@ def _agreed_lines(agreed: Agreed, times: str, call: str) -> str:
     where = ", ".join(
         part for part in (gig_sheet.venue, gig_sheet.address, gig_sheet.city) if part
     )
-    money = f"El dinero: {_euros(reply.price)}, en mano al entregar."
-    if agreed.payers and agreed.share is not None:
-        money += (
-            f" Lo pagan {_names(agreed.payers)}, {_euros(agreed.share)} cada una."
-            if len(agreed.payers) > 1
-            else f" Lo paga {agreed.payers[0]}."
-        )
     return (
         "Lo acordado:\n"
         f"La pieza: {piece}\n"
         f"Dónde: {where}.\n"
         "Entrega y recogida: antes de la prueba de sonido y al acabar. "
         f"{times}\n"
-        f"{money}\n"
-        "Si algo se rompe, lo paga quien lo rompe.\n"
+        f"El dinero: {_euros(reply.price)}, en mano al entregar. {paid}\n"
+        f"{broken}\n"
         f"A quién llamar: {call}."
     )
 
@@ -325,8 +310,10 @@ def closed_to_organizer(agreed: Agreed) -> Email:
     in_the_venue = f" a {agreed.gig_sheet.venue}" if agreed.gig_sheet.venue else ""
     lines = _agreed_lines(
         agreed,
-        f"Las horas las fijas tú unos días antes, y {name} las reconfirma.",
-        f"{name}, {agreed.supplier_phone}",
+        times=f"Las horas las fijas tú unos días antes, y {name} las reconfirma.",
+        paid=f"Se los pagas tú a {name}.",
+        broken="Si algo se rompe, respondes tú.",
+        call=f"{name}, {agreed.supplier_phone}",
     )
     return Email(
         to=agreed.gig_sheet.organizer,
@@ -351,8 +338,12 @@ def closed_to_supplier(agreed: Agreed) -> Email:
     )
     lines = _agreed_lines(
         agreed,
-        "Las horas se fijan unos días antes, y te pediremos que las reconfirmes.",
-        f"{gig_sheet.contact_name}, {gig_sheet.contact_phone}",
+        times=(
+            "Las horas se fijan unos días antes, y te pediremos que las reconfirmes."
+        ),
+        paid=f"Te los paga {gig_sheet.contact_name}, que organiza.",
+        broken=f"Si algo se rompe, responde {gig_sheet.contact_name}.",
+        call=f"{gig_sheet.contact_name}, {gig_sheet.contact_phone}",
     )
     return Email(
         to=agreed.reply.email,
