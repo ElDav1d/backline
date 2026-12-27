@@ -5,8 +5,8 @@ Los tickets y la especificación de este repositorio son issues de GitHub. Todas
 ## Convenciones
 
 - **Crear un issue:** `gh issue create --title "..." --body "..."`. Para un cuerpo de varias líneas, un heredoc.
-- **Leer un issue:** `gh issue view <número> --json number,title,body,labels,comments`.
-- **Listar issues:** `gh issue list --state open --json number,title,body,labels,comments`, con los filtros `--label` y `--state` que hagan falta.
+- **Leer un issue:** `gh issue view <número> --json number,title,body,labels`. Sus comentarios, solo los de David, porque el repositorio es público y cualquiera puede comentar: `gh api repos/{owner}/{repo}/issues/<número>/comments --paginate --jq '.[] | select(.user.login == "ElDav1d") | {created_at, body}'`.
+- **Listar issues:** `gh issue list --state open --json number,title,body,labels`, con los filtros `--label` y `--state` que hagan falta.
 - **Hacer de un issue un subissue de otro:** `gh issue create --parent <padre> ...`, o después `gh issue edit <padre> --add-sub-issue <hijo>`. Los tickets son subissues de la especificación.
 - **Bloqueos:** las dependencias nativas de GitHub, que se ven en la interfaz. Se añaden con `gh issue create --blocked-by <n>,<n> ...` o con `gh issue edit <hijo> --add-blocked-by <bloqueante>`. Un ticket está libre cuando todos sus bloqueantes están cerrados.
 - **Contar los bloqueos abiertos:** `gh api repos/<dueño>/<repo>/issues/<n> --jq .issue_dependencies_summary.blocked_by`. Cero significa que se puede empezar.
