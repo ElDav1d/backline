@@ -9,6 +9,7 @@ import {
   withScope,
   type BrowserOptions,
 } from '@sentry/browser'
+import { ERRORS_PATH } from './errors-path'
 import { scrubReport } from './scrub-report'
 
 export interface BrowserSettings {
@@ -27,6 +28,8 @@ export function startBrowserSentry({
     dsn,
     release,
     environment: 'production',
+    // The browser only talks to the web's domain.
+    tunnel: ERRORS_PATH,
     transport,
     // Errors only: no tracing nor recording of the session is added, and the
     // errors are taken by watch-browser-errors.ts, from before this loads.

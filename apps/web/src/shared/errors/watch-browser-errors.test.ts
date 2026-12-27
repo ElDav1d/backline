@@ -21,18 +21,24 @@ afterEach(() => {
   stop()
 })
 
+// Where the SDK was told to send, once it loaded.
+let sentTo: string | undefined
+
 function watch(): string[] {
   const sent: string[] = []
   stop = watchBrowserErrors({
     dsn: DSN,
     release: COMMIT,
-    transport: () => ({
-      send: (envelope) => {
-        sent.push(JSON.stringify(envelope))
-        return Promise.resolve({})
-      },
-      flush: () => Promise.resolve(true),
-    }),
+    transport: ({ url }) => {
+      sentTo = url
+      return {
+        send: (envelope) => {
+          sent.push(JSON.stringify(envelope))
+          return Promise.resolve({})
+        },
+        flush: () => Promise.resolve(true),
+      }
+    },
   })
   return sent
 }
@@ -67,6 +73,8 @@ test('the errors of the browser are sent without personal data', async () => {
   await vi.waitFor(() => {
     expect(sent).toHaveLength(2)
   })
+  // Through the web's own domain.
+  expect(sentTo).toBe('/errores')
   const [first = '', second = ''] = sent
   for (const report of sent) {
     expect(report).toContain(`"release":"${COMMIT}"`)

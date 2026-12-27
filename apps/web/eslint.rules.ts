@@ -1152,6 +1152,9 @@ const OWN_PAGE = /^(.+)\/(page|layout|route)(\.[cm]?[jt]sx?)?$/
 const ROUTES_WITH_TESTS = [
   'app/se-busca/[wanted]/tarjeta',
   'app/se-busca/[wanted]/regenerar',
+  // The errors of the browser on their way to Sentry: the SDK calls it, and no
+  // page shows what reaches Sentry (#200).
+  'app/errores',
 ]
 
 const ROUTE_TESTS = `${GUIDE}/patterns/test-route.md, «Cuándo, y cuándo no»`
