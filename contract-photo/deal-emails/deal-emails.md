@@ -337,7 +337,7 @@ Asunto: noroadie - Sin trato, entra el plan B · pantalla de bajo, La sala, sáb
 
 Tu «se busca» de pantalla de bajo para el sábado 19 de diciembre en La sala, Vitoria-Gasteiz, ha llegado a su fecha límite sin trato. Ya no admite respuestas.
 
-Entra el plan B: se toca con la pantalla que hay en la sala. La hoja y las listas de carga ya lo dicen; avisa a las bandas del cartel.
+Entra el plan B: se toca con la pantalla que hay en la sala. La hoja ya lo dice; avisa a las bandas del cartel.
 
 La hoja del concierto:
 [enlace a la hoja]

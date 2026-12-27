@@ -49,7 +49,7 @@ def test_tells_whoever_organizes_that_the_deadline_passed_with_no_deal(
     assert sent.body.startswith(
         "Tu «se busca» de combo para el viernes 1 de febrero en Venue A, City A, "
         "ha llegado a su fecha límite sin trato. Ya no admite respuestas.\n\n"
-        "Entra el plan B. La hoja y las listas de carga ya lo dicen; avisa a "
+        "Entra el plan B. La hoja ya lo dice; avisa a "
         "las bandas del cartel.\n\n"
         "La hoja del concierto:\nhttp://localhost:3000/hojas/"
     )
