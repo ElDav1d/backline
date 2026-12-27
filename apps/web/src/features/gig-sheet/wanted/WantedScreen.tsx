@@ -54,7 +54,11 @@ export function WantedScreen() {
     const url = `${window.location.origin}${shown.publicPath}`
     // Not every device offers a way to share.
     const device: Partial<Navigator> = navigator
-    if (device.share !== undefined) {
+    // On a computer the link is copied even if the browser has a share menu:
+    // whoever is there wants to paste it.
+    const onComputer = () =>
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    if (device.share !== undefined && !onComputer()) {
       // Whoever cancels it has nothing more to see.
       await device.share({ url }).catch(() => undefined)
       return

@@ -64,7 +64,8 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 - **Al llegar a la pantalla, el foco va al título.**
 - **Las respuestas son una lista,** con su título.
 - **El aviso de `close-failed` recibe el foco.**
-- **Compartir usa lo que ofrezca el dispositivo.** Si no ofrece nada, copia el enlace y lo dice con una región de estado.
+- **Compartir, en un ordenador, copia el enlace** y lo dice debajo del botón, con una región de estado, aunque el navegador ofrezca un menú de compartir. El foco se queda en el botón. Es un ordenador si se maneja con ratón o con trackpad, no por su ancho. Decidido por David el 27 de diciembre de 2026, en el #511.
+- **En un móvil o en una tablet táctil, compartir abre el menú del dispositivo.** Si no lo ofrece, copia el enlace y lo dice igual.
 
 ## Textos
 
@@ -76,6 +77,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Enlace | «Cambiar la fecha límite o el plan B» |
 | Botón de cerrar | «Cerrar el «se busca» sin elegir» |
 | Compartir | «Que lo vea quien pueda tenerla», «Envía el enlace a gente de la ciudad. Verán la pieza, el día y la sala, y nada más.» y «Compartir el enlace» |
+| Enlace copiado | «Enlace copiado.» |
 | Respuestas | «2 respuestas», con su número; con una, «1 respuesta»; sin ninguna, «Respuestas» y «Todavía no ha respondido nadie.» |
 | Dato de una respuesta | El precio: «40 €». Si le conocen, «40 €. Le conoce alguien del cartel» |
 | Etiqueta de la elegida | «Elegida» |
