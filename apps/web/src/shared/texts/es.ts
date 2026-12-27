@@ -12,8 +12,8 @@ export const texts = {
     actions: 'Acciones',
   },
   brand: {
-    name: 'bookliner',
-    toGigs: 'bookliner, tus conciertos',
+    name: 'noroadie',
+    toGigs: 'noroadie, tus conciertos',
   },
   // What is done with a person's data, approved by David: copied from the two
   // comments of 25 December 2026 in #418. The photo of the contract does not say
@@ -23,19 +23,19 @@ export const texts = {
     // Next to the button, on each screen where a person's data is written.
     notice: {
       signIn:
-        'David Vivó, responsable de bookliner, guarda tu correo para que puedas entrar. Puedes pedir verlo, corregirlo o borrarlo.',
+        'David Vivó, responsable de noroadie, guarda tu correo para que puedas entrar. Puedes pedir verlo, corregirlo o borrarlo.',
       reply:
-        'David Vivó, responsable de bookliner, guarda tu correo para avisarte si te eligen. Puedes pedir verlo, corregirlo o borrarlo.',
+        'David Vivó, responsable de noroadie, guarda tu correo para avisarte si te eligen. Puedes pedir verlo, corregirlo o borrarlo.',
       createSheet:
-        'David Vivó, responsable de bookliner, guarda estos datos para organizar el concierto. Puedes pedir verlos, corregirlos o borrarlos. Si son de otra persona, avísala antes.',
-      who: 'David Vivó, responsable de bookliner, guarda tu nombre y tu papel para que se sepa quién dijo qué. Puedes pedir verlos, corregirlos o borrarlos.',
+        'David Vivó, responsable de noroadie, guarda estos datos para organizar el concierto. Puedes pedir verlos, corregirlos o borrarlos. Si son de otra persona, avísala antes.',
+      who: 'David Vivó, responsable de noroadie, guarda tu nombre y tu papel para que se sepa quién dijo qué. Puedes pedir verlos, corregirlos o borrarlos.',
       acceptDeal:
-        'David Vivó, responsable de bookliner, guarda tu nombre, tu correo y tu teléfono para este trato. Puedes pedir verlos, corregirlos o borrarlos.',
+        'David Vivó, responsable de noroadie, guarda tu nombre, tu correo y tu teléfono para este trato. Puedes pedir verlos, corregirlos o borrarlos.',
     },
     page: {
       title: 'Qué hacemos con tus datos',
       intro:
-        'bookliner sirve para repartir el equipo de un concierto entre las bandas que tocan. Guardamos solo lo que hace falta para eso. No vendemos tus datos ni ponemos publicidad.',
+        'noroadie sirve para repartir el equipo de un concierto entre las bandas que tocan. Guardamos solo lo que hace falta para eso. No vendemos tus datos ni ponemos publicidad.',
       who: {
         title: 'Quién responde de ellos',
         text: 'David Vivó. Escríbele a',

@@ -45,7 +45,7 @@ it('titles the tab with the brand alone once it is closed', async () => {
 
   render(await openThePage(today))
 
-  expect(document.title).toBe('bookliner')
+  expect(document.title).toBe('noroadie')
 })
 
 it('puts the focus on the title when it opens', async () => {

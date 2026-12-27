@@ -7,11 +7,11 @@ it('says next to the button who keeps what is written, and what for', async () =
   render(<Page />)
 
   const emailField = await screen.findByRole('textbox', { name: /tu correo/i })
-  const line = screen.getByText(/david vivó, responsable de bookliner/i)
+  const line = screen.getByText(/david vivó, responsable de noroadie/i)
 
   expect(emailField).toBeInTheDocument()
   expect(line).toHaveTextContent(
-    'David Vivó, responsable de bookliner, guarda tu correo para que puedas entrar. Puedes pedir verlo, corregirlo o borrarlo.',
+    'David Vivó, responsable de noroadie, guarda tu correo para que puedas entrar. Puedes pedir verlo, corregirlo o borrarlo.',
   )
 })
 

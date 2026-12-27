@@ -64,7 +64,7 @@ def test_tells_the_organizer_to_choose_another_reply(
 
     sent = outbox.last_to("organizer@example.test")
     assert sent.subject == (
-        "bookliner - No puede llevarla · pantalla de bajo, La sala, viernes 1"
+        "noroadie - No puede llevarla · pantalla de bajo, La sala, viernes 1"
     )
     assert sent.body == (
         "La persona que elegiste para tu «se busca» de pantalla de bajo no puede "

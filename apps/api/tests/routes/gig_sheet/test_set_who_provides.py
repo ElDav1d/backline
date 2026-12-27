@@ -175,7 +175,7 @@ def test_covering_the_piece_tells_whoever_replied_that_it_is_no_longer_wanted(
 
     for address in ("first@example.test", "second@example.test"):
         [sent] = outbox.sent_to(address)
-        assert sent.subject == "bookliner - Ya no se busca · combo, viernes 1"
+        assert sent.subject == "noroadie - Ya no se busca · combo, viernes 1"
         assert "ya no necesita la pieza" in sent.body
     replies = client.get(
         f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/replies"
