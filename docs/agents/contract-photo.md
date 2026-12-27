@@ -22,6 +22,7 @@ Es lo que queda en el repositorio de cada cosa diseñada: un componente UI o una
 - **Las capturas avisan y el prototipo confirma.** Una diferencia que se ve en una captura se comprueba en el nodo de la herramienta de diseño, por su identificador del registro, antes de pedir o hacer un arreglo: el nodo da el valor exacto, sea un hueco, un token, un pictograma o un texto. Nada se arregla con lo que se supone de una imagen.
 - **Un texto que la ficha describe y no cita falta en la ficha.** Su literal está en el nodo. Quien no puede leer la herramienta de diseño, como un agente en la nube, no lo toma de una captura: escribe uno provisional y lo apunta, como dice «Lo que la foto no dice todavía». La sesión de primer plano lo lee después del nodo y lo escribe en la ficha.
 - **Nada se mide sobre una captura.** Ni un valor ni el layout se sacan de una imagen.
+- **El producto se llama «noroadie».** Los dibujos de la herramienta de diseño y las capturas todavía dicen «bookliner», el nombre anterior: no es una diferencia que arreglar, y no se copia.
 
 ## Lo que la foto no dice todavía
 
