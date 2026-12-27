@@ -130,7 +130,7 @@ def lineup() -> GigSheetBuilder:
 
 
 def sharing(client: TestClient, saved: SavedWanted) -> None:
-    """Both bands say the piece is good for them: they pay it."""
+    """Both bands say the piece is good for them, and the deal does not name them."""
     sheet = client.get(f"/gig-sheets/{saved.gig_sheet.link}").json()
     for band in sheet["bands"]:
         client.put(

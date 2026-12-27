@@ -46,7 +46,7 @@ it('says the deal is closed while there are no times', async () => {
   expect(label).toBeInTheDocument()
 })
 
-it('says what the piece is, who pays and how much each band puts in', async () => {
+it('says what the piece is and that they pay for it', async () => {
   render(<Page />)
 
   const deal = await screen.findByText(
