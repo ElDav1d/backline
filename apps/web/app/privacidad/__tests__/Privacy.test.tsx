@@ -53,7 +53,7 @@ it('says when it was last updated', () => {
 
   const updated = screen.getByText(/^última actualización/i)
   expect(updated).toHaveTextContent(
-    'Última actualización: 25 de diciembre de 2026',
+    'Última actualización: 27 de diciembre de 2026',
   )
 })
 
@@ -67,6 +67,7 @@ it.each([
     'Nos los dio quien rellenó la hoja del concierto.',
   ],
   ['Quién más los toca', 'Vercel (la web), Render y Neon'],
+  ['Quién más los toca', 'Sentry (que nos avisa de los errores)'],
   ['Tus derechos', 'Contestamos en un mes como máximo.'],
   [
     'Lo que se queda en tu navegador',
