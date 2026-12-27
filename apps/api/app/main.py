@@ -1,9 +1,11 @@
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
+from app.adapters import error_reports
 from app.adapters.http import deal, gig_sheet, health, session, sign_in, wanted
 from app.adapters.http.dependencies import get_mailer, get_secure_cookies
 from app.adapters.http.errors import answer_errors_with_their_code
@@ -17,6 +19,7 @@ def operation_id(route: APIRoute) -> str:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    error_reports.start(os.environ)
     # In the deployment a missing mail configuration stops the start, not the
     # first sign-in. Locally and in the tests it fails when the first email is
     # sent.

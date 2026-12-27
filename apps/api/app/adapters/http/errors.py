@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
+from app.adapters import error_reports
 from app.application.ports import ChoiceConflict, EmailNotSent
 from app.domain.refusal import DealGone, Refused, WrongCode
 
@@ -135,7 +136,11 @@ def _http_error(_: Request, error: Exception) -> JSONResponse:
     )
 
 
-def _unexpected(_: Request, __: Exception) -> JSONResponse:
+def _unexpected(request: Request, error: Exception) -> JSONResponse:
+    route = request.scope.get("route")
+    error_reports.report(
+        error, method=request.method, operation=getattr(route, "path", None)
+    )
     return _answer(500, "internal_server_error")
 
 

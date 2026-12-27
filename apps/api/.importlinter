@@ -23,6 +23,7 @@ forbidden_modules =
     annotated_types
     anyio
     ast_serialize
+    certifi
     click
     colorama
     fastapi
@@ -55,12 +56,14 @@ forbidden_modules =
     pytest
     rich
     ruff
+    sentry_sdk
     sqlalchemy
     starlette
     truststore
     typing_extensions
     typing_inspection
     tzdata
+    urllib3
 
 [importlinter:contract:application-knows-the-domain-and-the-ports]
 name = La aplicación solo conoce el dominio y los puertos (docs/agents/server.md)
@@ -74,6 +77,7 @@ forbidden_modules =
     annotated_types
     anyio
     ast_serialize
+    certifi
     click
     colorama
     fastapi
@@ -106,12 +110,14 @@ forbidden_modules =
     pytest
     rich
     ruff
+    sentry_sdk
     sqlalchemy
     starlette
     truststore
     typing_extensions
     typing_inspection
     tzdata
+    urllib3
 
 [importlinter:contract:zones]
 name = Quién importa a quién entre las tres zonas (docs/agents/server.md)

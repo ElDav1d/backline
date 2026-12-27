@@ -5,7 +5,7 @@ What it offers a test: `client`, `clock`, `outbox`, `web_proxy_secret`,
 `empty_deadline_notice_secret`. What it does on its own: applies the
 migrations once per session to a database of this working copy, empties its
 tables before each test, and starts each test without `WEB_PROXY_SECRET`,
-`SECURE_COOKIES` nor `DEADLINE_NOTICE_SECRET`.
+`SECURE_COOKIES`, `DEADLINE_NOTICE_SECRET` nor `SENTRY_DSN`.
 """
 
 from collections.abc import Iterator
@@ -53,11 +53,12 @@ def empty_tables(database_url: str) -> None:
 @pytest.fixture(autouse=True)
 def no_proxy_secret_nor_secure_cookies(monkeypatch: pytest.MonkeyPatch) -> None:
     """Whatever the terminal exports, a test starts without the web's secret,
-    without the deadline notices' secret and without secure cookies, as the
-    API runs locally."""
+    without the deadline notices' secret, without secure cookies and without
+    where to report errors, as the API runs locally."""
     monkeypatch.delenv("WEB_PROXY_SECRET", raising=False)
     monkeypatch.delenv("DEADLINE_NOTICE_SECRET", raising=False)
     monkeypatch.delenv("SECURE_COOKIES", raising=False)
+    monkeypatch.delenv("SENTRY_DSN", raising=False)
 
 
 @pytest.fixture
