@@ -46,6 +46,27 @@ describe('launching an agent on a ticket', () => {
     assert.equal(session?.env.BACKLINE_BACKGROUND, '1')
   })
 
+  it('gives the session this task, word for word', () => {
+    const repo = repository()
+    const body = `${READY.body}- Toca \`apps/web/src/App.tsx\`\n`
+    repo.ticket(7, { ...READY, body })
+
+    repo.launch('7', 'create-sheet')
+
+    repo.finished(7)
+    assert.equal(
+      option(repo.sessions()[0], '-p'),
+      `Eres un agente de fondo. Tu encargo es el ticket #7, «Hoja: crear una hoja», que va abajo. Lee también sus comentarios, con \`gh issue view 7 --comments\`, y cumple sus criterios de aceptación, ni más ni menos.
+
+Trabajas en esta copia de trabajo, en la rama \`ticket/7-create-sheet\`, que sale de \`main\`. Empieza con \`pnpm install\`. Al terminar, con las comprobaciones en verde, empuja la rama y abre la PR contra \`main\` como dice \`docs/agents/git.md\`.
+
+Antes de tocar nada, abre con Read \`docs/agents/web.md\`: son las guías de las partes que toca el ticket.
+
+${body}
+`,
+    )
+  })
+
   it('tells the agent to open with Read the guides of the parts its ticket cites', () => {
     const repo = repository()
     repo.ticket(7, {

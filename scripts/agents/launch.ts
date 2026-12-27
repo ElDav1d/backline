@@ -6,7 +6,7 @@
 
 import { existsSync } from 'node:fs'
 import { BOARD, moveCard } from '../../.claude/hooks/lib/board.ts'
-import { guidesFor } from './lib/guides.ts'
+import { guidesToRead } from './lib/guides.ts'
 import { mainRoot } from './lib/runs.ts'
 import {
   MODELS,
@@ -16,24 +16,9 @@ import {
   startSession,
   worktreeOf,
 } from './lib/session.ts'
-
-interface Ticket {
-  title: string
-  body: string
-  labels: { name: string }[]
-}
+import { branchOf, readTicket, type Ticket } from './lib/ticket.ts'
 
 const READY_LABEL = 'ready-for-agent'
-
-function readTicket(number: number, cwd: string): Ticket {
-  const view = run(
-    'gh',
-    ['issue', 'view', String(number), '--json', 'title,body,labels'],
-    cwd,
-  )
-  if (!view.ok) refuse(`No se puede leer el ticket #${number}:\n${view.output}`)
-  return JSON.parse(view.stdout) as Ticket
-}
 
 function openBlockers(number: number, cwd: string): number {
   const api = run(
@@ -51,35 +36,12 @@ function openBlockers(number: number, cwd: string): number {
   return Number(api.stdout.trim())
 }
 
-function slug(text: string): string {
-  return text
-    .replace(/^[^:]*:/, '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .split('-')
-    .slice(0, 5)
-    .join('-')
-}
-
 function prompt(number: number, ticket: Ticket, branch: string): string {
   return `Eres un agente de fondo. Tu encargo es el ticket #${number}, «${ticket.title}», que va abajo. Lee también sus comentarios, con \`gh issue view ${number} --comments\`, y cumple sus criterios de aceptación, ni más ni menos.
 
 Trabajas en esta copia de trabajo, en la rama \`${branch}\`, que sale de \`main\`. Empieza con \`pnpm install\`. Al terminar, con las comprobaciones en verde, empuja la rama y abre la PR contra \`main\` como dice \`docs/agents/git.md\`.
 
 ${guidesToRead(ticket.body)}${ticket.body}
-`
-}
-
-// A guide that sits next to the code guides little; one the task names, a
-// session opens (ticket 231 measured it).
-function guidesToRead(body: string): string {
-  const guides = guidesFor(body)
-  if (guides.length === 0) return ''
-  return `Antes de tocar nada, abre con Read ${guides.map((guide) => `\`${guide}\``).join(', ')}: son las guías de las partes que toca el ticket.
-
 `
 }
 
@@ -104,7 +66,7 @@ if (!kind || !choice)
 
 refuseWithoutRoom(root, 'lanza')
 
-const branch = `ticket/${number}-${summary ?? slug(ticket.title)}`
+const branch = branchOf(number, ticket, summary)
 const worktree = worktreeOf(root, number)
 if (existsSync(worktree))
   refuse(`Ya hay una copia de trabajo para el #${number} en ${worktree}.`)

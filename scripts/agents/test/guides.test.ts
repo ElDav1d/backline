@@ -63,6 +63,30 @@ describe('the report of the guides a session opened', () => {
     assert.match(report, /- guards: ninguna ejecución/)
   })
 
+  it('measures a run whose branch is gone with the files its PR changed', () => {
+    const repo = repository()
+    repo.prFiles({ 'ticket/3-gone': ['apps/api/y.py'] })
+    transcript(repo, 's3', [])
+    repo.record({ ticket: 3, branch: 'ticket/3-gone', sessionId: 's3', startedAt: LATER })
+
+    const report = repo.guides()
+
+    assert.match(report, /Ejecuciones medidas: 1 de 1/)
+    assert.match(report, /#3: partes api; Read -; shell -/)
+  })
+
+  it('counts apart a run whose files nothing says', () => {
+    const repo = repository()
+    transcript(repo, 's4', [])
+    repo.record({ ticket: 4, branch: 'ticket/4-lost', sessionId: 's4', startedAt: LATER })
+
+    const report = repo.guides()
+
+    assert.match(report, /Ejecuciones medidas: 0 de 1/)
+    assert.match(report, /Sin saber sus ficheros: 1 \(#4\)/)
+    assert.doesNotMatch(report, /ninguna con guía/)
+  })
+
   it('skips the runs without a transcript', () => {
     const repo = repository()
     repo.record({ ticket: 1, sessionId: 'missing', startedAt: LATER })

@@ -79,6 +79,9 @@ export interface Repository {
   resume(...args: string[]): { status: number | null; output: string }
   summary(): string
   guides(): string
+  // The PRs gh knows from now on: the files each one changed, by its branch.
+  prFiles(byBranch: Record<string, string[]>): void
+  cloudPrompt(...args: string[]): { status: number | null; output: string }
   // The sessions of the agent.
   sessions(): Session[]
   ghCalls(): string[][]
@@ -121,6 +124,13 @@ if (args[0] === 'issue' && args[1] === 'view') {
   const ticket = fixture('ticket-' + args[2] + '.json')
   if (args.includes('--jq')) console.log(ticket.labels.join('\\n'))
   else console.log(JSON.stringify({ title: ticket.title, body: ticket.body, labels: ticket.labels.map((name) => ({ name })) }))
+} else if (args[0] === 'api' && args[1].includes('/pulls?head=') && args.includes('--jq')) {
+  const branch = args[1].split('?head={owner}:')[1].split('&')[0]
+  const found = Object.keys(fixture('pr-files.json')).indexOf(branch)
+  if (found >= 0) console.log(found + 1)
+} else if (args[0] === 'api' && args[1].split('?')[0].endsWith('/files')) {
+  const number = Number(args[1].split('?')[0].split('/').at(-2))
+  console.log(Object.values(fixture('pr-files.json'))[number - 1].join('\\n'))
 } else if (args[0] === 'api' && args[1].split('?')[0].endsWith('/pulls')) {
   console.log(JSON.stringify([{ number: 70 }]))
 } else if (args[0] === 'api' && args[1].split('?')[0].endsWith('/comments')) {
@@ -223,6 +233,7 @@ export function repository(
   write(fixtures, 'pr.json', JSON.stringify(REVIEWED))
   write(fixtures, 'reviews.json', JSON.stringify(cloudReviews(NOTHING_FOUND)))
   write(fixtures, 'discussion.json', '[]')
+  write(fixtures, 'pr-files.json', '{}')
   write(base, 'config.json', JSON.stringify({ ...CONFIG, ...settings }))
   const env = {
     ...environment(),
@@ -304,6 +315,9 @@ export function repository(
     },
     summary: () => node('summary.ts', []).stdout,
     guides: () => node('guides.ts', []).stdout,
+    prFiles: (byBranch) =>
+      write(fixtures, 'pr-files.json', JSON.stringify(byBranch)),
+    cloudPrompt: (...args) => command('cloud-prompt.ts', args),
     sessions: () => json(calls('claude-calls')) as Session[],
     ghCalls: () => json(calls('gh-calls')) as string[][],
     comments: () =>
