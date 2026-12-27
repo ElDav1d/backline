@@ -1106,6 +1106,8 @@ Ya estaba confirmada con la condición del servidor. Fable fija aquí la forma, 
 - **Cada una dura en torno a una hora y tiene tres partes.** David explica la pieza. Cambia una regla en vivo, del fichero de datos al código. Y encuentra un fallo que Fable ha plantado en una rama.
 - **El resultado se apunta** en el mismo registro de la carpeta de especificaciones.
 - **No bloquea la demo.** Cada una es un ticket de David con fecha.
+- **Las fechas cambiaron el 27 de diciembre, «de momento» (pregunta 279).** Los permisos, su especificación (#116) y su defensa (#58), el martes 29. La página pública (#117 y #69), las migraciones (#35 y #42) y los eventos (#118 y #83), después del 31.
+- **Decisión abierta:** qué día va cada una de esas tres. **Fecha tope:** el jueves 31, al cerrar la entrega.
 
 ### Cómo se protegen
 
