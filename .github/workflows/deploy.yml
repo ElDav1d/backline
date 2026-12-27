@@ -121,9 +121,13 @@ jobs:
           retention-days: 1
 
   # After the API, because building renders the public pages, which read from
-  # it. Standalone, so that the output carries every file its functions need
-  # and can be uploaded from another machine. The build also sets the source
-  # maps apart, out of what is published, for a job with Sentry's token
+  # it. With Vercel's adapter for Next.js, which its own machines use and a
+  # build outside them has to ask for: without it, Vercel answers every link
+  # followed inside the web with the same page, whatever its address (#503).
+  # The output of the adapter points to the files its functions need instead
+  # of carrying them: those of .next go along with it, and those of
+  # node_modules are the ones web-deploy installs. The build also sets the
+  # source maps apart, out of what is published, for a job with Sentry's token
   # (apps/web/source-maps.ts). The token never enters this one.
   web-build:
     needs: [api, web-settings]
@@ -143,14 +147,16 @@ jobs:
       - name: Build the web
         run: |
           tar --extract --file=vercel-settings.tar
-          pnpm exec vercel build --prod --standalone
+          pnpm exec vercel build --prod
           if [ -n "$(find .vercel/output/static -name '*.map')" ]; then
             echo '::error::The web to be published carries source maps'
             exit 1
           fi
-          tar --create --file=web.tar .vercel/output
+          tar --create --file=web.tar --exclude=apps/web/.next/cache \
+            .vercel/output apps/web/.next
           tar --create --file=source-maps.tar --directory=apps/web sentry-maps
         env:
+          NEXT_ENABLE_ADAPTER: '1'
           SENTRY_SOURCE_MAPS: 'true'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
