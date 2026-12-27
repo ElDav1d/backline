@@ -956,7 +956,9 @@ it('says in each message where the rule is written', async () => {
 
   expect(messages.length).toBeGreaterThanOrEqual(4)
   for (const message of messages)
-    expect(message).toContain('docs/agents/web.md, «Los ternarios»')
+    expect(message).toContain(
+      'docs/agents/web/conditionals.md, «Los ternarios»',
+    )
 })
 
 it('does not let a comment turn off the rule of the nested ternaries, and lets one turn off the others', async () => {
@@ -1133,8 +1135,12 @@ it('says in the message of a tangled ?? where the rule is written', async () => 
     NULLISH,
   )
 
-  expect(nextToChain).toContain('docs/agents/web.md, «Los `?.` y los `??`»')
-  expect(chained).toContain('docs/agents/web.md, «Los `?.` y los `??`»')
+  expect(nextToChain).toContain(
+    'docs/agents/web/conditionals.md, «Los `?.` y los `??`»',
+  )
+  expect(chained).toContain(
+    'docs/agents/web/conditionals.md, «Los `?.` y los `??`»',
+  )
 })
 
 it('does not let a comment turn off the rule of the screen properties nor the one of the ??', async () => {

@@ -25,8 +25,8 @@ const UI = join(REPOSITORY, 'packages', 'ui')
 const FEATURES = join(WEB, 'src', 'features')
 const COVERAGE = join(WEB, 'coverage', 'coverage-final.json')
 const GUIDE =
-  'docs/agents/web.md, «Lo que vigila la CI en el paquete de componentes UI»'
-const STYLES = 'docs/agents/web.md, «Los estilos»'
+  'docs/agents/web/ui-package.md, «Lo que vigila la CI en el paquete de componentes UI»'
+const STYLES = 'docs/agents/web/styles.md, «Los estilos»'
 
 const read = (file: string) => readFileSync(file, 'utf8')
 

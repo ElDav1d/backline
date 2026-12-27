@@ -1,7 +1,7 @@
 // The checks that keep the UI package to what the screens use: a component
 // reaches it when a second journey uses it, with only the states the screens
-// use. docs/agents/web.md, «Lo que vigila la CI en el paquete de componentes
-// UI». `check-ui-package.ts` runs them after the web's tests.
+// use. docs/agents/web/ui-package.md, «Lo que vigila la CI en el paquete de
+// componentes UI». `check-ui-package.ts` runs them after the web's tests.
 
 import { readFileSync } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'

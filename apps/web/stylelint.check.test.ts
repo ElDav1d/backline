@@ -66,7 +66,7 @@ it('rejects in the check a class of state, a modifier and `:global` in a module 
       const linted = lint(code)
 
       expect(linted.stderr + linted.stdout, code).toContain(
-        'docs/agents/web.md, «Los estilos»',
+        'docs/agents/web/styles.md, «Los estilos»',
       )
       expect(linted.status, code).not.toBe(0)
     }
