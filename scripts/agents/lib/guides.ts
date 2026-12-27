@@ -1,6 +1,6 @@
 // Whether a background session opened the guide of `docs/agents/` that
-// belongs to each part its ticket touched. The files its branch changed say
-// the parts, and its transcript says the guides: its tool calls.
+// belongs to each part its ticket touched. The files its branch or its PR
+// changed say the parts, and its transcript says the guides: its tool calls.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -94,19 +94,64 @@ function calls(transcript: string): Block[] {
   })
 }
 
-// The files a run's branch changed since `main` as it was when the run
-// started. Empty when the branch is gone.
+// The files a run changed: those of its branch since `main` as it was when
+// the run started or, once the branch is gone, those of its PR. Null when
+// neither says.
 export function changedFiles(
   root: string,
   branch: string,
   startedAt: string,
+): string[] | null {
+  const files = branchFiles(root, branch, startedAt)
+  return files.length > 0 ? files : prFiles(root, branch)
+}
+
+// The lines a command writes, or none when it fails.
+function lines(command: string, args: string[], cwd: string): string[] {
+  const result = spawnSync(command, args, { cwd, encoding: 'utf8' })
+  return result.status === 0 ? result.stdout.split('\n').filter(Boolean) : []
+}
+
+function branchFiles(
+  root: string,
+  branch: string,
+  startedAt: string,
 ): string[] {
-  const git = (...args: string[]) =>
-    spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' })
-  const base = git('rev-list', '-1', `--before=${startedAt}`, 'origin/main')
-  if (base.status !== 0) return []
-  const diff = git('diff', '--name-only', base.stdout.trim(), branch)
-  return diff.status === 0 ? diff.stdout.split('\n').filter(Boolean) : []
+  const [base] = lines(
+    'git',
+    ['rev-list', '-1', `--before=${startedAt}`, 'origin/main'],
+    root,
+  )
+  return base ? lines('git', ['diff', '--name-only', base, branch], root) : []
+}
+
+// Through REST, which lists every file of a PR: `gh pr view` stops at 100.
+function prFiles(root: string, branch: string): string[] | null {
+  const repository = 'repos/{owner}/{repo}'
+  const prs = lines(
+    'gh',
+    [
+      'api',
+      `${repository}/pulls?head={owner}:${branch}&state=all`,
+      '--jq',
+      '.[].number',
+    ],
+    root,
+  )
+  const files = prs.flatMap((pr) =>
+    lines(
+      'gh',
+      [
+        'api',
+        `${repository}/pulls/${pr}/files?per_page=100`,
+        '--paginate',
+        '--jq',
+        '.[].filename',
+      ],
+      root,
+    ),
+  )
+  return files.length > 0 ? files : null
 }
 
 export function readingOf(
@@ -145,4 +190,15 @@ export function readTranscript(file: string): string {
 export function guidesFor(body: string): string[] {
   const cited = [...body.matchAll(/`([^`\s]+)`/g)].map(([, path = '']) => path)
   return partsOf(cited).flatMap((part) => GUIDES[part] ?? [])
+}
+
+// The order to open them, which the task of an agent carries before its ticket.
+// A guide that sits next to the code guides little; one the task names, a
+// session opens (ticket 231 measured it).
+export function guidesToRead(body: string): string {
+  const guides = guidesFor(body)
+  if (guides.length === 0) return ''
+  return `Antes de tocar nada, abre con Read ${guides.map((guide) => `\`${guide}\``).join(', ')}: son las guías de las partes que toca el ticket.
+
+`
 }

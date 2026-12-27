@@ -22,6 +22,7 @@
     "agents:launch": "node scripts/agents/launch.ts",
     "agents:resume": "node scripts/agents/resume.ts",
     "agents:guides": "node scripts/agents/guides.ts",
+    "agents:cloud-prompt": "node scripts/agents/cloud-prompt.ts",
     "agents:summary":"node scripts/agents/summary.ts"
   },
   "devDependencies": {
