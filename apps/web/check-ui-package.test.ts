@@ -232,7 +232,7 @@ it('rejects a button that accepts className, and says where the rule is', () => 
   const checked = check(web)
 
   expect(checked.stderr).toContain(
-    'aceptan `className` o `style` (docs/agents/web.md, «Los estilos»)',
+    'aceptan `className` o `style` (docs/agents/web/styles.md, «Los estilos»)',
   )
   expect(checked.stderr).toContain('  Button: className\n')
   expect(checked.status).toBe(1)

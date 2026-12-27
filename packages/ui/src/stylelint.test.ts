@@ -157,7 +157,7 @@ it('rejects in a module a class with a modifier or an element, and lets a name o
     const linted = await lint(`${selector} { margin: 0; }\n`, MODULE)
     expect(linted.errored, selector).toBe(true)
     expect(linted.warnings[0]?.text).toContain(
-      'docs/agents/web.md, «Los estilos»',
+      'docs/agents/web/styles.md, «Los estilos»',
     )
   }
   for (const selector of right)
@@ -185,7 +185,7 @@ it('rejects in a module `:global`, and lets a plain stylesheet use its classes',
 
   expect(inModule.errored).toBe(true)
   expect(inModule.warnings[0]?.text).toContain(
-    'docs/agents/web.md, «Los estilos»',
+    'docs/agents/web/styles.md, «Los estilos»',
   )
   expect(plain.errored).toBe(false)
 })
