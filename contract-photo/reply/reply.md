@@ -74,7 +74,7 @@ De arriba abajo. Cada parte es un componente con su ficha en esta carpeta, o un 
 | Debajo del correo | «No se lo enseñamos a otros usuarios.» |
 | El aval | «¿Te conocen?» y «Sí, alguien del cartel me conoce» |
 | Errores | «Escribe qué pieza tienes.», «Escribe cómo es: modelo, medidas y estado.», «Escribe cuánto pides, en euros.» y «A ese correo le falta algo. Escríbelo entero, como nombre@correo.es.» |
-| Línea junto al botón | «David Vivó, responsable de bookliner, guarda tu correo para avisarte si te eligen. Puedes pedir verlo, corregirlo o borrarlo.» |
+| Línea junto al botón | «David Vivó, responsable de noroadie, guarda tu correo para avisarte si te eligen. Puedes pedir verlo, corregirlo o borrarlo.» |
 | Enlace a la política | «Qué hacemos con tus datos» |
 | Acción | «Enviar la respuesta»; mientras espera, «Enviando…» |
 | Aviso si falla | «No se ha podido enviar la respuesta. Lo escrito sigue aquí: vuelve a intentarlo.» |
