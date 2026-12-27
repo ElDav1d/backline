@@ -23,7 +23,7 @@ interface WantedViewProps {
   unavailable: 'loading' | 'failed' | null
   // Closing it failed, in the screen that confirms it.
   closeFailed: boolean
-  // The link was copied because the device offers nothing to share it with.
+  // The link was copied: on a computer, or if the device has no share menu.
   copied: boolean
   onShare: () => void
   onTryAgain: () => void
