@@ -94,6 +94,7 @@ Las reglas de lo guardado son propias, en `apps/web/src/shared/offline/service-w
 | La lista de carga sin señal y sin nada guardado | Dice que no se ha podido cargar. Antes se quedaba en «Abriendo la hoja» |
 | En dos móviles Android con Chrome, sobre producción, en modo avión y tras cerrar el navegador: la hoja, la lista de carga y el trato, y de la hoja a la lista por su enlace | Funciona, con la hora de lo guardado. Lo probó David el 27 de diciembre (#77) |
 | Leer el día guardado en un despliegue después de otro que cambia la web y el service worker, habiendo abierto otras pantallas con señal | Funciona |
+| En un móvil Android con Chrome, sobre producción: la hoja, la lista de carga y el trato, tras un despliegue nuevo y sin haber tenido señal desde entonces | Funciona, con la hora de antes del despliegue. Lo probó David el 27 de diciembre (#77) |
 | Instalarla | Chromium no da ningún error de instalación. El manifiesto abarca toda la web (`scope: '/'`): instalada desde el día, volver a la hoja no se sale de ella. No hay icono: lo dibuja el #379 |
 
 - **Sin conexión de verdad, «Sin conexión» sale al momento.** Playwright deja al navegador creyendo que hay red tras recargar con la red cortada, y entonces sale cuando la lectura falla, a los 7 segundos.
