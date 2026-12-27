@@ -6,3 +6,6 @@ next-env.d.ts
 public/sw.js
 # What `vitest run --coverage` leaves for check-ui-package.ts.
 coverage/
+
+# The source maps the deploy uploads to Sentry (source-maps.ts).
+sentry-maps/

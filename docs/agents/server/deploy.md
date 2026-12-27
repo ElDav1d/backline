@@ -2,7 +2,7 @@
 
 La web va en Vercel, la API en Render y la base de datos en Neon, todo en planes gratuitos. Lo decidió el plan, en «Dónde se despliega».
 
-- **Cada fusión en `main` despliega,** con `.github/workflows/deploy.yml`, en este orden: aplica las migraciones, despliega la API y espera a que esté viva, construye la web, la sube y le da el dominio de producción. Después, las pruebas de extremo a extremo de `e2e/` despiertan la API a través de la web y abren la página pública y la pantalla de ejemplo sobre lo desplegado.
+- **Cada fusión en `main` despliega,** con `.github/workflows/deploy.yml`, en este orden: aplica las migraciones, despliega la API y espera a que esté viva, construye la web, sube sus source maps a Sentry, sube la web y le da el dominio de producción. Después, las pruebas de extremo a extremo de `e2e/` despiertan la API a través de la web y abren la página pública y la pantalla de ejemplo sobre lo desplegado.
 - **Ni Render ni Vercel despliegan por su cuenta al ver un push.** Lo apagan `render.yaml` y `apps/web/vercel.json`. Así la CI sabe qué versión está viva.
 - **Las migraciones se aplican antes de desplegar la API.** Mientras se despliega, la versión anterior sigue sirviendo con la base de datos ya migrada.
 - **La web se construye después de la API** porque, al construirla, Next.js pinta las páginas públicas pidiendo sus datos a la API.
@@ -13,7 +13,7 @@ La web va en Vercel, la API en Render y la base de datos en Neon, todo en planes
 - **Los trabajos se pasan los ficheros como artefactos, empaquetados con `tar`,** que conserva los enlaces entre funciones de la salida. Los artefactos de un repositorio público los descarga cualquiera con cuenta en GitHub: duran un día, y a la configuración de Vercel se le quita antes su token OIDC, que la construcción no usa.
 - **La web se sube sin el dominio de producción y después se le da con `vercel promote`.** Tras un Instant Rollback, Vercel deja de dárselo solo a los despliegues nuevos, y la prueba pasaría contra la versión anterior. El paso falla si `WEB_URL` no sirve lo que acaba de subir.
 - **El registro del paso de las migraciones dice cuáles ha aplicado,** una línea `Running upgrade` por cada una. Si no hay ninguna, no sale ninguna.
-- **Cada trabajo tiene un tiempo máximo:** 20 minutos el de la API, 10 cada uno de los tres de la web y 15 el de la prueba. Sin él, uno colgado duraría hasta 6 horas y retendría el grupo `deploy`, que no deja empezar otro despliegue.
+- **Cada trabajo tiene un tiempo máximo:** 20 minutos el de la API, 10 cada uno de los cuatro de la web y 15 el de la prueba. Sin él, uno colgado duraría hasta 6 horas y retendría el grupo `deploy`, que no deja empezar otro despliegue.
 
 ## Los secretos
 
@@ -27,6 +27,9 @@ Ninguno está en el repositorio. Un agente no los lee ni los escribe: los pone D
 | `WEB_URL` | Render, en el grupo `backline-api` | El dominio de la web, para los enlaces del correo. Sin ella apuntan a `http://localhost:3000`. No es secreta. Es `https://noroadie.com`, y si cambia se cambia también en la CI |
 | `DEADLINE_NOTICE_SECRET` | Render, en el grupo `backline-api`, y los secretos del entorno `production` de Actions, para el flujo diario | Que solo ese flujo pueda pedir los avisos de «se busca» vencido. Sin ella, la ruta responde siempre 401 |
 | `WEB_PROXY_SECRET` | Render, en el grupo `backline-api`, y Vercel, en las variables del entorno de producción, con el mismo valor en los dos | Que la API se fíe de la dirección de quien usa la web. Ver «El origen detrás del proxy» |
+| `SENTRY_DSN` | Render, en el grupo `backline-api` | A qué proyecto de Sentry manda la API sus errores. Sin ella no envía nada. Ver «Los errores, en Sentry» |
+| `NEXT_PUBLIC_SENTRY_DSN` | Vercel, en las variables del entorno de producción, de tipo Config y no Secret | A qué proyecto de Sentry manda la web sus errores, los del navegador y los del servidor. Sin ella no envía nada. No es secreta: va en el JavaScript de la web |
+| `SENTRY_AUTH_TOKEN` | La CI, en los secretos del entorno `production` | Subir a Sentry los source maps al desplegar |
 | `API_URL` | Vercel, en las variables del entorno de producción, de tipo Config y no Secret | Dónde está la API. No es secreta. Ver «Las variables de Vercel» |
 | `DATABASE_URL` | La CI, en los secretos del entorno `production` | Aplicar las migraciones. Es la misma que la de Render: si cambia, se cambia en los dos sitios |
 | `RENDER_API_KEY` | La CI, en los secretos del entorno `production` | Lanzar el despliegue de la API y esperarlo |
@@ -74,6 +77,17 @@ El navegador llega a la API a través de la web, así que la API ve siempre la d
 - **En local no hace falta.** Sin él, la API cuenta la dirección de la web.
 
 La cookie de sesión lleva `Secure` cuando `SECURE_COOKIES` vale `true`, y no según cómo le llega la petición: detrás del proxy, a la API nunca le llega el https del navegador. La pone `apps/api/Dockerfile`, así que vale en todo despliegue. No es secreta. En local no está, porque la web va por http. Una prueba que la necesita la pide con `secure_cookies`, del `conftest.py`.
+
+## Los errores, en Sentry
+
+La organización es `eldav1d`, en la Unión Europea, con un proyecto para la web, `backline-web`, y otro para la API, `backline-api`. Solo errores: ni trazas ni grabaciones de sesión.
+
+- **Cada evento lleva como versión el commit desplegado.** La API lo lee de `RENDER_GIT_COMMIT`, que pone Render, y la web de `GITHUB_SHA`, al construirse.
+- **Un evento se construye con una lista de lo que puede salir,** no quitando lo que no: el tipo del error, por dónde pasó, la operación o la dirección sin su secreto y, en el navegador, por dónde se navegó y qué se pidió. **El mensaje del error no sale,** porque puede llevar un nombre y ningún filtro lo distingue. Lo hacen `apps/api/app/adapters/error_reports.py` y `apps/web/src/shared/errors/scrub-report.ts`.
+- **El SDK del navegador se carga aparte,** tras cargar la página, para no pasar del tope de peso. Los errores de antes se guardan y se envían al cargarlo.
+- **Los errores del navegador pasan por la web,** no van directos a Sentry (decidido por David el 27 de diciembre de 2026, en el #200): el navegador solo habla con el dominio de la web, Sentry no ve la IP de nadie y un bloqueador de anuncios no los para. El SDK los manda a `/errores`, con su opción `tunnel`, y `apps/web/app/errores/route.ts` los reenvía solo al proyecto del DSN de la web, sin las cabeceras de quien los envía: ni su IP ni sus cookies. No pasa por la API. Si la web entera se cae, el error del navegador no llega.
+- **Los source maps no se publican.** Al construirse la web en el despliegue, `apps/web/source-maps.ts` marca cada fichero y su mapa, los aparta a `sentry-maps/` y quita los mapas de lo publicado. El trabajo `web-source-maps` los sube con `SENTRY_AUTH_TOKEN` antes de que la web reciba el dominio, desde una carpeta vacía aparte, donde no pueden tapar sus herramientas.
+- **Si la subida falla, la web se despliega igual,** con sus pruebas, y `web-source-maps` queda en rojo, con `main`. Los errores de esa versión llegan a Sentry, pero no se leen con su código. Se arregla la causa y se vuelve a lanzar el workflow.
 
 ## Si falla
 
