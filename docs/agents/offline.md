@@ -89,9 +89,10 @@ Las reglas de lo guardado son propias, en `apps/web/src/shared/offline/service-w
 | Caso | Resultado |
 |---|---|
 | Recargar sin señal la hoja, el día y la lista de carga, abiertos una sola vez | Funciona, con «Sin conexión» y la hora de lo guardado |
-| Recargar sin señal el trato, abierto una sola vez | Sin comprobar a mano. Lo mide `e2e/tests/offline-reading.test.ts` con `/tratos/1?identificado` sin sesión, que pinta «No se ha podido cargar», y corre tras el despliegue. El camino de quien llega desde el correo, que acepta y recarga sin señal, se midió a mano sobre una compilación de producción en local con una API sustituta, y se pinta. Ninguna e2e lo recorre: lo cubre `OfflineReading.test.tsx`, sin navegador |
+| Recargar sin señal el trato, abierto una sola vez | En un móvil Android funciona, sin haber contado cuántas veces se abrió antes: ver la fila de los dos móviles. Lo mide `e2e/tests/offline-reading.test.ts` con `/tratos/1?identificado` sin sesión, que pinta «No se ha podido cargar», y corre tras el despliegue. El camino de quien llega desde el correo, que acepta y recarga sin señal, se midió a mano sobre una compilación de producción en local con una API sustituta, y se pinta. Ninguna e2e lo recorre: lo cubre `OfflineReading.test.tsx`, sin navegador |
 | Pasar sin señal de la hoja al día y a la lista por sus enlaces, y volver a la hoja por la barra de direcciones | Funciona |
 | La lista de carga sin señal y sin nada guardado | Dice que no se ha podido cargar. Antes se quedaba en «Abriendo la hoja» |
+| En dos móviles Android con Chrome, sobre producción, en modo avión y tras cerrar el navegador: la hoja, la lista de carga y el trato, y de la hoja a la lista por su enlace | Funciona, con la hora de lo guardado. Lo probó David el 27 de diciembre (#77) |
 | Leer el día guardado en un despliegue después de otro que cambia la web y el service worker, habiendo abierto otras pantallas con señal | Funciona |
 | Instalarla | Chromium no da ningún error de instalación. El manifiesto abarca toda la web (`scope: '/'`): instalada desde el día, volver a la hoja no se sale de ella. No hay icono: lo dibuja el #379 |
 
