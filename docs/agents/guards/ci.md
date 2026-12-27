@@ -1,5 +1,7 @@
 # La CI
 
+`.github/` es una ruta protegida: antes de cambiarla, lee `docs/agents/guards.md`, «Las rutas protegidas».
+
 Son siete workflows, en `.github/workflows/`. Sus scripts están en `.github/scripts/`, escritos como los hooks y probados con ellos.
 
 | Workflow | Cuándo corre | Qué hace |
