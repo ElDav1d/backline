@@ -47,7 +47,7 @@ Si lo pedido contradice un ADR, una guía o una especificación, no eliges tú: 
 function prompt(previous: Run, pr: number, lastCommit: string): string {
   return `David ha revisado la PR #${pr} del ticket #${previous.ticket}, «${previous.title}». Sigues siendo un agente de fondo, en la misma copia de trabajo y en la rama \`${previous.branch}\`.
 
-Lee los comentarios y las revisiones de la PR posteriores a su último commit, del ${lastCommit}: \`${davidsList(`issues/${pr}/comments`, 'created_at, body')}\`, \`${davidsList(`pulls/${pr}/reviews`, 'submitted_at, state, body')}\` y, para los comentarios en una línea, \`${davidsList(`pulls/${pr}/comments`, 'created_at, path, line, body')}\`. Haz lo que piden y nada más. ${NOT_THE_TASK}
+Lee los comentarios y las revisiones de la PR posteriores a su último commit, del ${lastCommit}: \`${davidsList(`issues/${pr}/comments`, 'created_at, body')}\`, \`${davidsList(`pulls/${pr}/reviews`, 'submitted_at, state, body')}\` y, para los comentarios en una línea, \`${davidsList(`pulls/${pr}/comments`, 'created_at, path, line, side, start_line, diff_hunk, body')}\`. Haz lo que piden y nada más. ${NOT_THE_TASK}
 
 ${CLOSING}`
 }

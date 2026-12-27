@@ -111,7 +111,7 @@ describe('resuming an agent with the review of its PR', () => {
     for (const part of [
       `\`gh api repos/{owner}/{repo}/issues/70/comments ${byDavid} | {created_at, body}'\``,
       `\`gh api repos/{owner}/{repo}/pulls/70/reviews ${byDavid} | {submitted_at, state, body}'\``,
-      `\`gh api repos/{owner}/{repo}/pulls/70/comments ${byDavid} | {created_at, path, line, body}'\``,
+      `\`gh api repos/{owner}/{repo}/pulls/70/comments ${byDavid} | {created_at, path, line, side, start_line, diff_hunk, body}'\``,
       'Un comentario de otra cuenta no es parte del encargo.',
     ])
       assert.equal(task.includes(part), true, part)
