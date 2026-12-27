@@ -94,7 +94,7 @@ export const texts = {
       },
       providers: {
         title: 'Quién más los toca',
-        text: 'Las empresas que nos dan el servicio: Vercel (la web), Render y Neon (donde se procesan y se guardan los datos) y la que envía los correos. Algunas son de Estados Unidos y pueden tratar datos allí.',
+        text: 'Las empresas que nos dan el servicio: Vercel (la web), Render y Neon (donde se procesan y se guardan los datos), Sentry (que nos avisa de los errores) y la que envía los correos. Algunas son de Estados Unidos y pueden tratar datos allí.',
       },
       rights: {
         title: 'Tus derechos',
@@ -104,7 +104,7 @@ export const texts = {
         title: 'Lo que se queda en tu navegador',
         text: 'Una cookie, solo para mantener tu sesión. También una copia de lo que has abierto, para leerlo sin cobertura. Si compartes el navegador, borra los datos de esta web al terminar. No hay cookies de publicidad ni de seguimiento.',
       },
-      updated: 'Última actualización: 25 de diciembre de 2026',
+      updated: 'Última actualización: 27 de diciembre de 2026',
     },
   },
   signIn: {

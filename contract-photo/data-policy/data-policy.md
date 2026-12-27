@@ -4,7 +4,7 @@ Identificador: `data-policy`. Es una pantalla, no un componente UI.
 
 ## Para qué sirve
 
-Dice qué datos se guardan, para qué, cuánto tiempo, quién más los toca y cómo se piden o se borran. Se lee sin identificarse. Decidido en las preguntas 268 y 270 del plan.
+Dice qué datos se guardan, para qué, cuánto tiempo, quién más los toca y cómo se piden o se borran. Se lee sin identificarse. Decidido en las preguntas 268, 270 y 280 del plan.
 
 **El texto es provisional** y se itera en el #444. **No es consejo legal:** nadie que sepa de leyes lo ha revisado.
 
@@ -93,12 +93,12 @@ El comienzo en negrita de un punto de lista es el que va en `font.weight.strong`
 | Punto | «**La IP:** dos días como mucho.» |
 | Punto | «**El correo con el que entras:** hasta que nos pidas borrarlo. Tu sesión se cierra sola a los 30 días sin usarla.» |
 | Apartado 5 | «Quién más los toca» |
-| Párrafo | «Las empresas que nos dan el servicio: Vercel (la web), Render y Neon (donde se procesan y se guardan los datos) y la que envía los correos. Algunas son de Estados Unidos y pueden tratar datos allí.» |
+| Párrafo | «Las empresas que nos dan el servicio: Vercel (la web), Render y Neon (donde se procesan y se guardan los datos), Sentry (que nos avisa de los errores) y la que envía los correos. Algunas son de Estados Unidos y pueden tratar datos allí.» |
 | Apartado 6 | «Tus derechos» |
 | Párrafo | «Escríbenos para ver tus datos, corregirlos, llevártelos, limitar su uso, oponerte a que los usemos o pedir que los borremos. Contestamos en un mes como máximo. Si crees que no lo hemos hecho bien, puedes reclamar ante la Agencia Española de Protección de Datos.» |
 | Apartado 7 | «Lo que se queda en tu navegador» |
 | Párrafo | «Una cookie, solo para mantener tu sesión. También una copia de lo que has abierto, para leerlo sin cobertura. Si compartes el navegador, borra los datos de esta web al terminar. No hay cookies de publicidad ni de seguimiento.» |
-| Fecha | «Última actualización: 25 de diciembre de 2026» |
+| Fecha | «Última actualización: 27 de diciembre de 2026» |
 
 ## La línea junto al botón y el enlace
 
