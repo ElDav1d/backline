@@ -105,7 +105,7 @@ def deadline_passed(
             f"Tu «se busca» de {wanted.name} para el "
             f"{_long_day(gig_sheet.gig_date)}{in_the_venue} ha llegado a su "
             "fecha límite sin trato. Ya no admite respuestas.\n\n"
-            f"{enters} La hoja y las listas de carga ya lo dicen; avisa a las "
+            f"{enters} La hoja ya lo dice; avisa a las "
             "bandas del cartel.\n\n"
             f"La hoja del concierto:\n{web_url}/hojas/{gig_sheet.link}"
         ),
