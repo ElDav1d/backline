@@ -12,6 +12,7 @@ from sentry_sdk.transport import Transport
 
 from app.adapters import error_reports
 from app.adapters.http.errors import answer_errors_with_their_code
+from app.main import app
 
 DSN = "https://made-up@example.test/1"
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
@@ -19,7 +20,7 @@ COMMIT = "0123456789abcdef0123456789abcdef01234567"
 PERSONAL = (
     "ana@example.test",
     "600123123",
-    "Ana Belmonte",
+    "Organizer A",
     "203.0.113.7",
     "session-token-9f3b",
     "link-of-the-sheet-x7q",
@@ -105,3 +106,15 @@ def test_without_a_dsn_nothing_is_sent(stop_reporting: None) -> None:
     assert ask_the_failing_api() == 500
 
     assert sentry.sent == []
+
+
+def test_the_api_as_it_starts_sends_its_uncaught_exceptions(
+    sentry_received: list[str],
+) -> None:
+    with TestClient(app, raise_server_exceptions=False) as client:
+        assert client.get("/health").status_code == 500
+        sentry_sdk.flush()
+
+    [sent] = sentry_received
+    assert '"type":"OperationalError"' in sent
+    assert '"url":"/health"' in sent
