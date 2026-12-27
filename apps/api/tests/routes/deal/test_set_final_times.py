@@ -73,7 +73,7 @@ def test_asks_whoever_rents_the_piece_to_reconfirm(
 
     sent = outbox.last_to("supplier@example.test")
     assert sent.subject == (
-        "bookliner - Ana: Reconfirma hasta el jueves 17 · pantalla de bajo, "
+        "noroadie - Ana: Reconfirma hasta el jueves 17 · pantalla de bajo, "
         "La sala, sábado 19"
     )
     assert sent.body == (
@@ -104,7 +104,7 @@ def test_a_change_before_reconfirming_asks_again_with_the_new_times(
 
     sent = outbox.last_to("supplier@example.test")
     assert sent.subject == (
-        "bookliner - Ana: Reconfirma hasta el viernes 18 · pantalla de bajo, "
+        "noroadie - Ana: Reconfirma hasta el viernes 18 · pantalla de bajo, "
         "La sala, sábado 19"
     )
     assert sent.body == (
@@ -219,7 +219,7 @@ def test_tells_whoever_rents_the_piece_the_new_time_of_delivery(
 
     sent = outbox.last_to("supplier@example.test")
     assert sent.subject == (
-        "bookliner - Ana: Nueva hora, reconfírmala · pantalla de bajo, La sala, "
+        "noroadie - Ana: Nueva hora, reconfírmala · pantalla de bajo, La sala, "
         "sábado 19"
     )
     assert sent.body == (
@@ -331,7 +331,7 @@ def test_tells_the_new_time_of_pickup_also_on_the_day_of_the_gig(
 
     sent = outbox.last_to("supplier@example.test")
     assert sent.subject == (
-        "bookliner - Ana: Nueva hora, reconfírmala · pantalla de bajo, La sala, "
+        "noroadie - Ana: Nueva hora, reconfírmala · pantalla de bajo, La sala, "
         "sábado 19"
     )
     assert sent.body == (
@@ -363,7 +363,7 @@ def test_tells_whoever_rents_the_piece_both_new_times_once_the_two_changed(
 
     sent = outbox.last_to("supplier@example.test")
     assert sent.subject == (
-        "bookliner - Ana: Nuevas horas, reconfírmalas · pantalla de bajo, "
+        "noroadie - Ana: Nuevas horas, reconfírmalas · pantalla de bajo, "
         "La sala, sábado 19"
     )
     assert sent.body == (

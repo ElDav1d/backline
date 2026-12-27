@@ -56,7 +56,7 @@ def no_longer_wanted(to: str, wanted: Wanted, gig_sheet: GigSheet) -> Email:
     return Email(
         to=to,
         subject=(
-            f"bookliner{who} Ya no se busca · {wanted.name}{subject_where}, "
+            f"noroadie{who} Ya no se busca · {wanted.name}{subject_where}, "
             f"{_short_day(gig_sheet.gig_date)}"
         ),
         body=(
@@ -98,7 +98,7 @@ def deadline_passed(
     return Email(
         to=gig_sheet.organizer,
         subject=(
-            f"bookliner - Sin trato, entra el plan B · {wanted.name}"
+            f"noroadie - Sin trato, entra el plan B · {wanted.name}"
             f"{subject_where}, {_short_day(gig_sheet.gig_date)}"
         ),
         body=(
@@ -139,7 +139,7 @@ def new_reply(
     return Email(
         to=gig_sheet.organizer,
         subject=(
-            f"bookliner - Respuesta nueva · {wanted.name}{subject_where}, "
+            f"noroadie - Respuesta nueva · {wanted.name}{subject_where}, "
             f"{_short_day(gig_sheet.gig_date)}"
         ),
         body=(
@@ -181,7 +181,7 @@ def chosen(
     return Email(
         to=reply.email,
         subject=(
-            f"bookliner{who} Te han elegido · {wanted.name}{subject_where}, "
+            f"noroadie{who} Te han elegido · {wanted.name}{subject_where}, "
             f"{_short_day(gig_sheet.gig_date)}"
         ),
         body=(
@@ -205,7 +205,7 @@ def choice_withdrawn(to: str, wanted: Wanted, gig_sheet: GigSheet) -> Email:
     return Email(
         to=to,
         subject=(
-            f"bookliner{who} Elección retirada · {wanted.name}{subject_where}, "
+            f"noroadie{who} Elección retirada · {wanted.name}{subject_where}, "
             f"{_short_day(gig_sheet.gig_date)}"
         ),
         body=(
@@ -239,7 +239,7 @@ def declined(
     return Email(
         to=gig_sheet.organizer,
         subject=(
-            f"bookliner - No puede llevarla · {wanted.name}{subject_where}, "
+            f"noroadie - No puede llevarla · {wanted.name}{subject_where}, "
             f"{_short_day(gig_sheet.gig_date)}"
         ),
         body=(
@@ -298,7 +298,7 @@ def _closed_subject(name: str, agreed: Agreed) -> str:
     gig_sheet = agreed.gig_sheet
     subject_where = f", {gig_sheet.venue}" if gig_sheet.venue else ""
     return (
-        f"bookliner - {name}: Trato cerrado · {agreed.wanted.name}"
+        f"noroadie - {name}: Trato cerrado · {agreed.wanted.name}"
         f"{subject_where}, {_short_day(gig_sheet.gig_date)}"
     )
 
@@ -368,7 +368,7 @@ def deal_with_someone_else(to: str, wanted: Wanted, gig_sheet: GigSheet) -> Emai
     return Email(
         to=to,
         subject=(
-            f"bookliner{who} Trato con otra persona · {wanted.name}"
+            f"noroadie{who} Trato con otra persona · {wanted.name}"
             f"{subject_where}, {_short_day(gig_sheet.gig_date)}"
         ),
         body=(
@@ -405,7 +405,7 @@ def _times_subject(stage: str, times: FinalTimes) -> str:
     gig_sheet = times.gig_sheet
     subject_where = f", {gig_sheet.venue}" if gig_sheet.venue else ""
     return (
-        f"bookliner - {gig_sheet.contact_name}: {stage} · {times.wanted.name}"
+        f"noroadie - {gig_sheet.contact_name}: {stage} · {times.wanted.name}"
         f"{subject_where}, {_short_day(gig_sheet.gig_date)}"
     )
 

@@ -199,7 +199,7 @@ it('leaves the focus where it was, out of the notice, once the signal is back', 
   await waitFor(() => {
     expect(alert).toBeEmptyDOMElement()
   })
-  const brand = screen.getByRole('link', { name: 'bookliner, tus conciertos' })
+  const brand = screen.getByRole('link', { name: 'noroadie, tus conciertos' })
   expect(brand).toHaveFocus()
 })
 

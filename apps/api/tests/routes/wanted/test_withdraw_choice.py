@@ -43,7 +43,7 @@ def test_tells_whoever_was_chosen(client: TestClient, outbox: Outbox) -> None:
 
     sent = outbox.last_to("replier@example.test")
     assert sent.subject == (
-        "bookliner - Elección retirada · pantalla de bajo, viernes 1"
+        "noroadie - Elección retirada · pantalla de bajo, viernes 1"
     )
     assert sent.body == (
         "Quien organiza el concierto del viernes 1 de febrero, ha retirado su "

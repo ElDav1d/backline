@@ -44,7 +44,7 @@ def test_tells_whoever_organizes_that_the_deadline_passed_with_no_deal(
 
     [sent] = outbox.sent_to("organizer@example.test")
     assert sent.subject == (
-        "bookliner - Sin trato, entra el plan B · combo, Venue A, viernes 1"
+        "noroadie - Sin trato, entra el plan B · combo, Venue A, viernes 1"
     )
     assert sent.body.startswith(
         "Tu «se busca» de combo para el viernes 1 de febrero en Venue A, City A, "

@@ -13,7 +13,7 @@ it('asks what is done with the data under a title that has the focus', async () 
   await waitFor(() => {
     expect(title).toHaveFocus()
   })
-  expect(document.title).toBe('Qué hacemos con tus datos · bookliner')
+  expect(document.title).toBe('Qué hacemos con tus datos · noroadie')
 })
 
 it('says who answers for the data and how to write to them', () => {

@@ -10,11 +10,11 @@ it('says next to the button who keeps what is written, and what for', async () =
   const actionButton = await screen.findByRole('button', {
     name: /aceptar el trato/i,
   })
-  const line = screen.getByText(/david vivó, responsable de bookliner/i)
+  const line = screen.getByText(/david vivó, responsable de noroadie/i)
 
   expect(actionButton).toBeInTheDocument()
   expect(line).toHaveTextContent(
-    'David Vivó, responsable de bookliner, guarda tu nombre, tu correo y tu teléfono para este trato. Puedes pedir verlos, corregirlos o borrarlos.',
+    'David Vivó, responsable de noroadie, guarda tu nombre, tu correo y tu teléfono para este trato. Puedes pedir verlos, corregirlos o borrarlos.',
   )
 })
 

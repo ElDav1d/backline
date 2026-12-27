@@ -182,7 +182,7 @@ def test_sends_the_organizer_what_was_agreed(
     sent = outbox.last_to("organizer@example.test")
     deal_id = deal_of(outbox, "replier@example.test")
     assert sent.subject == (
-        "bookliner - Supplier A: Trato cerrado · pantalla de bajo, La sala, viernes 1"
+        "noroadie - Supplier A: Trato cerrado · pantalla de bajo, La sala, viernes 1"
     )
     assert sent.body == (
         "Supplier A ha aceptado el trato: lleva su pantalla de bajo a La sala. "
@@ -208,7 +208,7 @@ def test_sends_whoever_rents_it_whom_to_call(
 
     sent = outbox.last_to("replier@example.test")
     assert sent.subject == (
-        "bookliner - Ana: Trato cerrado · pantalla de bajo, La sala, viernes 1"
+        "noroadie - Ana: Trato cerrado · pantalla de bajo, La sala, viernes 1"
     )
     assert sent.body.startswith(
         "Has aceptado el trato. Queda registrado a tu nombre, con tu correo y la "
@@ -232,7 +232,7 @@ def test_tells_whoever_was_not_chosen_that_there_is_a_deal(
 
     sent = outbox.last_to("other@example.test")
     assert sent.subject == (
-        "bookliner - Ana: Trato con otra persona · pantalla de bajo, La sala, viernes 1"
+        "noroadie - Ana: Trato con otra persona · pantalla de bajo, La sala, viernes 1"
     )
     assert sent.body == (
         "Gracias por responder al «se busca» de pantalla de bajo para el viernes "
@@ -307,7 +307,7 @@ def test_closes_the_deal_and_tells_the_rest_when_an_email_is_not_sent(
     assert accepted.status_code == 200
     assert client.get(f"/deals/{deal_id}").json()["state"] == "closed"
     assert outbox.last_to("other@example.test").subject.startswith(
-        "bookliner - Ana: Trato con otra persona"
+        "noroadie - Ana: Trato con otra persona"
     )
     assert client.get(f"/wanted/{saved.wanted.id}").json() == {
         "code": "wanted_closed_by_deal"

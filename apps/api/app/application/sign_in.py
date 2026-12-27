@@ -56,7 +56,7 @@ def start_sign_in(
     mailer.send(
         Email(
             to=email,
-            subject="Tu código para entrar en backline",
+            subject="Tu código para entrar en noroadie",
             body=(
                 f"Tu código es {code}.\n\n"
                 "O entra con este enlace:\n"

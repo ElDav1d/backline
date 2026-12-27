@@ -67,7 +67,7 @@ def test_tells_whoever_replied_that_it_is_no_longer_wanted(
 
     [sent] = outbox.sent_to("first@example.test")
     assert sent.subject == (
-        "bookliner - Contact A: Ya no se busca · combo, Venue A, viernes 1"
+        "noroadie - Contact A: Ya no se busca · combo, Venue A, viernes 1"
     )
     assert sent.body == (
         "Gracias por responder al «se busca» de combo para el viernes 1 de "

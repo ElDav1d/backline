@@ -103,7 +103,7 @@ def test_whoever_organizes_is_told_of_the_new_reply(
     )
     reply_id = read.json()["replies"][0]["id"]
     assert told.subject == (
-        "bookliner - Respuesta nueva · pantalla de bajo, La sala, viernes 1"
+        "noroadie - Respuesta nueva · pantalla de bajo, La sala, viernes 1"
     )
     assert "pantalla de bajo" in told.body
     assert "viernes 1 de febrero en La sala, Vitoria-Gasteiz" in told.body

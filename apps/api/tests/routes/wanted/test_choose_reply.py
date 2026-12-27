@@ -140,7 +140,7 @@ def test_sends_the_deal_to_whoever_replied(client: TestClient, outbox: Outbox) -
     sent = outbox.last_to("replier@example.test")
     deal_id, token = deal_link_in(sent.body)
     assert sent.subject == (
-        "bookliner - Ana: Te han elegido · pantalla de bajo, La sala, viernes 1"
+        "noroadie - Ana: Te han elegido · pantalla de bajo, La sala, viernes 1"
     )
     assert sent.body == (
         "Ana, que organiza el concierto del viernes 1 de febrero en La sala, "
@@ -184,7 +184,7 @@ def test_tells_whoever_was_chosen_before_that_the_choice_is_withdrawn(
 
     sent = outbox.last_to("replier.a@example.test")
     assert sent.subject == (
-        "bookliner - Ana: Elección retirada · pantalla de bajo, La sala, viernes 1"
+        "noroadie - Ana: Elección retirada · pantalla de bajo, La sala, viernes 1"
     )
     assert sent.body == (
         "Ana, que organiza el concierto del viernes 1 de febrero en La sala, ha "
