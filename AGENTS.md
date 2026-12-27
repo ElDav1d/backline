@@ -20,10 +20,10 @@ Este fichero es un índice.
 - **Para arreglar el formato:** `pnpm prettier --write .` dentro de la web o del paquete, y `uv run ruff format` dentro de la API.
 - **Para ver los componentes UI:** `pnpm --filter ui storybook`. Cómo se escribe una historia, en `docs/agents/contract-photo.md`.
 - **Cómo lanzar una sola prueba** está en la guía de pruebas de cada lado.
-- **Para lanzar los mutantes:** `pnpm mutants:permissions` o `pnpm mutants:domain` en el servidor, y `pnpm mutants:web` en el modelo de la web. Cuándo corren en la CI, en `docs/agents/guards.md`.
+- **Para lanzar los mutantes:** `pnpm mutants:permissions` o `pnpm mutants:domain` en el servidor, y `pnpm mutants:web` en el modelo de la web. Cuándo corren en la CI, en `docs/agents/guards/mutants.md`.
 - **Para arrancar la API en local, y cómo se despliega:** `docs/agents/server.md`.
 - **Para cargar o borrar los conciertos de ejemplo:** `docs/agents/server.md`, «Los conciertos de ejemplo».
-- **Para lanzar un agente de fondo sobre un ticket:** `pnpm agents:launch <número> [resumen-en-ingles]`. `pnpm agents:summary` resume el registro de ejecuciones en los tres números de cada semana. Cómo funcionan, en `docs/agents/guards.md`.
+- **Para lanzar un agente de fondo sobre un ticket:** `pnpm agents:launch <número> [resumen-en-ingles]`. `pnpm agents:summary` resume el registro de ejecuciones en los tres números de cada semana. Cómo funcionan, en `docs/agents/guards/launcher.md`.
 
 Las versiones están fijadas, y cada herramienta rechaza otra:
 
@@ -44,7 +44,8 @@ Lee la que toca tu ticket antes de empezar. Son cortas.
 | El código de la web o del paquete de componentes UI | `docs/agents/web.md` |
 | Cualquier prueba | `docs/agents/testing.md` |
 | Una rama, un commit o una PR | `docs/agents/git.md` |
-| Un hook, la CI, la lista de rutas protegidas o el interruptor | `docs/agents/guards.md` |
+| Un hook, la lista de rutas protegidas o el interruptor | `docs/agents/guards.md` |
+| La CI | `docs/agents/guards/ci.md` |
 | Un componente UI o una pantalla | `docs/agents/contract-photo.md` |
 | Leer sin cobertura: el service worker, lo guardado o una pantalla que se lee sin señal | `docs/agents/offline.md` |
 | Los permisos, una migración con datos, una página pública o los eventos | `docs/agents/specs.md` |

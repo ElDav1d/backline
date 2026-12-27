@@ -33,7 +33,7 @@ if (report !== undefined) writeFileSync(report, JSON.stringify(alive))
 
 if (alive.length > 0) {
   console.error(
-    `\nSobreviven ${String(alive.length)} mutantes del modelo de la web (docs/agents/guards.md, «Los mutantes»):\n`,
+    `\nSobreviven ${String(alive.length)} mutantes del modelo de la web (docs/agents/guards/mutants.md, «Los mutantes»):\n`,
   )
   for (const mutant of alive) console.error(`${mutant}\n`)
   process.exitCode = 1
