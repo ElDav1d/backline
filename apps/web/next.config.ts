@@ -1,4 +1,8 @@
 import type { NextConfig } from 'next'
+import { setSourceMapsApart } from './source-maps'
+
+// Only the deploy asks for the source maps (deploy.yml).
+const withSourceMaps = process.env.SENTRY_SOURCE_MAPS === 'true'
 
 // The calls of the browser to the API go through proxy.ts.
 const nextConfig: NextConfig = {
@@ -13,9 +17,16 @@ const nextConfig: NextConfig = {
   // The version of the errors sent to Sentry: the commit being deployed, which
   // GitHub Actions gives to the build.
   env: { SENTRY_RELEASE: process.env.GITHUB_SHA ?? '' },
-  // The source maps of the browser's code, only for the deploy to upload them
-  // to Sentry and take them out of what it publishes (deploy.yml).
-  productionBrowserSourceMaps: process.env.SENTRY_SOURCE_MAPS === 'true',
+  // The source maps of the browser's code, for the deploy to upload them to
+  // Sentry. They are set apart as soon as the code is compiled: later, Vercel's
+  // adapter would already have them among what is published.
+  productionBrowserSourceMaps: withSourceMaps,
+  compiler: {
+    runAfterProductionCompile: () => {
+      if (withSourceMaps) setSourceMapsApart()
+      return Promise.resolve()
+    },
+  },
   // The address of the sign-in screen carries where to return and, in the
   // email's link, a secret: it travels to no other site, and no other site
   // frames the screen. The address of a gig sheet is its link, a secret too,

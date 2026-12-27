@@ -1,9 +1,10 @@
 // The source maps of the deployed web, for Sentry to say which line of the
-// code an error comes from. It runs after `next build`, and only does something
-// when the deploy asks for the maps with SENTRY_SOURCE_MAPS (deploy.yml): it
-// writes into each file and its map the id by which Sentry pairs them, leaves a
-// copy of both in `sentry-maps/`, which the deploy uploads, and takes the maps
-// out of the files the web publishes. No token is needed here.
+// code an error comes from. Next.js runs it once the code is compiled, before
+// Vercel's adapter collects what is published (next.config.ts), and only when
+// the deploy asks for the maps with SENTRY_SOURCE_MAPS (deploy.yml): it writes
+// into each file and its map the id by which Sentry pairs them, leaves a copy
+// of both in `sentry-maps/`, which the deploy uploads, and takes the maps out
+// of the files the web publishes. No token is needed here.
 
 import { execFileSync } from 'node:child_process'
 import { cpSync, globSync, rmSync } from 'node:fs'
@@ -12,9 +13,9 @@ import { join, relative } from 'node:path'
 const MAPS = 'sentry-maps'
 // What the browser downloads, and what runs on the server.
 const BUILT = ['.next/static', '.next/server']
-const PUBLISHED = ['.next/static/**/*.map', 'public/**/*.map']
+const PUBLISHED = '.next/static/**/*.map'
 
-if (process.env.SENTRY_SOURCE_MAPS === 'true') {
+export function setSourceMapsApart(): void {
   rmSync(MAPS, { recursive: true, force: true })
   for (const folder of BUILT) {
     execFileSync('sentry-cli', ['sourcemaps', 'inject', folder], {
