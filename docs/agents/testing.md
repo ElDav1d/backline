@@ -19,7 +19,7 @@ No hay pruebas por capa por sistema. Una capa tiene pruebas propias cuando la de
 ## De extremo a extremo
 
 - **Viven en `e2e/`,** fuera de las dos aplicaciones, y prueban el sistema entero con Playwright.
-- **Las de `e2e/tests/` corren tras cada despliegue,** contra lo desplegado. En la PR solo se comprueban su formato y sus tipos. Cómo se despliega está en `docs/agents/server.md`.
+- **Las de `e2e/tests/` corren tras cada despliegue,** contra lo desplegado. En la PR solo se comprueban su formato y sus tipos. Cómo se despliega está en `docs/agents/server/deploy.md`.
 - **La del guion de la demo, `e2e/demo/demo.test.ts`, corre en la CI de cada PR** que toca la web, el paquete de componentes UI, la API o `e2e/`, y no tras el despliegue. Ejecuta `playTheDemo`, de `e2e/tests/demo-script.ts`, contra un sistema propio. Lo levanta `e2e/playwright.demo.config.ts`: PostgreSQL, una base de datos nueva con las migraciones aplicadas, la API y la web compilada. Correrlo además sobre lo desplegado queda en el #80.
 - **Sus dos identidades salen del registro de la API,** que con `MAIL_TO_LOG=true` escribe los correos en vez de enviarlos: el código de la banda, y el enlace del trato, que identifica a quien alquila. El registro queda en `e2e/test-results/api.log`.
 - **Si la del guion falla por un fallo del producto,** no se cambia el guion para que pase.

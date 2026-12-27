@@ -300,7 +300,9 @@ it('says where the rule of the ternaries is written', async () => {
     .map(({ message }) => message)
 
   expect(messages).toHaveLength(1)
-  expect(messages[0]).toContain('docs/agents/web.md, «Los ternarios»')
+  expect(messages[0]).toContain(
+    'docs/agents/web/conditionals.md, «Los ternarios»',
+  )
 })
 
 it('leaves a simple ternary alone, between two short things', async () => {

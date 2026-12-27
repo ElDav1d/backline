@@ -1,6 +1,6 @@
 # The API on Render. The CI deploys it after each merge to main, through
 # Render's API: Render does not deploy on its own when it sees a push.
-# See .github/workflows/deploy.yml and docs/agents/server.md.
+# See .github/workflows/deploy.yml and docs/agents/server/deploy.md.
 services:
   - type: web
     name: backline-api

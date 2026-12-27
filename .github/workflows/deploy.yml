@@ -3,8 +3,8 @@
 # apps/web/vercel.json turn that off, so this workflow knows which version is
 # live. The order matters: the migrations go before the code that needs them,
 # and the web is built after the API, because building it renders the public
-# pages, which read from the API. If anything fails, main is red: see "El
-# despliegue" in docs/agents/server.md for how to go back.
+# pages, which read from the API. If anything fails, main is red: see "Si
+# falla" in docs/agents/server/deploy.md for how to go back.
 
 name: Deploy
 
