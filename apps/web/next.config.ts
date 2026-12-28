@@ -29,9 +29,15 @@ const nextConfig: NextConfig = {
   },
   // The address of the sign-in screen carries where to return and, in the
   // email's link, a secret: it travels to no other site, and no other site
-  // frames the screen. The address of a gig sheet is its link, a secret too,
-  // and the search engines leave the sheet out.
+  // frames the screen. The address of a gig sheet carries its link, a secret
+  // too, on every page of the sheet: the search engines leave them all out, and
+  // the pages of a deal as well.
   headers() {
+    const privatePage = [
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+    ]
     return Promise.resolve([
       {
         source: '/sign-in',
@@ -43,17 +49,8 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      {
-        source: '/hojas/:link',
-        headers: [
-          { key: 'Referrer-Policy', value: 'no-referrer' },
-          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
-          {
-            key: 'Content-Security-Policy',
-            value: "frame-ancestors 'none'",
-          },
-        ],
-      },
+      { source: '/hojas/:link/:path*', headers: privatePage },
+      { source: '/tratos/:deal/:path*', headers: privatePage },
     ])
   },
 }
