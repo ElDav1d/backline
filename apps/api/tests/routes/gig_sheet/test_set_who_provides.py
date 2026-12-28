@@ -183,6 +183,27 @@ def test_covering_the_piece_tells_whoever_replied_that_it_is_no_longer_wanted(
     assert replies.json()["replies"] == []
 
 
+def test_covering_the_piece_closes_its_wanted_when_one_of_its_emails_is_not_sent(
+    client: TestClient, outbox: Outbox
+) -> None:
+    saved = asked_sheet(
+        ["first@example.test", "second@example.test", "third@example.test"]
+    ).save()
+    sign_in(client, outbox, ORGANIZER)
+    outbox.stop_answering_to("second@example.test")
+
+    set_ = provide_with_a_band(client, saved.gig_sheet.link)
+
+    assert set_.status_code == 200
+    assert client.get(f"/wanted/{saved.wanted.id}").json()["state"] == "closed"
+    assert len(outbox.sent_to("first@example.test")) == 1
+    assert len(outbox.sent_to("third@example.test")) == 1
+    replies = client.get(
+        f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/replies"
+    )
+    assert replies.json()["replies"] == []
+
+
 def test_covering_a_piece_whose_choice_is_not_closed_withdraws_the_choice(
     client: TestClient, outbox: Outbox
 ) -> None:
