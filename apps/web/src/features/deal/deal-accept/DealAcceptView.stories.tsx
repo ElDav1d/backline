@@ -52,14 +52,14 @@ export const Open: Story = {}
 export const MissingPhone: Story = {
   args: {
     form: { name: 'Juan', phone: '' },
-    problems: { name: false, phone: true },
+    problems: { name: false, phone: 'missing' },
   },
 }
 
 export const MissingName: Story = {
   args: {
     form: { name: '', phone: '622 222 222' },
-    problems: { name: true, phone: false },
+    problems: { name: true, phone: null },
   },
 }
 

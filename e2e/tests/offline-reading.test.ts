@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { expect, test, type BrowserContext } from '@playwright/test'
 import { startLieFi } from './lie-fi.js'
 import {
@@ -67,7 +68,7 @@ test('shows a gig sheet already opened when the network connects and does not an
     baseURL,
     proxy: { server: lieFi.server, bypass: '<-loopback>' },
   })
-  await asSomeoneWhoSaidWhoTheyAre(context)
+  await asSomeoneWhoSaidWhoTheyAre(context, SOME_LINK)
   const page = await context.newPage()
   await page.goto(`/hojas/${SOME_LINK}`)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -94,8 +95,9 @@ test('a gig sheet opened once is painted again without signal', async ({
   page,
 }) => {
   // Arrange
-  await asSomeoneWhoSaidWhoTheyAre(context)
-  await page.goto(`/hojas/${SOME_LINK}`)
+  const link = neverOpenedLink()
+  await asSomeoneWhoSaidWhoTheyAre(context, link)
+  await page.goto(`/hojas/${link}`)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await untilSaved(page)
   await untilTheRestOfThePageIsSaved(page)
@@ -151,12 +153,21 @@ async function neverOpened(context: BrowserContext) {
 // the screens paint all the same, and say they could not load it.
 const SOME_LINK = 'bm8tc2hlZXQtaGFzLXRoaXMtbGluay1lMmU'
 
+// An address already opened can arrive whole from Vercel's cache, with nothing
+// to ask apart. One never opened arrives without its rest.
+function neverOpenedLink() {
+  return randomBytes(26).toString('base64url')
+}
+
 // Whoever opens a gig sheet says first who they are, on this device.
-async function asSomeoneWhoSaidWhoTheyAre(context: BrowserContext) {
+async function asSomeoneWhoSaidWhoTheyAre(
+  context: BrowserContext,
+  link: string,
+) {
   await context.addInitScript((link) => {
     localStorage.setItem(
       `declared-identity:${link}`,
       JSON.stringify({ name: 'Ana', band: 1, role: 'batería' }),
     )
-  }, SOME_LINK)
+  }, link)
 }

@@ -178,3 +178,15 @@ def test_returns_422_when_the_lineup_has_more_bands_than_a_gig_holds(
     assert created.status_code == 422
     assert created.json() == {"code": "validation_failed"}
     assert client.get("/session").status_code == 200
+
+
+def test_returns_422_when_the_phone_is_not_a_spanish_number(
+    client: TestClient, outbox: Outbox
+) -> None:
+    sign_in(client, outbox, "organizer@example.test")
+
+    created = client.post("/gig-sheets", json={**GIG, "contact_phone": "hola"})
+
+    assert created.status_code == 422
+    assert created.json() == {"code": "phone_not_valid"}
+    assert client.get("/gig-sheets").json() == {"upcoming": [], "past": []}

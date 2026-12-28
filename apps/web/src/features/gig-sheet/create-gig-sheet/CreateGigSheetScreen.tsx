@@ -19,6 +19,7 @@ const NO_PROBLEMS: FormProblems = {
   gigDate: false,
   venue: false,
   city: false,
+  contactPhone: false,
   firstBand: false,
 }
 
@@ -42,6 +43,7 @@ export function CreateGigSheetScreen() {
   const dateRef = useRef<HTMLInputElement>(null)
   const venueRef = useRef<HTMLInputElement>(null)
   const cityRef = useRef<HTMLInputElement>(null)
+  const contactPhoneRef = useRef<HTMLInputElement>(null)
   const bandRefs = useRef<(HTMLInputElement | null)[]>([])
   useFocusOnMount(titleRef)
   useFocusWhen(failedRef, failures)
@@ -52,6 +54,7 @@ export function CreateGigSheetScreen() {
       if (problems.gigDate) return dateRef
       if (problems.venue) return venueRef
       if (problems.city) return cityRef
+      if (problems.contactPhone) return contactPhoneRef
       return { current: bandRefs.current[0] ?? null }
     }
     firstWithProblem().current?.focus()
@@ -146,6 +149,7 @@ export function CreateGigSheetScreen() {
       dateRef={dateRef}
       venueRef={venueRef}
       cityRef={cityRef}
+      contactPhoneRef={contactPhoneRef}
       bandRefs={bandRefs}
     />
   )

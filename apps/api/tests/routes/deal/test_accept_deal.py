@@ -116,6 +116,30 @@ def test_returns_422_when_whoever_was_chosen_gives_no_name(
     assert client.get(f"/deals/{deal_id}").json()["state"] == "chosen"
 
 
+def test_takes_a_spanish_phone_after_refusing_one_of_another_country(
+    client: TestClient, outbox: Outbox
+) -> None:
+    chosen(
+        client,
+        outbox,
+        WantedBuilder()
+        .of(GigSheetBuilder().with_contact("Ana"))
+        .replied_by("replier@example.test"),
+    )
+    deal_id = deal_of(outbox, "replier@example.test")
+    acceptance = f"/deals/{deal_id}/acceptance"
+
+    refused = client.post(acceptance, json={**SUPPLIER, "phone": "+33 611 111 111"})
+    state_after_refusing = client.get(f"/deals/{deal_id}").json()["state"]
+    accepted = client.post(acceptance, json={**SUPPLIER, "phone": "0034 611 111 111"})
+
+    assert refused.status_code == 422
+    assert refused.json() == {"code": "phone_not_valid"}
+    assert state_after_refusing == "chosen"
+    assert accepted.status_code == 200
+    assert accepted.json()["supplier_phone"] == "0034 611 111 111"
+
+
 def lineup() -> GigSheetBuilder:
     return (
         GigSheetBuilder()

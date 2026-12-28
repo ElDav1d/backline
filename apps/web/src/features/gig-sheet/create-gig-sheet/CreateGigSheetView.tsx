@@ -26,8 +26,8 @@ interface CreateGigSheetViewProps {
   onAddBand: () => void
   onCreate: () => void
   onGo: (href: string) => void
-  // Which of the required fields is missing, once the person has tried to
-  // create the gig sheet.
+  // Which fields are missing or wrong, once the person has tried to create the
+  // gig sheet.
   problems: FormProblems
   waiting: boolean
   failed: boolean
@@ -36,6 +36,7 @@ interface CreateGigSheetViewProps {
   dateRef: Ref<HTMLInputElement>
   venueRef: Ref<HTMLInputElement>
   cityRef: Ref<HTMLInputElement>
+  contactPhoneRef: Ref<HTMLInputElement>
   // The field of each band, by position, so that the screen can move the focus
   // to the first one or to the last one added.
   bandRefs: RefObject<(HTMLInputElement | null)[]>
@@ -74,6 +75,7 @@ export function CreateGigSheetView({
   dateRef,
   venueRef,
   cityRef,
+  contactPhoneRef,
   bandRefs,
 }: CreateGigSheetViewProps) {
   const t = texts.gigSheet.create
@@ -92,6 +94,10 @@ export function CreateGigSheetView({
   const cityError = () => {
     if (!problems.city) return undefined
     return t.cityError
+  }
+  const contactPhoneError = () => {
+    if (!problems.contactPhone) return undefined
+    return t.contactPhoneError
   }
   const bandError = (position: number) => {
     if (position !== 0) return undefined
@@ -186,6 +192,8 @@ export function CreateGigSheetView({
                 onChange={(value) => {
                   onFieldChange('contactPhone', value)
                 }}
+                error={contactPhoneError()}
+                ref={contactPhoneRef}
               />
             </Section>
             <Section title={t.timesSection}>

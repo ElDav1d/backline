@@ -1,3 +1,4 @@
+import { isSpanishPhone } from '@/shared/texts/contact'
 import { texts } from '@/shared/texts/es'
 import { formatDayOfWeek, formatPrice } from '@/shared/texts/format'
 import { defaultLocale } from '@/shared/texts/locale'
@@ -148,17 +149,27 @@ export interface AcceptForm {
   phone: string
 }
 
+// Why the phone is not taken: nothing is written, or it is not a Spanish
+// number.
+export type PhoneProblem = 'missing' | 'not-valid'
+
 export interface AcceptProblems {
   name: boolean
-  phone: boolean
+  phone: PhoneProblem | null
+}
+
+function phoneProblemOf(written: string): PhoneProblem | null {
+  if (written.trim() === '') return 'missing'
+  if (!isSpanishPhone(written)) return 'not-valid'
+  return null
 }
 
 export function acceptProblemsOf(form: AcceptForm): AcceptProblems {
-  return { name: form.name.trim() === '', phone: form.phone.trim() === '' }
+  return { name: form.name.trim() === '', phone: phoneProblemOf(form.phone) }
 }
 
 export function hasAcceptProblems(problems: AcceptProblems): boolean {
-  return problems.name || problems.phone
+  return problems.name || problems.phone !== null
 }
 
 // What opening the link gives, as the screen reads it.

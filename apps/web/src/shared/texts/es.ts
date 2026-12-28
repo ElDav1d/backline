@@ -206,6 +206,8 @@ export const texts = {
       contactNameExample: 'Por ejemplo, Ana',
       contactPhone: 'Teléfono',
       contactPhoneExample: 'Por ejemplo, 600 000 000',
+      contactPhoneError:
+        'A ese teléfono le falta o le sobra algo. Escríbelo con sus 9 cifras, como 611 111 111.',
       timesSection: 'Horarios',
       timesHelp: 'Si todavía no se saben, déjalos vacíos.',
       soundcheck: 'Prueba de sonido',
@@ -548,6 +550,8 @@ export const texts = {
         'Escribe tu nombre: así sabrá quien organiza a quién llamar.',
       phoneMissing:
         'Escribe tu teléfono: quien organiza lo necesita para el día.',
+      phoneNotValid:
+        'A ese teléfono le falta o le sobra algo. Escríbelo con sus 9 cifras, como 611 111 111.',
       withdrawn:
         'Este trato ya no está disponible: quien organiza ha elegido otra respuesta o ha retirado su elección. Gracias por echar un cable.',
       expired:
