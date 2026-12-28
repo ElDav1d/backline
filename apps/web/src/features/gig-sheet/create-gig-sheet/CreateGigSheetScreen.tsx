@@ -63,11 +63,23 @@ export function CreateGigSheetScreen() {
     bandRefs.current[bandRefs.current.length - 1]?.focus()
   }, [bandsAdded])
 
+  // The browser may keep the screen, hidden, and show it again for the next
+  // gig: it has to arrive as the first time. The counts go back too, or their
+  // effects would move the focus away from the title.
+  function startOver() {
+    setForm(emptyForm())
+    setProblems(NO_PROBLEMS)
+    setAttempts(0)
+    setFailures(0)
+    setBandsAdded(0)
+  }
+
   async function send(written: GigSheetForm, afterIdentifying: boolean) {
     if (create.isPending) return
     setFailed(false)
     const outcome = await create.mutateAsync(written)
     if (outcome.kind === 'created') {
+      startOver()
       router.replace(`/hojas/${outcome.link}`)
       return
     }
