@@ -404,6 +404,7 @@ it.each([
     await typeIn(/^sala$/i, 'Venue A')
     await typeIn(/^ciudad$/i, 'City A')
     await typeIn(/^teléfono$/i, written)
+    await typeIn(/^banda 1$/i, 'Band A')
     await clickCreate()
 
     const phone = await screen.findByRole('textbox', { name: /^teléfono$/i })
@@ -419,3 +420,18 @@ it.each([
     expect(sent).toEqual([])
   },
 )
+
+it('points at the phone before the first band when both have an error', async () => {
+  render(<Page />)
+
+  await typeDay('2026-12-19')
+  await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^ciudad$/i, 'City A')
+  await typeIn(/^teléfono$/i, 'hola')
+  await clickCreate()
+
+  const phone = await screen.findByRole('textbox', { name: /^teléfono$/i })
+  await waitFor(() => {
+    expect(phone).toHaveFocus()
+  })
+})
