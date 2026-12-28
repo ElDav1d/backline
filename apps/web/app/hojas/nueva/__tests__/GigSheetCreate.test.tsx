@@ -8,7 +8,9 @@ import {
   clickAddBand,
   clickCreate,
   clickWhileCreating,
+  pressEnter,
   pressEnterIn,
+  pressShiftTab,
   typeDay,
   typeIn,
   typeTime,
@@ -52,6 +54,32 @@ it('opens under a title that has the focus', async () => {
   await waitFor(() => {
     expect(title).toHaveFocus()
   })
+})
+
+it('leads back to the list of gigs', async () => {
+  render(<Page />)
+
+  const toTheGigs = await screen.findByRole('link', { name: 'Tus conciertos' })
+
+  expect(toTheGigs).toHaveAttribute('href', '/')
+})
+
+it('reaches the way back from the title with the keyboard and follows it with Enter', async () => {
+  render(<Page />)
+  const title = await screen.findByRole('heading', {
+    level: 1,
+    name: 'Añadir un concierto',
+  })
+  await waitFor(() => {
+    expect(title).toHaveFocus()
+  })
+
+  await pressShiftTab()
+
+  const toTheGigs = screen.getByRole('link', { name: 'Tus conciertos' })
+  expect(toTheGigs).toHaveFocus()
+  await pressEnter()
+  expect(navigation.push).toHaveBeenCalledWith('/')
 })
 
 it('arrives with two bands to write', async () => {

@@ -22,3 +22,13 @@ export const clickLink = async (name: string) => {
   const link = await screen.findByRole('link', { name })
   await user.click(link)
 }
+
+export const pressShiftTab = async () => {
+  const user = userEvent.setup()
+  await user.tab({ shift: true })
+}
+
+export const pressEnter = async () => {
+  const user = userEvent.setup()
+  await user.keyboard('{Enter}')
+}
