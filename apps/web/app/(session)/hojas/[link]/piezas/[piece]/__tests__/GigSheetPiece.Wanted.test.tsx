@@ -309,6 +309,32 @@ it('says whoever has only the link that whoever rents a piece with a closed deal
   expect(publishLink).not.toBeInTheDocument()
 })
 
+it('offers to look for a piece outside again once its deal is cancelled', async () => {
+  onThePieceOf(1)
+  withTheSheetOf({
+    ...gigSheetWithPiecesMock,
+    pieces: [
+      {
+        ...bassCabinetMock,
+        wanted: {
+          ...askedBassCabinetMock.wanted,
+          state: 'closed' as const,
+          plan_b_enters: true,
+        },
+      },
+    ],
+  })
+  render(<Page />)
+
+  const publishLink = await screen.findByRole('link', {
+    name: publishLinkName,
+  })
+  expect(publishLink).toHaveAttribute(
+    'href',
+    `/hojas/${linkMock}/piezas/1/se-busca`,
+  )
+})
+
 it('offers to look for a piece outside again when its wanted was closed with no deal', async () => {
   onThePieceOf(1)
   withTheSheetOf({

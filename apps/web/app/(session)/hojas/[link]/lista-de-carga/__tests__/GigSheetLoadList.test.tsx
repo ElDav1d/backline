@@ -12,6 +12,7 @@ import {
   drumKitMock,
   gigSheetMock,
   gigSheetWithPiecesMock,
+  guitarComboMock,
   linkMock,
   stageMonitorsMock,
 } from './mocks'
@@ -306,6 +307,7 @@ const closedDealWanted = {
   tense: false,
   deal_closed: true,
   plan_b: null,
+  plan_b_enters: false,
 } satisfies GigSheetPieces[number]['wanted']
 
 it('leaves out a piece whose deal is closed, though the band said it brings its own', async () => {
@@ -367,7 +369,11 @@ it('counts a piece as left to solve again once its deal is cancelled', async () 
     pieces: [
       {
         ...bassCabinetMock,
-        wanted: { ...closedDealWanted, deal_closed: false },
+        wanted: {
+          ...closedDealWanted,
+          deal_closed: false,
+          plan_b_enters: true,
+        },
       },
     ],
   })
@@ -377,6 +383,130 @@ it('counts a piece as left to solve again once its deal is cancelled', async () 
 
   const nothing = screen.queryByText(/^Nada\. Todo lo que usáis/)
   expect(nothing).not.toBeInTheDocument()
+})
+
+// The plan B of a piece nobody provides, once it enters: Band A brings it,
+// unless the test says something else.
+const planBWanted = {
+  id: 9,
+  state: 'closed',
+  deadline: '2026-12-12T22:59:00Z',
+  replied: true,
+  tense: false,
+  deal_closed: false,
+  plan_b: { provided_by: 'band', band: 1, played_with: null },
+  plan_b_enters: true,
+} satisfies GigSheetPieces[number]['wanted']
+
+function withThePlanB(wanted: object = {}) {
+  withTheSheet({
+    ...gigSheetMock,
+    pieces: [{ ...bassCabinetMock, wanted: { ...planBWanted, ...wanted } }],
+  })
+}
+
+it('loads a piece whose deal was cancelled when its plan B is the band', async () => {
+  asAnaOfBandA()
+  withThePlanB()
+  render(<Page />)
+
+  const carry = await screen.findByRole('list', { name: 'Cargáis' })
+
+  expect(names(carry)).toEqual([
+    'Bass cabinetLo ponéis para todo el cartelViaja',
+  ])
+})
+
+it('loads a piece whose wanted ran out with no deal when its plan B is the band', async () => {
+  asAnaOfBandA()
+  withThePlanB({ state: 'expired', replied: false })
+  render(<Page />)
+
+  const carry = await screen.findByRole('list', { name: 'Cargáis' })
+
+  expect(names(carry)).toEqual([
+    'Bass cabinetLo ponéis para todo el cartelViaja',
+  ])
+})
+
+it('tells the other bands which one brings the piece as its plan B', async () => {
+  asAnaOfBandA()
+  withThePlanB()
+  render(<Page />)
+
+  await viewBand('Band B')
+
+  const dontCarry = await screen.findByRole('list', { name: 'No cargáis' })
+  expect(names(dontCarry)).toEqual(['Bass cabinetLa pone Band ACubierta'])
+  const nothing = screen.getByText(/^Nada\. Todo lo que usáis/)
+  expect(nothing).toBeVisible()
+})
+
+it('does not load a piece the venue brings as its plan B', async () => {
+  asAnaOfBandA()
+  withThePlanB({
+    plan_b: { provided_by: 'venue', band: null, played_with: null },
+  })
+  render(<Page />)
+
+  const dontCarry = await screen.findByRole('list', { name: 'No cargáis' })
+
+  expect(names(dontCarry)).toEqual(['Bass cabinetLo pone la salaCubierta'])
+  const nothing = screen.getByText(/^Nada\. Todo lo que usáis/)
+  expect(nothing).toBeVisible()
+})
+
+it('leaves out a piece whose plan B is to play with something else', async () => {
+  asAnaOfBandA()
+  withThePlanB({
+    plan_b: { provided_by: null, band: null, played_with: 'un combo' },
+  })
+  render(<Page />)
+
+  await screen.findByRole('combobox', { name: 'De qué banda' })
+
+  const lists = screen.queryAllByRole('list')
+  const nothing = screen.queryByText(/^Nada\. Todo lo que usáis/)
+  expect(lists).toHaveLength(0)
+  expect(nothing).not.toBeInTheDocument()
+})
+
+it('does not load the plan B of a piece that is still asked for', async () => {
+  asAnaOfBandA()
+  withThePlanB({ state: 'open', plan_b_enters: false })
+  render(<Page />)
+
+  await screen.findByRole('combobox', { name: 'De qué banda' })
+
+  const carry = screen.queryByRole('list', { name: 'Cargáis' })
+  expect(carry).not.toBeInTheDocument()
+})
+
+it('does not load the plan B of a piece another band provides now', async () => {
+  asAnaOfBandA()
+  withTheSheet({
+    ...gigSheetMock,
+    pieces: [{ ...drumKitMock, band: 2, wanted: planBWanted }],
+  })
+  render(<Page />)
+
+  const dontCarry = await screen.findByRole('list', { name: 'No cargáis' })
+
+  expect(names(dontCarry)).toEqual(['Drum kitLa pone Band BCubierta'])
+})
+
+it('keeps loading its own piece a band that brings it, though the plan B is another band', async () => {
+  asAnaOfBandA()
+  withTheSheet({
+    ...gigSheetMock,
+    pieces: [{ ...guitarComboMock, wanted: planBWanted }],
+  })
+  render(<Page />)
+
+  await viewBand('Band B')
+
+  const carry = await screen.findByRole('list', { name: 'Cargáis' })
+  expect(names(carry)).toEqual(['Guitar comboTraéis el vuestroViaja'])
 })
 
 // Next.js keeps the screen it leaves, hidden, and shows it again as it was.

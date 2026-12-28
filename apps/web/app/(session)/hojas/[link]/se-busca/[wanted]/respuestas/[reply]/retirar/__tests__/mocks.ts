@@ -33,6 +33,7 @@ export const gigSheetMock = {
         tense: false,
         deal_closed: false,
         plan_b: { provided_by: 'band', band: 1, played_with: null },
+        plan_b_enters: false,
       },
       actions: ['set_who_provides'],
     },

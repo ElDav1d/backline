@@ -477,6 +477,7 @@ it('leaves out of what to load a piece whose deal is closed, though the band sai
           tense: false,
           deal_closed: true,
           plan_b: null,
+          plan_b_enters: false,
         },
       },
     ],
