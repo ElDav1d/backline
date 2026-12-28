@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import UTC, datetime
 from typing import Any
 
@@ -10,6 +11,7 @@ from tests.builders import (
     GigSheetBuilder,
     WantedBuilder,
     recorded_facts,
+    while_the_venue_is_set_to_provide,
 )
 from tests.session import sign_in
 
@@ -347,6 +349,33 @@ def test_returns_409_when_the_piece_is_already_covered(
     assert published.json() == {"code": "piece_covered"}
     pieces = client.get(f"/gig-sheets/{link}").json()["pieces"]
     assert pieces[0]["wanted"] is None
+
+
+def test_returns_409_when_the_piece_is_being_covered_at_once(
+    client: TestClient, outbox: Outbox, clock: FixedClock
+) -> None:
+    saved = (
+        GigSheetBuilder()
+        .organized_by("organizer@example.test")
+        .with_piece("cabinet")
+        .save()
+    )
+    sign_in(client, outbox, "organizer@example.test")
+    link, piece = saved.gig_sheet.link, saved.pieces[0].id
+
+    with ThreadPoolExecutor() as requests:
+        with while_the_venue_is_set_to_provide(saved, clock):
+            asked = requests.submit(publish, client, link, piece)
+            # Time to reach the piece, which the other operation holds.
+            waiting = wait([asked], timeout=1).not_done
+        published = asked.result()
+
+    assert waiting == {asked}
+    assert published.status_code == 409
+    assert published.json() == {"code": "piece_covered"}
+    read = client.get(f"/gig-sheets/{link}").json()["pieces"][0]
+    assert read["provided_by"] == "venue"
+    assert read["wanted"] is None
 
 
 def test_records_when_the_wanted_was_published(
