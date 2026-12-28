@@ -148,8 +148,11 @@ it('says it could not cancel when it fails, and lets try again', async () => {
 
   await clickCancel()
 
-  const notice = await screen.findByText(failedText)
-  expect(notice).toBeVisible()
+  const alert = await screen.findByRole('alert')
+  expect(alert).toHaveTextContent(failedText)
+  await waitFor(() => {
+    expect(alert.parentElement).toHaveFocus()
+  })
   const cancel = screen.getByRole('button', { name: 'Cancelar el trato' })
   expect(cancel).toBeEnabled()
   expect(navigation.replace).not.toHaveBeenCalled()

@@ -490,6 +490,33 @@ it('leaves out of what to load a piece whose deal is closed, though the band sai
   expect(bassCabinet).not.toBeInTheDocument()
 })
 
+it('puts among what to load a piece whose plan B is the band, once it enters', async () => {
+  asAnaOfBandA()
+  withTheSheet({
+    ...gigSheetMock,
+    pieces: [
+      {
+        ...bassCabinetMock,
+        wanted: {
+          id: 7,
+          state: 'closed',
+          deadline: '2026-12-12T12:00:00Z',
+          replied: true,
+          tense: false,
+          deal_closed: false,
+          plan_b: { provided_by: 'band', band: 1, played_with: null },
+          plan_b_enters: true,
+        },
+      },
+    ],
+  })
+  render(<Page />)
+
+  const [carry] = await screen.findAllByRole('definition')
+
+  expect(carry).toHaveTextContent(/^Bass cabinetVer la lista de carga$/)
+})
+
 // Next.js keeps the screen it leaves, hidden, and shows it again as it was.
 it('opens once whoever was sent to say who they are says it and comes back', async () => {
   navigation.params = { link: linkMock }
