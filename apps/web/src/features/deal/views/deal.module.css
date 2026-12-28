@@ -243,6 +243,12 @@
   .main[data-action-at='lead'] > .body > .what ~ * {
     order: 2;
   }
+
+  /* With no other action beside it, «Cancelar el trato» starts the row. */
+  .main[data-action-at='lead'] > .body > .actions,
+  .main[data-action-at='none'] > .body > .actions {
+    grid-column: 1 / -1;
+  }
 }
 
 /* The two times of the form, together on a row, each in its own column: an

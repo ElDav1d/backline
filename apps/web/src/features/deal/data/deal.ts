@@ -121,6 +121,37 @@ export function useDeclineDeal(deal: number) {
   return useMutation({ mutationFn: () => post(deal, 'decline') })
 }
 
+async function cancel(deal: number): Promise<DealResponse | null> {
+  try {
+    const response = await fetch(
+      `${API_BASE}/deals/${String(deal)}/cancellation`,
+      { method: 'POST' },
+    )
+    if (!response.ok) return null
+    return (await response.json()) as DealResponse
+  } catch {
+    return null
+  }
+}
+
+// Cancels the deal, for either of its parties: the other one is told. Once
+// done, the deal is the one it answers, already cancelled. If not, `null`, and
+// the deal is read again: it may be cancelled already, by the other party or by
+// an earlier try whose answer got lost.
+export function useCancelDeal(deal: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => cancel(deal),
+    onSuccess: (cancelled) => {
+      if (cancelled === null) {
+        void client.invalidateQueries({ queryKey: ['deal', deal] })
+        return
+      }
+      client.setQueryData(['deal', deal], cancelled)
+    },
+  })
+}
+
 // Reconfirms the final times whoever rents the piece has in front of them, as
 // the API gives them: `17:00:00`. Done or not, the deal is read again: if they
 // changed meanwhile, the page shows the new ones. Only once done is that read

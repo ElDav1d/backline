@@ -12,6 +12,7 @@ export const closedMock = {
   reconfirm_until: null,
   reconfirmed_at: null,
   cancelled_at: null,
+  cancelled_by: null,
   delivery_time: null,
   pickup_time: null,
   changed_times: [],

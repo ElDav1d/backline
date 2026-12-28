@@ -641,13 +641,42 @@ export const texts = {
       notReconfirmedSupplier: (day: string, piece: string) =>
         `No reconfirmaste hasta el ${day} y el trato se canceló: ya no hace falta que lleves tu ${piece}.`,
       // «Juan no reconfirmó hasta el jueves 17 de diciembre y el trato se
-      // canceló: ya no trae su pantalla de bajo a La sala el sábado 19. Entra
-      // el plan B: La primera banda pone la pieza.» Without a venue on the
-      // sheet, «ya no trae su pantalla de bajo el sábado 19»; a wanted from
-      // before the plan B was asked, «Entra el plan B.»
+      // canceló: ya no trae su pantalla de bajo a La sala el sábado 19. …»
       notReconfirmedOrganizer: (
         supplier: string,
         day: string,
+        noLongerBrings: string,
+      ) =>
+        `${supplier} no reconfirmó hasta el ${day} y el trato se canceló: ${noLongerBrings}`,
+      // «Ana canceló el trato el martes 15 de diciembre: ya no hace falta que
+      // lleves tu pantalla de bajo.»
+      organizerCancelled: (organizer: string, day: string, piece: string) =>
+        `${organizer} canceló el trato el ${day}: ya no hace falta que lleves tu ${piece}.`,
+      // «Cancelaste el trato el martes 15 de diciembre y Ana ya lo sabe: no
+      // hace falta que lleves tu pantalla de bajo.»
+      youCancelledSupplier: (organizer: string, day: string, piece: string) =>
+        `Cancelaste el trato el ${day} y ${organizer} ya lo sabe: no hace falta que lleves tu ${piece}.`,
+      // «Juan canceló el trato el martes 15 de diciembre: ya no trae su
+      // pantalla de bajo a La sala el sábado 19. …»
+      supplierCancelled: (
+        supplier: string,
+        day: string,
+        noLongerBrings: string,
+      ) => `${supplier} canceló el trato el ${day}: ${noLongerBrings}`,
+      // «Cancelaste el trato el martes 15 de diciembre y Juan ya lo sabe: ya
+      // no trae su pantalla de bajo a La sala el sábado 19. …»
+      youCancelledOrganizer: (
+        supplier: string,
+        day: string,
+        noLongerBrings: string,
+      ) =>
+        `Cancelaste el trato el ${day} y ${supplier} ya lo sabe: ${noLongerBrings}`,
+      // How the three «Cancelado» of whoever organizes end: «ya no trae su
+      // pantalla de bajo a La sala el sábado 19. Entra el plan B: La primera
+      // banda pone la pieza.» Without a venue on the sheet, «ya no trae su
+      // pantalla de bajo el sábado 19»; a wanted from before the plan B was
+      // asked, «Entra el plan B.»
+      noLongerBrings: (
         piece: string,
         venue: string | null,
         gigDay: string,
@@ -661,11 +690,12 @@ export const texts = {
           if (planB === null) return 'Entra el plan B.'
           return planB
         }
-        return `${supplier} no reconfirmó hasta el ${day} y el trato se canceló: ya no trae su ${piece}${where()} el ${gigDay}. ${enters()}`
+        return `ya no trae su ${piece}${where()} el ${gigDay}. ${enters()}`
       },
       organizerNextSteps:
         'La hoja y las listas de carga ya lo dicen. Avisa a las bandas del cartel. Si te da tiempo, puedes publicar otro «se busca».',
       publishAnother: 'Publicar otro «se busca»',
+      cancel: 'Cancelar el trato',
       forTheDay: 'Para el día',
       address: 'Dirección',
       toMap: 'Abrir en el mapa',
@@ -874,6 +904,26 @@ export const texts = {
       declining: 'Avisando…',
       failed: (name: string) =>
         `No se ha podido avisar a ${name}. Vuelve a intentarlo.`,
+    },
+    // Confirming that the deal is cancelled, contract-photo/deal-cancel/
+    // deal-cancel.md.
+    cancel: {
+      title: '¿Cancelas el trato?',
+      consequenceSupplier: (organizer: string, piece: string) =>
+        `Le avisaremos a ${organizer}, que organiza, y ya no tendrás que llevar tu ${piece}. Queda escrito que lo cancelaste tú y cuándo.`,
+      // «Le avisaremos a Juan, que alquila, y entra el plan B: la sala pone la
+      // pieza.» A wanted from before the plan B was asked, «y entra el plan B.»
+      consequenceOrganizer: (supplier: string, planB: string | null) => {
+        const what = () => {
+          if (planB === null) return ''
+          return `: ${planB}`
+        }
+        return `Le avisaremos a ${supplier}, que alquila, y entra el plan B${what()}. Queda escrito que lo cancelaste tú y cuándo.`
+      },
+      irreversible: 'No se puede deshacer.',
+      cancel: 'Cancelar el trato',
+      cancelling: 'Cancelando…',
+      failed: 'No se ha podido cancelar el trato. Vuelve a intentarlo.',
     },
   },
   reply: {
