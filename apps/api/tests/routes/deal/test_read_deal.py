@@ -22,6 +22,7 @@ def test_returns_the_deal_with_what_the_chosen_replier_may_do(
     assert sorted(answer) == [
         "actions",
         "cancelled_at",
+        "cancelled_by",
         "changed_times",
         "delivery_time",
         "gig_sheet_link",

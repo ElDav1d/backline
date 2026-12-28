@@ -251,6 +251,16 @@
             ],
             "title": "Cancelled At"
           },
+          "cancelled_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Who"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "changed_times": {
             "items": {
               "$ref": "#/components/schemas/FinalTime"
@@ -437,6 +447,7 @@
           "reconfirm_until",
           "reconfirmed_at",
           "cancelled_at",
+          "cancelled_by",
           "delivery_time",
           "pickup_time",
           "changed_times",
@@ -1254,6 +1265,10 @@
               }
             ]
           },
+          "plan_b_enters": {
+            "title": "Plan B Enters",
+            "type": "boolean"
+          },
           "replied": {
             "title": "Replied",
             "type": "boolean"
@@ -1273,7 +1288,8 @@
           "replied",
           "tense",
           "deal_closed",
-          "plan_b"
+          "plan_b",
+          "plan_b_enters"
         ],
         "title": "PieceWantedResponse",
         "type": "object"
@@ -2003,6 +2019,18 @@
         ],
         "title": "WantedResponse",
         "type": "object"
+      },
+      "Who": {
+        "description": "Who asks, relative to the thing the action is on.",
+        "enum": [
+          "organizer",
+          "sheet_link",
+          "replier",
+          "supplier",
+          "anyone"
+        ],
+        "title": "Who",
+        "type": "string"
       }
     }
   },

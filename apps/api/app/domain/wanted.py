@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from app.domain.deal import Deal
+from app.domain.deal import Deal, is_cancelled
 from app.domain.permissions import ADMITS_REPLIES, State
 from app.domain.refusal import Refused
 
@@ -94,6 +94,16 @@ def wanted_state(
     if replied:
         return State.REPLIED
     return State.OPEN
+
+
+def plan_b_enters(wanted: Wanted, *, deal: Deal | None, now: datetime) -> bool:
+    """Whether its plan B is what happens with the piece: its deal was
+    cancelled, by one of its parties or for not being reconfirmed in time, or
+    its deadline passed with no closed deal. `deal` is its deal whose choice
+    was not withdrawn."""
+    if deal is not None and deal.closed:
+        return is_cancelled(deal, now)
+    return wanted.closed_at is None and now >= wanted.deadline
 
 
 def closed_reason(wanted: Wanted, *, deal: Deal | None, now: datetime) -> str | None:

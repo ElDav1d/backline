@@ -9,6 +9,7 @@ from datetime import date, datetime, time
 from app.application.ports import (
     Clock,
     DealRepository,
+    Email,
     EmailNotSent,
     FactRepository,
     GigSheetRepository,
@@ -20,10 +21,12 @@ from app.application.ports import (
 from app.application.sign_in import open_session
 from app.application.time_zone import gig_time_zone
 from app.application.tokens import digest
-from app.application.wanted import latest_wanted_of_each_piece
+from app.application.wanted import LatestWanted, latest_wanted_of_each_piece
 from app.application.wanted_emails import (
     Agreed,
     FinalTimes,
+    cancelled_to_organizer,
+    cancelled_to_supplier,
     closed_to_organizer,
     closed_to_supplier,
     deal_with_someone_else,
@@ -268,18 +271,12 @@ def decline_deal(
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.DECLINE_DEAL, asked.state_for)
     deals.decline(deal_id, clock.now())
-    plan_b = plan_b_of(asked.wanted)
-    band_names = (
-        {band.id: band.name for band in gig_sheets.bands_of(asked.gig_sheet.id)}
-        if plan_b is not None
-        else {}
-    )
     mailer.send(
         declined(
             asked.wanted,
             asked.gig_sheet,
-            plan_b,
-            band_names,
+            plan_b_of(asked.wanted),
+            _band_names(asked.gig_sheet, gig_sheets),
             web_url=web_url,
             zone=gig_time_zone(asked.gig_sheet),
         )
@@ -392,9 +389,14 @@ def cancel_deal(
     gig_sheets: GigSheetRepository,
     wanted: WantedRepository,
     deals: DealRepository,
+    mailer: Mailer,
     facts: FactRepository,
     clock: Clock,
+    web_url: str,
 ) -> DealView:
+    """Cancels the deal, for either of its parties, and tells the other one.
+    The deal is cancelled first: an email that is not sent does not undo it, as
+    when it is closed."""
     _lock(deal_id, wanted, deals)
     asked = _ask(deal_id, email, gig_sheets, wanted, deals, clock)
     check(asked.whos, Action.CANCEL_DEAL, asked.state_for)
@@ -418,7 +420,31 @@ def cancel_deal(
             days_before_gig=days,
         )
     )
+    with suppress(EmailNotSent):
+        mailer.send(_cancelled_email(asked, who, gig_sheets, web_url))
     return _view(_ask(deal_id, email, gig_sheets, wanted, deals, clock))
+
+
+def _cancelled_email(
+    asked: _Asked, who: Who, gig_sheets: GigSheetRepository, web_url: str
+) -> Email:
+    """To the party that did not cancel: `who` did."""
+    if who == Who.ORGANIZER:
+        return cancelled_to_supplier(
+            asked.reply.email,
+            asked.wanted,
+            asked.gig_sheet,
+            deal_link=f"{web_url}/tratos/{asked.deal.id}",
+        )
+    assert asked.deal.supplier_name is not None, "A closed deal has its supplier"
+    return cancelled_to_organizer(
+        asked.deal.supplier_name,
+        asked.wanted,
+        asked.gig_sheet,
+        plan_b_of(asked.wanted),
+        _band_names(asked.gig_sheet, gig_sheets),
+        web_url=web_url,
+    )
 
 
 def mark_outcome(
@@ -514,9 +540,7 @@ def _ask(
     latest = latest_wanted_of_each_piece(
         gig_sheet.id, wanted=wanted, deals=deals, clock=clock
     )
-    piece_state = latest.get(
-        its_wanted.piece_id, (None, State.NO_WANTED, False, False)
-    )[1]
+    piece_state = latest.get(its_wanted.piece_id, LatestWanted()).state
     today = now.astimezone(gig_time_zone(gig_sheet)).date()
     may_publish_again = today <= gig_sheet.gig_date and is_allowed(
         Who.ORGANIZER, Action.PUBLISH_WANTED, piece_state
@@ -531,6 +555,10 @@ def _ask(
         state_for,
         may_publish_again,
     )
+
+
+def _band_names(gig_sheet: GigSheet, gig_sheets: GigSheetRepository) -> dict[int, str]:
+    return {band.id: band.name for band in gig_sheets.bands_of(gig_sheet.id)}
 
 
 def _plan_b(

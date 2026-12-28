@@ -22,7 +22,7 @@ from app.application import deal
 from app.application.deal import DealView, NewTimes, SeenTimes, WhomToCall
 from app.application.ports import SessionRepository
 from app.domain.deal import FinalTime, Marking, Outcome, Reason
-from app.domain.permissions import Action, State
+from app.domain.permissions import Action, State, Who
 
 router = APIRouter(tags=["deal"])
 
@@ -82,6 +82,9 @@ class DealResponse(BaseModel):
     reconfirm_until: date | None
     reconfirmed_at: datetime | None
     cancelled_at: datetime | None
+    # The party that cancelled it, which both read. `None` too in a cancelled
+    # deal that nobody reconfirmed in time.
+    cancelled_by: Who | None
     # The final times, at the venue.
     delivery_time: time | None
     pickup_time: time | None
@@ -189,6 +192,7 @@ def answer(view: DealView) -> DealResponse:
         reconfirm_until=view.reconfirm_until,
         reconfirmed_at=view.deal.reconfirmed_at,
         cancelled_at=view.deal.cancelled_at,
+        cancelled_by=view.deal.cancelled_by,
         delivery_time=view.deal.delivery_time,
         pickup_time=view.deal.pickup_time,
         changed_times=view.changed_times,
@@ -384,8 +388,10 @@ def cancel_deal(
     gig_sheets: GigSheets,
     wanted_store: WantedStore,
     deals: Deals,
+    mailer: TheMailer,
     facts: Facts,
     clock: TheClock,
+    web_url: Annotated[str, Depends(get_web_url)],
 ) -> DealResponse:
     return answer(
         deal.cancel_deal(
@@ -394,8 +400,10 @@ def cancel_deal(
             gig_sheets=gig_sheets,
             wanted=wanted_store,
             deals=deals,
+            mailer=mailer,
             facts=facts,
             clock=clock,
+            web_url=web_url,
         )
     )
 
