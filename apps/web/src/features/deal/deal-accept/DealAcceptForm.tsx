@@ -53,8 +53,9 @@ export function DealAcceptForm({
     return t.nameMissing
   }
   const phoneError = () => {
-    if (problems === null || !problems.phone) return undefined
-    return t.phoneMissing
+    if (problems === null || problems.phone === null) return undefined
+    if (problems.phone === 'missing') return t.phoneMissing
+    return t.phoneNotValid
   }
   return (
     <form

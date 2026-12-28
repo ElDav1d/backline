@@ -1,3 +1,5 @@
+import { isSpanishPhone } from '@/shared/texts/contact'
+
 // What is written in the form of a new gig sheet. The day is `2030-02-01` and
 // the times `21:30`, as the fields of the system give them.
 export interface GigSheetForm {
@@ -34,8 +36,14 @@ export interface FormProblems {
   gigDate: boolean
   venue: boolean
   city: boolean
+  // Written and not a Spanish number: it may be left empty.
+  contactPhone: boolean
   // The first band is the one that is required.
   firstBand: boolean
+}
+
+function isWrongPhone(written: string): boolean {
+  return written.trim() !== '' && !isSpanishPhone(written)
 }
 
 // Only the day, the venue, the city and the first band are required.
@@ -44,13 +52,18 @@ export function problemsOf(form: GigSheetForm): FormProblems {
     gigDate: form.gigDate.trim() === '',
     venue: form.venue.trim() === '',
     city: form.city.trim() === '',
+    contactPhone: isWrongPhone(form.contactPhone),
     firstBand: (form.bands[0] ?? '').trim() === '',
   }
 }
 
 export function hasProblems(problems: FormProblems): boolean {
   return (
-    problems.gigDate || problems.venue || problems.city || problems.firstBand
+    problems.gigDate ||
+    problems.venue ||
+    problems.city ||
+    problems.contactPhone ||
+    problems.firstBand
   )
 }
 

@@ -62,6 +62,7 @@ from app.domain.permissions import (
     is_allowed,
     who_asks,
 )
+from app.domain.phone import check_phone
 from app.domain.refusal import DealGone, Refused
 from app.domain.wanted import Reply, Wanted, plan_b_of
 
@@ -171,6 +172,7 @@ def accept_deal(
     if _may(asked, Who.REPLIER, Action.ACCEPT_DEAL):
         if whom_to_call is None:
             raise Refused("whom_to_call_missing")
+        check_phone(whom_to_call.phone)
         deals.accept_as_supplier(
             deal_id, now, name=whom_to_call.name, phone=whom_to_call.phone
         )

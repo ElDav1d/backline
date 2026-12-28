@@ -68,6 +68,59 @@ it('asks for the phone when it is missing', async () => {
   expect(error).toBeInTheDocument()
 })
 
+it.each([
+  '611111111',
+  '611 111 111',
+  '611-111-111',
+  '+34 611 111 111',
+  '0034 611 111 111',
+  '000 000 000',
+])('accepts the deal with the phone written %s', async (phone) => {
+  const sent = withAcceptanceRecorded()
+  render(<Page />)
+
+  await fillName('Supplier A')
+  await fillPhone(phone)
+  await clickAccept()
+
+  await waitFor(() => {
+    expect(sent).toEqual([{ name: 'Supplier A', phone }])
+  })
+})
+
+it.each([
+  'hola',
+  '611 111 11',
+  '611 111 1111',
+  '611 111 11a',
+  '+33 611 111 111',
+  '0033 611 111 111',
+  '0034 61111',
+  '0033 12345',
+])(
+  'does not accept the deal with the phone written %s, and says so on its field',
+  async (written) => {
+    const sent = withAcceptanceRecorded()
+    render(<Page />)
+
+    await fillName('Supplier A')
+    await fillPhone(written)
+    await clickAccept()
+
+    const phone = await screen.findByRole('textbox', { name: /Tu teléfono/ })
+    const name = screen.getByRole('textbox', { name: /Tu nombre/ })
+    await waitFor(() => {
+      expect(phone).toHaveFocus()
+    })
+    expect(phone).toBeInvalid()
+    expect(phone).toHaveAccessibleDescription(
+      'A ese teléfono le falta o le sobra algo. Escríbelo con sus 9 cifras, como 611 111 111.',
+    )
+    expect(name).toHaveValue('Supplier A')
+    expect(sent).toEqual([])
+  },
+)
+
 it('asks for the name when it is missing', async () => {
   render(<Page />)
 
