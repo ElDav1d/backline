@@ -31,6 +31,9 @@ def test_a_spanish_number_is_taken(phone: str) -> None:
         "+33 611 111 111",
         "0033 611 111 111",
         "34 611 111 111",
+        # 9 digits counting a prefix, and too few after it.
+        "0034 61111",
+        "0033 12345",
         "+34",
     ],
 )

@@ -393,6 +393,8 @@ it.each([
   '611 111 11a',
   '+33 611 111 111',
   '0033 611 111 111',
+  '0034 61111',
+  '0033 12345',
 ])(
   'sends nothing with the phone written %s, and says so on its field',
   async (written) => {

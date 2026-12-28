@@ -3,10 +3,13 @@
 // forms take.
 
 // 9 digits, with or without the prefix of Spain, apart with spaces or hyphens.
-// The same shape the API checks, in apps/api/app/domain/phone.py.
-const SPANISH = /^(?:(?:\+34|0034)[\s-]*)?\d(?:[\s-]*\d){8}$/
+// Without the prefix it does not start with «00» and another digit: that is a
+// prefix, with too few digits after it. The same shape the API checks, in
+// apps/api/app/domain/phone.py.
+const SPANISH =
+  /^(?:(?:\+34|0034)[\s-]*|(?!0[\s-]*0[\s-]*[1-9]))\d(?:[\s-]*\d){8}$/
 
-// Whether what is written is a Spanish number, whatever digit it starts with.
+// Whether what is written is a Spanish number. «000 000 000» is one.
 export function isSpanishPhone(written: string): boolean {
   return SPANISH.test(written.trim())
 }
