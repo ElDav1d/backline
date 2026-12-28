@@ -1,5 +1,15 @@
 // How a phone number and an address are read and opened, wherever they are
-// shown: the gig sheet of the day, and the deal.
+// shown: the gig sheet of the day, and the deal. And which phone number the
+// forms take.
+
+// 9 digits, with or without the prefix of Spain, apart with spaces or hyphens.
+// The same shape the API checks, in apps/api/app/domain/phone.py.
+const SPANISH = /^(?:(?:\+34|0034)[\s-]*)?\d(?:[\s-]*\d){8}$/
+
+// Whether what is written is a Spanish number, whatever digit it starts with.
+export function isSpanishPhone(written: string): boolean {
+  return SPANISH.test(written.trim())
+}
 
 // «00» followed by something else than another 0.
 function startsWithDoubleZero(digits: string): boolean {

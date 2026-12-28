@@ -361,3 +361,61 @@ it('sends nothing and points at the venue and the city when only blanks are writ
   expect(dayField).toBeValid()
   expect(sent).toEqual([])
 })
+
+it.each([
+  '611111111',
+  '611 111 111',
+  '611-111-111',
+  '+34 611 111 111',
+  '0034 611 111 111',
+  '000 000 000',
+])('sends the phone written %s', async (phone) => {
+  const sent: unknown[] = []
+  withTheBodySentTo(sent)
+  render(<Page />)
+
+  await typeDay('2026-12-19')
+  await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^ciudad$/i, 'City A')
+  await typeIn(/^teléfono$/i, phone)
+  await typeIn(/^banda 1$/i, 'Band A')
+  await clickCreate()
+
+  await waitFor(() => {
+    expect(sent).toMatchObject([{ contact_phone: phone }])
+  })
+})
+
+it.each([
+  'hola',
+  '611 111 11',
+  '611 111 1111',
+  '611 111 11a',
+  '+33 611 111 111',
+  '0033 611 111 111',
+])(
+  'sends nothing with the phone written %s, and says so on its field',
+  async (written) => {
+    const sent: unknown[] = []
+    withTheBodySentTo(sent)
+    render(<Page />)
+
+    await typeDay('2026-12-19')
+    await typeIn(/^sala$/i, 'Venue A')
+    await typeIn(/^ciudad$/i, 'City A')
+    await typeIn(/^teléfono$/i, written)
+    await clickCreate()
+
+    const phone = await screen.findByRole('textbox', { name: /^teléfono$/i })
+    const venue = screen.getByRole('textbox', { name: /^sala$/i })
+    await waitFor(() => {
+      expect(phone).toHaveFocus()
+    })
+    expect(phone).toBeInvalid()
+    expect(phone).toHaveAccessibleDescription(
+      'A ese teléfono le falta o le sobra algo. Escríbelo con sus 9 cifras, como 611 111 111.',
+    )
+    expect(venue).toHaveValue('Venue A')
+    expect(sent).toEqual([])
+  },
+)

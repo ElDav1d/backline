@@ -26,7 +26,13 @@ const meta = {
     onAddBand: fn(),
     onCreate: fn(),
     onGo: fn(),
-    problems: { gigDate: false, venue: false, city: false, firstBand: false },
+    problems: {
+      gigDate: false,
+      venue: false,
+      city: false,
+      contactPhone: false,
+      firstBand: false,
+    },
     waiting: false,
     failed: false,
     titleRef: { current: null },
@@ -34,6 +40,7 @@ const meta = {
     dateRef: { current: null },
     venueRef: { current: null },
     cityRef: { current: null },
+    contactPhoneRef: { current: null },
     bandRefs: { current: [] },
   },
   parameters: { layout: 'fullscreen' },
@@ -49,7 +56,13 @@ export const Filled: Story = { args: { form: filled } }
 
 export const Error: Story = {
   args: {
-    problems: { gigDate: true, venue: true, city: true, firstBand: true },
+    problems: {
+      gigDate: true,
+      venue: true,
+      city: true,
+      contactPhone: false,
+      firstBand: true,
+    },
   },
 }
 

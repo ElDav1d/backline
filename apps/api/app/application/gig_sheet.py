@@ -43,6 +43,7 @@ from app.domain.permissions import (
     check_on_gig_sheet,
     who_asks,
 )
+from app.domain.phone import check_phone
 from app.domain.refusal import Refused
 from app.domain.wanted import PlanB, Wanted, check_deadline, deadline_is_near
 
@@ -126,6 +127,8 @@ def create_gig_sheet(
     all it takes is to be identified (ADR 0001)."""
     if email is None:
         raise Refused("not_signed_in")
+    if contact_phone is not None:
+        check_phone(contact_phone)
     gig_sheet = gig_sheets.add(
         link=new_token(),
         organizer=email,
