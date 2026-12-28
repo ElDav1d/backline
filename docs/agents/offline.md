@@ -82,7 +82,7 @@ Las reglas de lo guardado son propias, en `apps/web/src/shared/offline/service-w
 - **Una de esas pantallas espera a la red 2 segundos;** después se enseña la guardada. La red sigue y, si contesta, renueva la copia. Una página nunca guardada sigue esperando a la red.
 - **Medido con una red que conecta y no contesta:** la hoja guardada aparece a los 4,3 segundos, porque se espera dos veces, a la página y al resto que pide Next.js. Con 3 segundos, a los 6,3. Sin tiempo máximo no aparece nunca. Mientras tanto la lectura de los datos sigue esperando, así que el aviso dice «Actualizado…», con la hora de lo guardado.
 - **La prueba que lo simula** está en `e2e/tests/offline-reading.test.ts`, sobre la dirección de una hoja: un proxy en la propia prueba que, a la orden, acepta las conexiones y no contesta. Sin el tiempo máximo, falla.
-- **Otra prueba de ese fichero abre una hoja una sola vez y la vuelve a pintar sin señal.** Es la que falla si Next.js cambia las cabeceras con que pide el resto de la página, que `OfflineReading.tsx` imita. No necesita una hoja que exista: la pantalla se pinta igual y dice que no la ha podido cargar.
+- **Otra prueba de ese fichero abre una hoja una sola vez y la vuelve a pintar sin señal.** Es la que falla si Next.js cambia las cabeceras con que pide el resto de la página, que `OfflineReading.tsx` imita. Abre una dirección nueva cada vez: una ya abierta puede llegar entera de la caché de Vercel, sin pedir el resto (#513). No necesita una hoja que exista: la pantalla se pinta igual y dice que no la ha podido cargar.
 
 ### Lo comprobado, caso a caso
 

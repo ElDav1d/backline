@@ -20,7 +20,9 @@ export async function untilSaved(page: Page) {
 }
 
 // What Next.js asked for of the rest of the page is saved in the background
-// too. The test waits until it is.
+// too. The test waits until it is. A page can also arrive whole, from Vercel's
+// cache, and then nothing is asked for. One that arrives without its rest says
+// so: Next.js writes `__NEXT_CLIENT_RESUME` in it to ask for it.
 export async function untilTheRestOfThePageIsSaved(page: Page) {
   await expect
     .poll(() =>
@@ -36,7 +38,8 @@ export async function untilTheRestOfThePageIsSaved(page: Page) {
         const saved = await Promise.all(
           rest.map((url) => caches.match(url.href, { ignoreVary: true })),
         )
-        return rest.length > 0 && saved.every(Boolean)
+        const stillToAsk = '__NEXT_CLIENT_RESUME' in window && rest.length === 0
+        return !stillToAsk && saved.every(Boolean)
       }),
     )
     .toBe(true)
