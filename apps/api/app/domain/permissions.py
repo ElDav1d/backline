@@ -115,8 +115,12 @@ DEAL_ACTIONS = (
 EVERY_STATE = frozenset(State)
 # While a wanted admits replies.
 ADMITS_REPLIES = frozenset({State.OPEN, State.REPLIED, State.CHOSEN})
+# With replies, while it admits more: the chosen replier is the author of one.
+ADMITS_MORE_REPLIES = frozenset({State.REPLIED, State.CHOSEN})
 # A piece whose wanted does not admit replies, or that has none.
 NOT_ASKING = frozenset({State.NO_WANTED, State.EXPIRED, State.CLOSED})
+# Every state of a piece: that of its latest wanted, or none.
+OF_A_PIECE = ADMITS_REPLIES | NOT_ASKING
 # A closed deal, not cancelled, until the gig is over.
 UNTIL_THE_GIG = frozenset(
     {State.CLOSED, State.TIMES_SET, State.RECONFIRMED, State.GIG_DAY}
@@ -137,7 +141,7 @@ ALLOWED: dict[Action, dict[Who, frozenset[State]]] = {
         Who.SHEET_LINK: EVERY_STATE,
     },
     Action.SET_WHO_PROVIDES: {
-        Who.ORGANIZER: EVERY_STATE,
+        Who.ORGANIZER: OF_A_PIECE,
         Who.SHEET_LINK: NOT_ASKING,
     },
     Action.SAY_ACCEPTS_SHARED_OR_BRINGS_OWN: {
@@ -153,7 +157,7 @@ ALLOWED: dict[Action, dict[Who, frozenset[State]]] = {
     Action.READ_WANTED: {
         Who.ORGANIZER: EVERY_STATE,
         Who.SHEET_LINK: ADMITS_REPLIES,
-        Who.REPLIER: ADMITS_REPLIES,
+        Who.REPLIER: ADMITS_MORE_REPLIES,
         Who.ANYONE: ADMITS_REPLIES,
     },
     Action.EDIT_WANTED_PIECE: {
@@ -168,7 +172,7 @@ ALLOWED: dict[Action, dict[Who, frozenset[State]]] = {
     Action.REPLY: {
         Who.ORGANIZER: ADMITS_REPLIES,
         Who.SHEET_LINK: ADMITS_REPLIES,
-        Who.REPLIER: ADMITS_REPLIES,
+        Who.REPLIER: ADMITS_MORE_REPLIES,
         Who.ANYONE: ADMITS_REPLIES,
     },
     Action.READ_REPLIES: {
@@ -176,7 +180,7 @@ ALLOWED: dict[Action, dict[Who, frozenset[State]]] = {
         Who.SHEET_LINK: EVERY_STATE,
     },
     Action.CHOOSE_REPLY: {
-        Who.ORGANIZER: frozenset({State.REPLIED, State.CHOSEN}),
+        Who.ORGANIZER: ADMITS_MORE_REPLIES,
     },
     Action.WITHDRAW_CHOICE: {
         Who.ORGANIZER: frozenset({State.CHOSEN}),

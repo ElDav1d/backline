@@ -45,7 +45,18 @@ def test_whoever_asks_is_everyone_they_are_or_else_anyone(
 @pytest.mark.parametrize(
     ("who", "action", "allowed"),
     [
-        (Who.ORGANIZER, Action.SET_WHO_PROVIDES, set(State)),
+        (
+            Who.ORGANIZER,
+            Action.SET_WHO_PROVIDES,
+            {
+                State.NO_WANTED,
+                State.OPEN,
+                State.REPLIED,
+                State.CHOSEN,
+                State.EXPIRED,
+                State.CLOSED,
+            },
+        ),
         (
             Who.SHEET_LINK,
             Action.SET_WHO_PROVIDES,
