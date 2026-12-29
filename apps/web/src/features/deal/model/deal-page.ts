@@ -487,9 +487,8 @@ function messageOf(
     if (!planBStands(deal, sheet)) return null
     return cancelledMessageOf(deal, deal.gig_sheet_link, origin)
   }
-  if (stage === 'to-reconfirm') return reconfirmMessageOf(deal, false, origin)
-  if (stage === 'to-reconfirm-again') {
-    return reconfirmMessageOf(deal, true, origin)
+  if (stage === 'to-reconfirm' || stage === 'to-reconfirm-again') {
+    return reconfirmMessageOf(deal, origin)
   }
   return null
 }

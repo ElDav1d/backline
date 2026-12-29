@@ -153,10 +153,16 @@
   word-spacing: var(--font-word-spacing-strong);
 }
 
-/* The message to send by hand, whose link is longer than a phone is wide: it
-   breaks where it has to. */
+/* The message to send by hand, in the same box as «Todo lo acordado», so that
+   it is told apart from what the screen says. The padding is counted from the
+   outer edge of the box. Its link is longer than a phone is wide: it breaks
+   where it has to. */
 .message {
   composes: text;
+  padding: calc(var(--space-row-block) - var(--border-control))
+    calc(var(--space-field-inline) - var(--border-control));
+  border: var(--border-control) solid var(--color-ink);
+  border-radius: var(--radius-control);
   overflow-wrap: anywhere;
 }
 

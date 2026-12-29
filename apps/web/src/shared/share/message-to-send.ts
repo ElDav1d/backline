@@ -15,7 +15,7 @@ interface PlanBFacts {
   // «sábado 19 de diciembre»
   day: string
   venue: string | null
-  // «pantalla de bajo»
+  // As the gig sheet writes it: «Pantalla de bajo».
   piece: string
   // The link of the gig sheet, absolute.
   link: string

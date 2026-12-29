@@ -890,23 +890,27 @@ export const texts = {
     planB: {
       title: 'Mensaje para las bandas del cartel',
       how: 'Envíalo por donde soléis hablar. Lleva el enlace a la hoja.',
-      // «Cambio en el concierto del sábado 19 de diciembre en La sala: entra
-      // el plan B de pantalla de bajo. La hoja dice quién pone cada cosa: …»
+      // «Cambio en el concierto del sábado 19 de diciembre en La sala.
+      // Pantalla de bajo: entra el plan B. La hoja dice quién pone cada cosa:
+      // …»
       text: (gig: string, piece: string, link: string) =>
-        `Cambio en el ${gig}: entra el plan B de ${piece}. La hoja dice quién pone cada cosa: ${link}`,
+        `Cambio en el ${gig}. ${piece}: entra el plan B. La hoja dice quién pone cada cosa: ${link}`,
     },
     reconfirm: {
       // «Mensaje para Juan»
       title: (supplier: string) => `Mensaje para ${supplier}`,
       how: 'Si no contesta al correo, envíaselo por donde soléis hablar. Lleva el enlace al trato.',
-      // «Falta que reconfirmes el trato de pantalla de bajo para el concierto
-      // del sábado 19 de diciembre en La sala. Tienes hasta el jueves 17 de
+      // «Falta que reconfirmes que traes tu pantalla de bajo al concierto del
+      // sábado 19 de diciembre en La sala. Tienes hasta el jueves 17 de
       // diciembre. Se hace aquí: …»
       text: (piece: string, gig: string, lastDay: string, link: string) =>
-        `Falta que reconfirmes el trato de ${piece} para el ${gig}. Tienes hasta el ${lastDay}. Se hace aquí: ${link}`,
-      // A time changed after it was reconfirmed: there is no last day.
+        `Falta que reconfirmes que traes tu ${piece} al ${gig}. Tienes hasta el ${lastDay}. Se hace aquí: ${link}`,
+      // One time changed after it was reconfirmed, or both: there is no last
+      // day.
       timeChanged: (piece: string, gig: string, link: string) =>
-        `He cambiado un horario del trato de ${piece} para el ${gig}. Falta que reconfirmes la nueva hora. Se hace aquí: ${link}`,
+        `He cambiado un horario para tu ${piece} en el ${gig}. Falta que reconfirmes la nueva hora. Se hace aquí: ${link}`,
+      bothTimesChanged: (piece: string, gig: string, link: string) =>
+        `He cambiado los horarios para tu ${piece} en el ${gig}. Falta que reconfirmes las nuevas horas. Se hace aquí: ${link}`,
     },
   },
   reply: {

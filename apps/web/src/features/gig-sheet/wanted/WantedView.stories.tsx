@@ -42,7 +42,7 @@ const open = {
 const message = {
   title: 'Mensaje para las bandas del cartel',
   how: 'Envíalo por donde soléis hablar. Lleva el enlace a la hoja.',
-  text: 'Cambio en el concierto del sábado 19 de diciembre en La sala: entra el plan B de pantalla de bajo. La hoja dice quién pone cada cosa: https://noroadie.com/hojas/Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9v',
+  text: 'Cambio en el concierto del sábado 19 de diciembre en La sala. Pantalla de bajo: entra el plan B. La hoja dice quién pone cada cosa: https://noroadie.com/hojas/Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9v',
 } satisfies WantedShown['message']
 
 const meta = {

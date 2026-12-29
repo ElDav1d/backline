@@ -16,6 +16,7 @@ import {
 import {
   gigSheetMock,
   notReconfirmedMock,
+  organizerBothChangedMock,
   organizerCancelledMock,
   organizerClosedMock,
   organizerNotReconfirmedMock,
@@ -83,7 +84,7 @@ it('offers the message for the lineup when the deal was not reconfirmed', async 
   })
   const message = within(block).getByRole('blockquote')
   expect(message).toHaveTextContent(
-    /^Cambio en el concierto del sábado 19 de diciembre en La sala: entra el plan B de pantalla de bajo\. La hoja dice quién pone cada cosa: http:\/\/localhost:3000\/hojas\/sheet-link-a$/,
+    /^Cambio en el concierto del sábado 19 de diciembre en La sala\. Pantalla de bajo: entra el plan B\. La hoja dice quién pone cada cosa: http:\/\/localhost:3000\/hojas\/sheet-link-a$/,
   )
   expect(block).toHaveTextContent(
     'Envíalo por donde soléis hablar. Lleva el enlace a la hoja.',
@@ -98,7 +99,7 @@ it('offers the message for the lineup when a party cancelled the deal', async ()
     name: 'Mensaje para las bandas del cartel',
   })
   const message = within(block).getByRole('blockquote')
-  expect(message).toHaveTextContent(/entra el plan B de pantalla de bajo\./)
+  expect(message).toHaveTextContent(/Pantalla de bajo: entra el plan B\./)
 })
 
 it('still offers the message for the lineup on the day of the gig, until it ends at the venue', async () => {
@@ -194,7 +195,7 @@ it('names no venue in the message when the sheet has none', async () => {
 
   const message = await screen.findByRole('blockquote')
   expect(message).toHaveTextContent(
-    /^Cambio en el concierto del sábado 19 de diciembre: entra el plan B/,
+    /^Cambio en el concierto del sábado 19 de diciembre\. Pantalla de bajo: entra el plan B\./,
   )
 })
 
@@ -223,7 +224,7 @@ it('offers the message to ask for the reconfirmation, with its last day', async 
   })
   const message = within(block).getByRole('blockquote')
   expect(message).toHaveTextContent(
-    /^Falta que reconfirmes el trato de pantalla de bajo para el concierto del sábado 19 de diciembre en La sala\. Tienes hasta el jueves 17 de diciembre\. Se hace aquí: http:\/\/localhost:3000\/tratos\/1$/,
+    /^Falta que reconfirmes que traes tu pantalla de bajo al concierto del sábado 19 de diciembre en La sala\. Tienes hasta el jueves 17 de diciembre\. Se hace aquí: http:\/\/localhost:3000\/tratos\/1$/,
   )
   expect(block).toHaveTextContent(
     'Si no contesta al correo, envíaselo por donde soléis hablar. Lleva el enlace al trato.',
@@ -239,7 +240,17 @@ it('offers the message to ask for the new time, without a last day', async () =>
   })
   const message = within(block).getByRole('blockquote')
   expect(message).toHaveTextContent(
-    /^He cambiado un horario del trato de pantalla de bajo para el concierto del sábado 19 de diciembre en La sala\. Falta que reconfirmes la nueva hora\. Se hace aquí: http:\/\/localhost:3000\/tratos\/1$/,
+    /^He cambiado un horario para tu pantalla de bajo en el concierto del sábado 19 de diciembre en La sala\. Falta que reconfirmes la nueva hora\. Se hace aquí: http:\/\/localhost:3000\/tratos\/1$/,
+  )
+})
+
+it('says in the plural that both times changed', async () => {
+  withDeal(organizerBothChangedMock)
+  render(<Page />)
+
+  const message = await screen.findByRole('blockquote')
+  expect(message).toHaveTextContent(
+    /^He cambiado los horarios para tu pantalla de bajo en el concierto del sábado 19 de diciembre en La sala\. Falta que reconfirmes las nuevas horas\. Se hace aquí: http:\/\/localhost:3000\/tratos\/1$/,
   )
 })
 
@@ -295,7 +306,7 @@ it('shares the whole message with what a phone offers', async () => {
   await waitFor(() => {
     expect(sent).toEqual([
       {
-        text: 'Falta que reconfirmes el trato de pantalla de bajo para el concierto del sábado 19 de diciembre en La sala. Tienes hasta el jueves 17 de diciembre. Se hace aquí: http://localhost:3000/tratos/1',
+        text: 'Falta que reconfirmes que traes tu pantalla de bajo al concierto del sábado 19 de diciembre en La sala. Tienes hasta el jueves 17 de diciembre. Se hace aquí: http://localhost:3000/tratos/1',
       },
     ])
   })
@@ -320,7 +331,7 @@ it('copies the whole message on a computer and says so, with the focus still on 
   })
   const copied = await navigator.clipboard.readText()
   expect(copied).toBe(
-    'Cambio en el concierto del sábado 19 de diciembre en La sala: entra el plan B de pantalla de bajo. La hoja dice quién pone cada cosa: http://localhost:3000/hojas/sheet-link-a',
+    'Cambio en el concierto del sábado 19 de diciembre en La sala. Pantalla de bajo: entra el plan B. La hoja dice quién pone cada cosa: http://localhost:3000/hojas/sheet-link-a',
   )
   const share = screen.getByRole('button', { name: 'Compartir el mensaje' })
   expect(share).toHaveFocus()

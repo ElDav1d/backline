@@ -22,6 +22,7 @@ export interface WantedSheetFacts {
   venue: string | null
   contact_name?: string | null
   contact_phone?: string | null
+  actions: string[]
   bands: { id: number; name: string }[]
   pieces: {
     id: number
@@ -147,7 +148,7 @@ function messageOf(
   return planBMessageOf({
     day: lowerFirst(formatDayOfWeek(dayOf(sheet.gig_date), defaultLocale)),
     venue: sheet.venue,
-    piece: piece.toLocaleLowerCase(defaultLocale),
+    piece,
     link: `${origin}/hojas/${sheet.link}`,
   })
 }
@@ -184,6 +185,9 @@ export function wantedShown(
   const ofPiece = pathOfPiece(sheet, piece.id)
   const message = () => {
     if (!expired || asked.plan_b === null) return null
+    // A band of the lineup reads this page too, with the link of the sheet: the
+    // message is for whoever organizes, who is the one that edits the sheet.
+    if (!sheet.actions.includes('edit_gig_sheet')) return null
     // An expired wanted stays expired for ever: its message is only for while
     // the gig is still to come.
     if (isOverInVenue(sheet.gig_date, now)) return null

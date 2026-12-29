@@ -69,7 +69,7 @@ it('offers the message for the lineup once the deadline passed with no deal', as
   })
   const message = within(block).getByRole('blockquote')
   expect(message).toHaveTextContent(
-    /^Cambio en el concierto del sábado 19 de diciembre en Venue A: entra el plan B de pantalla de bajo\. La hoja dice quién pone cada cosa: http:\/\/localhost:3000\/hojas\/Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9v$/,
+    /^Cambio en el concierto del sábado 19 de diciembre en Venue A\. Pantalla de bajo: entra el plan B\. La hoja dice quién pone cada cosa: http:\/\/localhost:3000\/hojas\/Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9v$/,
   )
   expect(block).toHaveTextContent(
     'Envíalo por donde soléis hablar. Lleva el enlace a la hoja.',
@@ -133,6 +133,23 @@ it('still offers the message when the band of the plan B is written in the sheet
   expect(share).toBeInTheDocument()
 })
 
+it('offers no message to a band of the lineup that opens it with the link of the sheet', async () => {
+  const [piece] = expiredWithoutRepliesSheetMock.pieces
+  withSheet({
+    ...expiredWithoutRepliesSheetMock,
+    pieces: [{ ...piece, actions: ['set_who_provides'] }],
+    actions: ['read_gig_sheet', 'edit_piece'],
+  })
+  render(<Page />)
+
+  const planB = await screen.findByText(
+    'Entra el plan B: Band B pone la pieza.',
+  )
+  const share = screen.queryByRole('button', { name: 'Compartir el mensaje' })
+  expect(planB).toBeInTheDocument()
+  expect(share).not.toBeInTheDocument()
+})
+
 it('offers no message while the wanted admits replies', async () => {
   withSheet(gigSheetMock)
   render(<Page />)
@@ -162,7 +179,7 @@ it('shares the whole message with what a phone offers', async () => {
   await waitFor(() => {
     expect(sent).toEqual([
       {
-        text: 'Cambio en el concierto del sábado 19 de diciembre en Venue A: entra el plan B de pantalla de bajo. La hoja dice quién pone cada cosa: http://localhost:3000/hojas/Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9v',
+        text: 'Cambio en el concierto del sábado 19 de diciembre en Venue A. Pantalla de bajo: entra el plan B. La hoja dice quién pone cada cosa: http://localhost:3000/hojas/Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9v',
       },
     ])
   })
@@ -186,7 +203,7 @@ it('copies the whole message on a computer and says so, with the focus still on 
   })
   const copied = await navigator.clipboard.readText()
   expect(copied).toBe(
-    'Cambio en el concierto del sábado 19 de diciembre en Venue A: entra el plan B de pantalla de bajo. La hoja dice quién pone cada cosa: http://localhost:3000/hojas/Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9v',
+    'Cambio en el concierto del sábado 19 de diciembre en Venue A. Pantalla de bajo: entra el plan B. La hoja dice quién pone cada cosa: http://localhost:3000/hojas/Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9v',
   )
   const share = screen.getByRole('button', { name: 'Compartir el mensaje' })
   expect(share).toHaveFocus()

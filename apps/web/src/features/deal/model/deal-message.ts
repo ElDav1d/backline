@@ -45,12 +45,10 @@ export function planBStands(
 export interface MessageFacts {
   id: number
   reconfirm_until: string | null
+  // The times that changed since they were reconfirmed.
+  changed_times: string[]
   supplier_name: string | null
   terms: DealTerms
-}
-
-function pieceOf(terms: DealTerms): string {
-  return terms.piece.toLocaleLowerCase(defaultLocale)
 }
 
 // Once the deal was cancelled, for the bands of the lineup.
@@ -62,17 +60,16 @@ export function cancelledMessageOf(
   return planBMessageOf({
     day: dateInSentence(deal.terms.gig_date),
     venue: deal.terms.venue,
-    piece: pieceOf(deal.terms),
+    piece: deal.terms.piece,
     link: `${origin}/hojas/${gigSheetLink}`,
   })
 }
 
 // While the deal is to be reconfirmed, for whoever rents the piece: until when,
-// or, if a time they had reconfirmed changed, that it did. Its link is the one
+// or, if one or both times they had reconfirmed changed, that they did. Its link is the one
 // of the deal without the token of the email, which lets anybody in.
 export function reconfirmMessageOf(
   deal: MessageFacts,
-  timeChanged: boolean,
   origin: string,
 ): MessageToSend {
   const t = texts.message.reconfirm
@@ -80,10 +77,13 @@ export function reconfirmMessageOf(
     dateInSentence(deal.terms.gig_date),
     deal.terms.venue,
   )
-  const piece = pieceOf(deal.terms)
+  const piece = deal.terms.piece.toLocaleLowerCase(defaultLocale)
   const link = `${origin}/tratos/${String(deal.id)}`
   const text = () => {
-    if (timeChanged) return t.timeChanged(piece, gig, link)
+    if (deal.changed_times.length > 1) {
+      return t.bothTimesChanged(piece, gig, link)
+    }
+    if (deal.changed_times.length === 1) return t.timeChanged(piece, gig, link)
     return t.text(piece, gig, dateInSentence(deal.reconfirm_until), link)
   }
   return {

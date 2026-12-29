@@ -282,7 +282,7 @@ export const OrganizerToReconfirm: Story = {
       message: {
         title: 'Mensaje para Juan',
         how: howToSend,
-        text: 'Falta que reconfirmes el trato de pantalla de bajo para el concierto del sábado 19 de diciembre en La sala. Tienes hasta el jueves 17 de diciembre. Se hace aquí: https://noroadie.com/tratos/1',
+        text: 'Falta que reconfirmes que traes tu pantalla de bajo al concierto del sábado 19 de diciembre en La sala. Tienes hasta el jueves 17 de diciembre. Se hace aquí: https://noroadie.com/tratos/1',
       },
       times: organizerTimes,
       whomToCall,
@@ -300,7 +300,7 @@ export const OrganizerToReconfirmAgain: Story = {
       message: {
         title: 'Mensaje para Juan',
         how: howToSend,
-        text: 'He cambiado un horario del trato de pantalla de bajo para el concierto del sábado 19 de diciembre en La sala. Falta que reconfirmes la nueva hora. Se hace aquí: https://noroadie.com/tratos/1',
+        text: 'He cambiado los horarios para tu pantalla de bajo en el concierto del sábado 19 de diciembre en La sala. Falta que reconfirmes las nuevas horas. Se hace aquí: https://noroadie.com/tratos/1',
       },
       times: {
         delivery: { label: 'Entrega a las', value: '16:00' },
@@ -341,7 +341,7 @@ export const OrganizerNotReconfirmed: Story = {
       message: {
         title: 'Mensaje para las bandas del cartel',
         how: 'Envíalo por donde soléis hablar. Lleva el enlace a la hoja.',
-        text: 'Cambio en el concierto del sábado 19 de diciembre en La sala: entra el plan B de pantalla de bajo. La hoja dice quién pone cada cosa: https://noroadie.com/hojas/Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9v',
+        text: 'Cambio en el concierto del sábado 19 de diciembre en La sala. Pantalla de bajo: entra el plan B. La hoja dice quién pone cada cosa: https://noroadie.com/hojas/Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9v',
       },
       action: {
         label: 'Publicar otro «se busca»',
