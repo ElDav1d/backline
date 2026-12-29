@@ -1,6 +1,6 @@
 import { navigation, server } from './setupTests'
 import { http, HttpResponse } from 'msw'
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor, within } from '@/testing/render'
 import Page from '../page'
@@ -26,6 +26,14 @@ function withSheet(sheet: object) {
   )
 }
 
+function withThePieceBroughtBy(who: object) {
+  const [piece] = expiredWithoutRepliesSheetMock.pieces
+  withSheet({
+    ...expiredWithoutRepliesSheetMock,
+    pieces: [{ ...piece, ...who }],
+  })
+}
+
 function withPlanB(planB: object | null) {
   const [piece] = expiredWithoutRepliesSheetMock.pieces
   withSheet({
@@ -35,6 +43,9 @@ function withPlanB(planB: object | null) {
 }
 
 beforeEach(() => {
+  // The deadline passed on the 12th, and the gig is on the 19th.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-14T10:00:00Z'))
   navigation.params = { link: linkMock, wanted: '7' }
   withSheet(expiredWithoutRepliesSheetMock)
   server.use(
@@ -45,6 +56,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   deviceSharesNothing()
   deviceIsUnknown()
 })
@@ -75,6 +87,50 @@ it('leaves out of the message the phone and the email written in the plan B', as
   const message = await screen.findByRole('blockquote')
   expect(message).not.toHaveTextContent('333')
   expect(message).not.toHaveTextContent('@')
+})
+
+it('still offers the message on the day of the gig, until it ends at the venue', async () => {
+  vi.setSystemTime(new Date('2026-12-19T22:59:00Z'))
+  render(<Page />)
+
+  const share = await screen.findByRole('button', {
+    name: 'Compartir el mensaje',
+  })
+  expect(share).toBeInTheDocument()
+})
+
+it('offers no message from the day after the gig', async () => {
+  vi.setSystemTime(new Date('2026-12-19T23:00:00Z'))
+  render(<Page />)
+
+  await screen.findByRole('link', { name: 'Publicar otro «se busca»' })
+  const share = screen.queryByRole('button', { name: 'Compartir el mensaje' })
+  expect(share).not.toBeInTheDocument()
+})
+
+it.each([
+  { who: 'another band', provider: { provided_by: 'band', band: 1 } },
+  { who: 'the venue', provider: { provided_by: 'venue', band: null } },
+])(
+  'offers no message once $who brings the piece instead of the plan B',
+  async ({ provider }) => {
+    withThePieceBroughtBy(provider)
+    render(<Page />)
+
+    await screen.findByRole('link', { name: 'Publicar otro «se busca»' })
+    const share = screen.queryByRole('button', { name: 'Compartir el mensaje' })
+    expect(share).not.toBeInTheDocument()
+  },
+)
+
+it('still offers the message when the band of the plan B is written in the sheet', async () => {
+  withThePieceBroughtBy({ provided_by: 'band', band: 2 })
+  render(<Page />)
+
+  const share = await screen.findByRole('button', {
+    name: 'Compartir el mensaje',
+  })
+  expect(share).toBeInTheDocument()
 })
 
 it('offers no message while the wanted admits replies', async () => {

@@ -5,6 +5,7 @@ import type { components } from '@/shared/api/schema'
 import { NotAllowed } from '@/shared/identify/not-signed-in'
 
 type DealResponse = components['schemas']['DealResponse']
+type GigSheetResponse = components['schemas']['GigSheetResponse']
 type DealGoneBody = components['schemas']['DealGoneBody']
 
 // What opening the link of the "you have been chosen" email gives: the deal,
@@ -77,6 +78,22 @@ export function useDeal(deal: number) {
   return useQuery({
     queryKey: ['deal', deal],
     queryFn: () => read(deal),
+  })
+}
+
+async function readSheet(link: string): Promise<GigSheetResponse> {
+  const response = await fetch(`${API_BASE}/gig-sheets/${link}`)
+  if (!response.ok) throw new Error('The gig sheet could not be read')
+  return (await response.json()) as GigSheetResponse
+}
+
+// The gig sheet of the deal, which says who brings the piece now. Without a
+// link it is not read.
+export function useSheetOfDeal(link: string | null) {
+  return useQuery({
+    queryKey: ['sheet-of-deal', link],
+    queryFn: () => readSheet(link ?? ''),
+    enabled: link !== null,
   })
 }
 

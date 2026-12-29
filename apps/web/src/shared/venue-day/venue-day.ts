@@ -25,3 +25,9 @@ export function dayInVenue(instant: Date): string {
   const day = String(parts.day).padStart(2, '0')
   return `${String(parts.year)}-${month}-${day}`
 }
+
+// Whether a day at the venue, `2030-01-01`, is over there: ISO days compare as
+// text.
+export function isOverInVenue(day: string, now: Date): boolean {
+  return dayInVenue(now) > day
+}

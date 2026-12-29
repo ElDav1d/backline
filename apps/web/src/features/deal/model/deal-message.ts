@@ -7,6 +7,40 @@ import { defaultLocale } from '@/shared/texts/locale'
 import type { DealTerms } from './deal-shown'
 import { dateInSentence } from './venue-time'
 
+// What the gig sheet says now of its pieces.
+export interface SheetFacts {
+  bands: { id: number; name: string }[]
+  pieces: {
+    id: number
+    provided_by: string | null
+    band: number | null
+    wanted: { deal_closed: boolean } | null
+  }[]
+}
+
+// What the deal says of its piece and of its plan B.
+interface PlanBOfDeal {
+  piece_id: number | null
+  plan_b: { band: string | null; venue: boolean } | null
+}
+
+// Whether the plan B is still what happens with the piece, as the gig sheet
+// says it. It is not once another deal was closed, or once somebody else brings
+// the piece. While the sheet is not read, nobody knows.
+export function planBStands(
+  deal: PlanBOfDeal,
+  sheet: SheetFacts | undefined,
+): boolean {
+  if (sheet === undefined) return false
+  const piece = sheet.pieces.find(({ id }) => id === deal.piece_id)
+  if (piece === undefined || piece.wanted?.deal_closed === true) return false
+  if (piece.provided_by === null) return true
+  if (deal.plan_b === null) return false
+  if (piece.provided_by === 'venue') return deal.plan_b.venue
+  const band = sheet.bands.find(({ id }) => id === piece.band)
+  return band !== undefined && band.name === deal.plan_b.band
+}
+
 // What the messages of the page of the deal are written from.
 export interface MessageFacts {
   id: number

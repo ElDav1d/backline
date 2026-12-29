@@ -9,7 +9,7 @@ import {
   pluralCategory,
 } from '@/shared/texts/format'
 import { defaultLocale } from '@/shared/texts/locale'
-import { dayInVenue } from '@/shared/venue-day/venue-day'
+import { dayInVenue, isOverInVenue } from '@/shared/venue-day/venue-day'
 import { bandNameOf } from './bands'
 import { dayOf } from './gig-sheet-form'
 import { planBShown, type PlanBFacts } from './plan-b'
@@ -26,6 +26,9 @@ export interface WantedSheetFacts {
   pieces: {
     id: number
     name: string
+    // Who brings the piece now, and which band when one does.
+    provided_by: string | null
+    band: number | null
     actions: string[]
     wanted: {
       id: number
@@ -127,6 +130,15 @@ function planBSentence(
   return texts.gigSheet.wanted.planB(plan)
 }
 
+type PieceFacts = WantedSheetFacts['pieces'][number]
+
+// Whether the plan B is still what happens with the piece: it is not once
+// somebody else brings it.
+function planBStands(piece: PieceFacts, planB: PlanBFacts): boolean {
+  if (piece.provided_by === null) return true
+  return piece.provided_by === planB.provided_by && piece.band === planB.band
+}
+
 function messageOf(
   sheet: WantedSheetFacts,
   piece: string,
@@ -150,6 +162,7 @@ export function wantedShown(
   sheet: WantedSheetFacts,
   wanted: number,
   read: RepliesFacts,
+  now: Date,
   origin: string,
 ): WantedShown | null {
   const piece = sheet.pieces.find(({ wanted: asked }) => asked?.id === wanted)
@@ -171,6 +184,10 @@ export function wantedShown(
   const ofPiece = pathOfPiece(sheet, piece.id)
   const message = () => {
     if (!expired || asked.plan_b === null) return null
+    // An expired wanted stays expired for ever: its message is only for while
+    // the gig is still to come.
+    if (isOverInVenue(sheet.gig_date, now)) return null
+    if (!planBStands(piece, asked.plan_b)) return null
     return messageOf(sheet, piece.name, origin)
   }
   return {

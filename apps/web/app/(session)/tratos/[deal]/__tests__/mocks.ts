@@ -2,6 +2,7 @@ import type { components } from '@/shared/api/schema'
 
 type DealResponse = components['schemas']['DealResponse']
 type ErrorResponse = components['schemas']['ErrorResponse']
+type GigSheetResponse = components['schemas']['GigSheetResponse']
 
 export const tokenMock = 'token-of-the-email'
 
@@ -294,3 +295,43 @@ export const organizerMarkedFailedWithNoteMock = {
     marked_at: '2026-12-20T10:00:00Z',
   },
 } satisfies DealResponse
+
+// The piece of the deals above in its gig sheet, once its deal was cancelled:
+// nobody brings it.
+export const uncoveredPieceMock = {
+  id: 7,
+  name: 'Pantalla de bajo',
+  provided_by: null,
+  band: null,
+  specs: null,
+  decisions: [],
+  wanted: {
+    id: 3,
+    state: 'closed',
+    deadline: '2026-12-12T22:59:00Z',
+    replied: true,
+    tense: false,
+    deal_closed: false,
+    plan_b: { provided_by: 'band', band: 1, played_with: null },
+  },
+  actions: ['set_who_provides', 'publish_wanted'],
+} satisfies GigSheetResponse['pieces'][number]
+
+export const gigSheetMock = {
+  link: 'sheet-link-a',
+  gig_date: '2026-12-19',
+  venue: 'La sala',
+  city: 'Vitoria-Gasteiz',
+  address: null,
+  contact_name: 'Ana',
+  contact_phone: '611 111 111',
+  soundcheck_time: null,
+  gig_time: null,
+  end_time: null,
+  bands: [
+    { id: 1, name: 'Band A' },
+    { id: 2, name: 'Band B' },
+  ],
+  pieces: [uncoveredPieceMock],
+  actions: ['read_gig_sheet', 'edit_gig_sheet', 'edit_piece'],
+} satisfies GigSheetResponse

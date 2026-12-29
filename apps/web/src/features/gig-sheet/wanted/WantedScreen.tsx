@@ -36,7 +36,13 @@ export function WantedScreen() {
   const found = replies.data
   const shownOf = () => {
     if (sheet === undefined || found === undefined) return null
-    return wantedShown(sheet, Number(wanted), found, window.location.origin)
+    return wantedShown(
+      sheet,
+      Number(wanted),
+      found,
+      new Date(),
+      window.location.origin,
+    )
   }
   const shown = shownOf()
   const message = useShareMessage(messageToSendOf(shown))
