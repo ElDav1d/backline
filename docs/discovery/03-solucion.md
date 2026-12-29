@@ -289,14 +289,19 @@ El riesgo es un cambio de última hora, el mismo día y sin cobertura. Se seguir
 
 ## Demo
 
-Dos minutos, en vivo y sobre el producto desplegado. Es el caso de Alicante reconstruido, con dos móviles: uno hace de la banda que viaja y el otro, de quien alquila. Las bandas, la sala y las personas son inventadas. A David el ejemplo le parece bueno.
+Un vídeo de alrededor de un minuto, sin público delante. Es el caso de Alicante reconstruido, con dos móviles, uno al lado del otro: uno hace de la banda que viaja y el otro, de quien alquila. Las bandas, la sala y las personas son inventadas. A David el ejemplo le parece bueno. Hasta el 29 de diciembre este documento decía dos minutos, en vivo y sobre lo desplegado (pregunta 284).
+
+- **Se graba el 31 de diciembre,** en local, con los conciertos de ejemplo y el guion automático. Lleva rótulos, porque en redes se ve sin sonido.
+- **Se publica a partir del 7 de enero,** en un post en redes, con algún teaser antes. El post enlaza el repositorio y no la web, que no está abierta a desconocidos (#137).
+
+El guion, con los tiempos que tenía para dos minutos. El vídeo sigue su recorrido y lo acorta:
 
 | Tiempo | Móvil | Qué se ve |
 |---|---|---|
 | 0:00 | | El problema en una frase: un turismo cargado hasta los asientos para una sola fecha |
 | 0:10 | La banda | La hoja ya creada: el cartel, las piezas y quién pone cada una. La pantalla de bajo que hay no vale |
 | 0:25 | La banda | Sale el «se busca», con su fecha límite y su plan B |
-| 0:40 | Quien alquila | Lo encuentra en el tablón de la ciudad, sin registrarse, y responde con su pieza y su precio |
+| 0:40 | Quien alquila | Abre el enlace del «se busca» que le han pasado, sin registrarse, y responde con su pieza y su precio. El tablón de la ciudad no entra en la entrega (pregunta 212) |
 | 1:00 | La banda | Llega la respuesta, se elige y se propone el trato |
 | 1:10 | Quien alquila | Se identifica y cierra el trato |
 | 1:25 | La banda | La pieza aparece cubierta, y la lista de carga ya no lleva la pantalla |
@@ -304,9 +309,8 @@ Dos minutos, en vivo y sobre el producto desplegado. Es el caso de Alicante reco
 | 1:45 | La banda | La lista de sus conciertos: tres fechas seguidas, dos cubiertas y una con el «se busca» abierto. Es adonde va el producto |
 | 1:55 | | Lo que la demo no prueba: nadie real ha respondido todavía a un «se busca» |
 
-- **El producto desplegado lleva un concierto de ejemplo permanente,** marcado como ejemplo. Es el punto de partida de la demo, y enseña algo a quien llegue sin haber creado nada.
+- **El punto de partida son los conciertos de ejemplo,** marcados como ejemplo y cargados en local. Si lo desplegado lleva uno permanente, para enseñar algo a quien llegue sin haber creado nada, está sin decidir. El vídeo no lo necesita.
 - **Deja fuera la reconfirmación y el día siguiente.** No caben en dos minutos y necesitarían adelantar el calendario.
-- **Grabarla en vídeo** sería un extra para después.
 
 ## Criterios de éxito para el 31 de diciembre
 
@@ -320,7 +324,7 @@ Todos se pueden comprobar ese día con sí o no, y ninguno depende de que respon
 6. **El «se busca» es público de verdad.** Se lee sin sesión, enseña una vista previa al compartir el enlace y no muestra nombres ni teléfonos.
 7. **Sin cobertura se consulta.** En modo avión se leen la hoja, la lista de carga y el trato ya abiertos, con la hora de la última actualización.
 8. **Es accesible.** Los recorridos principales cumplen WCAG 2.2 AA, con una comprobación automática sin errores y una revisión manual con teclado y lector de pantalla.
-9. **La demo sale en dos minutos** sobre el concierto de ejemplo.
+9. **El vídeo de la demo está grabado,** dura alrededor de un minuto y sale de los conciertos de ejemplo. Hasta el 29 de diciembre pedía la demo en dos minutos (pregunta 284).
 10. **Lo que haya caído está escrito,** con su sustituto.
 
 ### Lo que se mide después

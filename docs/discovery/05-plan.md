@@ -215,8 +215,8 @@ David los aceptó «como punto de partida» en la pregunta 24. Si caben lo dice 
 | La hoja cabe | Jueves 17 | Crear la hoja, las bandas, las piezas, quién pone cada una y la lista de carga |
 | Del «se busca» al trato | Martes 22 | Publicar, responder sin identificarse, elegir, identificarse y cerrar |
 | Núcleo completo | Domingo 27 | Reconfirmación, resultado, lista de conciertos, sin cobertura y el concierto de ejemplo |
-| Congelación | Lunes 28 | Desde aquí solo arreglos, revisión de accesibilidad a mano y ensayo de la demo |
-| Demo | Jueves 31 | Los diez criterios de `03-solucion.md` |
+| Congelación | Lunes 28 | Desde aquí solo arreglos, revisión de accesibilidad a mano y el vídeo de la demo |
+| Demo | Jueves 31 | Los diez criterios de `03-solucion.md`. La demo es un vídeo (pregunta 284) |
 
 - **El margen son tres días.** Del 28 al 30 se arregla, no se construye.
 - **El 24 y el 25 no cuentan.** Si un hito anterior se retrasa, no se recupera en esos dos días.
@@ -231,7 +231,7 @@ Es el reparto de la pregunta 24. El definitivo sale del desglose de tickets.
 | Del 7 al 13 | Entorno de agentes, CI, esqueleto y despliegue | Cerrar esta sesión, cuentas de alojamiento, prueba de Figma, tokens y diseño de los componentes UI |
 | Del 14 al 20 | Paquete del sistema de diseño, API de la hoja y del «se busca», pantallas de la hoja | Diseño de la hoja, del «se busca» y del trato. Tickets de David. Revisión de PRs |
 | Del 21 al 27 | Trato, reconfirmación, resultado, lista de conciertos y consulta sin cobertura | Diseño de lo que quede y de la tarjeta del «se busca» |
-| Del 28 al 31 | Solo arreglos | Accesibilidad con teclado y lector de pantalla, ensayo y demo |
+| Del 28 al 31 | Solo arreglos | Accesibilidad con teclado y lector de pantalla, y el vídeo de la demo |
 
 La regla que ordena los tickets: en todo momento hay trabajo de fondo que no depende de lo que se está diseñando o decidiendo en primer plano.
 
@@ -303,8 +303,8 @@ Aceptada por David en la pregunta 27: «de momento sí». Se revisa al cumplirse
 | 2. El tablón por ciudad | Cayó el lunes 21 de diciembre, por la pregunta 212: el hito «del «se busca» al trato» no llegaba cumplido al martes 22. No entra en la entrega del 31 y es condición para abrir el producto a desconocidos (#137) | Cada «se busca» sigue teniendo su página pública y su enlace |
 | 3. Agrupar las hojas en una gira | Cayó el martes 22 de diciembre, por la pregunta 250: la gira no está en el modelo. No entra en la entrega del 31 y está en el #137 | La lista de conciertos, por fecha y sin agrupar (#68) |
 | 4. El equipo guardado y reutilizable | Cae | Copiar una hoja anterior, que cayó también el martes 22 de diciembre (#64, pregunta 249): la hoja se crea desde cero |
-| 5. Los avisos automáticos | Cambió en la pregunta 37. Entran los que salen de un hecho, por correo. Siguen fuera los que salen de una fecha, salvo el de la fecha límite vencida | El estado se calcula al abrir. El mensaje con enlace para enviarlo a mano cayó el martes 22 de diciembre (#84, pregunta 249): quedan los correos, que salen solos |
-| Cancelar un trato | Cayó el martes 22 de diciembre (#78, pregunta 249). No entra en la entrega del 31 y está en el #137 | Se llama por teléfono. Un trato sin reconfirmar a tiempo se cancela solo (#74) |
+| 5. Los avisos automáticos | Cambió en la pregunta 37. Entran los que salen de un hecho, por correo. Siguen fuera los que salen de una fecha, salvo el de la fecha límite vencida | El estado se calcula al abrir. El mensaje con enlace para enviarlo a mano cayó el martes 22 de diciembre (#84, pregunta 249): quedan los correos, que salen solos. Está construido en la PR #528, que no se fusiona antes de grabar el vídeo |
+| Cancelar un trato | Cayó el martes 22 de diciembre (#78, pregunta 249). No entra en la entrega del 31 y está en el #137. Está construido en la PR #527, que no se fusiona antes de grabar el vídeo | Se llama por teléfono. Un trato sin reconfirmar a tiempo se cancela solo (#74) |
 | No perder lo escrito al guardar sin conexión | Cayó el martes 22 de diciembre (#79, pregunta 249). No entra en la entrega del 31 y está en el #137 | El aviso «Sin conexión» del #76 lo dice antes de escribir |
 | La entrada al «se busca» desde la pieza, como su foto | Cayó el martes 22 de diciembre (#343 y #344, pregunta 249). No entra en la entrega del 31 y está en el #137 | El botón «Ver el «se busca»» que construyó el #327 |
 | El producto en inglés | No entra. Lo decidió David en la pregunta 34. Los textos sí van en un fichero por idioma desde el primer ticket de interfaz | Es candidato a la primera iteración después del 31 |
@@ -414,9 +414,10 @@ Lo que no se propone: un programa externo que llame a la API cada pocos minutos 
 
 La salida si no basta: el primer plan de pago de Render para el servicio de la API, 7 dólares al mes. Compra una sola cosa: que la API no se duerma. La web y la base de datos seguirían gratis.
 
-- **Decisión abierta:** pagar o no esos 7 dólares.
-- **Fecha tope:** el ensayo de la demo, el lunes 28, o antes de que use el producto alguien que no sea David. Está en el #137.
-- **Sin comprobar:** si Render cobra el mes entero o el tiempo de uso, y cómo se cancela. Se comprueba antes del 28.
+- **Para la demo no se pagan** (pregunta 284): es un vídeo grabado en local, y nadie ve la espera.
+- **Decisión abierta:** pagar o no esos 7 dólares al abrir el producto.
+- **Fecha tope:** antes de que use el producto alguien que no sea David. Está en el #137.
+- **Sin comprobar:** si Render cobra el mes entero o el tiempo de uso, y cómo se cancela. Se comprueba antes de decidir.
 
 ### La arquitectura por dentro
 
@@ -1595,7 +1596,7 @@ Hecha el 7 de diciembre, con la skill de configuración.
 | Del martes 8 al domingo 13 | Evaluar Penpot. Los tres primeros tickets del entorno. Las tres sesiones de diseño de los componentes UI. Las cuentas. La matriz de permisos. El diseño de la identidad y de la hoja | En cuanto se fusiona el primer ticket: los esqueletos de la API, la web y el paquete de componentes UI. Después, el resto del entorno, el despliegue y la prueba de la consulta sin cobertura | Entorno listo el jueves 10. Esqueleto desplegado el sábado 12 |
 | Del lunes 14 al domingo 20 | El diseño del «se busca», del trato y del resto. Las especificaciones de la página pública, las migraciones y los eventos. La defensa de los permisos | La identidad y los permisos. La hoja entera. El «se busca», su página pública y la respuesta. La lista de conciertos | La hoja cabe el jueves 17 |
 | Del lunes 21 al domingo 27, con el 24 y el 25 libres | Las defensas de la página pública y de las migraciones. Las decisiones del martes 22. La revisión manual de accesibilidad. La prueba en dos móviles | El trato entero. La consulta sin cobertura. El concierto de ejemplo y el guion de la demo. Los eventos. Las pasadas de accesibilidad y de peso | Del «se busca» al trato el martes 22. Núcleo completo el domingo 27 |
-| Del lunes 28 al jueves 31 | El ensayo de la demo. La decisión sobre el plan de pago de la API. La defensa de los eventos | Solo arreglos | Congelación el lunes 28. Demo el jueves 31 |
+| Del lunes 28 al jueves 31 | El vídeo de la demo. La especificación y la defensa de los permisos | Solo arreglos | Congelación el lunes 28. Demo el jueves 31 |
 
 En todo momento hay trabajo de fondo que no depende del primer plano, salvo la mañana del martes 8, hasta que se fusione el primer ticket del entorno.
 
@@ -1626,7 +1627,7 @@ Ordenados por lo que pueden costar.
 | Las pantallas se diseñan y se construyen en tres anchos, y el alcance se midió con uno | La pregunta 138, del 14 de diciembre | Sin medir. Lo primero que se sabrá es cuánto crece la sesión de diseño del #33 |
 | La sesión de diseño pide más criterio de David del previsto, y la revisión externa encuentra arreglos en cada PR de agente | El checkpoint del 15 de diciembre: los agentes fusionan de 7 a 12 PR al día, las horas de David que quedan hasta el 27 son unas 50 y lo que tiene con fecha suma unas 53 | El camino de Alicante primero, D16 partido en dos y la revisión externa antes de David, E19. Pregunta 156 |
 | La semana del 14 es la más cargada para David | Diseño casi a diario, tres especificaciones y una defensa | Las defensas no bloquean la demo, y las consultas de eventos son lo primero que se aplaza |
-| La API gratuita tarda en torno a un minuto en despertar | El plan gratuito del proveedor | Las tres medidas que lo tapan, y el plan de pago como decisión del lunes 28 |
+| La API gratuita tarda en torno a un minuto en despertar | El plan gratuito del proveedor | Las tres medidas que lo tapan, y el plan de pago, que se decide antes de abrir el producto (#137) |
 | El correo sale de un dominio recién comprado | `noroadie.com` es del 26 de diciembre | Basta para la demo. Puede acabar en correo no deseado |
 | Solo caben dos agentes a la vez en la máquina de David | Tiene 8 GB de memoria | Probar la nube con el primer ticket de agente que esté listo (#40), el viernes 11 |
 | Nada impide por norma un push a `main` hasta que el repositorio sea público y estén los hooks | El plan gratuito de GitHub en un repositorio privado | Son los dos primeros pasos del martes 8 |
