@@ -38,8 +38,8 @@ Es lo que se reconoce del producto: en la cabecera, en la pestaña del navegador
 | `positive`, a una tinta | `#16181d` | Sin relleno | `#16181d` |
 | `negative`, a una tinta | `#f4f6f7` | Sin relleno | `#f4f6f7` |
 
-- **La aguja es oscura en los dos temas.** Es el valor de `color.on-tension`, pero no lleva ese token: aquí no hay tensión.
-- **De noche, el relleno es el blanco de la app,** el valor de `color.ink` en ese tema.
+- **La aguja es oscura en los dos temas.** En la web es `color.brand-pointer`.
+- **De noche, el relleno es el blanco de la app.** En la web es `color.brand-face`.
 - **`light` y `positive` van sobre fondo claro; `dark` y `negative`, sobre fondo oscuro.**
 - **El ámbar no entra en la marca:** en la app significa que hay algo en juego.
 
@@ -54,7 +54,7 @@ Es lo que se reconoce del producto: en la cabecera, en la pestaña del navegador
 ## Lo que no hace
 
 - **No hay monogramas** ni otra pieza que las tres de arriba.
-- **No fija el nombre accesible ni el enlace de la marca en la cabecera:** son de `contract-photo/page-header/page-header.md`, que cambia en el #497.
+- **No fija el nombre accesible ni el enlace de la marca en la cabecera:** son de `contract-photo/page-header/page-header.md`.
 - **No lleva el icono de la aplicación ni el de pestaña ya montados:** son del #379 y del #498, y salen del isotipo.
 
 ## Registro de nodos
