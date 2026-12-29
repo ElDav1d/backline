@@ -46,3 +46,13 @@ export const clickAddBand = async () => {
   })
   await user.click(addBandButton)
 }
+
+export const pressShiftTab = async () => {
+  const user = userEvent.setup()
+  await user.tab({ shift: true })
+}
+
+export const pressEnter = async () => {
+  const user = userEvent.setup()
+  await user.keyboard('{Enter}')
+}

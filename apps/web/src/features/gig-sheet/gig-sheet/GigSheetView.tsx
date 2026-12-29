@@ -49,7 +49,17 @@ export function GigSheetView({
       <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
       <main className={styles.landmark}>
         <TabTitle bar={title()} />
-        <PageBarTop title={title()} titleRef={titleRef} />
+        <PageBarTop
+          title={title()}
+          titleRef={titleRef}
+          back={{
+            href: '/',
+            name: texts.gigs.title,
+            onGo: () => {
+              onGo('/')
+            },
+          }}
+        />
         <div className={styles.main}>
           <div className={styles.body}>
             <div className={styles.notice} ref={failedRef} tabIndex={-1}>

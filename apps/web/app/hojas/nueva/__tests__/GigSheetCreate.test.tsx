@@ -1,5 +1,6 @@
 import { navigation, server } from './setupTests'
 import { delay, http, HttpResponse } from 'msw'
+import { Activity } from 'react'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
@@ -8,7 +9,9 @@ import {
   clickAddBand,
   clickCreate,
   clickWhileCreating,
+  pressEnter,
   pressEnterIn,
+  pressShiftTab,
   typeDay,
   typeIn,
   typeTime,
@@ -52,6 +55,32 @@ it('opens under a title that has the focus', async () => {
   await waitFor(() => {
     expect(title).toHaveFocus()
   })
+})
+
+it('leads back to the list of gigs', async () => {
+  render(<Page />)
+
+  const toTheGigs = await screen.findByRole('link', { name: 'Tus conciertos' })
+
+  expect(toTheGigs).toHaveAttribute('href', '/')
+})
+
+it('reaches the way back from the title with the keyboard and follows it with Enter', async () => {
+  render(<Page />)
+  const title = await screen.findByRole('heading', {
+    level: 1,
+    name: 'Añadir un concierto',
+  })
+  await waitFor(() => {
+    expect(title).toHaveFocus()
+  })
+
+  await pressShiftTab()
+
+  const toTheGigs = screen.getByRole('link', { name: 'Tus conciertos' })
+  expect(toTheGigs).toHaveFocus()
+  await pressEnter()
+  expect(navigation.push).toHaveBeenCalledWith('/')
 })
 
 it('arrives with two bands to write', async () => {
@@ -360,6 +389,45 @@ it('sends nothing and points at the venue and the city when only blanks are writ
   expect(bandField).toBeInvalid()
   expect(dayField).toBeValid()
   expect(sent).toEqual([])
+})
+
+// Next.js keeps the screen it leaves, hidden, and shows it again as it was.
+it('arrives empty, with the focus on the title, after a gig was added', async () => {
+  const { rerender } = render(
+    <Activity mode="visible">
+      <Page />
+    </Activity>,
+  )
+  await clickCreate()
+  await typeDay('2026-12-19')
+  await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^ciudad$/i, 'City A')
+  await typeIn(/^banda 1$/i, 'Band A')
+  await clickAddBand()
+  await clickCreate()
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalled()
+  })
+
+  rerender(
+    <Activity mode="hidden">
+      <Page />
+    </Activity>,
+  )
+  rerender(
+    <Activity mode="visible">
+      <Page />
+    </Activity>,
+  )
+
+  const venue = screen.getByRole('textbox', { name: 'Sala' })
+  expect(venue).toHaveValue('')
+  const thirdBand = screen.queryByRole('textbox', { name: 'Banda 3' })
+  expect(thirdBand).not.toBeInTheDocument()
+  const title = screen.getByRole('heading', { level: 1 })
+  await waitFor(() => {
+    expect(title).toHaveFocus()
+  })
 })
 
 it.each([
