@@ -1,40 +1,48 @@
+// @vitest-environment node
+import { unstable_getResponseFromNextConfig } from 'next/experimental/testing/server'
 import { expect, it } from 'vitest'
 import nextConfig from '../next.config'
 
-async function rulesOfTheHeaders() {
-  if (nextConfig.headers === undefined) return []
-  return nextConfig.headers()
+// What a visit to the address carries: Next.js matches it against the rules.
+async function headersOf(path: string) {
+  const { headers } = await unstable_getResponseFromNextConfig({
+    url: `https://backline.test${path}`,
+    nextConfig,
+  })
+  return {
+    referrer: headers.get('Referrer-Policy'),
+    robots: headers.get('X-Robots-Tag'),
+    contentSecurity: headers.get('Content-Security-Policy'),
+  }
 }
 
-async function headersOf(path: string): Promise<Record<string, string>> {
-  const rules = await rulesOfTheHeaders()
-  const matching = rules.filter((rule) => rule.source === path)
-  return Object.fromEntries(
-    matching.flatMap((rule) => rule.headers.map((h) => [h.key, h.value])),
-  )
-}
-
-it('does not send the sign-in address to any other site', async () => {
-  const headers = await headersOf('/sign-in')
-  expect(headers['Referrer-Policy']).toBe('no-referrer')
+it('keeps the sign-in address from other sites, and the screen out of their frames', async () => {
+  expect(await headersOf('/sign-in')).toMatchObject({
+    referrer: 'no-referrer',
+    contentSecurity: "frame-ancestors 'none'",
+  })
 })
 
-it('does not let another site frame the sign-in screen', async () => {
-  const headers = await headersOf('/sign-in')
-  expect(headers['Content-Security-Policy']).toBe("frame-ancestors 'none'")
+it.each([
+  '/hojas/abc123',
+  '/hojas/abc123/dia',
+  '/hojas/abc123/lista-de-carga',
+  '/hojas/abc123/piezas/7/se-busca',
+  '/hojas/abc123/se-busca/4/respuestas/2/retirar',
+  '/tratos/12',
+  '/tratos/12/horarios',
+  '/tratos/12/no-puedo',
+])('protects %s: no referrer, no search engine and no frame', async (path) => {
+  expect(await headersOf(path)).toEqual({
+    referrer: 'no-referrer',
+    robots: 'noindex, nofollow',
+    contentSecurity: "frame-ancestors 'none'",
+  })
 })
 
-it('does not send the address of a gig sheet to any other site', async () => {
-  const headers = await headersOf('/hojas/:link')
-  expect(headers['Referrer-Policy']).toBe('no-referrer')
-})
-
-it('asks the search engines to leave a gig sheet out', async () => {
-  const headers = await headersOf('/hojas/:link')
-  expect(headers['X-Robots-Tag']).toBe('noindex, nofollow')
-})
-
-it('does not let another site frame a gig sheet', async () => {
-  const headers = await headersOf('/hojas/:link')
-  expect(headers['Content-Security-Policy']).toBe("frame-ancestors 'none'")
-})
+it.each(['/se-busca/4', '/se-busca/4/responder', '/se-busca/4/tarjeta'])(
+  'leaves the public page %s for the search engines to find',
+  async (path) => {
+    expect(await headersOf(path)).toMatchObject({ robots: null })
+  },
+)
