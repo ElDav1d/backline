@@ -876,6 +876,39 @@ export const texts = {
         `No se ha podido avisar a ${name}. Vuelve a intentarlo.`,
     },
   },
+  // What the product does not tell by itself, for whoever organizes to send by
+  // hand. Provisional: it has no photo yet (#84). The piece goes without an
+  // article, because its gender is not known (question 219 of the plan).
+  message: {
+    share: 'Compartir el mensaje',
+    copied: 'Mensaje copiado.',
+    // «concierto del sábado 19 de diciembre en La sala»
+    gig: (day: string, venue: string | null) =>
+      venue === null
+        ? `concierto del ${day}`
+        : `concierto del ${day} en ${venue}`,
+    planB: {
+      title: 'Mensaje para las bandas del cartel',
+      how: 'Envíalo por donde soléis hablar. Lleva el enlace a la hoja.',
+      // «Cambio en el concierto del sábado 19 de diciembre en La sala: entra
+      // el plan B de pantalla de bajo. La hoja dice quién pone cada cosa: …»
+      text: (gig: string, piece: string, link: string) =>
+        `Cambio en el ${gig}: entra el plan B de ${piece}. La hoja dice quién pone cada cosa: ${link}`,
+    },
+    reconfirm: {
+      // «Mensaje para Juan»
+      title: (supplier: string) => `Mensaje para ${supplier}`,
+      how: 'Si no contesta al correo, envíaselo por donde soléis hablar. Lleva el enlace al trato.',
+      // «Falta que reconfirmes el trato de pantalla de bajo para el concierto
+      // del sábado 19 de diciembre en La sala. Tienes hasta el jueves 17 de
+      // diciembre. Se hace aquí: …»
+      text: (piece: string, gig: string, lastDay: string, link: string) =>
+        `Falta que reconfirmes el trato de ${piece} para el ${gig}. Tienes hasta el ${lastDay}. Se hace aquí: ${link}`,
+      // A time changed after it was reconfirmed: there is no last day.
+      timeChanged: (piece: string, gig: string, link: string) =>
+        `He cambiado un horario del trato de ${piece} para el ${gig}. Falta que reconfirmes la nueva hora. Se hace aquí: ${link}`,
+    },
+  },
   reply: {
     title: 'Responder',
     // «Para el sábado 19 de diciembre, en La sala, Vitoria-Gasteiz. Piden: 4×10, a 8 Ω.»

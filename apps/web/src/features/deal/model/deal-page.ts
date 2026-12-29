@@ -1,3 +1,4 @@
+import type { MessageToSend } from '@/shared/share/message-to-send'
 import { texts } from '@/shared/texts/es'
 import { formatPrice } from '@/shared/texts/format'
 import { defaultLocale } from '@/shared/texts/locale'
@@ -5,6 +6,7 @@ import { mapLink, phoneInGroups, phoneLink } from '@/shared/texts/contact'
 import type { DealTerms } from './deal-shown'
 import { dealShown } from './deal-shown'
 import { agreedOf, type AgreedShown } from './deal-agreed'
+import { cancelledMessageOf, reconfirmMessageOf } from './deal-message'
 import {
   dateInSentence,
   dayInSentence,
@@ -86,6 +88,9 @@ export interface DealPageShown {
   deal: string | null
   // What whoever organizes does once the deal was cancelled.
   nextSteps: string | null
+  // What whoever organizes sends by hand: to the lineup once the deal was
+  // cancelled, and to whoever rents the piece while it is to be reconfirmed.
+  message: MessageToSend | null
   // The two times, while they are to be reconfirmed and, for whoever
   // organizes, once reconfirmed too.
   times: TimesShown | null
@@ -454,14 +459,31 @@ function nextStepsOf(deal: DealFacts, stage: Stage): string | null {
   return texts.deal.page.organizerNextSteps
 }
 
+function messageOf(
+  deal: DealFacts,
+  stage: Stage,
+  origin: string,
+): MessageToSend | null {
+  if (deal.gig_sheet_link === null) return null
+  if (stage === 'not-reconfirmed' || stage === 'cancelled') {
+    return cancelledMessageOf(deal, deal.gig_sheet_link, origin)
+  }
+  if (stage === 'to-reconfirm') return reconfirmMessageOf(deal, false, origin)
+  if (stage === 'to-reconfirm-again') {
+    return reconfirmMessageOf(deal, true, origin)
+  }
+  return null
+}
+
 function agreedOnThePageOf(deal: DealFacts, stage: Stage): AgreedShown | null {
   if (stage === 'not-closed') return null
   return agreedOf(deal, deal.gig_sheet_link !== null)
 }
 
 // The page of the deal, for whoever is one of its two parties. Whoever
-// organizes is the one the API gives the link of the gig sheet.
-export function dealPageOf(deal: DealFacts): DealPageShown {
+// organizes is the one the API gives the link of the gig sheet. The origin is
+// the one of the page, for the links that are sent.
+export function dealPageOf(deal: DealFacts, origin: string): DealPageShown {
   const organizes = deal.gig_sheet_link !== null
   const stage = stageOf(deal)
   const lead = organizes
@@ -474,6 +496,7 @@ export function dealPageOf(deal: DealFacts): DealPageShown {
     lead,
     deal: dealOf(deal, stage, organizes),
     nextSteps: nextStepsOf(deal, stage),
+    message: messageOf(deal, stage, origin),
     times: timesOnThePageOf(deal, stage, organizes),
     forTheDay: dayOfSupplier(deal, stage),
     whomToCall: whomToCallOf(deal, stage),
@@ -510,11 +533,20 @@ export function mustIdentifyFor(
   return refused && !comesIdentified
 }
 
+// What of the page is sent by hand, if there is something.
+export function messageToSendOf(
+  deal: DealPageShown | null,
+): MessageToSend | null {
+  if (deal === null) return null
+  return deal.message
+}
+
 export function dealPageShownOf(
   deal: DealFacts | undefined,
+  origin: string,
 ): DealPageShown | null {
   if (deal === undefined) return null
-  return dealPageOf(deal)
+  return dealPageOf(deal, origin)
 }
 
 // Why to say that the times could not be reconfirmed: not when the deal, read

@@ -12,6 +12,7 @@ import { ListRow } from '../ui/ListRow'
 import { Check, Clock, Dash } from 'ui/pictograms'
 import { Megaphone } from '../ui/Pictograms'
 import { StatusLabel } from 'ui/status-label'
+import { WantedMessage } from './WantedMessage'
 import styles from '../views/gig-sheet-page.module.css'
 
 interface WantedViewProps {
@@ -26,6 +27,9 @@ interface WantedViewProps {
   // The link was copied: on a computer, or if the device has no share menu.
   copied: boolean
   onShare: () => void
+  // The message to send by hand was copied, in the same cases.
+  messageCopied: boolean
+  onShareMessage: () => void
   onTryAgain: () => void
   onGo: (href: string) => void
   titleRef: Ref<HTMLHeadingElement>
@@ -185,7 +189,14 @@ function Expired({ wanted, onGo }: RepliesProps) {
   )
 }
 
-function Shown({ wanted, copied, onShare, onGo }: ShownProps) {
+function Shown({
+  wanted,
+  copied,
+  onShare,
+  messageCopied,
+  onShareMessage,
+  onGo,
+}: ShownProps) {
   const t = texts.gigSheet.wanted
   const expiredWithReplies = wanted.expired && wanted.replies.length > 0
   return (
@@ -208,6 +219,13 @@ function Shown({ wanted, copied, onShare, onGo }: ShownProps) {
           </div>
         )}
       </div>
+      {wanted.message !== null && (
+        <WantedMessage
+          message={wanted.message}
+          copied={messageCopied}
+          onShare={onShareMessage}
+        />
+      )}
       {wanted.expired && <Expired wanted={wanted} onGo={onGo} />}
       {!wanted.expired && (
         <Share
@@ -237,6 +255,8 @@ interface ShownProps {
   wanted: WantedShown
   copied: boolean
   onShare: () => void
+  messageCopied: boolean
+  onShareMessage: () => void
   onGo: (href: string) => void
 }
 
@@ -259,6 +279,8 @@ export function WantedView({
   closeFailed,
   copied,
   onShare,
+  messageCopied,
+  onShareMessage,
   onTryAgain,
   onGo,
   titleRef,
@@ -299,6 +321,8 @@ export function WantedView({
               wanted={wanted}
               copied={copied}
               onShare={onShare}
+              messageCopied={messageCopied}
+              onShareMessage={onShareMessage}
               onGo={onGo}
             />
           )}

@@ -3,10 +3,12 @@
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
+import { shareOrCopy } from '@/shared/share/share-or-copy'
+import { useShareMessage } from '@/shared/share/useShareMessage'
 import { useGigSheet, useReplies } from '../data/gig-sheet'
 import { pieceNameOf } from '../model/pieces'
 import { sheetBackNameOf } from '../model/sheet-read'
-import { wantedShown } from '../model/wanted-shown'
+import { messageToSendOf, wantedShown } from '../model/wanted-shown'
 import { WantedView } from './WantedView'
 
 // The wanted of a piece, read by whoever organizes: until when it admits
@@ -34,9 +36,10 @@ export function WantedScreen() {
   const found = replies.data
   const shownOf = () => {
     if (sheet === undefined || found === undefined) return null
-    return wantedShown(sheet, Number(wanted), found)
+    return wantedShown(sheet, Number(wanted), found, window.location.origin)
   }
   const shown = shownOf()
+  const message = useShareMessage(messageToSendOf(shown))
   const piece = sheet?.pieces.find(
     ({ wanted: asked }) => String(asked?.id) === wanted,
   )
@@ -52,23 +55,7 @@ export function WantedScreen() {
   async function share() {
     if (shown === null) return
     const url = `${window.location.origin}${shown.publicPath}`
-    // Not every device offers a way to share.
-    const device: Partial<Navigator> = navigator
-    // On a computer the link is copied even if the browser has a share menu:
-    // whoever is there wants to paste it.
-    const onComputer = () =>
-      window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    if (device.share !== undefined && !onComputer()) {
-      // Whoever cancels it has nothing more to see.
-      await device.share({ url }).catch(() => undefined)
-      return
-    }
-    // Copied or not, the screen says only what happened.
-    const done = await navigator.clipboard.writeText(url).then(
-      () => true,
-      () => false,
-    )
-    setCopied(done)
+    setCopied(await shareOrCopy({ url }, url))
   }
 
   return (
@@ -83,6 +70,8 @@ export function WantedScreen() {
       closeFailed={closeFailed}
       copied={copied}
       onShare={() => void share()}
+      messageCopied={message.copied}
+      onShareMessage={() => void message.share()}
       onTryAgain={() => {
         void read.refetch()
         void replies.refetch()

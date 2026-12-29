@@ -65,3 +65,56 @@ export const clickMark = async () => {
   })
   await user.click(mark)
 }
+
+export const clickShareMessage = async () => {
+  const user = userEvent.setup()
+  const share = await screen.findByRole('button', {
+    name: 'Compartir el mensaje',
+  })
+  await user.click(share)
+}
+
+export const pressShareMessageWithTheKeyboard = async () => {
+  const user = userEvent.setup()
+  const share = await screen.findByRole('button', {
+    name: 'Compartir el mensaje',
+  })
+  share.focus()
+  await user.keyboard('{Enter}')
+}
+
+// Gives the page something to share with, as a phone does, and notes in `sent`
+// what it was asked to share.
+export const deviceShares = (sent: unknown[]) => {
+  Object.defineProperty(navigator, 'share', {
+    configurable: true,
+    value: (data: unknown) => {
+      sent.push(data)
+      return Promise.resolve()
+    },
+  })
+}
+
+export const deviceSharesNothing = () => {
+  Reflect.deleteProperty(navigator, 'share')
+}
+
+// Work around jsdom not implementing matchMedia: the page asks it whether the
+// device is handled with a mouse or a trackpad, or with a finger.
+export const deviceIsAComputer = () => {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: (query: string) => ({ matches: query.includes('pointer: fine') }),
+  })
+}
+
+export const deviceIsAPhone = () => {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: (query: string) => ({ matches: query.includes('pointer: coarse') }),
+  })
+}
+
+export const deviceIsUnknown = () => {
+  Reflect.deleteProperty(window, 'matchMedia')
+}

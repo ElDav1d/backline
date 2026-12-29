@@ -25,6 +25,7 @@ const open = {
   expired: false,
   deadline: 'Hasta el sábado 12 de diciembre.',
   planB: 'Plan B: La segunda banda pone la pieza.',
+  message: null,
   replies,
   repliesTitle: '2 respuestas',
   publicPath: '/se-busca/7',
@@ -37,6 +38,13 @@ const open = {
   back: { href: '/hojas/link-a', name: 'La sala' },
 } satisfies WantedShown
 
+// What whoever organizes sends the lineup once the plan B comes in.
+const message = {
+  title: 'Mensaje para las bandas del cartel',
+  how: 'Envíalo por donde soléis hablar. Lleva el enlace a la hoja.',
+  text: 'Cambio en el concierto del sábado 19 de diciembre en La sala: entra el plan B de pantalla de bajo. La hoja dice quién pone cada cosa: https://noroadie.com/hojas/Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9v',
+} satisfies WantedShown['message']
+
 const meta = {
   component: WantedView,
   args: {
@@ -47,6 +55,8 @@ const meta = {
     closeFailed: false,
     copied: false,
     onShare: fn(),
+    messageCopied: false,
+    onShareMessage: fn(),
     onTryAgain: fn(),
     onGo: fn(),
     titleRef: { current: null },
@@ -81,6 +91,7 @@ export const ExpiredNoReplies: Story = {
       expired: true,
       deadline: 'El plazo acabó el sábado 12 de diciembre.',
       planB: 'Entra el plan B: La segunda banda pone la pieza.',
+      message,
       replies: [],
       repliesTitle: 'Respuestas',
       canClose: false,
@@ -97,6 +108,7 @@ export const ExpiredWithReplies: Story = {
       expired: true,
       deadline: 'El plazo acabó el sábado 12 de diciembre.',
       planB: 'Entra el plan B: La segunda banda pone la pieza.',
+      message,
       canClose: false,
       canEdit: false,
       canPublishAgain: true,

@@ -1,3 +1,7 @@
+import {
+  planBMessageOf,
+  type MessageToSend,
+} from '@/shared/share/message-to-send'
 import { texts } from '@/shared/texts/es'
 import {
   formatDayOfWeek,
@@ -13,6 +17,8 @@ import { planBShown, type PlanBFacts } from './plan-b'
 // What the gig sheet says of the piece that is asked for.
 export interface WantedSheetFacts {
   link: string
+  // The day of the gig, `2026-12-19`, at the venue.
+  gig_date: string
   venue: string | null
   contact_name?: string | null
   contact_phone?: string | null
@@ -67,6 +73,8 @@ export interface WantedShown {
   // «Plan B: la pone Band A.» or «Entra el plan B: la pone Band A.», nothing
   // in a wanted from before it was asked.
   planB: string | null
+  // Once the plan B comes in, what whoever organizes sends the lineup by hand.
+  message: MessageToSend | null
   replies: ReplyRowShown[]
   // «2 respuestas», or «Respuestas» when there are none.
   repliesTitle: string
@@ -119,15 +127,30 @@ function planBSentence(
   return texts.gigSheet.wanted.planB(plan)
 }
 
+function messageOf(
+  sheet: WantedSheetFacts,
+  piece: string,
+  origin: string,
+): MessageToSend {
+  return planBMessageOf({
+    day: lowerFirst(formatDayOfWeek(dayOf(sheet.gig_date), defaultLocale)),
+    venue: sheet.venue,
+    piece: piece.toLocaleLowerCase(defaultLocale),
+    link: `${origin}/hojas/${sheet.link}`,
+  })
+}
+
 function pathOfPiece(sheet: WantedSheetFacts, piece: number): string {
   return `/hojas/${sheet.link}/piezas/${String(piece)}`
 }
 
-// `null` when the sheet has no such wanted among the ones it asks for.
+// `null` when the sheet has no such wanted among the ones it asks for. The
+// origin is the one of the page, for the link that is sent.
 export function wantedShown(
   sheet: WantedSheetFacts,
   wanted: number,
   read: RepliesFacts,
+  origin: string,
 ): WantedShown | null {
   const piece = sheet.pieces.find(({ wanted: asked }) => asked?.id === wanted)
   if (piece === undefined) return null
@@ -146,11 +169,16 @@ export function wantedShown(
     chosen: (read.chosen ?? null) === reply.id,
   }))
   const ofPiece = pathOfPiece(sheet, piece.id)
+  const message = () => {
+    if (!expired || asked.plan_b === null) return null
+    return messageOf(sheet, piece.name, origin)
+  }
   return {
     title: piece.name,
     expired,
     deadline: expired ? t.over(day) : t.until(day),
     planB: planBSentence(asked.plan_b, expired, bandName),
+    message: message(),
     replies: rows,
     repliesTitle: repliesTitle(rows.length),
     publicPath: `/se-busca/${String(wanted)}`,
@@ -252,6 +280,14 @@ export function replyShown(
       name: piece.name,
     },
   }
+}
+
+// What of the wanted is sent by hand, if there is something.
+export function messageToSendOf(
+  wanted: WantedShown | null,
+): MessageToSend | null {
+  if (wanted === null) return null
+  return wanted.message
 }
 
 // How many replies a wanted has: none while they are not read.
