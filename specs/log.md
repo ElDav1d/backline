@@ -13,6 +13,7 @@ Antes de aprobar una especificación, David añade un caso que no estaba o cambi
 | 20 de diciembre de 2026 | Lo que enseña la página pública | En `specs/public_page_decoys.csv`, el plan B «Con qué se toca», `wanted.plan_b_played_with`, pasó de `private` a `closed_list`, con su señuelo | `test_every_closed_list_is_one_in_the_database` y `test_every_private_column_has_a_decoy_of_its_own`: la columna no está limitada a unos valores fijos, y lleva señuelo sin ser `private` |
 | 21 de diciembre de 2026 | La matriz de permisos           | En `specs/permissions.csv`, quité la fila de `decline_deal` de `anyone`                                                                        | `test_every_who_has_a_row_for_every_action`: falta una fila para `anyone` y `decline_deal`                                                                                                |
 | 21 de diciembre de 2026 | Lo que enseña la página pública | En `specs/public_page_decoys.csv`, las especificaciones de una respuesta, `reply.specs`, pasaron de `private` a `public`, con su señuelo       | `test_every_private_column_has_a_decoy_of_its_own`: la columna lleva señuelo sin ser `private`                                                                                            |
+| 29 de diciembre de 2026 | La matriz de permisos | En `specs/permissions.csv`, la fila de `supplier`, `reconfirm` y `gig_day` pasó de `no` a `yes` | `test_row_in_the_domain` y `test_row_over_http` de `permissions.csv:207`: el código no deja reconfirmar ese día |
 
 ## Las defensas sin agente
 
