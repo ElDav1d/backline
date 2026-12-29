@@ -55,7 +55,6 @@ sheet_link,read_wanted,replied,yes,Que ya haya respuestas no lo esconde: sigue a
 sheet_link,read_wanted,chosen,yes,"Hasta que el trato se cierra sigue admitiendo respuestas, y hay que poder leerlo para responder"
 sheet_link,read_wanted,expired,no,"Vencido, deja de verse: un anuncio viejo no se queda en internet con la sala y el día"
 sheet_link,read_wanted,closed,no,"Cerrado, deja de verse: un anuncio viejo no se queda en internet con la sala y el día"
-replier,read_wanted,open,yes,Es público mientras admite respuestas
 replier,read_wanted,replied,yes,Que ya haya respuestas no lo esconde: sigue admitiendo más
 replier,read_wanted,chosen,yes,"Hasta que el trato se cierra sigue admitiendo respuestas, y hay que poder leerlo para responder"
 replier,read_wanted,expired,no,"Vencido, deja de verse: un anuncio viejo no se queda en internet con la sala y el día"
@@ -103,7 +102,6 @@ sheet_link,reply,expired,no,Pasada la fecha límite ya ha entrado el plan B
 sheet_link,reply,closed,no,"Cerrado, deja de admitir respuestas"
 sheet_link,reply,replied,yes,Que ya haya respuestas no lo cierra: responde como cualquiera
 sheet_link,reply,chosen,yes,Hasta que el trato se cierra sigue admitiendo respuestas: responde como cualquiera
-replier,reply,open,yes,"Una respuesta enviada no se cambia ni se retira, porque no hay cómo saber que es suya: una errata se arregla respondiendo otra vez. Se observará por si hace falta un enlace secreto"
 replier,reply,expired,no,Pasada la fecha límite ya ha entrado el plan B
 replier,reply,closed,no,"Cerrado, deja de admitir respuestas"
 replier,reply,replied,yes,Que ya haya respuestas no lo cierra: responde como cualquiera

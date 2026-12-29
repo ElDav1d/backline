@@ -125,7 +125,8 @@ How a row is asked to the domain
 
 Once with each of its states: `is_allowed` answers what its cell `allowed`
 says. And nothing else is allowed: every trio of who, action and state that no
-row with `yes` covers answers `False`, in the states its thing can be in.
+row with `yes` covers answers `False`, also in the states its thing is never
+in.
 
 
 How a row is asked over HTTP
@@ -307,7 +308,7 @@ def test_the_domain_allows_nothing_the_matrix_does_not() -> None:
         (who, action, state)
         for who in Who
         for action in Action
-        for state in STATES[THING[action]]
+        for state in State
         if is_allowed(who, action, state)
     }
 
