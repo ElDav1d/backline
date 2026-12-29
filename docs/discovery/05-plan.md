@@ -1306,12 +1306,13 @@ Salió en la sesión de diseño 4 (#33), el 15 de diciembre. David, al ver las p
 - **El nombre es «noroadie».** Lo decidió David el 26 de diciembre (pregunta 277, #448). Lo que lee el usuario dice «noroadie» desde el 27 de diciembre (#475).
 - **El nombre provisional era «bookliner».** Lo propuso David. Sustituye a «backline» en lo que lee el usuario. El repositorio, el dominio y los documentos siguieron llamándose backline: renombrarlos por un nombre provisional era trabajo que se repetiría.
 - **La marca, de momento (pregunta 282, D41).** Lo decidió David el 27 de diciembre, tras las once pruebas gráficas del #179. Cierra D41 como decisión provisional: basta para dibujar.
-  - **El logotipo es `noroadie` en Futura Bold, en minúsculas,** con un mando de ampli en lugar de la primera «o». El mando es alto como la «d» y lleva aguja, no punto.
+  - **El logotipo es `noroadie` en Jost, peso 750, en minúsculas,** con un mando de ampli en lugar de la primera «o». El mando es alto como la «d» y lleva aguja, no punto. Era Futura Bold hasta el 29 de diciembre (pregunta 286).
   - **De día,** el aro va en el color de la marca, sin relleno, con la aguja oscura. **De noche,** el mando lleva el relleno blanco de la app, con la aguja oscura. El ámbar se queda fuera: en la app significa que hay algo en juego.
   - **El isotipo es el mando solo.** No hay monogramas: serían una tercera marca que mantener.
   - **Cambia dos cosas de esta sección.** El nombre ya no va en la voz de las ciudades en su peso 500, y el símbolo ya no va a la izquierda del nombre, sino dentro de él. La ficha de la cabecera sigue como está hasta el #497.
-  - **El logotipo va dibujado en SVG:** la web no carga Futura.
-  - **Decisiones abiertas, con su ticket:** el grosor del aro, la aguja a tamaño real y si la licencia de Futura cubre un logotipo, en el #496, para el martes 29. Las aplicaciones de la marca, en el #495.
+  - **El logotipo va dibujado en SVG:** la web no carga la letra. Los ficheros, las medidas, el tamaño mínimo y la zona de respeto están en `contract-photo/brand/`.
+  - **El dibujo se cerró el 29 de diciembre (pregunta 286, #496).** El aro mide el 82 % del palo de la «d». La aguja sale del centro y es de punta recta. A menos de 24 px, el isotipo lleva un dibujo propio.
+  - **Las aplicaciones de la marca** están en el #495.
   - **Qué se renombra sigue abierto:** el repositorio y los documentos se llaman backline. Está apuntado en el #495. **Fecha tope:** antes de hacerlo público.
 - **Dónde aparece la cabecera.** En escritorio, siempre. En móvil y en tablet, solo donde no hay una tarea en curso: identificarse, la lista de conciertos y la página pública. Una pantalla con tarea en curso no lleva marca en esos dos anchos: se descartó llevar solo el símbolo. El nombre lleva a la lista de conciertos y no es el título de la pantalla. Decidido el 15 de diciembre.
 - **La marca lleva color, y es el de calma de la pregunta 142.** Fable y la otra voz de la sesión lo desaconsejaron: un color que está en la cabecera deja de decir «esto está resuelto» en una lista. Lo decidió David. Con la decisión de arriba, en móvil y en tablet la marca y una lista no coinciden casi nunca en la misma pantalla. El valor del color sigue abierto.
