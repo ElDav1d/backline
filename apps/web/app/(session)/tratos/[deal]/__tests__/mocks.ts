@@ -8,6 +8,7 @@ export const tokenMock = 'token-of-the-email'
 // The deal as whoever was chosen opens it, before accepting.
 export const dealMock = {
   id: 1,
+  wanted_id: 7,
   state: 'chosen',
   organizer_accepted_at: '2026-12-10T10:00:00Z',
   supplier_accepted_at: null,

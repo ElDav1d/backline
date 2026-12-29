@@ -24,6 +24,8 @@ STATUS = {
     "piece_not_found": 404,
     "band_not_found": 404,
     "wanted_not_found": 404,
+    # The address of a board with no letter or digit: it names no city.
+    "city_not_found": 404,
     # A wanted that no longer admits replies: why, and nothing else.
     "wanted_closed_by_deal": 403,
     "wanted_expired": 403,

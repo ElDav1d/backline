@@ -92,6 +92,89 @@
         "title": "BandResponse",
         "type": "object"
       },
+      "BoardResponse": {
+        "description": "What the board of a city shows. A field without a value does not come\nout.",
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "wanted": {
+            "items": {
+              "$ref": "#/components/schemas/BoardWantedResponse"
+            },
+            "title": "Wanted",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "wanted"
+        ],
+        "title": "BoardResponse",
+        "type": "object"
+      },
+      "BoardWantedResponse": {
+        "description": "A wanted as the board of its city shows it. Its specs are left out: they\nare on its own page.",
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "deadline": {
+            "format": "date-time",
+            "title": "Deadline",
+            "type": "string"
+          },
+          "gig_date": {
+            "format": "date",
+            "title": "Gig Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "piece": {
+            "title": "Piece",
+            "type": "string"
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue"
+          }
+        },
+        "required": [
+          "id",
+          "piece",
+          "gig_date",
+          "deadline",
+          "actions"
+        ],
+        "title": "BoardWantedResponse",
+        "type": "object"
+      },
       "CodeConfirmation": {
         "properties": {
           "code": {
@@ -426,10 +509,15 @@
           },
           "terms": {
             "$ref": "#/components/schemas/TermsResponse"
+          },
+          "wanted_id": {
+            "title": "Wanted Id",
+            "type": "integer"
           }
         },
         "required": [
           "id",
+          "wanted_id",
           "state",
           "organizer_accepted_at",
           "supplier_accepted_at",
@@ -2012,6 +2100,59 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/board/{city}": {
+      "get": {
+        "operationId": "read_board",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "city",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "title": "City",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Read Board",
+        "tags": [
+          "wanted"
+        ]
+      }
+    },
     "/deadline-notices": {
       "post": {
         "description": "For the daily workflow, not for a person: tells whoever organizes each\nwanted whose deadline passed with no deal. It also records as cancelled\neach deal nobody reconfirmed in time, and erases the IP of every code asked\nfor more than a day before.",

@@ -5,6 +5,7 @@ type DealResponse = components['schemas']['DealResponse']
 // The deal as whoever organizes reads it, closed and with no times set.
 export const closedMock = {
   id: 1,
+  wanted_id: 7,
   state: 'closed',
   organizer_accepted_at: '2026-12-10T10:00:00Z',
   supplier_accepted_at: '2026-12-10T11:00:00Z',

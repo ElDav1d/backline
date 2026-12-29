@@ -5,6 +5,8 @@ from typing import Any
 from psycopg import Connection
 from psycopg.rows import class_row
 
+from app.adapters.postgres.gig_sheet_repository import GIG_SHEET
+from app.domain.gig_sheet import GigSheet
 from app.domain.wanted import PlanB, Reply, Wanted
 
 WANTED = (
@@ -14,6 +16,13 @@ WANTED = (
 # A reply from before they were asked has no piece, specs or price, and did not
 # say whether anybody vouched for it.
 REPLY = "id, wanted_id, email, piece, specs, price, coalesce(vouched, false) as vouched"
+
+WANTED_COLUMNS = WANTED.split(", ")
+GIG_SHEET_COLUMNS = GIG_SHEET.split(", ")
+WANTED_WITH_GIG_SHEET = ", ".join(
+    [f"wanted.{column}" for column in WANTED_COLUMNS]
+    + [f"gig_sheet.{column}" for column in GIG_SHEET_COLUMNS]
+)
 
 
 class PostgresWantedRepository:
@@ -67,6 +76,24 @@ class PostgresWantedRepository:
             return cursor.execute(
                 f"select {WANTED} from wanted where id = %s", (wanted_id,)
             ).fetchone()
+
+    def still_asked_for(self, now: datetime) -> list[tuple[Wanted, GigSheet]]:
+        rows = self._connection.execute(
+            f"select {WANTED_WITH_GIG_SHEET} from wanted"
+            " join gig_sheet on gig_sheet.id = wanted.gig_sheet_id"
+            " where wanted.closed_at is null and wanted.deadline > %s"
+            " order by gig_sheet.gig_date, wanted.id",
+            (now,),
+        ).fetchall()
+        # Both tables have an `id`: the columns are told apart by their place.
+        until = len(WANTED_COLUMNS)
+        return [
+            (
+                Wanted(**dict(zip(WANTED_COLUMNS, row[:until], strict=True))),
+                GigSheet(**dict(zip(GIG_SHEET_COLUMNS, row[until:], strict=True))),
+            )
+            for row in rows
+        ]
 
     def lock(self, wanted_id: int) -> None:
         self._connection.execute(

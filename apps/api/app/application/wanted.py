@@ -5,6 +5,7 @@ then does it.
 The ones of the lineup go through the link of the gig sheet. Reading a wanted
 and replying to it go by its id, and need no link."""
 
+from collections import Counter
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
@@ -29,6 +30,7 @@ from app.application.wanted_emails import (
     new_reply,
     no_longer_wanted,
 )
+from app.domain.city import city_key
 from app.domain.deal import (
     Deal,
     check_choices_left,
@@ -45,6 +47,7 @@ from app.domain.permissions import (
     Who,
     allowed_actions,
     check,
+    is_allowed,
     may,
     who_asks,
 )
@@ -121,6 +124,52 @@ def read_wanted(
     asked = _by_id(wanted_id, email, gig_sheets, wanted, deals, clock)
     _check_public(asked, Action.READ_WANTED)
     return _page(asked, gig_sheets)
+
+
+@dataclass(frozen=True)
+class BoardRow:
+    wanted: Wanted
+    gig_sheet: GigSheet
+    # What anyone may do with it.
+    actions: list[Action]
+
+
+@dataclass(frozen=True)
+class Board:
+    """The wanted of a city that anyone may read."""
+
+    key: str
+    # The city as most of their gig sheets write it, or `None` with no wanted.
+    city: str | None
+    rows: list[BoardRow]
+
+
+def read_board(
+    city: str,
+    *,
+    wanted: WantedRepository,
+    deals: DealRepository,
+    clock: Clock,
+) -> Board:
+    """The board of a city, which says the same to everybody: whoever asks is
+    always anyone. A city exists while it has a wanted that anyone may read, so
+    one with none and one nobody wrote are told apart by nothing."""
+    key = city_key(city)
+    if key is None:
+        raise Refused("city_not_found")
+    rows: list[BoardRow] = []
+    cities: Counter[str] = Counter()
+    for found, gig_sheet in wanted.still_asked_for(clock.now()):
+        if gig_sheet.city is None or city_key(gig_sheet.city) != key:
+            continue
+        asked = _ask(found, gig_sheet, None, False, wanted, deals, clock)
+        if not is_allowed(Who.ANYONE, Action.READ_WANTED, asked.state):
+            continue
+        rows.append(BoardRow(found, gig_sheet, _view(asked).actions))
+        cities[gig_sheet.city] += 1
+    # The first of the list, when two ways to write it are as repeated.
+    most_repeated = next((name for name, _ in cities.most_common(1)), None)
+    return Board(key, most_repeated, rows)
 
 
 @dataclass(frozen=True)

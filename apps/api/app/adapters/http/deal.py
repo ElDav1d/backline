@@ -74,6 +74,8 @@ class MarkedResponse(BaseModel):
 
 class DealResponse(BaseModel):
     id: int
+    # The wanted it is the deal of, whose public page changes once it closes.
+    wanted_id: int
     state: State
     organizer_accepted_at: datetime | None
     supplier_accepted_at: datetime | None
@@ -182,6 +184,7 @@ def plan_b_answer(view: DealView) -> DealPlanBResponse | None:
 def answer(view: DealView) -> DealResponse:
     return DealResponse(
         id=view.deal.id,
+        wanted_id=view.wanted.id,
         state=view.state,
         organizer_accepted_at=view.deal.organizer_accepted_at,
         supplier_accepted_at=view.deal.supplier_accepted_at,

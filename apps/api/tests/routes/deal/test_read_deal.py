@@ -40,8 +40,10 @@ def test_returns_the_deal_with_what_the_chosen_replier_may_do(
         "supplier_name",
         "supplier_phone",
         "terms",
+        "wanted_id",
     ]
     assert answer["id"] == saved.deal.id
+    assert answer["wanted_id"] == saved.wanted.id
     assert answer["state"] == "chosen"
     assert answer["organizer_accepted_at"] is None
     assert answer["supplier_accepted_at"] is None
