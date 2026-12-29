@@ -56,12 +56,14 @@ it('goes to the deal once it is accepted', async () => {
   })
 })
 
-// Notes which wanted has its public page generated again.
+// Notes which wanted has its public page generated again, and the city whose
+// board changes with it.
 function withTheRegeneratedNoted() {
   const regenerated: string[] = []
   server.use(
-    http.post('/se-busca/:wanted/regenerar', ({ params }) => {
-      regenerated.push(String(params.wanted))
+    http.post('/se-busca/:wanted/regenerar', ({ params, request }) => {
+      const city = new URL(request.url).searchParams.get('ciudad')
+      regenerated.push(`${String(params.wanted)} ${String(city)}`)
       return new HttpResponse(null, { status: 204 })
     }),
   )
@@ -78,7 +80,7 @@ it('generates the public page of its wanted again once it is accepted', async ()
   await clickAccept()
 
   await waitFor(() => {
-    expect(regenerated).toEqual(['7'])
+    expect(regenerated).toEqual(['7 City A'])
   })
 })
 

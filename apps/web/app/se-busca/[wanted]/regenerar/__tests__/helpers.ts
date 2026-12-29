@@ -2,10 +2,11 @@ import { cache, server } from './setupTests'
 import { http, HttpResponse } from 'msw'
 import { POST } from '../route'
 
-// Asks the web to generate the page of wanted `wanted` again.
-export function askToRegenerate(wanted: string) {
+// Asks the web to generate the page of wanted `wanted` again, and the board of
+// the city that `query` says.
+export function askToRegenerate(wanted: string, query = '') {
   return POST(
-    new Request(`http://web.test/se-busca/${wanted}/regenerar`, {
+    new Request(`http://web.test/se-busca/${wanted}/regenerar${query}`, {
       method: 'POST',
     }),
     { params: Promise.resolve({ wanted }) },
@@ -41,4 +42,27 @@ export function withThePageFailing() {
       HttpResponse.json({ code: 'api_asleep' }, { status: 500 }),
     ),
   )
+}
+
+// Notes in `asked` the city whose board the API is asked for.
+export function withTheBoardAskedIn(asked: string[]) {
+  server.use(
+    http.get('http://api.test/board/:city', ({ params }) => {
+      asked.push(String(params.city))
+      return HttpResponse.json({ key: 'city-a', wanted: [] })
+    }),
+  )
+}
+
+// The API does not take the city, or fails.
+export function withTheBoardAnswering(status: number) {
+  server.use(
+    http.get('http://api.test/board/:city', () =>
+      HttpResponse.json({ code: 'any_code' }, { status }),
+    ),
+  )
+}
+
+export async function endTheAnswer() {
+  for (const task of cache.afterTheAnswer) await task()
 }

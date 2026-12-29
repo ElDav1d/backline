@@ -190,10 +190,12 @@ export function dealOfLink(read: DealLinkFacts | undefined): DealShown | null {
   return dealShown(read.deal.terms)
 }
 
-// The wanted the deal to accept is of, once the link opened it.
-export function wantedOfLink(read: DealLinkFacts | undefined): number | null {
+// The wanted the deal to accept is of, with its city, once the link opened it.
+export function wantedOfLink(
+  read: DealLinkFacts | undefined,
+): { id: number; city: string | null } | null {
   if (read?.kind !== 'open') return null
-  return read.deal.wanted_id
+  return { id: read.deal.wanted_id, city: read.deal.terms.city }
 }
 
 // What may still be read of a deal that is gone for whoever opened the link.

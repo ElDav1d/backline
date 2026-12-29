@@ -4,7 +4,11 @@ import { handlers } from './handlers'
 
 // The pages of the server that were asked to expire, as the cache of Next
 // would be told.
-const hoisted = vi.hoisted(() => ({ revalidateTag: vi.fn() }))
+const hoisted = vi.hoisted(() => ({
+  revalidateTag: vi.fn(),
+  // What the route leaves for when its answer has ended.
+  afterTheAnswer: [] as (() => unknown)[],
+}))
 
 export const cache = hoisted
 
@@ -15,6 +19,16 @@ vi.mock('next/cache', () => ({
   revalidateTag: hoisted.revalidateTag,
 }))
 
+// There is no answer to end outside Next: the test says when it has.
+vi.mock('next/server', () => ({
+  after: (task: () => unknown) => {
+    hoisted.afterTheAnswer.push(task)
+  },
+}))
+
+// The server of the web calls the API directly, at this address.
+vi.stubEnv('API_URL', 'http://api.test')
+
 export const server = setupServer(...handlers)
 
 beforeAll(() => {
@@ -23,6 +37,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  cache.afterTheAnswer = []
 })
 
 afterEach(() => {

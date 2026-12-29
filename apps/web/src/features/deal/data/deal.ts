@@ -110,12 +110,15 @@ async function post(
 
 // Accepts the deal with whom to call: it closes it, and the wanted `wanted` it
 // is the deal of. Its public page and the board of its city no longer show it.
-export function useAcceptDeal(deal: number, wanted: number | null) {
+export function useAcceptDeal(
+  deal: number,
+  wanted: { id: number; city: string | null } | null,
+) {
   return useMutation({
     mutationFn: async (whomToCall: { name: string; phone: string }) => {
       const outcome = await post(deal, 'acceptance', whomToCall)
       if (outcome.kind === 'done' && wanted !== null)
-        regenerateWantedPage(wanted)
+        regenerateWantedPage(wanted.id, wanted.city)
       return outcome
     },
   })

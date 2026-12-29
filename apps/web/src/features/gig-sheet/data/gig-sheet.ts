@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
 import { NotSignedIn } from '@/shared/identify/not-signed-in'
@@ -189,7 +194,14 @@ async function provide(
 // it: it is generated again when that changes.
 function regenerateThePageOf(sheet: GigSheetResponse, piece: number): void {
   const wanted = sheet.pieces.find((one) => one.id === piece)?.wanted
-  if (wanted) regenerateWantedPage(wanted.id)
+  if (wanted) regenerateWantedPage(wanted.id, sheet.city)
+}
+
+// The city of the gig sheet, which the screen that asks for this has read.
+function cityOf(client: QueryClient, link: string): string | null {
+  const sheet = client.getQueryData<GigSheetResponse>(gigSheetKey(link))
+  if (sheet === undefined) return null
+  return sheet.city
 }
 
 // The number of the piece the API says it added, at the end of its address.
@@ -335,7 +347,7 @@ export function usePublishWanted(link: string, piece: number) {
         if (!response.ok) return { kind: 'failed' }
         const published =
           (await response.json()) as components['schemas']['WantedResponse']
-        regenerateWantedPage(published.id)
+        regenerateWantedPage(published.id, cityOf(client, link))
       } catch {
         return { kind: 'failed' }
       }
@@ -380,7 +392,7 @@ export function useEditWanted(link: string, wanted: number) {
       } catch {
         return { kind: 'failed' }
       }
-      regenerateWantedPage(wanted)
+      regenerateWantedPage(wanted, cityOf(client, link))
       await client.invalidateQueries({ queryKey: gigSheetKey(link) })
       return { kind: 'edited' }
     },
@@ -435,7 +447,7 @@ export function useCloseWanted(link: string, wanted: number | null) {
       } catch {
         return { kind: 'failed' }
       }
-      if (wanted !== null) regenerateWantedPage(wanted)
+      if (wanted !== null) regenerateWantedPage(wanted, cityOf(client, link))
       await client.invalidateQueries({ queryKey: gigSheetKey(link) })
       return { kind: 'closed' }
     },

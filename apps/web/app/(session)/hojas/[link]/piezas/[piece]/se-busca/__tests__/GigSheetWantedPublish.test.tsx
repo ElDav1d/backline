@@ -58,11 +58,12 @@ function withPublishPending() {
 }
 
 // Notes in `regenerated` the wanted whose public page the web is asked to
-// generate again.
+// generate again, and the city whose board changes with it.
 function withThePublicPageRegeneratedIn(regenerated: string[]) {
   server.use(
-    http.post('/se-busca/:wanted/regenerar', ({ params }) => {
-      regenerated.push(String(params.wanted))
+    http.post('/se-busca/:wanted/regenerar', ({ params, request }) => {
+      const city = new URL(request.url).searchParams.get('ciudad')
+      regenerated.push(`${String(params.wanted)} ${String(city)}`)
       return new HttpResponse(null, { status: 204 })
     }),
   )
@@ -360,7 +361,7 @@ it('has the public page of the wanted generated once it is published', async () 
   await clickPublish()
 
   await waitFor(() => {
-    expect(generated).toEqual(['7'])
+    expect(generated).toEqual(['7 City A'])
   })
 })
 

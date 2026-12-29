@@ -4,7 +4,7 @@
 export { WantedPublicScreen } from './wanted-public/WantedPublicScreen'
 export { readWantedOnServer, wantedPageTag } from './data/wanted-on-server'
 export { BoardScreen } from './board/BoardScreen'
-export { BOARDS_TAG, readBoardOnServer } from './data/board-on-server'
+export { boardTag, readBoardOnServer } from './data/board-on-server'
 export { wantedPageAddress } from './data/page-address'
 export { generateWantedPage } from './data/generate'
 export { boardAddress } from './model/board-address'
