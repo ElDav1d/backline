@@ -1549,11 +1549,11 @@ Cada ejecución deja un fichero con: el ticket, el modelo, lo que duró, el cost
 
 Tres números se miran cada semana:
 
-1. Cuántas PR salen verdes a la primera.
+1. Cuántas PR no tienen nada que arreglar en la revisión externa. Hasta el 29 de diciembre era cuántas salen verdes a la primera, que ya no distinguía una semana de otra: 83 de 84 la del 21 (pregunta 285).
 2. Cuántos tickets vuelven a David.
 3. Cuánto cuesta un ticket de cada tipo.
 
-Con ellos se decide si un tipo de ticket baja de modelo, y si una guía falta o sobra.
+Con ellos se decide si un tipo de ticket baja de modelo, y si una guía falta o sobra. El registro solo apunta los agentes locales: lo de los de la nube se mira en GitHub, y su coste no se conoce.
 
 ### La deuda: lo que no entra
 
