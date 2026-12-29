@@ -17,6 +17,7 @@ Los tickets y la especificación de este repositorio son issues de GitHub. Todas
   - [ ] Antes de fusionar, David ha lanzado `/verify` sobre la PR, con la web y la API en local, y lo que encontró está arreglado o apuntado. No lo hace el agente
   ```
 
+- **Un ticket que guarda un texto nuevo no se lanza sin su fila** en `specs/public_page_decoys.csv`. Un agente no puede escribirla y se atasca. La escribe antes un ticket «Especificación:», que lo bloquea (pregunta 285 del plan).
 - **Comentar:** `gh issue comment <número> --body "..."`.
 - **Poner o quitar una etiqueta:** `gh issue edit <número> --add-label "..."` o `--remove-label "..."`.
 - **Cerrar:** primero la explicación, con `gh issue comment`, y después `gh issue close <número>`.
