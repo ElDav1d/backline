@@ -15,9 +15,9 @@ Miden si las pruebas detectan un cambio en el código: las del dominio del servi
 - **Cómo elige mutmut 3.10 las pruebas de cada mutante:** primero lanza todas las pruebas una vez y apunta qué pruebas llaman a cada función. Después, a cada mutante le lanza solo las que llaman a su función. Un mutante de una función que ninguna prueba llama sale como «no tests», y cuenta como vivo.
 - **Corren de uno en uno.** Todas las pruebas de un mutante usan la misma base de datos, y dos mutantes a la vez se rompen las pruebas el uno al otro: medido, en paralelo morían los 126 mutantes del dominio y en serie sobrevivían 8.
 - **Corren con la máquina en UTC,** como la CI. Con la hora de Madrid sobrevivía un mutante que en UTC muere.
-- **Lo que tardan, medido el 14 de diciembre:** los 70 de los permisos, unos 50 segundos en local y 52 en la CI de la PR #178; los 126 de todo el dominio, unos 90 segundos en local. Crecen con el dominio y con sus pruebas de ruta.
+- **Lo que tardan, medido el 14 de diciembre:** los 70 de los permisos, unos 50 segundos en local y 52 en la CI de la PR #178; los 126 de todo el dominio, unos 90 segundos en local. Crecen con el dominio y con sus pruebas de ruta. Medido el 29 de diciembre en local, con el ejecutor de la matriz conectado (#116): los de los permisos, 5 minutos y 26 segundos, y 3 minutos y 10 segundos sin él, en `main`. El ejecutor entero son unos 50 segundos, y mutmut lo lanza varias veces.
 - **Vivo es todo lo que no muere:** uno que sobrevive, uno sin pruebas, uno sospechoso o uno sin comprobar. Muerto es el que mata una prueba, el que agota el tiempo y el que rechazan los tipos.
-- **mutmut no muta lo que está fuera de una función,** como la tabla `ALLOWED` de los permisos. Y hasta el #116 nada comprueba esa tabla: el ejecutor de la matriz aún no está conectado al código, y una fila cambiada en ella pasa toda la CI.
+- **mutmut no muta lo que está fuera de una función,** como la tabla `ALLOWED` de los permisos. Esa tabla la comprueba el ejecutor de la matriz, fila a fila, desde el #116: una fila cambiada en ella pone en rojo la prueba de su línea.
 
 ## Los de la web
 

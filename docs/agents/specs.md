@@ -26,7 +26,7 @@ Las decide David, regla a regla, en una sesión de primer plano. Por eso un agen
 
 - **La primera fila de una tabla son los nombres de sus columnas,** en inglés. La columna `why`, el porqué, va en castellano.
 - **Cada fila es una prueba que se llama como la tabla y su línea:** `example.csv:3` es la tercera línea de esa tabla. Si no se cumple, el fallo nombra la fila y su porqué.
-- **La matriz de permisos es `specs/permissions.csv`,** con las columnas `who`, `action`, `state`, `allowed` y `why`. Su ejecutor falla si un quién de la matriz no tiene fila para un qué que sale en otra.
+- **La matriz de permisos es `specs/permissions.csv`,** con las columnas `who`, `action`, `state`, `allowed` y `why`. Su ejecutor falla si un quién de la matriz no tiene fila para un qué que sale en otra. Está conectado al código: cada fila sale como dos pruebas, `test_row_in_the_domain`, que pregunta a la regla del dominio, y `test_row_over_http`, que monta la escena y pide la ruta de su acción. Qué se pregunta por HTTP y qué no, en la cabecera del ejecutor.
 - **Lo que enseña la página pública son dos tablas.** `specs/public_page.csv` dice qué puede llevar una respuesta a cualquiera, con las columnas `state`, `field` y `why`. `specs/public_page_decoys.csv` tiene una fila por cada columna de la base de datos que puede llevar texto, con las columnas `table`, `column`, `content`, `decoy` y `why`: dice si puede salir, si nunca puede y con qué señuelo se carga, o si solo toma valores fijos. Su ejecutor falla si una columna así no tiene fila.
 
 - **Las consultas de eventos son dos tablas.** En el código un evento es un hecho, `fact`. `specs/facts.csv` tiene los hechos de prueba, agrupados en escenas, con las columnas `scene`, `kind`, `at`, `wanted`, `reply`, `deal`, `who`, `outcome`, `days_before_gig` y `what`, que dice en castellano qué pasó. `specs/fact_queries.csv` dice qué debe dar cada consulta en una escena, con las columnas `scene`, `query`, `measure`, `expected` y `why`. Su ejecutor falla si un hecho no lleva lo que pide su clase, o si una medida de una consulta no tiene ninguna fila.
@@ -49,6 +49,7 @@ Desde `apps/api/`, con el PostgreSQL de Docker levantado (`docker compose up -d 
 | Todas las especificaciones | `uv run pytest tests/specs` |
 | Una tabla | `uv run pytest tests/specs/test_permissions.py` |
 | Una fila | `uv run pytest "tests/specs/test_example.py::test_row[example.csv:3]"` |
+| Una fila de la matriz de permisos, contra la regla y contra su ruta | `uv run pytest tests/specs/test_permissions.py -k "permissions.csv:27]"` |
 
 `pnpm check:api` las lanza con el resto de las pruebas del servidor, y la CI también en cada PR que toca `specs/`.
 
