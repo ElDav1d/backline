@@ -39,6 +39,7 @@ Mide 1200 × 630 px. Las medidas son del nodo, en píxeles de la imagen.
 - **El papel es ámbar.** Decidido en la pregunta 150 del plan. La pieza va más grande que la ciudad, por la pregunta 149.
 - **La marca se tiene que leer en el chat:** a unos 290 px de ancho, que es una aproximación, el logotipo queda a unos 19 px de alto.
 - **Los 80 px de alto del logotipo son lo que cabe** con la zona de respeto de su ficha: medio mando, 40 px, hasta el día por arriba y hasta el marco por abajo.
+- **El mínimo de 20 px de la ficha de la marca se mide aquí en la imagen,** no en el chat, donde cada aplicación la encoge a su manera. No se cambia por el isotipo: quien recibe el enlace no conoce el producto y tiene que leer su nombre.
 - **Un texto que no cabe a lo ancho baja de tamaño hasta caber en una línea.** El ancho disponible es de 1056 px. Esta regla no está dibujada.
 - **Lleva su texto alternativo:** «Se busca», la pieza, la ciudad y el día.
 - **Pesa menos de 300 KB.** La única cifra oficial que se encontró es de 600 KB, y quien la usa habla de 300.
