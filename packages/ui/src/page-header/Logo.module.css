@@ -1,0 +1,34 @@
+.root {
+  display: block;
+  width: auto;
+  height: var(--size-brand);
+}
+
+/* The colour of the link, which the high contrast of the system replaces. */
+.ink {
+  fill: currentColor;
+}
+
+.face {
+  fill: var(--color-brand-face);
+}
+
+.pointer {
+  fill: var(--color-brand-pointer);
+}
+
+@media (width >= 1024px) {
+  .root {
+    height: var(--size-brand-desktop);
+  }
+}
+
+@media (forced-colors: active) {
+  .face {
+    fill: transparent;
+  }
+
+  .pointer {
+    fill: currentColor;
+  }
+}

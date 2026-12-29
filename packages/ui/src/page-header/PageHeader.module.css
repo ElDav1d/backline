@@ -10,7 +10,6 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: var(--space-bar-gap);
   min-height: var(--size-target);
   color: var(--color-calm);
   text-decoration: none;
@@ -22,17 +21,9 @@
   border-radius: var(--radius-control);
 }
 
-.symbol {
-  flex: none;
-  width: var(--size-brand);
-  height: var(--size-brand);
-  border-radius: var(--radius-control);
-  background: var(--color-calm);
-}
-
-.name {
-  font-family: var(--font-family-city);
-  font-size: var(--font-size-brand);
-  font-weight: var(--font-weight-brand);
-  line-height: var(--font-leading-city);
+@media (width >= 1024px) {
+  .root {
+    height: var(--size-header-desktop);
+    padding-inline: var(--space-header-inline-desktop);
+  }
 }

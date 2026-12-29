@@ -41,9 +41,7 @@ export function WantedPublicView({
   titleRef,
 }: WantedPublicViewProps) {
   const t = texts.wantedPublic
-  const header = (
-    <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
-  )
+  const header = <PageHeader href="/" label={texts.brand.toGigs} />
   if (open === null) {
     const notice = CLOSED[closed ?? 'closed-expired']
     return (

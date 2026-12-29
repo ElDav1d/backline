@@ -55,11 +55,7 @@ export function IdentifyCodeView({
   if (locked) {
     return (
       <div className={styles.screen}>
-        <PageHeader
-          href="/"
-          name={texts.brand.name}
-          label={texts.brand.toGigs}
-        />
+        <PageHeader href="/" label={texts.brand.toGigs} />
         <main className={styles.landmark}>
           <TabTitle bar={texts.signIn.code.lockedTitle} />
           <PageBarTop
@@ -82,7 +78,7 @@ export function IdentifyCodeView({
   const note = noteShown()
   return (
     <div className={styles.screen}>
-      <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
+      <PageHeader href="/" label={texts.brand.toGigs} />
       <main className={styles.landmark}>
         <TabTitle bar={texts.signIn.code.title} />
         <PageBarTop
