@@ -1,17 +1,16 @@
+import { Logo } from './Logo'
 import styles from './PageHeader.module.css'
 
 interface PageHeaderProps {
   href: string
-  name: string
   label: string
 }
 
-export function PageHeader({ href, name, label }: PageHeaderProps) {
+export function PageHeader({ href, label }: PageHeaderProps) {
   return (
     <header className={styles.root}>
       <a className={styles.brand} href={href} aria-label={label}>
-        <span className={styles.symbol} aria-hidden="true" />
-        <span className={styles.name}>{name}</span>
+        <Logo />
       </a>
     </header>
   )

@@ -43,7 +43,7 @@ export function GigsView({
   }
   return (
     <div className={styles.screen}>
-      <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
+      <PageHeader href="/" label={texts.brand.toGigs} />
       <main className={styles.landmark}>
         <TabTitle bar={t.title} />
         <PageBarTop title={t.title} titleRef={titleRef} />

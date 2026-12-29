@@ -5,7 +5,7 @@ import { PageHeader } from './PageHeader'
 
 const meta = {
   component: PageHeader,
-  args: { href: '#', name: 'noroadie', label: 'noroadie, tus conciertos' },
+  args: { href: '#', label: 'noroadie, tus conciertos' },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof PageHeader>
 
@@ -19,14 +19,20 @@ export const Default: Story = {
       name: 'noroadie, tus conciertos',
     })
     await expect(brand).toBeVisible()
-    // The sheet: the header is of the surface, and the brand, symbol and name,
-    // of calm.
+    // The sheet: the header is of the surface; the letters and the ring of the
+    // logo, of calm; the face and the pointer of the knob, of the brand.
     const header = brand.parentElement
-    const symbol = brand.firstElementChild
-    const name = canvas.getByText('noroadie')
-    if (!header || !symbol) throw new globalThis.Error('Falta la cabecera')
+    const drawing = brand.firstElementChild
+    if (!header || !drawing) throw new globalThis.Error('Falta la cabecera')
+    const shapes = Array.from(drawing.children)
+    const letter = shapes.at(0)
+    const face = shapes.find((shape) => shape.tagName === 'circle')
+    const pointer = shapes.at(-1)
+    if (!letter || !face || !pointer)
+      throw new globalThis.Error('Falta el logotipo')
     assertColors(header, { backgroundColor: 'color.surface' })
-    assertColors(symbol, { backgroundColor: 'color.calm' })
-    assertColors(name, { color: 'color.calm' })
+    assertColors(letter, { fill: 'color.calm' })
+    assertColors(face, { fill: 'color.brand-face' })
+    assertColors(pointer, { fill: 'color.brand-pointer' })
   },
 }

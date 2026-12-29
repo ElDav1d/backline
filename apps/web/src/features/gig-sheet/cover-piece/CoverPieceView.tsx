@@ -52,7 +52,7 @@ export function CoverPieceView({
   const isUnavailable = unavailable !== null
   return (
     <div className={styles.screen}>
-      <PageHeader href="/" name={texts.brand.name} label={texts.brand.toGigs} />
+      <PageHeader href="/" label={texts.brand.toGigs} />
       <main className={styles.landmark}>
         <TabTitle bar={title} />
         <PageBarTop title={title} titleRef={titleRef} back={back} />
