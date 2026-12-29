@@ -1108,6 +1108,7 @@ Ya estaba confirmada con la condición del servidor. Fable fija aquí la forma, 
 - **El resultado se apunta** en el mismo registro de la carpeta de especificaciones.
 - **No bloquea la demo.** Cada una es un ticket de David con fecha.
 - **Las fechas cambiaron el 27 de diciembre, «de momento» (pregunta 279).** Los permisos, su especificación (#116) y su defensa (#58), el martes 29. La página pública (#117 y #69), las migraciones (#35 y #42) y los eventos (#118 y #83), después del 31.
+- **La defensa de los permisos cambió otra vez el 29 de diciembre (pregunta 289).** Su especificación (#116) se conectó ese día. Antes de la defensa (#58), que pasa al jueves 31, va la limpieza de la matriz (#543), el miércoles 30.
 - **Decisión abierta:** qué día va cada una de esas tres. **Fecha tope:** el jueves 31, al cerrar la entrega.
 
 ### Cómo se protegen
@@ -1616,7 +1617,7 @@ La especificación del MVP es el issue #5. Todos los tickets son subissues suyos
 | «Se busca» | Q1 #65, Q2 #67, Q3 #70, Q4 #71, Q5 #327, Q6 #332, Q7 #344, Q8 #374 |
 | Trato | T1 #72, T2 #73, T3 #74, T4 #78, T5 #75, T6 #84 |
 | Lo demás | L1 #68, O1 #76, O2 #79, X1 #80, V1 #81, A1 #85, A2 #86 |
-| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17, D32 #95, D33 #96, D34 #99, D35 #102, D36 #116, D37 #117, D38 #118, D39 #145, D40 #151, D42 #193 |
+| De David | D1 #7, D2 #8, D3 #20, D4 #9, D5 #26, D6 #40, D7 #10, D8 #27, D9 #32, D10 #33, D11 #34, D12 #41, D13 #57, D14 #35, D15 #58, D16 #60, D17 #36, D18 #69, D19 #11, D20 #42, D21 #82, D22 #77, D23 #87, D24 #83, D25 #37, D26 #12, D27 #13, D28 #14, D29 #15, D30 #16, D31 #17, D32 #95, D33 #96, D34 #99, D35 #102, D36 #116, D37 #117, D38 #118, D39 #145, D40 #151, D42 #193, D43 #543 |
 
 ## Riesgos para el 31 de diciembre
 
