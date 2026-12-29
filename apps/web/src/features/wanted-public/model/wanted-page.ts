@@ -1,6 +1,7 @@
 import { texts } from '@/shared/texts/es'
 import { formatDayOfWeek } from '@/shared/texts/format'
 import { defaultLocale } from '@/shared/texts/locale'
+import { boardAddress } from './board-address'
 
 // What the public page of a wanted shows, from what the API answered to
 // whoever has no session: the wanted while it admits replies, or why it no
@@ -36,6 +37,8 @@ export interface OpenShown {
   // «El sábado 12 de diciembre»
   deadline: string
   replyHref: string
+  // The board of its city, if it has one.
+  board: { href: string; text: string } | null
 }
 
 export type PageShown =
@@ -85,6 +88,15 @@ function dayAndVenue(gigDate: string, venue?: string | null): string {
   return venue == null ? `${day}.` : texts.wantedPublic.dayAndVenue(day, venue)
 }
 
+// The link to what else is wanted in its city.
+function boardLinkOf(city?: string | null): OpenShown['board'] {
+  if (city == null) return null
+  return {
+    href: boardAddress(city),
+    text: texts.wantedPublic.moreInCity(city),
+  }
+}
+
 // A page saved while the wanted admitted replies is not shown once its
 // deadline has passed: nobody regenerates it that day.
 export function pageOf(found: Found, now: Date): PageShown {
@@ -104,6 +116,7 @@ export function pageOf(found: Found, now: Date): PageShown {
         inSentence(dayInVenue(deadline)),
       ),
       replyHref: `/se-busca/${String(wanted.id)}/responder`,
+      board: boardLinkOf(wanted.city),
     },
     closed: null,
   }

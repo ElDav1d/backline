@@ -5,7 +5,12 @@
 // docs/agents/testing/web/ui-component-unit-tests.md, «El reparto».
 
 export type ColorProperty =
-  'color' | 'backgroundColor' | 'borderTopColor' | 'outlineColor' | 'fill'
+  | 'color'
+  | 'backgroundColor'
+  | 'borderTopColor'
+  | 'borderBottomColor'
+  | 'outlineColor'
+  | 'fill'
 
 // A token as the sheet writes it, `color.ink`, or `null` where the sheet says
 // «Ninguno»: the property has no colour, which is only said of a background.

@@ -9,13 +9,14 @@ import {
   withTheStepsNotedIn,
 } from './helpers'
 
-it('expires what was saved of the wanted and answers that there is no content', async () => {
+it('expires what was saved of the wanted and of the boards, and answers that there is no content', async () => {
   const response = await askToRegenerate('7')
 
   expect(response.status).toBe(204)
-  expect(cache.revalidateTag).toHaveBeenCalledExactlyOnceWith('wanted-page-7', {
-    expire: 0,
-  })
+  expect(cache.revalidateTag.mock.calls).toEqual([
+    ['wanted-page-7', { expire: 0 }],
+    ['boards', { expire: 0 }],
+  ])
 })
 
 it('asks for the page again, so that it is saved before anyone else asks', async () => {
@@ -33,7 +34,7 @@ it('expires what was saved before it asks for the page, not after', async () => 
 
   await askToRegenerate('7')
 
-  expect(order).toEqual(['expired', 'asked'])
+  expect(order).toEqual(['expired', 'expired', 'asked'])
 })
 
 it('answers a bad gateway when the page cannot be generated', async () => {

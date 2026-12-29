@@ -1,0 +1,80 @@
+/* The board of a city: one column at every width. Under the desktop breakpoint
+   it takes the whole width; from there it is size.column, centred. The
+   breakpoint is written as a number: a media query cannot read a property. */
+.screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-page-gap);
+  padding: var(--space-text-gap) var(--space-page-inline) var(--space-page-gap);
+  color: var(--color-ink);
+}
+
+/* «Se busca en» and the city are the title of the page. */
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-text-gap);
+  margin: 0;
+}
+
+.title:focus,
+.emptyTitle:focus {
+  outline: none;
+}
+
+.label {
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--font-leading-body);
+  text-transform: uppercase;
+  word-spacing: var(--font-word-spacing-strong);
+}
+
+.city {
+  font-family: var(--font-family-city), sans-serif;
+  font-size: var(--font-size-city);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--font-leading-city);
+  overflow-wrap: anywhere;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--font-leading-heading);
+  word-spacing: var(--font-word-spacing-strong);
+  overflow-wrap: anywhere;
+}
+
+.text {
+  margin: 0;
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-leading-body);
+  word-spacing: var(--font-word-spacing-regular);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (width >= 1024px) {
+  .body {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--size-column);
+    margin-inline: auto;
+  }
+}

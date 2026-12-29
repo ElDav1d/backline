@@ -6,6 +6,7 @@ import { PageHeader } from 'ui/page-header'
 import { ButtonLink } from '../ui/ButtonLink'
 import { ClosedNotice } from '../ui/ClosedNotice'
 import { Datum } from 'ui/datum'
+import { Link } from 'ui/link'
 import { CheckDisc, Clock, Dash } from 'ui/pictograms'
 import type { ClosedState, OpenShown } from '../model/wanted-page'
 import styles from './wanted-public.module.css'
@@ -78,6 +79,11 @@ export function WantedPublicView({
             <Datum label={t.deadline} value={open.deadline} />
           </dl>
           <p className={styles.text}>{t.whatToDo}</p>
+          {open.board !== null && (
+            <div className={styles.links}>
+              <Link href={open.board.href}>{open.board.text}</Link>
+            </div>
+          )}
         </div>
         <PageBarBottom label={texts.pageBar.actions}>
           <ButtonLink href={open.replyHref}>{t.reply}</ButtonLink>

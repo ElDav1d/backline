@@ -1,5 +1,5 @@
 import type { LoadedRowShown } from '../model/load-list-shown'
-import { ListRow } from '../ui/ListRow'
+import { ListRow } from 'ui/list-row'
 import styles from '../views/gig-sheet-page.module.css'
 import { LoadListRowLabel } from './LoadListRowLabel'
 
