@@ -1309,9 +1309,10 @@ Salió en la sesión de diseño 4 (#33), el 15 de diciembre. David, al ver las p
   - **El logotipo es `noroadie` en Jost, peso 750, en minúsculas,** con un mando de ampli en lugar de la primera «o». El mando es alto como la «d» y lleva aguja, no punto. Era Futura Bold hasta el 29 de diciembre (pregunta 286).
   - **De día,** el aro va en el color de la marca, sin relleno, con la aguja oscura. **De noche,** el mando lleva el relleno blanco de la app, con la aguja oscura. El ámbar se queda fuera: en la app significa que hay algo en juego.
   - **El isotipo es el mando solo.** No hay monogramas: serían una tercera marca que mantener.
-  - **Cambia dos cosas de esta sección.** El nombre ya no va en la voz de las ciudades en su peso 500, y el símbolo ya no va a la izquierda del nombre, sino dentro de él. La ficha de la cabecera sigue como está hasta el #497.
+  - **Cambia dos cosas de esta sección.** El nombre ya no va en la voz de las ciudades en su peso 500, y el símbolo ya no va a la izquierda del nombre, sino dentro de él. La ficha de la cabecera, `contract-photo/page-header/page-header.md`, lleva ya el logotipo (pregunta 287).
   - **El logotipo va dibujado en SVG:** la web no carga la letra. Los ficheros, las medidas, el tamaño mínimo y la zona de respeto están en `contract-photo/brand/`.
   - **El dibujo se cerró el 29 de diciembre (pregunta 286, #496).** El aro mide el 82 % del palo de la «d». La aguja sale del centro y es de punta recta. A menos de 24 px, el isotipo lleva un dibujo propio.
+  - **En la cabecera (pregunta 287, #497),** el logotipo mide 28 px de alto en móvil y en tablet. En escritorio mide 40, con más aire alrededor y a la izquierda de la ventana. Las medidas están en la ficha.
   - **Las aplicaciones de la marca** están en el #495.
   - **Qué se renombra sigue abierto:** el repositorio y los documentos se llaman backline. Está apuntado en el #495. **Fecha tope:** antes de hacerlo público.
 - **Dónde aparece la cabecera.** En escritorio, siempre. En móvil y en tablet, solo donde no hay una tarea en curso: identificarse, la lista de conciertos y la página pública. Una pantalla con tarea en curso no lleva marca en esos dos anchos: se descartó llevar solo el símbolo. El nombre lleva a la lista de conciertos y no es el título de la pantalla. Decidido el 15 de diciembre.
