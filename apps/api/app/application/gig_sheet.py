@@ -260,8 +260,10 @@ def set_who_provides(
     holds. If it covers a piece that is being asked for, the wanted closes."""
     gig_sheet = _find(link, gig_sheets)
     whos = who_asks(email=email, organizer=gig_sheet.organizer, through_link=True)
-    piece = _piece(gig_sheet, piece_id, gig_sheets)
     gig_sheets.lock_piece(piece_id)
+    # Read now that it is locked: another operation may have changed it
+    # meanwhile.
+    piece = _piece(gig_sheet, piece_id, gig_sheets)
     latest = wanted.latest_of_piece(piece_id)
     if latest is not None:
         wanted.lock(latest.id)
@@ -366,9 +368,10 @@ def publish_wanted(
     B."""
     gig_sheet = _find(link, gig_sheets)
     whos = who_asks(email=email, organizer=gig_sheet.organizer, through_link=True)
-    piece = _piece(gig_sheet, piece_id, gig_sheets)
-    # Two at once would otherwise both find the piece without a wanted.
+    # Two at once would otherwise both find the piece without a wanted, and
+    # this one would not see that another has just covered it.
     gig_sheets.lock_piece(piece_id)
+    piece = _piece(gig_sheet, piece_id, gig_sheets)
     state = _state_of_piece(wanted.latest_of_piece(piece_id), wanted, deals, clock)
     check(whos, Action.PUBLISH_WANTED, lambda _: state)
     if piece.provided_by is not None:

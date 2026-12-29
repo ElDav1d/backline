@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import UTC, datetime
 from typing import Any
 
@@ -5,7 +6,12 @@ from fastapi.testclient import TestClient
 
 from app.adapters.clock import FixedClock
 from app.adapters.email import Outbox
-from tests.builders import DealBuilder, GigSheetBuilder, WantedBuilder
+from tests.builders import (
+    DealBuilder,
+    GigSheetBuilder,
+    WantedBuilder,
+    while_the_venue_is_set_to_provide,
+)
 from tests.decisions import say
 from tests.session import sign_in
 
@@ -240,3 +246,26 @@ def test_whoever_has_the_link_changes_who_provides_it_once_the_wanted_is_closed(
     assert set_.status_code == 200
     read = client.get(f"/gig-sheets/{saved.gig_sheet.link}")
     assert read.json()["pieces"][0]["provided_by"] == "band"
+
+
+def test_the_last_one_counts_when_two_say_at_once_who_provides_the_piece(
+    client: TestClient, clock: FixedClock
+) -> None:
+    saved = GigSheetBuilder().with_piece("cabinet").save()
+    link, piece = saved.gig_sheet.link, saved.pieces[0].id
+
+    with ThreadPoolExecutor() as requests:
+        with while_the_venue_is_set_to_provide(saved, clock):
+            asked = requests.submit(
+                client.put,
+                f"/gig-sheets/{link}/pieces/{piece}/provider",
+                json={"provided_by": None},
+            )
+            # Time to reach the piece, which the other operation holds.
+            waiting = wait([asked], timeout=1).not_done
+        set_ = asked.result()
+
+    assert waiting == {asked}
+    assert set_.status_code == 200
+    read = client.get(f"/gig-sheets/{link}").json()["pieces"][0]
+    assert read["provided_by"] is None

@@ -1,12 +1,16 @@
 """The constructors of the state a test prepares. They save it through the
 ports of the repositories, into the database of this working copy's tests."""
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time
 from decimal import Decimal
 
 import psycopg
 
+from app.adapters.clock import FixedClock
+from app.adapters.email import Outbox
 from app.adapters.postgres.deal_repository import PostgresDealRepository
 from app.adapters.postgres.fact_repository import PostgresFactRepository
 from app.adapters.postgres.gig_sheet_repository import PostgresGigSheetRepository
@@ -14,10 +18,11 @@ from app.adapters.postgres.sign_in_code_repository import (
     PostgresSignInCodeRepository,
 )
 from app.adapters.postgres.wanted_repository import PostgresWantedRepository
+from app.application.gig_sheet import set_who_provides
 from app.application.tokens import digest, new_token
 from app.domain.deal import Deal
 from app.domain.fact import Fact
-from app.domain.gig_sheet import Band, GigSheet, Piece
+from app.domain.gig_sheet import Band, GigSheet, Piece, Provider
 from app.domain.wanted import PlanB, Reply, Wanted
 from tools.database import database_name, database_url
 
@@ -281,6 +286,29 @@ class DealBuilder:
             found = deals.find(deal.id)
             assert found is not None
             return SavedDeal(saved.gig_sheet, saved.wanted, found)
+
+
+@contextmanager
+def while_the_venue_is_set_to_provide(
+    saved: SavedGigSheet, clock: FixedClock
+) -> Iterator[None]:
+    """Somebody with the link says that the venue provides the first piece, and
+    their operation does not end until the block does: what the block asks for
+    meanwhile is at once with it."""
+    with _connect() as connection:
+        set_who_provides(
+            saved.gig_sheet.link,
+            None,
+            saved.pieces[0].id,
+            Provider.VENUE,
+            None,
+            gig_sheets=PostgresGigSheetRepository(connection),
+            wanted=PostgresWantedRepository(connection),
+            deals=PostgresDealRepository(connection),
+            mailer=Outbox(),
+            clock=clock,
+        )
+        yield
 
 
 def recorded_facts() -> list[Fact]:
