@@ -3,6 +3,7 @@
 // session, which it never uses.
 export { WantedPublicScreen } from './wanted-public/WantedPublicScreen'
 export { readWantedOnServer, wantedPageTag } from './data/wanted-on-server'
+export { wantedPageAddress } from './data/page-address'
 export { generateWantedPage } from './data/generate'
 export { cardOf, pageOf, titleOf } from './model/wanted-page'
 export { wantedIdOf } from './model/wanted-id'

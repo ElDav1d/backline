@@ -1,3 +1,9 @@
+import {
+  LOGO_LETTERS,
+  LOGO_POINTER,
+  LOGO_RING,
+  LOGO_VIEW_BOX,
+} from 'ui/logo-strokes'
 import { texts } from '@/shared/texts/es'
 
 // The card of contract-photo/wanted-card/wanted-card.md: the image that is
@@ -103,27 +109,19 @@ export function WantedCardView({
       >
         {day}
       </div>
-      <div
-        style={{
-          position: 'absolute',
-          left: 72,
-          top: 496,
-          width: 64,
-          height: 64,
-          borderRadius: 8,
-          background: INK,
-        }}
-      />
-      <div
-        style={{
-          ...at(152, 488),
-          fontFamily: CITY,
-          fontWeight: 500,
-          fontSize: 76,
-        }}
+      <svg
+        viewBox={LOGO_VIEW_BOX}
+        width={415}
+        height={80}
+        fill={INK}
+        style={{ position: 'absolute', left: 72, top: 480 }}
       >
-        {texts.brand.name}
-      </div>
+        {LOGO_LETTERS.map((letter) => (
+          <path key={letter} d={letter} />
+        ))}
+        <path fillRule="evenodd" d={LOGO_RING} />
+        <path d={LOGO_POINTER} />
+      </svg>
     </div>
   )
 }

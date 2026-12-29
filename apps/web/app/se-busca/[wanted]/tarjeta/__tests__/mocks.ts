@@ -22,3 +22,8 @@ const INSIDE = { from: 40, to: 1164 }
 export const PIECE = { top: 130, bottom: 250, ...INSIDE }
 export const CITY = { top: 275, bottom: 365, ...INSIDE }
 export const DAY = { top: 385, bottom: 435, ...INSIDE }
+// Where the logo is: 80 px high and 415 wide, from the left edge of the texts.
+export const LOGO = { top: 480, bottom: 560, ...INSIDE }
+// The top of its knob, which stands above the «n» and the «r» at its sides: an
+// «o» of the letters would not reach there.
+export const KNOB = { top: 482, bottom: 494, from: 125, to: 205 }

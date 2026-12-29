@@ -9,7 +9,7 @@ import {
   withTheWanted,
   withTheWantedClosed,
 } from './helpers'
-import { CITY, DAY, PIECE, today } from './mocks'
+import { CITY, DAY, KNOB, LOGO, PIECE, today } from './mocks'
 
 it('gives the card as a PNG image while the wanted admits replies', async () => {
   const response = await askForTheCard('7', today)
@@ -136,4 +136,15 @@ it('draws no city when the wanted has none', async () => {
   const rows = rowsOf(Buffer.from(await response.arrayBuffer()))
   const city = furthestDark(rows, CITY)
   expect(city).toBeNull()
+})
+
+it('draws the logo under the texts, with the knob in place of its first «o»', async () => {
+  const response = await askForTheCard('7', today)
+
+  const rows = rowsOf(Buffer.from(await response.arrayBuffer()))
+  const logo = furthestDark(rows, LOGO)
+  const knob = furthestDark(rows, KNOB)
+  expect(logo).toBeGreaterThan(480)
+  expect(logo).toBeLessThan(490)
+  expect(knob).not.toBeNull()
 })

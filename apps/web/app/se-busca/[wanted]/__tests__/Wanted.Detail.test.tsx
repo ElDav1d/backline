@@ -125,6 +125,7 @@ it('shares a card with the piece, the city and the day, and its title', async ()
 
   expect(metadata.title).toBe('Se busca Pantalla de bajo')
   expect(metadata.robots).toBeUndefined()
+  expect(metadata.openGraph?.url).toBe('https://web.test/se-busca/7')
   expect(metadata.openGraph?.images).toEqual([
     {
       url: '/se-busca/7/tarjeta',
