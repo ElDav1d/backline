@@ -97,24 +97,29 @@ def test_forgets_the_addresses_of_whoever_replied_once_they_are_told(
     assert len(outbox.sent_to("first@example.test")) == 1
 
 
-def test_closes_nothing_and_tells_nobody_when_the_email_is_not_sent(
+def test_closes_the_wanted_when_one_of_its_emails_is_not_sent(
     client: TestClient, outbox: Outbox
 ) -> None:
     saved = (
         WantedBuilder()
         .of(GigSheetBuilder().organized_by("organizer@example.test"))
         .replied_by("first@example.test")
+        .replied_by("second@example.test")
+        .replied_by("third@example.test")
         .save()
     )
     sign_in(client, outbox, "organizer@example.test")
-    outbox.stop_answering()
+    link = saved.gig_sheet.link
+    outbox.stop_answering_to("second@example.test")
 
-    closed = client.post(
-        f"/gig-sheets/{saved.gig_sheet.link}/wanted/{saved.wanted.id}/closure"
-    )
+    closed = client.post(f"/gig-sheets/{link}/wanted/{saved.wanted.id}/closure")
 
-    assert closed.status_code == 503
-    assert client.get(f"/wanted/{saved.wanted.id}").json()["state"] == "replied"
+    assert closed.status_code == 200
+    assert client.get(f"/wanted/{saved.wanted.id}").json()["state"] == "closed"
+    assert len(outbox.sent_to("first@example.test")) == 1
+    assert len(outbox.sent_to("third@example.test")) == 1
+    replies = client.get(f"/gig-sheets/{link}/wanted/{saved.wanted.id}/replies")
+    assert replies.json()["replies"] == []
 
 
 def test_tells_nobody_when_whoever_asks_may_not_close_it(

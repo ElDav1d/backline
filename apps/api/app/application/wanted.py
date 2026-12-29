@@ -273,13 +273,15 @@ def close_and_tell(
 ) -> None:
     """Closes a wanted that is not closed, with its lock held. Closing
     withdraws the choice of a reply whose deal is not closed. The email goes to
-    whoever replied before their addresses are forgotten."""
+    whoever replied before their addresses are forgotten. One that is not sent
+    neither undoes the closing nor is tried again."""
     chosen = deals.chosen_of(found.id)
     if chosen is not None and not chosen.closed:
         deals.withdraw(chosen.id, now)
     wanted.close(found.id, now)
     for replied in wanted.replies_of(found.id):
-        mailer.send(no_longer_wanted(replied.email, found, gig_sheet))
+        with suppress(EmailNotSent):
+            mailer.send(no_longer_wanted(replied.email, found, gig_sheet))
     wanted.forget_addresses(found.id)
 
 
