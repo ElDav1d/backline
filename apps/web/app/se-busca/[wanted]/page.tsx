@@ -7,6 +7,7 @@ import {
   readWantedOnServer,
   titleOf,
   wantedIdOf,
+  wantedPageAddress,
 } from '@/features/wanted-public/public'
 import { texts } from '@/shared/texts/es'
 
@@ -51,7 +52,12 @@ export async function generateMetadata({
   return {
     title,
     description: texts.wantedPublic.whatToDo,
-    openGraph: { title, type: 'website', images: [image] },
+    openGraph: {
+      title,
+      type: 'website',
+      url: wantedPageAddress(id),
+      images: [image],
+    },
     twitter: { card: 'summary_large_image', title, images: [image] },
   }
 }

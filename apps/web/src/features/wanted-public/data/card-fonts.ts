@@ -3,17 +3,16 @@ import { join } from 'node:path'
 
 // The two voices of the card, as files the image renderer reads: it does not
 // read woff2, so they are static TrueType copies of the ones of the UI
-// package, at the weights the card uses.
+// package, at the weight the card uses.
 const FILES = {
   work: 'atkinson-hyperlegible-next-700.ttf',
-  city700: 'barlow-condensed-700.ttf',
-  city500: 'barlow-condensed-500.ttf',
+  city: 'barlow-condensed-700.ttf',
 }
 
 export interface CardFont {
   name: string
   data: ArrayBuffer
-  weight: 500 | 700
+  weight: 700
 }
 
 // How wide a text is, in ems of its font, letter by letter.
@@ -119,18 +118,13 @@ function glyphLookup(view: DataView, cmap: number): (code: number) => number {
 }
 
 export async function readCardFonts(): Promise<CardFonts> {
-  const [work, city700, city500] = await Promise.all([
-    read(FILES.work),
-    read(FILES.city700),
-    read(FILES.city500),
-  ])
+  const [work, city] = await Promise.all([read(FILES.work), read(FILES.city)])
   return {
     fonts: [
       { name: 'Atkinson Hyperlegible Next', data: work, weight: 700 },
-      { name: 'Barlow Condensed', data: city700, weight: 700 },
-      { name: 'Barlow Condensed', data: city500, weight: 500 },
+      { name: 'Barlow Condensed', data: city, weight: 700 },
     ],
     work: measureOf(work),
-    city: measureOf(city700),
+    city: measureOf(city),
   }
 }

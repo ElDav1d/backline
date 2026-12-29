@@ -10,6 +10,7 @@
     "./date-time": "./src/date-time/DateTime.tsx",
     "./datum": "./src/datum/Datum.tsx",
     "./link": "./src/link/Link.tsx",
+    "./logo-strokes": "./src/page-header/logo-strokes.ts",
     "./notice": "./src/notice/Notice.tsx",
     "./option": "./src/option/Option.tsx",
     "./page-bar": "./src/page-bar/PageBar.tsx",

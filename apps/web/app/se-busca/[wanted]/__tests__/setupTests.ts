@@ -5,6 +5,7 @@ import { handlers } from './handlers'
 
 // The server of the web calls the API directly, at this address.
 vi.stubEnv('API_URL', 'http://api.test')
+vi.stubEnv('VERCEL_PROJECT_PRODUCTION_URL', 'web.test')
 
 // The cache of the server does not run outside Next.
 vi.mock('next/cache', () => ({
