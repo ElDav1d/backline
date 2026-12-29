@@ -56,6 +56,32 @@ it('goes to the deal once it is accepted', async () => {
   })
 })
 
+// Notes which wanted has its public page generated again.
+function withTheRegeneratedNoted() {
+  const regenerated: string[] = []
+  server.use(
+    http.post('/se-busca/:wanted/regenerar', ({ params }) => {
+      regenerated.push(String(params.wanted))
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  return regenerated
+}
+
+it('generates the public page of its wanted again once it is accepted', async () => {
+  withAcceptanceRecorded()
+  const regenerated = withTheRegeneratedNoted()
+  render(<Page />)
+
+  await fillName('Supplier A')
+  await fillPhone('600 000 000')
+  await clickAccept()
+
+  await waitFor(() => {
+    expect(regenerated).toEqual(['7'])
+  })
+})
+
 it('asks for the phone when it is missing', async () => {
   render(<Page />)
 

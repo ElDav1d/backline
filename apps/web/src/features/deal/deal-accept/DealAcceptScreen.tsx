@@ -9,6 +9,7 @@ import {
   dealOfLink,
   goneOfLink,
   hasAcceptProblems,
+  wantedOfLink,
   type AcceptForm,
   type AcceptProblems,
 } from '../model/deal-shown'
@@ -23,7 +24,7 @@ export function DealAcceptScreen() {
   const searchParams = useSearchParams()
   const token = searchParams.get('token') ?? ''
   const read = useDealLink(Number(deal), token)
-  const accept = useAcceptDeal(Number(deal))
+  const accept = useAcceptDeal(Number(deal), wantedOfLink(read.data))
   const [form, setForm] = useState<AcceptForm>({ name: '', phone: '' })
   const [problems, setProblems] = useState<AcceptProblems | null>(null)
   const [failures, setFailures] = useState(0)

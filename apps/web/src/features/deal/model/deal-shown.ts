@@ -174,7 +174,7 @@ export function hasAcceptProblems(problems: AcceptProblems): boolean {
 
 // What opening the link gives, as the screen reads it.
 export type DealLinkFacts =
-  | { kind: 'open'; deal: { terms: DealTerms } }
+  | { kind: 'open'; deal: { wanted_id: number; terms: DealTerms } }
   | { kind: 'gone'; code: string; gone: DealGone }
   | { kind: 'closed-link' }
 
@@ -188,6 +188,12 @@ const GONE: Record<string, GoneCase> = {
 export function dealOfLink(read: DealLinkFacts | undefined): DealShown | null {
   if (read?.kind !== 'open') return null
   return dealShown(read.deal.terms)
+}
+
+// The wanted the deal to accept is of, once the link opened it.
+export function wantedOfLink(read: DealLinkFacts | undefined): number | null {
+  if (read?.kind !== 'open') return null
+  return read.deal.wanted_id
 }
 
 // What may still be read of a deal that is gone for whoever opened the link.
