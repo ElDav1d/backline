@@ -40,7 +40,7 @@ Es lo que se reconoce del producto: en la cabecera, en la pestaña del navegador
 
 - **La aguja es oscura en los dos temas.** En la web es `color.brand-pointer`.
 - **De noche, el relleno es el blanco de la app.** En la web es `color.brand-face`.
-- **`light` y `positive` van sobre fondo claro; `dark` y `negative`, sobre fondo oscuro.**
+- **`light` y `positive` van sobre fondo claro; `dark` y `negative`, sobre fondo oscuro.** La única excepción es la imagen fija del icono de pestaña, en `contract-photo/app-icons/app-icons.md`.
 - **El ámbar no entra en la marca:** en la app significa que hay algo en juego.
 
 ## Reglas
@@ -55,7 +55,7 @@ Es lo que se reconoce del producto: en la cabecera, en la pestaña del navegador
 
 - **No hay monogramas** ni otra pieza que las tres de arriba.
 - **No fija el nombre accesible ni el enlace de la marca en la cabecera:** son de `contract-photo/page-header/page-header.md`.
-- **No lleva el icono de la aplicación ni el de pestaña ya montados:** son del #379 y del #498, y salen del isotipo.
+- **No lleva el icono de la aplicación ni el de pestaña ya montados:** están en `contract-photo/app-icons/app-icons.md`, y salen del isotipo.
 
 ## Registro de nodos
 
