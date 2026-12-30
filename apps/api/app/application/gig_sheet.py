@@ -323,17 +323,35 @@ def copy_gig_sheet(
     link: str,
     email: str | None,
     gig_date: date,
+    venue: str | None,
+    city: str | None,
+    address: str | None,
+    contact_name: str | None,
+    contact_phone: str | None,
+    soundcheck_time: time | None,
+    gig_time: time | None,
+    end_time: time | None,
     *,
     gig_sheets: GigSheetRepository,
 ) -> GigSheetView:
-    """A new gig sheet of the same organizer, for another date, with the city,
-    the bands and the pieces of this one and who provides each piece."""
+    """A new gig sheet of the same organizer, for another night, with the bands
+    and the pieces of this one and which band provides each piece. The venue may
+    be another: what it provided is left without anybody who provides it."""
     gig_sheet, _ = _open(link, email, Action.COPY_GIG_SHEET, gig_sheets)
+    if contact_phone is not None:
+        check_phone(contact_phone)
     copy = gig_sheets.add(
         link=new_token(),
         organizer=gig_sheet.organizer,
         gig_date=gig_date,
-        city=gig_sheet.city,
+        venue=venue,
+        city=city,
+        address=address,
+        contact_name=contact_name,
+        contact_phone=contact_phone,
+        soundcheck_time=soundcheck_time,
+        gig_time=gig_time,
+        end_time=end_time,
     )
     bands = {
         band.id: gig_sheets.add_band(copy.id, band.name).id
@@ -341,12 +359,8 @@ def copy_gig_sheet(
     }
     for piece in gig_sheets.pieces_of(gig_sheet.id):
         added = gig_sheets.add_piece(copy.id, piece.name, piece.specs)
-        if piece.provided_by is not None:
-            gig_sheets.set_provider(
-                added.id,
-                piece.provided_by,
-                None if piece.band_id is None else bands[piece.band_id],
-            )
+        if piece.band_id is not None:
+            gig_sheets.set_provider(added.id, Provider.BAND, bands[piece.band_id])
     whos = who_asks(email=email, organizer=copy.organizer, through_link=True)
     return _new_view(copy, whos, gig_sheets)
 

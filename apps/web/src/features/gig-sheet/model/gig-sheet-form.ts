@@ -1,8 +1,8 @@
 import { isSpanishPhone } from '@/shared/texts/contact'
 
-// What is written in the form of a new gig sheet. The day is `2030-02-01` and
-// the times `21:30`, as the fields of the system give them.
-export interface GigSheetForm {
+// What is written of the night of a gig sheet, new or copied. The day is
+// `2030-02-01` and the times `21:30`, as the fields of the system give them.
+export interface GigForm {
   gigDate: string
   venue: string
   city: string
@@ -12,12 +12,14 @@ export interface GigSheetForm {
   soundcheckTime: string
   gigTime: string
   endTime: string
+}
+
+// What is written in the form of a new gig sheet.
+export interface GigSheetForm extends GigForm {
   bands: string[]
 }
 
-// A gig sheet arrives with two bands: the one that organizes and, usually,
-// one from outside.
-export function emptyForm(): GigSheetForm {
+export function emptyGig(): GigForm {
   return {
     gigDate: '',
     venue: '',
@@ -28,16 +30,24 @@ export function emptyForm(): GigSheetForm {
     soundcheckTime: '',
     gigTime: '',
     endTime: '',
-    bands: ['', ''],
   }
 }
 
-export interface FormProblems {
+// A gig sheet arrives with two bands: the one that organizes and, usually,
+// one from outside.
+export function emptyForm(): GigSheetForm {
+  return { ...emptyGig(), bands: ['', ''] }
+}
+
+export interface GigProblems {
   gigDate: boolean
   venue: boolean
   city: boolean
   // Written and not a Spanish number: it may be left empty.
   contactPhone: boolean
+}
+
+export interface FormProblems extends GigProblems {
   // The first band is the one that is required.
   firstBand: boolean
 }
@@ -46,25 +56,32 @@ function isWrongPhone(written: string): boolean {
   return written.trim() !== '' && !isSpanishPhone(written)
 }
 
-// Only the day, the venue, the city and the first band are required.
-export function problemsOf(form: GigSheetForm): FormProblems {
+// Of the night, only the day, the venue and the city are required.
+export function gigProblemsOf(form: GigForm): GigProblems {
   return {
     gigDate: form.gigDate.trim() === '',
     venue: form.venue.trim() === '',
     city: form.city.trim() === '',
     contactPhone: isWrongPhone(form.contactPhone),
+  }
+}
+
+export function hasGigProblems(problems: GigProblems): boolean {
+  return (
+    problems.gigDate || problems.venue || problems.city || problems.contactPhone
+  )
+}
+
+// A new gig sheet needs its first band too.
+export function problemsOf(form: GigSheetForm): FormProblems {
+  return {
+    ...gigProblemsOf(form),
     firstBand: (form.bands[0] ?? '').trim() === '',
   }
 }
 
 export function hasProblems(problems: FormProblems): boolean {
-  return (
-    problems.gigDate ||
-    problems.venue ||
-    problems.city ||
-    problems.contactPhone ||
-    problems.firstBand
-  )
+  return hasGigProblems(problems) || problems.firstBand
 }
 
 // The day written as `2030-02-01`, as the day of that date in the local clock,

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
 import { NotSignedIn } from '@/shared/identify/not-signed-in'
-import type { GigSheetForm } from '../model/gig-sheet-form'
+import type { GigForm, GigSheetForm } from '../model/gig-sheet-form'
 import type { Choice } from '../model/choices'
 import type { Identity } from '../model/identity'
 import type { Who } from '../model/piece-form'
@@ -53,7 +53,8 @@ function providerKindOf(who: Who) {
   return who.kind
 }
 
-function bodyOf(form: GigSheetForm) {
+// What is written of the night, for a new gig sheet and for a copy.
+function gigBodyOf(form: GigForm) {
   return {
     gig_date: form.gigDate,
     venue: form.venue.trim(),
@@ -64,6 +65,12 @@ function bodyOf(form: GigSheetForm) {
     soundcheck_time: orNothing(form.soundcheckTime),
     gig_time: orNothing(form.gigTime),
     end_time: orNothing(form.endTime),
+  } satisfies components['schemas']['GigSheetCopy']
+}
+
+function bodyOf(form: GigSheetForm) {
+  return {
+    ...gigBodyOf(form),
     bands: form.bands.map((band) => band.trim()).filter((band) => band !== ''),
   } satisfies components['schemas']['GigSheetCreation']
 }
@@ -131,6 +138,50 @@ export function useGigSheet(link: string) {
 
 function gigSheetKey(link: string) {
   return ['gig-sheet', link]
+}
+
+export type CopyOutcome =
+  { kind: 'copied'; link: string } | { kind: 'refused' } | { kind: 'failed' }
+
+// The sheet once the API refused to copy it: it no longer gives the action,
+// whatever it said when it was read.
+function withoutTheCopy(sheet: GigSheet | undefined): GigSheet | undefined {
+  if (sheet === undefined) return undefined
+  return {
+    ...sheet,
+    actions: sheet.actions.filter((action) => action !== 'copy_gig_sheet'),
+  }
+}
+
+// A new gig sheet with the bands and the pieces of the one of `link`, for the
+// night that is written.
+export function useCopyGigSheet(link: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (form: GigForm): Promise<CopyOutcome> => {
+      try {
+        const response = await fetch(`${API_BASE}/gig-sheets/${link}/copies`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(gigBodyOf(form)),
+        })
+        if (response.status === 403) return { kind: 'refused' }
+        if (!response.ok) return { kind: 'failed' }
+        const copied = (await response.json()) as GigSheetResponse
+        return { kind: 'copied', link: copied.link }
+      } catch {
+        return { kind: 'failed' }
+      }
+    },
+    onSuccess: async (outcome) => {
+      if (outcome.kind === 'refused') {
+        client.setQueryData<GigSheet>(gigSheetKey(link), withoutTheCopy)
+      }
+      if (outcome.kind !== 'copied') return
+      // The list of the gigs of whoever organizes has one more.
+      await client.invalidateQueries({ queryKey: GIG_SHEETS_KEY })
+    },
+  })
 }
 
 export interface PieceToSave {

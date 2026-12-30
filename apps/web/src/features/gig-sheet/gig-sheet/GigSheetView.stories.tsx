@@ -86,6 +86,7 @@ const withPieces = {
   dayHref: '/hojas/link-a/dia',
   loadListHref: '/hojas/link-a/lista-de-carga',
   chooseHref: '/hojas/link-a/nos-vale',
+  copyHref: '/hojas/link-a/copiar',
 }
 
 export const Loading: Story = { args: { loading: true } }

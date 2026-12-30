@@ -39,6 +39,9 @@ export interface GigSheetShown {
   loadListHref: string
   // Where a band says what fits it: first, who it is, if nobody said it yet.
   chooseHref: string
+  // Where to copy the sheet for another night, or `null` when the person
+  // cannot.
+  copyHref: string | null
 }
 
 type PlanB = Parameters<typeof planBShown>[0]
@@ -126,6 +129,10 @@ export function gigSheetShownOf(sheet: SheetOfTheGig): GigSheetShown {
     if (!sheet.actions.includes('edit_piece')) return null
     return `/hojas/${sheet.link}/piezas/nueva`
   }
+  const copyHref = () => {
+    if (!sheet.actions.includes('copy_gig_sheet')) return null
+    return `/hojas/${sheet.link}/copiar`
+  }
   return {
     venue: sheet.venue ?? texts.gigSheet.open.title,
     day: formatDayOfWeek(dayOf(sheet.gig_date), defaultLocale),
@@ -136,5 +143,6 @@ export function gigSheetShownOf(sheet: SheetOfTheGig): GigSheetShown {
     loadListHref: `/hojas/${sheet.link}/lista-de-carga`,
     chooseHref: `/hojas/${sheet.link}/nos-vale`,
     addHref: addHref(),
+    copyHref: copyHref(),
   }
 }

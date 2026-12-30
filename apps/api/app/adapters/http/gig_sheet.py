@@ -198,7 +198,18 @@ class BandDecisionBody(BaseModel):
 
 
 class GigSheetCopy(BaseModel):
+    """The new night. Only its day is required: what is not written stays empty,
+    and nothing of it comes from the gig sheet that is copied."""
+
     gig_date: date
+    venue: Written | None = None
+    city: Written | None = None
+    address: Written | None = None
+    contact_name: Written | None = None
+    contact_phone: Written | None = None
+    soundcheck_time: time | None = None
+    gig_time: time | None = None
+    end_time: time | None = None
 
 
 def piece_wanted(asked: PieceAsked) -> PieceWantedResponse | None:
@@ -496,5 +507,18 @@ def copy_gig_sheet(
     link: Link, body: GigSheetCopy, email: Email, gig_sheets: GigSheets
 ) -> GigSheetResponse:
     return answer(
-        gig_sheet.copy_gig_sheet(link, email, body.gig_date, gig_sheets=gig_sheets)
+        gig_sheet.copy_gig_sheet(
+            link,
+            email,
+            body.gig_date,
+            body.venue,
+            body.city,
+            body.address,
+            body.contact_name,
+            body.contact_phone,
+            body.soundcheck_time,
+            body.gig_time,
+            body.end_time,
+            gig_sheets=gig_sheets,
+        )
     )

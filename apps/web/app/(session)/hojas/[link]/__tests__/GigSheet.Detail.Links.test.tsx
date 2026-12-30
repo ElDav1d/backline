@@ -5,7 +5,7 @@ import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
 import { clickLink, pressEnter, pressShiftTab } from './helpers'
-import { linkMock } from './mocks'
+import { gigSheetMock, linkMock } from './mocks'
 
 function whoSaidTheyAreAna() {
   navigation.params = { link: linkMock }
@@ -37,6 +37,17 @@ function withoutSignalOnThePhone() {
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
   server.use(
     http.get(`${API_BASE}/gig-sheets/:link`, () => HttpResponse.error()),
+  )
+}
+
+function withASheetTheyMayCopy() {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () =>
+      HttpResponse.json({
+        ...gigSheetMock,
+        actions: ['read_gig_sheet', 'copy_gig_sheet'],
+      }),
+    ),
   )
 }
 
@@ -134,4 +145,34 @@ it('goes to the day without loading the page again when the link is pressed', as
   await clickLink('Lo que te toca')
 
   expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}/dia`)
+})
+
+it('leads whoever organizes it to copy it', async () => {
+  whoSaidTheyAreAna()
+  withASheetTheyMayCopy()
+  render(<Page />)
+
+  const toCopy = await screen.findByRole('link', { name: 'Copiar esta hoja' })
+
+  expect(toCopy).toHaveAttribute('href', `/hojas/${linkMock}/copiar`)
+})
+
+it('goes to copy it without loading the page again when the link is pressed', async () => {
+  whoSaidTheyAreAna()
+  withASheetTheyMayCopy()
+  render(<Page />)
+
+  await clickLink('Copiar esta hoja')
+
+  expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}/copiar`)
+})
+
+it('does not offer to copy it to whoever does not organize it', async () => {
+  whoSaidTheyAreAna()
+  render(<Page />)
+  await screen.findByRole('link', { name: 'Ver la lista de carga' })
+
+  const toCopy = screen.queryByRole('link', { name: /copiar/i })
+
+  expect(toCopy).not.toBeInTheDocument()
 })

@@ -10,11 +10,11 @@ interface GigSheetBodyProps {
   onGo: (href: string) => void
 }
 
-// What the sheet says once it is read: the day, its pieces, the way to add one
-// and the way to the load list.
+// What the sheet says once it is read: the day, its pieces, the way to add one,
+// the way to the load list and, for whoever organizes it, the way to copy it.
 export function GigSheetBody({ shown, onGo }: GigSheetBodyProps) {
   const t = texts.gigSheet
-  const { addHref } = shown
+  const { addHref, copyHref } = shown
   return (
     <>
       <div className={styles.section}>
@@ -52,6 +52,16 @@ export function GigSheetBody({ shown, onGo }: GigSheetBodyProps) {
         >
           {t.open.toLoadList}
         </Link>
+        {copyHref !== null && (
+          <Link
+            href={copyHref}
+            onGo={() => {
+              onGo(copyHref)
+            }}
+          >
+            {t.open.toCopy}
+          </Link>
+        )}
       </div>
     </>
   )

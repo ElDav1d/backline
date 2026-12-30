@@ -1,6 +1,7 @@
 export { GigsScreen } from './gigs/GigsScreen'
 export { ChoicesScreen } from './choices/ChoicesScreen'
 export { CreateGigSheetScreen } from './create-gig-sheet/CreateGigSheetScreen'
+export { CopyGigSheetScreen } from './copy-gig-sheet/CopyGigSheetScreen'
 export { GigSheetScreen } from './gig-sheet/GigSheetScreen'
 export { PieceScreen } from './piece/PieceScreen'
 export { WhoScreen } from './who/WhoScreen'

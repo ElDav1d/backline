@@ -86,6 +86,7 @@ Cada página que existe hoy en `apps/web/app/`, con la carpeta de sus pruebas y 
 | `/ejemplo/con-sesion` | El ejemplo de página con sesión del esqueleto | `(session)/ejemplo/con-sesion/__tests__/` | `ExampleWithSession.test.tsx` |
 | `/hojas/nueva` | Escribir una hoja nueva | `hojas/nueva/__tests__/` | `GigSheetCreate.test.tsx` |
 | `/hojas/[link]` | La hoja que abre su enlace | `(session)/hojas/[link]/__tests__/` | `GigSheet.Detail.test.tsx` |
+| `/hojas/[link]/copiar` | Copiar la hoja para otra noche | `(session)/hojas/[link]/copiar/__tests__/` | `GigSheetCopy.test.tsx` |
 | `/hojas/[link]/quien` | Decir quién eres antes de responder por tu banda | `(session)/hojas/[link]/quien/__tests__/` | `GigSheetWho.test.tsx` |
 | `/hojas/[link]/nos-vale` | Decir, pieza a pieza, si a tu banda le vale la de otro o trae la suya | `(session)/hojas/[link]/nos-vale/__tests__/` | `GigSheetChoices.test.tsx` |
 | `/hojas/[link]/dia` | Lo que le toca a la persona el día del concierto: qué carga, adónde va, a qué hora y a quién llama | `(session)/hojas/[link]/dia/__tests__/` | `GigSheetDay.test.tsx` |
