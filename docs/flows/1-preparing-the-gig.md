@@ -94,7 +94,8 @@ None. They start when a piece is asked for in public.
 - **Anyone with the link can touch the pieces of any band,** because the server does not know whose band they are in. What stays written is the name they declared when they said what fits them.
 - **Changing a piece clears what the bands said about it.** If its name, its specs or who provides it change, "it fits us" was said about something else. The screen does not warn of it yet ([#294](https://github.com/ElDav1d/backline/issues/294)).
 - **While a piece is asked for in public, only the organizer covers it,** because covering it takes back a public request of the bill.
-- **What the API allows and no screen offers yet:** the organizer can copy a gig sheet for another date, with its city, its bands and its pieces ([#64](https://github.com/ElDav1d/backline/issues/64)), and change the day of a gig, which has no ticket of its own.
+- **The organizer can copy a gig sheet for another night.** The copy brings the bands, the pieces with their specs and which band provides each one. The day, the venue and the city are asked for again, and the address, the contact and the times can be written too. It does not bring the "wanted" notices, the deals or what the bands said, and a piece the venue provided arrives with nobody providing it, because the venue may be another.
+- **What the API allows and no screen offers yet:** the organizer can change the day of a gig. It has no ticket of its own.
 
 **Where it is in the code:** [`apps/api/app/domain/gig_sheet.py`](../../apps/api/app/domain/gig_sheet.py), [`apps/api/app/application/gig_sheet.py`](../../apps/api/app/application/gig_sheet.py), [`apps/web/src/features/gig-sheet/model/load-list.ts`](../../apps/web/src/features/gig-sheet/model/load-list.ts), [`apps/web/src/features/gig-sheet/model/pieces.ts`](../../apps/web/src/features/gig-sheet/model/pieces.ts) and [`specs/permissions.csv`](../../specs/permissions.csv).
 
