@@ -20,6 +20,7 @@
     "mutants:web": "pnpm --filter web mutants",
     "contract:api": "cd apps/api && uv run python -m tools.contract && pnpm --filter web types:api",
     "agents:launch": "node scripts/agents/launch.ts",
+    "agents:phases": "node scripts/agents/phases.ts",
     "agents:resume": "node scripts/agents/resume.ts",
     "agents:guides": "node scripts/agents/guides.ts",
     "agents:cloud-prompt": "node scripts/agents/cloud-prompt.ts",

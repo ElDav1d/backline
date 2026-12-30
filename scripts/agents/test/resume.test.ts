@@ -214,6 +214,16 @@ describe('refusing to resume', () => {
     refused(repo, /ningún `sessionId`/)
   })
 
+  it('refuses a session that is still running', () => {
+    const repo = repository()
+    mkdirSync(join(repo.root, '.claude/worktrees/ticket-7'), {
+      recursive: true,
+    })
+    repo.record({ ticket: 7, sessionId: 'session-1', pid: process.pid })
+
+    refused(repo, /que no siga en marcha/)
+  })
+
   it('refuses a branch without a PR', () => {
     const repo = ended()
     repo.pullRequest(null)

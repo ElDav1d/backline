@@ -8,24 +8,20 @@
 // when the PR is ready for David.
 
 import { spawnSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { BOARD, moveCard } from '../../.claude/hooks/lib/board.ts'
-import { blocksOf, type Block } from './lib/blocks.ts'
-import { marked, toFix, type Outcome } from './lib/review.ts'
-import { allRuns, mainRoot, readRun, writeRun, type Run } from './lib/runs.ts'
-import { budgetFor, config } from './lib/session.ts'
+import { runClaude } from './lib/claude.ts'
+import { externalReview, toFix, type Outcome } from './lib/review.ts'
+import {
+  allRuns,
+  isBuild,
+  mainRoot,
+  readRun,
+  writeRun,
+  type Run,
+} from './lib/runs.ts'
+import { config } from './lib/session.ts'
 import { sleep } from './lib/sleep.ts'
-
-// What `claude -p --output-format json` answers, as far as the record needs it.
-interface Result {
-  // `error_max_budget_usd` when the session stopped at its ceiling.
-  subtype?: string
-  session_id?: string
-  duration_ms?: number
-  total_cost_usd?: number
-}
 
 const STUCK_LABEL = 'agent-stuck'
 const CI_POLLS = 120
@@ -36,22 +32,6 @@ function parse<T>(text: string): T | null {
   } catch {
     return null
   }
-}
-
-// A hook that refuses a tool leaves a decision of source `hook`; one that does
-// not let the session stop, or blocks after an edit, leaves a blocking error.
-// `lib/blocks.ts` reads which hook, at which step and what it refused.
-function hookBlocks(sessionId: string): Block[] | null {
-  const projects = join(
-    process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude'),
-    'projects',
-  )
-  const transcript = readdirSync(projects, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => join(projects, entry.name, `${sessionId}.jsonl`))
-    .find((file) => existsSync(file))
-  if (!transcript) return null
-  return blocksOf(readFileSync(transcript, 'utf8'))
 }
 
 // Whether the checks of the branch's PR pass, waiting while they run: «no
@@ -102,14 +82,6 @@ function pullRequestNumber(run: Run): number | null {
   return parse<{ number: number }>(view.stdout ?? '')?.number ?? null
 }
 
-// A review of the PR from David's account with the external review's mark:
-// anyone can review a PR of a public repository.
-interface Review {
-  id: number
-  body: string
-  user: { login: string } | null
-}
-
 // Waits for the external review, which the cloud makes when the PR is opened
 // (docs/agents/guards/launcher.md, «La revisión externa»). Gives what it
 // found and the id of the review: `no report` when it does not come in time.
@@ -120,22 +92,8 @@ function cloudReview(run: Run): { findings: Outcome; review?: number } {
     (config().reviewWaitMinutes * 60) / config().pollSeconds,
   )
   for (let poll = 0; poll <= polls; poll++) {
-    const reviews =
-      parse<Review[]>(
-        spawnSync(
-          'gh',
-          [
-            'api',
-            `repos/${BOARD.owner}/${BOARD.repository}/pulls/${pr}/reviews?per_page=100`,
-          ],
-          { cwd: run.worktree, encoding: 'utf8' },
-        ).stdout ?? '',
-      ) ?? []
-    const found = reviews.find(
-      (review) => review.user?.login === BOARD.owner && marked(review.body),
-    )
-    const findings = found && marked(found.body)
-    if (found && findings) return { findings, review: found.id }
+    const found = externalReview(run.worktree, pr)
+    if (found) return { findings: found.findings, review: found.id }
     if (poll < polls) sleep(config().pollSeconds * 1000)
   }
   return { findings: 'no report' }
@@ -155,11 +113,15 @@ function resumeAgent(root: string, ticket: number, review: number): boolean {
 
 // A run without a round, on a branch that already had runs of its ticket, is
 // a relaunch by hand after David's review, as the external reviewer skill
-// does it: it counts as one more round, and gets no review.
+// does it: it counts as one more round, and gets no review. The phases before
+// the construction are not runs of the PR, and a construction the chain
+// repeats has had no review.
 function roundOf(record: Run): number | undefined {
   if (record.round) return record.round
+  if (record.repeat) return undefined
   const earlier = allRuns(mainRoot(record.worktree)).filter(
     (other) =>
+      isBuild(other) &&
       other.ticket === record.ticket &&
       other.branch === record.branch &&
       other.startedAt < record.startedAt,
@@ -174,60 +136,9 @@ const round = roundOf(recorded)
 const run = { ...recorded, pid: process.pid, ...(round && { round }) }
 writeRun(file, run)
 
-// Claude Code reports the cost of the whole session and keeps one transcript,
-// so a round only writes down what it adds to the runs before it.
-const resumed = run.round ? (run.sessionId ?? null) : null
-const spentBefore = allRuns(mainRoot(run.worktree))
-  .filter((earlier) => resumed && earlier.sessionId === resumed)
-  .reduce((sum, earlier) => sum + (earlier.costUsd ?? 0), 0)
-const blocksBefore = resumed ? (hookBlocks(resumed)?.length ?? 0) : 0
-
-const session = spawnSync(
-  'claude',
-  [
-    '-p',
-    prompt,
-    ...(resumed ? ['--resume', resumed] : []),
-    '--model',
-    run.model,
-    '--effort',
-    run.effort,
-    '--max-budget-usd',
-    budgetFor(run.model, spentBefore),
-    '--output-format',
-    'json',
-    '--permission-mode',
-    'bypassPermissions',
-    // Only the project's configuration and the one MCP server the agents use,
-    // not David's own: they doubled the context before the first turn.
-    '--setting-sources',
-    'project',
-    '--strict-mcp-config',
-    '--mcp-config',
-    join(import.meta.dirname, 'mcp.json'),
-  ],
-  { cwd: run.worktree, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
-)
-process.stderr.write(session.stderr ?? '')
-const result = parse<Result>(session.stdout ?? '')
-const sessionId = result?.session_id ?? resumed
-const blocks = sessionId ? hookBlocks(sessionId) : null
-
-// The session no longer counts against the limit once it ends, while the CI
-// still runs and the review is made.
-writeRun(file, {
-  ...readRun(file),
-  endedAt: new Date().toISOString(),
-  sessionId,
-  durationMs: result?.duration_ms ?? null,
-  costUsd:
-    result?.total_cost_usd === undefined
-      ? null
-      : result.total_cost_usd - spentBefore,
-  ...(result?.subtype === 'error_max_budget_usd' && { budgetReached: true }),
-  hookBlocks: blocks === null ? null : blocks.length - blocksBefore,
-  ...(blocks && { blocks: blocks.slice(blocksBefore) }),
-})
+// A run whose session has already ended was cut while it waited for the CI or
+// for the review: the chain starts it again only for what is left.
+if (!run.endedAt) runClaude(file, run, prompt)
 
 // The board's own flow puts the card in En revisión as soon as the PR links
 // the ticket. A launch takes it back until the PR is ready for David.

@@ -5,7 +5,7 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { openSync, readFileSync } from 'node:fs'
 import { delimiter, dirname, join } from 'node:path'
-import { runningRuns, runsDirectory, writeRun, type Run } from './runs.ts'
+import { runFile, runningRuns, writeRun, type Run } from './runs.ts'
 
 interface Config {
   maxSessions: number
@@ -90,7 +90,7 @@ export function refuseWithoutRoom(root: string, action: string): void {
 
 // The session runs with Node 24 first in the PATH, marked as background and,
 // only for an environment or skeleton ticket, with the grant.
-function environmentFor(title: string): NodeJS.ProcessEnv {
+export function environmentFor(title: string): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     PATH: `${dirname(process.execPath)}${delimiter}${process.env.PATH ?? ''}`,
@@ -107,10 +107,7 @@ export function startSession(
   record: Run,
   prompt: string,
 ): string {
-  const file = join(
-    runsDirectory(root),
-    `${record.ticket}-${record.startedAt.replace(/[:.]/g, '-')}.json`,
-  )
+  const file = runFile(root, record)
   writeRun(file, record)
   const log = openSync(file.replace(/\.json$/, '.log'), 'a')
   spawn(

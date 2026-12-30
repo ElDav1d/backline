@@ -2,7 +2,8 @@
 // ejecuciones»): how many PRs pass the CI at the first attempt, how many
 // tickets go back to David, and what a ticket of each type costs, with what
 // the external review found in each ticket. A round counts in the week its
-// ticket was first launched, so the cost of a ticket stays in one piece.
+// ticket was first launched, and so do the phases around the construction, so
+// the cost of a ticket stays in one piece.
 // `pnpm agents:summary`.
 
 import { spawnSync } from 'node:child_process'
@@ -15,7 +16,14 @@ import {
   type Findings,
   type Judged,
 } from './lib/review.ts'
-import { allRuns, mainRoot, type Run } from './lib/runs.ts'
+import {
+  allRuns,
+  isBuild,
+  mainRoot,
+  PHASES,
+  type Phase,
+  type Run,
+} from './lib/runs.ts'
 
 // The Monday that starts the week of a moment, as a date.
 function weekOf(moment: string): string {
@@ -166,6 +174,27 @@ function blocksByHookAndReason(runs: Run[]): string {
   return grouped.length > 0 ? grouped.join('; ') : 'ninguno'
 }
 
+// The most context a session of each phase reached, and in which ticket.
+// Nothing when no record says it, like those written before it was kept.
+function contextByPhase(runs: Run[]): string {
+  return (Object.keys(PHASES) as Phase[])
+    .flatMap((phase) => {
+      const [most] = runs
+        .filter((run) => (run.phase ?? 'build') === phase && run.maxContext)
+        .sort((a, b) => (b.maxContext ?? 0) - (a.maxContext ?? 0))
+      return most
+        ? [`${PHASES[phase]}, ${most.maxContext} tokens (#${most.ticket})`]
+        : []
+    })
+    .join('; ')
+}
+
+// A session that launched the agent of a ticket: not a round, nor one of the
+// phases around the construction.
+function isLaunch(run: Run): boolean {
+  return isBuild(run) && !run.round
+}
+
 // The type of a ticket is the prefix of its title, as the launcher and the CI
 // read it.
 function typeOf(title: string): string {
@@ -177,11 +206,11 @@ const FEW_RUNS = 3
 
 // Each pair of ticket type and model with its effort: how many runs, what a
 // run costs and lasts, how many PRs pass the CI at the first attempt, how many
-// tickets go back to David and how often a hook stops a run. A round is not a
-// run of its own: its cost, time and stops add to the first launch of its
-// ticket.
+// tickets go back to David and how often a hook stops a run. Neither a round nor
+// a phase around the construction is a run of its own: its cost, time and stops
+// add to the first launch of its ticket.
 function byTypeAndModel(runs: Run[]): string {
-  const launches = runs.filter((run) => !run.round)
+  const launches = runs.filter(isLaunch)
   const groups = new Map<string, Run[]>()
   for (const launch of launches) {
     const key = `${typeOf(launch.title)}, ${launch.model} (${launch.effort})`
@@ -194,7 +223,7 @@ function byTypeAndModel(runs: Run[]): string {
   const sessionsOf = (launch: Run): Run[] =>
     runs.filter(
       (run) =>
-        run === launch || (run.round && firstLaunch(run.ticket) === launch),
+        run === launch || (!isLaunch(run) && firstLaunch(run.ticket) === launch),
     )
   const rows = [...groups.keys()].sort().map((key) => {
     const group = groups.get(key) ?? []
@@ -243,9 +272,9 @@ function summary(runs: Run[]): string {
   if (finished.length === 0)
     return 'El registro no tiene ninguna ejecución terminada.\n'
   const weekOfRun = (run: Run): string => {
-    const launches = run.round
-      ? runs.filter((other) => other.ticket === run.ticket && !other.round)
-      : [run]
+    const launches = isLaunch(run)
+      ? [run]
+      : runs.filter((other) => other.ticket === run.ticket && isLaunch(other))
     const [first = run.startedAt] = launches
       .map(({ startedAt }) => startedAt)
       .sort()
@@ -256,7 +285,7 @@ function summary(runs: Run[]): string {
     const ofWeek = finished.filter((run) => weekOfRun(run) === week)
     const withPr = ofWeek.filter(
       (run) =>
-        !run.round &&
+        isLaunch(run) &&
         run.ciGreenFirstTime !== null &&
         run.ciGreenFirstTime !== undefined,
     )
@@ -265,6 +294,7 @@ function summary(runs: Run[]): string {
     const returned = new Set(
       ofWeek.filter((run) => run.returned).map(({ ticket }) => ticket),
     ).size
+    const context = contextByPhase(ofWeek)
     const atCeiling = ofWeek.filter((run) => run.budgetReached).length
     return [
       `Semana del ${week}`,
@@ -273,6 +303,7 @@ function summary(runs: Run[]): string {
       `- Coste por ticket de cada tipo: ${costByKind(ofWeek)}`,
       `- Hallazgos de la revisión externa por ticket, bloqueantes/hay que arreglar/detalles: ${findingsByTicket(ofWeek)}`,
       `- Precisión de la revisión externa, reales/falsos/sin juzgar y % de reales sobre los juzgados: ${precisionOf(ofWeek)}`,
+      ...(context ? [`- Máximo de contexto por fase: ${context}`] : []),
       ...(atCeiling > 0
         ? [
             `- Ejecuciones que llegaron al techo de gasto, aparte de los atascos: ${atCeiling} de ${ofWeek.length}`,

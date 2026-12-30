@@ -13,6 +13,15 @@ import { dirname, join } from 'node:path'
 import type { Block } from './blocks.ts'
 import type { Outcome } from './review.ts'
 
+// The four phases that take a ticket to its PR (`chain.ts`).
+export type Phase = 'decide' | 'build' | 'verify' | 'close'
+export const PHASES: Record<Phase, string> = {
+  decide: 'Decidir',
+  build: 'Construir',
+  verify: 'Verificar',
+  close: 'Cerrar',
+}
+
 export interface Run {
   ticket: number
   title: string
@@ -23,11 +32,19 @@ export interface Run {
   branch: string
   worktree: string
   startedAt: string
+  // Which phase of the ticket it is. Records written before the phases have
+  // none: they are all constructions.
+  phase?: Phase
+  // A construction the chain starts again because the one before left no PR.
+  // It is not a round: its PR has had no review yet.
+  repeat?: boolean
   // Which round of review a resumed run is. A launch has none.
   round?: number
   // The process that runs the session and writes the rest when it ends.
   pid?: number
   endedAt?: string
+  // Known from the start of the session, so that one that is cut can be
+  // resumed.
   sessionId?: string | null
   durationMs?: number | null
   // What Claude Code reports, in dollars.
@@ -41,6 +58,11 @@ export interface Run {
   // Each of those times: the hook, the step and what it refused. Records
   // written before it have none.
   blocks?: Block[]
+  // The most context the session reached in one answer, in tokens.
+  maxContext?: number | null
+  // The expert skills the phase loaded, and why any other was left out.
+  experts?: string[]
+  expertsMissing?: string[]
   // Whether the CI of the PR passed as the agent left it, at the launch or at
   // the end of a round. Null without a PR.
   ciGreenFirstTime?: boolean | null
@@ -87,7 +109,16 @@ export function writeRun(file: string, run: Run): void {
   renameSync(temporary, file)
 }
 
-export function allRuns(root: string): Run[] {
+// The file of a run, named after its ticket and its start.
+export function runFile(root: string, run: Run): string {
+  return join(
+    runsDirectory(root),
+    `${run.ticket}-${run.startedAt.replace(/[:.]/g, '-')}.json`,
+  )
+}
+
+// Every run with its file.
+export function runFiles(root: string): { file: string; run: Run }[] {
   const directory = runsDirectory(root)
   let names: string[]
   try {
@@ -97,7 +128,18 @@ export function allRuns(root: string): Run[] {
   }
   return names
     .filter((name) => name.endsWith('.json'))
-    .map((name) => readRun(join(directory, name)))
+    .map((name) => join(directory, name))
+    .map((file) => ({ file, run: readRun(file) }))
+}
+
+export function allRuns(root: string): Run[] {
+  return runFiles(root).map(({ run }) => run)
+}
+
+// Whether a run built the PR, at its launch or in a round, and is not one of
+// the phases around it.
+export function isBuild(run: Run): boolean {
+  return (run.phase ?? 'build') === 'build'
 }
 
 function isAlive(pid: number): boolean {
@@ -111,11 +153,10 @@ function isAlive(pid: number): boolean {
 
 // A run is going on while it has no end and its process lives. Waiting for
 // the review of its PR, made in the cloud, holds no place.
+export function isRunning(run: Run): boolean {
+  return !run.endedAt && run.pid !== undefined && isAlive(run.pid)
+}
+
 export function runningRuns(root: string): Run[] {
-  return allRuns(root).filter(
-    (run) =>
-      !run.endedAt &&
-      run.pid !== undefined &&
-      isAlive(run.pid),
-  )
+  return allRuns(root).filter(isRunning)
 }
