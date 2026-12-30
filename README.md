@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="contract-photo/brand/logo.dark.svg">
+  <img src="contract-photo/brand/logo.light.svg" width="260" alt="noroadie">
+</picture>
+
 # backline
 
 A web app for independent bands sharing a bill. It settles who brings each piece of shared gear to the show, and helps find someone in town to bring whatever nobody on the bill has. It comes from the stage: it is built by a musician who has lived this problem.
