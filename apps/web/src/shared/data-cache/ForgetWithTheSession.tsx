@@ -1,6 +1,6 @@
 'use client'
 
-import { useQueryClient } from '@tanstack/react-query'
+import type { QueryClient } from '@tanstack/react-query'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { CODE_STEP_KEY } from './data-cache-key'
 import { onSessionChange, sessionChanges } from './session-changes'
@@ -10,8 +10,16 @@ import { onSessionChange, sessionChanges } from './session-changes'
 // whole page is left for the one to identify oneself: loading another page is
 // what empties the memory, also of the screens Next.js keeps hidden. When
 // somebody identifies themselves, what was read before is read again.
-export function ForgetWithTheSession({ children }: { children: ReactNode }) {
-  const client = useQueryClient()
+//
+// It goes around the provider of the data cache, which saves on the device: once
+// the session closes, that one goes too.
+export function ForgetWithTheSession({
+  client,
+  children,
+}: {
+  client: QueryClient
+  children: ReactNode
+}) {
   const [opened] = useState(sessionChanges)
   const identifiedAt = useRef(opened.identifiedAt)
   const [closed, setClosed] = useState(false)

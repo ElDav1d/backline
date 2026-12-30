@@ -82,17 +82,19 @@ export function DataCacheProvider({
   useState(startWithTheSignalTheBrowserSees)
   useDropWhatIsRefused(client)
   return (
-    <PersistQueryClientProvider
-      client={client}
-      persistOptions={{
-        persister,
-        maxAge: SAVED_FOR,
-        buster: DATA_VERSION,
-        dehydrateOptions: { shouldDehydrateQuery: isStillSaved },
-      }}
-    >
-      <ForgetWithTheSession>{children}</ForgetWithTheSession>
-    </PersistQueryClientProvider>
+    <ForgetWithTheSession client={client}>
+      <PersistQueryClientProvider
+        client={client}
+        persistOptions={{
+          persister,
+          maxAge: SAVED_FOR,
+          buster: DATA_VERSION,
+          dehydrateOptions: { shouldDehydrateQuery: isStillSaved },
+        }}
+      >
+        {children}
+      </PersistQueryClientProvider>
+    </ForgetWithTheSession>
   )
 }
 
@@ -151,8 +153,8 @@ function deviceStorage() {
 export function UnsavedDataCache({ children }: { children: ReactNode }) {
   const [client] = useState(() => new QueryClient())
   return (
-    <QueryClientProvider client={client}>
-      <ForgetWithTheSession>{children}</ForgetWithTheSession>
-    </QueryClientProvider>
+    <ForgetWithTheSession client={client}>
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    </ForgetWithTheSession>
   )
 }
