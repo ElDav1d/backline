@@ -236,6 +236,17 @@ export const texts = {
       labelled: (label: string, value: string) => `${label}: ${value}`,
       toDay: 'Lo que te toca',
       toLoadList: 'Ver la lista de carga',
+      // Provisional, as all of `copy`: there is no photo of it yet (#559).
+      toCopy: 'Copiar esta hoja',
+    },
+    // The fields, their examples and their errors are the ones of `create`.
+    copy: {
+      title: 'Copiar la hoja',
+      whatComes:
+        'La hoja nueva trae las bandas y las piezas de esta, con sus especificaciones y con la banda que pone cada una. No trae los «se busca», los tratos ni lo que cada banda dijo que le vale. Lo que ponía la sala queda por decidir.',
+      copy: 'Copiar la hoja',
+      copying: 'Copiando la hoja…',
+      failed: 'No se ha podido copiar la hoja. Vuelve a intentarlo.',
     },
     pieces: {
       // The sentence that counts what is missing, read before the lists.

@@ -198,8 +198,10 @@
   display: block;
 }
 
-/* The links under the actions of the sheet: they go on a row of their own. */
+/* The links under the actions of the sheet: each one goes on a row of its
+   own. */
 .links {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
 }

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
 import { NotSignedIn } from '@/shared/identify/not-signed-in'
-import type { GigSheetForm } from '../model/gig-sheet-form'
+import type { GigForm, GigSheetForm } from '../model/gig-sheet-form'
 import type { Choice } from '../model/choices'
 import type { Identity } from '../model/identity'
 import type { Who } from '../model/piece-form'
@@ -53,7 +53,8 @@ function providerKindOf(who: Who) {
   return who.kind
 }
 
-function bodyOf(form: GigSheetForm) {
+// What is written of the night, for a new gig sheet and for a copy.
+function gigBodyOf(form: GigForm) {
   return {
     gig_date: form.gigDate,
     venue: form.venue.trim(),
@@ -64,6 +65,12 @@ function bodyOf(form: GigSheetForm) {
     soundcheck_time: orNothing(form.soundcheckTime),
     gig_time: orNothing(form.gigTime),
     end_time: orNothing(form.endTime),
+  } satisfies components['schemas']['GigSheetCopy']
+}
+
+function bodyOf(form: GigSheetForm) {
+  return {
+    ...gigBodyOf(form),
     bands: form.bands.map((band) => band.trim()).filter((band) => band !== ''),
   } satisfies components['schemas']['GigSheetCreation']
 }
@@ -131,6 +138,30 @@ export function useGigSheet(link: string) {
 
 function gigSheetKey(link: string) {
   return ['gig-sheet', link]
+}
+
+export type CopyOutcome = { kind: 'copied'; link: string } | { kind: 'failed' }
+
+// A new gig sheet with the bands and the pieces of the one of `link`, for the
+// night that is written.
+export function useCopyGigSheet(link: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (form: GigForm): Promise<CopyOutcome> => {
+      const sent = await send(
+        `/gig-sheets/${link}/copies`,
+        'POST',
+        gigBodyOf(form),
+      )
+      if (sent === null) return { kind: 'failed' }
+      return { kind: 'copied', link: sent.sheet.link }
+    },
+    // The list of the gigs of whoever organizes has one more.
+    onSuccess: async (outcome) => {
+      if (outcome.kind !== 'copied') return
+      await client.invalidateQueries({ queryKey: GIG_SHEETS_KEY })
+    },
+  })
 }
 
 export interface PieceToSave {
