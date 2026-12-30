@@ -18,6 +18,23 @@ export const pressShareWithTheKeyboard = async () => {
   await user.keyboard('{Enter}')
 }
 
+export const clickShareMessage = async () => {
+  const user = userEvent.setup()
+  const shareButton = await screen.findByRole('button', {
+    name: /^compartir el mensaje$/i,
+  })
+  await user.click(shareButton)
+}
+
+export const pressShareMessageWithTheKeyboard = async () => {
+  const user = userEvent.setup()
+  const shareButton = await screen.findByRole('button', {
+    name: /^compartir el mensaje$/i,
+  })
+  shareButton.focus()
+  await user.keyboard('{Enter}')
+}
+
 export const clickTryAgain = async () => {
   const user = userEvent.setup()
   const tryAgainButton = await screen.findByRole('button', {

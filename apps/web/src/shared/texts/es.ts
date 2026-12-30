@@ -876,6 +876,43 @@ export const texts = {
         `No se ha podido avisar a ${name}. Vuelve a intentarlo.`,
     },
   },
+  // What the product does not tell by itself, for whoever organizes to send by
+  // hand. Provisional: it has no photo yet (#84). The piece goes without an
+  // article, because its gender is not known (question 219 of the plan).
+  message: {
+    share: 'Compartir el mensaje',
+    copied: 'Mensaje copiado.',
+    // «concierto del sábado 19 de diciembre en La sala»
+    gig: (day: string, venue: string | null) =>
+      venue === null
+        ? `concierto del ${day}`
+        : `concierto del ${day} en ${venue}`,
+    planB: {
+      title: 'Mensaje para las bandas del cartel',
+      how: 'Envíalo por donde soléis hablar. Lleva el enlace a la hoja.',
+      // «Cambio en el concierto del sábado 19 de diciembre en La sala.
+      // Pantalla de bajo: entra el plan B. La hoja dice quién pone cada cosa:
+      // …»
+      text: (gig: string, piece: string, link: string) =>
+        `Cambio en el ${gig}. ${piece}: entra el plan B. La hoja dice quién pone cada cosa: ${link}`,
+    },
+    reconfirm: {
+      // «Mensaje para Juan»
+      title: (supplier: string) => `Mensaje para ${supplier}`,
+      how: 'Si no contesta al correo, envíaselo por donde soléis hablar. Lleva el enlace al trato.',
+      // «Falta que reconfirmes que traes tu pantalla de bajo al concierto del
+      // sábado 19 de diciembre en La sala. Tienes hasta el jueves 17 de
+      // diciembre. Se hace aquí: …»
+      text: (piece: string, gig: string, lastDay: string, link: string) =>
+        `Falta que reconfirmes que traes tu ${piece} al ${gig}. Tienes hasta el ${lastDay}. Se hace aquí: ${link}`,
+      // One time changed after it was reconfirmed, or both: there is no last
+      // day.
+      timeChanged: (piece: string, gig: string, link: string) =>
+        `He cambiado un horario para tu ${piece} en el ${gig}. Falta que reconfirmes la nueva hora. Se hace aquí: ${link}`,
+      bothTimesChanged: (piece: string, gig: string, link: string) =>
+        `He cambiado los horarios para tu ${piece} en el ${gig}. Falta que reconfirmes las nuevas horas. Se hace aquí: ${link}`,
+    },
+  },
   reply: {
     title: 'Responder',
     // «Para el sábado 19 de diciembre, en La sala, Vitoria-Gasteiz. Piden: 4×10, a 8 Ω.»

@@ -1,3 +1,7 @@
+import {
+  planBMessageOf,
+  type MessageToSend,
+} from '@/shared/share/message-to-send'
 import { texts } from '@/shared/texts/es'
 import {
   formatDayOfWeek,
@@ -5,7 +9,7 @@ import {
   pluralCategory,
 } from '@/shared/texts/format'
 import { defaultLocale } from '@/shared/texts/locale'
-import { dayInVenue } from '@/shared/venue-day/venue-day'
+import { dayInVenue, isOverInVenue } from '@/shared/venue-day/venue-day'
 import { bandNameOf } from './bands'
 import { dayOf } from './gig-sheet-form'
 import { planBShown, type PlanBFacts } from './plan-b'
@@ -13,13 +17,19 @@ import { planBShown, type PlanBFacts } from './plan-b'
 // What the gig sheet says of the piece that is asked for.
 export interface WantedSheetFacts {
   link: string
+  // The day of the gig, `2026-12-19`, at the venue.
+  gig_date: string
   venue: string | null
   contact_name?: string | null
   contact_phone?: string | null
+  actions: string[]
   bands: { id: number; name: string }[]
   pieces: {
     id: number
     name: string
+    // Who brings the piece now, and which band when one does.
+    provided_by: string | null
+    band: number | null
     actions: string[]
     wanted: {
       id: number
@@ -67,6 +77,8 @@ export interface WantedShown {
   // «Plan B: la pone Band A.» or «Entra el plan B: la pone Band A.», nothing
   // in a wanted from before it was asked.
   planB: string | null
+  // Once the plan B comes in, what whoever organizes sends the lineup by hand.
+  message: MessageToSend | null
   replies: ReplyRowShown[]
   // «2 respuestas», or «Respuestas» when there are none.
   repliesTitle: string
@@ -119,15 +131,40 @@ function planBSentence(
   return texts.gigSheet.wanted.planB(plan)
 }
 
+type PieceFacts = WantedSheetFacts['pieces'][number]
+
+// Whether the plan B is still what happens with the piece: it is not once
+// somebody else brings it.
+function planBStands(piece: PieceFacts, planB: PlanBFacts): boolean {
+  if (piece.provided_by === null) return true
+  return piece.provided_by === planB.provided_by && piece.band === planB.band
+}
+
+function messageOf(
+  sheet: WantedSheetFacts,
+  piece: string,
+  origin: string,
+): MessageToSend {
+  return planBMessageOf({
+    day: lowerFirst(formatDayOfWeek(dayOf(sheet.gig_date), defaultLocale)),
+    venue: sheet.venue,
+    piece,
+    link: `${origin}/hojas/${sheet.link}`,
+  })
+}
+
 function pathOfPiece(sheet: WantedSheetFacts, piece: number): string {
   return `/hojas/${sheet.link}/piezas/${String(piece)}`
 }
 
-// `null` when the sheet has no such wanted among the ones it asks for.
+// `null` when the sheet has no such wanted among the ones it asks for. The
+// origin is the one of the page, for the link that is sent.
 export function wantedShown(
   sheet: WantedSheetFacts,
   wanted: number,
   read: RepliesFacts,
+  now: Date,
+  origin: string,
 ): WantedShown | null {
   const piece = sheet.pieces.find(({ wanted: asked }) => asked?.id === wanted)
   if (piece === undefined) return null
@@ -146,11 +183,23 @@ export function wantedShown(
     chosen: (read.chosen ?? null) === reply.id,
   }))
   const ofPiece = pathOfPiece(sheet, piece.id)
+  const message = () => {
+    if (!expired || asked.plan_b === null) return null
+    // A band of the lineup reads this page too, with the link of the sheet: the
+    // message is for whoever organizes, who is the one that edits the sheet.
+    if (!sheet.actions.includes('edit_gig_sheet')) return null
+    // An expired wanted stays expired for ever: its message is only for while
+    // the gig is still to come.
+    if (isOverInVenue(sheet.gig_date, now)) return null
+    if (!planBStands(piece, asked.plan_b)) return null
+    return messageOf(sheet, piece.name, origin)
+  }
   return {
     title: piece.name,
     expired,
     deadline: expired ? t.over(day) : t.until(day),
     planB: planBSentence(asked.plan_b, expired, bandName),
+    message: message(),
     replies: rows,
     repliesTitle: repliesTitle(rows.length),
     publicPath: `/se-busca/${String(wanted)}`,
@@ -252,6 +301,14 @@ export function replyShown(
       name: piece.name,
     },
   }
+}
+
+// What of the wanted is sent by hand, if there is something.
+export function messageToSendOf(
+  wanted: WantedShown | null,
+): MessageToSend | null {
+  if (wanted === null) return null
+  return wanted.message
 }
 
 // How many replies a wanted has: none while they are not read.

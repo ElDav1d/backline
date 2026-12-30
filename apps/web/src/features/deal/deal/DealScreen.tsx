@@ -6,7 +6,13 @@ import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { NotAllowed } from '@/shared/identify/not-signed-in'
 import { useIdentifyAndReturn } from '@/shared/identify/useIdentifyAndReturn'
-import { useDeal, useMarkOutcome, useReconfirm } from '../data/deal'
+import { useShareMessage } from '@/shared/share/useShareMessage'
+import {
+  useDeal,
+  useMarkOutcome,
+  useReconfirm,
+  useSheetOfDeal,
+} from '../data/deal'
 import {
   emptyOutcomeForm,
   outcomeProblemsOf,
@@ -20,9 +26,11 @@ import {
   dealPageShownOf,
   markedTurnOf,
   markFailedShownOf,
+  messageToSendOf,
   mustIdentifyFor,
   reconfirmedTurnOf,
   reconfirmFailureShownOf,
+  sheetToReadOf,
   timesSeenOf,
   type ReconfirmFailure,
 } from '../model/deal-page'
@@ -53,7 +61,13 @@ export function DealScreen() {
   const searchParams = useSearchParams()
   useFocusOnMount(titleRef)
   useFocusWhen(reconfirmFailedRef, failures)
-  const shown = dealPageShownOf(read.data)
+  const sheet = useSheetOfDeal(sheetToReadOf(read.data))
+  const shown = dealPageShownOf(read.data, {
+    sheet: sheet.data,
+    now: new Date(),
+    origin: window.location.origin,
+  })
+  const message = useShareMessage(messageToSendOf(shown))
   useFocusWhen(markedRef, markedTurnOf(shown, marks))
   useFocusWhen(labelRef, reconfirmedTurnOf(shown, reconfirms))
   // Whoever is not allowed to read it may only lack a session: they identify
@@ -146,6 +160,8 @@ export function DealScreen() {
         setOutcomeForm({ ...outcomeForm, note })
       }}
       onMark={() => void markIt()}
+      messageCopied={message.copied}
+      onShareMessage={() => void message.share()}
       titleRef={titleRef}
       reconfirmFailedRef={reconfirmFailedRef}
       reconfirmRef={reconfirmRef}

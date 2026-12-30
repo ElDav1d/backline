@@ -18,6 +18,7 @@ import { DealAgreed } from './DealAgreed'
 import { DealDay } from './DealDay'
 import { DealLabel } from './DealLabel'
 import { DealMarked } from './DealMarked'
+import { DealMessage } from './DealMessage'
 import { DealOutcome } from './DealOutcome'
 import { DealTimes } from './DealTimes'
 import { DealWhomToCall } from './DealWhomToCall'
@@ -48,6 +49,10 @@ interface DealViewProps {
   onReasonChange: (reason: string, checked: boolean) => void
   onNoteChange: (note: string) => void
   onMark: () => void
+  // The message to send by hand was copied: on a computer, or if the device has
+  // no share menu.
+  messageCopied: boolean
+  onShareMessage: () => void
   titleRef: Ref<HTMLHeadingElement>
   reconfirmFailedRef: Ref<HTMLDivElement>
   reconfirmRef: Ref<HTMLButtonElement>
@@ -74,6 +79,8 @@ export function DealView({
   onReasonChange,
   onNoteChange,
   onMark,
+  messageCopied,
+  onShareMessage,
   titleRef,
   reconfirmFailedRef,
   reconfirmRef,
@@ -130,6 +137,8 @@ export function DealView({
               onChoose={onChoose}
               onReasonChange={onReasonChange}
               onNoteChange={onNoteChange}
+              messageCopied={messageCopied}
+              onShareMessage={onShareMessage}
               reconfirmFailedRef={reconfirmFailedRef}
               reconfirmRef={reconfirmRef}
               markedRef={markedRef}
@@ -155,6 +164,8 @@ interface DealPageProps {
   onChoose: (choice: OutcomeChoice) => void
   onReasonChange: (reason: string, checked: boolean) => void
   onNoteChange: (note: string) => void
+  messageCopied: boolean
+  onShareMessage: () => void
   reconfirmFailedRef: Ref<HTMLDivElement>
   reconfirmRef: Ref<HTMLButtonElement>
   markedRef: Ref<HTMLParagraphElement>
@@ -174,6 +185,8 @@ function DealPage({
   onChoose,
   onReasonChange,
   onNoteChange,
+  messageCopied,
+  onShareMessage,
   reconfirmFailedRef,
   reconfirmRef,
   markedRef,
@@ -210,6 +223,13 @@ function DealPage({
             <p className={styles.text}>{deal.nextSteps}</p>
           )}
         </div>
+        {deal.message !== null && (
+          <DealMessage
+            message={deal.message}
+            copied={messageCopied}
+            onShare={onShareMessage}
+          />
+        )}
         {deal.times !== null && (
           <dl className={styles.times}>
             <DealTimes times={deal.times} />

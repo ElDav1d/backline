@@ -65,6 +65,7 @@ const shown = {
   lead: null,
   deal: supplierDeal,
   nextSteps: null,
+  message: null,
   times: null,
   forTheDay: null,
   whomToCall: null,
@@ -84,6 +85,9 @@ const organizerTimes = {
   delivery: { label: 'Entrega a las', value: '17:00' },
   pickup: { label: 'Recoge a las', value: '0:30' },
 }
+
+const howToSend =
+  'Si no contesta al correo, envíaselo por donde soléis hablar. Lleva el enlace al trato.'
 
 const toReconfirm = {
   ...shown,
@@ -140,6 +144,8 @@ const meta = {
     onReasonChange: fn(),
     onNoteChange: fn(),
     onMark: fn(),
+    messageCopied: false,
+    onShareMessage: fn(),
     titleRef: { current: null },
     reconfirmFailedRef: { current: null },
     reconfirmRef: { current: null },
@@ -273,6 +279,11 @@ export const OrganizerToReconfirm: Story = {
       ...organizer,
       label: { level: 'pending', pictogram: 'clock', word: 'Sin reconfirmar' },
       lead: 'Juan puede reconfirmar hasta el jueves 17 de diciembre. Si no, el trato se cancela y entra el plan B.',
+      message: {
+        title: 'Mensaje para Juan',
+        how: howToSend,
+        text: 'Falta que reconfirmes que traes tu pantalla de bajo al concierto del sábado 19 de diciembre en La sala. Tienes hasta el jueves 17 de diciembre. Se hace aquí: https://noroadie.com/tratos/1',
+      },
       times: organizerTimes,
       whomToCall,
       action: changeTimes,
@@ -286,6 +297,11 @@ export const OrganizerToReconfirmAgain: Story = {
       ...organizer,
       label: { level: 'pending', pictogram: 'clock', word: 'Sin reconfirmar' },
       lead: 'Has cambiado las horas a las que Juan entrega y recoge su pantalla de bajo, y todavía no ha reconfirmado las nuevas. Si no contesta, pégale un toque por si acaso.',
+      message: {
+        title: 'Mensaje para Juan',
+        how: howToSend,
+        text: 'He cambiado los horarios para tu pantalla de bajo en el concierto del sábado 19 de diciembre en La sala. Falta que reconfirmes las nuevas horas. Se hace aquí: https://noroadie.com/tratos/1',
+      },
       times: {
         delivery: { label: 'Entrega a las', value: '16:00' },
         pickup: { label: 'Recoge a la', value: '1:00' },
@@ -322,6 +338,11 @@ export const OrganizerNotReconfirmed: Story = {
       deal: null,
       nextSteps:
         'La hoja y las listas de carga ya lo dicen. Avisa a las bandas del cartel. Si te da tiempo, puedes publicar otro «se busca».',
+      message: {
+        title: 'Mensaje para las bandas del cartel',
+        how: 'Envíalo por donde soléis hablar. Lleva el enlace a la hoja.',
+        text: 'Cambio en el concierto del sábado 19 de diciembre en La sala. Pantalla de bajo: entra el plan B. La hoja dice quién pone cada cosa: https://noroadie.com/hojas/Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9v',
+      },
       action: {
         label: 'Publicar otro «se busca»',
         href: '/hojas/hoja-a/piezas/1/se-busca',
