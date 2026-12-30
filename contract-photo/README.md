@@ -24,6 +24,7 @@ Lo que queda en el repositorio de cada cosa diseñada. Qué es y cómo se constr
 | La cabecera de producto | `page-header/page-header.md` y `page-header/captures/` |
 | Los pictogramas | `pictograms/` |
 | La marca: el logotipo y el isotipo | `brand/brand.md` y los SVG de `brand/` |
+| Los iconos: el de pestaña y el de la aplicación | `app-icons/app-icons.md` y los ficheros de `app-icons/` |
 
 Y las pantallas, cada una con su ficha y sus capturas:
 

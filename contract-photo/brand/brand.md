@@ -55,7 +55,7 @@ Es lo que se reconoce del producto: en la cabecera, en la pestaña del navegador
 
 - **No hay monogramas** ni otra pieza que las tres de arriba.
 - **No fija el nombre accesible ni el enlace de la marca en la cabecera:** son de `contract-photo/page-header/page-header.md`.
-- **No lleva el icono de la aplicación ni el de pestaña ya montados:** son del #379 y del #498, y salen del isotipo.
+- **No lleva el icono de la aplicación ni el de pestaña ya montados:** están en `contract-photo/app-icons/app-icons.md`, y salen del isotipo.
 
 ## Registro de nodos
 
