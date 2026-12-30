@@ -20,6 +20,11 @@ export function davidsReview(pr: number, review: string): string {
   return `gh api repos/{owner}/{repo}/pulls/${pr}/reviews/${review} --jq '${BY_DAVID} | .body'`
 }
 
+// The command for one comment, which brings nothing if it is not David's.
+export function davidsComment(comment: string): string {
+  return `gh api repos/{owner}/{repo}/issues/comments/${comment} --jq '${BY_DAVID} | .body'`
+}
+
 export function ticketComments(number: number): string {
   return davidsList(`issues/${number}/comments`, 'created_at, body')
 }

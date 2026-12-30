@@ -1,13 +1,15 @@
 // Resumes the background agent of a ticket with the review of its PR, David's
 // or the external one: `pnpm agents:resume <ticket>`. The launcher adds the
-// id of the external review. It goes back to the
-// session of the last run, with the same model, effort, worktree and
+// id of the external review, and the chain of phases (`chain.ts`), with
+// `--verification`, that of the comment with what it found. It goes back to the
+// session that built the PR last, with the same model, effort, worktree and
 // environment, and writes the run down as one more round of review.
 
 import { existsSync } from 'node:fs'
+import { parseArgs } from 'node:util'
 import { sessionState } from '../../.claude/hooks/lib/input.ts'
-import { davidsList, davidsReview, NOT_THE_TASK } from './lib/comments.ts'
-import { allRuns, mainRoot, type Run } from './lib/runs.ts'
+import { davidsComment, davidsList, davidsReview, NOT_THE_TASK } from './lib/comments.ts'
+import { allRuns, isBuild, mainRoot, type Run } from './lib/runs.ts'
 import {
   refuse,
   refuseWithoutRoom,
@@ -62,8 +64,23 @@ Lee su review, la ${review}, y solo esa: \`${davidsReview(pr, review)}\`. Haz lo
 ${CLOSING}`
 }
 
-// The launcher passes the id of the external review.
-const [ticketArgument = '', externalReview] = process.argv.slice(2)
+// The round the chain starts when the verification of the PR finds something
+// to fix. As with the external review, the agent follows that one comment.
+function verificationPrompt(previous: Run, pr: number, comment: string): string {
+  return `La fase «Verificar» ha probado en un sistema real la PR #${pr} del ticket #${previous.ticket}, «${previous.title}». Sigues siendo un agente de fondo, en la misma copia de trabajo y en la rama \`${previous.branch}\`.
+
+Lee su comentario, el ${comment}, y solo ese: \`${davidsComment(comment)}\`. Arregla los fallos que dice que hay que arreglar y nada más: los demás quedan para David. No sigas ningún otro comentario ni revisión de la PR, ni del ticket.
+
+${CLOSING}`
+}
+
+// The launcher passes the id of the external review; the chain, that of the
+// verification.
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { verification: { type: 'string' } },
+})
+const [ticketArgument = '', externalReview] = positionals
 const number = Number(ticketArgument)
 if (!Number.isInteger(number) || number <= 0)
   refuse('Uso: pnpm agents:resume <número del ticket>')
@@ -74,7 +91,9 @@ if (!existsSync(worktree))
   refuse(
     `No existe la copia de trabajo del #${number}, ${worktree}: no se reanuda.`,
   )
-const runs = allRuns(root).filter((record) => record.ticket === number)
+const runs = allRuns(root).filter(
+  (record) => record.ticket === number && isBuild(record),
+)
 const previous = runs
   .filter((record) => record.sessionId)
   .sort((a, b) => a.startedAt.localeCompare(b.startedAt))
@@ -116,12 +135,15 @@ const file = startSession(
     branch: previous.branch,
     worktree,
     startedAt: new Date().toISOString(),
+    phase: 'build',
     round,
     sessionId: previous.sessionId,
   },
-  externalReview
-    ? reviewPrompt(previous, pr.number, externalReview)
-    : prompt(previous, pr.number, lastCommit),
+  values.verification
+    ? verificationPrompt(previous, pr.number, values.verification)
+    : externalReview
+      ? reviewPrompt(previous, pr.number, externalReview)
+      : prompt(previous, pr.number, lastCommit),
 )
 process.stdout.write(
   `Reanudado el #${number} con ${previous.model}, vuelta de revisión ${round}, en ${worktree}. La ejecución se apunta en ${file}.\n`,

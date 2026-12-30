@@ -98,14 +98,17 @@ const DENIED = ['Bash(*--out*)', 'Bash(*--no-index*)', 'Read(~/**)']
 // repository is public, so it names none of them. A folder without
 // `SKILL.md`, or with a link inside, is left out: a link could lead to
 // anything of David's. Each one left out, and a review without experts, is
-// said in the run's log.
-export function expertSkills(): string[] {
+// said in the run's log, or wherever `say` takes it.
+export function expertSkills(
+  who = 'Revisión',
+  say = (text: string): void => void process.stderr.write(`${text}\n`),
+): string[] {
   const listed = (process.env.BACKLINE_REVIEW_SKILLS ?? '')
     .split(':')
     .filter(Boolean)
   if (listed.length === 0)
-    process.stderr.write(
-      'Revisión sin expertos: BACKLINE_REVIEW_SKILLS no nombra ninguna skill.\n',
+    say(
+      `${who} sin expertos: BACKLINE_REVIEW_SKILLS no nombra ninguna skill.`,
     )
   return listed.filter((folder) => {
     const problem = !existsSync(join(folder, 'SKILL.md'))
@@ -113,8 +116,7 @@ export function expertSkills(): string[] {
       : hasLink(folder)
         ? 'tiene un enlace dentro'
         : null
-    if (problem)
-      process.stderr.write(`Revisión sin la skill de ${folder}: ${problem}.\n`)
+    if (problem) say(`${who} sin la skill de ${folder}: ${problem}.`)
     return problem === null
   })
 }
@@ -421,6 +423,40 @@ export function precision(
     mustFix: of('mustFix'),
     details: of('details'),
   }
+}
+
+// A review of the PR from David's account with the external review's mark:
+// anyone can review a PR of a public repository.
+interface Published {
+  id: number
+  body: string
+  user: { login: string } | null
+}
+
+// The external review the cloud left in a PR, or null while there is none.
+export function externalReview(
+  cwd: string,
+  pr: number,
+): { id: number; findings: Findings } | null {
+  const answer = spawnSync(
+    'gh',
+    [
+      'api',
+      `repos/${BOARD.owner}/${BOARD.repository}/pulls/${pr}/reviews?per_page=100`,
+    ],
+    { cwd, encoding: 'utf8' },
+  )
+  let reviews: Published[]
+  try {
+    reviews = JSON.parse(answer.stdout ?? '') as Published[]
+  } catch {
+    return null
+  }
+  const found = reviews.find(
+    (review) => review.user?.login === BOARD.owner && marked(review.body),
+  )
+  const findings = found && marked(found.body)
+  return found && findings ? { id: found.id, findings } : null
 }
 
 export function toFix(outcome: Outcome | undefined): boolean {
