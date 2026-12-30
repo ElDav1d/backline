@@ -109,7 +109,7 @@ export const texts = {
   },
   // Provisional: there is no photo of it yet (#560).
   signOut: {
-    line: 'Al cerrarla se borra de este dispositivo lo guardado para leer sin cobertura.',
+    line: 'Al cerrar sesión se borra de este dispositivo lo guardado para leer sin cobertura.',
     action: 'Cerrar sesión',
     waiting: 'Cerrando sesión…',
     failed:

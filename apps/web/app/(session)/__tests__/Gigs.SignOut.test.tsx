@@ -94,7 +94,7 @@ it('offers to sign out, and says what is deleted, under the list', async () => {
   const signOut = await screen.findByRole('button', { name: 'Cerrar sesión' })
 
   expect(signOut).toHaveAccessibleDescription(
-    'Al cerrarla se borra de este dispositivo lo guardado para leer sin cobertura.',
+    'Al cerrar sesión se borra de este dispositivo lo guardado para leer sin cobertura.',
   )
   const privacy = screen.getByRole('link', {
     name: 'Qué hacemos con tus datos',

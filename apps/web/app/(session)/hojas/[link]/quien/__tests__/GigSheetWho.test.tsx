@@ -1,4 +1,5 @@
 import { navigation } from './setupTests'
+import { Activity } from 'react'
 import { expect, it } from 'vitest'
 import { cleanup, render, screen } from '@/testing/render'
 import Page from '../page'
@@ -188,4 +189,30 @@ it('does not go on when the band was chosen and then taken back', async () => {
   const band = await screen.findByRole('combobox', { name: /tu banda/i })
   expect(band).toHaveAccessibleDescription('Elige tu banda.')
   expect(navigation.push).not.toHaveBeenCalled()
+})
+
+// Next.js keeps the screen it leaves, hidden, with what was written in it.
+it('does not show the name of another person once somebody identifies in this tab', async () => {
+  withTheLink()
+  const { rerender } = render(
+    <Activity mode="visible">
+      <Page />
+    </Activity>,
+  )
+  await typeIn(/tu nombre/i, 'Ana')
+  rerender(
+    <Activity mode="hidden">
+      <Page />
+    </Activity>,
+  )
+  localStorage.setItem('identified-at', '1798628400000')
+
+  rerender(
+    <Activity mode="visible">
+      <Page />
+    </Activity>,
+  )
+
+  const name = await screen.findByRole('textbox', { name: /tu nombre/i })
+  expect(name).toHaveValue('')
 })

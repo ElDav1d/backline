@@ -68,7 +68,7 @@ it('offers to sign out, and says what is deleted, at the end of the deal', async
   const signOut = await screen.findByRole('button', { name: 'Cerrar sesión' })
 
   expect(signOut).toHaveAccessibleDescription(
-    'Al cerrarla se borra de este dispositivo lo guardado para leer sin cobertura.',
+    'Al cerrar sesión se borra de este dispositivo lo guardado para leer sin cobertura.',
   )
   const agreed = screen.getByText('Todo lo acordado')
   expect(agreed.compareDocumentPosition(signOut)).toBe(

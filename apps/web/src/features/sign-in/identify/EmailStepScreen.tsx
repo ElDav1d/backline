@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { texts } from '@/shared/texts/es'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
+import { forgetWhatWasHalfDone } from '@/shared/offline/forget-saved'
 import { useStartSignIn } from '../data/sign-in'
 import { rememberWhereToReturn } from '../data/where-to-return'
 import {
@@ -52,7 +53,8 @@ export function EmailStepScreen({
       setFailures((count) => count + 1)
       return
     }
-    if (from !== null) rememberWhereToReturn(returnPathOf(from.path))
+    if (from === null) forgetWhatWasHalfDone()
+    else rememberWhereToReturn(returnPathOf(from.path))
     onSent(address)
   }
 

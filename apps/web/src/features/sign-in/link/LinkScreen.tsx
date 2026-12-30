@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { useConfirmLink } from '../data/sign-in'
-import { takeWhereToReturn } from '../data/where-to-return'
-import { returnPathOf } from '../model/sign-in'
+import { recallWhereToReturn, takeWhereToReturn } from '../data/where-to-return'
+import { askAnotherHrefOf, returnPathOf } from '../model/sign-in'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { useSlowWait } from '../views/useSlowWait'
 import { IdentifyLinkView } from './IdentifyLinkView'
@@ -12,6 +12,7 @@ import { IdentifyLinkView } from './IdentifyLinkView'
 export function LinkScreen({ token }: { token: string }) {
   const router = useRouter()
   const confirm = useConfirmLink()
+  const [returnTo] = useState(recallWhereToReturn)
   const [expired, setExpired] = useState(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
   // The title says what happens: it has the focus when the page opens and
@@ -32,7 +33,7 @@ export function LinkScreen({ token }: { token: string }) {
 
   return (
     <IdentifyLinkView
-      askAnotherHref="/sign-in"
+      askAnotherHref={askAnotherHrefOf(returnTo)}
       onEnter={() => void enter()}
       waiting={confirm.isPending}
       slow={slow}

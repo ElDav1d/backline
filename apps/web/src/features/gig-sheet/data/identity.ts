@@ -1,6 +1,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { DECLARED_IDENTITY_KEY_PREFIX } from '@/shared/data-cache/data-cache-key'
+import { useWhenIdentified } from '@/shared/data-cache/useWhenIdentified'
 import type { Identity } from '../model/identity'
 
 // Who the person said they were in the gig sheet of `link`, kept on the
@@ -32,14 +33,17 @@ export function recallIdentity(link: string): Identity | null {
 
 // Who the person said they were, read each time the screen is shown: Next.js
 // keeps the screen it leaves, so what they said meanwhile must be read again.
-// Whoever has not said it is sent to say it before anything.
+// So it is when somebody identifies themselves, which deletes it. Whoever has
+// not said it is sent to say it before anything.
 export function useIdentity(link: string): Identity | null {
   const router = useRouter()
   const [saved, setSaved] = useState(() => savedIdentity(link))
-  useEffect(() => {
+  const readAgain = () => {
     const found = savedIdentity(link)
     if (identityOfSaved(found) === null) router.replace(`/hojas/${link}/quien`)
     setSaved(found)
-  }, [link, router])
+  }
+  useEffect(readAgain, [link, router])
+  useWhenIdentified(readAgain)
   return identityOfSaved(saved)
 }

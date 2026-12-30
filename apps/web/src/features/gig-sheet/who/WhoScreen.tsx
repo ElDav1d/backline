@@ -3,6 +3,7 @@
 import { useParams, useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
+import { useWhenIdentified } from '@/shared/data-cache/useWhenIdentified'
 import { recallIdentity, rememberIdentity } from '../data/identity'
 import { useGigSheet } from '../data/gig-sheet'
 import {
@@ -34,6 +35,10 @@ export function WhoScreen() {
   const bandRef = useRef<HTMLSelectElement>(null)
   const roleRef = useRef<HTMLInputElement>(null)
   useFocusOnMount(titleRef)
+  // What was written may be of whoever used the browser before.
+  useWhenIdentified(() => {
+    setWritten({})
+  })
   // The first field with an error takes the focus.
   const firstWithError = () => {
     if (errors.name) return nameRef

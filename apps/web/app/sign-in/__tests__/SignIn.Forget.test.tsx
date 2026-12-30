@@ -5,12 +5,20 @@ import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
 import { clickEnter, clickSend, typeCode, typeEmail } from './helpers'
-import { codeMock, emailMock, wrongCodeMock } from './mocks'
+import { codeMock, emailMock, linkExpiredMock, wrongCodeMock } from './mocks'
 
 function withWrongCode() {
   server.use(
     http.post(`${API_BASE}/sign-in/code`, () =>
       HttpResponse.json(wrongCodeMock, { status: 400 }),
+    ),
+  )
+}
+
+function withExpiredLink() {
+  server.use(
+    http.post(`${API_BASE}/sign-in/link`, () =>
+      HttpResponse.json(linkExpiredMock, { status: 400 }),
     ),
   )
 }
@@ -70,6 +78,58 @@ it('keeps the form half written of whoever identifies', async () => {
     expect(navigation.replace).toHaveBeenCalled()
   })
   expect(localStorage.getItem('gig-sheet-draft')).toBe('{"venue":"Venue A"}')
+})
+
+// Ana filled the form in, asked for her email and left. Juan comes to identify
+// himself on his own: what she left would be sent as if it were his.
+it('forgets the form of another person, and where they were going, when somebody asks for their email from nowhere', async () => {
+  localStorage.setItem('gig-sheet-draft', '{"venue":"Venue A"}')
+  localStorage.setItem('sign-in-return', '/hojas/nueva?identificado=1')
+  const asked = render(<Page />)
+  await typeEmail(emailMock)
+  await clickSend()
+  await screen.findByRole('heading', { level: 1, name: 'Mira tu correo' })
+  asked.unmount()
+  navigation.searchParams = new URLSearchParams('token=abc')
+  render(<Page />)
+
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith('/')
+  })
+  expect(localStorage.getItem('gig-sheet-draft')).toBeNull()
+})
+
+it('keeps the form of whoever asks for their email to go on with it', async () => {
+  localStorage.setItem('gig-sheet-draft', '{"venue":"Venue A"}')
+  navigation.searchParams = new URLSearchParams({
+    volver: '/hojas/nueva?identificado=1',
+  })
+  render(<Page />)
+
+  await typeEmail(emailMock)
+  await clickSend()
+
+  await screen.findByRole('heading', { level: 1, name: 'Mira tu correo' })
+  expect(localStorage.getItem('gig-sheet-draft')).toBe('{"venue":"Venue A"}')
+})
+
+it('asks for another link without losing what the person was doing', async () => {
+  withExpiredLink()
+  localStorage.setItem('sign-in-return', '/hojas/nueva?identificado=1')
+  navigation.searchParams = new URLSearchParams('token=abc')
+  render(<Page />)
+
+  await clickEnter()
+
+  const askAnother = await screen.findByRole('link', {
+    name: 'Pedir otro enlace',
+  })
+  expect(askAnother).toHaveAttribute(
+    'href',
+    '/sign-in?volver=%2Fhojas%2Fnueva%3Fidentificado%3D1',
+  )
 })
 
 it('deletes nothing when the code is wrong', async () => {

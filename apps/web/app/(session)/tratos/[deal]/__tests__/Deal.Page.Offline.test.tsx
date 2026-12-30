@@ -235,11 +235,13 @@ it('stops showing the deal it kept, and deletes it, when the API refuses it', as
   })
 })
 
-it('reads the deal again when somebody identifies in another tab', async () => {
+// The API may take a minute to wake up: until it answers, what shows would be
+// of whoever used the browser before.
+it('stops showing the deal as soon as somebody identifies in another tab, before the API answers', async () => {
   withTheDeal(reconfirmedMock)
   render(<Page />)
   const label = await screen.findByText('Reconfirmado')
-  withTheDealRefused()
+  withAReadThatNeverEnds()
   localStorage.setItem('identified-at', '1798628400000')
 
   act(() => {

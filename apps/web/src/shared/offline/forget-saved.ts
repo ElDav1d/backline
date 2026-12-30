@@ -9,15 +9,15 @@ import {
   markSessionClosed,
   tellThisTab,
 } from '@/shared/data-cache/session-changes'
+import { forgetSavedAddresses } from './saved-addresses'
 
 // Deletes all that was saved on the device: the data the screens read, who the
 // person said they were, what was written in a form, where they were going
-// back to and the copy of each page. It runs when the session closes, so that
+// back to and the copy of each page, with its address. It runs when the session closes, so that
 // whoever uses the device next finds nothing of the previous person.
 export async function forgetWhatWasSaved(): Promise<void> {
   deleteWhatWasRead()
-  localStorage.removeItem(GIG_SHEET_DRAFT_KEY)
-  localStorage.removeItem(WHERE_TO_RETURN_KEY)
+  forgetWhatWasHalfDone()
   markSessionClosed()
   await deletePages()
   // Last: this tab leaves the page when it hears it.
@@ -32,6 +32,15 @@ export function forgetWhatWasRead(): void {
   deleteWhatWasRead()
   markIdentified()
   tellThisTab()
+}
+
+// Deletes what was written in a form and where the person was going back to. It
+// also runs when somebody asks for their email without coming from any screen:
+// what is there was left by another person, or by a trip that was given up, and
+// the link of the email would go on with it.
+export function forgetWhatWasHalfDone(): void {
+  localStorage.removeItem(GIG_SHEET_DRAFT_KEY)
+  localStorage.removeItem(WHERE_TO_RETURN_KEY)
 }
 
 function deleteWhatWasRead(): void {
@@ -49,6 +58,8 @@ async function deletePages(): Promise<void> {
   try {
     const saved = await caches.keys()
     await Promise.all(saved.map((name) => caches.delete(name)))
+    // After the pages: deleted, the service worker writes no address of theirs.
+    await forgetSavedAddresses()
   } catch {
     return
   }

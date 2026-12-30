@@ -10,6 +10,10 @@ export function rememberWhereToReturn(path: string): void {
   localStorage.setItem(KEY, path)
 }
 
+export function recallWhereToReturn(): string | null {
+  return localStorage.getItem(KEY)
+}
+
 export function takeWhereToReturn(): string | null {
   const path = localStorage.getItem(KEY)
   localStorage.removeItem(KEY)

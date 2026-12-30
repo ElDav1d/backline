@@ -35,3 +35,57 @@ it('deletes who the person said they were in each gig sheet', async () => {
   expect(localStorage.getItem('declared-identity:link-b')).toBeNull()
   vi.unstubAllGlobals()
 })
+
+// The addresses Serwist keeps, as the browser gives them: the answer to opening
+// them arrives later.
+function withTheSavedAddresses(addresses: string[] | null) {
+  const undone = vi.fn()
+  vi.stubGlobal('caches', { keys: () => Promise.resolve([]) })
+  vi.stubGlobal('indexedDB', {
+    open: () => {
+      const opening: Record<string, unknown> = {
+        transaction: { abort: undone },
+        // eslint-disable-next-line backline/vocabulary -- es el nombre que le da el navegador
+        result: {
+          close: () => undefined,
+          transaction: () => {
+            const emptying: Record<string, unknown> = {
+              objectStore: () => ({
+                clear: () => addresses?.splice(0),
+              }),
+            }
+            queueMicrotask(() => {
+              ;(emptying.oncomplete as () => void)()
+            })
+            return emptying
+          },
+        },
+      }
+      queueMicrotask(() => {
+        const heard = addresses === null ? 'onupgradeneeded' : 'onsuccess'
+        ;(opening[heard] as () => void)()
+      })
+      return opening
+    },
+  })
+  return undone
+}
+
+it('deletes the addresses of the pages, which carry the link of each gig sheet', async () => {
+  const addresses = ['/hojas/link-a', '/tratos/1']
+  withTheSavedAddresses(addresses)
+
+  await forgetWhatWasSaved()
+
+  expect(addresses).toEqual([])
+  vi.unstubAllGlobals()
+})
+
+it('leaves no empty database behind when no address was saved', async () => {
+  const undone = withTheSavedAddresses(null)
+
+  await forgetWhatWasSaved()
+
+  expect(undone).toHaveBeenCalledOnce()
+  vi.unstubAllGlobals()
+})
