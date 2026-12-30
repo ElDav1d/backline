@@ -7,12 +7,17 @@ import {
   QueryClientProvider,
   type Query,
 } from '@tanstack/react-query'
-import type { Persister } from '@tanstack/react-query-persist-client'
+import type {
+  PersistedClient,
+  Persister,
+} from '@tanstack/react-query-persist-client'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
-import { useState, type ReactNode } from 'react'
-import { retryRead } from '../identify/not-signed-in'
+import { useEffect, useState, type ReactNode } from 'react'
+import { isRefusal, retryRead } from '../identify/not-signed-in'
 import { DATA_CACHE_KEY, DATA_VERSION } from './data-cache-key'
+import { ForgetWithTheSession } from './ForgetWithTheSession'
 import { SAVED_FOR_SECONDS } from './saved-for'
+import { sessionChangedAt } from './session-changes'
 
 // How long what a screen read stays saved on the device.
 const SAVED_FOR = SAVED_FOR_SECONDS * 1000
@@ -32,6 +37,36 @@ function isStillSaved(query: Query): boolean {
   )
 }
 
+// What is written on the device, decided at the moment of writing it: it waits
+// up to a second, and the session may have changed meanwhile. What was read
+// before it closed, or before somebody identified themselves, is not written
+// again, whichever tab still holds it.
+function writtenOnTheDevice(saved: PersistedClient): string {
+  const changedAt = sessionChangedAt()
+  const queries = saved.clientState.queries.filter(
+    (query) => query.state.dataUpdatedAt > changedAt,
+  )
+  return JSON.stringify({
+    ...saved,
+    clientState: { ...saved.clientState, queries },
+  })
+}
+
+// A read the API refuses leaves nothing of what was kept of it: neither on the
+// screen nor, as it is saved without data, on the device.
+function useDropWhatIsRefused(client: QueryClient) {
+  useEffect(
+    () =>
+      client.getQueryCache().subscribe((change) => {
+        if (change.type !== 'updated') return
+        if (change.action.type !== 'error') return
+        if (!isRefusal(change.action.error)) return
+        change.query.setState({ data: undefined, dataUpdatedAt: 0 })
+      }),
+    [client],
+  )
+}
+
 interface DataCacheProviderProps {
   client: QueryClient
   persister: Persister
@@ -45,6 +80,7 @@ export function DataCacheProvider({
 }: DataCacheProviderProps) {
   // Once, before any screen reads.
   useState(startWithTheSignalTheBrowserSees)
+  useDropWhatIsRefused(client)
   return (
     <PersistQueryClientProvider
       client={client}
@@ -55,7 +91,7 @@ export function DataCacheProvider({
         dehydrateOptions: { shouldDehydrateQuery: isStillSaved },
       }}
     >
-      {children}
+      <ForgetWithTheSession>{children}</ForgetWithTheSession>
     </PersistQueryClientProvider>
   )
 }
@@ -82,6 +118,7 @@ export function SessionDataCache({ children }: { children: ReactNode }) {
     createAsyncStoragePersister({
       storage: deviceStorage(),
       key: DATA_CACHE_KEY,
+      serialize: writtenOnTheDevice,
     }),
   )
   return (
@@ -113,5 +150,9 @@ function deviceStorage() {
 // identifying: nothing of theirs is saved on the device.
 export function UnsavedDataCache({ children }: { children: ReactNode }) {
   const [client] = useState(() => new QueryClient())
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  return (
+    <QueryClientProvider client={client}>
+      <ForgetWithTheSession>{children}</ForgetWithTheSession>
+    </QueryClientProvider>
+  )
 }

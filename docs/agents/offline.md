@@ -76,6 +76,25 @@ Las reglas de lo guardado son propias, en `apps/web/src/shared/offline/service-w
 - **Una consulta se queda en memoria mientras la página está abierta.** 30 días no caben en un temporizador del navegador, que con más de unos 24 días salta al momento y habría tirado la consulta antes de guardarla. Al guardar se dejan fuera los datos leídos hace más de 30 días.
 - **Safari borra lo guardado por una web tras 7 días sin visitarla,** salvo si está instalada en la pantalla de inicio. Sin probar en un iPhone.
 
+### Qué se borra y cuándo
+
+Hecho en el #558, con las decisiones de su comentario.
+
+| Cuándo | Qué se borra | Qué se queda |
+|---|---|---|
+| Se cierra la sesión, desde «Tus conciertos» o desde la página del trato | Los datos de las pantallas, quién dijo ser en cada hoja, el formulario a medias de una hoja, la dirección a la que se iba a volver y las copias de las páginas | Nada de la persona |
+| Alguien se identifica, con el código, con el enlace o con el del correo «Te han elegido» | Los datos de las pantallas y quién dijo ser en cada hoja: el dispositivo no sabe de quién eran | El formulario a medias, la dirección a la que se vuelve y las copias de las páginas, que no llevan datos |
+| La API niega una lectura, con un 401 o un 403 | Los datos de esa lectura, en la pantalla y en el dispositivo | Lo demás |
+
+- **Sin señal, o si la API no la cierra, la sesión sigue abierta y no se borra nada.**
+- **Los borrados los hace `apps/web/src/shared/offline/forget-saved.ts`.** Una clave nueva de `localStorage` que lleve algo de una persona se añade ahí, y su nombre, a `data-cache-key.ts`.
+- **Quedan dos horas en el dispositivo:** cuándo se cerró una sesión y cuándo se identificó alguien, sin decir quién. Con ellas se enteran las demás pestañas y las páginas que el navegador guarda enteras para el botón de atrás. Están en `apps/web/src/shared/data-cache/session-changes.ts`.
+- **Al cerrarse la sesión, cada pestaña del producto se vacía y carga entera la pantalla de identificarse,** también la que tiene a medias «Añadir un concierto». Cargar otra página es lo que vacía la memoria, con las pantallas que Next.js guarda ocultas. Una pestaña que solo ha abierto páginas públicas no se mueve.
+- **Lo leído antes de una de esas dos horas no se vuelve a escribir en el dispositivo,** aunque una pestaña lo tenga todavía en memoria. Se decide al escribir, en `DataCacheProvider.tsx`.
+- **La lectura negada se trata en la caché de datos, no en cada pantalla.** Una lectura nueva llama a `throwIfRefused`, de `apps/web/src/shared/identify/not-signed-in.ts`, antes de mirar si la respuesta fue bien.
+- **Mientras la API contesta, la copia guardada se pinta,** como en cualquier lectura: hasta que contesta no se sabe que la niega.
+- **Lo que no evita nada de esto:** un dispositivo que se deja con la sesión abierta y sin señal enseña lo guardado, hasta que caduca.
+
 ### El tiempo máximo de espera
 
 - **Solo las pantallas que dicen de cuándo son sus datos** (la hoja, su día, su lista de carga y la página del trato, en `apps/web/src/shared/offline/dated-screens.ts`) esperan poco y guardan 30 días. Cualquier otra página, como la pública de un «se busca», lleva sus datos dentro sin decir de cuándo son: espera a la red sin límite, y su copia solo sirve sin red y dura 24 horas, como traía Serwist.

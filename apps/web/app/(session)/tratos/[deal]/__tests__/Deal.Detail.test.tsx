@@ -137,3 +137,14 @@ it('does not keep the token of the link on the device', async () => {
   }
   expect(kept).toBe(false)
 })
+
+it('deletes what the device had saved once the link signs whoever opens it in', async () => {
+  localStorage.setItem('declared-identity:link-a', '{"name":"Ana"}')
+  localStorage.setItem('gig-sheet-draft', '{"venue":"Venue A"}')
+  render(<Page />)
+
+  await screen.findByRole('link', { name: 'No puedo llevarla' })
+
+  expect(localStorage.getItem('declared-identity:link-a')).toBeNull()
+  expect(localStorage.getItem('gig-sheet-draft')).toBe('{"venue":"Venue A"}')
+})

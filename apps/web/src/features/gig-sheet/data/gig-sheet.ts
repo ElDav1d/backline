@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
-import { NotSignedIn } from '@/shared/identify/not-signed-in'
+import { throwIfRefused } from '@/shared/identify/not-signed-in'
 import type { GigSheetForm } from '../model/gig-sheet-form'
 import type { Choice } from '../model/choices'
 import type { Identity } from '../model/identity'
@@ -110,7 +110,7 @@ const GIG_SHEETS_KEY = ['gig-sheets']
 
 async function readList(): Promise<GigList> {
   const response = await fetch(`${API_BASE}/gig-sheets`)
-  if (response.status === 401) throw new NotSignedIn()
+  throwIfRefused(response)
   if (!response.ok) throw new Error('The gigs could not be read')
   return (await response.json()) as GigList
 }
@@ -121,6 +121,7 @@ export function useGigSheets() {
 
 async function read(link: string): Promise<GigSheet> {
   const response = await fetch(`${API_BASE}/gig-sheets/${link}`)
+  throwIfRefused(response)
   if (!response.ok) throw new Error('The gig sheet could not be read')
   return (await response.json()) as GigSheetResponse
 }
@@ -397,6 +398,7 @@ export function useReplies(link: string, wanted: number | null) {
       const response = await fetch(
         `${API_BASE}/gig-sheets/${link}/wanted/${String(wanted)}/replies`,
       )
+      throwIfRefused(response)
       if (!response.ok) throw new Error('The replies could not be read')
       return (await response.json()) as components['schemas']['RepliesResponse']
     },
@@ -449,6 +451,7 @@ export function useSessionEmail() {
     queryKey: ['session'],
     queryFn: async () => {
       const response = await fetch(`${API_BASE}/session`)
+      throwIfRefused(response)
       if (!response.ok) throw new Error('The session could not be read')
       return (
         (await response.json()) as components['schemas']['SessionResponse']

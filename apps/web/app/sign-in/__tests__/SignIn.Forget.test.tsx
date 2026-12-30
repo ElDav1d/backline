@@ -1,0 +1,94 @@
+import { navigation, server } from './setupTests'
+import { http, HttpResponse } from 'msw'
+import { expect, it } from 'vitest'
+import { API_BASE } from '@/shared/api/api-base'
+import { render, screen, waitFor } from '@/testing/render'
+import Page from '../page'
+import { clickEnter, clickSend, typeCode, typeEmail } from './helpers'
+import { codeMock, emailMock, wrongCodeMock } from './mocks'
+
+function withWrongCode() {
+  server.use(
+    http.post(`${API_BASE}/sign-in/code`, () =>
+      HttpResponse.json(wrongCodeMock, { status: 400 }),
+    ),
+  )
+}
+
+const DEAL_OF_ANOTHER = '{"clientState":{"queries":["the deal of another"]}}'
+
+// What whoever used the device before left in it.
+function withWhatAnotherPersonLeft() {
+  localStorage.setItem('REACT_QUERY_OFFLINE_CACHE', DEAL_OF_ANOTHER)
+  localStorage.setItem('declared-identity:link-a', '{"name":"Ana"}')
+}
+
+// The screens of a test save too, and with nothing read they save nothing.
+function savedOfAnother() {
+  const saved = localStorage.getItem('REACT_QUERY_OFFLINE_CACHE') ?? ''
+  return saved.includes('the deal of another')
+}
+
+it('deletes what the device had saved when somebody identifies with the code', async () => {
+  withWhatAnotherPersonLeft()
+  render(<Page />)
+  await typeEmail(emailMock)
+  await clickSend()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalled()
+  })
+  expect(savedOfAnother()).toBe(false)
+  expect(localStorage.getItem('declared-identity:link-a')).toBeNull()
+})
+
+it('deletes what the device had saved when somebody identifies with the link', async () => {
+  withWhatAnotherPersonLeft()
+  navigation.searchParams = new URLSearchParams('token=abc')
+  render(<Page />)
+
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalled()
+  })
+  expect(savedOfAnother()).toBe(false)
+  expect(localStorage.getItem('declared-identity:link-a')).toBeNull()
+})
+
+it('keeps the form half written of whoever identifies', async () => {
+  localStorage.setItem('gig-sheet-draft', '{"venue":"Venue A"}')
+  navigation.searchParams = new URLSearchParams('token=abc')
+  render(<Page />)
+
+  await clickEnter()
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalled()
+  })
+  expect(localStorage.getItem('gig-sheet-draft')).toBe('{"venue":"Venue A"}')
+})
+
+it('deletes nothing when the code is wrong', async () => {
+  withWrongCode()
+  localStorage.setItem('declared-identity:link-a', '{"name":"Ana"}')
+  render(<Page />)
+  await typeEmail(emailMock)
+  await clickSend()
+
+  await typeCode(codeMock)
+  await clickEnter()
+
+  const codeField = await screen.findByRole('textbox', {
+    name: /código de 6 cifras/i,
+  })
+  await waitFor(() => {
+    expect(codeField).toBeInvalid()
+  })
+  expect(localStorage.getItem('declared-identity:link-a')).toBe(
+    '{"name":"Ana"}',
+  )
+})

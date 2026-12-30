@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
-import { NotAllowed } from '@/shared/identify/not-signed-in'
+import { throwIfRefused } from '@/shared/identify/not-signed-in'
+import { forgetWhatWasRead } from '@/shared/offline/forget-saved'
 
 type DealResponse = components['schemas']['DealResponse']
 type DealGoneBody = components['schemas']['DealGoneBody']
@@ -26,6 +27,7 @@ async function openLink(deal: number, token: string): Promise<DealLinkRead> {
     body: JSON.stringify({ token }),
   })
   if (response.ok) {
+    forgetWhatWasRead()
     return { kind: 'open', deal: (await response.json()) as DealResponse }
   }
   if (response.status === 403) {
@@ -47,9 +49,9 @@ async function openLink(deal: number, token: string): Promise<DealLinkRead> {
 }
 
 // Opens the link of the email: it signs whoever was chosen in, while the deal
-// waits for them. It is opened each time the screen opens, and neither its
-// token nor what it gives is kept on the device: it is a mutation, which the
-// data cache does not save.
+// waits for them, and what the device had saved before is deleted. It is opened
+// each time the screen opens, and neither its token nor what it gives is kept
+// on the device: it is a mutation, which the data cache does not save.
 export function useDealLink(deal: number, token: string) {
   const open = useMutation({ mutationFn: () => openLink(deal, token) })
   const { mutate } = open
@@ -67,7 +69,7 @@ export function useDealLink(deal: number, token: string) {
 
 async function read(deal: number): Promise<DealResponse> {
   const response = await fetch(`${API_BASE}/deals/${String(deal)}`)
-  if (response.status === 403) throw new NotAllowed()
+  throwIfRefused(response)
   if (!response.ok) throw new Error('The deal could not be read')
   return (await response.json()) as DealResponse
 }

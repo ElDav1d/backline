@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
+import { forgetWhatWasRead } from '@/shared/offline/forget-saved'
 
 type ErrorBody = components['schemas']['ErrorResponse']
 
@@ -53,6 +54,18 @@ async function ask(
   }
 }
 
+// Opens a session. What the device had saved may be of another person, and it
+// does not know whose it is: it is deleted always.
+async function identify(
+  path: string,
+  body: object,
+  reasons: readonly string[],
+): Promise<Outcome<string>> {
+  const outcome = await ask(path, body, reasons)
+  if (outcome.ok) forgetWhatWasRead()
+  return outcome
+}
+
 export function useStartSignIn() {
   return useMutation({
     mutationFn: (email: string) =>
@@ -66,7 +79,7 @@ type CodeReason =
 export function useConfirmCode() {
   return useMutation({
     mutationFn: ({ email, code }: { email: string; code: string }) =>
-      ask('/sign-in/code', { email, code }, [
+      identify('/sign-in/code', { email, code }, [
         'wrong_code',
         'code_expired',
         'too_many_requests',
@@ -78,7 +91,7 @@ export function useConfirmCode() {
 export function useConfirmLink() {
   return useMutation({
     mutationFn: (token: string) =>
-      ask('/sign-in/link', { token }, ['link_expired']) as Promise<
+      identify('/sign-in/link', { token }, ['link_expired']) as Promise<
         Outcome<'link_expired'>
       >,
   })
