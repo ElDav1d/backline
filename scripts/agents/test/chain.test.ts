@@ -137,6 +137,33 @@ ${CLOSED.description}`,
     )
   })
 
+  it('lets no hidden word reach the description of the PR or the open list', () => {
+    const item = '- [ ] **Crear una hoja.** #7'
+    const repo = ready(
+      {
+        close: [
+          {
+            before_merging: ['Lo dice Adams.'],
+            description: `${CLOSED.description}\n\nSegún ADAMS.`,
+            list_item: `${item}\n  - Adams lo ve bien`,
+          },
+        ],
+      },
+      { BACKLINE_REVIEW_HIDE: 'adams' },
+    )
+    repo.ticket(137, { body: `${item}\n` })
+
+    run(repo)
+
+    const body = repo.prNow()?.body ?? ''
+    assert.match(body, /\*\*Lo dice un experto\.\*\*/)
+    assert.match(body, /Según un experto\./)
+    assert.equal(
+      repo.ticketNow(137).body,
+      `${item}\n  - un experto lo ve bien\n`,
+    )
+  })
+
   it('refuses in every phase the commands that merge, push or write in GitHub', () => {
     const repo = ready()
 

@@ -10,7 +10,7 @@ import {
   readTranscript,
   transcriptOf,
 } from './lib/guides.ts'
-import { allRuns, isBuild, mainRoot, type Run } from './lib/runs.ts'
+import { allRuns, isBuild, isRunning, mainRoot, type Run } from './lib/runs.ts'
 
 function percent(part: number, whole: number): string {
   return `${Math.round((100 * part) / whole)} %`
@@ -20,7 +20,8 @@ function report(root: string, runs: Run[]): string {
   // A round only resumes a session: the launch is the run that reads. The
   // phases around it change no file.
   const launches = runs.filter(
-    (run) => isBuild(run) && !run.round && run.sessionId,
+    (run) =>
+      isBuild(run) && !run.round && run.sessionId && !isRunning(run),
   )
   const measured: ({ run: Run } & Reading)[] = []
   // The runs nothing says what they changed: they are not "no part".

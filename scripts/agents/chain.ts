@@ -7,6 +7,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, rmSync } from 'node:fs'
 import { createServer, type AddressInfo } from 'node:net'
+import { homedir } from 'node:os'
 import { basename, join } from 'node:path'
 import { BOARD, moveCard } from '../../.claude/hooks/lib/board.ts'
 import { invokedExperts, runClaude } from './lib/claude.ts'
@@ -118,7 +119,11 @@ function thePullRequest(): PullRequest {
 }
 
 // Hands the ticket to David, saying why, and ends the chain.
-function stop(reason: string): never {
+// The comment is public: no hidden word, and no path of the computer.
+function stop(said: string): never {
+  const reason = withoutNames(
+    said.replaceAll(root, '.').replaceAll(homedir(), '~'),
+  )
   say(`Se para: ${reason}`)
   const ticket = String(number)
   gh(
@@ -271,7 +276,7 @@ function decide(): void {
       const { answer, invoked } = decided
       if (answer.contradiction) {
         stop(
-          `La fase «Decidir» ha encontrado una contradicción, y no elige ella:\n\n${withoutNames(answer.contradiction)}`,
+          `La fase «Decidir» ha encontrado una contradicción, y no elige ella:\n\n${answer.contradiction}`,
         )
       }
       // Read again, so that nothing written meanwhile is lost.
@@ -503,12 +508,14 @@ function close(): void {
     () => {
       const verification = verificationsOf(root, pr).at(-1)
       if (!verification) return
+      const review = externalReview(root, pr)?.id ?? null
       const item = listItem(readList(), number)
       const closed = runPhase<Closing>(
         'close',
         'origin/main',
         CLOSING_SCHEMA,
-        (ticket) => closePrompt(number, ticket, { pr, verification, item }),
+        (ticket) =>
+          closePrompt(number, ticket, { pr, review, verification, item }),
       )
       if (!closed) return
       const description = closedDescription(
@@ -522,7 +529,7 @@ function close(): void {
       // The list goes first: the description carries the mark that says the
       // phase is done.
       if (item !== null) {
-        const next = closed.answer.list_item?.trimEnd()
+        const next = withoutNames(closed.answer.list_item ?? '').trimEnd()
         const list = readList()
         if (!next || !isSameItem(item, next) || !list.includes(item)) return
         if (next !== item)

@@ -9,7 +9,13 @@ import { existsSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { sessionState } from '../../.claude/hooks/lib/input.ts'
 import { davidsComment, davidsList, davidsReview, NOT_THE_TASK } from './lib/comments.ts'
-import { allRuns, isBuild, mainRoot, type Run } from './lib/runs.ts'
+import {
+  allRuns,
+  isBuild,
+  isRunning,
+  mainRoot,
+  type Run,
+} from './lib/runs.ts'
 import {
   refuse,
   refuseWithoutRoom,
@@ -95,12 +101,12 @@ const runs = allRuns(root).filter(
   (record) => record.ticket === number && isBuild(record),
 )
 const previous = runs
-  .filter((record) => record.sessionId)
+  .filter((record) => record.sessionId && !isRunning(record))
   .sort((a, b) => a.startedAt.localeCompare(b.startedAt))
   .at(-1)
 if (!previous?.sessionId)
   refuse(
-    `El registro no guarda ningún \`sessionId\` del #${number}: no se reanuda.`,
+    `El registro no guarda ningún \`sessionId\` del #${number} que no siga en marcha: no se reanuda.`,
   )
 
 const pr = openPullRequest(previous.branch, root)

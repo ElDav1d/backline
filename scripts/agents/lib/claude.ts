@@ -3,6 +3,7 @@
 // around it.
 
 import { spawnSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { blocksOf } from './blocks.ts'
@@ -109,12 +110,17 @@ export function runClaude(
     .reduce((sum, earlier) => sum + (earlier.costUsd ?? 0), 0)
   const blocksBefore = blocksOf(readTranscriptOf(resumed) ?? '').length
 
+  // A new session gets its id from here and has it in the record before it
+  // starts: one that is cut can still be resumed.
+  const id = resumed ?? randomUUID()
+  writeRun(file, { ...readRun(file), sessionId: id })
+
   const session = spawnSync(
     'claude',
     [
       '-p',
       prompt,
-      ...(resumed ? ['--resume', resumed] : []),
+      ...(resumed ? ['--resume', resumed] : ['--session-id', id]),
       '--model',
       run.model,
       '--effort',
@@ -145,7 +151,7 @@ export function runClaude(
   } catch {
     // The session ended without a result: the record says so with nulls.
   }
-  const sessionId = result?.session_id ?? resumed
+  const sessionId = result?.session_id ?? id
   const transcript = readTranscriptOf(sessionId)
   const blocks = transcript === null ? null : blocksOf(transcript)
 

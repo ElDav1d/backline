@@ -43,6 +43,8 @@ export interface Run {
   // The process that runs the session and writes the rest when it ends.
   pid?: number
   endedAt?: string
+  // Known from the start of the session, so that one that is cut can be
+  // resumed.
   sessionId?: string | null
   durationMs?: number | null
   // What Claude Code reports, in dollars.
@@ -151,11 +153,10 @@ function isAlive(pid: number): boolean {
 
 // A run is going on while it has no end and its process lives. Waiting for
 // the review of its PR, made in the cloud, holds no place.
+export function isRunning(run: Run): boolean {
+  return !run.endedAt && run.pid !== undefined && isAlive(run.pid)
+}
+
 export function runningRuns(root: string): Run[] {
-  return allRuns(root).filter(
-    (run) =>
-      !run.endedAt &&
-      run.pid !== undefined &&
-      isAlive(run.pid),
-  )
+  return allRuns(root).filter(isRunning)
 }

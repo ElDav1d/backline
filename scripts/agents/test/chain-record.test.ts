@@ -23,7 +23,10 @@ describe('the round that fixes what the verification finds', () => {
       'Verificar',
       'Cerrar',
     ])
-    assert.equal(option(sessions[3], '--resume'), 'session-2')
+    assert.equal(
+      option(sessions[3], '--resume'),
+      option(sessions[1], '--session-id'),
+    )
     assert.match(option(sessions[3], '-p') ?? '', /issues\/comments\/900 /)
     assert.notEqual(sessions[4]?.head, sessions[2]?.head)
     assert.match(repo.comments()[0] ?? '', /must-fix=1 -->/)
@@ -59,6 +62,11 @@ describe('the round that fixes what the verification finds', () => {
     ])
     const launch = repo.runs().find((it) => it.phase === 'build' && !it.round)
     assert.deepEqual(launch?.review, { blocking: 1, mustFix: 0, details: 0 })
+    // «Cerrar» reads it, to say what it asked for and is still not fixed.
+    assert.match(
+      option(repo.sessions().at(-1), '-p') ?? '',
+      /pulls\/70\/reviews\/55 /,
+    )
   })
 })
 
@@ -159,6 +167,9 @@ describe('the record of the phases', () => {
     repo.resume('7')
     repo.settled(7, 1)
 
-    assert.equal(option(repo.sessions().at(-1), '--resume'), 'session-2')
+    assert.equal(
+      option(repo.sessions().at(-1), '--resume'),
+      option(repo.sessions()[1], '--session-id'),
+    )
   })
 })

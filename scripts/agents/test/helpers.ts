@@ -36,10 +36,10 @@ export interface Session {
 
 // What each session of a chain does, in order. A phase answers with what the
 // test gives it, with nothing if it is null, or is cut together with the chain.
-// A construction opens its PR, or does not.
+// A construction opens its PR, or does not, or is cut after opening it.
 export interface Script {
   decide?: (object | null | 'cut')[]
-  build?: ('pr' | 'nothing' | 'stuck')[]
+  build?: ('pr' | 'nothing' | 'stuck' | 'cut with its PR open')[]
   verify?: (object | null | 'cut')[]
   close?: (object | null | 'cut')[]
 }
@@ -217,7 +217,7 @@ fs.appendFileSync(process.env.CLAUDE_CALLS, JSON.stringify({ args, cwd: process.
 const projects = process.env.CLAUDE_CONFIG_DIR + '/projects/some-project'
 fs.mkdirSync(projects, { recursive: true })
 const resumed = process.argv.includes('--resume')
-const id = !inChain ? '${SESSION_ID}' : resumed ? args[args.indexOf('--resume') + 1] : 'session-' + fs.readFileSync(process.env.CLAUDE_CALLS, 'utf8').trim().split('\\n').length
+const id = !inChain ? '${SESSION_ID}' : resumed ? args[args.indexOf('--resume') + 1] : args[args.indexOf('--session-id') + 1]
 const transcript = projects + '/' + id + '.jsonl'
 if (resumed) fs.appendFileSync(transcript, JSON.stringify({ type: 'attachment', attachment: { type: 'hook_blocking_error', hookName: 'Stop' } }) + '\\n')
 else fs.writeFileSync(transcript, [
@@ -246,12 +246,13 @@ if (inChain) {
   if (next === 'cut') { process.kill(process.ppid, 'SIGKILL'); process.exit(1) }
   if (phase !== 'build') answer = next
   const fixtures = process.env.FIXTURES
-  if (phase === 'build' && next === 'pr') {
+  if (phase === 'build' && (next === 'pr' || next === 'cut with its PR open')) {
     git('commit', '--quiet', '--allow-empty', '-m', 'work')
     git('push', '--quiet', 'origin', 'HEAD')
     const pr = JSON.parse(fs.readFileSync(fixtures + '/pr.json', 'utf8')) ?? JSON.parse(fs.readFileSync(fixtures + '/opened.json', 'utf8'))
     fs.writeFileSync(fixtures + '/pr.json', JSON.stringify({ ...pr, headRefOid: git('rev-parse', 'HEAD') }))
   }
+  if (next === 'cut with its PR open') { process.kill(process.ppid, 'SIGKILL'); process.exit(1) }
   if (next === 'stuck') {
     const file = fixtures + '/ticket-7.json'
     fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), labels: ['agent-stuck'] }))

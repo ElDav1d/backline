@@ -308,18 +308,19 @@ export function closePrompt(
   ticket: Ticket,
   target: {
     pr: number
+    review: number | null
     verification: { id: number; mustFix: number }
     item: string | null
   },
 ): string {
-  const { pr, verification, item } = target
+  const { pr, review, verification, item } = target
   return `Eres la fase «Cerrar» de la PR #${pr}, que cierra el ticket #${number}, «${ticket.title}», que va abajo. La PR ya está construida, revisada y verificada. Dejas su descripción al día para que David decida si la fusiona: mira la descripción, no el código.
 
-Estás en una copia de \`main\`, sin rama, que se borra al terminar. Lee la PR con \`gh pr view ${pr}\`, su CI con \`gh pr checks ${pr}\`, la verificación con \`${davidsComment(String(verification.id))}\` y, si hace falta, el código con \`git log\` y \`gh pr diff ${pr}\`. Cómo es la descripción de una PR está en \`docs/agents/git.md\`.
+Estás en una copia de \`main\`, sin rama, que se borra al terminar. Lee la PR con \`gh pr view ${pr}\`, su CI con \`gh pr checks ${pr}\`, la verificación con \`${davidsComment(String(verification.id))}\`${review === null ? '' : `, la revisión externa con \`${davidsReview(pr, String(review))}\``} y, si hace falta, el código con \`git log\` y \`gh pr diff ${pr}\`. Cómo es la descripción de una PR está en \`docs/agents/git.md\`.
 
 Responde con esto, en castellano:
 
-- \`before_merging\`: lo que David tiene que saber o decidir antes de fusionar, cada cosa en una o dos frases que se entiendan sin leer el código, de la más importante a la menos. Va arriba y en negrita. Mira los fallos que la verificación deja sin arreglar${verification.mustFix > 0 ? `, que son ${verification.mustFix} y van los primeros` : ''}, lo que ha quedado sin probar, las decisiones del ticket que evitan una puerta suya, la CI si no está en verde y la falta de revisión externa, si no la tiene. Si no hay nada, la lista va vacía.
+- \`before_merging\`: lo que David tiene que saber o decidir antes de fusionar, cada cosa en una o dos frases que se entiendan sin leer el código, de la más importante a la menos. Va arriba y en negrita. Mira los fallos que la verificación deja sin arreglar${verification.mustFix > 0 ? `, que son ${verification.mustFix} y van los primeros` : ''}, lo que ha quedado sin probar, las decisiones del ticket que evitan una puerta suya, la CI si no está en verde y ${review === null ? 'que la PR no tiene revisión externa' : 'lo que la revisión externa pidió arreglar y sigue sin arreglar en el último commit'}. Si no hay nada, la lista va vacía.
 - \`description\`: la descripción entera de la PR al día con lo que hay en su último commit, sin repetir lo de \`before_merging\`. Conserva lo que siga siendo cierto, el enlace al ticket y los criterios copiados letra por letra: marcados, los que la PR cumple. El criterio de \`/verify\` lo marca solo David: déjalo como está.
 - \`list_item\`: ${
     item === null
@@ -354,7 +355,7 @@ export function closedDescription(
       : []),
     ...before_merging,
   ].map((it) =>
-    it
+    withoutNames(it)
       .replace(/\*\*/g, '')
       .replace(/\s*\n\s*/g, ' ')
       .trim(),
@@ -364,7 +365,7 @@ export function closedDescription(
     '- **Nada que saber ni que decidir.**'
   // Only David ticks the criterion of `/verify`.
   const ticked = new Set(current.split(/\r?\n/))
-  const rest = description
+  const rest = withoutNames(description)
     .replace(CLOSING, '')
     .split(/\r?\n/)
     .map((row) =>

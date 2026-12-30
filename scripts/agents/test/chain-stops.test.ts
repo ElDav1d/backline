@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { BOARD } from '../../../.claude/hooks/lib/board.ts'
@@ -11,6 +11,7 @@ import { finding, NOTHING_FOUND, type Repository } from './helpers.ts'
 import {
   CLOSED,
   DECIDED,
+  FAILS,
   option,
   phasesOf,
   ready,
@@ -116,6 +117,21 @@ describe('a ticket that goes back to David', () => {
     assert.equal(repo.ticketNow(7).body.includes('Decisiones'), false)
   })
 
+  it('says why the construction could not start without hidden words or paths of the computer', () => {
+    const repo = ready({}, { BACKLINE_REVIEW_HIDE: 'copia' })
+    const worktree = join(repo.root, '.claude/worktrees/ticket-7')
+    // git refuses a folder it still remembers, naming its whole path.
+    git(repo.root, 'worktree', 'add', '--quiet', '--detach', worktree)
+    rmSync(worktree, { recursive: true })
+
+    run(repo)
+
+    handedOver(repo, /No se puede crear la un experto de trabajo/)
+    const [comment = ''] = ticketComments(repo)
+    assert.match(comment, /'\.\/\.claude\/worktrees\/ticket-7'/)
+    assert.equal(comment.includes(repo.root), false)
+  })
+
   it('stops when the agent that builds hands it over, without another comment', () => {
     const repo = ready({ build: ['stuck'] })
 
@@ -154,6 +170,32 @@ describe('a chain that is cut', () => {
     assert.equal(repo.sessions().length, 4)
   })
 
+  it('fixes what the reviews ask when the agent was cut with its PR already open', () => {
+    const repo = ready({
+      build: ['cut with its PR open'],
+      verify: [FAILS, WORKS],
+    })
+    repo.review({ ...NOTHING_FOUND, findings: [finding('bloqueante')] })
+
+    run(repo)
+
+    const sessions = repo.sessions()
+    assert.deepEqual(phasesOf(sessions), [
+      'Decidir',
+      'Construir',
+      'resume',
+      'Verificar',
+      'resume',
+      'Verificar',
+      'Cerrar',
+    ])
+    for (const round of [sessions[2], sessions[4]])
+      assert.equal(
+        option(round, '--resume'),
+        option(sessions[1], '--session-id'),
+      )
+  })
+
   it('finishes what a construction left when it was cut waiting for its review', () => {
     const repo = ready({ verify: [WORKS, WORKS], close: ['cut', CLOSED] })
     run(repo)
@@ -180,7 +222,10 @@ describe('a chain that is cut', () => {
       'Verificar',
       'Cerrar',
     ])
-    assert.equal(option(sessions[4], '--resume'), 'session-2')
+    assert.equal(
+      option(sessions[4], '--resume'),
+      option(sessions[1], '--session-id'),
+    )
     assert.deepEqual(readRun(file).review, {
       blocking: 1,
       mustFix: 0,
