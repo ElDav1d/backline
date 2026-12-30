@@ -91,6 +91,9 @@ class PieceWantedResponse(BaseModel):
     deal_closed: bool
     # `None` in a wanted from before the plan B was asked.
     plan_b: PlanBResponse | None
+    # Whether the plan B is what happens with the piece: its deal was
+    # cancelled, or its deadline passed with no closed deal.
+    plan_b_enters: bool
 
 
 class PieceResponse(BaseModel):
@@ -223,6 +226,7 @@ def piece_wanted(asked: PieceAsked) -> PieceWantedResponse | None:
             band=plan_b.band_id,
             played_with=plan_b.played_with,
         ),
+        plan_b_enters=asked.plan_b_enters,
     )
 
 

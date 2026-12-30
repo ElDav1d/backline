@@ -608,6 +608,7 @@ export interface components {
             actions: components["schemas"]["Action"][];
             /** Cancelled At */
             cancelled_at: string | null;
+            cancelled_by: components["schemas"]["Who"] | null;
             /** Changed Times */
             changed_times: components["schemas"]["FinalTime"][];
             /** Delivery Time */
@@ -894,6 +895,8 @@ export interface components {
             /** Id */
             id: number;
             plan_b: components["schemas"]["PlanBResponse"] | null;
+            /** Plan B Enters */
+            plan_b_enters: boolean;
             /** Replied */
             replied: boolean;
             state: components["schemas"]["State"];
@@ -1148,6 +1151,12 @@ export interface components {
             name: string;
             state: components["schemas"]["State"];
         };
+        /**
+         * Who
+         * @description Who asks, relative to the thing the action is on.
+         * @enum {string}
+         */
+        Who: "organizer" | "sheet_link" | "replier" | "supplier" | "anyone";
     };
     responses: never;
     parameters: never;

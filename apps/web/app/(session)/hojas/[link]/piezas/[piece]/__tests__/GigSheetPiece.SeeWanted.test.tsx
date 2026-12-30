@@ -48,7 +48,10 @@ it('leads whoever organizes from the piece to its wanted', async () => {
 
 it('leads to the wanted once its deadline passed too', async () => {
   navigation.params = { link: linkMock, piece: '1' }
-  withTheSheet({ ...askedBassCabinetMock.wanted, state: 'expired' }, organizer)
+  withTheSheet(
+    { ...askedBassCabinetMock.wanted, state: 'expired', plan_b_enters: true },
+    organizer,
+  )
   render(<Page />)
 
   const seeWanted = await screen.findByRole('link', { name: seeWantedName })

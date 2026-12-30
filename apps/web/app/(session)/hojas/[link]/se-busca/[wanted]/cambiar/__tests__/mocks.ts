@@ -22,6 +22,7 @@ export const askedPieceMock = {
     tense: false,
     deal_closed: false,
     plan_b: { provided_by: 'band', band: 2, played_with: null },
+    plan_b_enters: false,
   },
   actions: ['set_who_provides'],
 } satisfies PieceResponse

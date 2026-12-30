@@ -15,6 +15,7 @@ from app.application.ports import (
 from app.application.time_zone import gig_time_zone
 from app.application.tokens import new_token
 from app.application.wanted import (
+    LatestWanted,
     WantedView,
     close_and_tell,
     latest_wanted_of_each_piece,
@@ -63,6 +64,8 @@ class PieceAsked:
     # Whether the deal of the wanted is closed: whoever rents the piece brings
     # it.
     deal_closed: bool
+    # Whether the plan B of the wanted is what happens with the piece.
+    plan_b_enters: bool
     actions: list[Action]
 
 
@@ -432,15 +435,13 @@ def _listed(
     }
     resolved = 0
     for piece in pieces:
-        _, state, replied, rented = latest.get(
-            piece.id, (None, State.NO_WANTED, False, False)
-        )
+        asked = latest.get(piece.id, LatestWanted())
         if is_resolved(
             piece,
-            asked=state in ADMITS_REPLIES,
-            unanswered=state == State.EXPIRED and not replied,
+            asked=asked.state in ADMITS_REPLIES,
+            unanswered=asked.state == State.EXPIRED and not asked.replied,
             brings_own=piece.id in brings_own,
-            rented=rented,
+            rented=asked.deal_closed,
         ):
             resolved += 1
     return GigSheetListed(
@@ -536,22 +537,26 @@ def _build(
     gig_sheet: GigSheet,
     whos: frozenset[Who],
     gig_sheets: GigSheetRepository,
-    latest: dict[int, tuple[Wanted, State, bool, bool]],
+    latest: dict[int, LatestWanted],
     now: datetime | None = None,
 ) -> GigSheetView:
     pieces = gig_sheets.pieces_of(gig_sheet.id)
     asked: dict[int, PieceAsked] = {}
     for piece in pieces:
-        found, state, replied, deal_closed = latest.get(
-            piece.id, (None, State.NO_WANTED, False, False)
-        )
+        found = latest.get(piece.id, LatestWanted())
         tense = (
-            found is not None
+            found.wanted is not None
             and now is not None
-            and deadline_is_near(found, state, now)
+            and deadline_is_near(found.wanted, found.state, now)
         )
         asked[piece.id] = PieceAsked(
-            found, state, replied, tense, deal_closed, allowed_on_piece(whos, state)
+            found.wanted,
+            found.state,
+            found.replied,
+            tense,
+            found.deal_closed,
+            found.plan_b_enters,
+            allowed_on_piece(whos, found.state),
         )
     return GigSheetView(
         gig_sheet=gig_sheet,

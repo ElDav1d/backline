@@ -62,6 +62,7 @@ interface SheetOfTheGig {
       deal_closed: boolean
       deadline: string
       plan_b: PlanB
+      plan_b_enters: boolean
     } | null
   }[]
 }
@@ -82,14 +83,16 @@ export function gigSheetShownOf(sheet: SheetOfTheGig): GigSheetShown {
     )
     const asked = admitsReplies(piece.wanted?.state)
     const rented = piece.wanted?.deal_closed === true
-    // Once the deadline passed with no deal, the plan B enters. A piece that
-    // somebody provides is covered before it matters.
-    const planBEnters = piece.wanted?.state === 'expired'
+    // Once the deadline passed with no deal, or the deal was cancelled, the
+    // plan B enters: the API says when. A piece that somebody provides is
+    // covered before it matters.
+    const planBEnters = piece.wanted?.plan_b_enters === true
+    const expired = piece.wanted?.state === 'expired'
     const status = statusOf({
       provided: piece.provided_by !== null,
       someoneBringsOwn: bringsOwn !== undefined,
       asked,
-      unanswered: planBEnters && piece.wanted?.replied === false,
+      unanswered: expired && piece.wanted?.replied === false,
       rented,
     })
     const datum = () => {

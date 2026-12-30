@@ -176,6 +176,7 @@ const askedMock = {
     tense: false,
     deal_closed: false,
     plan_b: { provided_by: 'band', band: 1, played_with: null },
+    plan_b_enters: false,
   },
 } satisfies PieceResponse
 
@@ -234,7 +235,12 @@ it.each([
     withWantedPieces([
       {
         ...askedMock,
-        wanted: { ...askedMock.wanted, state: 'expired', plan_b: planB },
+        wanted: {
+          ...askedMock.wanted,
+          state: 'expired',
+          plan_b_enters: true,
+          plan_b: planB,
+        },
       },
     ])
     render(<Page />)
@@ -267,7 +273,12 @@ it('keeps saying uncovered for a wanted that ran out with replies', async () => 
   withWantedPieces([
     {
       ...askedMock,
-      wanted: { ...askedMock.wanted, state: 'expired', replied: true },
+      wanted: {
+        ...askedMock.wanted,
+        state: 'expired',
+        plan_b_enters: true,
+        replied: true,
+      },
     },
   ])
   render(<Page />)
@@ -325,7 +336,12 @@ it('counts as missing a piece whose wanted ran out with no reply', async () => {
   withWantedPieces([
     {
       ...askedMock,
-      wanted: { ...askedMock.wanted, state: 'expired', replied: false },
+      wanted: {
+        ...askedMock.wanted,
+        state: 'expired',
+        plan_b_enters: true,
+        replied: false,
+      },
     },
     drumKitMock,
   ])
@@ -399,12 +415,12 @@ it('says a piece a band provides is provided by it, though its deal is closed', 
   ])
 })
 
-it('says a piece is uncovered again once its deal is cancelled', async () => {
+it('says a piece is uncovered again, with its plan B, once its deal is cancelled', async () => {
   withTheLink()
   withWantedPieces([
     {
       ...askedMock,
-      wanted: { ...askedMock.wanted, state: 'closed', deal_closed: false },
+      wanted: { ...askedMock.wanted, state: 'closed', plan_b_enters: true },
     },
   ])
   render(<Page />)
@@ -412,7 +428,7 @@ it('says a piece is uncovered again once its deal is cancelled', async () => {
   const uncovered = await screen.findByRole('list', { name: 'Sin cubrir' })
   const rows = within(uncovered).getAllByRole('listitem')
   expect(rows.map((row) => row.textContent)).toEqual([
-    'Bass cabinetNadie la pone todavíaSin cubrir',
+    'Bass cabinetEntra el plan B: Band A pone la pieza.Sin cubrir',
   ])
   const sentence = screen.getByText('Falta 1 pieza de 1. Queda faena.')
   expect(sentence).toBeVisible()

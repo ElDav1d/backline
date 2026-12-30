@@ -91,6 +91,7 @@ def test_tells_each_piece_what_it_asks_for_and_what_whoever_asks_may_do(
         "tense": False,
         "deal_closed": False,
         "plan_b": None,
+        "plan_b_enters": False,
     }
     assert asked["actions"] == []
     assert organizer["actions"] == ["set_who_provides"]
@@ -109,7 +110,8 @@ def test_a_piece_whose_wanted_ran_out_goes_back_to_whoever_has_the_link(
 
     read = client.get(f"/gig-sheets/{saved.gig_sheet.link}")
 
-    assert read.json()["pieces"][0]["wanted"]["state"] == "expired"
+    wanted = read.json()["pieces"][0]["wanted"]
+    assert (wanted["state"], wanted["plan_b_enters"]) == ("expired", True)
     assert read.json()["pieces"][0]["actions"] == ["set_who_provides"]
 
 
@@ -164,6 +166,7 @@ def test_the_wanted_of_a_piece_says_its_deal_is_closed_once_both_accepted(
 
     wanted = read.json()["pieces"][0]["wanted"]
     assert (wanted["state"], wanted["deal_closed"]) == ("closed", True)
+    assert wanted["plan_b_enters"] is False
 
 
 def test_the_wanted_of_a_piece_with_a_deal_not_closed_yet_says_it_is_not(
@@ -188,6 +191,7 @@ def test_the_wanted_of_a_piece_closed_without_a_deal_says_it_has_none_closed(
 
     wanted = read.json()["pieces"][0]["wanted"]
     assert (wanted["state"], wanted["deal_closed"]) == ("closed", False)
+    assert wanted["plan_b_enters"] is False
 
 
 def test_the_wanted_of_a_piece_whose_deal_was_cancelled_says_it_has_none_closed(
@@ -205,7 +209,8 @@ def test_the_wanted_of_a_piece_whose_deal_was_cancelled_says_it_has_none_closed(
 
     read = client.get(f"/gig-sheets/{saved.gig_sheet.link}")
 
-    assert read.json()["pieces"][0]["wanted"]["deal_closed"] is False
+    wanted = read.json()["pieces"][0]["wanted"]
+    assert (wanted["deal_closed"], wanted["plan_b_enters"]) == (False, True)
 
 
 def test_the_wanted_of_a_piece_whose_deal_was_never_reconfirmed_in_time_says_it_has_none_closed(
@@ -225,3 +230,5 @@ def test_the_wanted_of_a_piece_whose_deal_was_never_reconfirmed_in_time_says_it_
 
     assert before["pieces"][0]["wanted"]["deal_closed"] is True
     assert after["pieces"][0]["wanted"]["deal_closed"] is False
+    assert before["pieces"][0]["wanted"]["plan_b_enters"] is False
+    assert after["pieces"][0]["wanted"]["plan_b_enters"] is True

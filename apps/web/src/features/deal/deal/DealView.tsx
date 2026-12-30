@@ -179,7 +179,7 @@ function DealPage({
   markedRef,
   labelRef,
 }: DealPageProps) {
-  const { action, outcome } = deal
+  const { action, outcome, cancelHref } = deal
   const failedMessage = () => {
     if (reconfirmFailure === 'offline') return texts.deal.page.reconfirmOffline
     if (reconfirmFailure === 'failed') return texts.deal.page.reconfirmFailed
@@ -188,10 +188,14 @@ function DealPage({
   }
   // On the desktop «Reconfirmar» goes right under what is to be done, the
   // sentence that asks it and the deal (question 167 of the plan); every other
-  // action, at the end.
-  const actionAt = deal.reconfirm ? 'lead' : 'end'
+  // action, at the end. Without one, «Cancelar el trato» is alone there.
+  const actionAt = () => {
+    if (deal.reconfirm) return 'lead'
+    if (action === null && outcome === null) return 'none'
+    return 'end'
+  }
   return (
-    <div className={styles.main} data-action-at={actionAt}>
+    <div className={styles.main} data-action-at={actionAt()}>
       <div className={styles.body}>
         <div className={styles.notice} ref={reconfirmFailedRef} tabIndex={-1}>
           <LastUpdatedNotice
@@ -233,6 +237,18 @@ function DealPage({
           <DealWhomToCall contact={deal.whomToCall} />
         )}
         {deal.agreed !== null && <DealAgreed agreed={deal.agreed} />}
+        {cancelHref !== null && (
+          <div className={styles.actions}>
+            <ButtonLink
+              href={cancelHref}
+              onGo={() => {
+                onGo(cancelHref)
+              }}
+            >
+              {texts.deal.page.cancel}
+            </ButtonLink>
+          </div>
+        )}
       </div>
       {deal.reconfirm && (
         <PageBarBottom label={texts.pageBar.actions}>

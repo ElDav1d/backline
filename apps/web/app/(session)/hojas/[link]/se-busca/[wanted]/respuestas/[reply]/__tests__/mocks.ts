@@ -30,6 +30,7 @@ export const askedPieceMock = {
     tense: false,
     deal_closed: false,
     plan_b: { provided_by: 'band', band: 2, played_with: null },
+    plan_b_enters: false,
   },
   actions: ['set_who_provides'],
 } satisfies PieceResponse
@@ -60,7 +61,11 @@ export const expiredSheetMock = {
   pieces: [
     {
       ...askedPieceMock,
-      wanted: { ...askedPieceMock.wanted, state: 'expired' },
+      wanted: {
+        ...askedPieceMock.wanted,
+        state: 'expired',
+        plan_b_enters: true,
+      },
       actions: ['set_who_provides', 'publish_wanted'],
     },
   ],
@@ -71,7 +76,12 @@ export const expiredWithoutRepliesSheetMock = {
   pieces: [
     {
       ...askedPieceMock,
-      wanted: { ...askedPieceMock.wanted, state: 'expired', replied: false },
+      wanted: {
+        ...askedPieceMock.wanted,
+        state: 'expired',
+        plan_b_enters: true,
+        replied: false,
+      },
       actions: ['set_who_provides', 'publish_wanted'],
     },
   ],

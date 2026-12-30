@@ -18,7 +18,9 @@ DEAL = (
     " deal.reconfirmed_pickup_time, deal.organizer_outcome_at,"
     " deal.supplier_outcome_at, deal.organizer_outcome_reasons,"
     " deal.supplier_outcome_reasons, deal.organizer_outcome_note,"
-    " deal.supplier_outcome_note"
+    " deal.supplier_outcome_note,"
+    " (select fact.who from fact where fact.deal_id = deal.id"
+    " and fact.kind = 'deal_cancelled') as cancelled_by"
     " from deal join reply on reply.id = deal.reply_id"
 )
 

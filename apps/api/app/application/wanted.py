@@ -57,6 +57,7 @@ from app.domain.wanted import (
     Wanted,
     check_deadline,
     closed_reason,
+    plan_b_enters,
     plan_b_of,
     wanted_state,
 )
@@ -328,25 +329,44 @@ def notify_expired_wanted(
     return told
 
 
+@dataclass(frozen=True)
+class LatestWanted:
+    """The latest wanted of a piece, or that it never had one."""
+
+    wanted: Wanted | None = None
+    state: State = State.NO_WANTED
+    # Whether anybody replied to it.
+    replied: bool = False
+    # Whether its deal covers the piece.
+    deal_closed: bool = False
+    # Whether its plan B is what happens with the piece.
+    plan_b_enters: bool = False
+
+
 def latest_wanted_of_each_piece(
     gig_sheet_id: int,
     *,
     wanted: WantedRepository,
     deals: DealRepository,
     clock: Clock,
-) -> dict[int, tuple[Wanted, State, bool, bool]]:
-    """The latest wanted of each piece of the gig sheet that has one, with its
-    state, whether anybody replied and whether its deal covers the piece. A piece
+) -> dict[int, LatestWanted]:
+    """The latest wanted of each piece of the gig sheet that has one. A piece
     never has two that admit replies at once, so the latest is the one that
     counts."""
     latest = {found.piece_id: found for found in wanted.of_gig_sheet(gig_sheet_id)}
     now = clock.now()
-    asked: dict[int, tuple[Wanted, State, bool, bool]] = {}
+    asked: dict[int, LatestWanted] = {}
     for piece_id, found in latest.items():
         deal = deals.chosen_of(found.id)
         replied = bool(wanted.replies_of(found.id))
         state = wanted_state(found, replied=replied, deal=deal, now=now)
-        asked[piece_id] = (found, state, replied, _covers(deal, now))
+        asked[piece_id] = LatestWanted(
+            found,
+            state,
+            replied,
+            deal_closed=_covers(deal, now),
+            plan_b_enters=plan_b_enters(found, deal=deal, now=now),
+        )
     return asked
 
 

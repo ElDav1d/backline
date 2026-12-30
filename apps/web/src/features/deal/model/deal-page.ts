@@ -6,6 +6,7 @@ import type { DealTerms } from './deal-shown'
 import { dealShown } from './deal-shown'
 import { agreedOf, type AgreedShown } from './deal-agreed'
 import {
+  atTheVenue,
   dateInSentence,
   dayInSentence,
   isOneOClock,
@@ -42,6 +43,9 @@ export interface DealFacts {
   // The times that changed since they were reconfirmed.
   changed_times: string[]
   cancelled_at: string | null
+  // The party that cancelled it: `organizer` or `supplier`. Nobody did when it
+  // was not reconfirmed in time.
+  cancelled_by: string | null
   supplier_name: string | null
   supplier_phone: string | null
   organizer_phone: string | null
@@ -98,6 +102,8 @@ export interface DealPageShown {
   // Whoever organizes: whom to call.
   whomToCall: ContactShown | null
   action: { label: string; href: string; primary: boolean } | null
+  // Where the deal is cancelled, while whoever reads it may.
+  cancelHref: string | null
   // Whoever rents the piece reconfirms the times, with a touch: on the desktop,
   // right under what is to be done (question 167 of the plan).
   reconfirm: boolean
@@ -236,17 +242,55 @@ function planBEntersOf(deal: DealFacts): string | null {
   return texts.gigSheet.pieces.planBEnters(planB)
 }
 
-function notReconfirmedForOrganizer(deal: DealFacts): string {
-  const t = texts.deal.page
-  const lastDay = deal.reconfirm_until ?? ''
-  return t.notReconfirmedOrganizer(
-    deal.supplier_name ?? '',
-    dateInSentence(deal.reconfirm_until),
+// What whoever organizes is left without, and the plan B. `firstDay` is the day
+// the sentence already said.
+function noLongerBringsOf(deal: DealFacts, firstDay: string): string {
+  return texts.deal.page.noLongerBrings(
     pieceInSentence(deal.terms),
     deal.terms.venue,
-    secondDayOf(deal.terms.gig_date, lastDay),
+    secondDayOf(deal.terms.gig_date, firstDay),
     planBEntersOf(deal),
   )
+}
+
+function notReconfirmedForOrganizer(deal: DealFacts): string {
+  return texts.deal.page.notReconfirmedOrganizer(
+    deal.supplier_name ?? '',
+    dateInSentence(deal.reconfirm_until),
+    noLongerBringsOf(deal, deal.reconfirm_until ?? ''),
+  )
+}
+
+// Who cancelled the deal and when, for whoever organizes.
+function cancelledForOrganizer(deal: DealFacts): string | null {
+  if (deal.cancelled_at === null) return null
+  const t = texts.deal.page
+  const supplier = deal.supplier_name ?? ''
+  const day = dayInSentence(deal.cancelled_at)
+  const rest = noLongerBringsOf(deal, atTheVenue(deal.cancelled_at).date)
+  if (deal.cancelled_by === 'organizer') {
+    return t.youCancelledOrganizer(supplier, day, rest)
+  }
+  if (deal.cancelled_by === 'supplier') {
+    return t.supplierCancelled(supplier, day, rest)
+  }
+  return null
+}
+
+// And for whoever rents the piece, who is not told the plan B (question 188 of
+// the plan).
+function cancelledForSupplier(deal: DealFacts): string | null {
+  const t = texts.deal.page
+  const organizer = deal.terms.organizer_name ?? t.organizerUnnamed
+  const day = dayInSentence(deal.cancelled_at)
+  const piece = pieceInSentence(deal.terms)
+  if (deal.cancelled_by === 'organizer') {
+    return t.organizerCancelled(organizer, day, piece)
+  }
+  if (deal.cancelled_by === 'supplier') {
+    return t.youCancelledSupplier(organizer, day, piece)
+  }
+  return null
 }
 
 function leadOfSupplier(deal: DealFacts, stage: Stage): string | null {
@@ -265,6 +309,7 @@ function leadOfSupplier(deal: DealFacts, stage: Stage): string | null {
       pieceInSentence(deal.terms),
     )
   }
+  if (stage === 'cancelled') return cancelledForSupplier(deal)
   return null
 }
 
@@ -286,6 +331,7 @@ function leadOfOrganizer(deal: DealFacts, stage: Stage): string | null {
     return t.reconfirmedOrganizer(supplier, dayInSentence(deal.reconfirmed_at))
   }
   if (stage === 'not-reconfirmed') return notReconfirmedForOrganizer(deal)
+  if (stage === 'cancelled') return cancelledForOrganizer(deal)
   return null
 }
 
@@ -440,6 +486,11 @@ function actionOf(deal: DealFacts, stage: Stage) {
   }
 }
 
+function cancelHrefOf(deal: DealFacts): string | null {
+  if (!deal.actions.includes('cancel_deal')) return null
+  return `/tratos/${String(deal.id)}/cancelar`
+}
+
 function backOf(deal: DealFacts): DealPageShown['back'] {
   if (deal.gig_sheet_link === null) return null
   return {
@@ -478,6 +529,7 @@ export function dealPageOf(deal: DealFacts): DealPageShown {
     forTheDay: dayOfSupplier(deal, stage),
     whomToCall: whomToCallOf(deal, stage),
     action: actionOf(deal, stage),
+    cancelHref: cancelHrefOf(deal),
     reconfirm: !organizes && deal.actions.includes('reconfirm'),
     outcome: outcomeOf(deal, stage, organizes),
     marked: markedOf(deal, stage, organizes),

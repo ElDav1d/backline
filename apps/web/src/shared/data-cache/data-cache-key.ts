@@ -19,5 +19,6 @@ export const DECLARED_IDENTITY_KEY_PREFIX = 'declared-identity:'
 // its party marked of the other once the gig was played. 4: the deal
 // gained its plan B and whether the lineup knows whoever rents. 5: what a
 // party marked gained the text they wrote. 6: the terms of the deal lost the
-// bands that pay and what each one puts in.
-export const DATA_VERSION = '6'
+// bands that pay and what each one puts in. 7: the deal gained who cancelled
+// it, and each «se busca» whether its plan B enters.
+export const DATA_VERSION = '7'

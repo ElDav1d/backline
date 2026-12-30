@@ -358,6 +358,72 @@ def closed_to_supplier(agreed: Agreed) -> Email:
     )
 
 
+def _cancelled_subject(name: str | None, wanted: Wanted, gig_sheet: GigSheet) -> str:
+    who = f" - {name}:" if name else " -"
+    subject_where = f", {gig_sheet.venue}" if gig_sheet.venue else ""
+    return (
+        f"noroadie{who} Trato cancelado · {wanted.name}{subject_where}, "
+        f"{_short_day(gig_sheet.gig_date)}"
+    )
+
+
+def cancelled_to_organizer(
+    supplier_name: str,
+    wanted: Wanted,
+    gig_sheet: GigSheet,
+    plan_b: PlanB | None,
+    band_names: dict[int, str],
+    *,
+    web_url: str,
+) -> Email:
+    """To whoever organizes, when whoever rents the piece cancels the closed
+    deal: the plan B enters."""
+    in_the_venue = f" a {gig_sheet.venue}" if gig_sheet.venue else ""
+    enters = (
+        f"Entra el plan B: {_plan_b_text(plan_b, band_names)}."
+        if plan_b is not None
+        else "Entra el plan B."
+    )
+    return Email(
+        to=gig_sheet.organizer,
+        subject=_cancelled_subject(supplier_name, wanted, gig_sheet),
+        body=(
+            f"{supplier_name} ha cancelado el trato: no puede llevar su "
+            f"{wanted.name}{in_the_venue} el {_long_day(gig_sheet.gig_date)}."
+            f"\n\n{enters} La hoja y las listas de carga ya lo dicen; avisa a "
+            "las bandas del cartel.\n\n"
+            "Si te da tiempo, puedes publicar otro «se busca» desde la hoja:\n"
+            f"{web_url}/hojas/{gig_sheet.link}"
+        ),
+    )
+
+
+def cancelled_to_supplier(
+    to: str, wanted: Wanted, gig_sheet: GigSheet, *, deal_link: str
+) -> Email:
+    """To whoever rents the piece, when whoever organizes cancels the closed
+    deal. It does not name the plan B (question 188 of the plan)."""
+    organizer = gig_sheet.contact_name
+    phone = gig_sheet.contact_phone
+    in_the_venue = f" a {gig_sheet.venue}" if gig_sheet.venue else ""
+    # A gig sheet from before whom to call was asked has neither.
+    call = (
+        f" Si tienes dudas, llama a {organizer}: {phone}."
+        if organizer and phone
+        else ""
+    )
+    return Email(
+        to=to,
+        subject=_cancelled_subject(organizer, wanted, gig_sheet),
+        body=(
+            f"{organizer or 'Quien organiza'} ha cancelado el trato: ya no hace falta que lleves tu "
+            f"{wanted.name}{in_the_venue} el {_long_day(gig_sheet.gig_date)}."
+            f"\n\nNo tienes que hacer nada.{call}\n\n"
+            f"El trato, ya cancelado:\n{deal_link}"
+        ),
+    )
+
+
 def deal_with_someone_else(to: str, wanted: Wanted, gig_sheet: GigSheet) -> Email:
     """To whoever replied and was not chosen, when the deal is closed with
     another reply."""

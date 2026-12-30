@@ -15,6 +15,7 @@ export const dealMock = {
   reconfirm_until: null,
   reconfirmed_at: null,
   cancelled_at: null,
+  cancelled_by: null,
   delivery_time: null,
   pickup_time: null,
   changed_times: [],
@@ -251,17 +252,30 @@ export const markedFailedWithNoteMock = {
   },
 } satisfies DealResponse
 
-// Cancelled by one of its parties: the API says when, and not who.
+// Cancelled by whoever rents the piece: the API says who and when.
 export const cancelledMock = {
   ...reconfirmedMock,
   state: 'cancelled',
-  cancelled_at: '2026-12-17T09:00:00Z',
+  // Already the 15th at the venue.
+  cancelled_at: '2026-12-14T23:30:00Z',
+  cancelled_by: 'supplier',
   actions: ['read_deal'],
+} satisfies DealResponse
+
+// The same, cancelled by whoever organizes.
+export const cancelledByOrganizerMock = {
+  ...cancelledMock,
+  cancelled_by: 'organizer',
 } satisfies DealResponse
 
 export const organizerCancelledMock = {
   ...ofOrganizer(cancelledMock),
   actions: ['read_deal', 'publish_wanted'],
+} satisfies DealResponse
+
+export const organizerCancelledByThemMock = {
+  ...organizerCancelledMock,
+  cancelled_by: 'organizer',
 } satisfies DealResponse
 
 // The same, as whoever organizes reads them.

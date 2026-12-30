@@ -69,6 +69,7 @@ const shown = {
   forTheDay: null,
   whomToCall: null,
   action: null,
+  cancelHref: null,
   reconfirm: false,
   outcome: null,
   marked: null,
@@ -85,8 +86,11 @@ const organizerTimes = {
   pickup: { label: 'Recoge a las', value: '0:30' },
 }
 
+const cancelHref = '/tratos/1/cancelar'
+
 const toReconfirm = {
   ...shown,
+  cancelHref,
   label: { level: 'pending', pictogram: 'clock', word: 'Sin reconfirmar' },
   lead: 'Reconfirma hasta el jueves 17 de diciembre. Si no, el trato se cancela.',
   times: supplierTimes,
@@ -157,6 +161,7 @@ export const Closed: Story = {
   args: {
     deal: {
       ...shown,
+      cancelHref,
       label: { level: 'none', pictogram: 'check', word: 'Cerrado' },
       lead: 'Ana fijará las horas unos días antes, y te llegará un correo para reconfirmarlas.',
     },
@@ -198,6 +203,7 @@ export const ToReconfirmAgain: Story = {
 
 const reconfirmed = {
   ...shown,
+  cancelHref,
   label: {
     level: 'solved',
     pictogram: 'check-disc',
@@ -251,10 +257,39 @@ export const NotReconfirmed: Story = {
   },
 }
 
+const cancelledLabel = {
+  level: 'urgent',
+  pictogram: 'cross',
+  word: 'Cancelado',
+} satisfies DealPageShown['label']
+
+export const Cancelled: Story = {
+  args: {
+    deal: {
+      ...shown,
+      label: cancelledLabel,
+      lead: 'Ana canceló el trato el martes 15 de diciembre: ya no hace falta que lleves tu pantalla de bajo.',
+      deal: null,
+    },
+  },
+}
+
+export const SupplierDone: Story = {
+  args: {
+    deal: {
+      ...shown,
+      label: cancelledLabel,
+      lead: 'Cancelaste el trato el martes 15 de diciembre y Ana ya lo sabe: no hace falta que lleves tu pantalla de bajo.',
+      deal: null,
+    },
+  },
+}
+
 export const OrganizerClosed: Story = {
   args: {
     deal: {
       ...organizer,
+      cancelHref,
       label: { level: 'none', pictogram: 'check', word: 'Cerrado' },
       lead: 'Fija los horarios para que Juan pueda reconfirmar.',
       whomToCall,
@@ -271,6 +306,7 @@ export const OrganizerToReconfirm: Story = {
   args: {
     deal: {
       ...organizer,
+      cancelHref,
       label: { level: 'pending', pictogram: 'clock', word: 'Sin reconfirmar' },
       lead: 'Juan puede reconfirmar hasta el jueves 17 de diciembre. Si no, el trato se cancela y entra el plan B.',
       times: organizerTimes,
@@ -284,6 +320,7 @@ export const OrganizerToReconfirmAgain: Story = {
   args: {
     deal: {
       ...organizer,
+      cancelHref,
       label: { level: 'pending', pictogram: 'clock', word: 'Sin reconfirmar' },
       lead: 'Has cambiado las horas a las que Juan entrega y recoge su pantalla de bajo, y todavía no ha reconfirmado las nuevas. Si no contesta, pégale un toque por si acaso.',
       times: {
@@ -300,6 +337,7 @@ export const OrganizerReconfirmed: Story = {
   args: {
     deal: {
       ...organizer,
+      cancelHref,
       label: {
         level: 'solved',
         pictogram: 'check-disc',
@@ -327,6 +365,31 @@ export const OrganizerNotReconfirmed: Story = {
         href: '/hojas/hoja-a/piezas/1/se-busca',
         primary: true,
       },
+    },
+  },
+}
+
+const organizerCancelled = {
+  ...organizer,
+  label: cancelledLabel,
+  lead: 'Juan canceló el trato el martes 15 de diciembre: ya no trae su pantalla de bajo a La sala el sábado 19. Entra el plan B: La primera banda pone la pieza.',
+  deal: null,
+  nextSteps:
+    'La hoja y las listas de carga ya lo dicen. Avisa a las bandas del cartel. Si te da tiempo, puedes publicar otro «se busca».',
+  action: {
+    label: 'Publicar otro «se busca»',
+    href: '/hojas/hoja-a/piezas/1/se-busca',
+    primary: true,
+  },
+} satisfies DealPageShown
+
+export const OrganizerCancelled: Story = { args: { deal: organizerCancelled } }
+
+export const OrganizerDone: Story = {
+  args: {
+    deal: {
+      ...organizerCancelled,
+      lead: 'Cancelaste el trato el martes 15 de diciembre y Juan ya lo sabe: ya no trae su pantalla de bajo a La sala el sábado 19. Entra el plan B: La primera banda pone la pieza.',
     },
   },
 }

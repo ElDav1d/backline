@@ -7,7 +7,13 @@ import pytest
 from app.domain.deal import Deal
 from app.domain.permissions import State
 from app.domain.refusal import Refused
-from app.domain.wanted import Wanted, check_deadline, closed_reason, wanted_state
+from app.domain.wanted import (
+    Wanted,
+    check_deadline,
+    closed_reason,
+    plan_b_enters,
+    wanted_state,
+)
 
 DEADLINE = datetime(2030, 1, 10, tzinfo=UTC)
 BEFORE = datetime(2030, 1, 9, 23, 59, tzinfo=UTC)
@@ -55,6 +61,29 @@ def test_a_wanted_admits_replies_until_its_deadline_or_until_it_is_closed(
     wanted = replace(WANTED, closed_at=closed_at)
 
     assert wanted_state(wanted, replied=replied, deal=deal, now=now) == expected
+
+
+@pytest.mark.parametrize(
+    ("closed_at", "deal", "now", "expected"),
+    [
+        (None, None, BEFORE, False),
+        (None, None, DEADLINE, True),
+        (None, CHOSEN, BEFORE, False),
+        (None, CHOSEN, DEADLINE, True),
+        # Closed by whoever organizes: nothing is asked for any more.
+        (BEFORE, None, DEADLINE, False),
+        (None, CLOSED, DEADLINE, False),
+        (None, replace(CLOSED, cancelled_at=BEFORE), BEFORE, True),
+        (None, replace(CLOSED, reconfirm_by=DEADLINE), BEFORE, False),
+        (None, replace(CLOSED, reconfirm_by=DEADLINE), DEADLINE, True),
+    ],
+)
+def test_the_plan_b_enters_once_there_is_no_deal_to_wait_for(
+    closed_at: datetime | None, deal: Deal | None, now: datetime, expected: bool
+) -> None:
+    wanted = replace(WANTED, closed_at=closed_at)
+
+    assert plan_b_enters(wanted, deal=deal, now=now) is expected
 
 
 MADRID = ZoneInfo("Europe/Madrid")

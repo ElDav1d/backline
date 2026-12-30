@@ -123,6 +123,9 @@ class Deal:
     supplier_outcome_reasons: list[Reason] | None = None
     organizer_outcome_note: str | None = None
     supplier_outcome_note: str | None = None
+    # The party that cancelled it, as its fact keeps it. Missing in a cancelled
+    # deal that nobody reconfirmed in time.
+    cancelled_by: Who | None = None
 
     @property
     def closed(self) -> bool:
