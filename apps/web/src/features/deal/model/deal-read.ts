@@ -18,20 +18,17 @@ export interface DealReadShown {
 }
 
 // Without signal, what the device kept shows, with its date; with nothing
-// kept, it says it could not load. Whoever has to identify themselves first
-// is not told it failed. A read the API refused is not a lack of signal: there
-// is signal, and what is missing is the permission.
+// kept, it says it could not load. So it does of a read the API refused, which
+// keeps no data. Whoever has to identify themselves first is not told it failed.
 export function dealReadShownOf(
   read: DealRead,
   withoutSignal: boolean,
   mustIdentify: boolean,
-  refused: boolean,
 ): DealReadShown {
   const hasData = read.data !== undefined
-  const lacksSignal = withoutSignal && !refused
   return {
     failed: !hasData && (withoutSignal || read.isError) && !mustIdentify,
-    lastUpdated: lastUpdatedShown(hasData, read.dataUpdatedAt, lacksSignal),
+    lastUpdated: lastUpdatedShown(hasData, read.dataUpdatedAt, withoutSignal),
   }
 }
 

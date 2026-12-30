@@ -6,6 +6,7 @@ import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
 import { NotAllowed } from '@/shared/identify/not-signed-in'
 import { useIdentifyAndReturn } from '@/shared/identify/useIdentifyAndReturn'
+import { useSignOut } from '@/shared/sign-out/useSignOut'
 import { useDeal, useMarkOutcome, useReconfirm } from '../data/deal'
 import {
   emptyOutcomeForm,
@@ -46,40 +47,35 @@ export function DealScreen() {
   const [markFailed, setMarkFailed] = useState(false)
   const [marks, setMarks] = useState(0)
   const titleRef = useRef<HTMLHeadingElement>(null)
-  const reconfirmFailedRef = useRef<HTMLDivElement>(null)
+  const failedRef = useRef<HTMLDivElement>(null)
   const reconfirmRef = useRef<HTMLButtonElement>(null)
   const markedRef = useRef<HTMLParagraphElement>(null)
   const labelRef = useRef<HTMLParagraphElement>(null)
   const searchParams = useSearchParams()
   useFocusOnMount(titleRef)
-  useFocusWhen(reconfirmFailedRef, failures)
+  useFocusWhen(failedRef, failures)
+  const { signingOut, forgetFailure } = useSignOut(failedRef)
   const shown = dealPageShownOf(read.data)
   useFocusWhen(markedRef, markedTurnOf(shown, marks))
   useFocusWhen(labelRef, reconfirmedTurnOf(shown, reconfirms))
   // Whoever is not allowed to read it may only lack a session: they identify
   // themselves and come back. Back with one and still refused, they are not a
   // party, and it is not tried again.
-  const refused = read.error instanceof NotAllowed
   const mustIdentify = mustIdentifyFor(
-    refused,
+    read.error instanceof NotAllowed,
     searchParams.has('identificado'),
   )
   useIdentifyAndReturn(mustIdentify, `/tratos/${deal}?identificado`)
   // Without signal, the deal the device kept shows with its date; with none
   // kept, it says it could not load.
-  const readShown = dealReadShownOf(
-    read,
-    isWithoutSignal(read),
-    mustIdentify,
-    refused,
-  )
+  const readShown = dealReadShownOf(read, isWithoutSignal(read), mustIdentify)
 
   // Once the signal is back, the notice that said there was none leaves, and
   // nothing is sent. If the focus was on it, it goes to reconfirming.
   useEffect(() => {
     if (reconfirmFailure !== 'offline') return
     const onSignalBack = () => {
-      if (document.activeElement === reconfirmFailedRef.current) {
+      if (document.activeElement === failedRef.current) {
         reconfirmRef.current?.focus()
       }
       setReconfirmFailure(null)
@@ -92,6 +88,7 @@ export function DealScreen() {
 
   async function reconfirmIt() {
     if (reconfirm.isPending) return
+    forgetFailure()
     setReconfirmFailure(null)
     const outcome = await reconfirm.mutateAsync(timesSeenOf(read.data))
     // Done or not, the deal read again may say it is reconfirmed.
@@ -103,6 +100,7 @@ export function DealScreen() {
 
   async function markIt() {
     if (markOutcome.isPending) return
+    forgetFailure()
     const found = outcomeProblemsOf(outcomeForm)
     setOutcomeProblems(found)
     setMarkFailed(false)
@@ -120,7 +118,10 @@ export function DealScreen() {
       deal={shown}
       failed={readShown.failed}
       lastUpdated={readShown.lastUpdated}
-      onTryAgain={() => void read.refetch()}
+      onTryAgain={() => {
+        forgetFailure()
+        void read.refetch()
+      }}
       onGo={(href) => {
         router.push(href)
       }}
@@ -147,7 +148,8 @@ export function DealScreen() {
       }}
       onMark={() => void markIt()}
       titleRef={titleRef}
-      reconfirmFailedRef={reconfirmFailedRef}
+      signingOut={signingOut}
+      failedRef={failedRef}
       reconfirmRef={reconfirmRef}
       markedRef={markedRef}
       labelRef={labelRef}

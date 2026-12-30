@@ -7,6 +7,7 @@ import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
 import { NotSignedIn } from '@/shared/identify/not-signed-in'
 import { mustIdentifyFor } from '@/shared/identify/must-identify'
 import { useIdentifyAndReturn } from '@/shared/identify/useIdentifyAndReturn'
+import { useSignOut } from '@/shared/sign-out/useSignOut'
 import { useGigSheets } from '../data/gig-sheet'
 import { gigsFailedOf, gigsLoadingOf, gigsShownOf } from '../model/gigs-shown'
 import { GigsView } from './GigsView'
@@ -16,7 +17,9 @@ export function GigsScreen() {
   const router = useRouter()
   const read = useGigSheets()
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const failedRef = useRef<HTMLDivElement>(null)
   useFocusOnMount(titleRef)
+  const { signingOut, forgetFailure } = useSignOut(failedRef)
   // Whoever has no session identifies themselves and comes back here. Back
   // with one and still refused, the list could not be loaded.
   const comesIdentified = useSearchParams().has('identificado')
@@ -45,11 +48,16 @@ export function GigsScreen() {
       loading={gigsLoadingOf(read, withoutSignal)}
       failed={gigsFailedOf(read, withoutSignal, mustIdentify)}
       addHref="/hojas/nueva"
-      onTryAgain={() => void read.refetch()}
+      onTryAgain={() => {
+        forgetFailure()
+        void read.refetch()
+      }}
       onGo={(href) => {
         router.push(href)
       }}
+      signingOut={signingOut}
       titleRef={titleRef}
+      failedRef={failedRef}
     />
   )
 }

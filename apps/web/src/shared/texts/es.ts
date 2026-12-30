@@ -107,6 +107,14 @@ export const texts = {
       updated: 'Última actualización: 27 de diciembre de 2026',
     },
   },
+  // Provisional: there is no photo of it yet (#560).
+  signOut: {
+    line: 'Al cerrarla se borra de este dispositivo lo guardado para leer sin cobertura.',
+    action: 'Cerrar sesión',
+    waiting: 'Cerrando sesión…',
+    failed:
+      'No se ha podido cerrar la sesión. Comprueba la conexión y vuelve a intentarlo.',
+  },
   signIn: {
     title: 'Identifícate',
     intro:

@@ -12,7 +12,9 @@ const meta = {
     addHref: '/hojas/nueva',
     onTryAgain: fn(),
     onGo: fn(),
+    signingOut: { waiting: false, failed: false, onSignOut: fn() },
     titleRef: { current: null },
+    failedRef: { current: null },
   },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof GigsView>
@@ -66,3 +68,17 @@ export const Empty: Story = {
 export const Loading: Story = { args: { loading: true } }
 
 export const Failed: Story = { args: { failed: true } }
+
+export const SigningOut: Story = {
+  args: {
+    gigs: withGigs,
+    signingOut: { waiting: true, failed: false, onSignOut: fn() },
+  },
+}
+
+export const SignOutFailed: Story = {
+  args: {
+    gigs: withGigs,
+    signingOut: { waiting: false, failed: true, onSignOut: fn() },
+  },
+}

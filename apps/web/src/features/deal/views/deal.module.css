@@ -231,6 +231,14 @@
   align-items: flex-start;
 }
 
+/* On the desktop the way out of the session is the last of the column, under
+   the actions, which in the page come after it. */
+@media (width >= 1024px) {
+  .main > .body > .signOut {
+    order: 1;
+  }
+}
+
 /* On the desktop «Reconfirmar» goes right under what is to be done, as one
    more part of that block, and what comes after the block goes after it
    (question 167 of the plan). */

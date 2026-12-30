@@ -17,6 +17,8 @@ type ButtonProps = { children: string } & (
       onPress: () => void
       waiting?: boolean
       waitingLabel?: string
+      // The element that says what comes of pressing it.
+      describedBy?: string
     }
 )
 
@@ -28,7 +30,7 @@ function ariaDisabled(waiting: boolean | undefined) {
 export function Button(props: ButtonProps) {
   const { children } = props
   if (props.variant === 'secondary') {
-    const { onPress, waiting = false, waitingLabel = '' } = props
+    const { onPress, waiting = false, waitingLabel = '', describedBy } = props
     return (
       <>
         <button
@@ -36,6 +38,7 @@ export function Button(props: ButtonProps) {
           className={styles.root}
           data-variant="secondary"
           aria-disabled={ariaDisabled(waiting)}
+          aria-describedby={describedBy}
           onClick={() => {
             if (!waiting) onPress()
           }}
