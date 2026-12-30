@@ -5,6 +5,9 @@ import { expect, it } from 'vitest'
 import {
   askToRegenerate,
   endTheAnswer,
+  tagsOfTheExpiredBoards,
+  tagsOfTheSaved,
+  withOnlyTheBoardOfValencia,
   withTheBoardAnswering,
   withTheBoardAskedIn,
   withThePageAskedIn,
@@ -41,6 +44,19 @@ it('saves the board again only once the answer has ended', async () => {
 
   expect(before).toEqual(['City A'])
   expect(asked).toEqual(['City A', 'city-a'])
+})
+
+// The route reads the board twice, as the page of the board does: with the city
+// as it is written, and with its key. Both copies have to go when it expires.
+it('expires the board with the very tag it is saved with, however the city is written', async () => {
+  withOnlyTheBoardOfValencia()
+
+  await askToRegenerate('7', '?ciudad=VAL%C3%88NCIA')
+  await endTheAnswer()
+
+  const expired = tagsOfTheExpiredBoards()
+  expect(expired).toHaveLength(1)
+  expect(tagsOfTheSaved()).toEqual([...expired, ...expired])
 })
 
 it('expires no board for a city that has none', async () => {

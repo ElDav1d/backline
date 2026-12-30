@@ -66,3 +66,27 @@ export function withTheBoardAnswering(status: number) {
 export async function endTheAnswer() {
   for (const task of cache.afterTheAnswer) await task()
 }
+
+// The API knows the board of Valencia, by its key and as a gig sheet wrote it,
+// and no other one.
+export function withOnlyTheBoardOfValencia() {
+  server.use(
+    http.get('http://api.test/board/:city', ({ params }) => {
+      if (params.city !== 'VALÈNCIA' && params.city !== 'valencia')
+        return HttpResponse.json({ code: 'city_not_found' }, { status: 404 })
+      return HttpResponse.json({ key: 'valencia', wanted: [] })
+    }),
+  )
+}
+
+// The tags the boards were saved with, one for each time.
+export function tagsOfTheSaved() {
+  return cache.cacheTag.mock.calls.map(([tag]) => tag)
+}
+
+// The tags that were expired, but for the one of the page of wanted 7.
+export function tagsOfTheExpiredBoards() {
+  return cache.revalidateTag.mock.calls
+    .map(([tag]) => tag)
+    .filter((tag) => tag !== 'wanted-page-7')
+}
