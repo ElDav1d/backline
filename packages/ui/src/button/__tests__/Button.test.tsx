@@ -165,3 +165,17 @@ it('says what is happening instead of its label while the button of danger waits
   const button = screen.getByRole('button', { name: 'Cerrando…' })
   expect(button.getAttribute('aria-disabled')).toBe('true')
 })
+
+it('takes its description from the sentence it is given', () => {
+  render(
+    <>
+      <p id="line">Se borra lo guardado</p>
+      <Button variant="secondary" onPress={vi.fn()} describedBy="line">
+        Salir
+      </Button>
+    </>,
+  )
+
+  const button = screen.getByRole('button', { name: 'Salir' })
+  expect(button.getAttribute('aria-describedby')).toBe('line')
+})

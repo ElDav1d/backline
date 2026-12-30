@@ -8,8 +8,16 @@ export const GIG_SHEET_DRAFT_KEY = 'gig-sheet-draft'
 
 // Who the person said they were, in the gig sheet of each link: its name, its
 // band and its role. The key ends with the link. It is deleted when the
-// session closes.
+// session closes, and when somebody identifies themselves.
 export const DECLARED_IDENTITY_KEY_PREFIX = 'declared-identity:'
+
+// Where the person was when they had to identify themselves, to go back to it.
+// It is deleted when it is used, and when the session closes.
+export const WHERE_TO_RETURN_KEY = 'sign-in-return'
+
+// The address the code was sent to, kept in the tab while it is written. Each
+// tab deletes its own when it is used, and when the session closes.
+export const CODE_STEP_KEY = 'sign-in-code-step'
 
 // The shape of the data saved on the device. It is raised by hand when what
 // the API answers changes shape, as when each piece gained its «se busca»: a

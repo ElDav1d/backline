@@ -50,7 +50,7 @@ export function DealTimesScreen() {
 
   const facts = read.data
   const form = dealTimesFormShownOf(edited, facts)
-  const readShown = dealReadShownOf(read, isWithoutSignal(read), false, false)
+  const readShown = dealReadShownOf(read, isWithoutSignal(read), false)
 
   async function send() {
     if (facts === undefined || setTimes.isPending) return

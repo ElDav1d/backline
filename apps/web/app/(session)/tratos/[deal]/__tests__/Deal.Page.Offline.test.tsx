@@ -104,6 +104,14 @@ function withTheDealKeptSinceYesterday(version = DATA_VERSION) {
   )
 }
 
+// The notice goes first in the page: the button to sign out has a region of its
+// own, at the end, which says when it is closing.
+async function findNotice() {
+  const [notice] = await screen.findAllByRole('status')
+  if (notice === undefined) throw new Error('The page has no notice')
+  return notice
+}
+
 it('says when the data are from, also with signal', async () => {
   withTheDeal(reconfirmedMock)
   render(<Page />)
@@ -120,7 +128,7 @@ it('shows what the phone kept, and says it is without signal', async () => {
   withoutSignalOnThePhone()
   render(<Page />)
 
-  const notice = await screen.findByRole('status')
+  const notice = await findNotice()
 
   await waitFor(() => {
     expect(notice).toHaveTextContent(
@@ -158,7 +166,7 @@ it('announces that the signal is back once the new data arrive', async () => {
   withTheDealKeptSinceYesterday()
   withoutSignalOnThePhone()
   render(<Page />)
-  const status = await screen.findByRole('status')
+  const status = await findNotice()
   await waitFor(() => {
     expect(status).toHaveTextContent(/^Sin conexión\./)
   })
@@ -176,7 +184,7 @@ it('does not announce a change of the time alone', async () => {
   withTheDealKeptSinceYesterday()
   withTheDealAfterAMoment(reconfirmedMock)
   render(<Page />)
-  const status = await screen.findByRole('status')
+  const status = await findNotice()
   await waitFor(() => {
     expect(status).toHaveTextContent(/^Actualizado ayer a las 19:10\.$/)
   })
@@ -193,7 +201,7 @@ it('says the data shown are from yesterday while they are read again', async () 
   withAReadThatNeverEnds()
   render(<Page />)
 
-  const notice = await screen.findByRole('status')
+  const notice = await findNotice()
 
   expect(notice).toHaveTextContent(/^Actualizado ayer a las 19:10\.$/)
 })
@@ -210,16 +218,37 @@ it('reads even when the browser says, wrongly, that there is no signal', async (
   expect(notice).toBeVisible()
 })
 
-it('does not say it is without signal when the API refuses to show the deal it kept', async () => {
+it('stops showing the deal it kept, and deletes it, when the API refuses it', async () => {
   navigation.searchParams = new URLSearchParams({ identificado: '' })
   withTheDealKeptSinceYesterday()
   withTheDealRefused()
   render(<Page />)
-  const status = await screen.findByRole('status')
 
   await waitFor(() => {
-    expect(status).toHaveTextContent(/^Actualizado ayer a las 19:10\.$/)
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent(/no se ha podido cargar el trato/i)
+  })
+  const kept = screen.queryByText('Reconfirmado')
+  expect(kept).not.toBeInTheDocument()
+  await waitFor(() => {
+    expect(localStorage.getItem(DATA_CACHE_KEY)).not.toContain('Pantalla')
+  })
+})
+
+// The API may take a minute to wake up: until it answers, what shows would be
+// of whoever used the browser before.
+it('stops showing the deal as soon as somebody identifies in another tab, before the API answers', async () => {
+  withTheDeal(reconfirmedMock)
+  render(<Page />)
+  const label = await screen.findByText('Reconfirmado')
+  withAReadThatNeverEnds()
+  localStorage.setItem('identified-at', '1798628400000')
+
+  act(() => {
+    window.dispatchEvent(new StorageEvent('storage'))
   })
 
-  expect(status).not.toHaveTextContent(/sin conexión/i)
+  await waitFor(() => {
+    expect(label).not.toBeInTheDocument()
+  })
 })

@@ -46,6 +46,13 @@ export function whatWasBeingDone(path: string): 'create-sheet' | null {
   return null
 }
 
+// Where to ask for another link when one no longer works. It says where the
+// person was going, so that asking again does not lose what they were doing.
+export function askAnotherHrefOf(returnTo: string | null): string {
+  if (returnTo === null) return '/sign-in'
+  return `/sign-in?volver=${encodeURIComponent(returnPathOf(returnTo))}`
+}
+
 // What the person is told after a wrong code.
 export function wrongCodeMessage(attemptsLeft: number) {
   if (attemptsLeft === 0) return texts.signIn.code.expired

@@ -54,6 +54,20 @@ function withAReplyThatCannotBeChosenAndNoSession() {
   )
 }
 
+function withTheRepliesRefused() {
+  server.use(
+    http.get(
+      `${API_BASE}/gig-sheets/:link/wanted/:wanted/replies`,
+      () => new HttpResponse(null, { status: 403 }),
+    ),
+  )
+}
+
+// Coming back to the tab is when the replies are read again.
+function comeBackToTheTab() {
+  window.dispatchEvent(new Event('visibilitychange'))
+}
+
 function expectNothingToChoose() {
   const sentence = screen.queryByText(/con tu correo/i)
   const choose = screen.queryByRole('button', { name: 'Elegir esta respuesta' })
@@ -155,4 +169,19 @@ it('goes back to the piece by its name although the session did not come', async
 
   const back = await screen.findByRole('link', { name: 'Pantalla de bajo' })
   expect(back).toHaveAttribute('href', `/hojas/${linkMock}/se-busca/7`)
+})
+
+it('stops showing the reply once the API refuses to let it be read', async () => {
+  render(<Page />)
+  const title = await screen.findByRole('heading', {
+    level: 1,
+    name: 'Pantalla de bajo 4×10, a 8 Ω',
+  })
+  withTheRepliesRefused()
+
+  comeBackToTheTab()
+
+  await waitFor(() => {
+    expect(title).not.toHaveTextContent('4×10')
+  })
 })

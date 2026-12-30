@@ -76,6 +76,29 @@ Las reglas de lo guardado son propias, en `apps/web/src/shared/offline/service-w
 - **Una consulta se queda en memoria mientras la página está abierta.** 30 días no caben en un temporizador del navegador, que con más de unos 24 días salta al momento y habría tirado la consulta antes de guardarla. Al guardar se dejan fuera los datos leídos hace más de 30 días.
 - **Safari borra lo guardado por una web tras 7 días sin visitarla,** salvo si está instalada en la pantalla de inicio. Sin probar en un iPhone.
 
+### Qué se borra y cuándo
+
+Hecho en el #558, con las decisiones de su comentario.
+
+| Cuándo | Qué se borra | Qué se queda |
+|---|---|---|
+| Se cierra la sesión, desde «Tus conciertos» o desde la página del trato | Los datos de las pantallas, quién dijo ser en cada hoja, el formulario a medias de una hoja, la dirección a la que se iba a volver, las copias de las páginas y la lista de sus direcciones | Ver «Lo que queda tras cerrar la sesión», más abajo |
+| Alguien se identifica, con el código, con el enlace o con el del correo «Te han elegido» | Los datos de las pantallas y quién dijo ser en cada hoja: el dispositivo no sabe de quién eran | El formulario a medias, la dirección a la que se vuelve y las copias de las páginas, que no llevan datos |
+| Alguien pide su correo para identificarse sin venir de ninguna pantalla | El formulario a medias de una hoja y la dirección a la que se iba a volver: los dejó otra persona, o un intento abandonado | Lo demás. Quien viene de una pantalla, como «Añadir un concierto», conserva las dos cosas, también si pide otro enlace porque el suyo caducó |
+| La API niega una lectura, con un 401 o un 403 | Los datos de esa lectura, en la pantalla y en el dispositivo | Lo demás |
+
+- **Sin señal, o si la API no la cierra, la sesión sigue abierta y no se borra nada.**
+- **Los borrados los hace `apps/web/src/shared/offline/forget-saved.ts`.** Una clave nueva de `localStorage` que lleve algo de una persona se añade ahí, y su nombre, a `data-cache-key.ts`.
+- **Lo que queda tras cerrar la sesión:** los ficheros de código de la web, con sus direcciones, y dos horas, cuándo se cerró una sesión y cuándo se identificó alguien, sin decir quién. El historial del navegador también queda: la web no puede borrarlo, y enseña las direcciones que se abrieron.
+- **Las direcciones de lo guardado las apunta Serwist** en una base de datos del navegador, `serwist-expiration`, y entre ellas está el enlace de cada hoja, que basta para leerla. Se vacía, no se borra: el service worker la tiene abierta y borrarla esperaría a que la suelte. Está en `apps/web/src/shared/offline/saved-addresses.ts`. Si una versión nueva de Serwist le cambia el nombre, deja de vaciarse y nada avisa.
+- **Con esas dos horas** se enteran las demás pestañas y las páginas que el navegador guarda enteras para el botón de atrás. Están en `apps/web/src/shared/data-cache/session-changes.ts`.
+- **Al identificarse alguien, las pestañas abiertas olvidan también quién dijo ser cada uno,** y la hoja vuelve a preguntarlo. Una pantalla que guarde en memoria algo de quien la usa llama a `useWhenIdentified`, de `apps/web/src/shared/data-cache/useWhenIdentified.ts`.
+- **Al cerrarse la sesión, cada pestaña del producto se vacía y carga entera la pantalla de identificarse,** también la que tiene a medias «Añadir un concierto». Cargar otra página es lo que vacía la memoria, con las pantallas que Next.js guarda ocultas. Una pestaña que solo ha abierto páginas públicas no se mueve.
+- **Lo leído antes de una de esas dos horas no se vuelve a escribir en el dispositivo,** aunque una pestaña lo tenga todavía en memoria. Se decide al escribir, en `DataCacheProvider.tsx`.
+- **La lectura negada se trata en la caché de datos, no en cada pantalla.** Una lectura nueva llama a `throwIfRefused`, de `apps/web/src/shared/identify/not-signed-in.ts`, antes de mirar si la respuesta fue bien.
+- **Mientras la API contesta, la copia guardada se pinta,** como en cualquier lectura: hasta que contesta no se sabe que la niega.
+- **Lo que no evita nada de esto:** un dispositivo que se deja con la sesión abierta y sin señal enseña lo guardado, hasta que caduca.
+
 ### El tiempo máximo de espera
 
 - **Solo las pantallas que dicen de cuándo son sus datos** (la hoja, su día, su lista de carga y la página del trato, en `apps/web/src/shared/offline/dated-screens.ts`) esperan poco y guardan 30 días. Cualquier otra página, como la pública de un «se busca», lleva sus datos dentro sin decir de cuándo son: espera a la red sin límite, y su copia solo sirve sin red y dura 24 horas, como traía Serwist.

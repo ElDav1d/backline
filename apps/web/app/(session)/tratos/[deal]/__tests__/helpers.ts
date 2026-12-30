@@ -65,3 +65,9 @@ export const clickMark = async () => {
   })
   await user.click(mark)
 }
+
+export const clickSignOut = async () => {
+  const user = userEvent.setup()
+  const signOut = await screen.findByRole('button', { name: 'Cerrar sesión' })
+  await user.click(signOut)
+}

@@ -140,8 +140,9 @@ const meta = {
     onReasonChange: fn(),
     onNoteChange: fn(),
     onMark: fn(),
+    signingOut: { waiting: false, failed: false, onSignOut: fn() },
     titleRef: { current: null },
-    reconfirmFailedRef: { current: null },
+    failedRef: { current: null },
     reconfirmRef: { current: null },
     markedRef: { current: null },
     labelRef: { current: null },
@@ -728,4 +729,18 @@ export const OrganizerNotReconfirmedDesktop: Story = {
 
 export const Failed: Story = {
   args: { deal: null, failed: true, lastUpdated: null },
+}
+
+export const SigningOut: Story = {
+  args: {
+    deal: reconfirmed,
+    signingOut: { waiting: true, failed: false, onSignOut: fn() },
+  },
+}
+
+export const SignOutFailed: Story = {
+  args: {
+    deal: reconfirmed,
+    signingOut: { waiting: false, failed: true, onSignOut: fn() },
+  },
 }

@@ -49,9 +49,10 @@
   composes: links from '../views/gig-sheet-page.module.css';
 }
 
-/* On the desktop the link goes on its own row, under «Añadir un concierto»,
-   which in the page comes after it. */
+/* On the desktop the way out of the session and the link go on their own rows,
+   under «Añadir un concierto», which in the page comes after them. */
 @media (width >= 1024px) {
+  .main > .body > .signOut,
   .main > .body > .links {
     order: 1;
   }

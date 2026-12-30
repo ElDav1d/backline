@@ -2,6 +2,8 @@ import type { Ref } from 'react'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
 import { LastUpdatedNotice } from '@/shared/last-updated/LastUpdatedNotice'
+import { SignOut } from '@/shared/sign-out/SignOut'
+import type { SigningOut } from '@/shared/sign-out/useSignOut'
 import { Offline } from 'ui/pictograms'
 import type { LastUpdated } from '@/shared/last-updated/last-updated'
 import { Button } from 'ui/button'
@@ -21,7 +23,7 @@ import { DealMarked } from './DealMarked'
 import { DealOutcome } from './DealOutcome'
 import { DealTimes } from './DealTimes'
 import { DealWhomToCall } from './DealWhomToCall'
-import { DealLoadFailed } from '../views/DealLoadFailed'
+import { DealUnread } from './DealUnread'
 import styles from '../views/deal.module.css'
 
 interface DealViewProps {
@@ -48,8 +50,10 @@ interface DealViewProps {
   onReasonChange: (reason: string, checked: boolean) => void
   onNoteChange: (note: string) => void
   onMark: () => void
+  // The way out of the session, at the end of the page.
+  signingOut: SigningOut
   titleRef: Ref<HTMLHeadingElement>
-  reconfirmFailedRef: Ref<HTMLDivElement>
+  failedRef: Ref<HTMLDivElement>
   reconfirmRef: Ref<HTMLButtonElement>
   markedRef: Ref<HTMLParagraphElement>
   labelRef: Ref<HTMLParagraphElement>
@@ -74,8 +78,9 @@ export function DealView({
   onReasonChange,
   onNoteChange,
   onMark,
+  signingOut,
   titleRef,
-  reconfirmFailedRef,
+  failedRef,
   reconfirmRef,
   markedRef,
   labelRef,
@@ -102,7 +107,13 @@ export function DealView({
       <main className={styles.landmark}>
         <TabTitle bar={title()} />
         <PageBarTop title={title()} titleRef={titleRef} back={back()} />
-        {failed && <DealLoadFailed onTryAgain={onTryAgain} />}
+        {failed && (
+          <DealUnread
+            onTryAgain={onTryAgain}
+            signingOut={signingOut}
+            noticeRef={failedRef}
+          />
+        )}
         {loading && (
           <div className={styles.body}>
             <p className={styles.text}>{texts.deal.page.loading}</p>
@@ -130,7 +141,8 @@ export function DealView({
               onChoose={onChoose}
               onReasonChange={onReasonChange}
               onNoteChange={onNoteChange}
-              reconfirmFailedRef={reconfirmFailedRef}
+              signingOut={signingOut}
+              failedRef={failedRef}
               reconfirmRef={reconfirmRef}
               markedRef={markedRef}
               labelRef={labelRef}
@@ -155,7 +167,8 @@ interface DealPageProps {
   onChoose: (choice: OutcomeChoice) => void
   onReasonChange: (reason: string, checked: boolean) => void
   onNoteChange: (note: string) => void
-  reconfirmFailedRef: Ref<HTMLDivElement>
+  signingOut: SigningOut
+  failedRef: Ref<HTMLDivElement>
   reconfirmRef: Ref<HTMLButtonElement>
   markedRef: Ref<HTMLParagraphElement>
   labelRef: Ref<HTMLParagraphElement>
@@ -174,13 +187,15 @@ function DealPage({
   onChoose,
   onReasonChange,
   onNoteChange,
-  reconfirmFailedRef,
+  signingOut,
+  failedRef,
   reconfirmRef,
   markedRef,
   labelRef,
 }: DealPageProps) {
   const { action, outcome } = deal
   const failedMessage = () => {
+    if (signingOut.failed) return texts.signOut.failed
     if (reconfirmFailure === 'offline') return texts.deal.page.reconfirmOffline
     if (reconfirmFailure === 'failed') return texts.deal.page.reconfirmFailed
     if (markFailed) return texts.deal.outcome.markFailed
@@ -193,7 +208,7 @@ function DealPage({
   return (
     <div className={styles.main} data-action-at={actionAt}>
       <div className={styles.body}>
-        <div className={styles.notice} ref={reconfirmFailedRef} tabIndex={-1}>
+        <div className={styles.notice} ref={failedRef} tabIndex={-1}>
           <LastUpdatedNotice
             failed={failedMessage()}
             lastUpdated={lastUpdated}
@@ -233,6 +248,12 @@ function DealPage({
           <DealWhomToCall contact={deal.whomToCall} />
         )}
         {deal.agreed !== null && <DealAgreed agreed={deal.agreed} />}
+        <div className={styles.signOut}>
+          <SignOut
+            waiting={signingOut.waiting}
+            onSignOut={signingOut.onSignOut}
+          />
+        </div>
       </div>
       {deal.reconfirm && (
         <PageBarBottom label={texts.pageBar.actions}>

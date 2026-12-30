@@ -4,7 +4,7 @@ import { Activity } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
-import { cleanup, render, screen, waitFor, within } from '@/testing/render'
+import { act, cleanup, render, screen, waitFor, within } from '@/testing/render'
 import Page from '../page'
 import { clickSave, markOption } from './helpers'
 
@@ -496,4 +496,23 @@ it('opens once whoever was sent to say who they are says it and comes back', asy
   const save = await screen.findByRole('button', { name: 'Guardar' })
   expect(save).toBeInTheDocument()
   expect(navigation.replace).not.toHaveBeenCalled()
+})
+
+// What Ana marked would be sent in her name by whoever just identified
+// themselves.
+it('asks who is there again when somebody identifies in another tab', async () => {
+  asAnaOfBandA()
+  render(<Page />)
+  const save = await screen.findByRole('button', { name: 'Guardar' })
+  localStorage.removeItem(`declared-identity:${linkMock}`)
+  localStorage.setItem('identified-at', '1798628400000')
+
+  act(() => {
+    window.dispatchEvent(new StorageEvent('storage'))
+  })
+
+  await waitFor(() => {
+    expect(navigation.replace).toHaveBeenCalledWith(`/hojas/${linkMock}/quien`)
+  })
+  expect(save).not.toBeInTheDocument()
 })

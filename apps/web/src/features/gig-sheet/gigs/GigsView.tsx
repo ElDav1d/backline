@@ -2,6 +2,8 @@ import type { Ref } from 'react'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
 import { texts } from '@/shared/texts/es'
 import { PRIVACY_PATH } from '@/shared/privacy/privacy-path'
+import { SignOut } from '@/shared/sign-out/SignOut'
+import type { SigningOut } from '@/shared/sign-out/useSignOut'
 import { Button } from 'ui/button'
 import { Link } from 'ui/link'
 import { Notice } from 'ui/notice'
@@ -21,7 +23,10 @@ interface GigsViewProps {
   addHref: string
   onTryAgain: () => void
   onGo: (href: string) => void
+  // The way out of the session, once it is known that there is one.
+  signingOut: SigningOut
   titleRef: Ref<HTMLHeadingElement>
+  failedRef: Ref<HTMLDivElement>
 }
 
 export function GigsView({
@@ -31,13 +36,17 @@ export function GigsView({
   addHref,
   onTryAgain,
   onGo,
+  signingOut,
   titleRef,
+  failedRef,
 }: GigsViewProps) {
   const t = texts.gigs
   const failedMessage = () => {
-    if (!failed) return undefined
-    return t.failed
+    if (signingOut.failed) return texts.signOut.failed
+    if (failed) return t.failed
+    return undefined
   }
+  const canSignOut = gigs !== null || failed
   const goToAdd = () => {
     onGo(addHref)
   }
@@ -49,7 +58,7 @@ export function GigsView({
         <PageBarTop title={t.title} titleRef={titleRef} />
         <div className={styles.main}>
           <div className={styles.body}>
-            <div className={styles.notice}>
+            <div className={styles.notice} ref={failedRef} tabIndex={-1}>
               <Notice kind="error">{failedMessage()}</Notice>
             </div>
             {loading && <p className={styles.text}>{t.loading}</p>}
@@ -61,6 +70,14 @@ export function GigsView({
               </div>
             )}
             {gigs !== null && <GigsBody gigs={gigs} onGo={onGo} />}
+            {canSignOut && (
+              <div className={styles.signOut}>
+                <SignOut
+                  waiting={signingOut.waiting}
+                  onSignOut={signingOut.onSignOut}
+                />
+              </div>
+            )}
             <div className={styles.links}>
               <Link
                 href={PRIVACY_PATH}
