@@ -247,6 +247,7 @@ export const texts = {
       copy: 'Copiar la hoja',
       copying: 'Copiando la hoja…',
       failed: 'No se ha podido copiar la hoja. Vuelve a intentarlo.',
+      onlyOrganizer: 'Solo quien organiza esta hoja puede copiarla.',
     },
     pieces: {
       // The sentence that counts what is missing, read before the lists.

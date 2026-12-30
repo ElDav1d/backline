@@ -5,13 +5,7 @@ import { beforeEach, expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
-import {
-  clickBackToTheSheet,
-  clickCopy,
-  typeDay,
-  typeIn,
-  typeTime,
-} from './helpers'
+import { clickCopy, typeDay, typeIn, typeTime } from './helpers'
 import { copyLinkMock, copyMock, linkMock } from './mocks'
 
 beforeEach(() => {
@@ -149,13 +143,15 @@ it('copies it with only the day, the venue and the city', async () => {
   ])
 })
 
-it('goes back to the gig sheet it copies without copying anything', async () => {
+it('leads back to the gig sheet it copies, by its venue', async () => {
   render(<Page />)
 
-  await clickBackToTheSheet()
+  const toTheSheet = await screen.findByRole('link', { name: 'Venue A' })
 
-  expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}`)
-  expect(navigation.replace).not.toHaveBeenCalled()
+  expect(toTheSheet).toHaveAttribute(
+    'href',
+    '/hojas/Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9v',
+  )
 })
 
 it('says next to the button who keeps what is written, and leads to what is done with it', async () => {

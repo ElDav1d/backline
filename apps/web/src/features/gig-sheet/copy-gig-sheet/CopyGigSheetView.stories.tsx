@@ -63,3 +63,5 @@ export const Failed: Story = { args: { form: filled, failed: true } }
 export const Opening: Story = { args: { unavailable: 'loading' } }
 
 export const NotOpened: Story = { args: { unavailable: 'failed' } }
+
+export const Refused: Story = { args: { unavailable: 'refused' } }

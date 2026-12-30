@@ -32,8 +32,9 @@ export const clickWhileCopying = async (button: HTMLElement) => {
   await user.click(button)
 }
 
-export const clickBackToTheSheet = async () => {
+export const pressEnterIn = async (label: RegExp) => {
   const user = userEvent.setup()
-  const backLink = await screen.findByRole('link', { name: /^venue a$/i })
-  await user.click(backLink)
+  const field = await screen.findByRole('textbox', { name: label })
+  field.focus()
+  await user.keyboard('{Enter}')
 }

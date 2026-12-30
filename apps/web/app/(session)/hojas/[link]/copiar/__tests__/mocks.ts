@@ -27,6 +27,12 @@ export const gigSheetMock = {
   actions: ['read_gig_sheet', 'copy_gig_sheet'],
 } satisfies GigSheetResponse
 
+// The same sheet, as whoever only has its link reads it.
+export const gigSheetOfAnotherMock = {
+  ...gigSheetMock,
+  actions: ['read_gig_sheet'],
+} satisfies GigSheetResponse
+
 export const copyMock = {
   ...gigSheetMock,
   link: copyLinkMock,

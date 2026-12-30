@@ -1,10 +1,17 @@
 'use client'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { isWithoutSignal } from '@/shared/data-cache/without-signal'
 import { useFocusOnMount, useFocusWhen } from '@/shared/focus/useFocusWhen'
+import { mustIdentifyFor } from '@/shared/identify/must-identify'
+import { useIdentifyAndReturn } from '@/shared/identify/useIdentifyAndReturn'
 import { useCopyGigSheet, useGigSheet } from '../data/gig-sheet'
+import {
+  copyRefusedOf,
+  copyTripEndedOf,
+  copyUnavailableOf,
+} from '../model/copy-shown'
 import {
   emptyGig,
   gigProblemsOf,
@@ -23,7 +30,8 @@ const NO_PROBLEMS: GigProblems = {
 }
 
 // Copies the gig sheet of the address for another night, which is the only
-// thing it asks for. Who may copy it is for the API to say.
+// thing it asks for. Who may copy it is for the API to say: the sheet brings the
+// action, or not.
 export function CopyGigSheetScreen() {
   const { link } = useParams<{ link: string }>()
   const router = useRouter()
@@ -52,12 +60,33 @@ export function CopyGigSheetScreen() {
   }, [problems])
 
   const back = `/hojas/${link}`
+  const here = `${back}/copiar`
+  const withoutSignal = isWithoutSignal(read)
+  // Whoever may not copy it may only lack a session: they identify themselves
+  // and come back. Back with one and still refused, they do not organize it.
+  const comesIdentified = useSearchParams().has('identificado')
+  const mustIdentify = mustIdentifyFor(
+    copyRefusedOf(read, withoutSignal),
+    comesIdentified,
+  )
+  useIdentifyAndReturn(mustIdentify, `${here}?identificado`)
+  // Once they may copy it the mark goes from the address, or a session that
+  // runs out later would be taken for one refused again.
+  const tripEnded = copyTripEndedOf(read, comesIdentified)
+  useEffect(() => {
+    if (tripEnded) router.replace(here)
+  }, [tripEnded, router, here])
+  // What was written does not wait for them.
+  useEffect(() => {
+    if (mustIdentify) startOver()
+  }, [mustIdentify])
 
   // The browser may keep the screen, hidden, and show it again for the next
   // copy: it has to arrive as the first time.
   function startOver() {
     setForm(emptyGig())
     setProblems(NO_PROBLEMS)
+    setFailed(false)
     setFailures(0)
   }
 
@@ -74,14 +103,10 @@ export function CopyGigSheetScreen() {
       router.replace(`/hojas/${outcome.link}`)
       return
     }
+    // The sheet no longer gives the copy: they are sent to identify themselves.
+    if (outcome.kind === 'refused') return
     setFailed(true)
     setFailures((count) => count + 1)
-  }
-
-  const unavailable = (): 'failed' | 'loading' | null => {
-    if (read.data !== undefined) return null
-    if (isWithoutSignal(read)) return 'failed'
-    return 'loading'
   }
 
   return (
@@ -93,7 +118,7 @@ export function CopyGigSheetScreen() {
           router.push(back)
         },
       }}
-      unavailable={unavailable()}
+      unavailable={copyUnavailableOf(read, withoutSignal, comesIdentified)}
       form={form}
       onFieldChange={(field, value) => {
         setForm((current) => ({ ...current, [field]: value }))

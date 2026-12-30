@@ -140,7 +140,18 @@ function gigSheetKey(link: string) {
   return ['gig-sheet', link]
 }
 
-export type CopyOutcome = { kind: 'copied'; link: string } | { kind: 'failed' }
+export type CopyOutcome =
+  { kind: 'copied'; link: string } | { kind: 'refused' } | { kind: 'failed' }
+
+// The sheet once the API refused to copy it: it no longer gives the action,
+// whatever it said when it was read.
+function withoutTheCopy(sheet: GigSheet | undefined): GigSheet | undefined {
+  if (sheet === undefined) return undefined
+  return {
+    ...sheet,
+    actions: sheet.actions.filter((action) => action !== 'copy_gig_sheet'),
+  }
+}
 
 // A new gig sheet with the bands and the pieces of the one of `link`, for the
 // night that is written.
@@ -148,17 +159,26 @@ export function useCopyGigSheet(link: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: async (form: GigForm): Promise<CopyOutcome> => {
-      const sent = await send(
-        `/gig-sheets/${link}/copies`,
-        'POST',
-        gigBodyOf(form),
-      )
-      if (sent === null) return { kind: 'failed' }
-      return { kind: 'copied', link: sent.sheet.link }
+      try {
+        const response = await fetch(`${API_BASE}/gig-sheets/${link}/copies`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(gigBodyOf(form)),
+        })
+        if (response.status === 403) return { kind: 'refused' }
+        if (!response.ok) return { kind: 'failed' }
+        const copied = (await response.json()) as GigSheetResponse
+        return { kind: 'copied', link: copied.link }
+      } catch {
+        return { kind: 'failed' }
+      }
     },
-    // The list of the gigs of whoever organizes has one more.
     onSuccess: async (outcome) => {
+      if (outcome.kind === 'refused') {
+        client.setQueryData<GigSheet>(gigSheetKey(link), withoutTheCopy)
+      }
       if (outcome.kind !== 'copied') return
+      // The list of the gigs of whoever organizes has one more.
       await client.invalidateQueries({ queryKey: GIG_SHEETS_KEY })
     },
   })

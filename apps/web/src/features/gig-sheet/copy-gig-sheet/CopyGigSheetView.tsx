@@ -6,6 +6,7 @@ import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
 import { PageBarBottom, PageBarTop } from 'ui/page-bar'
 import { PageHeader } from 'ui/page-header'
+import type { CopyUnavailable } from '../model/copy-shown'
 import type { GigForm, GigProblems } from '../model/gig-sheet-form'
 import { GigFields } from '../views/GigFields'
 import { Unavailable } from '../views/Unavailable'
@@ -13,8 +14,8 @@ import styles from '../views/gig-sheet-page.module.css'
 
 interface CopyGigSheetViewProps {
   back: { href: string; name: string; onGo: () => void }
-  // Nothing is copied until the sheet is read.
-  unavailable: 'loading' | 'failed' | null
+  // Nothing is copied until the sheet is read and lets the person do it.
+  unavailable: CopyUnavailable | null
   form: GigForm
   onFieldChange: (field: keyof GigForm, value: string) => void
   onCopy: () => void
@@ -56,6 +57,7 @@ export function CopyGigSheetView({
     return t.failed
   }
   const isUnavailable = unavailable !== null
+  const refused = unavailable === 'refused'
   return (
     <div className={styles.screen}>
       <PageHeader href="/" label={texts.brand.toGigs} />
@@ -64,7 +66,11 @@ export function CopyGigSheetView({
         <PageBarTop title={t.title} titleRef={titleRef} back={back} />
         {isUnavailable && (
           <div className={styles.body}>
-            <Unavailable failed={unavailable === 'failed'} />
+            {!refused && <Unavailable failed={unavailable === 'failed'} />}
+            {/* In the page before its text, so that a screen reader says it. */}
+            <p className={styles.text} role="status">
+              {refused && t.onlyOrganizer}
+            </p>
           </div>
         )}
         {!isUnavailable && (

@@ -4,17 +4,24 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
-import { clickCopy, clickWhileCopying, typeDay, typeIn } from './helpers'
-import { copyMock, linkMock, notAllowedMock } from './mocks'
+import {
+  clickCopy,
+  clickWhileCopying,
+  pressEnterIn,
+  typeDay,
+  typeIn,
+} from './helpers'
+import { copyMock, linkMock } from './mocks'
 
 beforeEach(() => {
   navigation.params = { link: linkMock }
 })
 
-function withTheCopyRefused() {
+function withTheCopyFailing() {
   server.use(
-    http.post(`${API_BASE}/gig-sheets/:link/copies`, () =>
-      HttpResponse.json(notAllowedMock, { status: 403 }),
+    http.post(
+      `${API_BASE}/gig-sheets/:link/copies`,
+      () => new HttpResponse(null, { status: 503 }),
     ),
   )
 }
@@ -27,9 +34,11 @@ function withoutConnectionToCopy() {
   )
 }
 
-function withTheCopyPending() {
+// Notes in `asked` each copy the page asks for, which never ends.
+function withTheCopyPending(asked: unknown[]) {
   server.use(
-    http.post(`${API_BASE}/gig-sheets/:link/copies`, async () => {
+    http.post(`${API_BASE}/gig-sheets/:link/copies`, async ({ request }) => {
+      asked.push(await request.json())
       await delay('infinite')
       return HttpResponse.json(copyMock, { status: 201 })
     }),
@@ -58,8 +67,8 @@ async function writeTheNewNight() {
   await typeIn(/^ciudad$/i, 'City B')
 }
 
-it('says it could not copy it when it is refused, with the focus on the notice and what was written still there', async () => {
-  withTheCopyRefused()
+it('says it could not copy it when the copy fails, with the focus on the notice and what was written still there', async () => {
+  withTheCopyFailing()
   render(<Page />)
   await writeTheNewNight()
 
@@ -94,8 +103,9 @@ it('says it could not copy it when there is no connection', async () => {
   })
 })
 
-it('says it is copying, and does not let it be pressed again', async () => {
-  withTheCopyPending()
+it('says it is copying, and asks for a single copy however many times it is pressed', async () => {
+  const asked: unknown[] = []
+  withTheCopyPending(asked)
   render(<Page />)
   await writeTheNewNight()
 
@@ -106,10 +116,14 @@ it('says it is copying, and does not let it be pressed again', async () => {
   })
   expect(copyingButton).toHaveAttribute('aria-disabled', 'true')
   await clickWhileCopying(copyingButton)
+  await pressEnterIn(/^sala$/i)
   const stillCopyingButton = screen.getByRole('button', {
     name: 'Copiando la hoja…',
   })
   expect(stillCopyingButton).toHaveAttribute('aria-disabled', 'true')
+  await waitFor(() => {
+    expect(asked).toHaveLength(1)
+  })
 })
 
 it('says it could not open the gig sheet, and offers nothing to copy, when it does not arrive', async () => {
