@@ -40,7 +40,7 @@ Es lo que se reconoce del producto: en la cabecera, en la pestaña del navegador
 
 - **La aguja es oscura en los dos temas.** En la web es `color.brand-pointer`.
 - **De noche, el relleno es el blanco de la app.** En la web es `color.brand-face`.
-- **`light` y `positive` van sobre fondo claro; `dark` y `negative`, sobre fondo oscuro.**
+- **`light` y `positive` van sobre fondo claro; `dark` y `negative`, sobre fondo oscuro.** La única excepción es la imagen fija del icono de pestaña, en `contract-photo/app-icons/app-icons.md`.
 - **El ámbar no entra en la marca:** en la app significa que hay algo en juego.
 
 ## Reglas

@@ -21,7 +21,7 @@ Identificador: `app-icons`. Son dibujos, no un componente UI: el icono de la pes
 
 - **Es el isotipo pequeño,** el que está dibujado para 16 px, sin ningún cambio.
 - **Cambia con el tema del navegador:** `symbol-small.light` con el claro y `symbol-small.dark` con el oscuro. Los dos van en el mismo SVG.
-- **La imagen fija es la de noche.** Vale sobre una pestaña clara y sobre una oscura, porque su aguja cae siempre sobre el blanco. La de día perdería la aguja en una pestaña oscura.
+- **La imagen fija es la de noche.** Vale sobre una pestaña clara y sobre una oscura, porque su aguja cae siempre sobre el blanco. La de día perdería la aguja en una pestaña oscura. A cambio, sobre una pestaña blanca el aro queda pálido, con un contraste de 2,2:1: ahí el icono se reconoce por la aguja.
 - **El fondo es transparente.**
 
 ## El icono de la aplicación
