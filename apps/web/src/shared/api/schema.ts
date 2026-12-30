@@ -692,13 +692,33 @@ export interface components {
             /** Reconfirm Until */
             reconfirm_until?: string | null;
         };
-        /** GigSheetCopy */
+        /**
+         * GigSheetCopy
+         * @description The new night. Only its day is required: what is not written stays empty,
+         *     and nothing of it comes from the gig sheet that is copied.
+         */
         GigSheetCopy: {
+            /** Address */
+            address?: string | null;
+            /** City */
+            city?: string | null;
+            /** Contact Name */
+            contact_name?: string | null;
+            /** Contact Phone */
+            contact_phone?: string | null;
+            /** End Time */
+            end_time?: string | null;
             /**
              * Gig Date
              * Format: date
              */
             gig_date: string;
+            /** Gig Time */
+            gig_time?: string | null;
+            /** Soundcheck Time */
+            soundcheck_time?: string | null;
+            /** Venue */
+            venue?: string | null;
         };
         /** GigSheetCreation */
         GigSheetCreation: {
