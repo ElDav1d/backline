@@ -62,6 +62,33 @@ it('offers to reply', async () => {
   expect(reply).toHaveAttribute('href', '/se-busca/7/responder')
 })
 
+it('leads to what else is wanted in its city', async () => {
+  render(await openThePage(today))
+
+  const board = screen.getByRole('link', {
+    name: 'Ver qué más se busca en Vitoria-Gasteiz',
+  })
+  expect(board).toHaveAttribute('href', '/tablon/Vitoria-Gasteiz')
+})
+
+it('leads to no board when its city was not written', async () => {
+  withNothingButThePiece()
+
+  render(await openThePage(today))
+
+  const board = screen.queryByRole('link', { name: /se busca en/i })
+  expect(board).not.toBeInTheDocument()
+})
+
+it('leads to no board once it is closed', async () => {
+  withTheWantedClosed('wanted_closed_by_deal')
+
+  render(await openThePage(today))
+
+  const board = screen.queryByRole('link', { name: /se busca en/i })
+  expect(board).not.toBeInTheDocument()
+})
+
 it.each([
   ['wanted_closed_by_deal', 'Ya hay trato. Este «se busca» está cerrado.'],
   ['wanted_expired', 'Se acabó el plazo para responder.'],

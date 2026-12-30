@@ -11,6 +11,7 @@ export const PUBLIC_ROUTES = [
   '/privacidad',
   '/se-busca/[wanted]',
   '/se-busca/[wanted]/responder',
+  '/tablon/[city]',
 ]
 
 // What a public page may load of JavaScript, gzipped. Measured on 24 December

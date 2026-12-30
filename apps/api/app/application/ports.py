@@ -177,6 +177,11 @@ class WantedRepository(Protocol):
         """All the wanted of the gig sheet, the oldest first."""
         ...
 
+    def still_asked_for(self, now: datetime) -> list[tuple[Wanted, GigSheet]]:
+        """The wanted not closed whose deadline has not passed, each with its
+        gig sheet: the nearest gig first, and then the one published before."""
+        ...
+
     def lock(self, wanted_id: int) -> None:
         """Until the operation ends, no other one changes the choice or the
         deal of the wanted."""

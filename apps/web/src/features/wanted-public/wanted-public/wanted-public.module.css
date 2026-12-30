@@ -98,6 +98,12 @@
   word-spacing: var(--font-word-spacing-regular);
 }
 
+/* The link to the board goes on a row of its own. */
+.links {
+  display: flex;
+  align-items: flex-start;
+}
+
 @media (width >= 1024px) {
   .body {
     flex: none;

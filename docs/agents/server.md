@@ -96,7 +96,7 @@ uv run python -m tools.example_gigs remove
 - **Tras cargar, abre las hojas en el móvil de la demo antes de empezar.** Como sus direcciones son nuevas, el móvil vuelve a preguntar «¿Quién eres?». Una vez dicho, ese móvil ya no lo pregunta más en esa hoja.
 - **`remove` borra también lo que se respondió y se acordó en ellos.** Los distingue porque el enlace de su hoja empieza por `ejemplo-`, y no toca ningún otro.
 - **En producción los lanza David,** desde su máquina, con la `DATABASE_URL` de Neon, como la vuelta atrás de una migración. La imagen de Render no lleva `tools/`.
-- **La página pública de un «se busca» borrado** puede verse una vez más: la web la tiene guardada y la renueva en segundo plano, pasados 15 minutos, cuando alguien la abre.
+- **La página pública de un «se busca» borrado, y su fila en el tablón de su ciudad,** pueden verse una vez más: la web las tiene guardadas y las renueva en segundo plano, pasados 15 minutos, cuando alguien las abre.
 
 ## Si algo no encaja
 

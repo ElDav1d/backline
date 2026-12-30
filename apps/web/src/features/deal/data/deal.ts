@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
+import { regenerateWantedPage } from '@/features/wanted-public'
 import { NotAllowed } from '@/shared/identify/not-signed-in'
 
 type DealResponse = components['schemas']['DealResponse']
@@ -107,11 +108,19 @@ async function post(
   return { kind: 'done' }
 }
 
-// Accepts the deal with whom to call: it closes it.
-export function useAcceptDeal(deal: number) {
+// Accepts the deal with whom to call: it closes it, and the wanted `wanted` it
+// is the deal of. Its public page and the board of its city no longer show it.
+export function useAcceptDeal(
+  deal: number,
+  wanted: { id: number; city: string | null } | null,
+) {
   return useMutation({
-    mutationFn: (whomToCall: { name: string; phone: string }) =>
-      post(deal, 'acceptance', whomToCall),
+    mutationFn: async (whomToCall: { name: string; phone: string }) => {
+      const outcome = await post(deal, 'acceptance', whomToCall)
+      if (outcome.kind === 'done' && wanted !== null)
+        regenerateWantedPage(wanted.id, wanted.city)
+      return outcome
+    },
   })
 }
 

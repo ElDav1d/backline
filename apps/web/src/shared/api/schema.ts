@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/board/{city}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Board */
+        get: operations["read_board"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/deadline-notices": {
         parameters: {
             query?: never;
@@ -553,6 +570,44 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * BoardResponse
+         * @description What the board of a city shows. A field without a value does not come
+         *     out.
+         */
+        BoardResponse: {
+            /** City */
+            city?: string | null;
+            /** Key */
+            key: string;
+            /** Wanted */
+            wanted: components["schemas"]["BoardWantedResponse"][];
+        };
+        /**
+         * BoardWantedResponse
+         * @description A wanted as the board of its city shows it. Its specs are left out: they
+         *     are on its own page.
+         */
+        BoardWantedResponse: {
+            /** Actions */
+            actions: components["schemas"]["Action"][];
+            /**
+             * Deadline
+             * Format: date-time
+             */
+            deadline: string;
+            /**
+             * Gig Date
+             * Format: date
+             */
+            gig_date: string;
+            /** Id */
+            id: number;
+            /** Piece */
+            piece: string;
+            /** Venue */
+            venue?: string | null;
+        };
         /** CodeConfirmation */
         CodeConfirmation: {
             /** Code */
@@ -640,6 +695,8 @@ export interface components {
             /** Supplier Phone */
             supplier_phone: string | null;
             terms: components["schemas"]["TermsResponse"];
+            /** Wanted Id */
+            wanted_id: number;
         };
         /**
          * Decision
@@ -1157,6 +1214,46 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    read_board: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                city: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoardResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     notify_expired_wanted: {
         parameters: {
             query?: never;

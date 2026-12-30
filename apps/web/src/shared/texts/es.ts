@@ -945,5 +945,21 @@ export const texts = {
       if (city === null) return `Se busca ${piece}, el ${day}`
       return `Se busca ${piece}, en ${city}, el ${day}`
     },
+    // The link to the board of its city.
+    moreInCity: (city: string) => `Ver qué más se busca en ${city}`,
+  },
+  // The board of a city. Provisional, all of them, until its photo (#549).
+  board: {
+    // Written in capitals by the style, like `wantedPublic.wanted`.
+    wantedIn: 'Se busca en',
+    whatToDo:
+      'Piezas que hacen falta para conciertos en esta ciudad. Si tienes alguna y puedes llevarla a la sala, entra y responde. No hace falta darse de alta.',
+    // «Sábado 16 de enero, en La sala»
+    dayAndVenue: (day: string, venue: string) => `${day}, en ${venue}`,
+    nothingWanted: 'Ahora no se busca nada en esta ciudad.',
+    whenPublished:
+      'Cuando alguien publique un «se busca» para un concierto aquí, saldrá en esta página.',
+    tab: (city: string) => `Se busca en ${city}`,
+    emptyTab: 'Se busca',
   },
 }

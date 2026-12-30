@@ -99,6 +99,7 @@ Cada página que existe hoy en `apps/web/app/`, con la carpeta de sus pruebas y 
 | `/tratos/[deal]` | El trato, abierto con el enlace del correo «Te han elegido»: aceptarlo, o lo que pasó con él | `(session)/tratos/[deal]/__tests__/` | `Deal.Detail.test.tsx` |
 | `/tratos/[deal]/no-puedo` | Confirmar que quien fue elegido no puede llevar la pieza | `(session)/tratos/[deal]/no-puedo/__tests__/` | `DealDecline.test.tsx` |
 | `/se-busca/[wanted]/responder` | Responder a un «se busca» sin identificarse | `se-busca/[wanted]/responder/__tests__/` | `Reply.Detail.test.tsx` |
+| `/tablon/[city]` | Los «se busca» de una ciudad que admiten respuestas, leídos sin identificarse | `tablon/[city]/__tests__/` | `Board.test.tsx` |
 | `/sign-in` | Identificarse con el correo | `sign-in/__tests__/` | `SignIn.test.tsx` |
 | `/privacidad` | Qué se hace con los datos de una persona, leída sin identificarse | `privacidad/__tests__/` | `Privacy.test.tsx` |
 

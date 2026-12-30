@@ -3,7 +3,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Self
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Path
 from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from app.adapters.http.asker import Email
@@ -28,7 +28,7 @@ from app.adapters.http.gig_sheet import (
 )
 from app.application import gig_sheet, wanted
 from app.application.facts import record_unreconfirmed_deals
-from app.application.wanted import ReplyData, WantedPage, WantedView
+from app.application.wanted import Board, ReplyData, WantedPage, WantedView
 from app.domain.gig_sheet import Provider
 from app.domain.permissions import Action, State
 from app.domain.wanted import PlanB
@@ -36,6 +36,8 @@ from app.domain.wanted import PlanB
 router = APIRouter(tags=["wanted"])
 
 Address = Annotated[str, Field(pattern=r"^[^@\s]+@[^@\s]+$", max_length=254)]
+# As long as the city of a gig sheet may be.
+City = Annotated[str, Path(max_length=200)]
 
 
 class WantedResponse(BaseModel):
@@ -60,6 +62,30 @@ class WantedPageResponse(BaseModel):
     actions: list[Action]
     # Only for whoever may read its replies.
     state: State | None = None
+
+
+class BoardWantedResponse(BaseModel):
+    """A wanted as the board of its city shows it. Its specs are left out: they
+    are on its own page."""
+
+    id: int
+    piece: str
+    gig_date: date
+    venue: str | None = None
+    # Not shown: whoever keeps the answer knows until when it holds.
+    deadline: datetime
+    actions: list[Action]
+
+
+class BoardResponse(BaseModel):
+    """What the board of a city shows. A field without a value does not come
+    out."""
+
+    # What goes in the address of the board, however the city was asked for.
+    key: str
+    # Only with some wanted: the board of a city with none does not name it.
+    city: str | None = None
+    wanted: list[BoardWantedResponse]
 
 
 class ReplyResponse(BaseModel):
@@ -443,6 +469,39 @@ def reply(
             web_url=web_url,
         )
     )
+
+
+def board(found: Board) -> BoardResponse:
+    return BoardResponse(
+        key=found.key,
+        city=found.city,
+        wanted=[
+            BoardWantedResponse(
+                id=row.wanted.id,
+                piece=row.wanted.name,
+                gig_date=row.gig_sheet.gig_date,
+                venue=row.gig_sheet.venue,
+                deadline=row.wanted.deadline,
+                actions=row.actions,
+            )
+            for row in found.rows
+        ],
+    )
+
+
+# The rest of the address is the city, slashes included: «Alicante/Alacant».
+@router.get(
+    "/board/{city:path}",
+    responses=errors(404, 422),
+    response_model_exclude_none=True,
+)
+def read_board(
+    city: City,
+    wanted_store: WantedStore,
+    deals: Deals,
+    clock: TheClock,
+) -> BoardResponse:
+    return board(wanted.read_board(city, wanted=wanted_store, deals=deals, clock=clock))
 
 
 class NoticesResponse(BaseModel):

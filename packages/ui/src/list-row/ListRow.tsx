@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { Chevron } from 'ui/pictograms'
+import { Chevron } from '../pictograms/Pictograms'
 import styles from './ListRow.module.css'
 
 interface ListRowProps {
@@ -9,8 +9,9 @@ interface ListRowProps {
   href?: string
   onGo?: () => void
   datum: string
-  // The state of the thing, already painted.
-  label: ReactNode
+  // The state of the thing, already painted. A row that leads to another page
+  // may have none.
+  label?: ReactNode
 }
 
 // A row of a list that leads to another page. The list is the `ul` of whoever

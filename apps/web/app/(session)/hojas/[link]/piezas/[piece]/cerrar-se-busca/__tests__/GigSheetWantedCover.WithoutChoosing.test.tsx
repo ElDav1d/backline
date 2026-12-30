@@ -36,6 +36,18 @@ function withTheWantedClosingIn(closed: string[]) {
   )
 }
 
+// Notes in `regenerated` the wanted whose public page the web is asked to
+// generate again, and the city whose board changes with it.
+function withThePublicPageRegeneratedIn(regenerated: string[]) {
+  server.use(
+    http.post('/se-busca/:wanted/regenerar', ({ params, request }) => {
+      const city = new URL(request.url).searchParams.get('ciudad')
+      regenerated.push(`${String(params.wanted)} ${String(city)}`)
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+}
+
 function withTheWantedClosed() {
   server.use(
     http.get(`${API_BASE}/gig-sheets/:link`, () =>
@@ -92,6 +104,19 @@ it('closes the wanted without choosing, and goes back to the sheet', async () =>
     expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}`)
   })
   expect(closed).toEqual(['7'])
+})
+
+it('has the public page of the wanted and the board of its city generated again', async () => {
+  const regenerated: string[] = []
+  withTheWantedClosingIn([])
+  withThePublicPageRegeneratedIn(regenerated)
+  render(<Page />)
+
+  await clickClose()
+
+  await waitFor(() => {
+    expect(regenerated).toEqual(['7 City A'])
+  })
 })
 
 it('goes back to the wanted, which says it could not be closed, when the API fails', async () => {

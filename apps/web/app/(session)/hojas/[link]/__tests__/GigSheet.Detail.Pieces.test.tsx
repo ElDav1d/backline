@@ -5,6 +5,7 @@ import { API_BASE } from '@/shared/api/api-base'
 import type { components } from '@/shared/api/schema'
 import { render, screen, within } from '@/testing/render'
 import Page from '../page'
+import { clickLink } from './helpers'
 import {
   bassCabinetMock,
   drumKitMock,
@@ -136,6 +137,16 @@ it('links each piece to its own page', async () => {
 
   const piece = await screen.findByRole('link', { name: 'Drum kit' })
   expect(piece).toHaveAttribute('href', `/hojas/${linkMock}/piezas/3`)
+})
+
+it('goes to a piece without loading the page again when its row is pressed', async () => {
+  withTheLink()
+  withPieces()
+  render(<Page />)
+
+  await clickLink('Drum kit')
+
+  expect(navigation.push).toHaveBeenCalledWith(`/hojas/${linkMock}/piezas/3`)
 })
 
 it('links to adding a piece at the end of the lists', async () => {

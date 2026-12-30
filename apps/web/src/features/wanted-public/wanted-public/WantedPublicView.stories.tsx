@@ -11,6 +11,10 @@ const meta = {
       specs: '4×10, a 8 Ω. Con ruedas.',
       deadline: 'El sábado 12 de diciembre',
       replyHref: '/se-busca/1/responder',
+      board: {
+        href: '/tablon/Vitoria-Gasteiz',
+        text: 'Ver qué más se busca en Vitoria-Gasteiz',
+      },
     },
     closed: null,
     titleRef: { current: null },
