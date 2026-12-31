@@ -86,6 +86,16 @@
   content: '';
 }
 
+/* In the contrast mode of the system a background goes, so the dot is made of
+   a border instead, which stays: a thick one, so that the inside is filled.
+   Its colour is not set here: the system gives it, as to the control. */
+@media (forced-colors: active) {
+  .input:checked + .control[data-kind='radio']::after {
+    box-sizing: border-box;
+    border: calc(var(--size-option-mark) / 2) solid;
+  }
+}
+
 /* The tick of the ticked one: a shape, so the colour is not alone. */
 .input:checked + .control[data-kind='checkbox'] {
   background: var(--color-ink);
