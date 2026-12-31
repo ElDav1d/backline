@@ -80,3 +80,15 @@ it('does not offer to withdraw the choice to whoever may not', async () => {
   const withdraw = screen.queryByRole('link', { name: 'Retirar la elección' })
   expect(withdraw).not.toBeInTheDocument()
 })
+
+it('does not offer to withdraw the choice from a reply that is not the chosen one', async () => {
+  navigation.params = { link: linkMock, wanted: '7', reply: '2' }
+  render(<Page />)
+
+  await screen.findByRole('heading', {
+    level: 1,
+    name: 'Pantalla de bajo 1×15, a 4 Ω',
+  })
+  const withdraw = screen.queryByRole('link', { name: 'Retirar la elección' })
+  expect(withdraw).not.toBeInTheDocument()
+})

@@ -177,3 +177,19 @@ it('asks to choose one of the two when it is sent without choosing', async () =>
   const message = await screen.findByText('Elige una de las dos.')
   expect(message).toBeInTheDocument()
 })
+
+it('does not lead to the times the day after the gig', async () => {
+  render(<Page />)
+
+  await pageIsRead()
+  const change = screen.queryByRole('link', { name: 'Cambiar los horarios' })
+  expect(change).not.toBeInTheDocument()
+})
+
+it('has no times to read the day after the gig', async () => {
+  render(<Page />)
+
+  await pageIsRead()
+  const delivery = screen.queryByText('Entrega a las')
+  expect(delivery).not.toBeInTheDocument()
+})

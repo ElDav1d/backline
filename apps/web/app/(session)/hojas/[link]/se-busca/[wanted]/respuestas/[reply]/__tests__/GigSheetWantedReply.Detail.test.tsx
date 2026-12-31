@@ -4,7 +4,24 @@ import { API_BASE } from '@/shared/api/api-base'
 import { beforeEach, expect, it } from 'vitest'
 import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
-import { linkMock, repliesMock } from './mocks'
+import {
+  askedPieceMock,
+  gigSheetMock,
+  linkMock,
+  otherAskedPieceMock,
+  repliesMock,
+} from './mocks'
+
+function withMorePiecesAskedFor() {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () =>
+      HttpResponse.json({
+        ...gigSheetMock,
+        pieces: [otherAskedPieceMock, askedPieceMock],
+      }),
+    ),
+  )
+}
 
 // Kept on the device by an earlier version, which did not say which reply is
 // chosen nor which said they cannot bring it.
@@ -109,4 +126,12 @@ it('reads a reply kept on the device from before it said which is chosen', async
     name: 'Pantalla de bajo 4×10, a 8 Ω',
   })
   expect(title).toBeInTheDocument()
+})
+
+it('names its own piece in the way back when the sheet asks for more than one', async () => {
+  withMorePiecesAskedFor()
+  render(<Page />)
+
+  const back = await screen.findByRole('link', { name: 'Pantalla de bajo' })
+  expect(back).toHaveAttribute('href', `/hojas/${linkMock}/se-busca/7`)
 })

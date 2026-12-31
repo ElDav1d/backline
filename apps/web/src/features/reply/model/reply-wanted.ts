@@ -31,7 +31,7 @@ function dayOf(written: string): Date {
 export function replyWantedShown(wanted: RepliedWanted): ReplyWantedShown {
   const day = formatDayOfWeek(dayOf(wanted.gig_date), defaultLocale)
   const where = [wanted.venue, wanted.city]
-    .filter((part) => part != null && part !== '')
+    .filter((part) => part != null)
     .join(', ')
   const placeShown = () => {
     if (where === '') return null

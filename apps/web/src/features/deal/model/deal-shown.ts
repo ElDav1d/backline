@@ -44,7 +44,7 @@ function upperFirst(written: string): string {
 }
 
 function joined(parts: (string | null | undefined)[]): string | null {
-  const written = parts.filter((part) => part != null && part !== '')
+  const written = parts.filter((part) => part != null)
   if (written.length === 0) return null
   return written.join(', ')
 }
@@ -79,12 +79,12 @@ export function inHandOf(terms: DealTerms): string {
 // the piece, and how it is, as its reply says it to whoever organizes.
 function pieceOf(terms: DealTerms): string {
   const piece = upperFirst(terms.reply_piece ?? terms.piece)
-  if (terms.reply_specs === null || terms.reply_specs === '') return `${piece}.`
+  if (terms.reply_specs === null) return `${piece}.`
   return `${piece} ${terms.reply_specs}`
 }
 
 function placeOf(terms: DealTerms): string | null {
-  if (terms.venue == null) return joined([terms.city])
+  if (terms.venue == null) return terms.city
   if (terms.city == null) return terms.venue
   return `${terms.venue}, en ${terms.city}`
 }
@@ -127,11 +127,10 @@ function saidOf(gone: GoneCase, organizer: string): string {
 
 export function dealGoneShown(gone: GoneCase, read: DealGone): DealGoneShown {
   const day = formatDayOfWeek(dayOf(read.gig_date), defaultLocale)
-  const piece = joined([read.piece]) ?? ''
-  const specs = read.specs ?? ''
+  const piece = upperFirst(read.piece)
   const pieceLine = () => {
-    if (specs === '') return `${upperFirst(piece)}.`
-    return `${upperFirst(piece)} ${specs}`
+    if (read.specs == null) return `${piece}.`
+    return `${piece} ${read.specs}`
   }
   return {
     said: saidOf(gone, read.organizer_name ?? ''),

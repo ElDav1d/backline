@@ -409,3 +409,13 @@ it('leaves the address as it is when the list arrives to whoever did not come ba
 
   expect(navigation.replace).not.toHaveBeenCalled()
 })
+
+it('does not say there are no gigs when there are', async () => {
+  withTheGigs({ upcoming: [coveredGigMock], past: [pastGigMock] })
+  render(<Page />)
+  await screen.findByRole('list', { name: 'Próximos' })
+
+  const empty = screen.queryByText(/^Todavía no tienes ninguno/)
+
+  expect(empty).not.toBeInTheDocument()
+})

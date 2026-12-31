@@ -505,3 +505,20 @@ it('points at the phone before the first band when both have an error', async ()
     expect(phone).toHaveFocus()
   })
 })
+
+it('takes a phone of only blanks as not written', async () => {
+  const sent: unknown[] = []
+  withTheBodySentTo(sent)
+  render(<Page />)
+
+  await typeDay('2026-12-19')
+  await typeIn(/^sala$/i, 'Venue A')
+  await typeIn(/^ciudad$/i, 'City A')
+  await typeIn(/^teléfono$/i, '  ')
+  await typeIn(/^banda 1$/i, 'Band A')
+  await clickCreate()
+
+  await waitFor(() => {
+    expect(sent).toMatchObject([{ contact_phone: null }])
+  })
+})

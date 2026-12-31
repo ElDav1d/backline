@@ -34,7 +34,6 @@ const open = {
   editHref: '/hojas/link-a/se-busca/7/cambiar',
   canPublishAgain: false,
   publishAgainHref: '/hojas/link-a/piezas/1/se-busca',
-  back: { href: '/hojas/link-a', name: 'La sala' },
 } satisfies WantedShown
 
 const meta = {

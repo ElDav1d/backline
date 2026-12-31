@@ -13,7 +13,6 @@ import { planBShown, type PlanBFacts } from './plan-b'
 // What the gig sheet says of the piece that is asked for.
 export interface WantedSheetFacts {
   link: string
-  venue: string | null
   contact_name?: string | null
   contact_phone?: string | null
   bands: { id: number; name: string }[]
@@ -81,7 +80,6 @@ export interface WantedShown {
   // Whether another may be published, and where.
   canPublishAgain: boolean
   publishAgainHref: string
-  back: { href: string; name: string }
 }
 
 function lowerFirst(written: string): string {
@@ -160,10 +158,6 @@ export function wantedShown(
     editHref: `/hojas/${sheet.link}/se-busca/${String(wanted)}/cambiar`,
     canPublishAgain: expired && piece.actions.includes('publish_wanted'),
     publishAgainHref: `${ofPiece}/se-busca`,
-    back: {
-      href: `/hojas/${sheet.link}`,
-      name: sheet.venue ?? texts.gigSheet.open.title,
-    },
   }
 }
 
@@ -178,7 +172,6 @@ export interface ReplyShown {
   price: string
   specs: string | null
   vouched: boolean
-  expired: boolean
   standing: ReplyStanding
   // Whether whoever organizes may choose it now: only while the sheet says
   // whom to call, which the deal gives.
@@ -236,7 +229,6 @@ export function replyShown(
     price: priceShown(found.price),
     specs: found.specs,
     vouched: found.vouched,
-    expired: asked.state === 'expired',
     standing,
     canChoose:
       choosable &&

@@ -1,5 +1,5 @@
 import { navigation, server } from './setupTests'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
@@ -12,6 +12,14 @@ function withTheLink() {
   localStorage.setItem(
     `declared-identity:${linkMock}`,
     JSON.stringify({ name: 'Ana', band: 1, role: 'batería' }),
+  )
+}
+
+function withTheSheetNeverArriving() {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, async () => {
+      await delay('infinite')
+    }),
   )
 }
 
@@ -89,4 +97,46 @@ it('titles the tab as the bar, while the sheet is read and once it arrives', asy
 
   expect(whileReading).toBe('La hoja del concierto · noroadie')
   expect(document.title).toBe('Venue A · noroadie')
+})
+
+it('says it is opening the sheet while it is read, and that the first time may take a minute', async () => {
+  withTheLink()
+  withTheSheetNeverArriving()
+  render(<Page />)
+
+  const opening = await screen.findByText(
+    'Abriendo la hoja. La primera vez puede tardar un minuto.',
+  )
+  expect(opening).toBeVisible()
+})
+
+it('does not say when the data are from while there are none', async () => {
+  withTheLink()
+  withTheSheetNeverArriving()
+  render(<Page />)
+
+  await screen.findByRole('heading', { level: 1, name: /la hoja/i })
+  const from = screen.queryByText(/^Actualizado/)
+  expect(from).not.toBeInTheDocument()
+})
+
+it('stops saying it is opening the sheet once it arrives', async () => {
+  withTheLink()
+  render(<Page />)
+  await screen.findByRole('heading', { level: 1, name: 'Venue A' })
+
+  const opening = screen.queryByText(/^Abriendo la hoja/)
+  expect(opening).not.toBeInTheDocument()
+})
+
+it('keeps saying it is opening to whoever has not said who they are yet, although the sheet arrived', async () => {
+  navigation.params = { link: linkMock }
+  render(<Page />)
+  const notice = await screen.findByRole('status')
+  await waitFor(() => {
+    expect(notice).toHaveTextContent(/^Actualizado hoy/)
+  })
+
+  const opening = screen.getByText(/^Abriendo la hoja/)
+  expect(opening).toBeVisible()
 })

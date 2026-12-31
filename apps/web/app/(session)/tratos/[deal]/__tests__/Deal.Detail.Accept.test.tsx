@@ -157,3 +157,31 @@ it('says it could not accept the deal when it fails', async () => {
   )
   expect(notice).toBeInTheDocument()
 })
+
+it('takes a name of only blanks as missing', async () => {
+  const sent = withAcceptanceRecorded()
+  render(<Page />)
+
+  await fillName('  ')
+  await fillPhone('622 222 222')
+  await clickAccept()
+
+  const error = await screen.findByText(
+    'Escribe tu nombre: así sabrá quien organiza a quién llamar.',
+  )
+  expect(error).toBeInTheDocument()
+  expect(sent).toEqual([])
+})
+
+it('takes a phone of only blanks as missing', async () => {
+  render(<Page />)
+
+  await fillName('Supplier A')
+  await fillPhone('  ')
+  await clickAccept()
+
+  const error = await screen.findByText(
+    'Escribe tu teléfono: quien organiza lo necesita para el día.',
+  )
+  expect(error).toBeInTheDocument()
+})

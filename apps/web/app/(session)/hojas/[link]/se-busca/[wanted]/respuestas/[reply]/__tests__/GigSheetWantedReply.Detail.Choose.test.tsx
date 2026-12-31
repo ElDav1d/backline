@@ -44,6 +44,14 @@ function withoutWhomToCall() {
   )
 }
 
+function withWhomToCallWithoutPhone() {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () =>
+      HttpResponse.json({ ...contactSheetMock, contact_phone: null }),
+    ),
+  )
+}
+
 beforeEach(() => {
   navigation.params = { link: linkMock, wanted: '7', reply: '1' }
   server.use(
@@ -109,6 +117,18 @@ it('says the choice was withdrawn when it comes back from withdrawing it', async
 
 it('does not offer to choose it while the sheet does not say whom to call', async () => {
   withoutWhomToCall()
+  render(<Page />)
+
+  await screen.findByRole('heading', {
+    level: 1,
+    name: 'Pantalla de bajo 4×10, a 8 Ω',
+  })
+  const choose = screen.queryByRole('button', { name: 'Elegir esta respuesta' })
+  expect(choose).not.toBeInTheDocument()
+})
+
+it('does not offer to choose it while the sheet names whom to call without a phone', async () => {
+  withWhomToCallWithoutPhone()
   render(<Page />)
 
   await screen.findByRole('heading', {

@@ -11,6 +11,7 @@ import {
   writeWhatHappened,
 } from './helpers'
 import {
+  afterGigChangedMock,
   afterGigMock,
   afterGigUnconfirmedMock,
   markedFailedManyMock,
@@ -657,4 +658,29 @@ it('sends whoever lost the session to identify themselves without waiting', asyn
       '/sign-in?volver=%2Ftratos%2F1%3Fidentificado',
     )
   })
+})
+
+it('says the deal was not reconfirmed when a time changed and nobody reconfirmed it again', async () => {
+  withDeal(afterGigChangedMock)
+  render(<Page />)
+
+  await pageIsRead()
+  const label = screen.getByText('Sin reconfirmar')
+  expect(label).toBeInTheDocument()
+})
+
+it('still asks for a reason after going to «Sí, cumplió» and back without ticking one', async () => {
+  render(<Page />)
+  await chooseOutcome('No, falló')
+  await clickMark()
+  await screen.findByRole('group', {
+    name: '¿Qué falló? Marca todo lo que pasó.',
+    description: 'Marca al menos un motivo.',
+  })
+
+  await chooseOutcome('Sí, cumplió')
+  await chooseOutcome('No, falló')
+
+  const message = await screen.findByText('Marca al menos un motivo.')
+  expect(message).toBeInTheDocument()
 })

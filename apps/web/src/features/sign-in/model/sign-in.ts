@@ -1,9 +1,10 @@
 import { texts } from '@/shared/texts/es'
 // The same shape the API asks of an address: something, an at sign, something.
+// The address comes without blanks around it.
 const EMAIL_SHAPE = /^[^@\s]+@[^@\s]+$/
 
 export function looksLikeEmail(value: string): boolean {
-  return EMAIL_SHAPE.test(value.trim())
+  return EMAIL_SHAPE.test(value)
 }
 
 export function onlyDigits(value: string): string {

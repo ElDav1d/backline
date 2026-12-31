@@ -34,6 +34,18 @@ export const askedPieceMock = {
   actions: ['set_who_provides'],
 } satisfies PieceResponse
 
+// Another piece of the sheet, asked for before the one of these tests.
+export const otherAskedPieceMock = {
+  ...askedPieceMock,
+  id: 2,
+  name: 'Base de batería',
+  wanted: {
+    ...askedPieceMock.wanted,
+    id: 8,
+    deadline: '2026-12-10T22:59:00Z',
+  },
+} satisfies PieceResponse
+
 export const gigSheetMock = {
   link: linkMock,
   gig_date: '2026-12-19',

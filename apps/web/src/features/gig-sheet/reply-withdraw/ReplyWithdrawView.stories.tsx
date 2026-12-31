@@ -15,7 +15,6 @@ const meta = {
       price: '40 €',
       specs: null,
       vouched: false,
-      expired: false,
       standing: 'chosen',
       canChoose: false,
       canWithdraw: true,

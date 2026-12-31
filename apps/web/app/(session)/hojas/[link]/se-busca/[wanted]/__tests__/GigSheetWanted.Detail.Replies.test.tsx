@@ -23,6 +23,19 @@ function withOneReply() {
   )
 }
 
+function withAReplyFromBeforeThePrice() {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link/wanted/:wanted/replies`, () =>
+      HttpResponse.json({
+        ...noRepliesMock,
+        replies: [
+          { id: 1, piece: null, specs: null, price: null, vouched: false },
+        ],
+      }),
+    ),
+  )
+}
+
 function withNoReplies() {
   server.use(
     http.get(`${API_BASE}/gig-sheets/:link/wanted/:wanted/replies`, () =>
@@ -95,4 +108,24 @@ it('says nobody has replied yet when nobody has', async () => {
 
   const notice = await screen.findByText('Todavía no ha respondido nadie.')
   expect(notice).toBeInTheDocument()
+})
+
+it('does not count the replies while there are none', async () => {
+  withNoReplies()
+  render(<Page />)
+
+  const heading = await screen.findByRole('heading', {
+    level: 2,
+    name: 'Respuestas',
+  })
+  expect(heading).toBeInTheDocument()
+})
+
+it('shows only the name of a reply from before the price was asked', async () => {
+  withAReplyFromBeforeThePrice()
+  render(<Page />)
+
+  const list = await screen.findByRole('list', { name: '1 respuesta' })
+  const reply = within(list).getByRole('listitem')
+  expect(reply).toHaveTextContent(/^Pantalla de bajo$/)
 })

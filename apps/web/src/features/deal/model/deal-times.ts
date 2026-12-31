@@ -124,15 +124,15 @@ export function reconfirmUntilOutOfRange(): DealTimesProblems {
   return { delivery: false, pickup: false, reconfirmUntil: true }
 }
 
-// The field the focus goes to: the first one with an error.
+// The field the focus goes to: the first one with an error. There are problems
+// only when some field has one.
 export function fieldToFocusOf(
   problems: DealTimesProblems | null,
 ): keyof DealTimesForm | null {
   if (problems === null) return null
   if (problems.delivery) return 'delivery'
   if (problems.pickup) return 'pickup'
-  if (problems.reconfirmUntil) return 'reconfirmUntil'
-  return null
+  return 'reconfirmUntil'
 }
 
 // What the form shows: what was written, and until then what the deal has.
@@ -145,9 +145,10 @@ export function dealTimesFormShownOf(
 }
 
 // Whether the last day is missing or does not fall between today and the day
-// of the gig, both included, as the API checks it.
+// of the gig, both included, as the API checks it. ISO days compare as text, and
+// a missing one, empty, goes before any other.
 function isWrongLastDay(day: string, now: Date, gigDate: string): boolean {
-  return day === '' || day < dayInVenue(now) || day > gigDate
+  return day < dayInVenue(now) || day > gigDate
 }
 
 // What is wrong before sending, all at once, or `null` if nothing is.
