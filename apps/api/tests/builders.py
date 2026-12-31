@@ -8,6 +8,7 @@ from datetime import UTC, date, datetime, time
 from decimal import Decimal
 
 import psycopg
+from psycopg import sql
 
 from app.adapters.clock import FixedClock
 from app.adapters.email import Outbox
@@ -338,3 +339,22 @@ def address_of_deal_link(token: str) -> str | None:
     with _connect() as connection:
         found = PostgresSignInCodeRepository(connection).find_deal_link(digest(token))
         return None if found is None else found.email
+
+
+def everything_kept() -> str:
+    """Every row of every table, as text. No query of the product reads them
+    all, and a test of erasing has to show that nothing of what was erased is
+    left anywhere, also in a table added later."""
+    with _connect() as connection:
+        tables = connection.execute(
+            "select tablename from pg_tables where schemaname = 'public'"
+        ).fetchall()
+        return "\n".join(
+            row[0]
+            for (table,) in tables
+            for row in connection.execute(
+                sql.SQL("select kept::text from {} as kept").format(
+                    sql.Identifier(table)
+                )
+            )
+        )
