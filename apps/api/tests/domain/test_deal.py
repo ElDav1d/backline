@@ -509,9 +509,29 @@ def test_refuses_to_reconfirm_times_other_than_the_ones_there_are(
         (Who.SUPPLIER, [Reason.NOT_PAID]),
         (Who.SUPPLIER, [Reason.NOT_PAID, Reason.PIECE_RETURNED_DAMAGED]),
         (Who.SUPPLIER, [Reason.NOT_ON_TIME, Reason.OTHER]),
+        # Every one of the list: the whole of it went wrong.
+        (
+            Who.SUPPLIER,
+            [
+                Reason.NOT_PAID,
+                Reason.PIECE_RETURNED_DAMAGED,
+                Reason.NOT_ON_TIME,
+                Reason.OTHER,
+            ],
+        ),
         (Who.ORGANIZER, [Reason.PIECE_NOT_BROUGHT]),
         (Who.ORGANIZER, [Reason.ARRIVED_LATE, Reason.PIECE_NOT_WORKING]),
         (Who.ORGANIZER, [Reason.PIECE_NOT_AS_DESCRIBED, Reason.OTHER]),
+        (
+            Who.ORGANIZER,
+            [
+                Reason.PIECE_NOT_BROUGHT,
+                Reason.ARRIVED_LATE,
+                Reason.PIECE_NOT_AS_DESCRIBED,
+                Reason.PIECE_NOT_WORKING,
+                Reason.OTHER,
+            ],
+        ),
     ],
 )
 def test_a_failed_outcome_takes_one_or_more_reasons_of_the_list_of_whoever_marks_it(
