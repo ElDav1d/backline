@@ -1,0 +1,76 @@
+/* PROTOTYPE (#563). The wait: the knob of the brand and, next to it, what is
+   being waited for. */
+.root {
+  display: flex;
+  align-items: center;
+  gap: var(--space-label-gap);
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-leading-body);
+  word-spacing: var(--font-word-spacing-regular);
+}
+
+.root[data-size='page'] {
+  flex-direction: column;
+  gap: var(--space-text-gap);
+  padding-block: var(--space-page-gap);
+}
+
+.knob {
+  display: block;
+  flex: none;
+  width: var(--size-brand);
+  height: var(--size-brand);
+}
+
+.root[data-size='page'] .knob {
+  width: var(--size-control);
+  height: var(--size-control);
+}
+
+.ring {
+  fill: var(--color-calm);
+}
+
+.face {
+  fill: var(--color-brand-face);
+}
+
+/* The pointer is drawn at the 10, at 135° from the top. The 1 is at the other
+   side, 270° before: a real knob does not turn through the bottom. */
+.pointer {
+  fill: var(--color-brand-pointer);
+  transform-box: view-box;
+  transform-origin: center;
+  animation: sweep 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes sweep {
+  from {
+    transform: rotate(-270deg);
+  }
+
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pointer {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ring,
+  .pointer {
+    fill: currentColor;
+  }
+
+  .face {
+    fill: transparent;
+  }
+}

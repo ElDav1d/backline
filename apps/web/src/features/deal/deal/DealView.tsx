@@ -1,5 +1,6 @@
 import type { Ref } from 'react'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
+import { LoadingKnob } from '@/shared/loading/LoadingKnob'
 import { texts } from '@/shared/texts/es'
 import { LastUpdatedNotice } from '@/shared/last-updated/LastUpdatedNotice'
 import { Offline } from 'ui/pictograms'
@@ -105,7 +106,7 @@ export function DealView({
         {failed && <DealLoadFailed onTryAgain={onTryAgain} />}
         {loading && (
           <div className={styles.body}>
-            <p className={styles.text}>{texts.deal.page.loading}</p>
+            <LoadingKnob>{texts.deal.page.loading}</LoadingKnob>
           </div>
         )}
         {deal !== null && (
