@@ -409,6 +409,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/prototype/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Account */
+        get: operations["read_account"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/prototype/account-session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enter Account */
+        post: operations["enter_account"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/prototype/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register Account */
+        post: operations["register_account"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/prototype/google-session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enter With Google */
+        post: operations["enter_with_google"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/prototype/wanted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Wanted */
+        get: operations["list_wanted"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/session": {
         parameters: {
             query?: never;
@@ -532,6 +617,21 @@ export interface components {
              * @default
              */
             phone: string;
+        };
+        /** AccountResponse */
+        AccountResponse: {
+            /** Email */
+            email: string;
+            /** Name */
+            name: string;
+            /** Replies */
+            replies: components["schemas"]["SentReplyResponse"][];
+            reputation: components["schemas"]["ReputationResponse"];
+            role: components["schemas"]["Role"];
+            /** With Google */
+            with_google: boolean;
+            /** Zone */
+            zone?: string | null;
         };
         /**
          * Action
@@ -657,6 +757,13 @@ export interface components {
             declared_by: string;
             /** Declared Role */
             declared_role: string | null;
+        };
+        /** Entry */
+        Entry: {
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -795,6 +902,16 @@ export interface components {
             /** Venue */
             venue: string | null;
         };
+        /** GoogleEntry */
+        GoogleEntry: {
+            /** Email */
+            email: string;
+            /** Name */
+            name: string;
+            role: components["schemas"]["Role"];
+            /** Zone */
+            zone?: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -809,6 +926,27 @@ export interface components {
         LinkConfirmation: {
             /** Token */
             token: string;
+        };
+        /** ListedWantedResponse */
+        ListedWantedResponse: {
+            /** City */
+            city?: string | null;
+            /**
+             * Deadline
+             * Format: date-time
+             */
+            deadline: string;
+            /**
+             * Gig Date
+             * Format: date
+             */
+            gig_date: string;
+            /** Id */
+            id: number;
+            /** Piece */
+            piece: string;
+            /** Venue */
+            venue?: string | null;
         };
         /**
          * MarkedResponse
@@ -955,6 +1093,18 @@ export interface components {
              */
             pickup_time: string;
         };
+        /** Registration */
+        Registration: {
+            /** Email */
+            email: string;
+            /** Name */
+            name: string;
+            /** Password */
+            password: string;
+            role: components["schemas"]["Role"];
+            /** Zone */
+            zone?: string | null;
+        };
         /** RepliesResponse */
         RepliesResponse: {
             /** Actions */
@@ -1003,6 +1153,42 @@ export interface components {
             specs: string | null;
             /** Vouched */
             vouched: boolean;
+        };
+        /**
+         * Reputation
+         * @description The three states: good, neutral and bad. In the interface they are «De
+         *     fiar», «Por conocer» and «En entredicho».
+         * @enum {string}
+         */
+        Reputation: "trusted" | "unknown" | "questioned";
+        /** ReputationResponse */
+        ReputationResponse: {
+            /** Failed */
+            failed: number;
+            /** Fulfilled */
+            fulfilled: number;
+            state: components["schemas"]["Reputation"];
+        };
+        /**
+         * Role
+         * @enum {string}
+         */
+        Role: "organizer" | "supplier";
+        /** SentReplyResponse */
+        SentReplyResponse: {
+            /** City */
+            city?: string | null;
+            /** Deal Id */
+            deal_id?: number | null;
+            /**
+             * Gig Date
+             * Format: date
+             */
+            gig_date: string;
+            /** Piece */
+            piece: string;
+            /** Wanted Id */
+            wanted_id: number;
         };
         /** SessionResponse */
         SessionResponse: {
@@ -1088,6 +1274,11 @@ export interface components {
             /** Deadline */
             deadline?: string | null;
             plan_b?: components["schemas"]["PlanBBody"] | null;
+        };
+        /** WantedListResponse */
+        WantedListResponse: {
+            /** Wanted */
+            wanted: components["schemas"]["ListedWantedResponse"][];
         };
         /**
          * WantedPageResponse
@@ -2516,6 +2707,232 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    read_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enter_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Entry"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    register_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Registration"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enter_with_google: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleEntry"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_wanted: {
+        parameters: {
+            query?: {
+                city?: string | null;
+                piece?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WantedListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

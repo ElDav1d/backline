@@ -6,7 +6,15 @@ from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
 from app.adapters import error_reports
-from app.adapters.http import deal, gig_sheet, health, session, sign_in, wanted
+from app.adapters.http import (
+    deal,
+    gig_sheet,
+    health,
+    prototype,
+    session,
+    sign_in,
+    wanted,
+)
 from app.adapters.http.dependencies import get_mailer, get_secure_cookies
 from app.adapters.http.errors import answer_errors_with_their_code
 
@@ -38,3 +46,5 @@ app.include_router(session.router)
 app.include_router(gig_sheet.router)
 app.include_router(wanted.router)
 app.include_router(deal.router)
+# PROTOTYPE (#563), not to be merged.
+app.include_router(prototype.router)
