@@ -115,8 +115,7 @@ def check_deadline(
 ) -> None:
     """Refuses a deadline that has already passed, or whose day, at the venue,
     is after the day of the gig."""
-    today = now.astimezone(zone).date()
-    if deadline <= now or not today <= deadline.astimezone(zone).date() <= gig_date:
+    if deadline <= now or deadline.astimezone(zone).date() > gig_date:
         raise Refused("deadline_out_of_range")
 
 
