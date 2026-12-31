@@ -26,7 +26,7 @@ export interface AgreedShown {
 
 function whereOf(terms: DealTerms): string {
   const parts = [terms.venue, terms.address, terms.city].filter(
-    (part) => part != null && part !== '',
+    (part) => part != null,
   )
   if (parts.length === 0) return ''
   return texts.deal.page.agreed.where(parts.join(', '))

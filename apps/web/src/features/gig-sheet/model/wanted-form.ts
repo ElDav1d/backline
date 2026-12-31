@@ -50,7 +50,7 @@ export function wantedChangesOf(
     form.planB === 'other' && form.playedWith.trim() === before.playedWith
   return {
     deadline: form.deadline !== before.deadline,
-    planB: form.planB !== before.planB || !(sameWho || samePlayedWith),
+    planB: !(sameWho || samePlayedWith),
   }
 }
 

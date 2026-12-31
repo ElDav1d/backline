@@ -251,7 +251,6 @@ function notReconfirmedForOrganizer(deal: DealFacts): string {
 
 function leadOfSupplier(deal: DealFacts, stage: Stage): string | null {
   const t = texts.deal.page
-  if (stage === 'after-gig') return null
   if (stage === 'closed') {
     return t.closedSupplier(deal.terms.organizer_name ?? t.organizerUnnamed)
   }
@@ -299,14 +298,9 @@ function dealAfterGigOf(deal: DealFacts, organizes: boolean): string {
 }
 
 // What is left to say of the deal once the gig was played, and what was said.
-function outcomeOf(
-  deal: DealFacts,
-  stage: Stage,
-  organizes: boolean,
-): OutcomeShown | null {
-  if (stage !== 'after-gig' || !deal.actions.includes('mark_outcome')) {
-    return null
-  }
+// The API lets it be marked only from the day after the gig.
+function outcomeOf(deal: DealFacts, organizes: boolean): OutcomeShown | null {
+  if (!deal.actions.includes('mark_outcome')) return null
   return outcomeShownOf(
     deal.terms,
     organizes,
@@ -349,10 +343,8 @@ function contactOf(label: string, phone: string | null): ContactShown | null {
 // The street alone: the venue and the city are already in the sentence on top.
 // The map is still searched with the city, to find the right street.
 function addressOf(terms: DealTerms): { text: string; mapHref: string } | null {
-  if (terms.address == null || terms.address === '') return null
-  const where = [terms.address, terms.city].filter(
-    (part) => part != null && part !== '',
-  )
+  if (terms.address == null) return null
+  const where = [terms.address, terms.city].filter((part) => part != null)
   return { text: terms.address, mapHref: mapLink(where.join(', ')) }
 }
 
@@ -479,7 +471,7 @@ export function dealPageOf(deal: DealFacts): DealPageShown {
     whomToCall: whomToCallOf(deal, stage),
     action: actionOf(deal, stage),
     reconfirm: !organizes && deal.actions.includes('reconfirm'),
-    outcome: outcomeOf(deal, stage, organizes),
+    outcome: outcomeOf(deal, organizes),
     marked: markedOf(deal, stage, organizes),
     agreed: agreedOnThePageOf(deal, stage),
   }

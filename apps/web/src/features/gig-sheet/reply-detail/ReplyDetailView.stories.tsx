@@ -8,7 +8,6 @@ const reply = {
   specs:
     '4×10, a 8\u00A0Ω. Con ruedas. Tiene una esquina golpeada, pero suena bien.',
   vouched: true,
-  expired: false,
   standing: 'open',
   canChoose: true,
   canWithdraw: false,
@@ -58,7 +57,7 @@ export const Chosen: Story = {
 
 export const Expired: Story = {
   args: {
-    reply: { ...reply, expired: true, standing: 'expired', canChoose: false },
+    reply: { ...reply, standing: 'expired', canChoose: false },
   },
 }
 
