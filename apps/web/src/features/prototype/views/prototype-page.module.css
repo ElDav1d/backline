@@ -141,7 +141,7 @@
 .blocks[data-columns='two'] {
   grid-template-columns: repeat(
     auto-fit,
-    minmax(min(100%, calc(var(--size-column) * 0.75)), 1fr)
+    minmax(min(100%, calc(var(--size-column) * 0.6)), 1fr)
   );
 }
 
