@@ -12,7 +12,7 @@ import {
   typeDeadline,
   typePlayedWith,
 } from './helpers'
-import { linkMock, venueSheetMock } from './mocks'
+import { linkMock, otherSheetMock, venueSheetMock } from './mocks'
 
 beforeEach(() => {
   navigation.params = { link: linkMock, wanted: '7' }
@@ -164,4 +164,51 @@ it('has the public page of the wanted generated again once it is changed', async
   await waitFor(() => {
     expect(generated).toEqual(['7'])
   })
+})
+
+it('changes what it is played with', async () => {
+  const sent: unknown[] = []
+  withTheSheetOf(otherSheetMock)
+  withWhatIsChangedSentTo(sent)
+  render(<Page />)
+  await typePlayedWith('El combo de la sala')
+
+  await clickSave()
+
+  await waitFor(() => {
+    expect(sent).toEqual([
+      { deadline: null, plan_b: { played_with: 'El combo de la sala' } },
+    ])
+  })
+})
+
+it('does not send what it is played with when only the deadline changes', async () => {
+  const sent: unknown[] = []
+  withTheSheetOf(otherSheetMock)
+  withWhatIsChangedSentTo(sent)
+  render(<Page />)
+  await typeDeadline('2026-12-16')
+
+  await clickSave()
+
+  await waitFor(() => {
+    expect(sent).toEqual([{ deadline: '2026-12-16T22:59:00.000Z' }])
+  })
+})
+
+it('sends nothing when what it is played with only gets blanks around it', async () => {
+  const sent: unknown[] = []
+  withTheSheetOf(otherSheetMock)
+  withWhatIsChangedSentTo(sent)
+  render(<Page />)
+  await typePlayedWith(' Una pantalla prestada ')
+
+  await clickSave()
+
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledWith(
+      `/hojas/${linkMock}/se-busca/7`,
+    )
+  })
+  expect(sent).toEqual([])
 })

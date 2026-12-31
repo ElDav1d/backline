@@ -5,7 +5,7 @@ import { API_BASE } from '@/shared/api/api-base'
 import { DATA_CACHE_KEY } from '@/shared/data-cache/data-cache-key'
 import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
-import { tokenMock } from './mocks'
+import { dealMock, tokenMock } from './mocks'
 
 // Keeps what the page sends to open the link.
 function withLinkRecorded() {
@@ -17,6 +17,17 @@ function withLinkRecorded() {
     }),
   )
   return sent
+}
+
+function withTheSheetWithoutAddress() {
+  server.use(
+    http.post(`${API_BASE}/deals/:deal/link`, () =>
+      HttpResponse.json({
+        ...dealMock,
+        terms: { ...dealMock.terms, address: null },
+      }),
+    ),
+  )
 }
 
 beforeEach(() => {
@@ -136,4 +147,14 @@ it('does not keep the token of the link on the device', async () => {
     kept = false
   }
   expect(kept).toBe(false)
+})
+
+it('says where the piece is handed over without the address the sheet lacks', async () => {
+  withTheSheetWithoutAddress()
+  render(<Page />)
+
+  const handOver = await screen.findByText(
+    'En Venue A, City A. Se entrega antes de la prueba de sonido y se recoge al acabar. Las horas se fijan unos días antes.',
+  )
+  expect(handOver).toBeInTheDocument()
 })

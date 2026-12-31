@@ -17,6 +17,15 @@ function withoutSessionCountingReads() {
   )
 }
 
+function withTheListFailingCountingReads() {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets`, () => {
+      listRead()
+      return new HttpResponse(null, { status: 503 })
+    }),
+  )
+}
+
 function withTheListNeverArrivingAgain() {
   server.use(
     http.get(`${API_BASE}/gig-sheets`, async () => {
@@ -63,4 +72,23 @@ it('keeps the mark of coming back identified until the list is read again', asyn
   view.rerender(<Page />)
 
   expect(navigation.replace).not.toHaveBeenCalledWith('/')
+})
+
+it('keeps showing the list, without a failure, when reading it again fails', async () => {
+  render(<Page />)
+  const upcoming = await screen.findByRole('list', { name: 'Próximos' })
+  withTheListFailingCountingReads()
+
+  comeBackToTheTab()
+
+  await waitFor(() => {
+    expect(listRead).toHaveBeenCalled()
+  })
+  // Nothing on the screen tells that the read ended: a failure is given the
+  // second a wait lasts to show up.
+  const failure = await screen
+    .findByText(/No se han podido cargar tus conciertos/)
+    .catch(() => null)
+  expect(failure).toBeNull()
+  expect(upcoming).toBeVisible()
 })

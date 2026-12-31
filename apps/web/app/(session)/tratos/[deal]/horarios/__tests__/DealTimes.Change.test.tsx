@@ -1,6 +1,6 @@
 import { navigation, server } from './setupTests'
 import { http, HttpResponse } from 'msw'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { API_BASE } from '@/shared/api/api-base'
 import { render, screen, waitFor } from '@/testing/render'
 import Page from '../page'
@@ -106,6 +106,22 @@ it('says the deal is not cancelled if there is no answer to a change', async () 
 })
 
 it('goes back to the deal once a time is changed', async () => {
+  withDeal(reconfirmedMock)
+  withTheChangeOfDelivery()
+  render(<Page />)
+
+  await typeDelivery('16:30')
+  await clickChange()
+
+  await waitFor(() => {
+    expect(navigation.push).toHaveBeenCalledWith('/tratos/1')
+  })
+})
+
+// The last day is not asked any more: one already gone must not stop the
+// change.
+it('changes a time once reconfirmed although the last day to reconfirm is over', async () => {
+  vi.setSystemTime(new Date('2026-12-18T12:00:00Z'))
   withDeal(reconfirmedMock)
   withTheChangeOfDelivery()
   render(<Page />)

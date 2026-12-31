@@ -151,6 +151,12 @@ function standingOfOrganizer(deal: DealResponse) {
   } satisfies DealResponse
 }
 
+// Whoever was chosen has not accepted yet.
+export const organizerChosenMock = {
+  ...ofOrganizer(dealMock),
+  actions: ['read_deal'],
+} satisfies DealResponse
+
 export const organizerClosedMock = standingOfOrganizer(closedMock)
 export const organizerToReconfirmMock = standingOfOrganizer(toReconfirmMock)
 export const organizerReconfirmedMock = standingOfOrganizer(reconfirmedMock)
@@ -183,6 +189,14 @@ export const afterGigMock = {
 // The same, for a deal that was never reconfirmed.
 export const afterGigUnconfirmedMock = {
   ...closedMock,
+  state: 'after_gig',
+  actions: ['read_deal', 'mark_outcome'],
+} satisfies DealResponse
+
+// The same, for a deal reconfirmed once whose times changed afterwards and were
+// not reconfirmed again.
+export const afterGigChangedMock = {
+  ...toReconfirmAgainMock,
   state: 'after_gig',
   actions: ['read_deal', 'mark_outcome'],
 } satisfies DealResponse

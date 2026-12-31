@@ -27,6 +27,24 @@ function withItExpiredWithReplies() {
   )
 }
 
+// Somebody of the lineup reads it with the link of the sheet.
+function withItExpiredForWhoeverMayNotPublish() {
+  server.use(
+    http.get(`${API_BASE}/gig-sheets/:link`, () =>
+      HttpResponse.json({
+        ...expiredSheetMock,
+        pieces: expiredSheetMock.pieces.map((piece) => ({
+          ...piece,
+          actions: ['set_who_provides'],
+        })),
+      }),
+    ),
+    http.get(`${API_BASE}/gig-sheets/:link/wanted/:wanted/replies`, () =>
+      HttpResponse.json(expiredRepliesMock),
+    ),
+  )
+}
+
 function withItExpiredWithoutReplies() {
   server.use(
     http.get(`${API_BASE}/gig-sheets/:link`, () =>
@@ -120,4 +138,15 @@ it('offers to publish another when it expired and there may be time', async () =
     `/hojas/${linkMock}/piezas/1/se-busca`,
   )
   expect(margin).toBeInTheDocument()
+})
+
+it('does not offer to publish another to whoever may not', async () => {
+  withItExpiredForWhoeverMayNotPublish()
+  render(<Page />)
+
+  await screen.findByRole('link', { name: 'Pantalla de bajo 4×10, a 8 Ω' })
+  const publish = screen.queryByRole('link', {
+    name: 'Publicar otro «se busca»',
+  })
+  expect(publish).not.toBeInTheDocument()
 })

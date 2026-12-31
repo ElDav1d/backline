@@ -130,3 +130,9 @@ export function withTheSendWorkingAgain() {
     ),
   )
 }
+
+export function withTheWanted(wanted: object) {
+  server.use(
+    http.get('http://api.test/wanted/:wanted', () => HttpResponse.json(wanted)),
+  )
+}

@@ -66,3 +66,36 @@ it('does not offer to accept a deal that is gone', async () => {
   const accept = screen.queryByRole('button', { name: 'Aceptar el trato' })
   expect(accept).not.toBeInTheDocument()
 })
+
+it('says which piece it was and how it is once it is gone', async () => {
+  withLinkAnswering(withdrawnMock)
+  render(<Page />)
+
+  const piece = await screen.findByText(
+    'Pantalla de bajo 4×10, a 8 Ω. Con ruedas.',
+  )
+  expect(piece).toBeInTheDocument()
+})
+
+// The API leaves out what the sheet does not have.
+it('says the piece alone once it is gone when the sheet does not say how it is', async () => {
+  withLinkAnswering({
+    code: 'deal_expired',
+    deal_gone: { gig_date: '2026-12-19', piece: 'pantalla de bajo' },
+  })
+  render(<Page />)
+
+  const piece = await screen.findByText('Pantalla de bajo.')
+  expect(piece).toBeInTheDocument()
+})
+
+it('says the day alone once it is gone when the sheet does not say where', async () => {
+  withLinkAnswering({
+    code: 'deal_expired',
+    deal_gone: { gig_date: '2026-12-19', piece: 'pantalla de bajo' },
+  })
+  render(<Page />)
+
+  const day = await screen.findByText('Sábado 19 de diciembre.')
+  expect(day).toBeInTheDocument()
+})

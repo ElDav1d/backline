@@ -10,6 +10,7 @@ import {
   organizerClosedMock,
   organizerNotReconfirmedMock,
   organizerReconfirmedMock,
+  organizerToReconfirmAgainMock,
   organizerToReconfirmMock,
 } from './mocks'
 
@@ -220,4 +221,28 @@ it('leads to publishing another wanted when a party cancelled the deal', async (
     name: 'Publicar otro «se busca»',
   })
   expect(publish).toBeInTheDocument()
+})
+
+it('gives the phone of whoever rents the piece once they reconfirmed', async () => {
+  withDeal(organizerReconfirmedMock)
+  render(<Page />)
+
+  const call = await screen.findByRole('link', { name: 'Llamar' })
+  expect(call).toHaveAttribute('href', 'tel:+34622222222')
+})
+
+it('gives the phone of whoever rents the piece while a new time is not reconfirmed', async () => {
+  withDeal(organizerToReconfirmAgainMock)
+  render(<Page />)
+
+  const call = await screen.findByRole('link', { name: 'Llamar' })
+  expect(call).toHaveAttribute('href', 'tel:+34622222222')
+})
+
+it('does not say what to do about a cancelled deal while the deal stands', async () => {
+  render(<Page />)
+
+  await screen.findByRole('heading', { level: 1, name: 'Pantalla de bajo' })
+  const steps = screen.queryByText(/Avisa a las bandas del cartel/)
+  expect(steps).not.toBeInTheDocument()
 })
