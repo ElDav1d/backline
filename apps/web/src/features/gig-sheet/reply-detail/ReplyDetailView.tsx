@@ -1,5 +1,6 @@
 import type { Ref } from 'react'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
+import { LoadingKnob } from '@/shared/loading/LoadingKnob'
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
@@ -174,7 +175,7 @@ export function ReplyDetailView({
           <div className={styles.main}>
             <div className={styles.body}>
               {unavailable === 'loading' && (
-                <p className={styles.text}>{texts.gigSheet.open.loading}</p>
+                <LoadingKnob>{texts.gigSheet.open.loading}</LoadingKnob>
               )}
               <div className={styles.notice} ref={failedRef} tabIndex={-1}>
                 <Notice kind="error">

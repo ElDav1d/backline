@@ -13,6 +13,7 @@ from fastapi import Depends
 
 from app.adapters.clock import SystemClock
 from app.adapters.email import LogMailer, SmtpMailer
+from app.adapters.postgres.account_repository import PostgresAccountRepository
 from app.adapters.postgres.deal_repository import PostgresDealRepository
 from app.adapters.postgres.fact_repository import PostgresFactRepository
 from app.adapters.postgres.gig_sheet_repository import PostgresGigSheetRepository
@@ -24,6 +25,7 @@ from app.adapters.postgres.sign_in_code_repository import (
 from app.adapters.postgres.wanted_repository import PostgresWantedRepository
 from app.application import sign_in
 from app.application.ports import (
+    AccountRepository,
     Clock,
     DealRepository,
     FactRepository,
@@ -163,3 +165,8 @@ def get_deal_repository(connection: Connection) -> DealRepository:
 
 def get_fact_repository(connection: Connection) -> FactRepository:
     return PostgresFactRepository(connection)
+
+
+def get_account_repository(connection: Connection) -> AccountRepository:
+    """PROTOTYPE (#563), not to be merged."""
+    return PostgresAccountRepository(connection)

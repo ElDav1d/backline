@@ -20,6 +20,56 @@
         "title": "Acceptance",
         "type": "object"
       },
+      "AccountResponse": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "replies": {
+            "items": {
+              "$ref": "#/components/schemas/SentReplyResponse"
+            },
+            "title": "Replies",
+            "type": "array"
+          },
+          "reputation": {
+            "$ref": "#/components/schemas/ReputationResponse"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "with_google": {
+            "title": "With Google",
+            "type": "boolean"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "role",
+          "with_google",
+          "reputation",
+          "replies"
+        ],
+        "title": "AccountResponse",
+        "type": "object"
+      },
       "Action": {
         "enum": [
           "read_gig_sheet",
@@ -508,6 +558,28 @@
         "title": "DecisionResponse",
         "type": "object"
       },
+      "Entry": {
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "pattern": "^[^@\\s]+@[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "Entry",
+        "type": "object"
+      },
       "ErrorResponse": {
         "properties": {
           "attempts_left": {
@@ -958,6 +1030,45 @@
         "title": "GigSheetResponse",
         "type": "object"
       },
+      "GoogleEntry": {
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "pattern": "^[^@\\s]+@[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "role"
+        ],
+        "title": "GoogleEntry",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -997,6 +1108,58 @@
           "token"
         ],
         "title": "LinkConfirmation",
+        "type": "object"
+      },
+      "ListedWantedResponse": {
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "deadline": {
+            "format": "date-time",
+            "title": "Deadline",
+            "type": "string"
+          },
+          "gig_date": {
+            "format": "date",
+            "title": "Gig Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "piece": {
+            "title": "Piece",
+            "type": "string"
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue"
+          }
+        },
+        "required": [
+          "id",
+          "piece",
+          "gig_date",
+          "deadline"
+        ],
+        "title": "ListedWantedResponse",
         "type": "object"
       },
       "MarkedResponse": {
@@ -1436,6 +1599,52 @@
         "title": "Reconfirmation",
         "type": "object"
       },
+      "Registration": {
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "pattern": "^[^@\\s]+@[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone"
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "name",
+          "role"
+        ],
+        "title": "Registration",
+        "type": "object"
+      },
       "RepliesResponse": {
         "properties": {
           "actions": {
@@ -1593,6 +1802,92 @@
           "vouched"
         ],
         "title": "ReplyResponse",
+        "type": "object"
+      },
+      "Reputation": {
+        "description": "The three states: good, neutral and bad. In the interface they are \u00abDe\nfiar\u00bb, \u00abPor conocer\u00bb and \u00abEn entredicho\u00bb.",
+        "enum": [
+          "trusted",
+          "unknown",
+          "questioned"
+        ],
+        "title": "Reputation",
+        "type": "string"
+      },
+      "ReputationResponse": {
+        "properties": {
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "fulfilled": {
+            "title": "Fulfilled",
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/Reputation"
+          }
+        },
+        "required": [
+          "state",
+          "fulfilled",
+          "failed"
+        ],
+        "title": "ReputationResponse",
+        "type": "object"
+      },
+      "Role": {
+        "enum": [
+          "organizer",
+          "supplier"
+        ],
+        "title": "Role",
+        "type": "string"
+      },
+      "SentReplyResponse": {
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "deal_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deal Id"
+          },
+          "gig_date": {
+            "format": "date",
+            "title": "Gig Date",
+            "type": "string"
+          },
+          "piece": {
+            "title": "Piece",
+            "type": "string"
+          },
+          "wanted_id": {
+            "title": "Wanted Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "wanted_id",
+          "piece",
+          "gig_date"
+        ],
+        "title": "SentReplyResponse",
         "type": "object"
       },
       "SessionResponse": {
@@ -1851,6 +2146,22 @@
           }
         },
         "title": "WantedDeadlineEdit",
+        "type": "object"
+      },
+      "WantedListResponse": {
+        "properties": {
+          "wanted": {
+            "items": {
+              "$ref": "#/components/schemas/ListedWantedResponse"
+            },
+            "title": "Wanted",
+            "type": "array"
+          }
+        },
+        "required": [
+          "wanted"
+        ],
+        "title": "WantedListResponse",
         "type": "object"
       },
       "WantedPageResponse": {
@@ -3893,6 +4204,286 @@
         "summary": "Read Health",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/prototype/account": {
+      "get": {
+        "operationId": "read_account",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "summary": "Read Account",
+        "tags": [
+          "prototype"
+        ]
+      }
+    },
+    "/prototype/account-session": {
+      "post": {
+        "operationId": "enter_account",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Entry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Enter Account",
+        "tags": [
+          "prototype"
+        ]
+      }
+    },
+    "/prototype/accounts": {
+      "post": {
+        "operationId": "register_account",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Registration"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Register Account",
+        "tags": [
+          "prototype"
+        ]
+      }
+    },
+    "/prototype/google-session": {
+      "post": {
+        "operationId": "enter_with_google",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleEntry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Enter With Google",
+        "tags": [
+          "prototype"
+        ]
+      }
+    },
+    "/prototype/wanted": {
+      "get": {
+        "operationId": "list_wanted",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "city",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "in": "query",
+            "name": "piece",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Piece"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WantedListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Wanted",
+        "tags": [
+          "prototype"
         ]
       }
     },

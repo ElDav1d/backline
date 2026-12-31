@@ -1,5 +1,6 @@
 import type { Ref } from 'react'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
+import { LoadingKnob } from '@/shared/loading/LoadingKnob'
 import { texts } from '@/shared/texts/es'
 import { PRIVACY_PATH } from '@/shared/privacy/privacy-path'
 import { Button } from 'ui/button'
@@ -52,7 +53,7 @@ export function GigsView({
             <div className={styles.notice}>
               <Notice kind="error">{failedMessage()}</Notice>
             </div>
-            {loading && <p className={styles.text}>{t.loading}</p>}
+            {loading && <LoadingKnob>{t.loading}</LoadingKnob>}
             {failed && (
               <div className={styles.actions}>
                 <Button variant="secondary" onPress={onTryAgain}>

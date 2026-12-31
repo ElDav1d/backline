@@ -1,0 +1,33 @@
+/* PROTOTYPE (#563). The wait: the knob of the brand and, next to it, what is
+   being waited for. */
+.root {
+  display: flex;
+  align-items: center;
+  gap: var(--space-label-gap);
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-family-work), sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-leading-body);
+  word-spacing: var(--font-word-spacing-regular);
+}
+
+.root[data-size='page'] {
+  flex-direction: column;
+  gap: var(--space-text-gap);
+  padding-block: var(--space-page-gap);
+  text-align: center;
+}
+
+.knob {
+  display: block;
+  flex: none;
+  width: var(--size-brand);
+  height: var(--size-brand);
+}
+
+.root[data-size='page'] .knob {
+  width: var(--size-control);
+  height: var(--size-control);
+}

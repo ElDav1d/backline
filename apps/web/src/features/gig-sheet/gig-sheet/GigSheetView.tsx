@@ -1,5 +1,6 @@
 import type { Ref } from 'react'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
+import { LoadingKnob } from '@/shared/loading/LoadingKnob'
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
 import { PageBarTop } from 'ui/page-bar'
@@ -69,7 +70,7 @@ export function GigSheetView({
                 offlinePictogram={<Offline />}
               />
             </div>
-            {loading && <p className={styles.text}>{t.open.loading}</p>}
+            {loading && <LoadingKnob>{t.open.loading}</LoadingKnob>}
             {failed && (
               <div className={styles.actions}>
                 <Button variant="secondary" onPress={onTryAgain}>

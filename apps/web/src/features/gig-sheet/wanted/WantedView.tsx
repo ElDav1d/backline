@@ -1,5 +1,6 @@
 import type { Ref } from 'react'
 import { TabTitle } from '@/shared/tab-title/TabTitle'
+import { LoadingKnob } from '@/shared/loading/LoadingKnob'
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
@@ -285,7 +286,7 @@ export function WantedView({
             <Notice kind="error">{problemOf(unavailable, closeFailed)}</Notice>
           </div>
           {unavailable === 'loading' && (
-            <p className={styles.text}>{texts.gigSheet.open.loading}</p>
+            <LoadingKnob>{texts.gigSheet.open.loading}</LoadingKnob>
           )}
           {unavailable === 'failed' && (
             <div className={styles.actions}>

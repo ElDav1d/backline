@@ -7,6 +7,7 @@ import { useFocusOnMount } from '@/shared/focus/useFocusWhen'
 import { NotSignedIn } from '@/shared/identify/not-signed-in'
 import { mustIdentifyFor } from '@/shared/identify/must-identify'
 import { useIdentifyAndReturn } from '@/shared/identify/useIdentifyAndReturn'
+import { coverInsteadOfIdentify } from '@/shared/prototype/prototype-mark'
 import { useGigSheets } from '../data/gig-sheet'
 import { gigsFailedOf, gigsLoadingOf, gigsShownOf } from '../model/gigs-shown'
 import { GigsView } from './GigsView'
@@ -24,7 +25,7 @@ export function GigsScreen() {
     read.error instanceof NotSignedIn,
     comesIdentified,
   )
-  useIdentifyAndReturn(mustIdentify, '/?identificado')
+  useIdentifyAndReturn(mustIdentify, '/?identificado', coverInsteadOfIdentify())
   // The mark is of the trip: once the list arrives it goes from the address,
   // or a session that runs out later would be taken for one refused again.
   // The list kept from before the trip has not arrived: its read is refused.

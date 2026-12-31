@@ -5,7 +5,8 @@ from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Protocol
 
-from app.domain.deal import Deal, Marking
+from app.domain.account import Account, ListedWanted, SentReply
+from app.domain.deal import Deal, Marking, Outcome
 from app.domain.fact import Fact
 from app.domain.gig_sheet import Band, BandDecision, GigSheet, Piece, Provider
 from app.domain.session import Session
@@ -302,3 +303,28 @@ class DealRepository(Protocol):
     def mark_outcome_as_supplier(
         self, deal_id: int, marking: Marking, marked_at: datetime
     ) -> None: ...
+
+
+class AccountRepository(Protocol):
+    """PROTOTYPE (#563), not to be merged."""
+
+    def add(self, account: Account, created_at: datetime) -> None: ...
+
+    def find(self, email: str) -> Account | None: ...
+
+    def outcomes_as_organizer(self, email: str) -> list[Outcome]:
+        """What whoever rented said of them in each deal, the latest first."""
+        ...
+
+    def outcomes_as_supplier(self, email: str) -> list[Outcome]:
+        """What whoever organized said of them in each deal, the latest
+        first."""
+        ...
+
+    def replies_of(self, email: str) -> list[SentReply]:
+        """Their replies, the latest first."""
+        ...
+
+    def open_wanted(self, now: datetime) -> list[ListedWanted]:
+        """The wanted that still admit replies, the nearest gig first."""
+        ...

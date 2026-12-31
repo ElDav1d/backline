@@ -1,3 +1,4 @@
+import { LoadingKnob } from '@/shared/loading/LoadingKnob'
 import { texts } from '@/shared/texts/es'
 import { Button } from 'ui/button'
 import { Notice } from 'ui/notice'
@@ -20,7 +21,7 @@ function Retriable({ failed, onTryAgain }: Required<UnavailableProps>) {
   }
   return (
     <>
-      {!failed && <p className={styles.text}>{t.loading}</p>}
+      {!failed && <LoadingKnob>{t.loading}</LoadingKnob>}
       <div className={styles.notice}>
         <Notice kind="error">{failedMessage()}</Notice>
       </div>
@@ -42,5 +43,5 @@ export function Unavailable({ failed, onTryAgain }: UnavailableProps) {
     return <Retriable failed={failed} onTryAgain={onTryAgain} />
   }
   if (failed) return <Notice kind="error">{texts.gigSheet.open.failed}</Notice>
-  return <p className={styles.text}>{texts.gigSheet.open.loading}</p>
+  return <LoadingKnob>{texts.gigSheet.open.loading}</LoadingKnob>
 }

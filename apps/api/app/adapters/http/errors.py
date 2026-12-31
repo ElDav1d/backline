@@ -56,6 +56,11 @@ STATUS = {
     "outcome_reason_unknown": 422,
     "outcome_reasons_unexpected": 422,
     "too_many_requests": 429,
+    # PROTOTYPE (#563): the accounts.
+    "account_exists": 409,
+    "account_not_found": 404,
+    "password_too_short": 422,
+    "zone_missing": 422,
 }
 
 

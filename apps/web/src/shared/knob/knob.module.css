@@ -1,0 +1,63 @@
+/* PROTOTYPE (#563). The knob of the brand. Whoever uses it gives it its size:
+   it fills the box it is put in. */
+.root {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ring {
+  fill: var(--color-calm);
+}
+
+.face {
+  fill: var(--color-brand-face);
+}
+
+/* The pointer is drawn at the 10, at 135° from the top. The 1 is at the other
+   side, 270° before: a real knob does not turn through the bottom. */
+.pointer {
+  fill: var(--color-brand-pointer);
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+.root[data-position='low'] .pointer {
+  transform: rotate(-270deg);
+}
+
+.root[data-position='middle'] .pointer {
+  transform: rotate(-135deg);
+}
+
+.root[data-position='sweeping'] .pointer {
+  animation: sweep 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes sweep {
+  from {
+    transform: rotate(-270deg);
+  }
+
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+/* Whoever asked for less motion sees it still, at the 10. */
+@media (prefers-reduced-motion: reduce) {
+  .root[data-position='sweeping'] .pointer {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ring,
+  .pointer {
+    fill: currentColor;
+  }
+
+  .face {
+    fill: transparent;
+  }
+}

@@ -946,4 +946,317 @@ export const texts = {
       return `Se busca ${piece}, en ${city}, el ${day}`
     },
   },
+  // PROTOTYPE (#563), not to be merged: the cover, the accounts, the panels,
+  // the reputation and the list of wanted. None of these texts is in the photo
+  // of the contract: the prototype wrote them.
+  prototype: {
+    mark: 'Prototipo. Nada de esta pantalla está decidido todavía.',
+    cover: {
+      tabTitle: 'El equipo del concierto, repartido',
+      title: 'El equipo del concierto, repartido antes de cargar la furgoneta',
+      intro:
+        'noroadie reparte entre las bandas de una noche quién pone la batería, los amplis y las pantallas. Y lo que falta, lo busca cerca de la sala.',
+      how: {
+        title: 'Cómo funciona',
+        steps: [
+          {
+            lead: 'Se apunta el concierto.',
+            rest: ' Quien organiza dice qué piezas hacen falta y qué banda pone cada una.',
+          },
+          {
+            lead: 'Lo que falta sale como «se busca».',
+            rest: ' Quien tenga esa pieza cerca responde con la suya y con su precio.',
+          },
+          {
+            lead: 'Se cierra un trato.',
+            rest: ' Y después del concierto cada parte dice si la otra cumplió.',
+          },
+        ],
+      },
+      account: {
+        title: 'Organizas conciertos o alquilas tu equipo',
+        text: 'Con tu cuenta llevas tus conciertos o tus respuestas desde un panel, y lo que cumples cuenta para tu reputación.',
+        go: 'Entrar o registrarse',
+      },
+      board: {
+        title: '¿Tienes equipo parado?',
+        text: 'Mira qué piezas se buscan cerca de ti. Para mirar no hace falta cuenta.',
+        go: 'Ver los «se busca»',
+      },
+      lineup: {
+        title: 'Tocas esa noche',
+        text: 'Si tu banda está en el cartel no necesitas cuenta: entra con el enlace de la hoja que te han pasado, o con el código que te llega al correo.',
+        go: 'Entrar con un código',
+      },
+      reputation: {
+        title: 'La reputación, sin estrellas',
+        text: 'Quien organiza y quien alquila tienen cada uno la suya. Sale de lo que dice la otra parte al terminar cada trato, y solo tiene tres estados:',
+      },
+    },
+    search: {
+      title: 'Buscar un «se busca»',
+      city: 'Ciudad',
+      cityExample: 'Por ejemplo, Valencia',
+      piece: 'Pieza',
+      pieceExample: 'Por ejemplo, pantalla de bajo',
+      go: 'Buscar',
+      going: 'Buscando…',
+    },
+    board: {
+      title: 'Se busca',
+      intro:
+        'Piezas que alguien necesita para un concierto. Si tienes una y puedes llevarla a la sala, entra y responde.',
+      back: 'Portada',
+      list: 'Los «se busca» abiertos',
+      loading: 'Buscando lo que se busca.',
+      failed:
+        'No se ha podido cargar la lista. Comprueba la conexión y vuelve a intentarlo.',
+      tryAgain: 'Volver a intentarlo',
+      empty: 'Ahora mismo no hay ningún «se busca» abierto.',
+      emptySearch:
+        'No hay ningún «se busca» abierto con esa búsqueda. Prueba con otra ciudad o con menos letras.',
+      seeAll: 'Ver todos',
+      noCity: 'Sin ciudad',
+      // «Valencia · viernes 22 de enero»
+      where: (city: string, day: string) => `${city} · ${day}`,
+      // «Hasta el 17 de enero»
+      until: (day: string) => `Hasta el ${day}`,
+      found: (count: number) => {
+        if (pluralCategory(count, 'es') === 'one')
+          return `${String(count)} «se busca» abierto`
+        return `${String(count)} «se busca» abiertos`
+      },
+    },
+    enter: {
+      title: 'Entrar',
+      back: 'Portada',
+      intro:
+        'Para quien organiza conciertos o alquila su equipo. Entra con tu correo y tu contraseña, o con tu cuenta de Google.',
+      email: 'Tu correo',
+      emailExample: 'Por ejemplo, ana@correo.es',
+      emailError:
+        'A ese correo le falta algo. Escríbelo entero, como nombre@correo.es.',
+      password: 'Tu contraseña',
+      passwordMissing: 'Escribe tu contraseña.',
+      go: 'Entrar',
+      going: 'Entrando…',
+      google: 'Entrar con Google',
+      wrong:
+        'Ese correo o esa contraseña no son. Míralos otra vez. Si te registraste con Google, entra con Google.',
+      failed:
+        'No se ha podido entrar. Comprueba la conexión y vuelve a intentarlo.',
+      noAccount: '¿Todavía no tienes cuenta?',
+      register: 'Registrarte',
+      withCode:
+        'Si tocas en una banda del cartel, o solo quieres responder a un «se busca», no necesitas cuenta.',
+      toCode: 'Entrar con un código',
+    },
+    register: {
+      title: 'Registrarte',
+      back: 'Entrar',
+      role: '¿Para qué quieres la cuenta?',
+      organizer: 'Organizo conciertos',
+      supplier: 'Alquilo mi equipo',
+      roleMissing: 'Di para qué la quieres.',
+      organizerHelp:
+        'Con tu cuenta apuntas tus conciertos, publicas los «se busca» y cierras los tratos.',
+      supplierHelp:
+        'Con tu cuenta dejas de ser un correo suelto: ves lo que se busca en tu zona y tus tratos cumplidos cuentan para tu reputación. Sin cuenta puedes seguir respondiendo con un código, como hasta ahora.',
+      name: 'Tu nombre',
+      nameHelp: 'El que verá la otra parte de un trato.',
+      nameMissing: 'Escribe tu nombre.',
+      email: 'Tu correo',
+      emailExample: 'Por ejemplo, ana@correo.es',
+      emailError:
+        'A ese correo le falta algo. Escríbelo entero, como nombre@correo.es.',
+      password: 'Una contraseña',
+      passwordHelp: 'De 8 caracteres o más.',
+      passwordShort: 'Es corta: necesita 8 caracteres o más.',
+      zone: 'Tu zona',
+      zoneHelp: 'La ciudad o la comarca a la que llevarías tus piezas.',
+      zoneExample: 'Por ejemplo, Valencia',
+      zoneMissing: 'Di a qué zona llevarías tus piezas.',
+      go: 'Crear la cuenta',
+      going: 'Creando la cuenta…',
+      google: 'Registrarte con Google',
+      exists:
+        'Ese correo ya tiene cuenta. Entra con él, o usa otro para registrarte.',
+      failed:
+        'No se ha podido crear la cuenta. Lo escrito sigue aquí: vuelve a intentarlo.',
+      hasAccount: '¿Ya tienes cuenta?',
+      enter: 'Entrar',
+    },
+    google: {
+      title: 'Entrar con Google',
+      back: 'Entrar',
+      simulated:
+        'Esto es una simulación. Aquí se abriría la ventana de Google para elegir tu cuenta. No hay conexión con Google: escribe el correo con el que entrarías y se da por bueno.',
+      email: 'Tu correo de Google',
+      emailExample: 'Por ejemplo, ana@gmail.com',
+      emailError:
+        'A ese correo le falta algo. Escríbelo entero, como nombre@gmail.com.',
+      name: 'Tu nombre',
+      nameMissing: 'Escribe tu nombre.',
+      firstTime:
+        'Si es la primera vez que entras, se crea tu cuenta con lo que digas aquí. Si ya la tenías, entras en ella y no cambia nada.',
+      go: 'Continuar',
+      going: 'Entrando…',
+      failed:
+        'No se ha podido entrar. Comprueba la conexión y vuelve a intentarlo.',
+    },
+    panel: {
+      title: 'Tu panel',
+      // «Hola, Nela»
+      hello: (name: string) => `Hola, ${name}`,
+      loading: 'Abriendo tu panel.',
+      failed:
+        'No se ha podido abrir tu panel. Comprueba la conexión y vuelve a intentarlo.',
+      tryAgain: 'Volver a intentarlo',
+      noAccount: {
+        title: 'Todavía no tienes cuenta',
+        text: 'Has entrado con un código, y eso sigue valiendo para tocar esa noche o para responder a un «se busca». El panel es para quien organiza o alquila con cuenta.',
+        register: 'Registrarte',
+        toGigs: 'Ir a tus conciertos',
+      },
+      account: {
+        title: 'Tu cuenta',
+        asOrganizer: 'Organizas conciertos',
+        asSupplier: 'Alquilas tu equipo',
+        role: 'Para qué la usas',
+        email: 'Correo',
+        zone: 'Tu zona',
+        entry: 'Cómo entras',
+        withPassword: 'Con correo y contraseña',
+        withGoogle: 'Con Google (simulado)',
+        signOut: 'Salir',
+        signingOut: 'Saliendo…',
+      },
+      reputation: {
+        title: 'Tu reputación',
+        how: 'Cómo se decide',
+        rules: [
+          'Cuenta lo que dice la otra parte al terminar cada trato: que cumpliste o que fallaste.',
+          'Sube con cada trato cumplido. Con dos ya eres «De fiar».',
+          'Baja con cada fallo, que pesa el doble: uno solo te deja «En entredicho».',
+          'Solo cuentan tus cinco últimos tratos. Un fallo antiguo deja de pesar.',
+          'Nadie pone estrellas ni escribe opiniones a la vista de todos.',
+        ],
+        none: 'Todavía no tienes ningún trato con resultado.',
+        // «De tus últimos 3 tratos, 2 cumplidos y 1 fallado.»
+        counts: (fulfilled: number, failed: number) => {
+          const total = fulfilled + failed
+          const deals = () => {
+            if (pluralCategory(total, 'es') === 'one') return 'tu último trato'
+            return `tus últimos ${String(total)} tratos`
+          }
+          const kept = () => {
+            if (pluralCategory(fulfilled, 'es') === 'one')
+              return `${String(fulfilled)} cumplido`
+            return `${String(fulfilled)} cumplidos`
+          }
+          const broken = () => {
+            if (pluralCategory(failed, 'es') === 'one')
+              return `${String(failed)} fallado`
+            return `${String(failed)} fallados`
+          }
+          return `De ${deals()}: ${kept()} y ${broken()}.`
+        },
+      },
+      organizer: {
+        title: 'Tus conciertos',
+        loading: 'Cargando tus conciertos.',
+        failed: 'No se han podido cargar tus conciertos.',
+        empty:
+          'Todavía no tienes ninguno. Añade el primero y apunta qué se comparte esa noche y quién lo pone.',
+        upcoming: 'Próximos',
+        add: 'Añadir un concierto',
+        all: 'Ver todos tus conciertos',
+        noCity: 'Concierto sin ciudad',
+        resolved: (resolved: number, total: number) => {
+          if (total === 0) return 'Todavía sin piezas'
+          if (pluralCategory(total, 'es') === 'one')
+            return `${String(resolved)} de ${String(total)} resuelta`
+          return `${String(resolved)} de ${String(total)} resueltas`
+        },
+        allSolved: 'Todo resuelto',
+        missing: 'Falta algo',
+        // «2 conciertos ya pasados, 1 con el resultado por marcar.»
+        past: (past: number, toMark: number) => {
+          const gigs = () => {
+            if (pluralCategory(past, 'es') === 'one')
+              return `${String(past)} concierto ya pasado`
+            return `${String(past)} conciertos ya pasados`
+          }
+          if (toMark === 0) return `${gigs()}.`
+          return `${gigs()}, ${String(toMark)} con el resultado por marcar.`
+        },
+      },
+      supplier: {
+        zone: {
+          // «Se busca en Valencia»
+          title: (zone: string) => `Se busca en ${zone}`,
+          loading: 'Buscando lo que se busca en tu zona.',
+          failed: 'No se ha podido cargar lo que se busca en tu zona.',
+          empty: 'Ahora mismo no se busca nada en tu zona.',
+          all: 'Ver todos los «se busca»',
+        },
+        replies: {
+          title: 'Tus respuestas',
+          empty:
+            'Todavía no has respondido a ningún «se busca». Cuando respondas con el correo de tu cuenta, saldrá aquí.',
+          waiting: 'Sin elegir',
+          deal: 'Hay trato',
+        },
+      },
+    },
+    reputation: {
+      trusted: {
+        word: 'De fiar',
+        text: 'Quien ha cerrado tratos contigo dice que cumples.',
+        brief: 'Sus últimos tratos se cumplieron.',
+      },
+      unknown: {
+        word: 'Por conocer',
+        text: 'Todavía no hay tratos terminados suficientes para decir nada de ti. No es malo: es que eres nuevo, o vas a la par.',
+        brief:
+          'Sin tratos suficientes todavía, o con tantos cumplidos como fallos pesan.',
+      },
+      questioned: {
+        word: 'En entredicho',
+        text: 'En alguno de tus últimos tratos la otra parte dijo que fallaste. Se arregla cumpliendo los siguientes.',
+        brief: 'En sus últimos tratos pesa más lo que falló.',
+      },
+    },
+    tour: {
+      title: 'Qué recorrer',
+      intro:
+        'El prototipo de la carta de iteración, punto por punto. Es para reaccionar: nada de aquí está decidido.',
+      loading: {
+        title: 'La espera',
+        text: 'El isotipo es el indicador de carga. La aguja va del 1 al 10 de un mando de verdad y vuelve. Está puesto en todas las esperas de página.',
+        sample: 'Esto es lo que se ve mientras algo carga.',
+      },
+      points: {
+        title: 'Los puntos de la petición',
+        cover: 'La portada sin sesión',
+        board: 'La lista de «se busca», con su buscador',
+        enter: 'Entrar con correo y contraseña, o con Google',
+        register: 'Registrarte, como quien organiza o como quien alquila',
+        panel: 'El panel, con la reputación',
+        code: 'Entrar con un código, como hasta ahora',
+      },
+      accounts: {
+        title: 'Las cuentas de ejemplo',
+        text: 'Hay una por papel y por estado de la reputación. Todas terminan en @ejemplo.test y tienen la misma contraseña: prototipo-563.',
+        list: [
+          'organiza-bien, «De fiar»',
+          'organiza-nueva, «Por conocer»',
+          'organiza-mal, «En entredicho»',
+          'alquila-bien, «De fiar», en Valencia',
+          'alquila-nuevo, «Por conocer», en Murcia',
+          'alquila-mal, «En entredicho», en Alicante',
+        ],
+      },
+    },
+  },
 }
