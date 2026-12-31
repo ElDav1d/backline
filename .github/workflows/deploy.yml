@@ -83,7 +83,8 @@ jobs:
   # which could otherwise change the CLI, add variables to the steps after or
   # leave a process behind that reads the token. The CLI is a dependency of the
   # root, pinned in the lockfile, and reads the token from VERCEL_TOKEN. It
-  # runs from the root: the project's root directory on Vercel is apps/web.
+  # works on a folder with the layout of the repository: the project's root
+  # directory on Vercel is apps/web.
   #
   # The jobs hand over their files as tar archives, which keep the symlinks
   # between functions in the build output. The artifacts of a public
@@ -206,7 +207,11 @@ jobs:
           SENTRY_CLI_NO_TELEMETRY: '1'
 
   # It waits for the source maps, and does not care how they ended: only a
-  # web that was not built, or a cancelled run, stops it.
+  # web that was not built, or a cancelled run, stops it. The package comes
+  # from the job that runs the web's dependencies, so it is opened in an empty
+  # folder of its own, outside the repository, where it cannot overwrite the
+  # CLI. Only the two folders that web-build puts in it are taken out: a
+  # configuration of the CLI that came with them would stay in the package.
   web-deploy:
     needs: [web-build, web-source-maps]
     if: ${{ !cancelled() && needs.web-build.result == 'success' }}
@@ -224,6 +229,17 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: web
+          path: ${{ runner.temp }}/artifact
+      # The functions of the web point to files that the package does not
+      # carry: those of the repository come from the commit, and those of
+      # node_modules from the lockfile. Nothing runs in that folder.
+      - name: Open the web in an empty folder
+        run: |
+          mkdir "$RUNNER_TEMP/deploy"
+          tar --extract --file="$RUNNER_TEMP/artifact/web.tar" \
+            --directory="$RUNNER_TEMP/deploy" .vercel/output apps/web/.next
+          git archive HEAD | tar --extract --directory="$RUNNER_TEMP/deploy"
+          pnpm --dir "$RUNNER_TEMP/deploy" install --frozen-lockfile --ignore-scripts
       # Uploaded without the production domain, and then given it with
       # promote. After an Instant Rollback, Vercel stops giving the domain to
       # new deploys on its own, and the test would pass against the version
@@ -231,11 +247,11 @@ jobs:
       # the domain the test runs against, serves what was just uploaded.
       - name: Deploy the web and give it the production domain
         run: |
-          pnpm exec vercel pull --yes --environment=production
-          tar --extract --file=web.tar
-          url=$(pnpm exec vercel deploy --prebuilt --prod --skip-domain)
-          pnpm exec vercel promote "$url" --yes
-          live=$(pnpm exec vercel inspect "${WEB_URL#https://}" --json | jq --raw-output .url)
+          vercel() { pnpm exec vercel --cwd "$RUNNER_TEMP/deploy" "$@"; }
+          vercel pull --yes --environment=production
+          url=$(vercel deploy --prebuilt --prod --skip-domain)
+          vercel promote "$url" --yes
+          live=$(vercel inspect "${WEB_URL#https://}" --json | jq --raw-output .url)
           echo "$WEB_URL serves $live"
           if [ "$live" != "${url#https://}" ]; then
             echo "::error::$WEB_URL does not serve the web just deployed, $url"
