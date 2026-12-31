@@ -459,7 +459,8 @@ def _supplier_to_mark(
 ) -> ToMark | None:
     """The deal of whoever rented the first piece whose outcome the organizer
     has not marked: a deal is in `after_gig` for them by the same rule that
-    the page of the deal uses."""
+    the page of the deal uses. A deal whose supplier was erased has nobody to
+    name, and is passed over."""
     for each in wanted.of_gig_sheet(gig_sheet.id):
         deal = deals.chosen_of(each.id)
         if deal is None:
@@ -472,8 +473,7 @@ def _supplier_to_mark(
             now=clock.now(),
             asked_by=Who.ORGANIZER,
         )
-        if state == State.AFTER_GIG:
-            assert deal.supplier_name is not None, "A closed deal has its supplier"
+        if state == State.AFTER_GIG and deal.supplier_name is not None:
             return ToMark(deal.id, deal.supplier_name)
     return None
 

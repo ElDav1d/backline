@@ -132,6 +132,10 @@ def _of_address(email: str, now: datetime) -> Erasure:
                 f"  Tratos de otra persona que quedan sin su nombre, su teléfono"
                 f" ni su correo: {len(deals)}"
             )
+            lines.append(
+                "  Avisa a quien organiza de los que sean de un concierto sin"
+                " tocar: el producto no le manda nada."
+            )
             lines.extend(
                 f"    {_told(deal.gig_date.isoformat(), deal.venue)}"
                 f" ({'cerrado' if deal.closed else 'sin aceptar: deja de valer'})"

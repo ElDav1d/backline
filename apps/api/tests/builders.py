@@ -224,6 +224,7 @@ class DealBuilder:
         self._times = (time(17, 0), time(0, 30))
         self._reconfirmed_at: datetime | None = None
         self._vouched = False
+        self._reply_texts = ("combo", "Modelo y medidas")
 
     def of(self, wanted: WantedBuilder) -> DealBuilder:
         self._wanted = wanted
@@ -236,6 +237,11 @@ class DealBuilder:
     def named(self, name: str) -> DealBuilder:
         """The name whoever rents the piece gives when they accept."""
         self._supplier_name = name
+        return self
+
+    def replying(self, piece: str, specs: str) -> DealBuilder:
+        """What whoever rents the piece wrote when they replied."""
+        self._reply_texts = (piece, specs)
         return self
 
     def vouched(self) -> DealBuilder:
@@ -262,7 +268,10 @@ class DealBuilder:
 
     def save(self) -> SavedDeal:
         with _connect() as connection:
-            replied = self._wanted.replied_by(self._supplier, vouched=self._vouched)
+            piece, specs = self._reply_texts
+            replied = self._wanted.replied_by(
+                self._supplier, piece=piece, specs=specs, vouched=self._vouched
+            )
             saved = replied._save(connection)
             deals = PostgresDealRepository(connection)
             deal = deals.add(saved.wanted.id, saved.replies[-1].id)

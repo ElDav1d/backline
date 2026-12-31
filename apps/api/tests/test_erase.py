@@ -72,6 +72,7 @@ def gig_sheet_with_a_closed_deal() -> SavedDeal:
         .of(wanted)
         .with_supplier(SUPPLIER)
         .named("Supplier A")
+        .replying("combo of Supplier A", "call 600 000 000")
         .accepted_by_both()
         .to_reconfirm_by(datetime(2030, 1, 25, tzinfo=UTC))
         .reconfirmed_at(datetime(2030, 1, 20, tzinfo=UTC))
@@ -149,6 +150,14 @@ def test_erasing_an_address_leaves_no_email_name_nor_phone_of_it_anywhere(
         },
     ).raise_for_status()
     sign_in(client, outbox, SUPPLIER)
+    client.post(
+        f"/deals/{saved.deal.id}/outcome",
+        json={
+            "outcome": "failed",
+            "reasons": ["not_paid"],
+            "note": "I am Supplier A, call me on 600 000 000",
+        },
+    ).raise_for_status()
     session = dict(client.cookies)
     client.post("/sign-in", json={"email": SUPPLIER})
 
@@ -168,6 +177,23 @@ def test_erasing_an_address_leaves_no_email_name_nor_phone_of_it_anywhere(
         f"/gig-sheets/{replied.gig_sheet.link}/wanted/{wanted.id}/replies"
     )
     assert replies.json()["replies"] == []
+
+
+def test_whoever_organizes_still_lists_their_gigs_once_the_supplier_is_erased(
+    client: TestClient, outbox: Outbox, clock: FixedClock, database_url: str
+) -> None:
+    saved = gig_sheet_with_a_closed_deal()
+
+    terminal = erase(database_url, clock, "email", SUPPLIER)
+
+    clock.advance(days=40)
+    sign_in(client, outbox, ORGANIZER)
+    listed = client.get("/gig-sheets")
+    assert listed.status_code == 200
+    assert [(gig["link"], gig["to_mark"]) for gig in listed.json()["past"]] == [
+        (saved.gig_sheet.link, None)
+    ]
+    assert "Avisa a quien organiza" in "\n".join(terminal.said)
 
 
 def test_a_reply_that_waits_to_be_accepted_cannot_be_chosen_again_once_erased(
