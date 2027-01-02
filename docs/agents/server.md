@@ -4,7 +4,7 @@ Cómo está ordenado el código de la API y qué puede importar cada parte. El r
 
 | Si vas a tocar | Abre |
 |---|---|
-| El código de la API, arrancarla en local o los conciertos de ejemplo | Esta página |
+| El código de la API, arrancarla en local, los conciertos de ejemplo o borrar lo de una persona | Esta página |
 | El despliegue, los secretos, los avisos de «se busca» vencido, la IP de quien pide un código, el proxy de la web o una avería de lo desplegado | `docs/agents/server/deploy.md` |
 
 ## Las tres zonas
@@ -97,6 +97,32 @@ uv run python -m tools.example_gigs remove
 - **`remove` borra también lo que se respondió y se acordó en ellos.** Los distingue porque el enlace de su hoja empieza por `ejemplo-`, y no toca ningún otro.
 - **En producción los lanza David,** desde su máquina, con la `DATABASE_URL` de Neon, como la vuelta atrás de una migración. La imagen de Render no lleva `tools/`.
 - **La página pública de un «se busca» borrado** puede verse una vez más: la web la tiene guardada y la renueva en segundo plano, pasados 15 minutos, cuando alguien la abre.
+
+## Borrar lo de una persona o una hoja
+
+Para cuando alguien pide que se borre lo suyo: hay un mes como máximo para contestar. No hay pantalla ni ruta. Desde `apps/api/`, con `DATABASE_URL` apuntando a la base de datos:
+
+```sh
+uv run python -m tools.erase email <correo de quien lo pide>
+uv run python -m tools.erase gig-sheet <lo que va detrás de /hojas/ en su dirección>
+```
+
+- **Contra producción lo lanza David,** desde su máquina, con la `DATABASE_URL` de Neon. Para que la cadena no quede en el historial de la terminal:
+
+  ```sh
+  read -rs DATABASE_URL && export DATABASE_URL   # pegar la cadena de Neon y Enter
+  uv run python -m tools.erase email <correo>
+  unset DATABASE_URL
+  ```
+
+- **Primero dice qué va a borrar y cuánto,** con el día y la sala de cada hoja. Solo borra si se escribe `borrar`. No hay vuelta atrás desde el producto.
+- **Con un correo** borra sus sesiones, sus códigos, las hojas que organiza y sus respuestas. En los tratos de las hojas de otra persona en los que alquila, quedan la pieza pedida y el precio, sin su nombre, su teléfono ni su correo, y sin lo que cada parte escribió sobre la otra. Un trato que no había aceptado deja de valer, y quien organiza puede elegir otra respuesta.
+- **Avisa tú a quien organiza** si el concierto de alguno de esos tratos no ha pasado: el producto no le manda nada. Si no lo había aceptado, tiene que elegir otra respuesta. Si estaba cerrado, la pieza sigue saliendo como cubierta y no hay a quién llamar: fijar o cambiar los horarios falla, y si estaban fijados y sin reconfirmar, el trato se cancela solo al vencer el plazo. Para publicar otro «se busca» hay que cancelarlo antes: la API ya lo admite, pero la web no tiene el botón hasta que se fusione el #78.
+- **No borra los conciertos de ejemplo,** tampoco los que tengan ese correo. Para eso, `tools.example_gigs remove`.
+- **Lo que no alcanza,** y hay que mirar a mano:
+  - El nombre o el teléfono que otra persona escribió en su hoja: «A quién llamar», quién dijo «Nos vale» o el nombre de una banda. Con solo el correo no se sabe que son suyos. Si la petición los nombra, borra esa hoja o cámbialo a mano.
+  - Los correos ya enviados, que puede guardar el proveedor (Resend).
+  - La página pública de un «se busca» borrado, que puede verse una vez más, como con los conciertos de ejemplo.
 
 ## Si algo no encaja
 

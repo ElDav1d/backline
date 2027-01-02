@@ -8,6 +8,7 @@ from datetime import UTC, date, datetime, time
 from decimal import Decimal
 
 import psycopg
+from psycopg import sql
 
 from app.adapters.clock import FixedClock
 from app.adapters.email import Outbox
@@ -223,6 +224,7 @@ class DealBuilder:
         self._times = (time(17, 0), time(0, 30))
         self._reconfirmed_at: datetime | None = None
         self._vouched = False
+        self._reply_texts = ("combo", "Modelo y medidas")
 
     def of(self, wanted: WantedBuilder) -> DealBuilder:
         self._wanted = wanted
@@ -235,6 +237,11 @@ class DealBuilder:
     def named(self, name: str) -> DealBuilder:
         """The name whoever rents the piece gives when they accept."""
         self._supplier_name = name
+        return self
+
+    def replying(self, piece: str, specs: str) -> DealBuilder:
+        """What whoever rents the piece wrote when they replied."""
+        self._reply_texts = (piece, specs)
         return self
 
     def vouched(self) -> DealBuilder:
@@ -261,7 +268,10 @@ class DealBuilder:
 
     def save(self) -> SavedDeal:
         with _connect() as connection:
-            replied = self._wanted.replied_by(self._supplier, vouched=self._vouched)
+            piece, specs = self._reply_texts
+            replied = self._wanted.replied_by(
+                self._supplier, piece=piece, specs=specs, vouched=self._vouched
+            )
             saved = replied._save(connection)
             deals = PostgresDealRepository(connection)
             deal = deals.add(saved.wanted.id, saved.replies[-1].id)
@@ -338,3 +348,22 @@ def address_of_deal_link(token: str) -> str | None:
     with _connect() as connection:
         found = PostgresSignInCodeRepository(connection).find_deal_link(digest(token))
         return None if found is None else found.email
+
+
+def everything_kept() -> str:
+    """Every row of every table, as text. No query of the product reads them
+    all, and a test of erasing has to show that nothing of what was erased is
+    left anywhere, also in a table added later."""
+    with _connect() as connection:
+        tables = connection.execute(
+            "select tablename from pg_tables where schemaname = 'public'"
+        ).fetchall()
+        return "\n".join(
+            row[0]
+            for (table,) in tables
+            for row in connection.execute(
+                sql.SQL("select kept::text from {} as kept").format(
+                    sql.Identifier(table)
+                )
+            )
+        )
